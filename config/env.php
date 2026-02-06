@@ -255,30 +255,12 @@ class EnvLoader
     }
 }
 
-// Deployment Key (Added for CI/CD Security)
-if (!defined('DEPLOY_KEY')) {
-    define('DEPLOY_KEY', 'EduSec_2026_Tr#9Xm$KLP');
-}
-
-// ZeptoMail SMTP Configuration (Must be set BEFORE EnvLoader::load)
-$zeptoConfig = [
-    'MAIL_MAILER' => 'smtp',
-    'MAIL_HOST' => 'smtp.zeptomail.com',
-    'MAIL_PORT' => '587',
-    'MAIL_USERNAME' => 'emailapikey',
-    'MAIL_PASSWORD' => 'wSsVR61x8xL5Bv14nmf8c79pmAgBAwmnQR8rjleg7SWtS/2ToMc/xUHHU1KuFKdNRWZoRmAS8b18kB9R1WEKhot+m18FWyiF9mqRe1U4J3x17qnvhDzPWG1bkhCKJYIOzwtrnGlgFcgg+g==',
-    'MAIL_ENCRYPTION' => 'tls',
-    'MAIL_FROM_ADDRESS' => 'noreply@aamd.sa',
-    'MAIL_FROM_NAME' => 'Edu EM Platform'
-];
-
-foreach ($zeptoConfig as $key => $value) {
-    putenv("$key=$value");
-    $_ENV[$key] = $value;
-    $_SERVER[$key] = $value; // Final fallback
-}
-
 // Auto-load environment variables
 EnvLoader::load();
+
+// Deployment key must come from environment (.env or server env vars).
+if (!defined('DEPLOY_KEY')) {
+    define('DEPLOY_KEY', (string) EnvLoader::get('DEPLOY_KEY', ''));
+}
 
 // End of file
