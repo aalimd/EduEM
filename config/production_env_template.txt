@@ -26,13 +26,14 @@ DB_PASS="YOUR_DATABASE_PASSWORD"
 # ⚠️ IMPORTANT: Replace these with your actual email credentials
 # ⚠️ IMPORTANT: Replace these with your actual email credentials
 MAIL_MAILER=smtp
-MAIL_HOST="smtp.hostinger.com"
+MAIL_HOST="smtp.zeptomail.com"
 MAIL_PORT=587
-MAIL_USERNAME="your_email@yourdomain.com"
-MAIL_PASSWORD="your_email_password_here"
+MAIL_USERNAME="emailapikey"
+MAIL_PASSWORD="your_zeptomail_api_key_here"
 MAIL_ENCRYPTION=tls
-MAIL_FROM_ADDRESS="noreply@yourdomain.com"
+MAIL_FROM_ADDRESS="noreply@aamd.sa"
 MAIL_FROM_NAME="Edu EM Platform"
+MAIL_DEBUG=false
 
 # Backup Email Configuration (optional)
 MAIL_BACKUP_HOST="smtp.gmail.com"
