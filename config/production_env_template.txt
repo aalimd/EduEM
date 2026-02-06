@@ -1,0 +1,58 @@
+// PRODUCTION .env file for Hostinger deployment
+// Copy this content to .env file on your Hostinger server
+// Production: copy this content into .env on the Hostinger server
+
+APP_NAME="Edu EM Platform"
+APP_ENV=production
+APP_DEBUG=false
+APP_URL="https://apps.aamd.sa/Demo/db/Edu"
+
+# CRITICAL: Set HOSTINGER_MODE=true for Hostinger deployment
+# This ensures the correct database credentials are used
+HOSTINGER_MODE=true
+APP_TIMEZONE="Asia/Riyadh"
+
+# Database Configuration - HOSTINGER PRODUCTION
+# ⚠️ IMPORTANT: Replace these with your actual Hostinger database credentials
+# ⚠️ IMPORTANT: Replace these with your actual Hostinger database credentials
+# You can find these in Hostinger hPanel → Databases → MySQL Databases
+DB_HOST="localhost"
+DB_PORT=3306
+DB_NAME="YOUR_DATABASE_NAME"
+DB_USER="YOUR_DATABASE_USER"
+DB_PASS="YOUR_DATABASE_PASSWORD"
+
+# Primary Email Configuration - HOSTINGER SMTP
+# ⚠️ IMPORTANT: Replace these with your actual email credentials
+# ⚠️ IMPORTANT: Replace these with your actual email credentials
+MAIL_MAILER=smtp
+MAIL_HOST="smtp.hostinger.com"
+MAIL_PORT=587
+MAIL_USERNAME="your_email@yourdomain.com"
+MAIL_PASSWORD="your_email_password_here"
+MAIL_ENCRYPTION=tls
+MAIL_FROM_ADDRESS="noreply@yourdomain.com"
+MAIL_FROM_NAME="Edu EM Platform"
+
+# Backup Email Configuration (optional)
+MAIL_BACKUP_HOST="smtp.gmail.com"
+MAIL_BACKUP_PORT=587
+MAIL_BACKUP_USERNAME="backup_email@gmail.com"
+MAIL_BACKUP_PASSWORD="backup_email_password"
+MAIL_BACKUP_ENCRYPTION=tls
+MAIL_BACKUP_FROM_ADDRESS="backup_email@gmail.com"
+MAIL_BACKUP_FROM_NAME="Edu EM Platform"
+
+# Security - GENERATE A NEW SECURE RANDOM STRING
+CSRF_SECRET="production_secure_random_64_character_string_here_replace_this"
+
+# Enable content protection in production
+CONTENT_PROTECTION=true
+
+# PHP Configuration
+PHP_MEMORY_LIMIT=256M
+PHP_MAX_EXECUTION_TIME=45
+
+# Logging
+LOG_CHANNEL=daily
+LOG_LEVEL=warning

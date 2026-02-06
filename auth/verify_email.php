@@ -1,0 +1,754 @@
+<?php
+/**
+ * Email Verification Page - Ultra-Robust Version
+ * Handles all edge cases and provides maximum compatibility
+ */
+
+// SAFE FILE INCLUSION WITH FALLBACKS
+$files_to_include = [
+    __DIR__ . '/../config/env.php',
+    __DIR__ . '/../includes/hostinger_compatibility.php',
+    __DIR__ . '/../includes/session_manager.php',
+    __DIR__ . '/../includes/csrf.php',
+    __DIR__ . '/../config/db.php',
+    __DIR__ . '/../includes/email_functions.php'
+];
+
+foreach ($files_to_include as $file) {
+    if (file_exists($file)) {
+        try {
+            require_once $file;
+        } catch (Exception $e) {
+            error_log("Failed to include $file: " . $e->getMessage());
+        }
+    } else {
+        error_log("File not found: $file");
+    }
+}
+
+// Initialize session manager EARLY to prevent undefined $_SESSION warnings
+SessionManager::initialize();
+error_log("DEBUG: Session initialized. Session ID: " . session_id());
+
+// Log all session data for debugging AFTER session is initialized
+// error_log("[VERIFY_EMAIL] Session data at start: " . print_r($_SESSION, true));
+
+// Generate CSRF token if not exists (will be properly initialized by SessionManager)
+if (!isset($_SESSION['csrf_token']) || empty($_SESSION['csrf_token'])) {
+    if (function_exists('generateCSRFToken')) {
+        generateCSRFToken();
+    } else {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+}
+
+$error = '';
+$success = '';
+$message = '';
+$userId = null;
+$showVerificationForm = true;
+$pendingRegistrationId = $_SESSION['pending_registration_id'] ?? null;
+$pendingMode = !empty($pendingRegistrationId);
+$pendingRegistration = null;
+
+// Reset resend flag on normal page load (session now initialized above)
+if ($_SERVER['REQUEST_METHOD'] !== 'GET' || !isset($_GET['resend'])) {
+    unset($_SESSION['resend_requested']);
+}
+
+// EMERGENCY SYSTEM TABLES INITIALIZATION
+try {
+    if (file_exists(__DIR__ . '/../includes/subscription_functions.php')) {
+        require_once __DIR__ . '/../includes/subscription_functions.php';
+        if (function_exists('initializeSystemTables')) {
+            initializeSystemTables();
+        }
+    }
+} catch (Exception $e) {
+    error_log("System tables initialization failed: " . $e->getMessage());
+    $error = 'System initialization failed. Please contact support.';
+}
+
+if (!$pendingMode) {
+    if (isset($_SESSION['verification_user_id']) && !empty($_SESSION['verification_user_id'])) {
+        $userId = (int) $_SESSION['verification_user_id'];
+        error_log("DEBUG: Using verification_user_id from session: $userId");
+    } elseif (SessionManager::isLoggedIn()) {
+        $userId = (int) $_SESSION['user_id'];
+        error_log("DEBUG: Using user_id from session: $userId");
+        $_SESSION['verification_user_id'] = $userId;
+    } else {
+        error_log("DEBUG: No valid session found");
+        header('Location: login.php');
+        exit;
+    }
+
+    error_log("DEBUG: Validating user ID: $userId");
+    if (!is_numeric($userId) || $userId <= 0) {
+        error_log("DEBUG: Invalid user ID, redirecting to login");
+        header('Location: login.php');
+        exit;
+    }
+}
+
+// ULTRA-ROBUST DATABASE CONNECTION WITH MULTIPLE FALLBACKS
+$db = null;
+
+try {
+    // Primary: Try normal getDB function
+    if (function_exists('getDB')) {
+        $db = getDB();
+    }
+} catch (Exception $e) {
+    error_log("Primary database connection failed: " . $e->getMessage());
+}
+
+try {
+    // Fallback 1: Try emergency database function
+    if (!$db && function_exists('emergencyGetDB')) {
+        $db = call_user_func('emergencyGetDB');
+    }
+} catch (Exception $e) {
+    error_log("Emergency database connection failed: " . $e->getMessage());
+}
+
+try {
+    // Fallback 2: Manual PDO connection (only for local development)
+    if (!$db) {
+        // Use environment variables or safe local defaults only
+        require_once __DIR__ . '/../config/env.php';
+        $db_host = EnvLoader::get('DB_HOST', 'localhost');
+        $db_user = EnvLoader::get('DB_USER', 'root');
+        $db_pass = EnvLoader::get('DB_PASS', '');
+        $db_name = EnvLoader::get('DB_NAME', 'edu_platform_local');
+
+        // In production, credentials must be set in .env file
+        if (EnvLoader::isProduction() && (empty($db_user) || $db_pass === null || empty($db_name))) {
+            error_log("Database configuration error: Missing required environment variables in verify_email.php");
+            die("Database configuration error. Please contact administrator.");
+        }
+
+        $dsn = "mysql:host=$db_host;dbname=$db_name;charset=utf8mb4";
+        $options = [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES => false,
+            PDO::ATTR_TIMEOUT => 10
+        ];
+
+        $db = new PDO($dsn, $db_user, $db_pass, $options);
+        error_log("Manual database connection established as last resort");
+    }
+} catch (Exception $e) {
+    error_log("All database connection attempts failed: " . $e->getMessage());
+    $db = null;
+}
+
+if (!$db) {
+    error_log("DEBUG: Database connection failed");
+    $error = 'Database connection unavailable. Please try again later.';
+} else {
+    error_log("DEBUG: Database connection successful");
+}
+
+// Check if user exists in database (only if DB connection is available)
+if ($db) {
+    try {
+        if ($pendingMode) {
+            $stmt = $db->prepare("SELECT * FROM pending_registrations WHERE id = ?");
+            $stmt->execute([(int) $pendingRegistrationId]);
+            $pendingRegistration = $stmt->fetch();
+            if (!$pendingRegistration) {
+                $error = 'Pending registration not found. Please register again.';
+                $showVerificationForm = false;
+            } elseif (strtotime($pendingRegistration['verification_expires_at']) < time()) {
+                $error = 'Verification code expired. Please register again.';
+                $showVerificationForm = false;
+            }
+        } else {
+            error_log("DEBUG: Checking if user $userId exists in database");
+            $userCheckStmt = $db->prepare("SELECT id, username, email_verified, admin_approved, is_active FROM users WHERE id = ?");
+            $userCheckStmt->execute([$userId]);
+            $userExists = $userCheckStmt->fetch();
+
+            if (!$userExists) {
+                error_log("User $userId does not exist in users table");
+                $error = 'User not found. Please register again.';
+            } else {
+                error_log("User $userId exists in users table. Email verified: " . $userExists['email_verified'] . ", Admin approved: " . $userExists['admin_approved'] . ", Is active: " . $userExists['is_active']);
+
+                if ($userExists['email_verified'] && $userExists['admin_approved'] && $userExists['is_active']) {
+                    $role = $_SESSION['role'] ?? 'student';
+                    switch ($role) {
+                        case 'admin':
+                            header('Location: ../admin/dashboard.php');
+                            break;
+                        case 'supervisor':
+                            header('Location: ../supervisor/dashboard.php');
+                            break;
+                        case 'mentor':
+                            header('Location: ../mentor/dashboard.php');
+                            break;
+                        default:
+                            header('Location: ../student/dashboard.php');
+                    }
+                    exit;
+                }
+
+                if ($userExists['email_verified']) {
+                    $showVerificationForm = false;
+                    $message = 'Your email has been verified. Please wait for admin activation of your account.';
+                }
+            }
+        }
+    } catch (Exception $e) {
+        error_log("Error checking user existence: " . $e->getMessage());
+        $error = 'Database error. Please try again.';
+    }
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && $showVerificationForm && empty($error) && $db && !$pendingMode) {
+    $alreadyAutoSent = isset($_SESSION['verification_auto_sent_for']) && (int) $_SESSION['verification_auto_sent_for'] === (int) $userId;
+    if (!$alreadyAutoSent) {
+        try {
+            $recentStmt = $db->prepare("SELECT created_at FROM user_activation_logs WHERE user_id = ? AND action = 'email_sent' ORDER BY created_at DESC LIMIT 1");
+            $recentStmt->execute([$userId]);
+            $recent = $recentStmt->fetch(PDO::FETCH_ASSOC);
+
+            if ($recent && isset($recent['created_at']) && strtotime($recent['created_at']) > (time() - 300)) {
+                $message = $message ?: 'A verification code was recently sent. Please check your email.';
+                $_SESSION['verification_auto_sent_for'] = (int) $userId;
+            } else {
+                $stmt = $db->prepare("SELECT email, first_name, last_name FROM users WHERE id = ?");
+                $stmt->execute([$userId]);
+                $user = $stmt->fetch();
+
+                if ($user) {
+                    $verificationCode = str_pad(random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
+                    $expiryTime = date('Y-m-d H:i:s', strtotime('+24 hours'));
+
+                    $deleteStmt = $db->prepare("DELETE FROM user_activation_logs WHERE user_id = ? AND action = 'email_sent'");
+                    $deleteStmt->execute([$userId]);
+
+                    $deleteStmt2 = $db->prepare("DELETE FROM user_activation_logs WHERE user_id = ? AND notes REGEXP '^[0-9]{6}\\|'");
+                    $deleteStmt2->execute([$userId]);
+
+                    $insertStmt = $db->prepare("INSERT INTO user_activation_logs (user_id, action, notes, created_at) VALUES (?, 'email_sent', ?, NOW())");
+                    if ($insertStmt->execute([$userId, $verificationCode . '|' . $expiryTime])) {
+                        if (function_exists('sendEmail')) {
+                            $emailSent = sendEmail(
+                                $user['email'],
+                                'Email Verification - Edu EM Platform',
+                                '
+                        <html>
+                        <head>
+                            <style>
+                                body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+                                .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+                                .header { background: #007bff; color: white; padding: 20px; text-align: center; }
+                                .content { padding: 20px; background: #f9f9f9; }
+                                .code { font-size: 24px; font-weight: bold; color: #007bff; text-align: center; padding: 20px; background: white; border: 2px dashed #007bff; margin: 20px 0; }
+                            </style>
+                        </head>
+                        <body>
+                            <div class="container">
+                                <div class="header">
+                                    <h1>Email Verification</h1>
+                                </div>
+                                <div class="content">
+                                    <h2>Hello ' . htmlspecialchars($user['first_name'] . ' ' . $user['last_name']) . ',</h2>
+                                    <p>Please verify your email address by entering the following code:</p>
+                                    <div class="code">' . $verificationCode . '</div>
+                                    <p>This verification code will expire in 24 hours.</p>
+                                    <p>If you did not create an account, please ignore this email.</p>
+                                    <p>Best regards,<br>Edu EM Platform Team</p>
+                                </div>
+                            </div>
+                        </body>
+                        </html>',
+                                EnvLoader::get('MAIL_FROM_ADDRESS', 'noreply@aalimd.com'),
+                                EnvLoader::get('MAIL_FROM_NAME', 'Edu EM Platform')
+                            );
+
+                            if ($emailSent) {
+                                $success = $success ?: 'Verification code sent to your email.';
+                                $_SESSION['verification_auto_sent_for'] = (int) $userId;
+                            } else {
+                                $error = $error ?: 'Failed to send verification code. Please click Resend Code.';
+                            }
+                        } else {
+                            $error = $error ?: 'Email function not available. Please click Resend Code.';
+                        }
+                    } else {
+                        $error = $error ?: 'Failed to generate verification code. Please click Resend Code.';
+                    }
+                }
+            }
+        } catch (Throwable $e) {
+            error_log("Auto-send verification code failed: " . $e->getMessage());
+        }
+    }
+}
+
+// Handle verification form submission
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $showVerificationForm) {
+    // CSRF protection
+    if (!isset($_POST['csrf_token']) || !isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+        $error = 'Security validation failed. Please refresh the page and try again.';
+    } else {
+        $verificationCode = trim($_POST['verification_code'] ?? '');
+
+        // Validate verification code format (6 digits only)
+        if (empty($verificationCode)) {
+            $error = 'Please enter the verification code';
+        } elseif (!preg_match('/^[0-9]{6}$/', $verificationCode)) {
+            $error = 'Verification code must be exactly 6 digits';
+        } else {
+            if ($pendingMode) {
+                if (!$pendingRegistration) {
+                    $error = 'Pending registration not found. Please register again.';
+                } elseif (trim((string) $pendingRegistration['verification_code']) !== $verificationCode) {
+                    $error = 'Invalid verification code.';
+                } elseif (strtotime($pendingRegistration['verification_expires_at']) < time()) {
+                    $error = 'Verification code expired. Please register again.';
+                } else {
+                    try {
+                        $db->beginTransaction();
+                        $planId = $pendingRegistration['plan_id'] ? (int) $pendingRegistration['plan_id'] : null;
+                        $planPrice = 0;
+                        $planName = 'Basic Access';
+                        if ($planId) {
+                            $stmt = $db->prepare("SELECT price, name FROM subscription_plans WHERE id = ? AND is_active = 1");
+                            $stmt->execute([$planId]);
+                            $planRow = $stmt->fetch(PDO::FETCH_ASSOC);
+                            if ($planRow) {
+                                $planPrice = (float) ($planRow['price'] ?? 0);
+                                $planName = $planRow['name'] ?? $planName;
+                            } else {
+                                $planId = null;
+                            }
+                        }
+
+                        $autoActivate = getSystemSetting('auto_activation_enabled', '0') === '1';
+                        $adminApproval = getSystemSetting('admin_activation_enabled', '1') === '1';
+                        $statusIsActive = $autoActivate ? 1 : 0;
+                        $statusAdminApproved = $autoActivate ? 1 : ($adminApproval ? 0 : 1);
+                        $subscriptionStatus = $planPrice > 0 ? 'pending' : 'active';
+                        if ($planPrice > 0) {
+                            $statusIsActive = 0;
+                            $statusAdminApproved = 0;
+                        }
+
+                        $stmt = $db->prepare("INSERT INTO users (username, email, password, first_name, last_name, role, is_active, admin_approved, email_verified, subscription_status, current_plan_id) VALUES (?, ?, ?, ?, ?, 'student', ?, ?, 1, ?, ?)");
+                        $stmt->execute([
+                            $pendingRegistration['username'],
+                            $pendingRegistration['email'],
+                            $pendingRegistration['password_hash'],
+                            $pendingRegistration['first_name'],
+                            $pendingRegistration['last_name'],
+                            $statusIsActive,
+                            $statusAdminApproved,
+                            $subscriptionStatus,
+                            $planId
+                        ]);
+
+                        $newUserId = (int) $db->lastInsertId();
+                        $db->prepare("DELETE FROM pending_registrations WHERE id = ?")->execute([(int) $pendingRegistrationId]);
+                        $db->commit();
+
+                        if ($planPrice > 0) {
+                            $_SESSION['pending_registration'] = [
+                                'user_id' => $newUserId,
+                                'plan_id' => $planId,
+                                'email' => $pendingRegistration['email'],
+                                'username' => $pendingRegistration['username']
+                            ];
+                            unset($_SESSION['pending_registration_id']);
+                            header('Location: payment.php?plan=' . $planId . '&user=' . $newUserId);
+                            exit;
+                        }
+
+                        if (function_exists('createUserSubscription')) {
+                            $paymentStatus = function_exists('getPaidPaymentStatusValue') ? getPaidPaymentStatusValue($db) : 'paid';
+                            createUserSubscription($newUserId, $planId ?: 1, $paymentStatus);
+                        }
+
+                        unset($_SESSION['pending_registration_id']);
+                        $_SESSION['login_message'] = 'Email verified successfully. Please wait for admin activation of your account.';
+                        if ($statusAdminApproved && $statusIsActive) {
+                            $_SESSION['login_message'] = 'Email verified successfully. You can now log in.';
+                        }
+                        header('Location: login.php');
+                        exit;
+                    } catch (Exception $e) {
+                        if ($db->inTransaction()) {
+                            $db->rollBack();
+                        }
+                        error_log("Pending verification error: " . $e->getMessage());
+                        $error = 'Verification failed. Please try again.';
+                    }
+                }
+            } else {
+                try {
+                // Get the latest verification code for the user
+                error_log("[VERIFY_EMAIL] Looking for verification code for user ID: $userId");
+
+                // First try to find records with the correct action
+                $stmt = $db->prepare("SELECT notes FROM user_activation_logs WHERE user_id = ? AND action = 'email_sent' ORDER BY created_at DESC LIMIT 1");
+                error_log("[VERIFY_EMAIL] Executing primary query with user ID: $userId");
+                $stmt->execute([$userId]);
+                $result = $stmt->fetch();
+
+                // If no records found with action, try to find any records with notes that look like verification codes
+                if (!$result) {
+                    error_log("[VERIFY_EMAIL] No records found with action, trying fallback query");
+                    // Get all records for this user and check which ones have the right format
+                    $stmt = $db->prepare("SELECT notes, created_at FROM user_activation_logs WHERE user_id = ? ORDER BY created_at DESC");
+                    $stmt->execute([$userId]);
+                    $allRecords = $stmt->fetchAll();
+
+                    error_log("[VERIFY_EMAIL] Checking " . count($allRecords) . " records for user $userId");
+                    foreach ($allRecords as $record) {
+                        // error_log("[VERIFY_EMAIL] Checking record: " . print_r($record, true));
+                        // Check if notes contain a 6-digit code followed by a pipe
+                        if (preg_match('/^\d{6}\|/', $record['notes'])) {
+                            $result = $record;
+                            // error_log("[VERIFY_EMAIL] Found valid verification code record: " . print_r($result, true));
+                            break;
+                        } else {
+                            error_log("[VERIFY_EMAIL] Record does not match pattern. Notes: " . $record['notes']);
+                        }
+                    }
+                }
+
+                // error_log("[VERIFY_EMAIL] Final query result: " . print_r($result, true));
+
+                if (!$result) {
+                    // If no code exists, check if we are ALREADY trying to resend (to avoid loop)
+                    if (isset($_GET['resend']) && $_GET['resend'] === 'true') {
+                        // Fall through to Resend Logic at bottom of file
+                        error_log("DEBUG: No code found, but Resend logic should handle it.");
+                    } else {
+                        // First visit: Auto-trigger Resend Logic
+                        error_log("DEBUG: No code found. Auto-redirecting to generate one.");
+                        header("Location: verify_email.php?resend=true");
+                        exit;
+                    }
+                } else {
+                    // Extract verification code and expiry time from notes
+                    $notesData = explode('|', $result['notes']);
+                    if (count($notesData) < 2) {
+                        $error = 'Invalid verification data. Please request a new code.';
+                    } else {
+                        $storedCode = trim($notesData[0]);
+                        $expiryTime = $notesData[1];
+
+                        // Check if the code has expired
+                        if (strtotime($expiryTime) < time()) {
+                            $error = 'Verification code has expired. Please request a new code.';
+                        } else {
+                            // Check if the code matches (ensure both are strings)
+                            // FIXED: Use direct comparison with trimming for better reliability
+                            // Additional debugging to see exact values
+                            error_log("DEBUG: Comparing codes. Stored: '$storedCode' (length: " . strlen($storedCode) . "), Entered: '$verificationCode' (length: " . strlen($verificationCode) . ")");
+
+                            // Convert both to strings and trim whitespace
+                            $cleanStoredCode = trim((string) $storedCode);
+                            $cleanEnteredCode = trim((string) $verificationCode);
+
+                            error_log("DEBUG: After cleaning. Stored: '$cleanStoredCode' (length: " . strlen($cleanStoredCode) . "), Entered: '$cleanEnteredCode' (length: " . strlen($cleanEnteredCode) . ")");
+
+                            // Additional check - convert both to integers for numeric comparison
+                            $numericStoredCode = (int) $cleanStoredCode;
+                            $numericEnteredCode = (int) $cleanEnteredCode;
+
+                            error_log("DEBUG: Numeric comparison. Stored: '$numericStoredCode', Entered: '$numericEnteredCode'");
+
+                            // Check if codes match either as strings or as numbers
+                            if ($cleanStoredCode !== $cleanEnteredCode && $numericStoredCode !== $numericEnteredCode) {
+                                error_log("Verification code mismatch. Stored: '$cleanStoredCode', Entered: '$cleanEnteredCode'");
+                                $error = 'Invalid verification code. Please try again.';
+                            } else {
+                                // Mark email as verified
+                                $stmt = $db->prepare("UPDATE users SET email_verified = 1 WHERE id = ?");
+                                $result = $stmt->execute([$userId]);
+
+                                // Check if the update was successful
+                                // Even if rowCount is 0 (same value), we still consider it successful
+                                if ($result) {
+                                    // Log successful verification
+                                    $stmt = $db->prepare("INSERT INTO user_activation_logs (user_id, action) VALUES (?, 'email_verified')");
+                                    $stmt->execute([$userId]);
+
+                                    // Notify admin of new user registration
+                                    if (function_exists('notifyAdminOfNewUser')) {
+                                        notifyAdminOfNewUser($userId);
+                                    }
+
+                                    // Success - email verified, now wait for admin approval
+                                    // Set success message in session and redirect to login
+                                    $_SESSION['login_message'] = 'Email verified successfully! Please wait for admin activation of your account.';
+
+                                    // Update user session data to reflect email verification
+                                    if (isset($_SESSION['user_id']) && $_SESSION['user_id'] == $userId) {
+                                        $_SESSION['email_verified'] = 1;
+                                    }
+
+                                    // Clear verification session to prevent reuse
+                                    unset($_SESSION['verification_user_id']);
+                                    unset($_SESSION['verification_form_submitted']);
+
+                                    // Ensure session data is saved before redirect
+                                    session_write_close();
+                                    header('Location: login.php');
+                                    exit;
+                                } else {
+                                    error_log("Failed to update email_verified status for user $userId");
+                                    $error = 'Verification failed. Please try again.';
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch (Exception $e) {
+                error_log("Error verifying email code: " . $e->getMessage());
+                $error = 'Verification failed. Please try again.';
+            }
+            }
+        }
+    }
+}
+
+// Handle resend code request
+if (isset($_GET['resend']) && $_GET['resend'] === 'true') {
+    if ($pendingMode) {
+        $resendRateLimitKey = "resend_pending_{$pendingRegistrationId}";
+        if (function_exists('checkRateLimit')) {
+            require_once __DIR__ . '/../includes/security.php';
+            if (!checkRateLimit($resendRateLimitKey, 3, 3600)) {
+                $error = 'Too many resend requests. Please wait before requesting another code.';
+            }
+        }
+
+        if (isset($_SESSION['resend_requested']) && $_SESSION['resend_requested'] === true) {
+            header('Location: ' . strtok($_SERVER['REQUEST_URI'], '?'));
+            exit;
+        }
+
+        if (empty($error) && $pendingRegistration) {
+            $_SESSION['resend_requested'] = true;
+            $verificationCode = str_pad(random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
+            $expiryTime = date('Y-m-d H:i:s', strtotime('+24 hours'));
+            $stmt = $db->prepare("UPDATE pending_registrations SET verification_code = ?, verification_expires_at = ? WHERE id = ?");
+            $stmt->execute([$verificationCode, $expiryTime, (int) $pendingRegistrationId]);
+
+            if (function_exists('sendEmail')) {
+                $subject = 'Verify Your Email - Edu EM Platform';
+                $body = "<p>Please use this verification code to continue your registration:</p>
+                    <div style=\"font-size:24px;font-weight:700;letter-spacing:6px;background:#eef2ff;border-radius:10px;padding:12px 16px;display:inline-block;color:#1e40af;\">" . htmlspecialchars($verificationCode) . "</div>
+                    <p>This code expires in 24 hours.</p>";
+                $message = function_exists('buildEmailLayout')
+                    ? buildEmailLayout('Verify Your Email', "Hello " . htmlspecialchars($pendingRegistration['first_name']) . "", $body, '', '', '#2563eb', 'Email verification code')
+                    : $body;
+                sendEmail($pendingRegistration['email'], $subject, $message);
+            }
+
+            $success = 'Verification code sent to your email.';
+            header('Location: ' . strtok($_SERVER['REQUEST_URI'], '?'));
+            exit;
+        }
+    }
+    if (!$pendingMode) {
+    // Rate limiting: Check if user has requested resend recently (max 3 per hour)
+    $resendRateLimitKey = "resend_code_{$userId}";
+    if (function_exists('checkRateLimit')) {
+        require_once __DIR__ . '/../includes/security.php';
+        if (!checkRateLimit($resendRateLimitKey, 3, 3600)) { // 3 resends per hour
+            $error = 'Too many resend requests. Please wait before requesting another code.';
+        }
+    }
+
+    // Prevent multiple resends in same session
+    if (isset($_SESSION['resend_requested']) && $_SESSION['resend_requested'] === true) {
+        // Resend already requested, redirect to prevent multiple requests
+        header('Location: ' . strtok($_SERVER['REQUEST_URI'], '?'));
+        exit;
+    }
+
+    // Only proceed if rate limit check passed
+    if (empty($error)) {
+        // Mark resend as requested
+        $_SESSION['resend_requested'] = true;
+        try {
+            // Get user details
+            $stmt = $db->prepare("SELECT email, first_name, last_name FROM users WHERE id = ?");
+            $stmt->execute([$userId]);
+            $user = $stmt->fetch();
+
+            if ($user) {
+                // Generate new verification code
+                $verificationCode = str_pad(random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
+                $expiryTime = date('Y-m-d H:i:s', strtotime('+24 hours'));
+
+                // Delete any existing email verification records for this user
+                error_log("[VERIFY_EMAIL] Deleting existing verification records for user $userId");
+                $deleteStmt = $db->prepare("DELETE FROM user_activation_logs WHERE user_id = ? AND action = 'email_sent'");
+                $deleteStmt->execute([$userId]);
+                error_log("[VERIFY_EMAIL] Deleted " . $deleteStmt->rowCount() . " records with action");
+
+                // Also delete any records that look like verification codes (fallback for records without action)
+                $deleteStmt2 = $db->prepare("DELETE FROM user_activation_logs WHERE user_id = ? AND notes REGEXP '^[0-9]{6}\\|'");
+                $deleteStmt2->execute([$userId]);
+                error_log("[VERIFY_EMAIL] Deleted " . $deleteStmt2->rowCount() . " records with verification code pattern");
+
+                // Store verification code in database
+                error_log("[VERIFY_EMAIL] Storing verification code for user ID: $userId, Code: $verificationCode, Expiry: $expiryTime");
+                $stmt = $db->prepare("INSERT INTO user_activation_logs (user_id, action, notes, created_at) VALUES (?, 'email_sent', ?, NOW())");
+                if ($stmt->execute([$userId, $verificationCode . '|' . $expiryTime])) {
+                    error_log("[VERIFY_EMAIL] Verification code stored successfully for user $userId");
+                    // Send email with verification code
+                    if (function_exists('sendEmail')) {
+                        $emailSent = sendEmail(
+                            $user['email'],
+                            'Email Verification - Edu EM Platform',
+                            (function () use ($user, $verificationCode) {
+                                $body = "<p>Please verify your email address by entering the code below:</p>
+                                    <div style=\"font-size:24px;font-weight:700;letter-spacing:6px;background:#eef2ff;border-radius:10px;padding:12px 16px;display:inline-block;color:#1e40af;\">" . htmlspecialchars($verificationCode) . "</div>
+                                    <p>This code expires in 24 hours.</p>";
+                                return function_exists('buildEmailLayout')
+                                    ? buildEmailLayout('Email Verification', "Hello " . htmlspecialchars($user['first_name'] . ' ' . $user['last_name']) . "", $body, '', '', '#2563eb', 'Verification code')
+                                    : $body;
+                            })(),
+                            EnvLoader::get('MAIL_FROM_ADDRESS', 'noreply@edu.com'),
+                            'Edu EM Platform'
+                        );
+
+                        if ($emailSent) {
+                            $success = 'New verification code sent to your email.';
+                        } else {
+                            $error = 'Failed to send verification code. Please try again.';
+                        }
+                    } else {
+                        $error = 'Email function not available. Please contact support.';
+                    }
+                } else {
+                    error_log("[VERIFY_EMAIL] Failed to store verification code in database for user $userId");
+                    error_log("[VERIFY_EMAIL] Database error info: " . print_r($stmt->errorInfo(), true));
+                    $error = 'Failed to generate new verification code. Please try again.';
+                }
+            } else {
+                $error = 'User not found.';
+            }
+        } catch (Exception $e) {
+            error_log("Error resending verification code: " . $e->getMessage());
+            $error = 'Failed to resend verification code. Please try again.';
+        }
+    }
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Verification - Edu EM Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
+        }
+
+        .verification-card {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.85);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div class="verification-card rounded-2xl shadow-xl w-full max-w-md p-8">
+        <div class="text-center mb-8">
+            <div class="mx-auto bg-blue-100 text-blue-600 w-16 h-16 rounded-full flex items-center justify-center mb-4">
+                <i class="fas fa-envelope-open-text text-2xl"></i>
+            </div>
+            <h1 class="text-3xl font-bold text-gray-800">Email Verification</h1>
+            <p class="text-gray-600 mt-2">Verify your email address</p>
+        </div>
+
+        <?php if ($error): ?>
+            <div class="bg-red-50 text-red-700 p-3 rounded-lg mb-6 flex items-center">
+                <i class="fas fa-exclamation-circle mr-2"></i>
+                <?php echo htmlspecialchars($error); ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($success): ?>
+            <div class="bg-green-50 text-green-700 p-3 rounded-lg mb-6 flex items-center">
+                <i class="fas fa-check-circle mr-2"></i>
+                <?php echo htmlspecialchars($success); ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($message): ?>
+            <div class="bg-blue-50 text-blue-700 p-3 rounded-lg mb-6 flex items-center">
+                <i class="fas fa-info-circle mr-2"></i>
+                <?php echo htmlspecialchars($message); ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($showVerificationForm): ?>
+            <form method="POST" autocomplete="off">
+                <input type="hidden" name="csrf_token"
+                    value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                <div class="mb-6">
+                    <label for="verification_code" class="block text-sm font-medium text-gray-700 mb-1">Verification
+                        Code</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-key text-gray-400"></i>
+                        </div>
+                        <input type="text" id="verification_code" name="verification_code"
+                            class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+                            placeholder="Enter 6-digit code" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" required>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">Check your email for the verification code</p>
+                </div>
+
+                <button type="submit"
+                    class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 flex items-center justify-center">
+                    <i class="fas fa-check mr-2"></i>
+                    Verify Email
+                </button>
+            </form>
+
+            <div class="mt-6 text-center">
+                <p class="text-sm text-gray-600">
+                    Didn't receive the code?
+                    <a href="?resend=true" class="text-blue-600 hover:text-blue-800 font-medium">Resend Code</a>
+                </p>
+            </div>
+        <?php endif; ?>
+
+        <div class="mt-6 text-center space-y-3">
+            <p class="text-sm text-gray-600">
+                <a href="login.php" class="text-blue-600 hover:text-blue-800 font-medium">
+                    <i class="fas fa-sign-in-alt mr-1"></i>Back to Login
+                </a>
+            </p>
+            <div class="pt-2">
+                <a href="../index.php"
+                    class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white font-semibold rounded-lg transition duration-300 shadow-lg hover:shadow-xl transform hover:scale-105">
+                    <i class="fas fa-home mr-2"></i>
+                    Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

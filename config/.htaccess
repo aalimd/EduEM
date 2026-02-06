@@ -1,0 +1,4 @@
+# Deny access to config directory
+<RequireAll>
+    Require all denied
+</RequireAll>

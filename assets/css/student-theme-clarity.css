@@ -1,0 +1,135 @@
+/**
+ * Student Theme Clarity Layer
+ * Scope: student-facing pages only (body.role-student)
+ * Purpose: keep text/surfaces/forms consistently readable in light and dark modes.
+ */
+
+body.role-student {
+  --student-page-bg: #f8fafc;
+  --student-surface: #ffffff;
+  --student-surface-soft: #f8fafc;
+  --student-border: #e2e8f0;
+  --student-text: #0f172a;
+  --student-muted: #475569;
+  --student-subtle: #64748b;
+  --student-input-bg: #ffffff;
+  --student-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  --student-focus: rgba(37, 99, 235, 0.35);
+}
+
+[data-theme="dark"] body.role-student,
+body.role-student.dark-mode {
+  --student-page-bg: #0b1220;
+  --student-surface: #111b2e;
+  --student-surface-soft: #182235;
+  --student-border: #2d3d57;
+  --student-text: #e5edf8;
+  --student-muted: #b9c7db;
+  --student-subtle: #92a3bc;
+  --student-input-bg: #0f1a2d;
+  --student-shadow: 0 12px 26px rgba(2, 6, 23, 0.35);
+  --student-focus: rgba(147, 197, 253, 0.42);
+}
+
+body.role-student .main-content,
+body.role-student main > .max-w-7xl {
+  color: var(--student-text);
+}
+
+body.role-student .course-card,
+body.role-student .stat-card,
+body.role-student .chart-card,
+body.role-student .assessment-card,
+body.role-student .notification-card,
+body.role-student .profile-card,
+body.role-student .subscription-card,
+body.role-student .plan-card {
+  box-shadow: var(--student-shadow);
+}
+
+[data-theme="dark"] body.role-student .bg-white,
+[data-theme="dark"] body.role-student .bg-gray-50,
+[data-theme="dark"] body.role-student .bg-gray-100,
+[data-theme="dark"] body.role-student .bg-slate-50,
+[data-theme="dark"] body.role-student .bg-slate-100 {
+  background-color: var(--student-surface) !important;
+}
+
+[data-theme="dark"] body.role-student .text-gray-900,
+[data-theme="dark"] body.role-student .text-gray-800,
+[data-theme="dark"] body.role-student .text-slate-900,
+[data-theme="dark"] body.role-student .text-slate-800 {
+  color: var(--student-text) !important;
+}
+
+[data-theme="dark"] body.role-student .text-gray-700,
+[data-theme="dark"] body.role-student .text-gray-600,
+[data-theme="dark"] body.role-student .text-slate-700,
+[data-theme="dark"] body.role-student .text-slate-600 {
+  color: var(--student-muted) !important;
+}
+
+[data-theme="dark"] body.role-student .text-gray-500,
+[data-theme="dark"] body.role-student .text-gray-400,
+[data-theme="dark"] body.role-student .text-slate-500,
+[data-theme="dark"] body.role-student .text-slate-400 {
+  color: var(--student-subtle) !important;
+}
+
+[data-theme="dark"] body.role-student .border,
+[data-theme="dark"] body.role-student .border-gray-100,
+[data-theme="dark"] body.role-student .border-gray-200,
+[data-theme="dark"] body.role-student .border-gray-300,
+[data-theme="dark"] body.role-student .border-slate-200,
+[data-theme="dark"] body.role-student .border-slate-300 {
+  border-color: var(--student-border) !important;
+}
+
+body.role-student input:not([type="checkbox"]):not([type="radio"]),
+body.role-student select,
+body.role-student textarea {
+  background-color: var(--student-input-bg);
+  color: var(--student-text);
+  border-color: var(--student-border);
+}
+
+[data-theme="dark"] body.role-student .alert-success {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border-color: rgba(16, 185, 129, 0.45) !important;
+  color: #86efac !important;
+}
+
+[data-theme="dark"] body.role-student .alert-warning {
+  background: rgba(245, 158, 11, 0.18) !important;
+  border-color: rgba(245, 158, 11, 0.45) !important;
+  color: #fde047 !important;
+}
+
+[data-theme="dark"] body.role-student .alert-error,
+[data-theme="dark"] body.role-student .alert-danger {
+  background: rgba(239, 68, 68, 0.16) !important;
+  border-color: rgba(239, 68, 68, 0.44) !important;
+  color: #fca5a5 !important;
+}
+
+[data-theme="dark"] body.role-student .alert-info {
+  background: rgba(59, 130, 246, 0.16) !important;
+  border-color: rgba(59, 130, 246, 0.44) !important;
+  color: #93c5fd !important;
+}
+
+body.role-student .btn-primary,
+body.role-student .btn-blue,
+body.role-student .btn-green {
+  color: #ffffff !important;
+}
+
+body.role-student a:focus-visible,
+body.role-student button:focus-visible,
+body.role-student input:focus-visible,
+body.role-student select:focus-visible,
+body.role-student textarea:focus-visible {
+  outline: 2px solid var(--student-focus);
+  outline-offset: 2px;
+}
+

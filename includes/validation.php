@@ -1,0 +1,276 @@
+<?php
+/**
+ * Input Validation and Sanitization Helpers
+ * Provides secure input handling as required by security rules
+ */
+
+/**
+ * Sanitize string input
+ * Compatible with PHP 8.0+ (replaces deprecated FILTER_SANITIZE_STRING)
+ */
+function sanitizeString($input, $maxLength = 255)
+{
+    if (!is_string($input)) {
+        return '';
+    }
+
+    $input = trim($input);
+
+    // Remove HTML tags (equivalent to deprecated FILTER_SANITIZE_STRING)
+    $input = strip_tags($input);
+
+    // Remove any remaining null bytes and control characters
+    $input = str_replace(["\0", "\r"], '', $input);
+    $input = substr($input, 0, $maxLength);
+    return $input;
+}
+
+/**
+ * Validate email address
+ */
+function validateEmail($email)
+{
+    return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
+}
+
+/**
+ * Validate username (alphanumeric, underscore, dash only)
+ */
+function validateUsername($username)
+{
+    return preg_match('/^[a-zA-Z0-9_-]{3,50}$/', $username);
+}
+
+/**
+ * Validate password strength
+ */
+function validatePassword($password)
+{
+    // At least 8 characters, 1 uppercase, 1 lowercase, 1 number
+    return strlen($password) >= 8 &&
+        preg_match('/[A-Z]/', $password) &&
+        preg_match('/[a-z]/', $password) &&
+        preg_match('/[0-9]/', $password);
+}
+
+/**
+ * Validate course directory name
+ */
+function validateDirectoryName($name)
+{
+    // Only allow letters, numbers, hyphens, underscores
+    return preg_match('/^[a-zA-Z0-9_-]{1,100}$/', $name) && strlen($name) > 0;
+}
+
+/**
+ * Sanitize HTML content (basic)
+ */
+function sanitizeHtml($html)
+{
+    // Allow only basic HTML tags
+    $allowed_tags = '<p><br><strong><em><u><h1><h2><h3><h4><h5><h6><ul><ol><li><a><img>';
+    $html = strip_tags($html, $allowed_tags);
+
+    // Remove dangerous attributes (event handlers like onclick, onload, etc.)
+    $html = preg_replace('/\s+on[a-z]+\s*=\s*[\'"][^\'"]*[\'"]/i', '', $html);
+    $html = preg_replace('/\s+on[a-z]+\s*=\s*[^>\s]+/i', '', $html);
+
+    // Remove javascript: protocol in href and src
+    $html = preg_replace('/\s+href\s*=\s*[\'"]\s*javascript:[^\'"]*[\'"]/i', ' href="#"', $html);
+    $html = preg_replace('/\s+src\s*=\s*[\'"]\s*javascript:[^\'"]*[\'"]/i', ' src=""', $html);
+
+    return $html;
+}
+
+/**
+ * Validate numeric input
+ */
+function validateNumeric($input, $min = null, $max = null)
+{
+    if (!is_numeric($input)) {
+        return false;
+    }
+
+    $num = (float) $input;
+
+    if ($min !== null && $num < $min) {
+        return false;
+    }
+
+    if ($max !== null && $num > $max) {
+        return false;
+    }
+
+    return true;
+}
+
+/**
+ * Validate required fields
+ */
+function validateRequired($fields)
+{
+    $errors = [];
+
+    foreach ($fields as $field => $value) {
+        if (empty(trim($value))) {
+            $errors[] = ucfirst(str_replace('_', ' ', $field)) . ' is required';
+        }
+    }
+
+    return $errors;
+}
+
+/**
+ * Clean array input (for multiple selections)
+ */
+function cleanArrayInput($input)
+{
+    if (!is_array($input)) {
+        return [];
+    }
+
+    return array_map(function ($item) {
+        return sanitizeString($item);
+    }, array_filter($input));
+}
+
+/**
+ * Validate file upload
+ */
+function validateFileUpload($file, $allowedTypes = ['jpg', 'jpeg', 'png', 'gif', 'pdf'], $maxSize = null)
+{
+    // Auto-detect upload limit if not specified
+    if ($maxSize === null) {
+        $uploadMax = ini_get('upload_max_filesize');
+        $postMax = ini_get('post_max_size');
+
+        // Helper to convert size string to bytes
+        $convertToBytes = function ($val) {
+            $val = trim($val);
+            $last = strtolower($val[strlen($val) - 1]);
+            $val = (int) $val;
+            switch ($last) {
+                case 'g':
+                    $val *= 1024;
+                case 'm':
+                    $val *= 1024;
+                case 'k':
+                    $val *= 1024;
+            }
+            return $val;
+        };
+
+        $maxSize = min(
+            $convertToBytes($uploadMax),
+            $convertToBytes($postMax),
+            5242880 // 5MB fallback
+        );
+    }
+
+    $errors = [];
+
+    if ($file['error'] !== UPLOAD_ERR_OK) {
+        $errors[] = 'File upload failed';
+        return $errors;
+    }
+
+    // Check file size
+    if ($file['size'] > $maxSize) {
+        $errors[] = 'File size exceeds limit (' . round($maxSize / 1024 / 1024, 1) . 'MB)';
+    }
+
+    // Check file type
+    $fileExt = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+    if (!in_array($fileExt, $allowedTypes)) {
+        $errors[] = 'File type not allowed. Allowed types: ' . implode(', ', $allowedTypes);
+    }
+
+    // Check if file is actually uploaded
+    if (!is_uploaded_file($file['tmp_name'])) {
+        $errors[] = 'Invalid file upload';
+    }
+
+    return $errors;
+}
+
+/**
+ * Generate secure filename
+ */
+function generateSecureFilename($originalName)
+{
+    $ext = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
+    $basename = pathinfo($originalName, PATHINFO_FILENAME);
+
+    // Clean basename
+    $basename = preg_replace('/[^a-zA-Z0-9_-]/', '', $basename);
+    $basename = substr($basename, 0, 50); // Limit length
+
+    // Add timestamp for uniqueness
+    $timestamp = date('YmdHis');
+    $random = bin2hex(random_bytes(4));
+
+    return $basename . '_' . $timestamp . '_' . $random . '.' . $ext;
+}
+
+/**
+ * Validate external URL for file links
+ * Supports Google Drive, OneDrive, and general HTTPS URLs
+ */
+function validateExternalUrl($url)
+{
+    if (empty($url)) {
+        return ['valid' => false, 'error' => 'URL is required'];
+    }
+
+    // Basic URL format validation
+    if (!filter_var($url, FILTER_VALIDATE_URL)) {
+        return ['valid' => false, 'error' => 'Invalid URL format'];
+    }
+
+    // Only allow HTTPS URLs for security
+    $parsedUrl = parse_url($url);
+    if (!isset($parsedUrl['scheme']) || strtolower($parsedUrl['scheme']) !== 'https') {
+        return ['valid' => false, 'error' => 'Only HTTPS URLs are allowed for security'];
+    }
+
+    // Check for common file sharing services
+    $host = strtolower($parsedUrl['host'] ?? '');
+    
+    // Google Drive links
+    if (strpos($host, 'drive.google.com') !== false || strpos($host, 'docs.google.com') !== false) {
+        // Check if it's a sharing link (contains /file/d/ or /open?id=)
+        if (strpos($url, '/file/d/') !== false || strpos($url, '/open?id=') !== false || strpos($url, '/uc?export=download') !== false) {
+            return ['valid' => true, 'type' => 'google_drive'];
+        }
+        return ['valid' => true, 'type' => 'google_drive', 'warning' => 'Make sure the Google Drive link is set to "Anyone with the link can view"'];
+    }
+
+    // OneDrive links
+    if (strpos($host, 'onedrive.live.com') !== false || strpos($host, '1drv.ms') !== false || strpos($host, 'sharepoint.com') !== false) {
+        return ['valid' => true, 'type' => 'onedrive', 'warning' => 'Make sure the OneDrive link is set to "Anyone with the link can view"'];
+    }
+
+    // Dropbox links
+    if (strpos($host, 'dropbox.com') !== false) {
+        return ['valid' => true, 'type' => 'dropbox', 'warning' => 'Make sure the Dropbox link is set to "Anyone with the link can view"'];
+    }
+
+    // General HTTPS URL (allow any secure URL)
+    return ['valid' => true, 'type' => 'general'];
+}
+
+/**
+ * Normalize Google Drive URL to direct download format (if possible)
+ */
+function normalizeGoogleDriveUrl($url)
+{
+    // Convert Google Drive view link to download link if possible
+    // Format: https://drive.google.com/file/d/FILE_ID/view -> https://drive.google.com/uc?export=download&id=FILE_ID
+    if (preg_match('/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/', $url, $matches)) {
+        return 'https://drive.google.com/uc?export=download&id=' . $matches[1];
+    }
+    
+    // Already in download format or open format
+    return $url;
+}
+?>

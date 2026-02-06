@@ -1,0 +1,660 @@
+<?php
+/**
+ * Email Functions
+ * Handles email sending and user activation with SMTP support
+ */
+
+require_once __DIR__ . '/../config/env.php';
+
+/**
+ * Send email using SMTP with enhanced security
+ */
+function sendEmail($to, $subject, $message, $fromEmail = null, $fromName = null)
+{
+    try {
+        // Validate email address
+        if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
+            error_log("Invalid email address: " . $to);
+            return false;
+        }
+
+        // Set default from email and name for Hostinger
+        if ($fromEmail === null) {
+            $fromEmail = EnvLoader::get('MAIL_FROM_ADDRESS', 'noreply@aalimd.com');
+        }
+        if ($fromName === null) {
+            $fromName = EnvLoader::get('MAIL_FROM_NAME', 'Edu EM Platform');
+        }
+
+        // Get SMTP settings with Hostinger defaults
+        $mailHost = EnvLoader::get('MAIL_HOST', 'smtp.hostinger.com');
+        $mailPort = (int) EnvLoader::get('MAIL_PORT', 587);
+        $mailUsername = EnvLoader::get('MAIL_USERNAME', 'noreply@aalimd.com');
+        $mailPassword = EnvLoader::get('MAIL_PASSWORD', '');
+        $mailEncryption = EnvLoader::get('MAIL_ENCRYPTION', 'tls');
+        $mailMailer = strtolower(trim((string) EnvLoader::get('MAIL_MAILER', 'mail')));
+        $mailDebug = strtolower(trim((string) EnvLoader::get('MAIL_DEBUG', '')));
+
+        // Sanitize inputs
+        $to = filter_var($to, FILTER_SANITIZE_EMAIL);
+        $subject = trim(preg_replace('/[\r\n]+/', ' ', strip_tags((string) $subject)));
+        $fromEmail = filter_var($fromEmail, FILTER_SANITIZE_EMAIL);
+        $fromName = trim(preg_replace('/[\r\n]+/', ' ', strip_tags((string) $fromName)));
+
+        $phpMailerBase = __DIR__ . '/PHPMailer/src';
+        $phpMailerFiles = [
+            $phpMailerBase . '/Exception.php',
+            $phpMailerBase . '/PHPMailer.php',
+            $phpMailerBase . '/SMTP.php',
+        ];
+        foreach ($phpMailerFiles as $f) {
+            if (is_file($f)) {
+                require_once $f;
+            }
+        }
+
+        $debugFlag = strtolower((string) EnvLoader::get('APP_DEBUG', 'false'));
+        $debugEnabled = $mailDebug !== '' ? in_array($mailDebug, ['1', 'true', 'yes', 'on'], true) : in_array($debugFlag, ['1', 'true', 'yes', 'on'], true);
+
+        $smtpAttempt = function ($host, $port, $username, $password, $encryption) use ($to, $subject, $message, $fromEmail, $fromName, $debugEnabled) {
+            if (!class_exists('\PHPMailer\PHPMailer\PHPMailer')) {
+                return false;
+            }
+            if (empty($host) || empty($port) || empty($username) || empty($password)) {
+                return false;
+            }
+
+            $mail = new \PHPMailer\PHPMailer\PHPMailer(true);
+            $mail->Encoding = 'base64';
+            $mail->isSMTP();
+            $mail->Host = $host;
+            $mail->Port = (int) $port;
+            $mail->SMTPAuth = true;
+            $mail->Username = $username;
+            $mail->Password = $password;
+
+            $enc = strtolower(trim((string) $encryption));
+            if ($enc === 'tls' || $enc === 'starttls') {
+                $mail->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
+            } elseif ($enc === 'ssl' || $enc === 'smtps') {
+                $mail->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS;
+            } else {
+                $mail->SMTPSecure = '';
+            }
+
+            $mail->SMTPAutoTLS = true;
+            $mail->CharSet = 'UTF-8';
+            $mail->isHTML(true);
+            $mail->setFrom($fromEmail, $fromName);
+            $mail->addReplyTo($fromEmail, $fromName);
+            $mail->Sender = $fromEmail;
+            $mail->addAddress($to);
+            $mail->Subject = $subject;
+            $mail->Body = (string) $message;
+            $mail->AltBody = trim((string) preg_replace('/\s+/', ' ', strip_tags((string) $message)));
+
+            // Debug output to error_log only, never to browser
+            if ($debugEnabled) {
+                $mail->SMTPDebug = 2;
+                $mail->Debugoutput = function ($str, $level) {
+                    error_log("SMTP Debug [$level]: $str");
+                };
+            } else {
+                $mail->SMTPDebug = 0;
+            }
+            return $mail->send();
+        };
+
+        if ($mailMailer === 'smtp') {
+            try {
+                if ($smtpAttempt($mailHost, $mailPort, $mailUsername, $mailPassword, $mailEncryption)) {
+                    return true;
+                }
+            } catch (Throwable $e) {
+                error_log("Primary SMTP send failed: " . $e->getMessage());
+            }
+
+            $backupHost = EnvLoader::get('MAIL_BACKUP_HOST', '');
+            $backupPort = (int) EnvLoader::get('MAIL_BACKUP_PORT', 587);
+            $backupUsername = EnvLoader::get('MAIL_BACKUP_USERNAME', '');
+            $backupPassword = EnvLoader::get('MAIL_BACKUP_PASSWORD', '');
+            $backupEncryption = EnvLoader::get('MAIL_BACKUP_ENCRYPTION', 'tls');
+
+            try {
+                if ($smtpAttempt($backupHost, $backupPort, $backupUsername, $backupPassword, $backupEncryption)) {
+                    return true;
+                }
+            } catch (Throwable $e) {
+                error_log("Backup SMTP send failed: " . $e->getMessage());
+            }
+        }
+
+        $headers = [
+            'MIME-Version: 1.0',
+            'Content-type: text/html; charset=UTF-8',
+            'From: ' . $fromName . ' <' . $fromEmail . '>',
+            'Reply-To: ' . $fromEmail,
+            'X-Mailer: PHP/' . phpversion()
+        ];
+
+        $headerString = implode("\r\n", $headers);
+        $additionalParams = '-f' . $fromEmail;
+        return mail($to, $subject, $message, $headerString, $additionalParams);
+
+    } catch (Exception $e) {
+        error_log("Email sending failed: " . $e->getMessage());
+        return false;
+    }
+}
+
+function buildEmailLayout($title, $greeting, $bodyHtml, $ctaLabel = '', $ctaUrl = '', $accentColor = '#2563eb', $preheader = '')
+{
+    $safeTitle = htmlspecialchars((string) $title, ENT_QUOTES, 'UTF-8');
+    $safeGreeting = htmlspecialchars((string) $greeting, ENT_QUOTES, 'UTF-8');
+    $safePreheader = htmlspecialchars((string) $preheader, ENT_QUOTES, 'UTF-8');
+    $buttonHtml = '';
+    if (!empty($ctaLabel) && !empty($ctaUrl)) {
+        $safeLabel = htmlspecialchars((string) $ctaLabel, ENT_QUOTES, 'UTF-8');
+        $safeUrl = htmlspecialchars((string) $ctaUrl, ENT_QUOTES, 'UTF-8');
+        $buttonHtml = "
+            <div style=\"margin: 24px 0;\">
+                <a href=\"{$safeUrl}\" style=\"display:inline-block;background:{$accentColor};color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:600;\">{$safeLabel}</a>
+            </div>
+            <div style=\"font-size:12px;color:#64748b;word-break:break-word;\">
+                {$safeUrl}
+            </div>
+        ";
+    }
+
+    return "
+    <html>
+    <head>
+        <meta charset=\"UTF-8\">
+        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">
+        <title>{$safeTitle}</title>
+    </head>
+    <body style=\"margin:0;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#0f172a;\">
+        <div style=\"display:none;max-height:0;overflow:hidden;font-size:1px;color:#f1f5f9;line-height:1px;opacity:0;\">{$safePreheader}</div>
+        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#f1f5f9;padding:24px 0;\">
+            <tr>
+                <td align=\"center\">
+                    <table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;width:100%;background:#ffffff;border-radius:16px;box-shadow:0 12px 30px rgba(15,23,42,0.08);overflow:hidden;\">
+                        <tr>
+                            <td style=\"padding:24px 28px;background:{$accentColor};color:#ffffff;\">
+                                <div style=\"font-size:18px;font-weight:700;\">{$safeTitle}</div>
+                                <div style=\"font-size:13px;opacity:0.9;margin-top:6px;\">{$safeGreeting}</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style=\"padding:28px;line-height:1.7;font-size:15px;color:#0f172a;\">
+                                {$bodyHtml}
+                                {$buttonHtml}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style=\"padding:18px 28px;background:#f8fafc;font-size:12px;color:#64748b;\">
+                                <div>Edu EM Platform</div>
+                                <div style=\"margin-top:6px;\">If you did not request this email, you can safely ignore it.</div>
+                            </td>
+                        </tr>
+                    </table>
+                    <div style=\"font-size:11px;color:#94a3b8;margin-top:12px;\">© " . date('Y') . " Edu EM Platform</div>
+                </td>
+            </tr>
+        </table>
+    </body>
+    </html>
+    ";
+}
+
+/**
+ * Send welcome email to new user
+ */
+function sendWelcomeEmail($userEmail, $userName, $verificationToken = null)
+{
+    $subject = 'Welcome to Edu EM Platform!';
+
+    $ctaUrl = '';
+    $ctaLabel = '';
+    $body = "<p>Welcome to Edu EM Platform. We’re glad to have you on board.</p>
+        <p>You can now access your dashboard and start exploring courses.</p>";
+    if ($verificationToken) {
+        $ctaUrl = EnvLoader::get('APP_URL', 'http://localhost/Edu') . "/auth/verify_email.php?token={$verificationToken}";
+        $ctaLabel = 'Verify Email';
+        $body .= "<p>To activate your account, please verify your email address.</p>";
+    }
+
+    $message = buildEmailLayout(
+        'Welcome to Edu EM Platform',
+        "Hello {$userName}",
+        $body,
+        $ctaLabel,
+        $ctaUrl,
+        '#2563eb',
+        'Welcome to Edu EM Platform'
+    );
+
+    return sendEmail($userEmail, $subject, $message);
+}
+
+/**
+ * Send email verification
+ */
+function sendVerificationEmail($userEmail, $userName, $verificationToken)
+{
+    $subject = 'Verify Your Email - Edu EM Platform';
+
+    $verificationUrl = EnvLoader::get('APP_URL', 'http://localhost/Edu') . "/auth/verify_email.php?token={$verificationToken}";
+
+    $body = "<p>Use the button below to verify your email address.</p>
+        <p>This link expires in 24 hours.</p>";
+    $message = buildEmailLayout(
+        'Verify Your Email',
+        "Hello {$userName}",
+        $body,
+        'Verify Email',
+        $verificationUrl,
+        '#2563eb',
+        'Verify your email to activate your account'
+    );
+
+    return sendEmail($userEmail, $subject, $message);
+}
+
+/**
+ * Send password reset email
+ */
+function sendPasswordResetEmail($userEmail, $userName, $resetToken)
+{
+    $subject = 'Reset Your Password - Edu EM Platform';
+
+    $resetUrl = EnvLoader::get('APP_URL', 'http://localhost/Edu') . "/auth/reset_password.php?token={$resetToken}";
+
+    $body = "<p>You requested a password reset. Use the button below to set a new password.</p>
+        <p>This link expires in 1 hour.</p>";
+    $message = buildEmailLayout(
+        'Password Reset',
+        "Hello {$userName}",
+        $body,
+        'Reset Password',
+        $resetUrl,
+        '#dc2626',
+        'Reset your password'
+    );
+
+    return sendEmail($userEmail, $subject, $message);
+}
+
+/**
+ * Send account activation notification
+ */
+function sendAccountActivatedEmail($userEmail, $userName)
+{
+    $subject = 'Account Activated - Edu EM Platform';
+
+    $loginUrl = EnvLoader::get('APP_URL', 'http://localhost/Edu') . "/auth/login.php";
+    $body = "<p>Your account has been activated and is ready to use.</p>
+        <p>Log in to access your courses and dashboard.</p>";
+    $message = buildEmailLayout(
+        'Account Activated',
+        "Hello {$userName}",
+        $body,
+        'Login',
+        $loginUrl,
+        '#16a34a',
+        'Your account is now active'
+    );
+
+    return sendEmail($userEmail, $subject, $message);
+}
+
+/**
+ * Send account rejection notification
+ */
+function sendAccountRejectedEmail($userEmail, $userName, $reason = '')
+{
+    $subject = 'Account Registration Update - Edu EM Platform';
+
+    $reasonHtml = $reason ? "<p><strong>Reason:</strong> " . htmlspecialchars($reason, ENT_QUOTES, 'UTF-8') . "</p>" : '';
+    $body = "<p>Your registration request could not be approved at this time.</p>{$reasonHtml}<p>If you believe this is an error, please contact support.</p>";
+    $message = buildEmailLayout(
+        'Registration Update',
+        "Hello {$userName}",
+        $body,
+        '',
+        '',
+        '#dc2626',
+        'Registration update'
+    );
+
+    return sendEmail($userEmail, $subject, $message);
+}
+
+/**
+ * Send admin notification
+ */
+function sendAdminNotification($adminEmail, $subject, $message)
+{
+    $fromEmail = EnvLoader::get('MAIL_FROM_ADDRESS', 'noreply@aalimd.com');
+    $fromName = EnvLoader::get('MAIL_FROM_NAME', 'Edu EM Platform');
+    return sendEmail($adminEmail, 'ADMIN: ' . $subject, $message, $fromEmail, $fromName);
+}
+
+/**
+ * Send course completion notification
+ */
+function sendCourseCompletionEmail($userEmail, $userName, $courseName)
+{
+    $subject = 'Course Completed - Edu EM Platform';
+
+    $dashboardUrl = EnvLoader::get('APP_URL', 'http://localhost/Edu') . "/student/dashboard.php";
+    $body = "<p>You have successfully completed <strong>" . htmlspecialchars((string) $courseName, ENT_QUOTES, 'UTF-8') . "</strong>.</p>
+        <p>Your certificate is available in your dashboard.</p>";
+    $message = buildEmailLayout(
+        'Course Completed',
+        "Congratulations {$userName}",
+        $body,
+        'View Dashboard',
+        $dashboardUrl,
+        '#16a34a',
+        'Course completion'
+    );
+
+    return sendEmail($userEmail, $subject, $message);
+}
+
+/**
+ * Approve user account and assign default subscription
+ * @param int $userId User ID to approve
+ * @param int $adminId Admin ID performing the approval
+ * @param string $notes Optional approval notes
+ * @return bool Success status
+ */
+function approveUserAccount($userId, $adminId, $notes = '')
+{
+    try {
+        $db = getDB();
+        $db->beginTransaction();
+
+        // Check if user has a pending subscription from registration
+        $stmt = $db->prepare("SELECT subscription_status, current_plan_id FROM users WHERE id = ?");
+        $stmt->execute([$userId]);
+        $userData = $stmt->fetch();
+
+        $hasPendingSubscription = ($userData['subscription_status'] === 'pending' && $userData['current_plan_id']);
+
+        if ($hasPendingSubscription) {
+            // User registered with subscription but no payment methods - activate their chosen plan
+            require_once __DIR__ . '/subscription_functions.php';
+
+            // Get the plan details to check if it's free or paid
+            $plans = getSubscriptionPlans();
+            $userPlan = null;
+            foreach ($plans as $plan) {
+                if ($plan['id'] == $userData['current_plan_id']) {
+                    $userPlan = $plan;
+                    break;
+                }
+            }
+
+            if ($userPlan && $userPlan['price'] == 0) {
+                // Free plan - activate immediately
+                // Create the subscription record
+                if (!createUserSubscription($userId, $userData['current_plan_id'], 'paid')) {
+                    throw new Exception('Failed to create subscription record for free plan.');
+                }
+
+                $stmt = $db->prepare("UPDATE users SET admin_approved = 1, is_active = 1, subscription_status = 'active' WHERE id = ?");
+                $stmt->execute([$userId]);
+            } else {
+                $planPrice = (float) ($userPlan['price'] ?? 0);
+                $planName = $userPlan['name'] ?? '';
+                $planCurrency = $userPlan['currency'] ?? '';
+
+                $stmt = $db->prepare("
+                    SELECT id
+                    FROM payment_transactions
+                    WHERE user_id = ? AND status = 'completed'
+                    AND (subscription_id IS NOT NULL OR description LIKE ?)
+                    AND amount >= ?
+                    AND (currency = ? OR ? = '')
+                    ORDER BY created_at DESC
+                    LIMIT 1
+                ");
+                $stmt->execute([$userId, '%' . $planName . '%', $planPrice, $planCurrency, $planCurrency]);
+                $transactionId = $stmt->fetchColumn();
+
+                if (!$transactionId) {
+                    throw new Exception('Cannot activate paid plan without a completed payment.');
+                }
+
+                if (!createUserSubscription($userId, $userData['current_plan_id'], 'paid')) {
+                    throw new Exception('Failed to create subscription record for paid plan.');
+                }
+
+                $stmt = $db->prepare("UPDATE users SET admin_approved = 1, is_active = 1, subscription_status = 'active' WHERE id = ?");
+                $stmt->execute([$userId]);
+            }
+
+            // Log the subscription activation
+            $stmt = $db->prepare("INSERT INTO user_activation_logs (user_id, action, performed_by, notes) VALUES (?, 'admin_approved', ?, ?)");
+            $stmt->execute([$userId, $adminId, 'User subscription activated during admin approval']);
+
+        } else {
+            // Standard user approval without subscription
+            $stmt = $db->prepare("UPDATE users SET admin_approved = 1, is_active = 1 WHERE id = ?");
+            $stmt->execute([$userId]);
+
+            // Assign default subscription plan if no subscription exists
+            $defaultPlanId = getSystemSetting('default_subscription_plan', '1');
+            if ($defaultPlanId && function_exists('assignUserSubscription')) {
+                $subscriptionAssigned = assignUserSubscription($userId, $defaultPlanId, 'admin_approval');
+                if (!$subscriptionAssigned) {
+                    error_log("Warning: Failed to assign default subscription to user $userId");
+                }
+            }
+        }
+
+        // Log the approval
+        $stmt = $db->prepare("INSERT INTO user_activation_logs (user_id, action, performed_by, notes) VALUES (?, 'admin_approved', ?, ?)");
+        $stmt->execute([$userId, $adminId, $notes]);
+
+        $db->commit();
+
+        // Send approval email to user
+        $stmt = $db->prepare("SELECT email, first_name, last_name FROM users WHERE id = ?");
+        $stmt->execute([$userId]);
+        $user = $stmt->fetch();
+
+        if ($user) {
+            sendAccountActivatedEmail($user['email'], $user['first_name'] . ' ' . $user['last_name']);
+        }
+
+        return true;
+
+    } catch (Exception $e) {
+        if (isset($db)) {
+            $db->rollBack();
+        }
+        error_log("Error approving user account: " . $e->getMessage());
+        return false;
+    }
+}
+
+/**
+ * Force activate user account (bypass email verification) and assign default subscription
+ * @param int $userId User ID to activate
+ * @param int $adminId Admin ID performing the activation
+ * @param string $notes Optional activation notes
+ * @return bool Success status
+ */
+function forceActivateUserAccount($userId, $adminId, $notes = '')
+{
+    try {
+        $db = getDB();
+        $db->beginTransaction();
+
+        // Force activate user account
+        $stmt = $db->prepare("UPDATE users SET email_verified = 1, admin_approved = 1, is_active = 1 WHERE id = ?");
+        $stmt->execute([$userId]);
+
+        // Log the force activation
+        $stmt = $db->prepare("INSERT INTO user_activation_logs (user_id, action, performed_by, notes) VALUES (?, 'auto_activated', ?, ?)");
+        $stmt->execute([$userId, $adminId, $notes]);
+
+        // Assign default subscription plan
+        $defaultPlanId = getSystemSetting('default_subscription_plan', '1');
+        if ($defaultPlanId && function_exists('assignUserSubscription')) {
+            $subscriptionAssigned = assignUserSubscription($userId, $defaultPlanId, 'admin_force_activation');
+            if (!$subscriptionAssigned) {
+                error_log("Warning: Failed to assign default subscription to user $userId");
+            }
+        }
+
+        $db->commit();
+
+        // Send activation email to user
+        $stmt = $db->prepare("SELECT email, first_name, last_name FROM users WHERE id = ?");
+        $stmt->execute([$userId]);
+        $user = $stmt->fetch();
+
+        if ($user) {
+            sendAccountActivatedEmail($user['email'], $user['first_name'] . ' ' . $user['last_name']);
+        }
+
+        return true;
+
+    } catch (Exception $e) {
+        if (isset($db)) {
+            $db->rollBack();
+        }
+        error_log("Error force activating user account: " . $e->getMessage());
+        return false;
+    }
+}
+
+/**
+ * Reject user account
+ * @param int $userId User ID to reject
+ * @param int $adminId Admin ID performing the rejection
+ * @param string $notes Optional rejection notes
+ * @return bool Success status
+ */
+
+function rejectUserAccount($userId, $adminId, $notes = '')
+{
+    try {
+        $db = getDB();
+        $db->beginTransaction();
+
+        // Update user rejection status
+        $stmt = $db->prepare("UPDATE users SET admin_approved = 0, is_active = 0 WHERE id = ?");
+        $stmt->execute([$userId]);
+
+        // Log the rejection
+        $stmt = $db->prepare("INSERT INTO user_activation_logs (user_id, action, performed_by, notes) VALUES (?, 'admin_rejected', ?, ?)");
+        $stmt->execute([$userId, $adminId, $notes]);
+
+        $db->commit();
+
+        // Send rejection email to user
+        $stmt = $db->prepare("SELECT email, first_name, last_name FROM users WHERE id = ?");
+        $stmt->execute([$userId]);
+        $user = $stmt->fetch();
+
+        if ($user) {
+            sendAccountRejectedEmail($user['email'], $user['first_name'] . ' ' . $user['last_name'], $notes);
+        }
+
+        return true;
+
+    } catch (Exception $e) {
+        if (isset($db)) {
+            $db->rollBack();
+        }
+        error_log("Error rejecting user account: " . $e->getMessage());
+        return false;
+    }
+}
+
+/**
+ * Notify admin of new user registration
+ * @param int $userId User ID that just verified their email
+ * @return bool True on success, false on failure
+ */
+function notifyAdminOfNewUser($userId)
+{
+    try {
+        $db = getDB();
+
+        // Get user details
+        $stmt = $db->prepare("SELECT username, email, first_name, last_name, created_at FROM users WHERE id = ?");
+        $stmt->execute([$userId]);
+        $user = $stmt->fetch();
+
+        if (!$user) {
+            return false;
+        }
+
+        // Get admin emails
+        $stmt = $db->prepare("SELECT email FROM users WHERE role = 'admin' AND is_active = 1");
+        $stmt->execute();
+        $admins = $stmt->fetchAll();
+
+        if (empty($admins)) {
+            return false;
+        }
+
+        $subject = 'New User Registration - Admin Approval Required';
+        $userName = $user['first_name'] . ' ' . $user['last_name'];
+
+        $message = '
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <title>New User Registration</title>
+            <style>
+                body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+                .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+                .header { background: #28a745; color: white; padding: 20px; text-align: center; }
+                .content { padding: 20px; background: #f9f9f9; }
+                .user-info { background: white; padding: 15px; border-left: 4px solid #28a745; margin: 15px 0; }
+            </style>
+        </head>
+        <body>
+            <div class="container">
+                <div class="header">
+                    <h1>New User Registration</h1>
+                </div>
+                <div class="content">
+                    <h2>New User Requires Approval</h2>
+                    <p>A new user has registered and requires admin approval:</p>
+                    <div class="user-info">
+                        <strong>Name:</strong> ' . htmlspecialchars($userName) . '<br>
+                        <strong>Username:</strong> ' . htmlspecialchars($user['username']) . '<br>
+                        <strong>Email:</strong> ' . htmlspecialchars($user['email']) . '<br>
+                        <strong>Registration Date:</strong> ' . $user['created_at'] . '
+                    </div>
+                    <p>Please log in to the admin panel to approve or reject this user.</p>
+                    <p>Best regards,<br>Edu EM Platform System</p>
+                </div>
+            </div>
+        </body>
+        </html>';
+
+        $success = true;
+        foreach ($admins as $admin) {
+            if (!sendEmail($admin['email'], $subject, $message)) {
+                $success = false;
+            }
+        }
+
+        return $success;
+
+    } catch (Exception $e) {
+        error_log("Error notifying admin of new user: " . $e->getMessage());
+        return false;
+    }
+}
+?>

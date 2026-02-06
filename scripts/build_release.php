@@ -1,0 +1,103 @@
+<?php
+declare(strict_types=1);
+
+function ensureDir(string $path): void
+{
+    if (!is_dir($path)) {
+        if (!mkdir($path, 0755, true) && !is_dir($path)) {
+            throw new RuntimeException("Failed to create directory: $path");
+        }
+    }
+}
+
+function shouldExclude(string $relPath): bool
+{
+    $relPath = str_replace('\\', '/', $relPath);
+
+    $exact = [
+        '.env',
+        'install/.installed',
+        'install/.rate_limits',
+        'install/install_log.txt',
+        'edu_platform.db',
+    ];
+    if (in_array($relPath, $exact, true)) return true;
+
+    $prefixes = [
+        '.trae/',
+        '.cursor/',
+        '.qoder/',
+        'tmp/',
+        'backups/',
+        'reports/',
+    ];
+    foreach ($prefixes as $p) {
+        if (str_starts_with($relPath, $p)) return true;
+    }
+
+    if (str_starts_with($relPath, 'logs/')) {
+        if ($relPath === 'logs/.htaccess') return false;
+        return true;
+    }
+
+    return false;
+}
+
+function addFolderToZip(ZipArchive $zip, string $rootDir, string $folder, array &$added): void
+{
+    $iterator = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS),
+        RecursiveIteratorIterator::SELF_FIRST
+    );
+
+    foreach ($iterator as $fileInfo) {
+        $absPath = $fileInfo->getPathname();
+        $relPath = ltrim(str_replace($rootDir, '', $absPath), DIRECTORY_SEPARATOR);
+        $relPath = str_replace(DIRECTORY_SEPARATOR, '/', $relPath);
+
+        if ($relPath === '') continue;
+        if (shouldExclude($relPath)) continue;
+
+        if ($fileInfo->isDir()) {
+            if (!isset($added[$relPath])) {
+                $zip->addEmptyDir($relPath);
+                $added[$relPath] = true;
+            }
+            continue;
+        }
+
+        if (!isset($added[$relPath])) {
+            $zip->addFile($absPath, $relPath);
+            $added[$relPath] = true;
+        }
+    }
+}
+
+$rootDir = realpath(__DIR__ . '/..');
+if (!$rootDir) {
+    fwrite(STDERR, "Unable to resolve project root.\n");
+    exit(1);
+}
+
+$releaseDir = $rootDir . DIRECTORY_SEPARATOR . 'release';
+ensureDir($releaseDir);
+
+$stamp = date('Ymd_His');
+$zipPath = $releaseDir . DIRECTORY_SEPARATOR . "EduBasic_release_$stamp.zip";
+
+$zip = new ZipArchive();
+$res = $zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE);
+if ($res !== true) {
+    fwrite(STDERR, "Failed to create zip: $zipPath\n");
+    exit(1);
+}
+
+$added = [];
+addFolderToZip($zip, $rootDir, $rootDir, $added);
+
+$zip->close();
+
+echo "OK\n";
+echo "ZIP=$zipPath\n";
+echo "NOTE=Upload this zip to hosting, then open /install/\n";
+

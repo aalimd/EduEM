@@ -1,0 +1,121 @@
+<?php
+/**
+ * Database backup script for Hostinger cron jobs
+ * This script should be run via cron job for automated backups
+ * 
+ * ⚠️ IMPORTANT: Database credentials must be set in .env file
+ * ⚠️ Never hardcode credentials in this file
+ */
+
+// Load environment configuration
+require_once __DIR__ . '/../config/env.php';
+require_once __DIR__ . '/../config/db.php';
+
+// Use database constants from db.php (which reads from .env)
+// These are already defined by db.php, but we'll use them directly
+if (!defined('DB_HOST') || !defined('DB_USER') || !defined('DB_NAME')) {
+    error_log("Backup script error: Database configuration not found. Please set DB_HOST, DB_USER, DB_PASS, and DB_NAME in .env file.");
+    die("Database configuration error. Please set database credentials in .env file.\n");
+}
+
+// Get password from environment (not from constant for security)
+$db_pass = EnvLoader::get('DB_PASS');
+if ($db_pass === null) {
+    error_log("Backup script error: DB_PASS not set in .env file.");
+    die("Database password not configured. Please set DB_PASS in .env file.\n");
+}
+
+// Backup directory
+$backup_dir = __DIR__ . '/../backups';
+if (!file_exists($backup_dir)) {
+    mkdir($backup_dir, 0755, true);
+}
+
+// Create backup filename with timestamp
+$timestamp = date('Y-m-d_H-i-s');
+$backup_file = $backup_dir . '/edu_em_backup_' . $timestamp . '.sql';
+
+try {
+    // Try mysqldump first (works on some shared hosting)
+    $command = "mysqldump --host=" . DB_HOST . " --user=" . DB_USER . " --password='" . escapeshellarg($db_pass) . "' " . DB_NAME . " > " . escapeshellarg($backup_file) . " 2>&1";
+
+    $output = [];
+    $return_var = 0;
+    exec($command, $output, $return_var);
+
+    if ($return_var === 0) {
+        // mysqldump succeeded
+        file_put_contents($backup_dir . '/last_backup.log', date('Y-m-d H:i:s') . " - Backup successful (mysqldump): " . $backup_file . "\n", FILE_APPEND);
+    } else {
+        // mysqldump failed, try PHP-only backup
+        error_log("mysqldump failed, trying PHP backup method");
+
+        $pdo = new PDO("mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4", DB_USER, $db_pass);
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+        // Get all tables
+        $tables = $pdo->query("SHOW TABLES")->fetchAll(PDO::FETCH_COLUMN);
+
+        $sql = "-- Edu EM Platform Database Backup\n";
+        $sql .= "-- Generated: " . date('Y-m-d H:i:s') . "\n\n";
+        $sql .= "SET FOREIGN_KEY_CHECKS = 0;\n\n";
+
+        foreach ($tables as $table) {
+            // Get table structure
+            $stmt = $pdo->query("SHOW CREATE TABLE `$table`");
+            $createTable = $stmt->fetch(PDO::FETCH_ASSOC);
+            $sql .= $createTable['Create Table'] . ";\n\n";
+
+            // Get table data
+            $stmt = $pdo->query("SELECT * FROM `$table`");
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+            if (!empty($rows)) {
+                $sql .= "INSERT INTO `$table` VALUES\n";
+                $values = [];
+                foreach ($rows as $row) {
+                    $rowValues = [];
+                    foreach ($row as $value) {
+                        $rowValues[] = $pdo->quote($value);
+                    }
+                    $values[] = "(" . implode(", ", $rowValues) . ")";
+                }
+                $sql .= implode(",\n", $values) . ";\n\n";
+            }
+        }
+
+        $sql .= "SET FOREIGN_KEY_CHECKS = 1;\n";
+
+        if (file_put_contents($backup_file, $sql)) {
+            file_put_contents($backup_dir . '/last_backup.log', date('Y-m-d H:i:s') . " - Backup successful (PHP method): " . $backup_file . "\n", FILE_APPEND);
+        } else {
+            throw new Exception("Failed to write backup file");
+        }
+    }
+
+    // Keep only last 7 backups
+    cleanupOldBackups($backup_dir, 7);
+
+} catch (Exception $e) {
+    file_put_contents($backup_dir . '/backup_error.log', date('Y-m-d H:i:s') . " - Exception during backup: " . $e->getMessage() . "\n", FILE_APPEND);
+}
+
+/**
+ * Clean up old backups, keeping only the specified number
+ */
+function cleanupOldBackups($backup_dir, $keep_count) {
+    $files = glob($backup_dir . '/edu_em_backup_*.sql');
+    if (count($files) > $keep_count) {
+        // Sort by modification time (oldest first)
+        usort($files, function($a, $b) {
+            return filemtime($a) - filemtime($b);
+        });
+        
+        // Delete oldest files
+        $delete_count = count($files) - $keep_count;
+        for ($i = 0; $i < $delete_count; $i++) {
+            unlink($files[$i]);
+        }
+    }
+}
+?>

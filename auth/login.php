@@ -1,0 +1,423 @@
+<?php
+// Enhanced login controller: uses secure session manager, CSRF validation, and env-based configuration.
+require_once __DIR__ . '/../bootstrap.php';
+// Database connection is already handled in bootstrap via getDB() normally, but login has legacy direct includes.
+// We'll keep DB include if it's not in bootstrap yet, but bootstrap DOES include it (or at least env).
+// Bootstrap includes: env, error_handler, hostinger_compatibility, session_manager, auth, csrf.
+// It also has the redirect logic we need.
+
+// Check maintenance mode is done in bootstrap too, but we might need specific logic here?
+// Bootstrap checks maintenance mode but allows admin pages. Login page SHOULD be allowed.
+// Let's rely on bootstrap for the core stuff.
+require_once __DIR__ . '/../config/db.php'; // Explicitly keep for now to avoid breaking if bootstrap doesn't load it globally consistently yet.
+
+$maintenanceMode = function_exists('getSystemSetting') ? (getSystemSetting('maintenance_mode', '0') === '1') : false;
+// Check maintenance mode (allow login page and admin access)
+$maintenanceMode = getSystemSetting('maintenance_mode', '0') === '1';
+if ($maintenanceMode) {
+    // Allow admins to login during maintenance
+    if (SessionManager::isLoggedIn()) {
+        $user = SessionManager::getCurrentUser();
+        if ($user && isset($user['role']) && $user['role'] === 'admin') {
+            // Admin can proceed to login
+        } else {
+            // Non-admin users should see maintenance page
+            header('Location: maintenance.php');
+            exit;
+        }
+    }
+    // Allow access to login page itself (so admins can login)
+}
+
+// Generate CSRF token once and store it
+if (!isset($_SESSION['csrf_token']) || empty($_SESSION['csrf_token'])) {
+    generateCSRFToken();
+}
+$csrfToken = $_SESSION['csrf_token'];
+
+// Prevent redirect loops by checking redirect depth
+if (isset($_GET['redirect_depth']) && (int) $_GET['redirect_depth'] > 3) {
+    $error = 'Too many redirects detected. Please try again.';
+    error_log("Login: Too many redirects detected");
+}
+
+if (SessionManager::isLoggedIn()) {
+    // Check if there's a redirect parameter and use it
+    $redirectUrl = null;
+    if (isset($_GET['redirect']) && !empty($_GET['redirect'])) {
+        $redirectUrl = $_GET['redirect'];
+
+        // Security check: make sure the redirect URL is relative or from the same domain
+        if (filter_var($redirectUrl, FILTER_VALIDATE_URL)) {
+            // It's a full URL, check if it's from the same domain
+            $redirectHost = parse_url($redirectUrl, PHP_URL_HOST);
+            $currentHost = $_SERVER['HTTP_HOST'] ?? '';
+            if ($redirectHost !== $currentHost) {
+                $redirectUrl = null; // Reject external redirects
+            }
+        }
+        // If it's a relative URL, it's safe to use
+    }
+
+    if ($redirectUrl) {
+        // Make sure the redirect URL doesn't create loops
+        if (strpos($redirectUrl, '/auth/login.php') === false) {
+            header('Location: ' . $redirectUrl);
+            exit;
+        }
+    }
+
+    // Default redirects if no valid redirect URL
+    $role = $_SESSION['role'] ?? '';
+    $redirects = [
+        'admin' => '../admin/dashboard.php',
+        'instructor' => '../instructor/dashboard.php',
+        'supervisor' => '../supervisor/dashboard.php',
+        'mentor' => '../mentor/dashboard.php',
+        'student' => '../student/dashboard.php'
+    ];
+    if (isset($redirects[$role])) {
+        header('Location: ' . $redirects[$role]);
+        exit;
+    }
+}
+
+$error = '';
+
+// Check for timeout cookie
+if (isset($_COOKIE['session_timeout'])) {
+    $error = 'Your session has expired due to inactivity. Please log in again.';
+    // Clear the cookie
+    setcookie('session_timeout', '', time() - 3600, '/');
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Rate limiting for login attempts
+    require_once __DIR__ . '/../includes/security.php';
+    $clientIP = getClientIP();
+    $rateLimitKey = "login_attempt_{$clientIP}";
+
+    // Check rate limit first (10 attempts per 5 minutes)
+    if (!checkRateLimit($rateLimitKey, 10, 300)) {
+        $error = 'Too many login attempts. Please try again in 5 minutes.';
+        error_log("Rate limit exceeded for IP: {$clientIP}");
+    } else {
+        // Enhanced CSRF validation with fallback
+        $csrfValid = false;
+        $csrfToken = $_POST['csrf_token'] ?? '';
+
+        if (empty($csrfToken)) {
+            $error = 'Security token missing. Please refresh the page and try again.';
+            // Don't count CSRF errors against rate limit - regenerate token instead
+            regenerateCSRFToken();
+        } elseif (validateCSRFToken($csrfToken)) {
+            $csrfValid = true;
+        } else {
+            $error = 'Security check failed. Please refresh the page and try again.';
+            error_log('Login CSRF validation failed for user: ' . ($_POST['username'] ?? 'unknown') .
+                ' - IP: ' . ($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
+            // Don't count CSRF errors against rate limit - regenerate token instead
+            regenerateCSRFToken();
+        }
+
+        if ($csrfValid) {
+            $username = trim($_POST['username'] ?? '');
+            $password = $_POST['password'] ?? '';
+
+            if ($username === '' || $password === '') {
+                $error = 'Please fill in all fields';
+            } else {
+                try {
+                    $db = getDB();
+                    if (!$db) {
+                        throw new Exception('Database connection unavailable');
+                    }
+
+                    $stmt = $db->prepare("SELECT id, username, email, password, first_name, last_name, role, is_active, email_verified, admin_approved FROM users WHERE username = ? OR email = ? LIMIT 1");
+                    $stmt->execute([$username, $username]);
+                    $user = $stmt->fetch();
+
+                    if ($user && password_verify($password, $user['password'])) {
+                        // Check email verification
+                        if (!$user['email_verified']) {
+                            // Store current URL for redirect after verification
+                            $_SESSION['redirect_after_activation'] = $_SERVER['REQUEST_URI'] ?? '../student/dashboard.php';
+
+                            // Set verification session
+                            $_SESSION['verification_user_id'] = $user['id'];
+                            $_SESSION['verification_username'] = $user['username'];
+
+                            // Show message and redirect
+                            $_SESSION['login_message'] = 'Please verify your email address before logging in.';
+
+                            // Ensure session data is saved before redirect
+                            session_write_close();
+                            header('Location: verify_email.php');
+                            exit;
+                        }
+
+                        // Check admin approval
+                        if (!$user['admin_approved']) {
+                            $error = 'Your account is pending admin approval. Please wait for activation.';
+                        } elseif (!$user['is_active']) {
+                            $error = 'Account is deactivated. Please contact administrator.';
+                        } else {
+                            // Successful login - reset rate limit for this IP
+                            resetRateLimit($rateLimitKey);
+
+                            SessionManager::login($user);
+
+                            // Check if there's a redirect parameter and use it
+                            $redirectUrl = null;
+                            if (isset($_GET['redirect']) && !empty($_GET['redirect'])) {
+                                $redirectUrl = $_GET['redirect'];
+
+                                // Security check: make sure the redirect URL is relative or from the same domain
+                                if (filter_var($redirectUrl, FILTER_VALIDATE_URL)) {
+                                    // It's a full URL, check if it's from the same domain
+                                    $redirectHost = parse_url($redirectUrl, PHP_URL_HOST);
+                                    $currentHost = $_SERVER['HTTP_HOST'] ?? '';
+                                    if ($redirectHost !== $currentHost) {
+                                        $redirectUrl = null; // Reject external redirects
+                                    }
+                                }
+                                // If it's a relative URL, it's safe to use
+                            }
+
+                            if ($redirectUrl) {
+                                // Make sure the redirect URL doesn't create loops
+                                if (strpos($redirectUrl, '/auth/login.php') === false) {
+                                    header('Location: ' . $redirectUrl);
+                                    exit;
+                                }
+                            }
+
+                            // Default redirects if no valid redirect URL
+                            $redirects = [
+                                'admin' => '../admin/dashboard.php',
+                                'instructor' => '../instructor/dashboard.php',
+                                'supervisor' => '../supervisor/dashboard.php',
+                                'mentor' => '../mentor/dashboard.php',
+                                'student' => '../student/dashboard.php'
+                            ];
+                            $target = $redirects[$user['role']] ?? '../student/dashboard.php';
+                            header('Location: ' . $target);
+                            exit;
+                        }
+                    } else {
+                        $error = 'Invalid username or password';
+                        // Log failed login attempt
+                        logSecurityEvent('login_failed', [
+                            'username' => $username,
+                            'ip' => $clientIP
+                        ]);
+                    }
+                } catch (Throwable $e) {
+                    $errorMessage = $e->getMessage();
+                    error_log('Login error: ' . $errorMessage);
+                    error_log('Login error trace: ' . $e->getTraceAsString());
+
+                    // Show detailed error in debug mode, generic message in production
+                    if (EnvLoader::isDebug()) {
+                        $error = 'Login error: ' . htmlspecialchars($errorMessage) .
+                            ' (Check logs for details)';
+                    } else {
+                        $error = 'Login temporarily unavailable. Please try again later.';
+                    }
+
+                    // Log additional context
+                    if (EnvLoader::isDebug()) {
+                        error_log('Login context - DB_HOST: ' . (defined('DB_HOST') ? DB_HOST : 'not set') .
+                            ', Environment: ' . (EnvLoader::isLocal() ? 'local' : (EnvLoader::isHostinger() ? 'hostinger' : 'production')));
+                    }
+                }
+            }
+        }
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Edu EM Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
+        }
+
+        .login-card {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.85);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div class="login-card rounded-2xl shadow-xl w-full max-w-md p-8">
+        <div class="text-center mb-8">
+            <div class="mx-auto bg-blue-100 text-blue-600 w-16 h-16 rounded-full flex items-center justify-center mb-4">
+                <i class="fas fa-graduation-cap text-2xl"></i>
+            </div>
+            <h1 class="text-3xl font-bold text-gray-800">Edu EM Platform</h1>
+            <p class="text-gray-600 mt-2">Sign in to your account</p>
+        </div>
+
+        <?php if ($error): ?>
+            <div class="bg-red-50 text-red-700 p-3 rounded-lg mb-6">
+                <div class="flex items-center mb-2">
+                    <i class="fas fa-exclamation-circle mr-2"></i>
+                    <span><?php echo htmlspecialchars($error); ?></span>
+                </div>
+                <?php if (strpos($error, 'Security check failed') !== false): ?>
+                    <button type="button" onclick="refreshCSRFToken()"
+                        class="text-sm bg-red-100 hover:bg-red-200 text-red-800 px-3 py-1 rounded transition">
+                        <i class="fas fa-refresh mr-1"></i>Refresh and Retry
+                    </button>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if (isset($_SESSION['login_message'])): ?>
+            <div class="bg-blue-50 text-blue-700 p-3 rounded-lg mb-6">
+                <div class="flex items-center mb-2">
+                    <i class="fas fa-info-circle mr-2"></i>
+                    <span><?php echo htmlspecialchars($_SESSION['login_message']); ?></span>
+                </div>
+            </div>
+            <?php unset($_SESSION['login_message']); ?>
+        <?php endif; ?>
+
+        <form method="POST" autocomplete="off" id="loginForm">
+            <input type="hidden" name="csrf_token" id="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
+            <div class="mb-5">
+                <label for="username" class="block text-sm font-medium text-gray-700 mb-1">Username or Email</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-user text-gray-400"></i>
+                    </div>
+                    <input type="text" id="username" name="username"
+                        class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+                        placeholder="Enter your username or email"
+                        value="<?php echo isset($_POST['username']) ? htmlspecialchars($_POST['username']) : ''; ?>"
+                        required>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-lock text-gray-400"></i>
+                    </div>
+                    <input type="password" id="password" name="password"
+                        class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+                        placeholder="Enter your password" required>
+                </div>
+
+            </div>
+
+            <button type="submit"
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 flex items-center justify-center">
+                <i class="fas fa-sign-in-alt mr-2"></i>
+                Sign In
+            </button>
+        </form>
+
+        <div class="mt-6 text-center space-y-3">
+            <p class="text-sm text-gray-600">
+                <a href="reset_password.php" class="text-blue-600 hover:text-blue-800 font-medium">Forgot your
+                    password?</a>
+            </p>
+            <p class="text-sm text-gray-600">
+                Don't have an account?
+                <a href="register.php" class="text-blue-600 hover:text-blue-800 font-medium">Create one</a>
+            </p>
+            <div class="pt-2">
+                <a href="../index.php"
+                    class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white font-semibold rounded-lg transition duration-300 shadow-lg hover:shadow-xl transform hover:scale-105">
+                    <i class="fas fa-home mr-2"></i>
+                    Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-refresh CSRF token every 45 minutes (before 1-hour expiry)
+        let csrfRefreshInterval = null;
+
+        function refreshCSRFToken(showMessage = true) {
+            // Generate new token via AJAX or refresh page
+            fetch(window.location.href, {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+                .then(response => response.text())
+                .then(html => {
+                    // Extract new CSRF token from the HTML
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    const newToken = doc.querySelector('#csrf_token')?.value;
+
+                    if (newToken) {
+                        document.getElementById('csrf_token').value = newToken;
+                        console.log('CSRF token refreshed successfully');
+
+                        if (showMessage) {
+                            // Show success message
+                            const errorDiv = document.querySelector('.bg-red-50');
+                            if (errorDiv) {
+                                errorDiv.innerHTML = `
+                                <div class="flex items-center mb-2">
+                                    <i class="fas fa-check-circle mr-2 text-green-600"></i>
+                                    <span class="text-green-700">Security token refreshed. Please try logging in again.</span>
+                                </div>
+                            `;
+                                errorDiv.className = 'bg-green-50 text-green-700 p-3 rounded-lg mb-6';
+                            }
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Failed to refresh CSRF token:', error);
+                    if (showMessage) {
+                        // Fallback: reload the page
+                        window.location.reload();
+                    }
+                });
+        }
+
+        // Start auto-refresh timer (45 minutes = 2700000 ms)
+        function startCSRFAutoRefresh() {
+            // Clear any existing interval
+            if (csrfRefreshInterval) {
+                clearInterval(csrfRefreshInterval);
+            }
+            // Refresh every 45 minutes (silent refresh, no message)
+            csrfRefreshInterval = setInterval(() => refreshCSRFToken(false), 45 * 60 * 1000);
+        }
+
+        // Start auto-refresh when page loads
+        startCSRFAutoRefresh();
+
+        // Also refresh when user focuses on the page after being away
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) {
+                // Page became visible, refresh token silently
+                refreshCSRFToken(false);
+                startCSRFAutoRefresh();
+            }
+        });
+    </script>
+</body>
+
+</html>

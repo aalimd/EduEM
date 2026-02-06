@@ -1,0 +1,46 @@
+/**
+ * Course Theme: Burn Management
+ * Brand Colors: Fire, Heat, Tissue
+ */
+
+:root {
+    /* PRIMARY COLORS (Burnt Orange / Fire) */
+    --primary: #ea580c;
+    /* Orange-600 */
+    --primary-dark: #c2410c;
+    /* Orange-700 */
+    --primary-light: #fb923c;
+    /* Orange-400 */
+    --primary-glow: rgba(234, 88, 12, 0.5);
+
+    /* SECONDARY COLORS (Ash / Charcoal / Medical Blue) */
+    --secondary: #475569;
+    /* Slate-600 */
+    --secondary-dark: #334155;
+    /* Slate-700 */
+    --secondary-light: #94a3b8;
+    /* Slate-400 */
+
+    /* ACCENT COLORS (Vitality) */
+    --accent: #eab308;
+    /* Yellow-500 */
+    --accent-dark: #ca8a04;
+
+    /* GRADIENTS */
+    --gradient-primary: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
+    --gradient-secondary: linear-gradient(135deg, #475569 0%, #334155 100%);
+    --gradient-card: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 247, 237, 0.95) 100%);
+    /* Slight warm tint */
+
+    /* OVERRIDES */
+    --bg-page: linear-gradient(135deg, #fff7ed 0%, #ffedd5 50%, #fed7aa 100%);
+    /* Orange-50 to Orange-200 */
+}
+
+/* Dark Mode Overrides specific to this theme */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-page: linear-gradient(135deg, #1f1510 0%, #2f2015 100%);
+        /* Very dark brown/grey */
+    }
+}

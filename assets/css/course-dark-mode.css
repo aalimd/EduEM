@@ -1,0 +1,287 @@
+/**
+ * Course Design System - Dark Mode
+ * =================================
+ * Dark theme styles for all courses
+ */
+
+/* ═══════════════════════════════════════════════════
+   DARK MODE VARIABLES
+   ═══════════════════════════════════════════════════ */
+body.dark-mode {
+    /* Page Background */
+    --bg-page: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+    --bg-card: rgba(30, 41, 59, 0.8);
+    --bg-card-hover: rgba(51, 65, 85, 0.8);
+
+    /* Borders */
+    --border-card: rgba(71, 85, 105, 0.5);
+    --border-input: rgba(71, 85, 105, 0.6);
+
+    /* Text Colors */
+    --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --text-light: #64748b;
+
+    /* Grayscale adjustments */
+    --gray-50: #1e293b;
+    --gray-100: #334155;
+    --gray-200: #475569;
+    --gray-300: #64748b;
+    --gray-400: #94a3b8;
+    --gray-500: #cbd5e1;
+    --gray-600: #e2e8f0;
+    --gray-700: #f1f5f9;
+    --gray-800: #f8fafc;
+}
+
+/* ═══════════════════════════════════════════════════
+   CONTAINER OVERRIDES
+   ═══════════════════════════════════════════════════ */
+body.dark-mode .container {
+    background: var(--bg-card);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    border: 1px solid var(--border-card);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5),
+        0 0 0 1px rgba(71, 85, 105, 0.3);
+}
+
+/* ═══════════════════════════════════════════════════
+   HEADER OVERRIDES
+   ═══════════════════════════════════════════════════ */
+body.dark-mode .header {
+    background: linear-gradient(135deg,
+            var(--primary-dark) 0%,
+            var(--secondary-dark) 50%,
+            var(--accent-dark) 100%);
+}
+
+body.dark-mode .header h1,
+body.dark-mode .header p {
+    color: var(--text-primary);
+}
+
+/* ═══════════════════════════════════════════════════
+   SECTION TITLE OVERRIDES
+   ═══════════════════════════════════════════════════ */
+body.dark-mode .section-title {
+    color: var(--text-primary);
+}
+
+body.dark-mode .section-title::before {
+    background: linear-gradient(180deg, var(--primary-light), var(--secondary-light));
+}
+
+body.dark-mode .section-title--line::after {
+    background: linear-gradient(to right, rgba(var(--primary-light), 0.5), transparent);
+}
+
+/* ═══════════════════════════════════════════════════
+   CARD OVERRIDES
+   ═══════════════════════════════════════════════════ */
+body.dark-mode .card,
+body.dark-mode .icon-card {
+    background: var(--bg-card);
+    border-color: var(--border-card);
+}
+
+body.dark-mode .card:hover,
+body.dark-mode .icon-card:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--primary-light);
+    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5),
+        0 0 20px rgba(var(--primary-light), 0.2);
+}
+
+body.dark-mode .icon-card h3 {
+    color: var(--text-primary);
+}
+
+body.dark-mode .icon-card p {
+    color: var(--text-muted);
+}
+
+/* ═══════════════════════════════════════════════════
+   BUTTON OVERRIDES
+   ═══════════════════════════════════════════════════ */
+body.dark-mode .btn-secondary {
+    background: rgba(51, 65, 85, 0.8);
+    border-color: var(--border-card);
+    color: var(--text-secondary);
+}
+
+body.dark-mode .btn-secondary:hover {
+    background: rgba(71, 85, 105, 0.8);
+    border-color: var(--primary-light);
+    color: var(--text-primary);
+}
+
+/* ═══════════════════════════════════════════════════
+   HIGHLIGHT BOX OVERRIDES
+   ═══════════════════════════════════════════════════ */
+body.dark-mode .highlight-box {
+    background: linear-gradient(135deg,
+            rgba(30, 58, 138, 0.3) 0%,
+            rgba(30, 41, 59, 0.5) 100%);
+}
+
+body.dark-mode .highlight-box.warning {
+    background: linear-gradient(135deg,
+            rgba(180, 83, 9, 0.2) 0%,
+            rgba(30, 41, 59, 0.5) 100%);
+}
+
+body.dark-mode .highlight-box.success {
+    background: linear-gradient(135deg,
+            rgba(22, 101, 52, 0.2) 0%,
+            rgba(30, 41, 59, 0.5) 100%);
+}
+
+body.dark-mode .highlight-box.danger {
+    background: linear-gradient(135deg,
+            rgba(153, 27, 27, 0.2) 0%,
+            rgba(30, 41, 59, 0.5) 100%);
+}
+
+body.dark-mode .highlight-box.info {
+    background: linear-gradient(135deg,
+            rgba(14, 116, 144, 0.2) 0%,
+            rgba(30, 41, 59, 0.5) 100%);
+}
+
+/* ═══════════════════════════════════════════════════
+   QUIZ OVERRIDES
+   ═══════════════════════════════════════════════════ */
+body.dark-mode .quiz-option {
+    background: rgba(51, 65, 85, 0.5);
+    border-color: var(--border-card);
+}
+
+body.dark-mode .quiz-option:hover:not(.disabled) {
+    background: rgba(71, 85, 105, 0.6);
+    border-color: var(--primary-light);
+}
+
+body.dark-mode .quiz-option .option-letter {
+    background: rgba(71, 85, 105, 0.8);
+    color: var(--text-muted);
+}
+
+body.dark-mode .quiz-option:hover:not(.disabled) .option-letter {
+    background: var(--primary);
+    color: var(--text-inverse);
+}
+
+body.dark-mode .quiz-option.selected.correct {
+    background: linear-gradient(135deg,
+            rgba(22, 101, 52, 0.3) 0%,
+            rgba(34, 197, 94, 0.1) 100%);
+    border-color: var(--success);
+    color: var(--success-light);
+}
+
+body.dark-mode .quiz-option.selected.incorrect {
+    background: linear-gradient(135deg,
+            rgba(153, 27, 27, 0.3) 0%,
+            rgba(239, 68, 68, 0.1) 100%);
+    border-color: var(--danger);
+    color: var(--danger-light);
+}
+
+body.dark-mode .quiz-explanation {
+    background: linear-gradient(135deg,
+            rgba(30, 58, 138, 0.3) 0%,
+            rgba(30, 41, 59, 0.5) 100%);
+}
+
+body.dark-mode .quiz-explanation h4 {
+    color: var(--primary-light);
+}
+
+/* ═══════════════════════════════════════════════════
+   TABLE OVERRIDES
+   ═══════════════════════════════════════════════════ */
+body.dark-mode table {
+    background: var(--bg-card);
+}
+
+body.dark-mode th {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+}
+
+body.dark-mode td {
+    border-color: var(--border-card);
+    color: var(--text-secondary);
+}
+
+body.dark-mode tr:hover {
+    background: var(--bg-card-hover);
+}
+
+/* ═══════════════════════════════════════════════════
+   FLOATING BUTTONS OVERRIDES
+   ═══════════════════════════════════════════════════ */
+body.dark-mode .theme-toggle-btn {
+    background: rgba(51, 65, 85, 0.9);
+    border-color: var(--border-card);
+    color: var(--text-secondary);
+}
+
+body.dark-mode .theme-toggle-btn:hover {
+    background: rgba(71, 85, 105, 0.9);
+}
+
+body.dark-mode .author-box {
+    background: rgba(30, 41, 59, 0.95);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-card);
+}
+
+body.dark-mode .author-box a {
+    color: var(--primary-light);
+}
+
+/* ═══════════════════════════════════════════════════
+   PROGRESS BAR OVERRIDES
+   ═══════════════════════════════════════════════════ */
+body.dark-mode .progress-bar {
+    background: rgba(51, 65, 85, 0.8);
+}
+
+/* ═══════════════════════════════════════════════════
+   NAV BUTTONS OVERRIDES
+   ═══════════════════════════════════════════════════ */
+body.dark-mode .nav-buttons {
+    border-top-color: var(--border-card);
+}
+
+/* ═══════════════════════════════════════════════════
+   TEXT SELECTIONS
+   ═══════════════════════════════════════════════════ */
+body.dark-mode ::selection {
+    background: var(--primary);
+    color: var(--text-inverse);
+}
+
+body.dark-mode ::-moz-selection {
+    background: var(--primary);
+    color: var(--text-inverse);
+}
+
+/* ═══════════════════════════════════════════════════
+   LISTS
+   ═══════════════════════════════════════════════════ */
+body.dark-mode .list-styled li::marker {
+    color: var(--primary-light);
+}
+
+/* ═══════════════════════════════════════════════════
+   SKELETON LOADING
+   ═══════════════════════════════════════════════════ */
+body.dark-mode .skeleton {
+    background: linear-gradient(90deg,
+            rgba(51, 65, 85, 0.8) 0%,
+            rgba(71, 85, 105, 0.8) 50%,
+            rgba(51, 65, 85, 0.8) 100%);
+}

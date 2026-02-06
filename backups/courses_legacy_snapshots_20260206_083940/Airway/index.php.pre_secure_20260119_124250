@@ -1,0 +1,2491 @@
+<?php
+// Protect this course content
+require_once '../../includes/course_auth.php';
+
+// Set the content type to HTML
+header('Content-Type: text/html; charset=utf-8');
+
+// Add security headers
+header('X-Frame-Options: DENY');
+header('X-Content-Type-Options: nosniff');
+header('X-XSS-Protection: 1; mode=block');
+header('Referrer-Policy: no-referrer');
+
+$cspNonce = base64_encode(random_bytes(16));
+$cspHeader = "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; script-src 'self' 'nonce-{$cspNonce}'; object-src 'none'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self'";
+header('Content-Security-Policy: ' . $cspHeader);
+
+
+// =====================================================
+// COURSE CONFIGURATION - CUSTOMIZE THESE
+// =====================================================
+$courseTitle = 'Essential Airway Management';
+$courseSubtitle = 'Clinical Assessment & Management';
+$courseId = (int) ($course_id ?? 0);
+$authorName = 'AAliMD';
+$courseYear = '2025';
+?><!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token"
+        content="<?php echo isset($_SESSION['csrf_token']) ? htmlspecialchars($_SESSION['csrf_token']) : ''; ?>">
+    <title><?php echo htmlspecialchars($courseTitle); ?></title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <!-- Tailwind CSS --> <!-- Using local production-ready Tailwind CSS -->
+    <link rel="stylesheet" href="../../css/tailwind.min.css">
+    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/script.js?v=2.2"></script>
+    <style>
+        /* CSS Custom Properties for theming */
+        :root {
+            --primary: #0891b2;
+            /* Cyan for Airway theme */
+            --secondary: #0e7490;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --info: #06b6d4;
+            --light: #fefefe;
+            --dark: #0f172a;
+            --accent: #ec4899;
+            --course-id:
+                <?php echo (int) ($course_id ?? 0); ?>
+            ;
+        }
+
+        /* Dark Mode Colors */
+        .dark-mode {
+            --light: #1e293b;
+            --dark: #f8fafc;
+        }
+
+        .dark-mode .container {
+            background-color: #1e293b;
+            color: #f8fafc;
+        }
+
+        .dark-mode .slide {
+            background-color: #0f172a;
+        }
+
+        .dark-mode .header {
+            background: linear-gradient(135deg, #0f172a, #0e7490);
+        }
+
+        .dark-mode h1,
+        .dark-mode h2,
+        .dark-mode h3,
+        .dark-mode h4,
+        .dark-mode h5,
+        .dark-mode p {
+            color: #f8fafc !important;
+        }
+
+        .dark-mode .icon-card,
+        .dark-mode .quiz-option {
+            background-color: #334155;
+            border-color: #475569;
+            color: #f8fafc;
+        }
+
+        /* Quiz Option States in Dark Mode */
+        .dark-mode .quiz-option:hover {
+            background-color: #475569 !important;
+        }
+
+        .dark-mode .quiz-option.selected {
+            background-color: #3b82f6 !important;
+            border-color: #60a5fa !important;
+            color: #ffffff !important;
+        }
+
+        .dark-mode .quiz-option.correct {
+            background-color: #166534 !important;
+            border-color: #22c55e !important;
+            color: #ffffff !important;
+        }
+
+        .dark-mode .quiz-option.incorrect {
+            background-color: #991b1b !important;
+            border-color: #ef4444 !important;
+            color: #ffffff !important;
+        }
+
+        /* Ensure text visibility inside options */
+        .dark-mode .quiz-option span {
+            color: inherit !important;
+        }
+
+        .dark-mode .text-gray-600,
+        .dark-mode .text-gray-700,
+        .dark-mode .text-gray-800 {
+            color: #cbd5e1 !important;
+        }
+
+        .dark-mode .bg-blue-50,
+        .dark-mode .bg-green-50,
+        .dark-mode .bg-yellow-50,
+        .dark-mode .bg-red-50,
+        .dark-mode .bg-orange-50,
+        .dark-mode .bg-purple-50,
+        .dark-mode .bg-pink-50,
+        .dark-mode .bg-teal-50,
+        .dark-mode .bg-gray-50,
+        .dark-mode .bg-indigo-50,
+        .dark-mode .bg-gray-100,
+        .dark-mode .highlight-box,
+        .dark-mode .quiz-explanation,
+        .dark-mode .bg-green-100,
+        .dark-mode .bg-red-100 {
+            background-color: #334155 !important;
+            border-color: #475569 !important;
+            color: #f8fafc !important;
+        }
+
+        .dark-mode .text-blue-800,
+        .dark-mode .text-green-800,
+        .dark-mode .text-yellow-800,
+        .dark-mode .text-red-800,
+        .dark-mode .text-orange-800,
+        .dark-mode .text-purple-800,
+        .dark-mode .text-pink-800,
+        .dark-mode .text-teal-800,
+        .dark-mode .text-gray-800,
+        .dark-mode .text-blue-700,
+        .dark-mode .text-green-700,
+        .dark-mode .text-yellow-700,
+        .dark-mode .text-red-700,
+        .dark-mode .text-orange-700,
+        .dark-mode .text-purple-700,
+        .dark-mode .text-pink-700,
+        .dark-mode .text-teal-700,
+        .dark-mode .text-gray-700,
+        .dark-mode .text-green-600,
+        .dark-mode .text-red-600,
+        .dark-mode .text-indigo-700,
+        .dark-mode .text-indigo-500 {
+            color: #e2e8f0 !important;
+        }
+
+        /* Table Fixes */
+        .dark-mode table,
+        .dark-mode th,
+        .dark-mode td {
+            border-color: #475569 !important;
+            color: #f8fafc !important;
+            background-color: #1e293b !important;
+        }
+
+        .dark-mode tr.hover\:bg-gray-50:hover {
+            background-color: #334155 !important;
+        }
+
+        /* Toggle Button */
+        .theme-toggle-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            bottom: auto;
+            left: auto;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid var(--gray-200);
+            cursor: pointer;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            color: var(--gray-700);
+        }
+
+        .theme-toggle-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* Base styles */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light);
+            color: var(--dark);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Slide container styles */
+        .slide {
+            min-height: 100vh;
+            width: 100%;
+            display: none;
+            /* Hidden by default */
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        .slide.active {
+            display: flex;
+            /* Active slide is shown */
+            animation: fadeIn 0.6s ease-in-out;
+        }
+
+        /* Main content container */
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        /* Header styles */
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 2.5rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: clamp(2rem, 5vw, 2.8rem);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: clamp(1rem, 3vw, 1.3rem);
+            opacity: 0.9;
+        }
+
+        /* Content area styles */
+        .content {
+            padding: clamp(1.5rem, 5vw, 3rem);
+        }
+
+        .section-title {
+            color: var(--primary);
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            margin-bottom: 1.5rem;
+            border-left: 5px solid var(--primary);
+            padding-left: 1rem;
+            font-weight: 600;
+        }
+
+        /* Interactive icon cards */
+        .icon-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .icon-card {
+            background: var(--light);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .icon-card:hover {
+            box-shadow: 0 12px 24px rgba(5, 150, 105, 0.15);
+            border-color: var(--primary);
+        }
+
+        .icon-card i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            transition: color 0.3s ease;
+        }
+
+        .icon-card:hover i {
+            color: var(--accent);
+        }
+
+        /* General button styles */
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.85rem 1.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: background 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            background: #047857;
+            box-shadow: 0 4px 15px rgba(5, 150, 105, 0.3);
+        }
+
+        .btn-secondary {
+            background: #64748b;
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+            box-shadow: 0 4px 15px rgba(100, 116, 139, 0.3);
+        }
+
+        /* Progress bar */
+        .progress-bar {
+            height: 5px;
+            background: #e5e7eb;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.4s ease-in-out;
+            border-radius: 0 2px 2px 0;
+        }
+
+        /* Highlight box for key info */
+        .highlight-box {
+            background: #ecfdf5;
+            border-left: 5px solid var(--primary);
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Quiz styles */
+        .quiz-option {
+            background: var(--light);
+            padding: 1rem;
+            margin: 0.75rem 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #e2e8f0;
+            /* Default border */
+            display: flex;
+            align-items: center;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary);
+        }
+
+        .quiz-option.selected.correct {
+            background-color: #dcfce7;
+            /* Green-100 */
+            border-color: var(--success);
+            color: #15803d;
+            /* Green-700 */
+            font-weight: 600;
+        }
+
+        .quiz-option.selected.incorrect {
+            background-color: #fee2e2;
+            /* Red-100 */
+            border-color: var(--secondary);
+            color: #b91c1c;
+            /* Red-700 */
+        }
+
+        .quiz-option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .quiz-explanation {
+            display: none;
+            margin-top: 1.5rem;
+            padding: 1.25rem;
+            background: #f0f9ff;
+            /* Blue-50 */
+            border-left: 5px solid var(--secondary);
+            border-radius: 8px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .quiz-explanation h4 {
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        /* Author Credit Box */
+        .author-box {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            top: auto;
+            right: auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1001;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: #374151;
+        }
+
+        .author-box a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .author-close-btn {
+            background: none;
+            border: none;
+            color: #6b7280;
+            cursor: pointer;
+            font-size: 1.25rem;
+            line-height: 1;
+            padding: 0;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .author-close-btn:hover {
+            color: #374151;
+        }
+
+        .home-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--primary);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            z-index: 1002;
+            text-decoration: none;
+        }
+
+        .home-btn:hover {
+            background: var(--secondary);
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(var(--primary-rgb, 59, 130, 246), 0.4);
+        }
+
+        .forum-btn {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            text-decoration: none;
+            z-index: 1002;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .forum-btn:hover {
+            background: var(--secondary);
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(var(--primary-rgb, 59, 130, 246), 0.4);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .icon-container {
+                grid-template-columns: 1fr;
+            }
+
+            .flex.justify-between {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .btn,
+            .btn-secondary {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        /* Copy Protection */
+        body {
+            -webkit-user-select: none;
+            /* Safari */
+            -moz-user-select: none;
+            /* Firefox */
+            -ms-user-select: none;
+            /* IE10+/Edge */
+            user-select: none;
+            /* Standard */
+        }
+
+        .complete-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            width: 160px;
+            height: 45px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border-radius: 22px;
+            cursor: pointer;
+            z-index: 1002;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35), 0 3px 8px rgba(0, 0, 0, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            overflow: hidden;
+            padding: 0 18px;
+        }
+
+        .complete-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .complete-btn:hover::before {
+            left: 100%;
+        }
+
+        .complete-btn:hover {
+            background: linear-gradient(135deg, #059669, #047857);
+            box-shadow: 0 12px 35px rgba(16, 185, 129, 0.6), 0 6px 15px rgba(0, 0, 0, 0.3);
+            transform: translateX(-50%) translateY(-2px);
+        }
+
+        .complete-btn:active {
+            transform: translateX(-50%) translateY(0);
+            transition: all 0.1s ease;
+        }
+
+        .complete-btn:disabled {
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+            cursor: not-allowed;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            opacity: 0.7;
+            transform: translateX(-50%);
+        }
+
+        .complete-btn i {
+            font-size: 0.9rem;
+            transition: transform 0.3s ease;
+        }
+
+        .complete-btn:hover i {
+            transform: scale(1.2) rotate(5deg);
+        }
+
+        .copyright-btn {
+            position: fixed;
+            bottom: 140px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            text-decoration: none;
+            z-index: 1002;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .copyright-btn:hover {
+            background: var(--secondary);
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(var(--primary-rgb, 59, 130, 246), 0.4);
+        }
+    
+        /* Dark Mode: Highlight Box Overrides */
+        .dark-mode .highlight-box {
+            background: rgba(30, 58, 138, 0.3);
+            color: var(--text-main);
+        }
+        
+        .dark-mode .highlight-box.success {
+            background: rgba(16, 185, 129, 0.2);
+        }
+        
+        .dark-mode .highlight-box.danger {
+            background: rgba(239, 68, 68, 0.2);
+        }
+        
+        .dark-mode .highlight-box.warning {
+            background: rgba(245, 158, 11, 0.2);
+        }
+        
+        /* Dark Mode: Text Color Overrides */
+        .dark-mode .text-gray-600,
+        .dark-mode .text-gray-700 {
+            color: var(--text-muted) !important;
+        }
+        
+        .dark-mode .text-gray-800,
+        .dark-mode .text-gray-900 {
+            color: var(--text-main) !important;
+        }
+        
+        .dark-mode .card h3,
+        .dark-mode .card h4,
+        .dark-mode .icon-card h3 {
+            color: var(--text-main);
+        }
+        
+        .dark-mode .quiz-option {
+            background: var(--card-bg);
+            border-color: var(--card-border);
+            color: var(--text-main);
+        }
+        
+        .dark-mode .quiz-option .option-letter {
+            background: rgba(96, 165, 250, 0.2);
+            color: var(--primary);
+        }
+        
+        .dark-mode .quiz-explanation {
+            background: rgba(30, 58, 138, 0.2);
+            color: var(--text-main);
+        }
+
+</style>
+
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/course_style.css">
+
+    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/course_event_runtime.js?v=2" defer></script>
+</head>
+
+<body data-on-contextmenu="return false;">
+    <script nonce="<?php echo $cspNonce; ?>">
+        const CURRENT_COURSE_ID = <?php echo $courseId; ?>;
+    </script>
+    <div class="progress-bar">
+        <div class="progress-fill"></div>
+    </div>
+
+    <!-- Slide 1: Title Slide -->
+    <div class="slide active" id="slide1">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-lungs pulse"></i> <?php echo htmlspecialchars($courseTitle); ?></h1>
+                <p><?php echo htmlspecialchars($courseSubtitle); ?> | <?php echo $courseYear; ?> Edition</p>
+                <p>A Core Concepts Guide for Emergency Medicine | 2025 Update</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">The Critical Skill</h2>
+                <p class="text-lg text-gray-600 mb-6">Securing a definitive airway is one of the most critical,
+                    high-stakes procedures in emergency medicine. A structured, well-prepared approach is the key to
+                    success and patient safety.</p>
+                <div class="icon-container">
+                    <div class="icon-card">
+                        <i class="fas fa-brain text-blue-500"></i>
+                        <h3 class="font-bold text-xl mb-2">Hypoxic Brain Injury</h3>
+                        <p>Failure to oxygenate can lead to irreversible neurologic damage within minutes.</p>
+                    </div>
+                    <div class="icon-card">
+                        <i class="fas fa-stopwatch text-red-500"></i>
+                        <h3 class="font-bold text-xl mb-2">Seconds Matter</h3>
+                        <p>The apneic period during RSI is a race against desaturation. Preparation is everything.</p>
+                    </div>
+                </div>
+                <div class="text-center mt-8">
+                    <button class="btn" data-on-click="nextSlide()">Begin The Approach <i
+                            class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 2: Airway Assessment -->
+    <div class="slide" id="slide2">
+        <div class="container">
+            <div class="header">
+                <h1>Step 1: Airway Assessment</h1>
+                <p>Predicting Difficulty Before You Start</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Will this be a difficult airway?</h2>
+                <div class="text-center mb-6 text-gray-600 italic bg-gray-100 p-3 rounded-lg">
+                    <i class="fas fa-hand-pointer mr-2"></i>Click on each mnemonic for a detailed breakdown.
+                </div>
+                <div class="icon-container">
+                    <div class="icon-card" data-on-click="showDetails('lemon')" role="button" tabindex="0"
+                        aria-label="View details">
+                        <i class="fas fa-lemon text-yellow-500"></i>
+                        <h3 class="font-bold text-xl">LEMON</h3>
+                        <p>Difficult Laryngoscopy</p>
+                    </div>
+                    <div class="icon-card" data-on-click="showDetails('moans')" role="button" tabindex="0"
+                        aria-label="View details">
+                        <i class="fas fa-head-side-cough text-red-500"></i>
+                        <h3 class="font-bold text-xl">MOANS</h3>
+                        <p>Difficult BVM Ventilation</p>
+                    </div>
+                    <div class="icon-card" data-on-click="showDetails('rods')" role="button" tabindex="0"
+                        aria-label="View details">
+                        <i class="fas fa-tools text-gray-500"></i>
+                        <h3 class="font-bold text-xl">RODS</h3>
+                        <p>Difficult Extraglottic Device</p>
+                    </div>
+                    <div class="icon-card" data-on-click="showDetails('short')" role="button" tabindex="0"
+                        aria-label="View details">
+                        <i class="fas fa-ruler-vertical text-blue-500"></i>
+                        <h3 class="font-bold text-xl">SHORT</h3>
+                        <p>Difficult Cricothyrotomy</p>
+                    </div>
+                </div>
+                <div id="details" class="mt-6 transition-all duration-500"></div>
+                <div class="flex justify-between mt-8">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
+                        Previous</button>
+                    <button class="btn" data-on-click="nextSlide()">Next Step <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 3: Preparation -->
+    <div class="slide" id="slide3">
+        <div class="container">
+            <div class="header">
+                <h1>Step 2: Preparation</h1>
+                <p>The SOAP ME Mnemonic</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Failing to Prepare is Preparing to Fail</h2>
+                <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="bg-blue-50 p-4 rounded-lg flex items-start"><i
+                            class="fas fa-suction text-2xl text-blue-600 mr-4"></i>
+                        <div>
+                            <h3 class="font-bold text-blue-800">S - Suction</h3>
+                            <p>Have a working suction (e.g., Yankauer) ready and within reach. Test it.</p>
+                        </div>
+                    </div>
+                    <div class="bg-green-50 p-4 rounded-lg flex items-start"><i
+                            class="fas fa-lungs text-2xl text-green-600 mr-4"></i>
+                        <div>
+                            <h3 class="font-bold text-green-800">O - Oxygen</h3>
+                            <p>Ensure high-flow oxygen source is available for preoxygenation and rescue.</p>
+                        </div>
+                    </div>
+                    <div class="bg-yellow-50 p-4 rounded-lg flex items-start"><i
+                            class="fas fa-tools text-2xl text-yellow-600 mr-4"></i>
+                        <div>
+                            <h3 class="font-bold text-yellow-800">A - Airway Equipment</h3>
+                            <p>Blades, handles, ETTs (multiple sizes), stylet, backup airway (LMA), surgical airway kit.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="bg-purple-50 p-4 rounded-lg flex items-start"><i
+                            class="fas fa-syringe text-2xl text-purple-600 mr-4"></i>
+                        <div>
+                            <h3 class="font-bold text-purple-800">P - Pharmacology</h3>
+                            <p>Induction agent, paralytic, and post-intubation sedation/analgesia drawn up and labeled.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="bg-red-50 p-4 rounded-lg flex items-start"><i
+                            class="fas fa-vitals text-2xl text-red-600 mr-4"></i>
+                        <div>
+                            <h3 class="font-bold text-red-800">M - Monitoring</h3>
+                            <p>Continuous cardiac monitor, pulse oximetry, BP cuff cycling, and waveform capnography
+                                (ETCO₂).</p>
+                        </div>
+                    </div>
+                    <div class="bg-gray-100 p-4 rounded-lg flex items-start"><i
+                            class="fas fa-bed text-2xl text-gray-600 mr-4"></i>
+                        <div>
+                            <h3 class="font-bold text-gray-800">E - Environment</h3>
+                            <p>Patient positioned optimally, bed at correct height, team roles assigned.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="highlight-box mt-6">
+                    <h3 class="font-bold text-lg"><i class="fas fa-users"></i> The Airway Checklist</h3>
+                    <p>Using a pre-procedural checklist is a high-reliability practice that has been shown to reduce
+                        complications. Verbally confirm each step with your team before proceeding.</p>
+                </div>
+                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
+                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
+                        data-on-click="nextSlide()">Next Step <i class="fas fa-arrow-right"></i></button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 4: Preoxygenation & Positioning -->
+    <div class="slide" id="slide4">
+        <div class="container">
+            <div class="header">
+                <h1>Step 3: Preoxygenation & Positioning</h1>
+                <p>Buying Time and Optimizing the View</p>
+            </div>
+            <div class="content">
+                <div class="grid grid-cols-2 gap-8">
+                    <div>
+                        <h2 class="section-title"><i class="fas fa-lungs-virus mr-2"></i>Preoxygenation</h2>
+                        <p class="mb-4">The goal is to "wash out" nitrogen from the lungs and replace it with oxygen,
+                            creating a vital O₂ reservoir. This extends the safe apnea time.</p>
+                        <ul class="list-disc pl-5 space-y-3">
+                            <li class="flex items-start"><i
+                                    class="fas fa-stopwatch text-green-600 mr-3 mt-1"></i><span><strong>Method:</strong>
+                                    3-5 minutes of tidal volume breathing with a non-rebreather mask at flush rate (>15
+                                    L/min) OR 8 vital capacity breaths.</span></li>
+                            <li class="flex items-start"><i
+                                    class="fas fa-bullseye text-green-600 mr-3 mt-1"></i><span><strong>Target:</strong>
+                                    End-tidal O₂ (EtO₂) > 90% if available. SpO₂ of 100% is a surrogate but less
+                                    reliable.</span></li>
+                            <li class="flex items-start"><i
+                                    class="fas fa-stream text-green-600 mr-3 mt-1"></i><span><strong>Apneic
+                                        Oxygenation:</strong> During the procedure, apply O₂ via nasal cannula at 15
+                                    L/min to maintain a flow of oxygen into the lungs. (Evidence: PREOXI trial, 2023,
+                                    shows reduced hypoxia risk.)</span></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h2 class="section-title"><i class="fas fa-bed mr-2"></i>Positioning</h2>
+                        <p class="mb-4">Proper positioning aligns the oral, pharyngeal, and laryngeal axes, creating the
+                            most direct path to the vocal cords.</p>
+                        <ul class="list-disc pl-5 space-y-3">
+                            <li class="flex items-start"><i
+                                    class="fas fa-ruler-horizontal text-green-600 mr-3 mt-1"></i><span><strong>Goal:</strong>
+                                    Achieve the "ear-to-sternal-notch" position. The external auditory meatus should be
+                                    level with the sternal notch.</span></li>
+                            <li class="flex items-start"><i
+                                    class="fas fa-layer-group text-green-600 mr-3 mt-1"></i><span><strong>Technique:</strong>
+                                    Use blankets or pillows under the shoulders and head. In obese patients, this often
+                                    requires significant "ramping".</span></li>
+                            <li class="flex items-start"><i
+                                    class="fas fa-star text-green-600 mr-3 mt-1"></i><span><strong>Benefit:</strong>
+                                    This is arguably the single most important maneuver to make intubation
+                                    easier.</span></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
+                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
+                        data-on-click="nextSlide()">Next Step <i class="fas fa-arrow-right"></i></button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 5: Rapid Sequence Intubation (RSI) -->
+    <div class="slide" id="slide5">
+        <div class="container">
+            <div class="header">
+                <h1>Step 4: RSI Pharmacology</h1>
+                <p>Choosing the Right Tools for the Job</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Click Each Drug to See Key Info</h2>
+                <div class="grid grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="text-xl font-bold mb-3 text-center text-indigo-700">Induction Agents (Sedatives)</h3>
+                        <div class="space-y-4">
+                            <div class="icon-card" data-on-click="showDrugDetails('etomidate')" role="button" tabindex="0"
+                                aria-label="View drug details"><i class="fas fa-pills text-indigo-500"></i>
+                                <h3 class="font-semibold">Etomidate</h3>
+                            </div>
+                            <div class="icon-card" data-on-click="showDrugDetails('ketamine')" role="button" tabindex="0"
+                                aria-label="View drug details"><i class="fas fa-pills text-indigo-500"></i>
+                                <h3 class="font-semibold">Ketamine</h3>
+                            </div>
+                            <div class="icon-card" data-on-click="showDrugDetails('propofol')" role="button" tabindex="0"
+                                aria-label="View drug details"><i class="fas fa-pills text-indigo-500"></i>
+                                <h3 class="font-semibold">Propofol</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold mb-3 text-center text-red-700">Paralytic Agents</h3>
+                        <div class="space-y-4">
+                            <div class="icon-card" data-on-click="showDrugDetails('succinylcholine')" role="button"
+                                tabindex="0" aria-label="View drug details"><i class="fas fa-syringe text-red-500"></i>
+                                <h3 class="font-semibold">Succinylcholine</h3>
+                            </div>
+                            <div class="icon-card" data-on-click="showDrugDetails('rocuronium')" role="button" tabindex="0"
+                                aria-label="View drug details"><i class="fas fa-syringe text-red-500"></i>
+                                <h3 class="font-semibold">Rocuronium</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="drug-details" class="mt-6 transition-all duration-500"></div>
+                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
+                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
+                        data-on-click="nextSlide()">Next Step <i class="fas fa-arrow-right"></i></button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 6: The 7 Ps of RSI -->
+    <div class="slide" id="slide6">
+        <div class="container">
+            <div class="header">
+                <h1>Step 5: The RSI Procedure</h1>
+                <p>A Step-by-Step Guide</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">The 7 Ps of a Safe and Controlled Intubation</h2>
+                <div class="icon-container">
+                    <div class="icon-card" data-on-click="showRsiDetails('preparation')" role="button" tabindex="0"
+                        aria-label="View details"><i class="fas fa-clipboard-check text-gray-500"></i>
+                        <h3>Preparation</h3>
+                        <p>(0 min)</p>
+                    </div>
+                    <div class="icon-card" data-on-click="showRsiDetails('preoxygenation')" role="button" tabindex="0"
+                        aria-label="View details"><i class="fas fa-lungs-virus text-green-500"></i>
+                        <h3>Preoxygenation</h3>
+                        <p>(-5 min)</p>
+                    </div>
+                    <div class="icon-card" data-on-click="showRsiDetails('pretreatment')" role="button" tabindex="0"
+                        aria-label="View details"><i class="fas fa-shield-alt text-yellow-500"></i>
+                        <h3>Pre-treatment</h3>
+                        <p>(-3 min)</p>
+                    </div>
+                    <div class="icon-card" data-on-click="showRsiDetails('paralysis')" role="button" tabindex="0"
+                        aria-label="View details"><i class="fas fa-syringe text-purple-500"></i>
+                        <h3>Paralysis w/ Induction</h3>
+                        <p>(0 sec)</p>
+                    </div>
+                    <div class="icon-card" data-on-click="showRsiDetails('placement')" role="button" tabindex="0"
+                        aria-label="View details"><i class="fas fa-crosshairs text-blue-500"></i>
+                        <h3>Placement & Proof</h3>
+                        <p>(+45 sec)</p>
+                    </div>
+                    <div class="icon-card" data-on-click="showRsiDetails('post-intubation')" role="button" tabindex="0"
+                        aria-label="View details"><i class="fas fa-cog text-indigo-500"></i>
+                        <h3>Post-intubation</h3>
+                        <p>(+60 sec)</p>
+                    </div>
+                </div>
+                <div id="details-rsi" class="mt-6 transition-all duration-500"></div>
+                <div class="highlight-box mt-6">
+                    <h3 class="font-bold text-lg"><i class="fas fa-exclamation-triangle"></i> Critical Point: Waveform
+                        Capnography</h3>
+                    <p>A persistent waveform on the ETCO₂ monitor is the <strong>gold standard</strong> for confirming
+                        tracheal tube placement. Colorimetric devices are helpful but can be misleading in cardiac
+                        arrest. Auscultation and chest rise are secondary confirmation methods.</p>
+                </div>
+                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
+                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
+                        data-on-click="nextSlide()">Next Step <i class="fas fa-arrow-right"></i></button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 7: The Difficult Airway -->
+    <div class="slide" id="slide7">
+        <div class="container">
+            <div class="header">
+                <h1>Step 6: The Difficult & Failed Airway</h1>
+                <p>Plan B, C, and D</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">What to do when Plan A fails.</h2>
+                <p class="mb-4">The key is to move to the next step deliberately, without repeated, fruitless attempts
+                    at the same failed plan. The primary goal shifts from intubation to <strong>oxygenation</strong>.
+                </p>
+                <div class="space-y-4">
+                    <div class="p-4 bg-yellow-50 border-l-4 border-yellow-500 rounded-lg flex items-start">
+                        <i class="fas fa-mask text-3xl text-yellow-600 mr-4"></i>
+                        <div>
+                            <h3 class="font-bold text-xl text-yellow-800">Plan B: The Supraglottic Airway (SGA)</h3>
+                            <p>If the first intubation attempt fails, immediately attempt to oxygenate with a BVM. If
+                                that is difficult or failing, place an LMA or other extraglottic device. This is a
+                                highly effective rescue oxygenation strategy.</p>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-red-50 border-l-4 border-red-500 rounded-lg flex items-start">
+                        <i class="fas fa-exclamation-triangle text-3xl text-red-600 mr-4"></i>
+                        <div>
+                            <h3 class="font-bold text-xl text-red-800">Plan C: The CICO Emergency</h3>
+                            <p>If you <strong>C</strong>an't <strong>I</strong>ntubate and <strong>C</strong>an't
+                                <strong>O</strong>xygenate (CICO), you must declare this to the team and proceed
+                                immediately to a surgical airway.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-gray-800 text-white border-l-4 border-gray-500 rounded-lg flex items-start">
+                        <i class="fas fa-scalpel-path text-3xl text-gray-400 mr-4"></i>
+                        <div>
+                            <h3 class="font-bold text-xl">Plan D: Front of Neck Access (FONA)</h3>
+                            <p>Perform a surgical cricothyrotomy. This is the final, life-saving step in the failed
+                                airway algorithm. Use a scalpel-bougie-tube technique. Hesitation is fatal.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="highlight-box mt-4">
+                    <h3 class="font-bold text-lg"><i class="fas fa-video"></i> Video Laryngoscopy (VL) Pearl</h3>
+                    <p>For many practitioners, VL is now the primary approach for the first attempt at intubation.
+                        Studies show it increases first-pass success rates compared to direct laryngoscopy, especially
+                        in patients with predicted difficult airway features.</p>
+                </div>
+                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
+                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
+                        data-on-click="nextSlide()">Next Step <i class="fas fa-arrow-right"></i></button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 8: Post-Intubation Management -->
+    <div class="slide" id="slide8">
+        <div class="container">
+            <div class="header">
+                <h1>Step 7: Post-Intubation Management</h1>
+                <p>The Job Isn't Over Yet</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">The "DOPES" Mnemonic for Crashing Vent Patients</h2>
+                <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="bg-red-50 p-4 rounded-lg flex items-start"><i
+                            class="fas fa-route text-2xl text-red-600 mr-4"></i>
+                        <div>
+                            <h3 class="font-bold text-red-800">D - Dislodgement</h3>
+                            <p>Is the tube still in the trachea? Re-verify with ETCO₂ and laryngoscopy.</p>
+                        </div>
+                    </div>
+                    <div class="bg-yellow-50 p-4 rounded-lg flex items-start"><i
+                            class="fas fa-ban text-2xl text-yellow-600 mr-4"></i>
+                        <div>
+                            <h3 class="font-bold text-yellow-800">O - Obstruction</h3>
+                            <p>Is the tube blocked? Pass a suction catheter. Patient may be biting the tube or it may be
+                                kinked.</p>
+                        </div>
+                    </div>
+                    <div class="bg-blue-50 p-4 rounded-lg flex items-start"><i
+                            class="fas fa-wind text-2xl text-blue-600 mr-4"></i>
+                        <div>
+                            <h3 class="font-bold text-blue-800">P - Pneumothorax</h3>
+                            <p>Especially after a difficult intubation. Use POCUS to look for lung slide. Needle or
+                                finger decompress if needed.</p>
+                        </div>
+                    </div>
+                    <div class="bg-green-50 p-4 rounded-lg flex items-start"><i
+                            class="fas fa-power-off text-2xl text-green-600 mr-4"></i>
+                        <div>
+                            <h3 class="font-bold text-green-800">E - Equipment Failure</h3>
+                            <p>Is the ventilator disconnected? Is it working? Is the oxygen supply out?</p>
+                        </div>
+                    </div>
+                    <div class="bg-purple-50 p-4 rounded-lg flex items-start"><i
+                            class="fas fa-layer-group text-2xl text-purple-600 mr-4"></i>
+                        <div>
+                            <h3 class="font-bold text-purple-800">S - Stacked Breaths</h3>
+                            <p>In asthmatics/COPD, they may not have time to fully exhale (auto-PEEP). Disconnect from
+                                vent and allow full exhalation.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="highlight-box mt-6">
+                    <h3 class="font-bold text-lg"><i class="fas fa-pills"></i> Analgesia and Sedation First!</h3>
+                    <p>Do not forget to start continuous infusions of pain control (e.g., Fentanyl) and sedation (e.g.,
+                        Propofol) immediately. An awake, paralyzed patient is a nightmare scenario. Always treat pain
+                        first.</p>
+                </div>
+                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
+                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
+                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 9: Summary -->
+    <div class="slide" id="slide9">
+        <div class="container">
+            <div class="header">
+                <h1>Summary</h1>
+                <p>Key Takeaways</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Airway Management Checklist</h2>
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="bg-green-50 p-6 rounded-lg">
+                        <h3 class="font-bold text-xl mb-3 text-green-800"><i class="fas fa-check-circle mr-2"></i> Core
+                            Principles</h3>
+                        <ul class="space-y-3">
+                            <li class="flex items-start"><i
+                                    class="fas fa-search text-green-600 mr-3 mt-1"></i><span><strong>Assess
+                                        First:</strong> Always predict difficulty (LEMON, MOANS).</span></li>
+                            <li class="flex items-start"><i
+                                    class="fas fa-clipboard-list text-green-600 mr-3 mt-1"></i><span><strong>Prepare
+                                        Meticulously:</strong> Use a checklist (SOAP ME).</span></li>
+                            <li class="flex items-start"><i
+                                    class="fas fa-bed text-green-600 mr-3 mt-1"></i><span><strong>Position for
+                                        Success:</strong> Ear-to-sternal-notch is paramount.</span></li>
+                            <li class="flex items-start"><i
+                                    class="fas fa-lungs text-green-600 mr-3 mt-1"></i><span><strong>Oxygenate,
+                                        Oxygenate, Oxygenate:</strong> Preoxygenate and use apneic oxygenation.</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="bg-blue-50 p-6 rounded-lg">
+                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-bolt mr-2"></i> Critical
+                            Actions</h3>
+                        <ul class="space-y-3">
+                            <li class="flex items-start"><i
+                                    class="fas fa-wave-square text-blue-600 mr-3 mt-1"></i><span><strong>Confirm with
+                                        ETCO₂:</strong> Waveform capnography is mandatory.</span></li>
+                            <li class="flex items-start"><i
+                                    class="fas fa-sitemap text-blue-600 mr-3 mt-1"></i><span><strong>Have a Failed
+                                        Airway Plan:</strong> Know your next step (BVM -> SGA -> FONA).</span></li>
+                            <li class="flex items-start"><i
+                                    class="fas fa-cog text-blue-600 mr-3 mt-1"></i><span><strong>Manage
+                                        Post-Intubation:</strong> Don't forget sedation and lung-protective
+                                    ventilation.</span></li>
+                            <li class="flex items-start"><i
+                                    class="fas fa-phone-alt text-blue-600 mr-3 mt-1"></i><span><strong>Call for Help
+                                        Early:</strong> If you anticipate difficulty, get another expert.</span></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
+                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
+                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 10: Failed Airway Algorithm -->
+    <div class="slide" id="slide10">
+        <div class="container">
+            <div class="header">
+                <h1>Failed Airway Algorithm</h1>
+                <p>Cannot Intubate, Cannot Oxygenate</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">The Vortex Approach</h2>
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="bg-red-50 p-6 rounded-lg border-l-4 border-red-500">
+                        <h3 class="font-bold text-xl mb-3 text-red-800"><i
+                                class="fas fa-exclamation-triangle mr-2"></i>CICO Declaration</h3>
+                        <ul class="space-y-2 text-red-700">
+                            <li><strong>Recognition:</strong> Failed intubation attempts with desaturation</li>
+                            <li><strong>Time Critical:</strong> Declare within 10 minutes of induction</li>
+                            <li><strong>Immediate Action:</strong> Call for help and prepare surgical airway</li>
+                            <li><strong>Documentation:</strong> Record time of CICO declaration</li>
+                        </ul>
+                    </div>
+                    <div class="bg-blue-50 p-6 rounded-lg">
+                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-route mr-2"></i>Vortex
+                            Algorithm Steps</h3>
+                        <ul class="space-y-2 text-blue-700">
+                            <li><strong>Step 1:</strong> Optimize oxygenation (high-flow nasal cannula)</li>
+                            <li><strong>Step 2:</strong> Try supraglottic airway (LMA, iGel)</li>
+                            <li><strong>Step 3:</strong> Attempt intubation through SGA</li>
+                            <li><strong>Step 4:</strong> Surgical airway if all else fails</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="highlight-box mt-6 bg-red-50 border-red-500">
+                    <h3 class="font-bold text-lg text-red-800"><i class="fas fa-clock"></i> Time is Critical</h3>
+                    <p class="text-red-700">In CICO situations, proceed immediately to surgical airway. Do not waste
+                        time with multiple intubation attempts or ineffective oxygenation methods.</p>
+                </div>
+                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
+                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
+                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 11: Surgical Airway -->
+    <div class="slide" id="slide11">
+        <div class="container">
+            <div class="header">
+                <h1>Surgical Airway</h1>
+                <p>Cricothyrotomy & Tracheostomy</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Emergency Surgical Airway</h2>
+                <div class="grid grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="font-bold text-xl mb-3 text-red-800"><i class="fas fa-cut mr-2"></i>Cricothyrotomy
+                            Technique</h3>
+                        <ul class="list-disc pl-5 space-y-2">
+                            <li><strong>Identify landmarks:</strong> Thyroid cartilage, cricoid cartilage</li>
+                            <li><strong>Incision:</strong> Vertical 2-3cm midline incision</li>
+                            <li><strong>Stabilize larynx:</strong> With non-dominant hand</li>
+                            <li><strong>Incise membrane:</strong> Horizontal stab through cricothyroid membrane</li>
+                            <li><strong>Insert tube:</strong> 6.0 cuffed ET tube or bougie first</li>
+                            <li><strong>Confirm placement:</strong> Bilateral breath sounds, ETCO₂</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl mb-3 text-orange-800"><i class="fas fa-tools mr-2"></i>Equipment
+                            Needed</h3>
+                        <ul class="list-disc pl-5 space-y-2">
+                            <li><strong>Scalpel:</strong> #10 or #15 blade</li>
+                            <li><strong>Tube:</strong> 6.0 cuffed ET tube</li>
+                            <li><strong>Bougie:</strong> To facilitate tube placement</li>
+                            <li><strong>Hemostat:</strong> For tissue spreading</li>
+                            <li><strong>Trousseau dilator:</strong> Alternative spreading tool</li>
+                            <li><strong>Securement:</strong> Tube ties or sutures</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="highlight-box mt-6">
+                    <h3 class="font-bold text-lg"><i class="fas fa-brain"></i> Key Points</h3>
+                    <p>Surgical airway has high success rate when performed by trained providers. Practice on mannequins
+                        regularly. Consider video laryngoscopy for better visualization if available.</p>
+                </div>
+                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
+                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
+                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 12: Pediatric Airway -->
+    <div class="slide" id="slide12">
+        <div class="container">
+            <div class="header">
+                <h1>Pediatric Airway</h1>
+                <p>Age-Specific Considerations</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Anatomical Differences</h2>
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="bg-green-50 p-6 rounded-lg">
+                        <h3 class="font-bold text-xl mb-3 text-green-800"><i class="fas fa-child mr-2"></i>Key
+                            Anatomical Features</h3>
+                        <ul class="space-y-2">
+                            <li><strong>Larger tongue:</strong> Relative to oral cavity</li>
+                            <li><strong>Higher larynx:</strong> C3-4 level (vs C4-5 in adults)</li>
+                            <li><strong>Longer epiglottis:</strong> Omega-shaped, floppy</li>
+                            <li><strong>Narrowest at cricoid:</strong> Not glottis like adults</li>
+                            <li><strong>Larger occiput:</strong> Flexes neck in supine position</li>
+                        </ul>
+                    </div>
+                    <div class="bg-blue-50 p-6 rounded-lg">
+                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-weight mr-2"></i>Equipment
+                            Selection</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full border-collapse border border-gray-300 bg-white text-sm">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="border border-gray-300 p-2">Age/Weight</th>
+                                        <th class="border border-gray-300 p-2">ET Tube</th>
+                                        <th class="border border-gray-300 p-2">LMA Size</th>
+                                        <th class="border border-gray-300 p-2">Blade</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="border border-gray-300 p-2">Infant (3-5kg)</td>
+                                        <td class="border border-gray-300 p-2">3.5-4.0</td>
+                                        <td class="border border-gray-300 p-2">1</td>
+                                        <td class="border border-gray-300 p-2">1</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="border border-gray-300 p-2">Toddler (10kg)</td>
+                                        <td class="border border-gray-300 p-2">4.5-5.0</td>
+                                        <td class="border border-gray-300 p-2">1.5-2</td>
+                                        <td class="border border-gray-300 p-2">2</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="border border-gray-300 p-2">Child (20kg)</td>
+                                        <td class="border border-gray-300 p-2">5.5-6.0</td>
+                                        <td class="border border-gray-300 p-2">2-2.5</td>
+                                        <td class="border border-gray-300 p-2">2</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="border border-gray-300 p-2">Adult (70kg)</td>
+                                        <td class="border border-gray-300 p-2">7.5-8.0</td>
+                                        <td class="border border-gray-300 p-2">4-5</td>
+                                        <td class="border border-gray-300 p-2">3-4</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="highlight-box mt-6 bg-yellow-50 border-yellow-500">
+                    <h3 class="font-bold text-lg text-yellow-800"><i class="fas fa-exclamation-triangle"></i> Pediatric
+                        Emergency</h3>
+                    <p class="text-yellow-700">In pediatric arrests, secure airway first. Use cuffed ET tubes in
+                        children >8 years. Avoid hyperventilation - target normal respiratory rate for age.</p>
+                </div>
+                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
+                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
+                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 13: RSI Pharmacology -->
+    <div class="slide" id="slide13">
+        <div class="container">
+            <div class="header">
+                <h1>RSI Pharmacology</h1>
+                <p>Medications for Rapid Sequence Intubation</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Induction Agents</h2>
+                <div class="grid grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-syringe mr-2"></i>Common
+                            Induction Agents</h3>
+                        <div class="space-y-4">
+                            <div class="bg-gray-50 p-4 rounded">
+                                <h4 class="font-bold text-blue-700">Etomidate (0.3 mg/kg)</h4>
+                                <p class="text-sm">Hemodynamically stable, minimal histamine release. Adrenal
+                                    suppression with prolonged use.</p>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded">
+                                <h4 class="font-bold text-blue-700">Ketamine (1-2 mg/kg)</h4>
+                                <p class="text-sm">Increases BP and HR, bronchodilator. Increases ICP and intraocular
+                                    pressure.</p>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded">
+                                <h4 class="font-bold text-blue-700">Propofol (1-2.5 mg/kg)</h4>
+                                <p class="text-sm">Rapid onset, short duration. Hypotension in hypovolemic patients.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl mb-3 text-green-800"><i class="fas fa-pills mr-2"></i>Neuromuscular
+                            Blockers</h3>
+                        <div class="space-y-4">
+                            <div class="bg-gray-50 p-4 rounded">
+                                <h4 class="font-bold text-green-700">Succinylcholine (1.5 mg/kg)</h4>
+                                <p class="text-sm">Rapid onset (45s), short duration (5-10 min). Contraindicated in
+                                    hyperkalemia, burns.</p>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded">
+                                <h4 class="font-bold text-green-700">Rocuronium (1.2 mg/kg)</h4>
+                                <p class="text-sm">Slower onset (60-90s), longer duration (30-60 min). Safer in renal
+                                    failure.</p>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded">
+                                <h4 class="font-bold text-green-700">Vecuronium (0.1 mg/kg)</h4>
+                                <p class="text-sm">Intermediate acting. Requires reversal with
+                                    neostigmine/glycopyrrolate.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="highlight-box mt-6">
+                    <h3 class="font-bold text-lg"><i class="fas fa-balance-scale"></i> Drug Selection</h3>
+                    <p>Choose agents based on patient physiology. Etomidate + succinylcholine is traditional RSI.
+                        Consider ketamine in shock states. Always have reversal agents ready for non-depolarizing
+                        agents.</p>
+                </div>
+                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
+                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
+                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 14: Complications -->
+    <div class="slide" id="slide14">
+        <div class="container">
+            <div class="header">
+                <h1>Airway Complications</h1>
+                <p>Recognition & Management</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Common Complications</h2>
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="bg-red-50 p-6 rounded-lg">
+                        <h3 class="font-bold text-xl mb-3 text-red-800"><i
+                                class="fas fa-exclamation-circle mr-2"></i>Immediate Complications</h3>
+                        <ul class="space-y-2 text-red-700">
+                            <li><strong>Esophageal intubation:</strong> Unilateral breath sounds, gastric distension
+                            </li>
+                            <li><strong>Mainstem bronchus intubation:</strong> Asymmetric chest rise, decreased breath
+                                sounds</li>
+                            <li><strong>Hypotension:</strong> From induction agents or positive pressure ventilation
+                            </li>
+                            <li><strong>Vomiting/aspiration:</strong> During RSI if not properly pre-treated</li>
+                        </ul>
+                    </div>
+                    <div class="bg-orange-50 p-6 rounded-lg">
+                        <h3 class="font-bold text-xl mb-3 text-orange-800"><i class="fas fa-clock mr-2"></i>Delayed
+                            Complications</h3>
+                        <ul class="space-y-2 text-orange-700">
+                            <li><strong>VAP:</strong> Ventilator-associated pneumonia</li>
+                            <li><strong>Barotrauma:</strong> Pneumothorax from high pressures</li>
+                            <li><strong>Post-extubation stridor:</strong> Airway edema</li>
+                            <li><strong>Hoarseness:</strong> Vocal cord trauma</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="highlight-box mt-6 bg-blue-50 border-blue-500">
+                    <h3 class="font-bold text-lg text-blue-800"><i class="fas fa-stethoscope"></i> Prevention</h3>
+                    <p class="text-blue-700">Use waveform capnography for confirmation, auscultate for symmetric breath
+                        sounds, secure tube properly, and monitor for complications throughout transport.</p>
+                </div>
+                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
+                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
+                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 15: Extubation -->
+    <div class="slide" id="slide15">
+        <div class="container">
+            <div class="header">
+                <h1>Extubation</h1>
+                <p>Safe Removal of Endotracheal Tube</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Extubation Criteria</h2>
+                <div class="grid grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="font-bold text-xl mb-3 text-green-800"><i
+                                class="fas fa-check-circle mr-2"></i>Readiness Assessment</h3>
+                        <ul class="list-disc pl-5 space-y-2">
+                            <li><strong>Airway reflexes intact:</strong> Gag, cough reflexes present</li>
+                            <li><strong>Respiratory status:</strong> Adequate spontaneous ventilation</li>
+                            <li><strong>Neurological status:</strong> Following commands, no ongoing sedation</li>
+                            <li><strong>Gas exchange:</strong> Adequate oxygenation without high FiO₂</li>
+                            <li><strong>Cardiovascular stability:</strong> No significant hypotension</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i
+                                class="fas fa-procedures mr-2"></i>Extubation Procedure</h3>
+                        <ul class="list-disc pl-5 space-y-2">
+                            <li><strong>Preparation:</strong> Suction oropharynx, have airway equipment ready</li>
+                            <li><strong>Positioning:</strong> Head of bed elevated, patient in sniffing position</li>
+                            <li><strong>Deflate cuff:</strong> Ensure complete deflation before removal</li>
+                            <li><strong>Timing:</strong> Remove on exhalation to minimize coughing</li>
+                            <li><strong>Monitoring:</strong> Observe for stridor, respiratory distress</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="highlight-box mt-6 bg-yellow-50 border-yellow-500">
+                    <h3 class="font-bold text-lg text-yellow-800"><i class="fas fa-exclamation-triangle"></i> High-Risk
+                        Extubation</h3>
+                    <p class="text-yellow-700">Difficult airway patients should be extubated awake when possible. Have
+                        re-intubation equipment ready. Consider dexamethasone prophylaxis for anticipated edema.</p>
+                </div>
+                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
+                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
+                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 16: Pre-Hospital Airway -->
+    <div class="slide" id="slide16">
+        <div class="container">
+            <div class="header">
+                <h1>Pre-Hospital Airway</h1>
+                <p>EMS Considerations</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Field Airway Management</h2>
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="bg-blue-50 p-6 rounded-lg">
+                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i
+                                class="fas fa-ambulance mr-2"></i>Indications for Field Intubation</h3>
+                        <ul class="space-y-2">
+                            <li><strong>Cardiac arrest:</strong> Continued compressions during intubation</li>
+                            <li><strong>Airway obstruction:</strong> Inability to maintain airway</li>
+                            <li><strong>Severe respiratory failure:</strong> Hypoxia despite oxygen</li>
+                            <li><strong>Altered mental status:</strong> GCS <8 with respiratory compromise</li>
+                            <li><strong>Shock requiring sedation:</strong> For painful procedures</li>
+                        </ul>
+                    </div>
+                    <div class="bg-green-50 p-6 rounded-lg">
+                        <h3 class="font-bold text-xl mb-3 text-green-800"><i class="fas fa-tools mr-2"></i>EMS Airway
+                            Algorithm</h3>
+                        <ul class="space-y-2">
+                            <li><strong>Basic airway:</strong> Jaw thrust, oral/nasal airways</li>
+                            <li><strong>Supraglottic:</strong> LMA, Combitube as first-line</li>
+                            <li><strong>Intubation:</strong> RSI for trained providers</li>
+                            <li><strong>Surgical:</strong> Cricothyrotomy as last resort</li>
+                            <li><strong>Monitoring:</strong> Waveform capnography confirmation</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="highlight-box mt-6">
+                    <h3 class="font-bold text-lg"><i class="fas fa-road"></i> Field Challenges</h3>
+                    <p>Pre-hospital intubations have lower success rates than hospital. Consider supraglottic airways
+                        first in many cases. Scene safety and provider safety come first.</p>
+                </div>
+                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
+                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
+                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 17: Quality Improvement -->
+    <div class="slide" id="slide17">
+        <div class="container">
+            <div class="header">
+                <h1>Quality Improvement</h1>
+                <p>Airway Management Metrics</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Performance Measures</h2>
+                <div class="space-y-6">
+                    <div class="bg-blue-50 p-6 rounded-lg">
+                        <h3 class="font-bold text-xl mb-4 text-blue-800"><i class="fas fa-chart-line mr-2"></i>Key
+                            Quality Indicators</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <ul class="space-y-2">
+                                <li><strong>• First-pass success rate:</strong> >85% target</li>
+                                <li><strong>• Esophageal intubation rate:</strong>
+                                    <1%< /li>
+                                <li><strong>• Desaturation during RSI:</strong>
+                                    <5%< /li>
+                                <li><strong>• Surgical airway rate:</strong>
+                                    <1% of intubations</li>
+                            </ul>
+                            <ul class="space-y-2">
+                                <li><strong>• Time to intubation:</strong>
+                                    <30 seconds from induction</li>
+                                <li><strong>• Hypoxemia during procedure:</strong>
+                                    <10%< /li>
+                                <li><strong>• Post-intubation VAP:</strong>
+                                    <5%< /li>
+                                <li><strong>• Unplanned extubation:</strong>
+                                    <1%< /li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="bg-green-50 p-6 rounded-lg">
+                        <h3 class="font-bold text-xl mb-4 text-green-800"><i
+                                class="fas fa-graduation-cap mr-2"></i>Training & Competency</h3>
+                        <ul class="space-y-3 text-green-700">
+                            <li><strong>• Annual airway skills assessment</strong></li>
+                            <li><strong>• Simulation-based training</strong></li>
+                            <li><strong>• Video laryngoscopy proficiency</strong></li>
+                            <li><strong>• Difficult airway predictors recognition</strong></li>
+                            <li><strong>• Cricothyrotomy skills maintenance</strong></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
+                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
+                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 18: Special Situations -->
+    <div class="slide" id="slide18">
+        <div class="container">
+            <div class="header">
+                <h1>Special Situations</h1>
+                <p>Unique Airway Challenges</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Complex Airway Scenarios</h2>
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="bg-purple-50 p-6 rounded-lg">
+                        <h3 class="font-bold text-xl mb-3 text-purple-800"><i
+                                class="fas fa-user-injured mr-2"></i>Trauma Airway</h3>
+                        <ul class="space-y-2">
+                            <li><strong>C-spine protection:</strong> Manual inline stabilization</li>
+                            <li><strong>Blood/mucus:</strong> Suction aggressively before intubation</li>
+                            <li><strong>Maxillofacial trauma:</strong> Consider surgical airway first</li>
+                            <li><strong>Pneumothorax:</strong> Needle decompression before positive pressure</li>
+                            <li><strong>Hypovolemia:</strong> Smaller induction doses</li>
+                        </ul>
+                    </div>
+                    <div class="bg-orange-50 p-6 rounded-lg">
+                        <h3 class="font-bold text-xl mb-3 text-orange-800"><i class="fas fa-burn mr-2"></i>Burns &
+                            Inhalational Injury</h3>
+                        <ul class="space-y-2">
+                            <li><strong>Airway edema:</strong> Intubate early if facial burns</li>
+                            <li><strong>Carbon monoxide:</strong> 100% FiO₂, consider HBO</li>
+                            <li><strong>Cyanide poisoning:</strong> Hydroxocobalamin if suspected</li>
+                            <li><strong>Eschar:</strong> May limit chest expansion</li>
+                            <li><strong>Fluid resuscitation:</strong> Parkland formula</li>
+                        </ul>
+                    </div>
+                    <div class="bg-red-50 p-6 rounded-lg">
+                        <h3 class="font-bold text-xl mb-3 text-red-800"><i class="fas fa-heartbeat mr-2"></i>Cardiac
+                            Arrest</h3>
+                        <ul class="space-y-2 text-red-700">
+                            <li><strong>Minimize interruptions:</strong> Continue compressions</li>
+                            <li><strong>Waveform capnography:</strong> Target ETCO₂ 10-20 mmHg</li>
+                            <li><strong>Rapid intubation:</strong> Within 30 seconds</li>
+                            <li><strong>Post-ROSC:</strong> Assess tube position with CXR</li>
+                            <li><strong>Transport:</strong> Minimize movement during CPR</li>
+                        </ul>
+                    </div>
+                    <div class="bg-blue-50 p-6 rounded-lg">
+                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-pills mr-2"></i>Overdose &
+                            Altered Mental Status</h3>
+                        <ul class="space-y-2">
+                            <li><strong>Naloxone:</strong> Give before intubation if opioid OD</li>
+                            <li><strong>Protective reflexes:</strong> May be intact despite unresponsiveness</li>
+                            <li><strong>Aspiration risk:</strong> Empty stomach if possible</li>
+                            <li><strong>Seizure precautions:</strong> Benzodiazepines ready</li>
+                            <li><strong>Reversal agents:</strong> Based on suspected ingestion</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
+                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
+                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 19: Documentation -->
+    <div class="slide" id="slide19">
+        <div class="container">
+            <div class="header">
+                <h1>Documentation</h1>
+                <p>Legal & Quality Requirements</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Essential Documentation</h2>
+                <div class="grid grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i
+                                class="fas fa-file-medical mr-2"></i>Pre-Intubation</h3>
+                        <ul class="list-disc pl-5 space-y-2">
+                            <li><strong>Indications:</strong> Clear medical necessity</li>
+                            <li><strong>Consent:</strong> Documented or emergency exception</li>
+                            <li><strong>Time-out:</strong> Confirm patient identity</li>
+                            <li><strong>Difficult airway assessment:</strong> LEMON criteria</li>
+                            <li><strong>Medications given:</strong> Doses and timing</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl mb-3 text-green-800"><i
+                                class="fas fa-check-circle mr-2"></i>Post-Intubation</h3>
+                        <ul class="list-disc pl-5 space-y-2">
+                            <li><strong>Confirmation method:</strong> Waveform capnography</li>
+                            <li><strong>Tube position:</strong> At lip/teeth</li>
+                            <li><strong>Breath sounds:</strong> Bilateral and equal</li>
+                            <li><strong>Chest X-ray:</strong> To confirm position</li>
+                            <li><strong>Vital signs:</strong> Post-intubation stability</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="highlight-box mt-6 bg-yellow-50 border-yellow-500">
+                    <h3 class="font-bold text-lg text-yellow-800"><i class="fas fa-gavel"></i> Legal Protection</h3>
+                    <p class="text-yellow-700">Detailed documentation protects both patient and provider. Include all
+                        attempts, complications, and interventions. Document patient/family discussions about code
+                        status and goals of care.</p>
+                </div>
+                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
+                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
+                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 20: Advanced Techniques -->
+    <div class="slide" id="slide20">
+        <div class="container">
+            <div class="header">
+                <h1>Advanced Techniques</h1>
+                <p>Specialized Approaches</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Advanced Airway Management</h2>
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="bg-indigo-50 p-6 rounded-lg">
+                        <h3 class="font-bold text-xl mb-3 text-indigo-800"><i class="fas fa-eye mr-2"></i>Awake
+                            Intubation</h3>
+                        <ul class="space-y-2">
+                            <li><strong>Indications:</strong> Anticipated difficult airway</li>
+                            <li><strong>Technique:</strong> Topical anesthesia + sedation</li>
+                            <li><strong>Advantages:</strong> Preserves spontaneous breathing</li>
+                            <li><strong>Equipment:</strong> Fiberoptic scope or video laryngoscope</li>
+                        </ul>
+                    </div>
+                    <div class="bg-teal-50 p-6 rounded-lg">
+                        <h3 class="font-bold text-xl mb-3 text-teal-800"><i class="fas fa-wind mr-2"></i>Delayed
+                            Sequence Intubation (DSI)</h3>
+                        <ul class="space-y-2">
+                            <li><strong>Indications:</strong> Agitated, hypoxic patients</li>
+                            <li><strong>Technique:</strong> Ketamine → preoxygenation → RSI</li>
+                            <li><strong>Benefits:</strong> Better preoxygenation achieved</li>
+                            <li><strong>Key:</strong> Allows patient to cooperate with preoxygenation</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
+                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
+                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 21: Future Directions -->
+    <div class="slide" id="slide21">
+        <div class="container">
+            <div class="header">
+                <h1>Future Directions</h1>
+                <p>Innovations in Airway Management</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Emerging Technologies</h2>
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="bg-blue-50 p-6 rounded-lg">
+                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-robot mr-2"></i>Artificial
+                            Intelligence</h3>
+                        <ul class="space-y-2">
+                            <li><strong>Prediction algorithms:</strong> Difficult airway identification</li>
+                            <li><strong>Image recognition:</strong> Real-time anatomy assessment</li>
+                            <li><strong>Decision support:</strong> Optimal technique selection</li>
+                            <li><strong>Quality monitoring:</strong> Automated performance tracking</li>
+                        </ul>
+                    </div>
+                    <div class="bg-green-50 p-6 rounded-lg">
+                        <h3 class="font-bold text-xl mb-3 text-green-800"><i class="fas fa-microchip mr-2"></i>Advanced
+                            Technology</h3>
+                        <ul class="space-y-2">
+                            <li><strong>Flexible endoscopy:</strong> Single-use disposable scopes</li>
+                            <li><strong>Augmented reality:</strong> Anatomy overlay guidance</li>
+                            <li><strong>3D printing:</strong> Custom airway devices</li>
+                            <li><strong>Smart tubes:</strong> Integrated monitoring capabilities</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="highlight-box mt-6">
+                    <h3 class="font-bold text-lg"><i class="fas fa-users"></i> Team-Based Care</h3>
+                    <p>The future of airway management emphasizes multidisciplinary teams, standardized protocols, and
+                        continuous quality improvement through simulation and debriefing.</p>
+                </div>
+                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
+                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
+                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 22: Summary -->
+    <div class="slide" id="slide22">
+        <div class="container">
+            <div class="header">
+                <h1>Summary</h1>
+                <p>Mastering Airway Management</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Key Takeaways</h2>
+                <div class="grid grid-cols-3 gap-4 mb-6">
+                    <div class="bg-cyan-50 p-4 rounded-lg text-center">
+                        <i class="fas fa-search text-3xl text-cyan-600 mb-2"></i>
+                        <h3 class="font-bold text-cyan-800">Systematic Approach</h3>
+                        <p class="text-sm text-cyan-700">LEMON, MOANS, RODS, SHORT assessments</p>
+                    </div>
+                    <div class="bg-red-50 p-4 rounded-lg text-center">
+                        <i class="fas fa-exclamation-triangle text-3xl text-red-600 mb-2"></i>
+                        <h3 class="font-bold text-red-800">RSI Protocol</h3>
+                        <p class="text-sm text-red-700">SOAP ME preparation, proper drug selection</p>
+                    </div>
+                    <div class="bg-blue-50 p-4 rounded-lg text-center">
+                        <i class="fas fa-check-circle text-3xl text-blue-600 mb-2"></i>
+                        <h3 class="font-bold text-blue-800">Confirmation</h3>
+                        <p class="text-sm text-blue-700">Waveform capnography is gold standard</p>
+                    </div>
+                </div>
+                <div class="bg-gray-50 p-6 rounded-lg">
+                    <h3 class="font-bold text-xl mb-4 text-gray-800"><i class="fas fa-graduation-cap mr-2"></i>Your
+                        Airway Mastery Checklist</h3>
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <ul class="space-y-1">
+                            <li><i class="fas fa-check text-green-600 mr-2"></i>Complete difficult airway assessment
+                            </li>
+                            <li><i class="fas fa-check text-green-600 mr-2"></i>Proper RSI preparation (SOAP ME)</li>
+                            <li><i class="fas fa-check text-green-600 mr-2"></i>Correct drug selection and dosing</li>
+                            <li><i class="fas fa-check text-green-600 mr-2"></i>Confirm tube placement with capnography
+                            </li>
+                        </ul>
+                        <ul class="space-y-1">
+                            <li><i class="fas fa-check text-green-600 mr-2"></i>Post-intubation management</li>
+                            <li><i class="fas fa-check text-green-600 mr-2"></i>Failed airway algorithm knowledge</li>
+                            <li><i class="fas fa-check text-green-600 mr-2"></i>Surgical airway competency</li>
+                            <li><i class="fas fa-check text-green-600 mr-2"></i>Proper documentation</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="text-center mt-8">
+                    <button class="btn" data-on-click="startQuiz()">Begin Quiz <i class="fas fa-question-circle"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 23: MCQ 1 -->
+    <div class="slide" id="slide23">
+        <div class="container">
+            <div class="header">
+                <h1>Quiz Question 1</h1>
+                <p>Test Your Knowledge</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">What is the gold standard method for confirming endotracheal tube placement?
+                </h2>
+                <div class="space-y-3 mt-6">
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 1)">
+                        <span class="font-bold mr-3">A.</span>
+                        <div>Chest X-ray</div>
+                    </div>
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 1)">
+                        <span class="font-bold mr-3">B.</span>
+                        <div>Bilateral breath sounds</div>
+                    </div>
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 1)">
+                        <span class="font-bold mr-3">C.</span>
+                        <div>Waveform Capnography (ETCO₂)</div>
+                    </div>
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 1)">
+                        <span class="font-bold mr-3">D.</span>
+                        <div>Tube misting</div>
+                    </div>
+                </div>
+                <div id="quizExplanation1" class="quiz-explanation mt-6" style="display: none;">
+                    <h4>Correct! Waveform Capnography (ETCO₂)</h4>
+                    <p>Correct. Waveform capnography is the gold standard for confirming endotracheal tube placement. It
+                        provides continuous monitoring and detects esophageal intubation immediately.</p>
+                </div>
+                <div class="flex justify-between mt-8">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
+                        Previous</button>
+                    <button class="btn" data-on-click="nextSlide()" id="nextBtn1" style="display: none;">Next Question <i
+                            class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 24: MCQ 2 -->
+    <div class="slide" id="slide24">
+        <div class="container">
+            <div class="header">
+                <h1>Quiz Question 2</h1>
+                <p>Test Your Knowledge</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Which mnemonic is used to assess for difficult bag-mask ventilation?</h2>
+                <div class="space-y-3 mt-6">
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 2)">
+                        <span class="font-bold mr-3">A.</span>
+                        <div>LEMON</div>
+                    </div>
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 2)">
+                        <span class="font-bold mr-3">B.</span>
+                        <div>RODS</div>
+                    </div>
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 2)">
+                        <span class="font-bold mr-3">C.</span>
+                        <div>MOANS</div>
+                    </div>
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 2)">
+                        <span class="font-bold mr-3">D.</span>
+                        <div>SHORT</div>
+                    </div>
+                </div>
+                <div id="quizExplanation2" class="quiz-explanation mt-6" style="display: none;">
+                    <h4>Correct! MOANS</h4>
+                    <p>Correct. MOANS (Mask seal, Obstruction/Obesity, Age >55, No teeth, Stiff lungs) is the mnemonic
+                        used to predict difficult bag-mask ventilation. This assessment helps identify patients who may
+                        be difficult to ventilate with a bag-mask device.</p>
+                </div>
+                <div class="flex justify-between mt-8">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
+                        Previous</button>
+                    <button class="btn" data-on-click="nextSlide()" id="nextBtn2" style="display: none;">Next Question <i
+                            class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 25: MCQ 3 -->
+    <div class="slide" id="slide25">
+        <div class="container">
+            <div class="header">
+                <h1>Quiz Question 3</h1>
+                <p>Test Your Knowledge</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">In a patient with suspected difficult airway, what is the most important
+                    initial step?</h2>
+                <div class="space-y-3 mt-6">
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 3)">
+                        <span class="font-bold mr-3">A.</span>
+                        <div>Prepare for surgical airway</div>
+                    </div>
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 3)">
+                        <span class="font-bold mr-3">B.</span>
+                        <div>Call for additional help</div>
+                    </div>
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 3)">
+                        <span class="font-bold mr-3">C.</span>
+                        <div>Attempt awake intubation</div>
+                    </div>
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 3)">
+                        <span class="font-bold mr-3">D.</span>
+                        <div>Proceed with RSI immediately</div>
+                    </div>
+                </div>
+                <div id="quizExplanation3" class="quiz-explanation mt-6" style="display: none;">
+                    <h4>Correct! Call for additional help</h4>
+                    <p>Correct. In anticipated difficult airways, the most important initial step is to call for
+                        additional experienced help before attempting intubation.</p>
+                </div>
+                <div class="flex justify-between mt-8">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
+                        Previous</button>
+                    <button class="btn" data-on-click="nextSlide()" id="nextBtn3" style="display: none;">Next Question <i
+                            class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 26: MCQ 4 -->
+    <div class="slide" id="slide26">
+        <div class="container">
+            <div class="header">
+                <h1>Quiz Question 4</h1>
+                <p>Test Your Knowledge</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">What is the recommended first-line neuromuscular blocker for RSI in most
+                    patients?</h2>
+                <div class="space-y-3 mt-6">
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 4)">
+                        <span class="font-bold mr-3">A.</span>
+                        <div>Succinylcholine</div>
+                    </div>
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 4)">
+                        <span class="font-bold mr-3">B.</span>
+                        <div>Rocuronium</div>
+                    </div>
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 4)">
+                        <span class="font-bold mr-3">C.</span>
+                        <div>Vecuronium</div>
+                    </div>
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 4)">
+                        <span class="font-bold mr-3">D.</span>
+                        <div>No neuromuscular blocker needed</div>
+                    </div>
+                </div>
+                <div id="quizExplanation4" class="quiz-explanation mt-6" style="display: none;">
+                    <h4>Correct! Succinylcholine</h4>
+                    <p>Correct. Succinylcholine remains the first-line neuromuscular blocker for RSI due to its rapid
+                        onset and short duration. Rocuronium is a good alternative when succinylcholine is
+                        contraindicated.</p>
+                </div>
+                <div class="flex justify-between mt-8">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
+                        Previous</button>
+                    <button class="btn" data-on-click="nextSlide()" id="nextBtn4" style="display: none;">Next Question <i
+                            class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 27: MCQ 5 -->
+    <div class="slide" id="slide27">
+        <div class="container">
+            <div class="header">
+                <h1>Quiz Question 5</h1>
+                <p>Test Your Knowledge</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">In the Vortex approach to failed airway, what is attempted first after failed
+                    intubation?</h2>
+                <div class="space-y-3 mt-6">
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 5)">
+                        <span class="font-bold mr-3">A.</span>
+                        <div>Surgical airway</div>
+                    </div>
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 5)">
+                        <span class="font-bold mr-3">B.</span>
+                        <div>Supraglottic airway device</div>
+                    </div>
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 5)">
+                        <span class="font-bold mr-3">C.</span>
+                        <div>Bag-mask ventilation</div>
+                    </div>
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 5)">
+                        <span class="font-bold mr-3">D.</span>
+                        <div>Video laryngoscopy</div>
+                    </div>
+                </div>
+                <div id="quizExplanation5" class="quiz-explanation mt-6" style="display: none;">
+                    <h4>Correct! Supraglottic airway device</h4>
+                    <p>Correct. In the Vortex approach, after failed intubation, the first step is to optimize
+                        oxygenation with a supraglottic airway device (LMA, iGel) before proceeding to intubation
+                        through the SGA or surgical airway.</p>
+                </div>
+                <div class="flex justify-between mt-8">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
+                        Previous</button>
+                    <button class="btn" data-on-click="nextSlide()" id="nextBtn5" style="display: none;">Finish Quiz <i
+                            class="fas fa-trophy"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 28: Completion -->
+    <div class="slide" id="slide28">
+        <div class="container">
+            <div class="header">
+                <h1>Course Completed!</h1>
+                <p>Advanced Airway Management - References & Final Assessment</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Key Guidelines and Studies</h2>
+                <div class="grid grid-cols-2 gap-6 mb-8">
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <h4 class="font-bold text-blue-800">AHA & DAS Guidelines</h4>
+                        <ul class="space-y-1 text-sm">
+                            <li>• ACLS Airway Algorithms (2020)</li>
+                            <li>• Difficult Airway Society Protocols</li>
+                            <li>• Vortex Approach implementation</li>
+                        </ul>
+                    </div>
+                    <div class="bg-green-50 p-4 rounded-lg">
+                        <h4 class="font-bold text-green-800">ASA Practice Guidelines</h4>
+                        <ul class="space-y-1 text-sm">
+                            <li>• Difficult airway algorithms</li>
+                            <li>• Preoperative assessment standards</li>
+                            <li>• Extubation strategies</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <div class="bg-green-50 p-8 rounded-lg mb-6">
+                        <i class="fas fa-trophy text-6xl text-green-600 mb-4"></i>
+                        <h2 class="text-2xl font-bold text-green-800 mb-2">Congratulations!</h2>
+                        <p class="text-lg text-green-700">You have successfully completed the Advanced Airway Management
+                            course.</p>
+                    </div>
+                    <button class="btn" data-on-click="handleCourseCompletion()">Complete Course</button>
+                </div>
+                <div class="text-center mt-8 text-sm text-gray-500">
+                    <p>This course is based on current evidence-based guidelines and best practices in emergency
+                        medicine.</p>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
+                        Previous</button>
+                    <button class="btn" data-on-click="showSlide(1)">Restart Course <i class="fas fa-redo"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script nonce="<?php echo $cspNonce; ?>">
+        let currentSlide = 1;
+        const totalSlides = 28; // Updated total number of slides
+        let currentQuestion = 0;
+
+
+        function updateProgress() {
+            const progressFill = document.querySelector('.progress-fill');
+            const percentage = ((currentSlide - 1) / (totalSlides - 1)) * 100;
+            progressFill.style.width = `${percentage}%`;
+        }
+
+        function showSlide(slideNumber) {
+            document.querySelectorAll('.slide').forEach(slide => slide.classList.remove('active'));
+            const newSlide = document.getElementById(`slide${slideNumber}`);
+            if (newSlide) {
+                newSlide.classList.add('active');
+                currentSlide = slideNumber;
+                updateProgress();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+        function nextSlide() {
+            try {
+                if (currentSlide < totalSlides) {
+                    showSlide(currentSlide + 1);
+                }
+            } catch (error) {
+                console.error('Error in nextSlide:', error);
+                alert('Navigation error. Please refresh the page.');
+            }
+        }
+        function prevSlide() { if (currentSlide > 1) showSlide(currentSlide - 1); }
+
+        function showDetails(type) {
+            const detailsContainer = document.getElementById('details');
+            if (!detailsContainer) return;
+            let content = '';
+            switch (type) {
+                case 'lemon':
+                    content = `<div class="p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-500">
+                                <h3 class="font-bold text-xl text-yellow-700 mb-2">LEMON - Difficult Laryngoscopy</h3>
+                                <p><strong>L:</strong> Look externally (small chin, large tongue, facial trauma).</p>
+                                <p><strong>E:</strong> Evaluate 3-3-2 (3 fingers mouth opening, 3 fingers hyoid-chin, 2 fingers hyoid-thyroid).</p>
+                                <p><strong>M:</strong> Mallampati score (≥3 is problematic).</p>
+                                <p><strong>O:</strong> Obstruction/Obesity (epiglottitis, tumor, fat tissue).</p>
+                                <p><strong>N:</strong> Neck mobility (limited C-spine movement).</p>
+                               </div>`;
+                    break;
+                case 'moans':
+                    content = `<div class="p-4 bg-red-50 rounded-lg border-l-4 border-red-500">
+                                <h3 class="font-bold text-xl text-red-700 mb-2">MOANS - Difficult BVM Ventilation</h3>
+                                <p><strong>M:</strong> Mask Seal (beards, facial trauma, blood).</p>
+                                <p><strong>O:</strong> Obstruction/Obesity (BMI > 26).</p>
+                                <p><strong>A:</strong> Age (>55 years).</p>
+                                <p><strong>N:</strong> No Teeth (edentulous).</p>
+                                <p><strong>S:</strong> Stiff Lungs (asthma, COPD, ARDS).</p>
+                               </div>`;
+                    break;
+                case 'rods':
+                    content = `<div class="p-4 bg-gray-100 rounded-lg border-l-4 border-gray-500">
+                                <h3 class="font-bold text-xl text-gray-700 mb-2">RODS - Difficult Extraglottic Device</h3>
+                                <p><strong>R:</strong> Restricted mouth opening.</p>
+                                <p><strong>O:</strong> Obstruction (upper airway).</p>
+                                <p><strong>D:</strong> Disrupted or distorted airway.</p>
+                                <p><strong>S:</strong> Stiff lungs or cervical spine.</p>
+                               </div>`;
+                    break;
+                case 'short':
+                    content = `<div class="p-4 bg-blue-50 rounded-lg border-l-4 border-blue-500">
+                                <h3 class="font-bold text-xl text-blue-700 mb-2">SHORT - Difficult Cricothyrotomy</h3>
+                                <p><strong>S:</strong> Surgery or disrupted airway.</p>
+                                <p><strong>H:</strong> Hematoma or infection.</p>
+                                <p><strong>O:</strong> Obesity or short neck.</p>
+                                <p><strong>R:</strong> Radiation distortion.</p>
+                                <p><strong>T:</strong> Tumor.</p>
+                               </div>`;
+                    break;
+            }
+            detailsContainer.innerHTML = content;
+            detailsContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function showRsiDetails(step) {
+            const detailsContainer = document.getElementById('details-rsi');
+            if (!detailsContainer) return;
+            let content = '';
+            switch (step) {
+                case 'preparation':
+                    content = `<div class="p-4 bg-blue-50 rounded-lg border-l-4 border-blue-500"><h3 class="font-bold text-xl text-blue-700 mb-2">Preparation</h3><p>Use the SOAP ME mnemonic. Ensure all equipment (including backup airways and suction), monitors, and drugs are ready before you start.</p></div>`;
+                    break;
+                case 'preoxygenation':
+                    content = `<div class="p-4 bg-green-50 rounded-lg border-l-4 border-green-500"><h3 class="font-bold text-xl text-green-700 mb-2">Preoxygenation</h3><p>The goal is to denitrogenate the lungs, extending safe apnea time. Use a non-rebreather at flush rate for 3-5 minutes. For hypoxic patients, use BiPAP/CPAP and apneic oxygenation (nasal cannula at 15L/min during the attempt).</p></div>`;
+                    break;
+                case 'pretreatment':
+                    content = `<div class="p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-500"><h3 class="font-bold text-xl text-yellow-700 mb-2">Pre-treatment</h3><p>Largely historical. The main modern use is giving Fentanyl 3 mcg/kg three minutes prior to intubation to blunt the sympathetic response in patients with elevated ICP, aortic dissection, or ischemic heart disease.</p></div>`;
+                    break;
+                case 'paralysis':
+                    content = `<div class="p-4 bg-purple-50 rounded-lg border-l-4 border-purple-500"><h3 class="font-bold text-xl text-purple-700 mb-2">Paralysis with Induction</h3><p>The core of RSI. Push the induction agent (e.g., Etomidate) followed immediately by the paralytic (e.g., Rocuronium). This provides rapid unconsciousness and optimal intubating conditions.</p></div>`;
+                    break;
+                case 'placement':
+                    content = `<div class="p-4 bg-orange-50 rounded-lg border-l-4 border-orange-500"><h3 class="font-bold text-xl text-orange-700 mb-2">Placement & Proof</h3><p>Perform laryngoscopy (direct or video) and place the tube. Confirm placement with persistent waveform capnography (the gold standard), bilateral breath sounds, and chest rise. Note the depth at the lip.</p></div>`;
+                    break;
+                case 'post-intubation':
+                    content = `<div class="p-4 bg-gray-100 rounded-lg border-l-4 border-gray-500"><h3 class="font-bold text-xl text-gray-700 mb-2">Post-intubation Management</h3><p>Secure the tube, start sedation and analgesia IMMEDIATELY, set up the ventilator with lung-protective settings, and get a confirmatory chest X-ray.</p></div>`;
+                    break;
+            }
+            detailsContainer.innerHTML = content;
+            detailsContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function showDrugDetails(drug) {
+            const detailsContainer = document.getElementById('drug-details');
+            if (!detailsContainer) return;
+            let content = '';
+            switch (drug) {
+                case 'etomidate':
+                    content = `<div class="p-4 bg-indigo-50 rounded-lg border-l-4 border-indigo-500">
+                                <h3 class="font-bold text-xl text-indigo-700 mb-2">Etomidate</h3>
+                                <p><strong>Dose:</strong> 0.3 mg/kg IV</p>
+                                <p><strong>Onset:</strong> 30-45 seconds</p>
+                                <p><strong>Duration:</strong> ~10 minutes</p>
+                                <p class="mt-2"><strong>Pearl:</strong> The most hemodynamically stable ("cardio-stable") induction agent, making it a safe choice for most ED intubations, especially in trauma or sepsis. Causes transient adrenal suppression, but this is not clinically significant from a single dose.</p>
+                               </div>`;
+                    break;
+                case 'ketamine':
+                    content = `<div class="p-4 bg-indigo-50 rounded-lg border-l-4 border-indigo-500">
+                                <h3 class="font-bold text-xl text-indigo-700 mb-2">Ketamine</h3>
+                                <p><strong>Dose:</strong> 1-2 mg/kg IV</p>
+                                <p><strong>Onset:</strong> 45-60 seconds</p>
+                                <p><strong>Duration:</strong> 10-20 minutes</p>
+                                <p class="mt-2"><strong>Pearl:</strong> A dissociative anesthetic that provides analgesia and amnesia. It is a bronchodilator (great for asthmatics) and supports hemodynamics by releasing catecholamines. The agent of choice for Delayed Sequence Intubation (DSI).</p>
+                               </div>`;
+                    break;
+                case 'propofol':
+                    content = `<div class="p-4 bg-indigo-50 rounded-lg border-l-4 border-indigo-500">
+                                <h3 class="font-bold text-xl text-indigo-700 mb-2">Propofol</h3>
+                                <p><strong>Dose:</strong> 1-1.5 mg/kg IV</p>
+                                <p><strong>Onset:</strong> 15-30 seconds</p>
+                                <p><strong>Duration:</strong> 5-10 minutes</p>
+                                <p class="mt-2"><strong>Pearl:</strong> Very rapid onset, but can cause significant hypotension. Avoid in trauma or septic patients. Excellent choice for post-intubation sedation due to its short half-life.</p>
+                               </div>`;
+                    break;
+                case 'succinylcholine':
+                    content = `<div class="p-4 bg-red-50 rounded-lg border-l-4 border-red-500">
+                                <h3 class="font-bold text-xl text-red-700 mb-2">Succinylcholine</h3>
+                                <p><strong>Dose:</strong> 1.5-2 mg/kg IV</p>
+                                <p><strong>Onset:</strong> 45-60 seconds</p>
+                                <p><strong>Duration:</strong> 5-10 minutes</p>
+                                <p class="mt-2"><strong>Pearl:</strong> The fastest onset and shortest duration paralytic. Causes fasciculations. Contraindicated in conditions that upregulate acetylcholine receptors (crush/burn injuries >48h old, neuromuscular diseases) and hyperkalemia, as it can raise K+ by ~0.5 mEq/L.</p>
+                               </div>`;
+                    break;
+                case 'rocuronium':
+                    content = `<div class="p-4 bg-red-50 rounded-lg border-l-4 border-red-500">
+                                <h3 class="font-bold text-xl text-red-700 mb-2">Rocuronium</h3>
+                                <p><strong>Dose:</strong> 1.2 mg/kg IV</p>
+                                <p><strong>Onset:</strong> 60-75 seconds</p>
+                                <p><strong>Duration:</strong> 45-60 minutes</p>
+                                <p class="mt-2"><strong>Pearl:</strong> The "go-to" paralytic when succinylcholine is contraindicated. Its onset is nearly as fast as succinylcholine at this dose, but its long duration means you must have a solid post-intubation sedation plan ready.</p>
+                               </div>`;
+                    break;
+            }
+            detailsContainer.innerHTML = content;
+            detailsContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function selectQuizAnswer(element, selectedIndex, questionNumber) {
+            const options = element.parentNode.querySelectorAll('.quiz-option');
+            const correctAnswers = [2, 2, 1, 0, 1]; // Correct answers for questions 1-5 (0-indexed: C, C, B, A, B)
+            const correctIndex = correctAnswers[questionNumber - 1];
+            const explanationDiv = document.getElementById(`quizExplanation${questionNumber}`);
+            const nextBtn = document.getElementById(`nextBtn${questionNumber}`);
+            const isCorrect = selectedIndex === correctIndex;
+
+            // Disable all options
+            options.forEach(opt => {
+                opt.classList.add('disabled');
+                opt.onclick = null;
+            });
+
+            // Mark selected answer
+            element.classList.add('selected');
+
+            // Create feedback message
+            let feedbackHtml = '';
+            if (isCorrect) {
+                element.classList.add('correct');
+                feedbackHtml = '<div class="mb-4 p-4 rounded-lg bg-green-100 border-l-4 border-green-500"><h4 class="font-bold text-green-700 flex items-center gap-2"><i class="fas fa-check-circle"></i> Correct!</h4><p class="text-green-600 mt-1">Well done! You selected the right answer.</p></div>';
+            } else {
+                element.classList.add('incorrect');
+                options[correctIndex].classList.add('correct');
+                feedbackHtml = '<div class="mb-4 p-4 rounded-lg bg-red-100 border-l-4 border-red-500"><h4 class="font-bold text-red-700 flex items-center gap-2"><i class="fas fa-times-circle"></i> Incorrect</h4><p class="text-red-600 mt-1">The correct answer is highlighted in green.</p></div>';
+            }
+
+            // Insert feedback before explanation and show both
+            if (explanationDiv) {
+                const originalContent = explanationDiv.innerHTML;
+                if (!explanationDiv.dataset.originalContent) {
+                    explanationDiv.dataset.originalContent = originalContent;
+                }
+                explanationDiv.innerHTML = feedbackHtml + explanationDiv.dataset.originalContent;
+                explanationDiv.style.display = 'block';
+            }
+
+            // Show next button
+            if (nextBtn) {
+                nextBtn.style.display = 'inline-flex';
+            }
+        }
+
+        function handleCourseCompletion() {
+            // Get course ID from PHP variable
+            let courseId = <?php echo (int) ($course_id ?? 0); ?>;
+            const csrfToken = '<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES); ?>';
+
+            // Validate course ID
+            if (!courseId) {
+                alert('Course ID not found. Please refresh the page and try again.');
+                return;
+            }
+
+            // Validate CSRF token
+            if (!csrfToken) {
+                alert('Security token not found. Please refresh the page and try again.');
+                return;
+            }
+
+            // Use the standardized completion function
+            if (typeof window.markCourseAsCompleted === 'function') {
+                window.markCourseAsCompleted(courseId, csrfToken);
+            } else {
+                console.error('markCourseAsCompleted not defined');
+                alert('Error: Completion function missing.');
+            }
+        }
+
+
+
+        function startQuiz() {
+            // Navigate to first quiz slide (slide 23)
+            showSlide(23);
+        }
+
+        function closeAuthorBox() {
+            document.getElementById('author-box').style.display = 'none';
+        }
+
+        function showCopyrightInfo() {
+            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+        }
+
+        function resetPresentation() {
+            const detailsContainer = document.getElementById('details');
+            if (detailsContainer) detailsContainer.innerHTML = '';
+            const detailsRsiContainer = document.getElementById('details-rsi');
+            if (detailsRsiContainer) detailsRsiContainer.innerHTML = '';
+            const drugDetailsContainer = document.getElementById('drug-details');
+            if (drugDetailsContainer) drugDetailsContainer.innerHTML = '';
+            const authorBox = document.getElementById('author-box');
+            if (authorBox) authorBox.style.display = 'flex';
+            showSlide(1);
+        }
+
+        // Initialize course on page load and restore theme
+        document.addEventListener('DOMContentLoaded', () => {
+            // Theme Restoration
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.classList.add('dark-mode');
+                const icon = document.querySelector('.theme-toggle-btn i');
+                if (icon) {
+                    icon.classList.remove('fa-moon');
+                    icon.classList.add('fa-sun');
+                }
+            }
+            showSlide(1);
+        });
+
+        // Copy protection - single event listener
+        document.addEventListener('keydown', function (e) {
+            // Don't interfere with input fields or textareas
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) {
+                return;
+            }
+
+            // Arrow keys for navigation
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                nextSlide();
+                return;
+            }
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                prevSlide();
+                return;
+            }
+            if (e.key === 'Home') {
+                e.preventDefault();
+                showSlide(1);
+                return;
+            }
+            if (e.key === 'End') {
+                e.preventDefault();
+                showSlide(totalSlides);
+                return;
+            }
+
+            // Copy protection
+            if (e.ctrlKey || e.metaKey) {
+                switch (e.key) {
+                    case 'c':
+                    case 'C':
+                    case 's':
+                    case 'S':
+                    case 'u':
+                    case 'U':
+                        e.preventDefault();
+                        alert('Copying content is disabled.');
+                        break;
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

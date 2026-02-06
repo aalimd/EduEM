@@ -1,0 +1,89 @@
+<?php
+require_once '../config/env.php';
+require_once '../includes/session_manager.php';
+SessionManager::initialize();
+require_once '../includes/auth.php';
+require_once '../includes/csrf.php';
+checkRole('admin');
+require_once '../includes/header.php';
+
+$pageTitle = 'Register Standard Template Course';
+$message = '';
+$error = '';
+
+try {
+    $db = getDB();
+    if (!$db) {
+        throw new Exception('Database connection unavailable.');
+    }
+
+    // Check if course already exists
+    $stmt = $db->prepare("SELECT id, title FROM courses WHERE directory_name = ?");
+    $stmt->execute(['StandardTemplate']);
+    $existing = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'create') {
+        // Validate CSRF token to prevent forged submissions
+        if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
+            throw new Exception('Security check failed. Please reload the page and try again.');
+        }
+
+        if ($existing) {
+            $message = "Course already exists (ID {$existing['id']}, {$existing['title']}).";
+        } else {
+            $insert = $db->prepare("
+                INSERT INTO courses (
+                    title, description, directory_name, category,
+                    instructor_id, level, duration_hours, subscription_level,
+                    is_active, created_at, updated_at
+                ) VALUES (
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()
+                )
+            ");
+            $insert->execute([
+                'Standard Lesson Template',
+                'Baseline standardized lesson template for all future courses.',
+                'StandardTemplate',
+                'Templates',
+                $_SESSION['user_id'] ?? 1,
+                'beginner',
+                1,
+                'all',
+                1
+            ]);
+            $newId = $db->lastInsertId();
+            $message = "Course created successfully (ID {$newId}).";
+        }
+    }
+} catch (Exception $e) {
+    $error = $e->getMessage();
+}
+?>
+
+<div class="bg-white shadow rounded-lg p-6 max-w-3xl mx-auto">
+    <h1 class="text-2xl font-bold text-gray-900 mb-2">Register Standard Template Course</h1>
+    <p class="text-gray-600 mb-4">This registers the folder <code>courses/StandardTemplate</code> into the database so it appears in the app/course listings.</p>
+
+    <?php if ($message): ?>
+        <div class="mb-4 p-4 rounded bg-green-50 text-green-700 border border-green-200"><?php echo htmlspecialchars($message); ?></div>
+    <?php endif; ?>
+    <?php if ($error): ?>
+        <div class="mb-4 p-4 rounded bg-red-50 text-red-700 border border-red-200"><?php echo htmlspecialchars($error); ?></div>
+    <?php endif; ?>
+
+    <form method="POST" class="space-y-3">
+        <input type="hidden" name="action" value="create">
+        <?php echo csrfTokenField(); ?>
+        <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+            Create/Register Course
+        </button>
+    </form>
+
+    <div class="mt-4 text-sm text-gray-600">
+        <p>If the course already exists, this will show a confirmation message.</p>
+        <p>Category: Templates, Level: beginner, Duration: 1 hour, Active: yes.</p>
+    </div>
+</div>
+
+<?php require_once '../includes/footer.php'; ?>
+

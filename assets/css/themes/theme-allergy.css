@@ -1,0 +1,26 @@
+/**
+ * Theme: Allergy & Anaphylaxis
+ * =============================
+ * Color Scheme: Teal / Cyan / Purple
+ * 
+ * This course focuses on emergency response,
+ * using calming teal as primary with urgent accents
+ */
+
+:root {
+    /* Primary Colors - Teal */
+    --primary: #14b8a6;
+    --primary-dark: #0f766e;
+    --primary-light: #2dd4bf;
+    --primary-glow: rgba(20, 184, 166, 0.3);
+
+    /* Secondary - Sky Blue */
+    --secondary: #0ea5e9;
+    --secondary-dark: #0284c7;
+    --secondary-light: #38bdf8;
+
+    /* Accent - Purple */
+    --accent: #8b5cf6;
+    --accent-dark: #7c3aed;
+    --accent-light: #a78bfa;
+}

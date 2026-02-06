@@ -1,0 +1,222 @@
+<?php
+/**
+ * AJAX endpoint for course-plan assignment management
+ * Handles fetching and updating course assignments to subscription plans
+ */
+
+require_once '../includes/auth.php';
+require_once '../includes/subscription_functions.php';
+require_once '../config/db.php';
+
+// Ensure user is admin - use the proper session variables
+if (!isset($_SESSION['user_id']) || !isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    exit;
+}
+
+header('Content-Type: application/json');
+
+$action = $_REQUEST['action'] ?? '';
+$mutatingActions = ['assign_course', 'remove_course', 'set_course_access', 'sync_plan_courses', 'toggle_course_plan', 'set_course_plan_access'];
+if (in_array($action, $mutatingActions, true)) {
+    $csrfToken = $_POST['csrf_token'] ?? '';
+    if (!isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $csrfToken)) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'message' => 'Invalid CSRF token']);
+        exit;
+    }
+}
+
+try {
+    switch ($action) {
+        case 'get_all_courses':
+            // Get all courses with their plan assignments
+            $db = getDB();
+            $stmt = $db->query("
+                SELECT c.id, c.title, c.category, c.level, c.is_free, c.subscription_level, c.is_active
+                FROM courses c
+                WHERE c.is_active = 1
+                ORDER BY c.category, c.title
+            ");
+            $courses = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+            // Get all plans
+            $plans = getSubscriptionPlans(true);
+
+            // Get all assignments
+            $assignments = getAllCourseAssignments();
+
+            // Build assignment map
+            $assignmentMap = [];
+            foreach ($assignments as $a) {
+                if (isset($a['plan_id']) && $a['plan_id']) {
+                    $assignmentMap[$a['course_id']][$a['plan_id']] = $a['access_type'] ?? 'allow';
+                }
+            }
+
+            // Add plan assignments to each course
+            foreach ($courses as &$course) {
+                $course['plans'] = $assignmentMap[$course['id']] ?? [];
+            }
+
+            echo json_encode([
+                'success' => true,
+                'courses' => $courses,
+                'plans' => $plans
+            ]);
+            break;
+
+        case 'get_plan_courses':
+            $planId = intval($_REQUEST['plan_id'] ?? 0);
+            if (!$planId) {
+                throw new Exception('Plan ID is required');
+            }
+
+            $courses = getPlanCourses($planId);
+            echo json_encode([
+                'success' => true,
+                'courses' => $courses
+            ]);
+            break;
+
+        case 'get_course_plans':
+            $courseId = intval($_REQUEST['course_id'] ?? 0);
+            if (!$courseId) {
+                throw new Exception('Course ID is required');
+            }
+
+            $plans = getCoursePlans($courseId);
+            echo json_encode([
+                'success' => true,
+                'plans' => $plans
+            ]);
+            break;
+
+        case 'assign_course':
+            $planId = intval($_POST['plan_id'] ?? 0);
+            $courseId = intval($_POST['course_id'] ?? 0);
+
+            if (!$planId || !$courseId) {
+                throw new Exception('Both plan_id and course_id are required');
+            }
+
+            $result = setCoursePlanPermission($courseId, $planId, 'allow');
+            echo json_encode([
+                'success' => $result,
+                'message' => $result ? 'Course assigned successfully' : 'Failed to assign course'
+            ]);
+            break;
+
+        case 'remove_course':
+            $planId = intval($_POST['plan_id'] ?? 0);
+            $courseId = intval($_POST['course_id'] ?? 0);
+
+            if (!$planId || !$courseId) {
+                throw new Exception('Both plan_id and course_id are required');
+            }
+
+            $result = setCoursePlanPermission($courseId, $planId, 'inherit');
+            echo json_encode([
+                'success' => $result,
+                'message' => $result ? 'Course removed successfully' : 'Failed to remove course'
+            ]);
+            break;
+
+        case 'set_course_access':
+            $courseId = intval($_POST['course_id'] ?? 0);
+            $isFree = filter_var($_POST['is_free'] ?? false, FILTER_VALIDATE_BOOLEAN);
+
+            if (!$courseId) {
+                throw new Exception('Course ID is required');
+            }
+
+            $result = setCourseAccessMode($courseId, $isFree);
+            echo json_encode([
+                'success' => $result,
+                'message' => $result ? 'Course access mode updated' : 'Failed to update course access'
+            ]);
+            break;
+
+        case 'sync_plan_courses':
+            $planId = intval($_POST['plan_id'] ?? 0);
+            $courseIds = json_decode($_POST['course_ids'] ?? '[]', true);
+
+            if (!$planId) {
+                throw new Exception('Plan ID is required');
+            }
+
+            $result = syncCoursePlanAssignments($planId, $courseIds);
+            echo json_encode([
+                'success' => $result,
+                'message' => $result ? 'Plan courses synchronized' : 'Failed to sync courses'
+            ]);
+            break;
+
+        case 'toggle_course_plan':
+            $planId = intval($_POST['plan_id'] ?? 0);
+            $courseId = intval($_POST['course_id'] ?? 0);
+            $assign = filter_var($_POST['assign'] ?? false, FILTER_VALIDATE_BOOLEAN);
+
+            if (!$planId || !$courseId) {
+                throw new Exception('Both plan_id and course_id are required');
+            }
+
+            $result = setCoursePlanPermission($courseId, $planId, $assign ? 'allow' : 'inherit');
+
+            echo json_encode([
+                'success' => $result,
+                'message' => $result ? 'Assignment updated' : 'Failed to update assignment'
+            ]);
+            break;
+
+        case 'set_course_plan_access':
+            $planId = intval($_POST['plan_id'] ?? 0);
+            $courseId = intval($_POST['course_id'] ?? 0);
+            $accessType = $_POST['access_type'] ?? 'inherit';
+
+            if (!$planId || !$courseId) {
+                throw new Exception('Both plan_id and course_id are required');
+            }
+
+            $result = setCoursePlanPermission($courseId, $planId, $accessType);
+
+            echo json_encode([
+                'success' => $result,
+                'message' => $result ? 'Assignment updated' : 'Failed to update assignment'
+            ]);
+            break;
+
+        case 'search_courses':
+            $search = trim($_REQUEST['search'] ?? '');
+            $db = getDB();
+
+            $stmt = $db->prepare("
+                SELECT id, title, category, level, is_free, subscription_level
+                FROM courses
+                WHERE is_active = 1 
+                AND (title LIKE ? OR category LIKE ? OR description LIKE ?)
+                ORDER BY title
+                LIMIT 50
+            ");
+            $searchTerm = "%{$search}%";
+            $stmt->execute([$searchTerm, $searchTerm, $searchTerm]);
+            $courses = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+            echo json_encode([
+                'success' => true,
+                'courses' => $courses
+            ]);
+            break;
+
+        default:
+            throw new Exception('Invalid action');
+    }
+} catch (Exception $e) {
+    http_response_code(400);
+    echo json_encode([
+        'success' => false,
+        'message' => $e->getMessage()
+    ]);
+}
+?>

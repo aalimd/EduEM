@@ -1,0 +1,1526 @@
+/**
+ * Enhanced Responsive Navigation and Touch Interactions
+ * Edu EM Platform - Cross-device Compatibility
+ * Version: 2.0
+ */
+
+(function () {
+    const html = document.documentElement;
+
+    const safeGet = (k) => {
+        try {
+            return localStorage.getItem(k);
+        } catch (e) {
+            return null;
+        }
+    };
+
+    const safeSet = (k, v) => {
+        try {
+            localStorage.setItem(k, v);
+        } catch (e) {
+        }
+    };
+
+    const normalize = (t) => (t === 'dark' || t === 'light') ? t : null;
+    const getSystem = () => (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+
+    const getStored = () => {
+        const t = normalize(safeGet('theme'));
+        if (t) return t;
+        const legacy = normalize(safeGet('edu-platform-theme'));
+        if (legacy) {
+            safeSet('theme', legacy);
+            return legacy;
+        }
+        return null;
+    };
+
+    window.__eduApplyTheme = function (theme, persist = true) {
+        if (window.EduTheme && typeof window.EduTheme.apply === 'function') {
+            window.EduTheme.apply(theme, persist);
+            return;
+        }
+
+        const next = normalize(theme) || getStored() || getSystem();
+        html.setAttribute('data-theme', next);
+        html.classList.toggle('dark', next === 'dark');
+        html.classList.toggle('dark-mode', next === 'dark');
+
+        if (document.body) {
+            document.body.classList.toggle('dark-mode', next === 'dark');
+        }
+
+        if (persist) {
+            safeSet('theme', next);
+        }
+
+        try {
+            window.dispatchEvent(new CustomEvent('themechange', { detail: { theme: next } }));
+        } catch (e) {
+        }
+    };
+
+    const initial = getStored() || getSystem();
+    window.__eduApplyTheme(initial, false);
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+            window.__eduApplyTheme(getStored() || getSystem(), false);
+        }, { once: true });
+    }
+})();
+
+(function () {
+    const head = document.head || document.getElementsByTagName('head')[0];
+    if (!head) return;
+
+    const detectBasePath = () => {
+        const s = document.currentScript || document.querySelector('script[src*="/assets/script.js"],script[src*="assets/script.js"]');
+        const src = s && s.getAttribute ? s.getAttribute('src') : null;
+        if (!src) return '/';
+        try {
+            const u = new URL(src, window.location.href);
+            const p = u.pathname || '';
+            const idx = p.indexOf('/assets/');
+            if (idx >= 0) {
+                const base = p.slice(0, idx + 1);
+                return base || '/';
+            }
+        } catch (e) {
+        }
+        if (src.includes('/assets/')) {
+            return src.split('/assets/')[0] + '/';
+        }
+        return '/';
+    };
+
+    const basePath = detectBasePath();
+
+    const ensureCss = (key, href) => {
+        if (document.querySelector('link[' + key + '="1"]')) return;
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = href;
+        link.setAttribute(key, '1');
+        head.appendChild(link);
+    };
+
+    ensureCss('data-edu-dark-mode', basePath + 'assets/css/dark-mode.css');
+    ensureCss('data-edu-course-compat', basePath + 'assets/css/course-theme-compat.css');
+})();
+
+/**
+ * CRITICAL: Global Fetch Interceptor for XAMPP Compatibility & AJAX Headers
+ * This intercepts ALL fetch calls and:
+ * 1. Fixes absolute paths like /student/ to relative paths
+ * 2. Ensures X-Requested-With header is present for AJAX detection
+ * This runs BEFORE any other code, ensuring all courses work correctly.
+ */
+(function () {
+    'use strict';
+
+    const originalFetch = window.fetch;
+
+    window.fetch = function (url, options) {
+        let fixedUrl = url;
+        options = options || {};
+
+        // Fix absolute paths that start with /student/, /admin/, /instructor/, /mentor/, /supervisor/, /auth/
+        // These need to be made relative based on current page location
+        if (typeof url === 'string' && url.startsWith('/') && !url.startsWith('//')) {
+            const pathsToFix = ['/student/', '/admin/', '/instructor/', '/mentor/', '/supervisor/', '/auth/'];
+
+            for (const pathPrefix of pathsToFix) {
+                if (url.startsWith(pathPrefix)) {
+                    // Determine the correct relative path based on current location
+                    const currentPath = window.location.pathname;
+
+                    if (currentPath.includes('/courses/')) {
+                        // From courses/CourseName/index.php, we need ../..
+                        fixedUrl = '../..' + url;
+                    } else if (currentPath.includes('/student/') || currentPath.includes('/admin/') ||
+                        currentPath.includes('/instructor/') || currentPath.includes('/mentor/') ||
+                        currentPath.includes('/supervisor/') || currentPath.includes('/auth/')) {
+                        // From portal directories, we need ..
+                        fixedUrl = '..' + url;
+                    } else {
+                        // From root or unknown location, try relative (remove leading /)
+                        fixedUrl = '.' + url;
+                    }
+
+                    console.log('[Fetch Interceptor] Fixed URL:', url, '->', fixedUrl);
+                    break;
+                }
+            }
+        }
+
+        // CRITICAL: Ensure X-Requested-With header is present for server-side AJAX detection
+        // This is needed because inline fetch calls in courses may not include this header
+        if (typeof fixedUrl === 'string' && (fixedUrl.includes('update_progress.php') || fixedUrl.includes('.php'))) {
+            // Merge headers, ensuring X-Requested-With is present
+            const existingHeaders = options.headers || {};
+
+            // Convert Headers object to plain object if needed
+            let headersObj = {};
+            if (existingHeaders instanceof Headers) {
+                existingHeaders.forEach((value, key) => {
+                    headersObj[key] = value;
+                });
+            } else {
+                headersObj = { ...existingHeaders };
+            }
+
+            // Add X-Requested-With if not present
+            if (!headersObj['X-Requested-With'] && !headersObj['x-requested-with']) {
+                headersObj['X-Requested-With'] = 'XMLHttpRequest';
+                console.log('[Fetch Interceptor] Added X-Requested-With header for:', fixedUrl);
+            }
+
+            options.headers = headersObj;
+        }
+
+        return originalFetch.call(this, fixedUrl, options);
+    };
+
+    console.log('[Fetch Interceptor] Initialized - will fix paths and add AJAX headers');
+})();
+
+/**
+ * =====================================================
+ * AUTOMATIC PROGRESS TRACKING SYSTEM
+ * Tracks student progress as they navigate through slides
+ * =====================================================
+ */
+
+// Global tracking variables
+let _trackingCurrentSlide = 1;
+let _trackingTotalSlides = 0;
+let _viewedSlides = new Set();
+let _trackingEnabled = true;
+let _trackingDebounceTimer = null;
+
+/**
+ * Initialize slide tracking
+ * Call this after DOM is loaded to count slides
+ */
+function initSlideTracking() {
+    const slides = document.querySelectorAll('.slide');
+    _trackingTotalSlides = slides.length;
+
+    if (_trackingTotalSlides > 0) {
+        console.log('[Progress Tracker] Initialized with', _trackingTotalSlides, 'slides');
+        // Track the first slide as viewed
+        trackSlideProgress(1);
+    }
+}
+
+/**
+ * Track slide progress with debouncing
+ * This function can be called by course-specific navigation functions
+ * @param {number} slideNumber - The slide number being viewed
+ */
+function trackSlideProgress(slideNumber) {
+    // Skip if tracking disabled or invalid
+    if (!_trackingEnabled || slideNumber <= 0 || _trackingTotalSlides <= 0) {
+        return;
+    }
+
+    // Get course ID from multiple sources
+    let courseId = window.COURSE_ID ||
+        (typeof CURRENT_COURSE_ID !== 'undefined' ? CURRENT_COURSE_ID : null) ||
+        window.CURRENT_COURSE_ID;
+
+    // Try to get from CSS variable as fallback
+    if (!courseId) {
+        const cssVal = getComputedStyle(document.documentElement).getPropertyValue('--course-id');
+        if (cssVal) {
+            courseId = parseInt(cssVal.trim(), 10);
+        }
+    }
+
+    if (!courseId || courseId <= 0) {
+        // Not in a course page or course_id not set, skip tracking silently
+        return;
+    }
+
+    // Update tracking current slide
+    _trackingCurrentSlide = slideNumber;
+
+    // Skip if already tracked this slide in this session
+    if (_viewedSlides.has(slideNumber)) {
+        return;
+    }
+
+    // Mark as viewed locally
+    _viewedSlides.add(slideNumber);
+
+    // Debounce server calls
+    if (_trackingDebounceTimer) {
+        clearTimeout(_trackingDebounceTimer);
+    }
+
+    _trackingDebounceTimer = setTimeout(() => {
+        sendTrackingData(courseId, slideNumber);
+    }, 500); // Wait 500ms before sending
+
+    // Smart Complete Button Logic
+    if (slideNumber === _trackingTotalSlides) {
+        if (typeof showSmartCompleteButton === 'function') {
+            showSmartCompleteButton();
+        }
+    }
+}
+
+/**
+ * Send tracking data to server
+ */
+function sendTrackingData(courseId, slideNumber) {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+        (typeof CSRF_TOKEN !== 'undefined' ? CSRF_TOKEN : null);
+
+    if (!csrfToken) {
+        console.warn('[Progress Tracker] No CSRF token found');
+        return;
+    }
+
+    // Determine correct path
+    const trackPath = window.location.pathname.includes('/courses/')
+        ? '../../student/track_progress.php'
+        : '../student/track_progress.php';
+
+    // Send tracking data
+    fetch(trackPath, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({
+            course_id: courseId,
+            slide_id: slideNumber,
+            total_slides: _trackingTotalSlides,
+            csrf_token: csrfToken
+        }),
+        credentials: 'same-origin'
+    })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                console.log('[Progress Tracker] Slide', slideNumber, 'tracked. Progress:', data.progress + '%');
+            }
+        })
+        .catch(error => {
+            // Silently fail - tracking is not critical
+            console.warn('[Progress Tracker] Failed to track:', error.message);
+        });
+}
+
+/**
+ * Hook into course navigation
+ * This observes DOM changes and slide transitions to track progress
+ */
+function setupTrackingHooks() {
+    // Watch for slide changes via class changes
+    const observer = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+            if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+                const target = mutation.target;
+                if (target.classList.contains('slide') && target.classList.contains('active')) {
+                    // Extract slide number from ID (e.g., "slide5" -> 5)
+                    const slideId = target.id;
+                    if (slideId && slideId.startsWith('slide')) {
+                        const slideNum = parseInt(slideId.replace('slide', ''), 10);
+                        if (!isNaN(slideNum)) {
+                            trackSlideProgress(slideNum);
+                        }
+                    }
+                }
+            }
+        });
+    });
+
+    // Observe all slides for class changes
+    document.querySelectorAll('.slide').forEach(slide => {
+        observer.observe(slide, { attributes: true, attributeFilter: ['class'] });
+    });
+}
+
+// Initialize tracking when DOM is ready
+document.addEventListener('DOMContentLoaded', function () {
+    // Delay initialization to ensure slides are rendered
+    setTimeout(() => {
+        initSlideTracking();
+        setupTrackingHooks();
+
+        // Load dynamic floating buttons if on course page
+        if (window.location.pathname.includes('/courses/')) {
+            loadFloatingButtons();
+        }
+    }, 200);
+});
+
+
+/**
+ * =====================================================
+ * DYNAMIC FLOATING BUTTONS SYSTEM
+ * Loads buttons from database and renders them
+ * =====================================================
+ */
+
+let _floatingButtonsLoaded = false;
+
+/**
+ * Load floating buttons from API
+ */
+function loadFloatingButtons() {
+    if (_floatingButtonsLoaded) return;
+    if (window.DISABLE_FLOATING_BUTTONS) {
+        console.log('[Floating Buttons] Disabled by page configuration');
+        return;
+    }
+    _floatingButtonsLoaded = true;
+
+    // Get course ID
+    const courseId = window.COURSE_ID ||
+        (typeof CURRENT_COURSE_ID !== 'undefined' ? CURRENT_COURSE_ID : 0);
+
+    const apiPath = '../../api/get_course_buttons.php?course_id=' + courseId;
+
+    fetch(apiPath, {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        credentials: 'same-origin'
+    })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.buttons && data.buttons.length > 0) {
+                removeExistingFloatingButtons();
+
+                const seenButtons = new Set();
+                const uniqueButtons = [];
+                data.buttons.forEach((btn) => {
+                    const key = btn.name || btn.id;
+                    if (seenButtons.has(key)) return;
+                    seenButtons.add(key);
+                    uniqueButtons.push(btn);
+                });
+
+                uniqueButtons.sort((a, b) => (a.offset_bottom || 20) - (b.offset_bottom || 20));
+
+                const mobileStacks = {
+                    'bottom-right': 20,
+                    'bottom-left': 20,
+                    'top-right': 20,
+                    'top-left': 20
+                };
+
+                uniqueButtons.forEach(button => {
+                    const pos = button.position || 'bottom-right';
+
+                    // Assign smart mobile offset (60px increment: 38px button + ~22px gap)
+                    if (mobileStacks[pos] !== undefined) {
+                        button.mobile_offset_bottom = mobileStacks[pos];
+                        mobileStacks[pos] += 60;
+                    }
+
+                    renderFloatingButton(button);
+                });
+
+                console.log('[Floating Buttons] Loaded', uniqueButtons.length, 'buttons');
+            }
+        })
+        .catch(error => {
+            console.warn('[Floating Buttons] Failed to load:', error.message);
+            // Keep existing hardcoded buttons as fallback
+        });
+}
+
+/**
+ * Remove existing hardcoded floating buttons
+ * AGGRESSIVE cleanup to prevent duplicates
+ */
+function removeExistingFloatingButtons() {
+    const selectorsToRemove = [
+        // Legacy hardcoded buttons
+        '.home-btn', '.forum-btn', '.copyright-btn', '.complete-btn',
+        '#author-box', '.author-box', '.author-btn',
+        // Auto-injected buttons (from initStandardButtons/initAuthorButton)
+        '.home-btn-auto', '.forum-btn-auto', '.copyright-btn-auto', '.author-btn-auto',
+        // Generic dynamic buttons (in case of duplicates)
+        '.dynamic-float-btn',
+        // By title (for hardcoded inline buttons)
+        '[title*="Back to Courses"]', '[title*="Discussion"]',
+        '[title*="Copyright"]', '[title*="Made by"]', '[title*="Author"]',
+        // Smart complete button
+        '#smart-complete-btn'
+    ];
+
+    selectorsToRemove.forEach(selector => {
+        document.querySelectorAll(selector).forEach(el => el.remove());
+    });
+}
+
+/**
+ * Render a single floating button
+ */
+function renderFloatingButton(button) {
+    const btn = document.createElement('button');
+    btn.className = 'dynamic-float-btn';
+    btn.title = button.title || button.name;
+    btn.setAttribute('data-button-id', button.id);
+    btn.setAttribute('data-button-type', button.button_type);
+
+    // Icon
+    btn.innerHTML = '<i class="fas ' + button.icon + '"></i>';
+
+    // Styles
+    btn.style.cssText = `
+        position: fixed;
+        width: clamp(38px, 3.5vw, 55px);
+        height: clamp(38px, 3.5vw, 55px);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: clamp(1rem, 1.2vw, 1.3rem);
+        cursor: pointer;
+        z-index: 1002;
+        border: 2px solid rgba(255,255,255,0.3);
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        background: ${button.background_color};
+        color: ${button.text_color};
+    `;
+
+    // Position Logic
+    const position = button.position || 'bottom-right';
+    let offsetBottom = button.offset_bottom || 20;
+    const offsetRight = button.offset_right || 20;
+
+    // Apply Smart Stacking Logic GLOBALLY (Desktop & Mobile)
+    if (button.mobile_offset_bottom !== undefined) {
+        offsetBottom = button.mobile_offset_bottom;
+    }
+
+    // Mobile Styling Overrides
+    if (window.innerWidth <= 480) {
+        btn.style.width = '38px';
+        btn.style.height = '38px';
+        btn.style.fontSize = '1rem';
+    }
+
+    if (position.includes('bottom')) {
+        btn.style.bottom = offsetBottom + 'px';
+    } else {
+        btn.style.top = offsetBottom + 'px';
+    }
+
+    if (position.includes('right')) {
+        btn.style.right = offsetRight + 'px';
+    } else {
+        btn.style.left = offsetRight + 'px';
+    }
+
+    // Hover effect
+    btn.onmouseenter = function () {
+        this.style.transform = 'scale(1.1)';
+        this.style.boxShadow = '0 6px 20px rgba(0,0,0,0.3)';
+    };
+    btn.onmouseleave = function () {
+        this.style.transform = 'scale(1)';
+        this.style.boxShadow = '0 4px 12px rgba(0,0,0,0.2)';
+    };
+
+    // Click handler based on type
+    switch (button.button_type) {
+        case 'modal':
+            btn.onclick = function () {
+                showDynamicModal(button.modal_title || button.name, button.action_content);
+            };
+            break;
+
+        case 'link':
+            btn.onclick = function () {
+                window.location.href = button.action_content;
+            };
+            break;
+
+        case 'function':
+            btn.onclick = function () {
+                const fnName = button.action_content;
+                if (fnName === 'handleCourseCompletion' && typeof handleCourseCompletion === 'function') {
+                    handleCourseCompletion();
+                } else if (fnName === 'openCourseForum') {
+                    openCourseForum();
+                } else if (typeof window[fnName] === 'function') {
+                    window[fnName]();
+                } else {
+                    console.warn('[Floating Buttons] Function not found:', fnName);
+                }
+            };
+            break;
+    }
+
+    document.body.appendChild(btn);
+}
+
+/**
+ * Open course forum
+ */
+function openCourseForum() {
+    const courseId = window.COURSE_ID ||
+        (typeof CURRENT_COURSE_ID !== 'undefined' ? CURRENT_COURSE_ID : 0);
+    if (courseId) {
+        window.open('../../forums/course_forum.php?course_id=' + courseId, '_blank');
+    }
+}
+
+/**
+ * Show a modern modal dialog
+ */
+function showDynamicModal(title, content) {
+    // Remove existing modal if any
+    const existing = document.getElementById('dynamicModal');
+    if (existing) existing.remove();
+
+    // Detect dark mode
+    const isDarkMode = document.body.classList.contains('dark-mode');
+    const modalBg = isDarkMode ? '#1e293b' : 'white';
+    const textColor = isDarkMode ? '#f8fafc' : '#333';
+
+    // Create modal
+    const modal = document.createElement('div');
+    modal.id = 'dynamicModal';
+    modal.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        animation: fadeIn 0.3s ease;
+    `;
+
+    modal.innerHTML = `
+        <style>
+            @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+            @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        </style>
+        <div style="
+            background: ${modalBg};
+            color: ${textColor};
+            border-radius: 1rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+            animation: slideUp 0.3s ease;
+        ">
+            <div style="
+                background: linear-gradient(135deg, #e11d48, #be123c);
+                color: white;
+                padding: 1.25rem 1.5rem;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            ">
+                <h3 style="font-size: 1.25rem; font-weight: 600; margin: 0;">${title}</h3>
+                <button type="button" data-modal-close="1" style="
+                    background: rgba(255,255,255,0.2);
+                    border: none;
+                    color: white;
+                    width: 32px;
+                    height: 32px;
+                    border-radius: 50%;
+                    cursor: pointer;
+                    font-size: 1.25rem;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    transition: background 0.2s;
+                ">&times;</button>
+            </div>
+            <div style="padding: 1.5rem; overflow-y: auto; max-height: calc(80vh - 80px);">
+                ${content}
+            </div>
+        </div>
+    `;
+
+    const closeBtn = modal.querySelector('[data-modal-close="1"]');
+    if (closeBtn) {
+        closeBtn.addEventListener('click', closeDynamicModal);
+        closeBtn.addEventListener('mouseenter', function () {
+            this.style.background = 'rgba(255,255,255,0.3)';
+        });
+        closeBtn.addEventListener('mouseleave', function () {
+            this.style.background = 'rgba(255,255,255,0.2)';
+        });
+    }
+
+    // Close on backdrop click
+    modal.onclick = function (e) {
+        if (e.target === modal) {
+            closeDynamicModal();
+        }
+    };
+
+    // Close on Escape
+    document.addEventListener('keydown', function escHandler(e) {
+        if (e.key === 'Escape') {
+            closeDynamicModal();
+            document.removeEventListener('keydown', escHandler);
+        }
+    });
+
+    document.body.appendChild(modal);
+}
+
+/**
+ * Close the dynamic modal
+ */
+function closeDynamicModal() {
+    const modal = document.getElementById('dynamicModal');
+    if (modal) {
+        modal.style.animation = 'fadeOut 0.2s ease';
+        setTimeout(() => modal.remove(), 200);
+    }
+}
+
+
+
+// Touch event detection
+const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+
+// Prevent double-tap zoom on iOS
+let lastTouchEnd = 0;
+document.addEventListener('touchend', function (event) {
+    // Keep this behavior only on actual course content pages.
+    // Applying it globally can interfere with confirmation dialogs/forms
+    // on student/admin dashboards.
+    const path = window.location.pathname || '';
+    if (!path.includes('/courses/')) {
+        return;
+    }
+
+    const now = Date.now();
+    if (now - lastTouchEnd <= 300) {
+        event.preventDefault();
+    }
+    lastTouchEnd = now;
+}, { passive: false });
+
+// Simplified header navigation interactions
+
+document.addEventListener('DOMContentLoaded', () => {
+    const sidebarToggle = document.getElementById('mobile-sidebar-toggle');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebar-overlay');
+    const desktopButton = document.getElementById('desktop-user-button');
+    const desktopDropdown = document.getElementById('desktop-dropdown');
+    const dropdownArrow = document.getElementById('dropdown-arrow');
+    const mobileButton = document.getElementById('mobile-user-button');
+    const mobileMenu = document.getElementById('mobile-user-menu');
+    const mobileOverlay = document.getElementById('mobile-menu-overlay');
+
+
+
+    // Helpers
+    const openDropdown = () => {
+        if (!desktopDropdown) {
+            return;
+        }
+        desktopDropdown.classList.remove('opacity-0', 'invisible');
+        desktopDropdown.style.pointerEvents = 'auto';
+        desktopDropdown.style.opacity = '1';
+        desktopDropdown.style.visibility = 'visible';
+        if (dropdownArrow) dropdownArrow.classList.add('rotate-180');
+        if (desktopButton) desktopButton.setAttribute('aria-expanded', 'true');
+    };
+
+    const closeDropdown = () => {
+        if (!desktopDropdown) return;
+        // Removed console.log to reduce console noise
+        desktopDropdown.classList.add('opacity-0', 'invisible');
+        desktopDropdown.style.pointerEvents = 'none';
+        desktopDropdown.style.opacity = '0';
+        desktopDropdown.style.visibility = 'hidden';
+        if (dropdownArrow) dropdownArrow.classList.remove('rotate-180');
+        if (desktopButton) desktopButton.setAttribute('aria-expanded', 'false');
+    };
+
+    const toggleDropdown = () => {
+        if (!desktopDropdown) return;
+        const isVisible = !desktopDropdown.classList.contains('invisible');
+        if (isVisible) {
+            closeDropdown();
+        } else {
+            closeMobileMenu();
+            closeSidebar();
+            openDropdown();
+        }
+    };
+
+    const openMobileMenu = () => {
+        if (!mobileMenu) return;
+        mobileMenu.classList.remove('translate-x-full');
+        mobileMenu.classList.add('translate-x-0');
+        if (mobileOverlay) {
+            mobileOverlay.classList.remove('opacity-0', 'invisible');
+            mobileOverlay.classList.add('opacity-100', 'visible');
+        }
+        document.body.style.overflow = 'hidden';
+        if (mobileButton) mobileButton.setAttribute('aria-expanded', 'true');
+    };
+
+    const closeMobileMenu = () => {
+        if (!mobileMenu) return;
+        mobileMenu.classList.remove('translate-x-0');
+        mobileMenu.classList.add('translate-x-full');
+        if (mobileOverlay) {
+            mobileOverlay.classList.remove('opacity-100', 'visible');
+            mobileOverlay.classList.add('opacity-0', 'invisible');
+        }
+        document.body.style.overflow = '';
+        if (mobileButton) mobileButton.setAttribute('aria-expanded', 'false');
+    };
+
+    const toggleMobileMenu = () => {
+        if (!mobileMenu) return;
+        const isVisible = mobileMenu.classList.contains('translate-x-0');
+        if (isVisible) {
+            closeMobileMenu();
+        } else {
+            closeDropdown();
+            closeSidebar();
+            openMobileMenu();
+        }
+    };
+
+    const openSidebar = () => {
+        if (!sidebar) return;
+        sidebar.classList.add('mobile-open');
+        if (sidebarOverlay) {
+            sidebarOverlay.classList.remove('opacity-0', 'invisible');
+            sidebarOverlay.classList.add('opacity-100', 'visible');
+        }
+        document.body.style.overflow = 'hidden';
+    };
+
+    const closeSidebar = () => {
+        if (!sidebar) return;
+        sidebar.classList.remove('mobile-open');
+        if (sidebarOverlay) {
+            sidebarOverlay.classList.remove('opacity-100', 'visible');
+            sidebarOverlay.classList.add('opacity-0', 'invisible');
+        }
+        document.body.style.overflow = '';
+    };
+
+    const toggleSidebar = () => {
+        if (!sidebar) return;
+        const isOpen = sidebar.classList.contains('mobile-open');
+        if (isOpen) {
+            closeSidebar();
+        } else {
+            closeDropdown();
+            closeMobileMenu();
+            openSidebar();
+        }
+    };
+
+    // Enhanced touch handling for sidebar swipe gestures
+    if (isTouchDevice && sidebar) {
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        sidebar.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        sidebar.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        }, { passive: true });
+
+        function handleSwipe() {
+            const swipeThreshold = 50;
+            if (touchStartX - touchEndX > swipeThreshold) {
+                // Swipe left - close sidebar
+                closeSidebar();
+            }
+        }
+    }
+
+    // Close sidebar when clicking/touching overlay
+    if (sidebarOverlay) {
+        sidebarOverlay.addEventListener('click', (e) => {
+            if (e.target === sidebarOverlay) {
+                closeSidebar();
+            }
+        });
+
+        sidebarOverlay.addEventListener('touchend', (e) => {
+            if (e.target === sidebarOverlay) {
+                closeSidebar();
+            }
+        }, { passive: true });
+    }
+
+    // Event bindings
+    if (desktopButton && desktopDropdown) {
+        // Click event for mouse
+        desktopButton.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleDropdown();
+        });
+
+        // Touch event for mobile devices
+        desktopButton.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleDropdown();
+        }, { passive: false });
+
+        // Ensure button is interactive
+        desktopButton.style.cursor = 'pointer';
+        desktopButton.setAttribute('role', 'button');
+        desktopButton.setAttribute('tabindex', '0');
+
+        // Keyboard support
+        desktopButton.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleDropdown();
+            }
+        });
+
+    }
+
+    if (mobileButton && mobileMenu) {
+        mobileButton.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleMobileMenu();
+        });
+    }
+
+    if (sidebarToggle && sidebar) {
+        sidebarToggle.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleSidebar();
+        });
+    }
+
+    if (mobileOverlay) {
+        mobileOverlay.addEventListener('click', () => {
+            closeMobileMenu();
+        });
+    }
+
+    if (sidebarOverlay) {
+        sidebarOverlay.addEventListener('click', () => {
+            closeSidebar();
+        });
+    }
+
+    // Close on outside click
+    document.addEventListener('click', (event) => {
+        if (desktopDropdown && !desktopDropdown.contains(event.target) && desktopDropdown !== event.target && desktopButton && !desktopButton.contains(event.target)) {
+            closeDropdown();
+        }
+
+        if (mobileMenu && !mobileMenu.contains(event.target) && mobileMenu !== event.target && mobileButton && !mobileButton.contains(event.target)) {
+            closeMobileMenu();
+        }
+
+        if (sidebar && sidebar.classList.contains('mobile-open')) {
+            const isInsideSidebar = sidebar.contains(event.target);
+            const isToggle = sidebarToggle && sidebarToggle.contains(event.target);
+            if (!isInsideSidebar && !isToggle) {
+                closeSidebar();
+            }
+        }
+    });
+
+    // Close on escape key
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            closeDropdown();
+            closeMobileMenu();
+            closeSidebar();
+        }
+    });
+
+    // Responsive adjustments
+    window.addEventListener('resize', () => {
+        if (window.innerWidth >= 768) {
+            // Reset mobile components on desktop view
+            closeMobileMenu();
+            closeSidebar();
+        }
+    });
+
+    // Admin Role Dropdown Functionality
+    const roleDropdownToggle = document.getElementById('role-dropdown-toggle');
+    const roleDropdownContent = document.getElementById('role-dropdown-content');
+    const dropdownIcon = document.getElementById('dropdown-icon');
+
+    if (roleDropdownToggle && roleDropdownContent && dropdownIcon) {
+        const toggleRoleDropdown = () => {
+            const isHidden = roleDropdownContent.classList.contains('hidden');
+
+            if (isHidden) {
+                // Show dropdown
+                roleDropdownContent.classList.remove('hidden');
+                roleDropdownContent.classList.add('animate-fade-in');
+                dropdownIcon.classList.add('rotate-180');
+                roleDropdownToggle.setAttribute('aria-expanded', 'true');
+            } else {
+                // Hide dropdown
+                roleDropdownContent.classList.add('hidden');
+                roleDropdownContent.classList.remove('animate-fade-in');
+                dropdownIcon.classList.remove('rotate-180');
+                roleDropdownToggle.setAttribute('aria-expanded', 'false');
+            }
+        };
+
+        roleDropdownToggle.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleRoleDropdown();
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (event) => {
+            if (!roleDropdownToggle.contains(event.target) && !roleDropdownContent.contains(event.target)) {
+                roleDropdownContent.classList.add('hidden');
+                roleDropdownContent.classList.remove('animate-fade-in');
+                dropdownIcon.classList.remove('rotate-180');
+                roleDropdownToggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        // Close on escape key
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !roleDropdownContent.classList.contains('hidden')) {
+                roleDropdownContent.classList.add('hidden');
+                roleDropdownContent.classList.remove('animate-fade-in');
+                dropdownIcon.classList.remove('rotate-180');
+                roleDropdownToggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+    }
+});
+
+/**
+ * Standardized course completion function
+ * This function provides a consistent way to mark courses as completed across all courses
+ * 
+ * @param {number} courseId - The course ID to mark as completed
+ * @param {string} csrfToken - The CSRF token for security
+ * 
+ * Usage:
+ *   window.markCourseAsCompleted(courseId, csrfToken);
+ * 
+ * Or use handleCourseCompletion() if COURSE_ID and CSRF token are set globally
+ */
+window.markCourseAsCompleted = function (courseId, csrfToken) {
+    // Validate inputs
+    if (!courseId || !csrfToken) {
+        console.error('Missing required parameters for course completion');
+        // Try to get from global variables or meta tag
+        courseId = courseId || window.COURSE_ID || (typeof CURRENT_COURSE_ID !== 'undefined' ? CURRENT_COURSE_ID : null);
+        csrfToken = csrfToken || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+            (typeof CSRF_TOKEN !== 'undefined' ? CSRF_TOKEN : null);
+
+        if (!courseId || !csrfToken) {
+            alert('Course completion error: Missing required information. Please refresh the page.');
+            return;
+        }
+    }
+
+    // Create FormData object to send the completion data
+    const formData = new FormData();
+    formData.append('course_id', courseId);
+    formData.append('csrf_token', csrfToken);
+
+    // Show loading state on any completion button
+    const completionButtons = document.querySelectorAll('.complete-btn');
+    const originalTexts = [];
+    completionButtons.forEach((button, index) => {
+        originalTexts[index] = button.innerHTML;
+        button.disabled = true;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Completing...';
+    });
+
+    // Determine the correct path to update_progress.php
+    // Courses are typically in courses/CourseName/index.php, so we need ../../student/
+    const updateProgressPath = window.location.pathname.includes('/courses/')
+        ? '../../student/update_progress.php'
+        : '../student/update_progress.php';
+
+    // Send the data using fetch API - use relative path for XAMPP compatibility
+    fetch(updateProgressPath, {
+        method: 'POST',
+        body: formData,
+        credentials: 'same-origin', // Include cookies for session
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest' // Critical: This tells the server it's an AJAX request
+        }
+    })
+        .then(response => {
+            // Check if response is JSON
+            const contentType = response.headers.get('content-type');
+            if (contentType && contentType.indexOf('application/json') !== -1) {
+                return response.json();
+            } else {
+                // If not JSON, check if it's an error response
+                if (!response.ok) {
+                    return response.text().then(text => {
+                        // If it's HTML (error page), throw a meaningful error
+                        if (text.trim().startsWith('<!') || text.trim().startsWith('<html')) {
+                            throw new Error('Server returned an error page. Please refresh the page and try again.');
+                        }
+                        // Try to parse as JSON even if content-type is wrong
+                        try {
+                            const jsonData = JSON.parse(text);
+                            return jsonData;
+                        } catch (e) {
+                            throw new Error('Server returned an error page instead of JSON. Please refresh the page and try again.');
+                        }
+                    });
+                }
+                // Try to parse as text first
+                return response.text().then(text => {
+                    if (text.trim().startsWith('<!') || text.trim().startsWith('<html')) {
+                        throw new Error('Server returned an error page instead of JSON. Please refresh the page and try again.');
+                    }
+                    try {
+                        return JSON.parse(text);
+                    } catch (e) {
+                        throw new Error('Invalid server response format. Please refresh the page and try again.');
+                    }
+                });
+            }
+        })
+        .then(data => {
+            if (data.success) {
+                // Show completion message
+                showCompletionMessage();
+                // Hide completion buttons
+                completionButtons.forEach(button => {
+                    button.style.display = 'none';
+                });
+            } else {
+                // Handle error
+                console.error('Error marking course as completed:', data.message);
+                alert('Error: ' + (data.message || 'Failed to mark course as completed. Please try again.'));
+                // Re-enable buttons
+                completionButtons.forEach((button, index) => {
+                    button.disabled = false;
+                    button.innerHTML = originalTexts[index] || 'Mark as Complete <i class="fas fa-check-circle"></i>';
+                });
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Network error: ' + error.message + '\n\nPlease check your connection and try again.');
+            // Re-enable buttons
+            completionButtons.forEach((button, index) => {
+                button.disabled = false;
+                button.innerHTML = originalTexts[index] || 'Mark as Complete <i class="fas fa-check-circle"></i>';
+            });
+        });
+};
+
+/**
+ * Wrapper function for course completion
+ * Can be called directly if COURSE_ID and CSRF token are available globally
+ */
+window.handleCourseCompletion = function () {
+    const courseId = window.COURSE_ID || (typeof CURRENT_COURSE_ID !== 'undefined' ? CURRENT_COURSE_ID : null);
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+        (typeof CSRF_TOKEN !== 'undefined' ? CSRF_TOKEN : null);
+
+    if (!courseId || !csrfToken) {
+        alert('Course completion error: Missing course ID or security token. Please refresh the page.');
+        return;
+    }
+
+    window.markCourseAsCompleted(courseId, csrfToken);
+};
+
+// Function to show completion message
+window.showCompletionMessage = function () {
+    // Determine the correct path to courses.php
+    // Courses are typically in courses/CourseName/index.php, so we need ../../student/
+    const coursesPath = window.location.pathname.includes('/courses/')
+        ? '../../student/courses.php'
+        : '../student/courses.php';
+
+    // Create completion message element
+    const completionSlide = document.createElement('div');
+    completionSlide.className = 'slide active';
+    completionSlide.id = 'completionSlide';
+    completionSlide.innerHTML = `
+        < div class="container" >
+            <div class="header">
+                <h1>Course Completed!</h1>
+                <p>Congratulations on finishing this course</p>
+            </div>
+            <div class="content text-center">
+                <div class="text-6xl text-green-500 mb-6">✓</div>
+                <h2 class="section-title">Well Done!</h2>
+                <p class="text-xl mb-6">You have successfully completed this course.</p>
+                <p class="mb-8">Your progress has been saved to your dashboard.</p>
+                <a href="${coursesPath}" class="btn">Back to Courses</a>
+            </div>
+        </div >
+        `;
+    document.body.appendChild(completionSlide);
+};
+
+/**
+ * =====================================================
+ * CENTRALIZED THEME TOGGLE SYSTEM
+ * Handles Dark/Light mode switching globally
+ * =====================================================
+ */
+
+function toggleTheme() {
+    if (window.EduTheme && typeof window.EduTheme.toggle === 'function') {
+        window.EduTheme.toggle(true);
+        return;
+    }
+    const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    const next = current === 'dark' ? 'light' : 'dark';
+    if (typeof window.__eduApplyTheme === 'function') {
+        window.__eduApplyTheme(next, true);
+    }
+}
+
+function initThemeToggle() {
+    const isCourse = window.location.pathname.includes('/courses/');
+    const buttons = Array.from(document.querySelectorAll('.theme-toggle-btn'));
+    if (!isCourse) {
+        buttons.forEach((el) => el.remove());
+        return;
+    }
+
+    let btn = buttons[0] || null;
+    if (buttons.length > 1) {
+        buttons.slice(1).forEach((el) => el.remove());
+    }
+    if (btn) {
+        btn.onclick = toggleTheme;
+    }
+
+    if (!btn && !window.DISABLE_FLOATING_BUTTONS) {
+        btn = document.createElement('button');
+        btn.className = 'theme-toggle-btn';
+        btn.onclick = toggleTheme;
+        btn.setAttribute('aria-label', 'Toggle Dark Mode');
+        btn.innerHTML = '<i class="fas fa-moon"></i>';
+        document.body.appendChild(btn);
+    }
+
+    const applyIcon = () => {
+        const icon = btn ? btn.querySelector('i') : null;
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark' ||
+            (document.body && document.body.classList.contains('dark-mode'));
+        if (!icon) return;
+        if (isDark) {
+            icon.classList.remove('fa-moon');
+            icon.classList.add('fa-sun');
+        } else {
+            icon.classList.remove('fa-sun');
+            icon.classList.add('fa-moon');
+        }
+    };
+
+    if (btn) {
+        applyIcon();
+        window.addEventListener('themechange', applyIcon);
+    }
+}
+
+// Initialize on load
+// Initialize on load
+// Initialize on load
+document.addEventListener('DOMContentLoaded', () => {
+    // Wait a bit to ensure DOM elements are ready
+    setTimeout(() => {
+        initThemeToggle();
+        // DISABLED: Let API (loadFloatingButtons) be the sole source of buttons
+        // initStandardButtons();
+        // initAuthorButton();
+
+        // Fallback: If no slides are detected after a delay, and we are in a course, show complete button
+        // This covers "single page" courses or those with different structures
+        setTimeout(() => {
+            if (window.location.pathname.includes('/courses/') &&
+                typeof _trackingTotalSlides !== 'undefined' &&
+                _trackingTotalSlides <= 1) {
+                showSmartCompleteButton();
+            }
+        }, 1000);
+    }, 100);
+});
+
+/**
+ * Initialize Standard Buttons (Home, Forum, Copyright)
+ * Ensures these always exist and are STACKED VERTICALLY on the right
+ */
+function initStandardButtons() {
+    if (window.DISABLE_FLOATING_BUTTONS) return;
+
+    // 1. Clean up potential duplicates first
+    const selectorsToRemove = [
+        '.home-btn', '.home-btn-auto', '[title*="Back to Courses"]',
+        '.forum-btn', '.forum-btn-auto', '[title*="Discussion"]',
+        '.copyright-btn', '.copyright-btn-auto', '[title*="Copyright"]'
+    ];
+    selectorsToRemove.forEach(selector => {
+        document.querySelectorAll(selector).forEach(el => el.remove());
+    });
+
+    const isMobile = window.innerWidth <= 768;
+    const right = isMobile ? '10px' : '20px';
+
+    // 2. Copyright Button (Red C) - Bottom 85px (Above Complete)
+    // Complete is at 20px/70px. So this should be above it.
+    // Mobile Complete: 80px. So Copyright: 145px.
+    // Desktop Complete: 20px. So Copyright: 85px.
+
+    const copyBottom = isMobile ? '145px' : '85px';
+    const btnCopy = document.createElement('button');
+    btnCopy.className = 'dynamic-float-btn copyright-btn-auto';
+    btnCopy.title = 'Copyright Policy';
+    btnCopy.innerHTML = '<i class="fas fa-copyright"></i>';
+    btnCopy.style.cssText = `
+        position: fixed;
+        bottom: ${copyBottom};
+        right: ${right};
+        width: clamp(38px, 3.5vw, 55px);
+        height: clamp(38px, 3.5vw, 55px);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: clamp(1rem, 1.2vw, 1.3rem);
+        cursor: pointer;
+        z-index: 1999;
+        background: #dc2626; /* Red */
+        color: white;
+        border: 2px solid rgba(255,255,255,0.3);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        transition: all 0.3s ease;
+    `;
+    btnCopy.onclick = () => showDynamicModal('Copyright Policy', '<p>© 2025 All Rights Reserved.</p>');
+    document.body.appendChild(btnCopy);
+
+    // 3. Forum Button (Purple) - Bottom 150px (Above Copyright)
+    // Mobile: 145 + 65 = 210px.
+    // Desktop: 85 + 65 = 150px.
+    const forumBottom = isMobile ? '210px' : '150px';
+    const btnForum = document.createElement('button');
+    btnForum.className = 'dynamic-float-btn forum-btn-auto';
+    btnForum.title = 'Course Discussion';
+    btnForum.innerHTML = '<i class="fas fa-comments"></i>';
+    btnForum.style.cssText = `
+        position: fixed;
+        bottom: ${forumBottom};
+        right: ${right};
+        width: clamp(38px, 3.5vw, 55px);
+        height: clamp(38px, 3.5vw, 55px);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: clamp(1rem, 1.2vw, 1.3rem);
+        cursor: pointer;
+        z-index: 1999;
+        background: #7c3aed; /* Purple */
+        color: white;
+        border: 2px solid rgba(255,255,255,0.3);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        transition: all 0.3s ease;
+    `;
+    btnForum.onclick = openCourseForum;
+    document.body.appendChild(btnForum);
+
+    // 4. Home Button (Blue) - Bottom 215px (Above Forum)
+    // Mobile: 210 + 65 = 275px.
+    // Desktop: 150 + 65 = 215px.
+    const homeBottom = isMobile ? '275px' : '215px';
+    const btnHome = document.createElement('button');
+    btnHome.className = 'dynamic-float-btn home-btn-auto';
+    btnHome.title = 'Back to Courses';
+    btnHome.innerHTML = '<i class="fas fa-home"></i>';
+    btnHome.style.cssText = `
+        position: fixed;
+        bottom: ${homeBottom};
+        right: ${right};
+        width: clamp(38px, 3.5vw, 55px);
+        height: clamp(38px, 3.5vw, 55px);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: clamp(1rem, 1.2vw, 1.3rem);
+        cursor: pointer;
+        z-index: 1999;
+        background: #2563eb; /* Blue */
+        color: white;
+        border: 2px solid rgba(255,255,255,0.3);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        transition: all 0.3s ease;
+    `;
+    btnHome.onclick = () => {
+        const path = window.location.pathname.includes('/courses/') ? '../../student/courses.php' : '../student/courses.php';
+        window.location.href = path;
+    };
+    document.body.appendChild(btnHome);
+}
+
+/**
+ * Initialize Author Button (Green Person)
+ * Restores the "Made by" button that might be missing
+ */
+function initAuthorButton() {
+    if (window.DISABLE_FLOATING_BUTTONS) return;
+
+    // 1. Aggressively remove ANY existing author buttons or boxes to prevent duplicates
+    const selectorsToRemove = [
+        '#author-box',
+        '.author-box',
+        '.author-btn',
+        '.author-btn-auto', // Remove self if re-running
+        '[title*="Made by"]',
+        '[title*="Author"]'
+    ];
+
+    selectorsToRemove.forEach(selector => {
+        document.querySelectorAll(selector).forEach(el => el.remove());
+    });
+
+    // 2. Create the clean, standard button
+    const btn = document.createElement('button');
+    btn.className = 'dynamic-float-btn author-btn-auto';
+    btn.title = 'About Author';
+    btn.innerHTML = '<i class="fas fa-user-md"></i>';
+
+    // Mobile-optimized positioning
+    // Theme toggle is at left: 20px (desktop) / 10px (mobile)
+    // We place this next to it? Or above it?
+    // Screenshot showed it to the left/next to the theme toggle.
+    // Desktop: Author is bottom: 20px. Theme is bottom: 85px.
+    // Mobile: Author is bottom: 70px. Theme is bottom: 135px.
+
+    const isMobile = window.innerWidth <= 768;
+    const bottom = isMobile ? '70px' : '20px';
+    const left = isMobile ? '10px' : '20px';
+
+    btn.style.cssText = `
+        position: fixed;
+        bottom: ${bottom};
+        left: ${left};
+        width: clamp(38px, 3.5vw, 55px);
+        height: clamp(38px, 3.5vw, 55px);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: clamp(1rem, 1.2vw, 1.3rem);
+        cursor: pointer;
+        z-index: 1999;
+        background: #f97316; /* Orange - Distinct from Green Complete */
+        color: white;
+        border: 2px solid rgba(255,255,255,0.3);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        transition: all 0.3s ease;
+    `;
+
+    btn.onclick = () => {
+        window.open('https://x.com/I_am_Doctor', '_blank');
+    };
+
+    document.body.appendChild(btn);
+}
+
+
+/**
+ * Smart Complete Button
+ * Shows when user reaches the last slide
+ */
+function showSmartCompleteButton() {
+    const activeScope = document.querySelector('.slide.active') || document;
+    const completionSelector = [
+        '.js-complete-btn',
+        '.complete-btn',
+        'button[data-on-click*="handleCourseCompletion"]',
+        'button[data-on-click*="markCourseAsCompleted"]',
+        'a[data-on-click*="handleCourseCompletion"]',
+        'a[data-on-click*="markCourseAsCompleted"]',
+        'button[onclick*="handleCourseCompletion"]',
+        'button[onclick*="markCourseAsCompleted"]'
+    ].join(',');
+
+    const hasInPageCompletion = !!activeScope.querySelector(completionSelector);
+    const existing = document.getElementById('smart-complete-btn');
+    if (hasInPageCompletion) {
+        if (existing) existing.remove();
+        return;
+    }
+    if (existing) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'smart-complete-btn';
+    btn.title = 'Complete Course';
+    btn.innerHTML = '<i class="fas fa-check-circle"></i>';
+
+    // Position bottom-right
+    btn.style.cssText = `
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        width: clamp(45px, 4vw, 65px); /* Slightly larger */
+        height: clamp(45px, 4vw, 65px);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: clamp(1.2rem, 1.5vw, 1.5rem);
+        cursor: pointer;
+        z-index: 2000;
+        background: #22c55e; /* Green */
+        color: white;
+        border: 2px solid rgba(255,255,255,0.3);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    `;
+
+    // Mobile adjustment
+    if (window.innerWidth <= 768) {
+        btn.style.bottom = '80px'; // Avoid interfering with bottom navigation if any
+        btn.style.right = '20px';
+    }
+
+    // Add pop-in animation style
+    const style = document.createElement('style');
+    style.innerHTML = `@keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }`;
+    document.head.appendChild(style);
+
+    btn.onclick = handleCourseCompletion;
+    document.body.appendChild(btn);
+}

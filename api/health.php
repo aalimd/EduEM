@@ -1,0 +1,350 @@
+<?php
+/**
+ * System Health API
+ * RESTful API for system health monitoring and diagnostics
+ */
+
+require_once '../includes/cors_helper.php';
+setSecureCORSHeaders();
+
+// Handle preflight requests
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(200);
+    exit;
+}
+
+require_once '../includes/auth.php';
+SessionManager::initialize();
+
+// Simple authorization guard: allow only logged-in admins or a valid token
+$providedToken = $_SERVER['HTTP_X_HEALTH_TOKEN'] ?? ($_GET['token'] ?? '');
+$expectedToken = EnvLoader::get('HEALTH_API_TOKEN', '');
+$isTokenValid = !empty($expectedToken) && !empty($providedToken) && hash_equals($expectedToken, $providedToken);
+
+$isAdmin = SessionManager::isLoggedIn() && function_exists('isUserAdmin') && isUserAdmin();
+
+if (!$isAdmin && !$isTokenValid) {
+    http_response_code(401);
+    echo json_encode([
+        'success' => false,
+        'message' => 'Unauthorized',
+        'timestamp' => date('c')
+    ]);
+    exit;
+}
+
+// Get action from query parameter
+$action = $_GET['action'] ?? 'status';
+
+try {
+    $response = ['success' => false, 'message' => 'Invalid action'];
+
+    switch ($action) {
+        case 'status':
+        case 'full':
+            // Comprehensive health check
+            $healthData = performHealthCheck($action === 'full');
+            $response = [
+                'success' => true,
+                'health' => $healthData,
+                'timestamp' => date('c'),
+                'server' => $_SERVER['SERVER_NAME'] ?? 'unknown'
+            ];
+            break;
+
+        case 'database':
+            // Database connectivity check
+            $dbHealth = checkDatabaseHealth();
+            $response = [
+                'success' => true,
+                'database' => $dbHealth,
+                'timestamp' => date('c')
+            ];
+            break;
+
+        case 'filesystem':
+            // Filesystem check
+            $fsHealth = checkFilesystemHealth();
+            $response = [
+                'success' => true,
+                'filesystem' => $fsHealth,
+                'timestamp' => date('c')
+            ];
+            break;
+
+        case 'memory':
+            // Memory usage check
+            $memoryHealth = checkMemoryHealth();
+            $response = [
+                'success' => true,
+                'memory' => $memoryHealth,
+                'timestamp' => date('c')
+            ];
+            break;
+
+        case 'simple':
+            // Simple health check (no authentication required)
+            $response = [
+                'success' => true,
+                'status' => 'healthy',
+                'message' => 'Edu EM Platform is operational',
+                'timestamp' => date('c'),
+                'version' => '1.0.0'
+            ];
+            break;
+
+        default:
+            $response = ['success' => false, 'message' => 'Invalid action'];
+    }
+
+} catch (Exception $e) {
+    error_log("Health API error: " . $e->getMessage());
+    $response = [
+        'success' => false,
+        'message' => 'Health check failed',
+        'error' => $e->getMessage(),
+        'timestamp' => date('c')
+    ];
+}
+
+echo json_encode($response);
+
+/**
+ * Perform comprehensive health check
+ */
+function performHealthCheck($detailed = false) {
+    $health = [
+        'status' => 'OK',
+        'checks' => []
+    ];
+
+    // Database check
+    $health['checks']['database'] = checkDatabaseHealth();
+
+    // Filesystem check
+    $health['checks']['filesystem'] = checkFilesystemHealth();
+
+    // Memory check
+    $health['checks']['memory'] = checkMemoryHealth();
+
+    // PHP version check
+    $health['checks']['php'] = [
+        'status' => 'OK',
+        'version' => PHP_VERSION,
+        'required_version' => '7.4.0',
+        'satisfied' => version_compare(PHP_VERSION, '7.4.0', '>=')
+    ];
+
+    // Extensions check
+    $health['checks']['extensions'] = checkRequiredExtensions();
+
+    if ($detailed) {
+        // Session check
+        $health['checks']['session'] = [
+            'status' => 'OK',
+            'session_active' => session_status() === PHP_SESSION_ACTIVE,
+            'session_save_path' => session_save_path(),
+            'session_save_path_writable' => is_writable(session_save_path())
+        ];
+
+        // Configuration check
+        $health['checks']['configuration'] = checkConfigurationHealth();
+
+        // Performance metrics
+        $health['checks']['performance'] = [
+            'status' => 'OK',
+            'execution_time' => microtime(true) - ($_SERVER['REQUEST_TIME_FLOAT'] ?? microtime(true)),
+            'memory_peak' => memory_get_peak_usage(true),
+            'memory_peak_mb' => round(memory_get_peak_usage(true) / 1024 / 1024, 2)
+        ];
+    }
+
+    // Determine overall status
+    foreach ($health['checks'] as $check) {
+        if (isset($check['status']) && $check['status'] === 'ERROR') {
+            $health['status'] = 'ERROR';
+            break;
+        } elseif (isset($check['status']) && $check['status'] === 'WARNING') {
+            if ($health['status'] !== 'ERROR') {
+                $health['status'] = 'WARNING';
+            }
+        }
+    }
+
+    return $health;
+}
+
+/**
+ * Check database connectivity and health
+ */
+function checkDatabaseHealth() {
+    try {
+        $db = getDB();
+        $stmt = $db->query("SELECT 1 as test");
+        $result = $stmt->fetch();
+
+        if ($result && $result['test'] == 1) {
+            // Get database size
+            $stmt = $db->query("SELECT
+                ROUND(SUM(data_length + index_length) / 1024 / 1024, 2) as size_mb
+                FROM information_schema.tables
+                WHERE table_schema = DATABASE()");
+            $sizeResult = $stmt->fetch();
+
+            return [
+                'status' => 'OK',
+                'connected' => true,
+                'database_size_mb' => $sizeResult['size_mb'] ?? 0,
+                'driver' => $db->getAttribute(PDO::ATTR_DRIVER_NAME)
+            ];
+        } else {
+            return [
+                'status' => 'ERROR',
+                'connected' => false,
+                'error' => 'Database query failed'
+            ];
+        }
+    } catch (Exception $e) {
+        return [
+            'status' => 'ERROR',
+            'connected' => false,
+            'error' => $e->getMessage()
+        ];
+    }
+}
+
+/**
+ * Check filesystem health
+ */
+function checkFilesystemHealth() {
+    $issues = [];
+
+    // Check critical directories
+    $criticalDirs = [
+        '../logs' => 'Log directory',
+        '../backups' => 'Backup directory',
+        '../uploads' => 'Upload directory',
+        '../config' => 'Configuration directory'
+    ];
+
+    foreach ($criticalDirs as $dir => $description) {
+        if (!file_exists($dir)) {
+            $issues[] = "$description does not exist: $dir";
+        } elseif (!is_readable($dir)) {
+            $issues[] = "$description is not readable: $dir";
+        } elseif (!is_writable($dir)) {
+            $issues[] = "$description is not writable: $dir";
+        }
+    }
+
+    // Check disk space
+    $diskSpace = disk_free_space('/');
+    $diskSpaceGB = round($diskSpace / 1024 / 1024 / 1024, 2);
+
+    return [
+        'status' => empty($issues) ? 'OK' : 'WARNING',
+        'issues' => $issues,
+        'free_space_gb' => $diskSpaceGB,
+        'minimum_required_gb' => 1.0,
+        'sufficient_space' => $diskSpaceGB >= 1.0
+    ];
+}
+
+/**
+ * Check memory health
+ */
+function checkMemoryHealth() {
+    $memoryLimit = ini_get('memory_limit');
+    $memoryLimitBytes = convertToBytes($memoryLimit);
+    $memoryUsage = memory_get_usage(true);
+    $memoryPeak = memory_get_peak_usage(true);
+
+    return [
+        'status' => 'OK',
+        'limit' => $memoryLimit,
+        'limit_bytes' => $memoryLimitBytes,
+        'current_usage_bytes' => $memoryUsage,
+        'current_usage_mb' => round($memoryUsage / 1024 / 1024, 2),
+        'peak_usage_bytes' => $memoryPeak,
+        'peak_usage_mb' => round($memoryPeak / 1024 / 1024, 2),
+        'usage_percentage' => $memoryLimitBytes > 0 ? round(($memoryUsage / $memoryLimitBytes) * 100, 2) : 0
+    ];
+}
+
+/**
+ * Check required PHP extensions
+ */
+function checkRequiredExtensions() {
+    $required = ['pdo', 'pdo_mysql', 'json', 'session', 'fileinfo', 'mbstring'];
+    $missing = [];
+
+    foreach ($required as $ext) {
+        if (!extension_loaded($ext)) {
+            $missing[] = $ext;
+        }
+    }
+
+    return [
+        'status' => empty($missing) ? 'OK' : 'ERROR',
+        'required' => $required,
+        'missing' => $missing,
+        'loaded_count' => count($required) - count($missing),
+        'total_required' => count($required)
+    ];
+}
+
+/**
+ * Check configuration health
+ */
+function checkConfigurationHealth() {
+    $issues = [];
+
+    // Check critical environment variables
+    $criticalVars = ['DB_HOST', 'DB_NAME', 'DB_USER'];
+    foreach ($criticalVars as $var) {
+        if (empty(EnvLoader::get($var))) {
+            $issues[] = "Missing critical environment variable: $var";
+        }
+    }
+
+    // Check file permissions
+    $criticalFiles = ['../config/env.php', '../config/db.php'];
+    foreach ($criticalFiles as $file) {
+        if (!file_exists($file)) {
+            $issues[] = "Critical file missing: $file";
+        } elseif (!is_readable($file)) {
+            $issues[] = "Critical file not readable: $file";
+        }
+    }
+
+    return [
+        'status' => empty($issues) ? 'OK' : 'ERROR',
+        'issues' => $issues,
+        'critical_vars_set' => count($criticalVars) - count($issues),
+        'total_critical_vars' => count($criticalVars)
+    ];
+}
+
+/**
+ * Convert shorthand notation to bytes
+ */
+function convertToBytes($value) {
+    $value = trim($value);
+    $last = strtolower($value[strlen($value) - 1]);
+    $value = (int)$value;
+
+    switch ($last) {
+        case 'g':
+            $value *= 1024 * 1024 * 1024;
+            break;
+        case 'm':
+            $value *= 1024 * 1024;
+            break;
+        case 'k':
+            $value *= 1024;
+            break;
+    }
+
+    return $value;
+}
+?>

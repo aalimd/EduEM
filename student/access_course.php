@@ -1,0 +1,78 @@
+<?php
+/**
+ * Course Access Handler
+ * Redirect-based approach to avoid direct access issues
+ */
+
+require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../includes/course_url_resolver.php';
+requireFullActivation();
+
+$user = getCurrentUser();
+
+if (!isset($_GET['course'])) {
+    header('Location: courses.php?error=invalid_request');
+    exit;
+}
+
+$course_directory = trim((string) $_GET['course']);
+if ($course_directory === '' || $course_directory !== basename($course_directory)) {
+    header('Location: courses.php?error=invalid_course');
+    exit;
+}
+
+try {
+    $db = getDB();
+
+    // Find course in database by directory name
+    $stmt = $db->prepare("SELECT * FROM courses WHERE directory_name = ? AND is_active = 1");
+    $stmt->execute([$course_directory]);
+    $course = $stmt->fetch();
+
+    if (!$course) {
+        header('Location: courses.php?error=course_not_found');
+        exit;
+    }
+
+    // Check if user is enrolled in this course
+    $stmt = $db->prepare("SELECT id FROM enrollments WHERE student_id = ? AND course_id = ?");
+    $stmt->execute([$user['id'], $course['id']]);
+    $enrollment = $stmt->fetch();
+
+    $hasAccess = function_exists('hasAccessToCourse') ? hasAccessToCourse($user['id'], $course['id']) : true;
+
+    if (!$hasAccess) {
+        header('Location: subscription.php?course=' . urlencode($course_directory) . '&error=subscription_required');
+        exit;
+    }
+
+    if (!$enrollment) {
+        $result = enrollUser($user['id'], $course['id']);
+        if ($result['success']) {
+            $enrollment = ['id' => $result['enrollment_id'] ?? null];
+        } elseif (($result['message'] ?? '') === 'Already enrolled') {
+            $stmt = $db->prepare("SELECT id FROM enrollments WHERE student_id = ? AND course_id = ?");
+            $stmt->execute([$user['id'], $course['id']]);
+            $enrollment = $stmt->fetch();
+            if (!$enrollment) {
+                header('Location: courses.php?error=enrollment_failed');
+                exit;
+            }
+        } else {
+            header('Location: subscription.php?course=' . urlencode($course_directory) . '&error=subscription_required');
+            exit;
+        }
+    }
+
+    // Log successful access
+    error_log("Course access granted via redirect: User {$user['id']} accessing course {$course['id']} ({$course_directory})");
+
+    header('Location: ' . resolveStudentCourseUrl((int) $course['id'], $course_directory));
+    exit;
+
+} catch (Exception $e) {
+    error_log("Course access error: " . $e->getMessage());
+    header('Location: courses.php?error=system_error');
+    exit;
+}
+?>

@@ -1,0 +1,286 @@
+<?php
+// auth/register.php
+
+// auth/register.php
+
+require_once __DIR__ . '/../bootstrap.php';
+
+// Safe require helper
+function safeRequire($file) {
+    if (file_exists($file)) {
+        require_once $file;
+    }
+}
+
+// Additional specific requires that bootstrap might not cover or are specific to registration
+safeRequire(__DIR__ . '/../includes/email_functions.php');
+safeRequire(__DIR__ . '/../includes/subscription_functions.php');
+// auth and csrf are already in bootstrap, but re-including via require_once is harmless.
+safeRequire(__DIR__ . '/../includes/auth.php');
+
+$db = function_exists('getDB') ? getDB() : null;
+if (!$db) require_once __DIR__ . '/../config/db.php'; // Fallback
+if (!$db) require_once __DIR__ . '/../config/db.php'; // Fallback
+
+// Initialize session if needed (Bootstrap does it, but redundant check is fine)
+try {
+    if (class_exists('SessionManager') && session_status() === PHP_SESSION_NONE)
+        SessionManager::initialize();
+} catch (Exception $e) {
+}
+
+// Load Controller
+require_once __DIR__ . '/../includes/controllers/register_controller.php';
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Edu EM Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%); }
+        .register-card { backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.85); }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div class="register-card rounded-2xl shadow-xl w-full max-w-2xl p-8">
+        <div class="text-center mb-8">
+            <div class="mx-auto bg-blue-100 text-blue-600 w-16 h-16 rounded-full flex items-center justify-center mb-4">
+                <i class="fas fa-user-plus text-2xl"></i>
+            </div>
+            <h1 class="text-3xl font-bold text-gray-800">Create Account</h1>
+            <p class="text-gray-600 mt-2">Join our educational platform</p>
+        </div>
+
+        <?php if ($success): ?>
+            <div class="bg-green-50 text-green-700 p-3 rounded-lg mb-6">
+                <div class="flex items-center">
+                    <i class="fas fa-check-circle mr-2"></i>
+                    <span><?php echo htmlspecialchars($success); ?></span>
+                </div>
+                <div class="mt-3">
+                    <a href="login.php" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition">
+                        <i class="fas fa-sign-in-alt mr-2"></i>
+                        Login Now
+                    </a>
+                </div>
+            </div>
+        <?php elseif (!$allowRegistration): ?>
+            <!-- Registration Disabled - Show proper message page -->
+            <div class="text-center py-8">
+                <div class="mx-auto bg-red-100 text-red-600 w-20 h-20 rounded-full flex items-center justify-center mb-6">
+                    <i class="fas fa-ban text-3xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Registration Currently Unavailable</h2>
+                <div class="bg-red-50 border border-red-200 rounded-lg p-6 mb-6">
+                    <div class="flex items-start justify-center mb-4">
+                        <i class="fas fa-info-circle text-red-500 text-xl mr-3 mt-1"></i>
+                        <div class="text-left">
+                            <h3 class="text-lg font-semibold text-red-800 mb-2">Registration Disabled</h3>
+                            <p class="text-red-700 mb-3">
+                                New user registration is currently disabled by the administrator. 
+                                This may be temporary while we update our systems or manage capacity.
+                            </p>
+                            <p class="text-sm text-red-600">
+                                If you need access to the platform, please contact the administrator or support team.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="space-y-3">
+                    <a href="login.php" class="inline-flex items-center justify-center w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-300">
+                        <i class="fas fa-sign-in-alt mr-2"></i>
+                        Already Have an Account? Sign In
+                    </a>
+                    <div class="text-sm text-gray-600 mt-4">
+                        <p>Need help? Contact support at:</p>
+                        <p class="font-medium text-blue-600 mt-1">
+                            <?php
+                            try {
+                                $supportEmail = function_exists('getSystemSetting') ? getSystemSetting('support_email', 'support@eduplatform.com') : 'support@eduplatform.com';
+                                echo htmlspecialchars($supportEmail);
+                            } catch (Exception $e) {
+                                echo 'support@eduplatform.com';
+                            }
+                            ?>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        <?php endif; ?>
+        
+        <?php if ($allowRegistration && !$success): ?>
+            <!-- Show registration form when registration is enabled and not showing success message -->
+            <?php if ($error): ?>
+                <!-- Show error message if there's an error -->
+                <div class="bg-red-50 text-red-700 p-3 rounded-lg mb-6">
+                    <div class="flex items-center">
+                        <i class="fas fa-exclamation-circle mr-2"></i>
+                        <span><?php echo htmlspecialchars($error); ?></span>
+                    </div>
+                </div>
+            <?php endif; ?>
+        
+            <form method="POST" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
+
+                <?php
+                // Check if subscription system is enabled
+                $subscriptionSystemEnabled = function_exists('isSubscriptionSystemEnabled') ? isSubscriptionSystemEnabled() : false;
+
+                if ($subscriptionSystemEnabled) {
+                    // Get available subscription plans
+                    $plans = function_exists('getSubscriptionPlans') ? getSubscriptionPlans() : [];
+                    $hasPaymentMethods = function_exists('hasActivePaymentMethods') ? hasActivePaymentMethods() : false;
+                } else {
+                    $plans = [];
+                    $hasPaymentMethods = false;
+                }
+                ?>
+
+                <?php if ($subscriptionSystemEnabled): ?>
+                    <!-- Subscription Plan Selection -->
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Choose Your Subscription Plan</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <?php foreach ($plans as $plan): ?>
+                                <label class="relative">
+                                    <input type="radio" name="subscription_plan" value="<?php echo $plan['id']; ?>"
+                                           class="sr-only peer" <?php echo $allowRegistration ? 'required' : ''; ?>
+                                           <?php echo (isset($_POST['subscription_plan']) && $_POST['subscription_plan'] == $plan['id']) ? 'checked' : ''; ?>
+                                           <?php echo !$allowRegistration ? 'disabled' : ''; ?>>
+                                    <div class="p-4 border-2 border-gray-200 rounded-lg <?php echo $allowRegistration ? 'cursor-pointer hover:border-gray-300' : 'opacity-50 cursor-not-allowed'; ?> peer-checked:border-blue-500 peer-checked:bg-blue-50 transition-all duration-200">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <h4 class="font-semibold text-gray-800"><?php echo htmlspecialchars($plan['name'] ?? 'Unnamed Plan'); ?></h4>
+                                            <div class="text-right">
+                                                <div class="text-2xl font-bold text-blue-600">
+                                                    <?php
+                                                    $displayCurrency = function_exists('getDisplayCurrency') ? getDisplayCurrency($plan['currency'] ?? null) : ($plan['currency'] ?? 'USD');
+                                                    echo $plan['price'] > 0 ? formatCurrency($plan['price'], $displayCurrency) : 'FREE';
+                                                    ?>
+                                                </div>
+                                                <div class="text-sm text-gray-500">
+                                                    <?php echo $plan['duration_days'] == 365 ? 'per year' : ($plan['duration_days'] == 30 ? 'per month' : 'for ' . $plan['duration_days'] . ' days'); ?>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <p class="text-sm text-gray-600 mb-2"><?php echo htmlspecialchars($plan['description']); ?></p>
+                                        <div class="text-xs text-gray-500">
+                                            <strong>Features:</strong> <?php echo isset($plan['max_courses']) && $plan['max_courses'] !== null ? ($plan['max_courses'] == -1 ? 'Unlimited courses' : 'Up to ' . $plan['max_courses'] . ' courses') : 'Full access'; ?>
+                                            <?php if ($plan['price'] > 0 && !$hasPaymentMethods): ?>
+                                                <br><span class="text-orange-600 font-medium">⚠️ Payment required - admin approval needed</span>
+                                            <?php endif; ?>
+                                        </div>
+                                    </div>
+                                </label>
+                            <?php endforeach; ?>
+                        </div>
+
+                        <?php if (!$hasPaymentMethods): ?>
+                            <div class="mt-4 p-4 bg-orange-50 border border-orange-200 rounded-lg">
+                                <div class="flex items-start">
+                                    <i class="fas fa-info-circle text-orange-500 mt-0.5 mr-3"></i>
+                                    <div>
+                                        <h4 class="text-sm font-medium text-orange-800">Payment System Unavailable</h4>
+                                        <p class="text-sm text-orange-700 mt-1">
+                                            No payment methods are currently configured. Your account will be set to pending status and require manual activation by an administrator.
+                                            You will receive an email confirmation and another notification once your account is approved.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                <?php else: ?>
+                    <!-- Hidden input for subscription plan when system is disabled (defaults to 0) -->
+                    <input type="hidden" name="subscription_plan" value="0">
+                <?php endif; ?>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label for="first_name" class="block text-sm font-medium text-gray-700 mb-1">First Name</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-user text-gray-400"></i>
+                            </div>
+                            <input type="text" id="first_name" name="first_name" class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition <?php echo !$allowRegistration ? 'opacity-50 cursor-not-allowed' : ''; ?>" placeholder="Enter your first name" value="<?php echo isset($_POST['first_name']) ? htmlspecialchars($_POST['first_name']) : ''; ?>" <?php echo !$allowRegistration ? 'disabled' : 'required'; ?>>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="last_name" class="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-user text-gray-400"></i>
+                            </div>
+                            <input type="text" id="last_name" name="last_name" class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition <?php echo !$allowRegistration ? 'opacity-50 cursor-not-allowed' : ''; ?>" placeholder="Enter your last name" value="<?php echo isset($_POST['last_name']) ? htmlspecialchars($_POST['last_name']) : ''; ?>" <?php echo !$allowRegistration ? 'disabled' : 'required'; ?>>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="username" class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-user-tag text-gray-400"></i>
+                            </div>
+                            <input type="text" id="username" name="username" class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition <?php echo !$allowRegistration ? 'opacity-50 cursor-not-allowed' : ''; ?>" placeholder="Choose a username" value="<?php echo isset($_POST['username']) ? htmlspecialchars($_POST['username']) : ''; ?>" <?php echo !$allowRegistration ? 'disabled' : 'required'; ?>>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-envelope text-gray-400"></i>
+                            </div>
+                            <input type="email" id="email" name="email" class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition <?php echo !$allowRegistration ? 'opacity-50 cursor-not-allowed' : ''; ?>" placeholder="Enter your email" value="<?php echo isset($_POST['email']) ? htmlspecialchars($_POST['email']) : ''; ?>" <?php echo !$allowRegistration ? 'disabled' : 'required'; ?>>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-lock text-gray-400"></i>
+                            </div>
+                            <input type="password" id="password" name="password" class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition <?php echo !$allowRegistration ? 'opacity-50 cursor-not-allowed' : ''; ?>" placeholder="Create a password" <?php echo !$allowRegistration ? 'disabled' : 'required'; ?>>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="confirm_password" class="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-lock text-gray-400"></i>
+                            </div>
+                            <input type="password" id="confirm_password" name="confirm_password" class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition <?php echo !$allowRegistration ? 'opacity-50 cursor-not-allowed' : ''; ?>" placeholder="Confirm your password" <?php echo !$allowRegistration ? 'disabled' : 'required'; ?>>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 flex items-center justify-center">
+                    <i class="fas fa-user-plus mr-2"></i>
+                    Create Account
+                </button>
+            </form>
+        
+            <div class="mt-6 text-center space-y-3">
+                <p class="text-sm text-gray-600">
+                    Already have an account?
+                    <a href="login.php" class="text-blue-600 hover:text-blue-800 font-medium">Sign in</a>
+                </p>
+                <div class="pt-2">
+                    <a href="../index.php" class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white font-semibold rounded-lg transition duration-300 shadow-lg hover:shadow-xl transform hover:scale-105">
+                        <i class="fas fa-home mr-2"></i>
+                        Back to Home
+                    </a>
+                </div>
+            </div>
+        <?php endif; ?>
+    </div>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# Ensure PHP files are prioritized over HTML files
+DirectoryIndex index.php index.html
+
+# Prevent direct access to editor/backup artifacts in course folders
+<FilesMatch "(\.pre_secure_[0-9]+|\.bak|\.backup|\.old|\.orig|\.save|~|\.swp|\.swo)$">
+Require all denied
+</FilesMatch>
+
+# Turn off rewrite engine to prevent conflicts
+RewriteEngine Off

@@ -1,0 +1,898 @@
+<?php
+/**
+ * My Profile - Modern Premium Redesign
+ * View/Edit mode with secure data display
+ */
+
+require_once __DIR__ . '/../bootstrap.php';
+
+$pageTitle = 'My Profile';
+
+$user = getCurrentUser();
+if (!$user || ($user['role'] !== 'student' && $user['role'] !== 'admin')) {
+    $redirects = [
+        'admin' => '../admin/dashboard.php',
+        'instructor' => '../instructor/dashboard.php',
+        'supervisor' => '../supervisor/dashboard.php',
+        'mentor' => '../mentor/dashboard.php'
+    ];
+    $target = $redirects[$user['role'] ?? 'mentor'] ?? '../mentor/dashboard.php';
+    header('Location: ' . $target);
+    exit;
+}
+requireFullActivation();
+
+$db = getDB();
+$success = '';
+$error = '';
+$editMode = isset($_GET['edit']) && $_GET['edit'] === '1';
+$passwordMode = isset($_GET['password']) && $_GET['password'] === '1';
+
+// Get full user info with enrollment stats
+$userCreatedAt = null; // Store separately to avoid losing it
+$canChangeEmail = 1; // Default to allowed
+$canChangePassword = 1; // Default to allowed
+try {
+    $stmt = $db->prepare("SELECT id, username, email, first_name, last_name, role, created_at, can_change_email, can_change_password FROM users WHERE id = ?");
+    $stmt->execute([$_SESSION['user_id']]);
+    $user = $stmt->fetch(); // Original line was causing overwrite with false
+
+    // SAFEGUARD: Only overwrite if fetch succeeded
+    // This prevents wiping out session data if DB query fails
+    if ($user) {
+        // Store created_at separately so it's never lost
+        $userCreatedAt = $user['created_at'];
+        // Store lock settings
+        $canChangeEmail = $user['can_change_email'] ?? 1;
+        $canChangePassword = $user['can_change_password'] ?? 1;
+        // Auto-repair session if email is missing (fix for empty email display)
+        if (!isset($_SESSION['email']) && !empty($user['email'])) {
+            $_SESSION['email'] = $user['email'];
+        }
+    } else {
+        // Fetch failed (false), so restore $user from session
+        $user = getCurrentUser();
+        // Try to get created_at directly if session fallback
+        $stmt = $db->prepare("SELECT created_at FROM users WHERE id = ?");
+        $stmt->execute([$_SESSION['user_id']]);
+        $dateResult = $stmt->fetch();
+        if ($dateResult) {
+            $userCreatedAt = $dateResult['created_at'];
+        }
+        error_log("Profile Page: DB Fetch returned false for ID " . $_SESSION['user_id'] . ". Falling back to session data.");
+    }
+
+    // Get enrollment stats
+    $stmt = $db->prepare("
+        SELECT 
+            COUNT(DISTINCT e.id) as total_enrolled,
+            COUNT(DISTINCT CASE WHEN e.completion_status = 'completed' THEN e.id END) as completed,
+            COUNT(DISTINCT ci.id) as certificates
+        FROM enrollments e
+        LEFT JOIN certificates_issued ci ON e.student_id = ci.user_id AND e.course_id = ci.course_id
+        WHERE e.student_id = ?
+    ");
+    $stmt->execute([$_SESSION['user_id']]);
+    $stats = $stmt->fetch(PDO::FETCH_ASSOC);
+
+} catch (PDOException $e) {
+    $error = "Error loading profile information.";
+}
+
+// Handle form submissions
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
+        $error = 'Invalid request. Please try again.';
+    } elseif (isset($_POST['action'])) {
+        try {
+            switch ($_POST['action']) {
+                case 'update_profile':
+                    $first_name = trim($_POST['first_name']);
+                    $last_name = trim($_POST['last_name']);
+                    $email = trim($_POST['email']);
+
+                    // Check if email change is allowed
+                    if ($email !== ($user['email'] ?? '') && !$canChangeEmail) {
+                        throw new Exception('You are not allowed to change your email. Contact administrator.');
+                    }
+
+                    if (!empty($first_name) && !empty($last_name) && !empty($email)) {
+                        if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                            $stmt = $db->prepare("SELECT id FROM users WHERE email = ? AND id != ?");
+                            $stmt->execute([$email, $_SESSION['user_id']]);
+                            if (!$stmt->fetch()) {
+                                // Check if email changed and verification is required
+                                $emailChanged = ($email !== ($user['email'] ?? ''));
+                                $verificationRequired = getSystemSetting('email_verification_required', '1') === '1';
+
+                                if ($emailChanged && $verificationRequired) {
+                                    $stmt = $db->prepare("UPDATE users SET first_name = ?, last_name = ?, email = ?, email_verified = 0, is_active = 0 WHERE id = ?");
+                                    $stmt->execute([$first_name, $last_name, $email, $_SESSION['user_id']]);
+
+                                    // Update session
+                                    $_SESSION['first_name'] = $first_name;
+                                    $_SESSION['last_name'] = $last_name;
+                                    $_SESSION['email'] = $email;
+                                    $_SESSION['email_verified'] = 0;
+
+                                    // Force verification
+                                    $_SESSION['verification_user_id'] = $_SESSION['user_id'];
+                                    $_SESSION['login_message'] = 'Email changed. Please verify your new email address.';
+                                    header('Location: ../auth/verify_email.php');
+                                    exit;
+                                } else {
+                                    $stmt = $db->prepare("UPDATE users SET first_name = ?, last_name = ?, email = ? WHERE id = ?");
+                                    $stmt->execute([$first_name, $last_name, $email, $_SESSION['user_id']]);
+                                    $success = "Profile updated successfully!";
+                                    $_SESSION['first_name'] = $first_name;
+                                    $_SESSION['last_name'] = $last_name;
+                                }
+
+                                $stmt = $db->prepare("SELECT id, username, email, first_name, last_name, role, created_at FROM users WHERE id = ?");
+                                $stmt->execute([$_SESSION['user_id']]);
+                                $fetchedUser = $stmt->fetch();
+                                if ($fetchedUser) {
+                                    $user = $fetchedUser;
+                                    // Auto-repair session if email is missing
+                                    if (!isset($_SESSION['email']) && !empty($user['email'])) {
+                                        $_SESSION['email'] = $user['email'];
+                                    }
+                                } else {
+                                    // Log failure for debugging
+                                    error_log("Profile DB Fetch Failed for User ID: " . $_SESSION['user_id']);
+                                    if (EnvLoader::isDebug()) {
+                                        // In debug mode, show why
+                                        $err = $stmt->errorInfo();
+                                        error_log("DB Error: " . print_r($err, true));
+                                    }
+                                }
+                                $editMode = false; // Return to view mode after success
+                            } else {
+                                $error = "Email is already used by another user.";
+                                $editMode = true;
+                            }
+                        } else {
+                            $error = "Please enter a valid email address.";
+                            $editMode = true;
+                        }
+                    } else {
+                        $error = "All fields are required.";
+                        $editMode = true;
+                    }
+                    break;
+
+                case 'change_password':
+                    // Check if password change is allowed
+                    if (!$canChangePassword) {
+                        throw new Exception('You are not allowed to change your password. Contact administrator.');
+                    }
+
+                    $current_password = $_POST['current_password'];
+                    $new_password = $_POST['new_password'];
+                    $confirm_password = $_POST['confirm_password'];
+
+                    if (!empty($current_password) && !empty($new_password) && !empty($confirm_password)) {
+                        if (strlen($new_password) >= 6) {
+                            if ($new_password === $confirm_password) {
+                                $stmt = $db->prepare("SELECT password FROM users WHERE id = ?");
+                                $stmt->execute([$_SESSION['user_id']]);
+                                $user_data = $stmt->fetch();
+
+                                if ($user_data && password_verify($current_password, $user_data['password'])) {
+                                    $hashedPassword = password_hash($new_password, PASSWORD_DEFAULT);
+                                    $stmt = $db->prepare("UPDATE users SET password = ? WHERE id = ?");
+                                    $stmt->execute([$hashedPassword, $_SESSION['user_id']]);
+                                    $success = "Password changed successfully!";
+                                    $passwordMode = false;
+                                } else {
+                                    $error = "Current password is incorrect.";
+                                    $passwordMode = true;
+                                }
+                            } else {
+                                $error = "New passwords do not match.";
+                                $passwordMode = true;
+                            }
+                        } else {
+                            $error = "New password must be at least 6 characters long.";
+                            $passwordMode = true;
+                        }
+                    } else {
+                        $error = "All password fields are required.";
+                        $passwordMode = true;
+                    }
+                    break;
+            }
+        } catch (PDOException $e) {
+            $error = "Error updating profile.";
+        }
+    }
+}
+
+require_once __DIR__ . '/../includes/header.php';
+?>
+
+<style>
+    /* Profile Page Styles */
+    .profile-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 1.5rem;
+    }
+
+    /* Page Header */
+    .page-header {
+        background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 50%, #1E40AF 100%);
+        border-radius: 1.5rem;
+        padding: 2rem;
+        color: white;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(59, 130, 246, 0.3);
+    }
+
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, transparent 70%);
+        animation: float 8s infinite ease-in-out;
+    }
+
+    @keyframes float {
+
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-20px);
+        }
+    }
+
+    /* Profile Avatar */
+    .profile-avatar {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        font-weight: 700;
+        border: 4px solid rgba(255, 255, 255, 0.3);
+        backdrop-filter: blur(10px);
+    }
+
+    /* Profile Stats */
+    .profile-stats {
+        display: flex;
+        gap: 2rem;
+        margin-top: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .profile-stat {
+        text-align: center;
+    }
+
+    .profile-stat-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+
+    .profile-stat-label {
+        font-size: 0.75rem;
+        opacity: 0.8;
+        text-transform: uppercase;
+    }
+
+    /* Info Card */
+    .info-card {
+        background: white;
+        border-radius: 1.25rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+        margin-top: 0.5rem;
+        /* Breathing room from banner */
+    }
+
+    .info-card:first-of-type {
+        margin-top: 2rem;
+        /* Extra spacing for first card after alerts */
+    }
+
+    .info-card-header {
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid #E5E7EB;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .info-card-title {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: #1F2937;
+        margin: 0;
+    }
+
+    .info-card-title i {
+        font-size: 1.25rem;
+        color: #3B82F6;
+    }
+
+    .info-card-body {
+        padding: 1.5rem;
+    }
+
+    /* Info Row - View Mode */
+    .info-row {
+        display: flex;
+        padding: 1rem 0;
+        border-bottom: 1px solid #F3F4F6;
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        width: 140px;
+        flex-shrink: 0;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #6B7280;
+    }
+
+    .info-value {
+        flex: 1;
+        font-size: 0.95rem;
+        color: #1F2937;
+        word-break: break-word;
+    }
+
+    /* Buttons */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.625rem 1.25rem;
+        border-radius: 0.75rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        border: none;
+        gap: 0.5rem;
+    }
+
+    .btn-edit {
+        background: #F3F4F6;
+        color: #374151;
+    }
+
+    .btn-edit:hover {
+        background: #E5E7EB;
+        color: #1F2937;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #3B82F6, #1D4ED8);
+        color: white;
+        box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+    }
+
+    .btn-secondary {
+        background: white;
+        color: #374151;
+        border: 2px solid #E5E7EB;
+    }
+
+    .btn-secondary:hover {
+        background: #F9FAFB;
+        border-color: #D1D5DB;
+    }
+
+    .btn-password {
+        background: linear-gradient(135deg, #F59E0B, #D97706);
+        color: white;
+        box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+    }
+
+    .btn-password:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+    }
+
+    /* Form Elements */
+    .form-group {
+        margin-bottom: 1.25rem;
+    }
+
+    .form-label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 2px solid #E5E7EB;
+        border-radius: 0.75rem;
+        font-size: 0.875rem;
+        transition: all 0.2s ease;
+        background: white;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: #3B82F6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .form-input:disabled {
+        background: #F3F4F6;
+        color: #6B7280;
+        cursor: not-allowed;
+    }
+
+    .form-hint {
+        font-size: 0.75rem;
+        color: #6B7280;
+        margin-top: 0.375rem;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+    }
+
+    /* Alert Messages */
+    .alert {
+        padding: 1rem 1.25rem;
+        border-radius: 0.75rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .alert-success {
+        background: #D1FAE5;
+        color: #065F46;
+        border: 1px solid #10B981;
+    }
+
+    .alert-error {
+        background: #FEE2E2;
+        color: #991B1B;
+        border: 1px solid #EF4444;
+    }
+
+    /* Security Section */
+    .security-section {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 0;
+    }
+
+    .security-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .security-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #F59E0B, #D97706);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.25rem;
+    }
+
+    .security-text h4 {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #1F2937;
+        margin: 0 0 0.25rem 0;
+    }
+
+    .security-text p {
+        font-size: 0.8rem;
+        color: #6B7280;
+        margin: 0;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .page-header {
+            padding: 1.5rem;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            font-size: 2rem;
+        }
+
+        .profile-stats {
+            gap: 1.5rem;
+        }
+
+        .profile-stat-value {
+            font-size: 1.25rem;
+        }
+
+        .info-row {
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .info-label {
+            width: 100%;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .security-section {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 1rem;
+        }
+    }
+
+    /* ========== DARK MODE FIXES ========== */
+    [data-theme="dark"] .info-card {
+        background: #1e293b;
+        border: 1px solid #334155;
+    }
+
+    [data-theme="dark"] .info-card-header {
+        background: #1e293b;
+        border-bottom-color: #334155;
+    }
+
+    [data-theme="dark"] .info-card-title {
+        color: #f1f5f9;
+    }
+
+    [data-theme="dark"] .info-card-title i {
+        color: #60a5fa;
+    }
+
+    [data-theme="dark"] .info-card-body {
+        background: #1e293b;
+    }
+
+    [data-theme="dark"] .info-row {
+        border-bottom-color: #334155;
+    }
+
+    [data-theme="dark"] .info-label {
+        color: #94a3b8;
+    }
+
+    [data-theme="dark"] .info-value {
+        color: #f1f5f9;
+    }
+
+    [data-theme="dark"] .form-input {
+        background: #0f172a;
+        border-color: #475569;
+        color: #f1f5f9;
+    }
+
+    [data-theme="dark"] .form-input:focus {
+        border-color: #3B82F6;
+        background: #1e293b;
+    }
+
+    [data-theme="dark"] .form-input:disabled {
+        background: #334155;
+        color: #94a3b8;
+    }
+
+    [data-theme="dark"] .form-label {
+        color: #e2e8f0;
+    }
+
+    [data-theme="dark"] .form-hint {
+        color: #64748b;
+    }
+
+    [data-theme="dark"] .btn-edit {
+        background: #334155;
+        color: #e2e8f0;
+    }
+
+    [data-theme="dark"] .btn-edit:hover {
+        background: #475569;
+        color: #f1f5f9;
+    }
+
+    [data-theme="dark"] .btn-secondary {
+        background: #1e293b;
+        color: #e2e8f0;
+        border-color: #475569;
+    }
+
+    [data-theme="dark"] .btn-secondary:hover {
+        background: #334155;
+        border-color: #64748b;
+    }
+
+    [data-theme="dark"] .security-text h4 {
+        color: #f1f5f9;
+    }
+
+    [data-theme="dark"] .security-text p {
+        color: #94a3b8;
+    }
+
+    [data-theme="dark"] .alert-success {
+        background: rgba(16, 185, 129, 0.15);
+        border-color: #059669;
+        color: #34d399;
+    }
+
+    [data-theme="dark"] .alert-error {
+        background: rgba(239, 68, 68, 0.15);
+        border-color: #dc2626;
+        color: #f87171;
+    }
+</style>
+
+<div class="profile-container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="flex flex-col md:flex-row md:items-center gap-6">
+            <div class="profile-avatar">
+                <?php echo strtoupper(substr($user['first_name'] ?? '', 0, 1) . substr($user['last_name'] ?? '', 0, 1)); ?>
+            </div>
+            <div class="flex-1">
+                <h1 class="text-2xl font-bold">
+                    <?php echo htmlspecialchars(($user['first_name'] ?? '') . ' ' . ($user['last_name'] ?? '')); ?>
+                </h1>
+                <p class="opacity-90">@<?php echo htmlspecialchars($user['username'] ?? ''); ?></p>
+                <p class="text-sm opacity-75 mt-1">
+                    <i class="fas fa-calendar-alt mr-1"></i>
+                    Member since
+                    <?php echo $userCreatedAt ? date('F Y', strtotime($userCreatedAt)) : 'N/A'; ?>
+                </p>
+                <div class="profile-stats">
+                    <div class="profile-stat">
+                        <div class="profile-stat-value"><?php echo $stats['total_enrolled'] ?? 0; ?></div>
+                        <div class="profile-stat-label">Courses</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="profile-stat-value"><?php echo $stats['completed'] ?? 0; ?></div>
+                        <div class="profile-stat-label">Completed</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="profile-stat-value"><?php echo $stats['certificates'] ?? 0; ?></div>
+                        <div class="profile-stat-label">Certificates</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Messages -->
+    <?php if ($success): ?>
+        <div class="alert alert-success">
+            <i class="fas fa-check-circle text-xl"></i>
+            <span><?php echo htmlspecialchars($success); ?></span>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($error): ?>
+        <div class="alert alert-error">
+            <i class="fas fa-exclamation-circle text-xl"></i>
+            <span><?php echo htmlspecialchars($error); ?></span>
+        </div>
+    <?php endif; ?>
+
+    <!-- Personal Information Card -->
+    <div class="info-card">
+        <div class="info-card-header">
+            <h2 class="info-card-title">
+                <i class="fas fa-user"></i>
+                <?php echo $editMode ? 'Edit Profile' : 'Personal Information'; ?>
+            </h2>
+            <?php if (!$editMode): ?>
+                <a href="?edit=1" class="btn btn-edit">
+                    <i class="fas fa-pen"></i> Edit
+                </a>
+            <?php endif; ?>
+        </div>
+        <div class="info-card-body">
+            <?php if (!$editMode): ?>
+                <!-- View Mode -->
+                <div class="info-row">
+                    <div class="info-label">Username</div>
+                    <div class="info-value">@<?php echo htmlspecialchars($user['username'] ?? ''); ?></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Email</div>
+                    <div class="info-value"><?php echo htmlspecialchars($user['email'] ?? ''); ?></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">First Name</div>
+                    <div class="info-value"><?php echo htmlspecialchars($user['first_name'] ?? ''); ?></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Last Name</div>
+                    <div class="info-value"><?php echo htmlspecialchars($user['last_name'] ?? ''); ?></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Role</div>
+                    <div class="info-value"><?php echo ucfirst($user['role'] ?? 'student'); ?></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Member Since</div>
+                    <div class="info-value">
+                        <?php echo $userCreatedAt ? date('F j, Y', strtotime($userCreatedAt)) : 'N/A'; ?>
+                    </div>
+                </div>
+            <?php else: ?>
+                <!-- Edit Mode -->
+                <form method="POST" action="profile.php">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCSRFToken()); ?>">
+                    <input type="hidden" name="action" value="update_profile">
+
+                    <div class="form-group">
+                        <label class="form-label">Username</label>
+                        <input type="text" class="form-input"
+                            value="<?php echo htmlspecialchars($user['username'] ?? ''); ?>" disabled>
+                        <div class="form-hint">Username cannot be changed</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="email">
+                            Email Address
+                            <?php if (!$canChangeEmail): ?>
+                                <span
+                                    class="inline-flex items-center ml-2 px-2 py-0.5 rounded text-xs bg-orange-100 text-orange-700">
+                                    <i class="fas fa-lock mr-1"></i> Locked
+                                </span>
+                            <?php endif; ?>
+                        </label>
+                        <input type="email" id="email" name="email" class="form-input"
+                            value="<?php echo htmlspecialchars($user['email'] ?? ''); ?>" <?php echo $canChangeEmail ? 'required' : 'disabled'; ?>>
+                        <?php if (!$canChangeEmail): ?>
+                            <input type="hidden" name="email" value="<?php echo htmlspecialchars($user['email'] ?? ''); ?>">
+                            <div class="form-hint text-orange-600">
+                                <i class="fas fa-info-circle mr-1"></i> Email change has been locked by administrator
+                            </div>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="form-group">
+                            <label class="form-label" for="first_name">First Name</label>
+                            <input type="text" id="first_name" name="first_name" class="form-input"
+                                value="<?php echo htmlspecialchars($user['first_name'] ?? ''); ?>" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="last_name">Last Name</label>
+                            <input type="text" id="last_name" name="last_name" class="form-input"
+                                value="<?php echo htmlspecialchars($user['last_name'] ?? ''); ?>" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Role</label>
+                        <input type="text" class="form-input" value="<?php echo ucfirst($user['role'] ?? 'student'); ?>"
+                            disabled>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                        <a href="profile.php" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <!-- Security Card -->
+    <div class="info-card">
+        <div class="info-card-header">
+            <h2 class="info-card-title">
+                <i class="fas fa-shield-alt"></i>
+                <?php echo $passwordMode ? 'Change Password' : 'Security'; ?>
+            </h2>
+        </div>
+        <div class="info-card-body">
+            <?php if (!$passwordMode): ?>
+                <!-- Security View -->
+                <div class="security-section">
+                    <div class="security-info">
+                        <div class="security-icon"
+                            style="<?php echo $canChangePassword ? '' : 'background: linear-gradient(135deg, #6B7280, #4B5563);'; ?>">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <div class="security-text">
+                            <h4>Password</h4>
+                            <?php if ($canChangePassword): ?>
+                                <p>Keep your account secure with a strong password</p>
+                            <?php else: ?>
+                                <p class="text-orange-600"><i class="fas fa-lock mr-1"></i> Password change has been locked by
+                                    administrator</p>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                    <?php if ($canChangePassword): ?>
+                        <a href="?password=1" class="btn btn-password">
+                            <i class="fas fa-key"></i> Change Password
+                        </a>
+                    <?php endif; ?>
+                </div>
+            <?php else: ?>
+                <!-- Change Password Form -->
+                <form method="POST" action="profile.php">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCSRFToken()); ?>">
+                    <input type="hidden" name="action" value="change_password">
+
+                    <div class="form-group">
+                        <label class="form-label" for="current_password">Current Password</label>
+                        <input type="password" id="current_password" name="current_password" class="form-input" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="new_password">New Password</label>
+                        <input type="password" id="new_password" name="new_password" class="form-input" required>
+                        <div class="form-hint">At least 6 characters long</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="confirm_password">Confirm New Password</label>
+                        <input type="password" id="confirm_password" name="confirm_password" class="form-input" required>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-password">
+                            <i class="fas fa-key"></i> Change Password
+                        </button>
+                        <a href="profile.php" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            <?php endif; ?>
+        </div>
+    </div>
+</div>
+
+<?php require_once __DIR__ . '/../includes/footer.php'; ?>

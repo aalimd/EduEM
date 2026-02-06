@@ -1,0 +1,11 @@
+/config/db.php
+/config/env.php
+/logs/
+/tmp/
+/uploads/
+.DS_Store
+node_modules/
+vendor/
+.vscode/
+.idea/
+*.log

@@ -1,0 +1,8 @@
+# Deny access to scripts directory from web
+<RequireAll>
+    Require all denied
+</RequireAll>
+
+# Allow access only from localhost/cron for automated scripts
+# Require local
+# Require ip 127.0.0.1

@@ -1,0 +1,660 @@
+<?php
+// Subscription system is now enabled for students
+
+// Include required files
+require_once '../config/db.php';
+require_once '../includes/auth.php';
+require_once '../includes/csrf.php';
+require_once '../includes/subscription_functions.php';
+
+// Check if user is logged in
+requireLogin();
+
+// CSRF token is already generated in includes/csrf.php
+if (!isset($_SESSION['csrf_token']) || empty($_SESSION['csrf_token'])) {
+    if (function_exists('generateCSRFToken')) {
+        generateCSRFToken();
+    }
+}
+$csrf_token = $_SESSION['csrf_token'] ?? '';
+
+// Set page title
+$pageTitle = 'Subscription Management';
+
+// Initialize variables
+$user = getCurrentUser();
+$message = '';
+$error = '';
+$userSubscription = null;
+$subscriptionStats = null;
+$systemEnabled = isSubscriptionSystemEnabled();
+$plans = [];
+$pendingTransfer = null;
+$pendingPlanName = null;
+
+// Handle form submissions
+if ($systemEnabled) {
+    $db = getDB();
+    if ($db) {
+        try {
+            $stmt = $db->prepare("
+                SELECT pt.*, pm.name as payment_method_name, pm.provider
+                FROM payment_transactions pt
+                LEFT JOIN payment_methods pm ON pt.payment_method_id = pm.id
+                WHERE pt.user_id = ? AND pt.status IN ('pending', 'processing')
+                ORDER BY pt.created_at DESC
+                LIMIT 1
+            ");
+            $stmt->execute([$user['id']]);
+            $pendingTransfer = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+            if ($pendingTransfer) {
+                $provider = $pendingTransfer['provider'] ?? '';
+                $isBankTransfer = $provider === 'bank_transfer' || $provider === 'manual';
+                if (!$isBankTransfer) {
+                    $pendingTransfer = null;
+                }
+            }
+            if ($pendingTransfer) {
+                $stmt = $db->prepare("SELECT current_plan_id FROM users WHERE id = ?");
+                $stmt->execute([$user['id']]);
+                $currentPlanId = (int) ($stmt->fetchColumn() ?: 0);
+                if ($currentPlanId > 0) {
+                    $plan = getSubscriptionPlan($currentPlanId);
+                    $pendingPlanName = $plan['name'] ?? null;
+                }
+            }
+        } catch (Exception $e) {
+            error_log("Subscription page: Error fetching pending transfer: " . $e->getMessage());
+        }
+    }
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Validate CSRF token first
+    if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
+        $error = 'Security validation failed. Please refresh the page and try again.';
+    } elseif (isset($_POST['action'])) {
+        try {
+            switch ($_POST['action']) {
+                case 'select_plan':
+                    $planId = (int) $_POST['plan_id'];
+
+                    // Check if plan exists and is active
+                    $plan = getSubscriptionPlan($planId);
+                    if (!$plan || !$plan['is_active']) {
+                        throw new Exception('Invalid subscription plan selected.');
+                    }
+
+                    if (!$systemEnabled) {
+                        throw new Exception('Subscription system is currently disabled.');
+                    }
+
+                    if ($pendingTransfer) {
+                        throw new Exception('You already have a pending bank transfer. Please wait for admin confirmation.');
+                    }
+
+                    $planPrice = (float) ($plan['price'] ?? 0);
+                    if ($planPrice <= 0) {
+                        assignUserSubscription($user['id'], $planId, 'free_plan');
+                        $message = 'Subscription activated successfully! You now have access to premium courses.';
+                        break;
+                    }
+
+                    if (function_exists('hasActivePaymentMethods') && !hasActivePaymentMethods()) {
+                        throw new Exception('No payment methods are currently available. Please contact support.');
+                    }
+
+                    $_SESSION['pending_subscription'] = [
+                        'user_id' => $user['id'],
+                        'plan_id' => $planId,
+                        'email' => $user['email'] ?? '',
+                        'username' => $user['username'] ?? ''
+                    ];
+
+                    header('Location: ../auth/payment.php?plan=' . $planId . '&user=' . $user['id']);
+                    exit;
+                    break;
+
+                case 'cancel_subscription':
+                    // Use the cancelUserSubscription function instead of direct DB access
+                    $subscriptionId = getUserSubscription($user['id']);
+                    if ($subscriptionId) {
+                        cancelUserSubscription($subscriptionId['id'], $user['id']);
+                        $message = 'Subscription cancelled successfully.';
+                    } else {
+                        throw new Exception('No active subscription found to cancel.');
+                    }
+                    break;
+            }
+        } catch (Exception $e) {
+            $error = 'Error: ' . $e->getMessage();
+        }
+    }
+}
+
+// Get user's current subscription and stats
+$userSubscription = getUserSubscription($user['id']);
+$subscriptionStats = getUserSubscriptionStats($user['id']);
+$hasActiveSubscription = $userSubscription && $userSubscription['status'] === 'active' && strtotime($userSubscription['end_date']) >= strtotime(date('Y-m-d'));
+
+// Get available plans
+$plans = getSubscriptionPlans(); // Only active plans
+
+// Check for error messages from course access
+if (isset($_GET['error'])) {
+    switch ($_GET['error']) {
+        case 'subscription_required':
+            $error = '';
+            break;
+    }
+}
+?>
+
+<?php
+require_once '../includes/header.php';
+?>
+
+<style>
+    .subscription-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 1.5rem;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #0F766E 0%, #0891B2 45%, #2563EB 100%);
+        border-radius: 1.5rem;
+        padding: 2rem;
+        color: #fff;
+        margin-bottom: 1.5rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(15, 118, 110, 0.28);
+    }
+
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -15%;
+        width: 360px;
+        height: 360px;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.16), transparent 70%);
+        animation: float 8s infinite ease-in-out;
+    }
+
+    @keyframes float {
+
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-18px);
+        }
+    }
+
+    .page-header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0;
+        position: relative;
+        z-index: 1;
+    }
+
+    .page-header p {
+        margin-top: 0.5rem;
+        opacity: 0.95;
+        position: relative;
+        z-index: 1;
+    }
+
+    .header-stats {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1.25rem;
+        flex-wrap: wrap;
+        position: relative;
+        z-index: 1;
+    }
+
+    .header-stat {
+        min-width: 140px;
+        background: rgba(255, 255, 255, 0.18);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 0.9rem;
+        backdrop-filter: blur(10px);
+        padding: 0.8rem 1rem;
+    }
+
+    .header-stat-value {
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .header-stat-label {
+        font-size: 0.75rem;
+        opacity: 0.9;
+        margin-top: 0.2rem;
+    }
+
+    .alert {
+        border-radius: 0.9rem;
+        padding: 0.9rem 1rem;
+        margin-bottom: 1rem;
+        font-size: 0.95rem;
+    }
+
+    .alert-success {
+        background: #ECFDF5;
+        border: 1px solid #A7F3D0;
+        color: #065F46;
+    }
+
+    .alert-error {
+        background: #FEF2F2;
+        border: 1px solid #FECACA;
+        color: #991B1B;
+    }
+
+    .alert-warning {
+        background: #FFFBEB;
+        border: 1px solid #FDE68A;
+        color: #92400E;
+    }
+
+    .alert-info {
+        background: #EFF6FF;
+        border: 1px solid #BFDBFE;
+        color: #1E40AF;
+    }
+
+    .alert-action {
+        margin-left: auto;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.45rem 0.85rem;
+        border-radius: 0.6rem;
+        font-weight: 600;
+        font-size: 0.83rem;
+        background: #2563EB;
+        color: #fff;
+        text-decoration: none;
+    }
+
+    .subscription-card {
+        background: #fff;
+        border: 1px solid #E5E7EB;
+        border-radius: 1rem;
+        padding: 1.2rem;
+        margin-bottom: 1rem;
+    }
+
+    .subscription-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.9rem;
+        flex-wrap: wrap;
+    }
+
+    .eyebrow {
+        font-size: 0.8rem;
+        color: #64748B;
+        margin-bottom: 0.2rem;
+    }
+
+    .plan-name {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #0F172A;
+        line-height: 1.2;
+    }
+
+    .plan-end {
+        margin-top: 0.15rem;
+        font-size: 0.9rem;
+        color: #475569;
+    }
+
+    .plans-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .plan-card {
+        background: #fff;
+        border: 1px solid #E5E7EB;
+        border-radius: 1rem;
+        padding: 1.2rem;
+        transition: all 0.25s ease;
+        position: relative;
+    }
+
+    .plan-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 28px rgba(2, 132, 199, 0.14);
+        border-color: #7DD3FC;
+    }
+
+    .plan-card.is-current {
+        border-color: #34D399;
+        box-shadow: 0 10px 24px rgba(16, 185, 129, 0.12);
+    }
+
+    .plan-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+        margin-bottom: 0.35rem;
+    }
+
+    .plan-title {
+        font-size: 1.55rem;
+        font-weight: 800;
+        color: #0F172A;
+    }
+
+    .plan-duration {
+        font-size: 0.88rem;
+        color: #64748B;
+        margin-top: 0.2rem;
+    }
+
+    .plan-description {
+        margin-top: 0.8rem;
+        font-size: 0.95rem;
+        color: #475569;
+        min-height: 2.8rem;
+    }
+
+    .plan-limit {
+        margin: 0.75rem 0 0.95rem;
+        font-size: 0.8rem;
+        color: #64748B;
+    }
+
+    .badge-current {
+        font-size: 0.72rem;
+        padding: 0.28rem 0.55rem;
+        border-radius: 9999px;
+        background: #DCFCE7;
+        color: #166534;
+        font-weight: 700;
+    }
+
+    .btn {
+        width: 100%;
+        border: none;
+        border-radius: 0.7rem;
+        padding: 0.68rem 0.9rem;
+        font-weight: 600;
+        font-size: 0.92rem;
+        cursor: pointer;
+        transition: all 0.22s ease;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #0EA5E9, #2563EB);
+        color: #fff;
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.24);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 12px 24px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-primary:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+
+    .btn-muted {
+        background: #F1F5F9;
+        color: #64748B;
+        cursor: default;
+    }
+
+    .btn-outline-danger {
+        width: auto;
+        background: #fff;
+        border: 1px solid #FCA5A5;
+        color: #B91C1C;
+        padding: 0.62rem 1rem;
+    }
+
+    .btn-outline-danger:hover {
+        background: #FEF2F2;
+    }
+
+    [data-theme="dark"] .subscription-card,
+    [data-theme="dark"] .plan-card {
+        background: #1E293B;
+        border-color: #334155;
+        box-shadow: 0 10px 26px rgba(2, 6, 23, 0.28);
+    }
+
+    [data-theme="dark"] .eyebrow,
+    [data-theme="dark"] .plan-duration,
+    [data-theme="dark"] .plan-limit {
+        color: #94A3B8;
+    }
+
+    [data-theme="dark"] .plan-name,
+    [data-theme="dark"] .plan-title {
+        color: #F1F5F9;
+    }
+
+    [data-theme="dark"] .plan-end,
+    [data-theme="dark"] .plan-description,
+    [data-theme="dark"] .plan-duration {
+        color: #94A3B8;
+    }
+
+    [data-theme="dark"] .btn-muted {
+        background: #334155;
+        color: #CBD5E1;
+    }
+
+    [data-theme="dark"] .badge-current {
+        background: rgba(16, 185, 129, 0.18);
+        color: #86EFAC;
+        border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    [data-theme="dark"] .btn-outline-danger {
+        background: #1E293B;
+        border-color: #DC2626;
+        color: #FCA5A5;
+    }
+
+    [data-theme="dark"] .btn-outline-danger:hover {
+        background: rgba(220, 38, 38, 0.16);
+    }
+
+    [data-theme="dark"] .alert-action {
+        background: #1D4ED8;
+        color: #fff;
+    }
+
+    @media (max-width: 768px) {
+        .subscription-container {
+            padding: 1rem;
+        }
+
+        .page-header {
+            padding: 1.4rem;
+        }
+
+        .page-header h1 {
+            font-size: 1.6rem;
+        }
+
+        .header-stat {
+            min-width: 120px;
+            padding: 0.65rem 0.85rem;
+        }
+    }
+</style>
+
+<div class="subscription-container">
+    <div class="page-header">
+        <h1><i class="fas fa-crown mr-3"></i>Subscription</h1>
+        <p>Choose a plan to access paid courses and premium features.</p>
+
+        <div class="header-stats">
+            <div class="header-stat">
+                <div class="header-stat-value">
+                    <?php echo $hasActiveSubscription ? htmlspecialchars($userSubscription['plan_name'] ?? 'Active') : 'No Active Plan'; ?>
+                </div>
+                <div class="header-stat-label">Current Plan</div>
+            </div>
+            <div class="header-stat">
+                <div class="header-stat-value">
+                    <?php
+                    if ($hasActiveSubscription) {
+                        echo 'Active';
+                    } elseif ($pendingTransfer) {
+                        echo 'Pending';
+                    } else {
+                        echo 'Not Active';
+                    }
+                    ?>
+                </div>
+                <div class="header-stat-label">Status</div>
+            </div>
+            <div class="header-stat">
+                <div class="header-stat-value"><?php echo count($plans); ?></div>
+                <div class="header-stat-label">Available Plans</div>
+            </div>
+        </div>
+    </div>
+
+    <?php if ($message): ?>
+        <div class="alert alert-success">
+            <?php echo htmlspecialchars($message); ?>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($error): ?>
+        <div class="alert alert-error">
+            <?php echo htmlspecialchars($error); ?>
+        </div>
+    <?php endif; ?>
+
+    <?php if (isset($_GET['error']) && $_GET['error'] === 'subscription_required'): ?>
+        <?php if ($hasActiveSubscription): ?>
+            <div class="alert alert-warning">
+                This course requires a higher subscription plan. Please upgrade below.
+            </div>
+        <?php else: ?>
+            <div class="alert alert-warning flex flex-wrap items-center gap-3">
+                <div class="font-medium">Your account cannot be activated without an active plan. Choose a plan to continue.</div>
+                <a href="#plans" class="alert-action">View Plans</a>
+            </div>
+        <?php endif; ?>
+    <?php endif; ?>
+
+    <?php if (!$systemEnabled): ?>
+        <div class="alert alert-warning">
+            Subscription system is disabled. All courses are free.
+        </div>
+    <?php endif; ?>
+
+    <?php if ($pendingTransfer): ?>
+        <div class="alert alert-info">
+            <div class="font-semibold mb-1">Bank transfer pending confirmation</div>
+            <div class="text-sm">
+                We received your transfer request. Status: <?php echo htmlspecialchars(ucfirst($pendingTransfer['status'])); ?>.
+                Amount: <?php echo htmlspecialchars($pendingTransfer['currency']); ?> <?php echo number_format($pendingTransfer['amount'], 2); ?>.
+                Method: <?php echo htmlspecialchars($pendingTransfer['payment_method_name'] ?? 'Bank Transfer'); ?>.
+                <?php if (!empty($pendingPlanName)): ?>
+                    Plan: <?php echo htmlspecialchars($pendingPlanName); ?>.
+                <?php endif; ?>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <?php if (!$userSubscription && (($user['subscription_status'] ?? '') === 'active')): ?>
+        <div class="alert alert-warning">
+            تم تفعيل اشتراكك لكن لم يتم مزامنته بالكامل بعد. يرجى إعادة المحاولة لاحقًا أو التواصل مع الإدارة.
+        </div>
+    <?php endif; ?>
+
+    <?php if ($userSubscription && $userSubscription['status'] === 'active'): ?>
+        <div class="alert alert-success">
+            Subscription active. You can access premium courses.
+        </div>
+    <?php endif; ?>
+
+    <?php if ($userSubscription && $userSubscription['status'] === 'active'): ?>
+        <div class="subscription-card">
+            <div class="subscription-card-header">
+                <div>
+                    <div class="eyebrow">Current Plan</div>
+                    <div class="plan-name"><?php echo htmlspecialchars($userSubscription['plan_name']); ?></div>
+                    <div class="plan-end">Ends on <?php echo date('M j, Y', strtotime($userSubscription['end_date'])); ?></div>
+                </div>
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
+                    <input type="hidden" name="action" value="cancel_subscription">
+                    <button type="submit" class="btn btn-outline-danger">
+                        Cancel Subscription
+                    </button>
+                </form>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <?php if (!empty($plans)): ?>
+        <div id="plans" class="plans-grid">
+            <?php foreach ($plans as $plan): ?>
+                <?php
+                $isCurrent = $userSubscription && $userSubscription['status'] === 'active' && $userSubscription['plan_id'] == $plan['id'];
+                $currency = function_exists('getDisplayCurrency') ? getDisplayCurrency($plan['currency'] ?? null) : ($plan['currency'] ?? 'USD');
+                $price = formatCurrency($plan['price'], $currency);
+                ?>
+                <div class="plan-card <?php echo $isCurrent ? 'is-current' : ''; ?>">
+                    <div class="plan-card-head">
+                        <h3 class="text-lg font-semibold"><?php echo htmlspecialchars($plan['name']); ?></h3>
+                        <?php if ($isCurrent): ?>
+                            <span class="badge-current">Current</span>
+                        <?php endif; ?>
+                    </div>
+                    <div class="plan-title"><?php echo $price; ?></div>
+                    <div class="plan-duration"><?php echo $plan['duration_days']; ?> days</div>
+                    <p class="plan-description"><?php echo htmlspecialchars($plan['description']); ?></p>
+                    <div class="plan-limit">
+                        <?php echo (isset($plan['max_courses']) && $plan['max_courses'] == -1) ? 'Unlimited courses' : (isset($plan['max_courses']) ? $plan['max_courses'] . ' courses' : ''); ?>
+                    </div>
+                    <?php if ($isCurrent): ?>
+                        <button class="btn btn-muted" disabled>Active</button>
+                    <?php else: ?>
+                        <form method="POST">
+                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
+                            <input type="hidden" name="action" value="select_plan">
+                            <input type="hidden" name="plan_id" value="<?php echo $plan['id']; ?>">
+                            <button type="submit" class="btn btn-primary" <?php echo (!$systemEnabled || $pendingTransfer) ? 'disabled' : ''; ?>>
+                                Subscribe
+                            </button>
+                        </form>
+                    <?php endif; ?>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+</div>
+
+<?php
+require_once '../includes/footer.php';
+?>
