@@ -1,10 +1,25 @@
-/config/.env
-/logs/
-/tmp/
-/uploads/
-.DS_Store
+# Environment and secrets
+.env
+.env.*
+!.env.example
+config/.env
+config/.env.*
+!config/.env.example
+
+# Runtime/storage artifacts
+logs/
+tmp/
+uploads/
+backups/
+release/
+
+# Dependency/build artifacts
 node_modules/
 vendor/
+*.log
+*.zip
+
+# Local metadata
+.DS_Store
 .vscode/
 .idea/
-*.log

@@ -45,6 +45,7 @@ MAIL_BACKUP_FROM_NAME="Edu EM Platform"
 
 # Security - GENERATE A NEW SECURE RANDOM STRING
 CSRF_SECRET="production_secure_random_64_character_string_here_replace_this"
+DEPLOY_KEY="production_secure_deploy_key_here_replace_this"
 
 # Enable content protection in production
 CONTENT_PROTECTION=true
