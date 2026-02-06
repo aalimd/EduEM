@@ -1,5 +1,4 @@
-/config/db.php
-/config/env.php
+/config/.env
 /logs/
 /tmp/
 /uploads/
