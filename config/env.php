@@ -262,4 +262,17 @@ EnvLoader::load();
 if (!defined('DEPLOY_KEY')) {
     define('DEPLOY_KEY', 'EduSec_2026_Tr#9Xm$KLP');
 }
+
+// ZeptoMail SMTP Configuration
+putenv('MAIL_MAILER=smtp');
+putenv('MAIL_HOST=smtp.zeptomail.com');
+putenv('MAIL_PORT=587');
+putenv('MAIL_USERNAME=emailapikey');
+putenv('MAIL_PASSWORD=wSsVR61x8xL5Bv14nmf8c79pmAgBAwmnQR8rjleg7SWtS/2ToMc/xUHHU1KuFKdNRWZoRmAS8b18kB9R1WEKhot+m18FWyiF9mqRe1U4J3x17qnvhDzPWG1bkhCKJYIOzwtrnGlgFcgg+g==');
+putenv('MAIL_ENCRYPTION=tls');
+putenv('MAIL_FROM_ADDRESS=noreply@aamd.sa');
+putenv('MAIL_FROM_NAME=Edu EM Platform');
+
+$_ENV['MAIL_HOST'] = 'smtp.zeptomail.com'; // Ensuring EnvLoader picks it up if it checks $_ENV direct
+
 // End of file
