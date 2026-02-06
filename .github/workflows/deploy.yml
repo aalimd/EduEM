@@ -30,7 +30,6 @@ jobs:
             .env
             README.md
             docs/**
-            install/**
             tests/**
 
   db-deploy:
