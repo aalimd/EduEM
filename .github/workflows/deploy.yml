@@ -1,0 +1,42 @@
+name: Deploy to Hostinger
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  web-deploy:
+    name: 🎉 Deploy content to FTP
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🚚 Get latest code
+        uses: actions/checkout@v2
+
+      - name: 📂 Sync files (FTP)
+        uses: SamKirkland/FTP-Deploy-Action@4.3.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            .gitignore
+            .env
+            README.md
+            docs/**
+            install/**
+            tests/**
+
+  db-deploy:
+    name: 🗄️ Run Database Migrations
+    needs: web-deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🚀 Trigger DB Update Script
+        run: |
+          curl -s -H "X-Deploy-Key: ${{ secrets.DEPLOY_KEY }}" ${{ secrets.APP_URL }}/scripts/auto_deploy_db.php
