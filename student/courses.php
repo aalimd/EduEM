@@ -341,8 +341,8 @@ require_once __DIR__ . '/../includes/header.php';
     }
 
     .course-card-header.completed .course-header-icon {
-        font-size: 2.6rem;
-        color: rgba(255, 255, 255, 0.25);
+        font-size: 3rem;
+        color: rgba(255, 255, 255, 0.22);
     }
 
     .course-card:hover .course-header-icon {
@@ -351,36 +351,39 @@ require_once __DIR__ . '/../includes/header.php';
 
     .course-card-header.completed .course-header-icon {
         position: absolute;
-        left: 1rem;
-        bottom: 0.75rem;
-        transform: none;
-        transform-origin: bottom left;
+        left: 50%;
+        top: 54%;
+        transform: translate(-50%, -50%);
+        transform-origin: center;
+    }
+
+    .course-card:hover .course-card-header.completed .course-header-icon {
+        transform: translate(-50%, -50%) scale(1.04);
     }
 
     .completion-mark {
         position: absolute;
-        top: 0.65rem;
-        right: 0.65rem;
+        top: 0.72rem;
+        right: 0.72rem;
         display: inline-flex;
         align-items: center;
         gap: 0.35rem;
-        padding: 0.38rem 0.72rem;
+        padding: 0.4rem 0.74rem;
         border-radius: 9999px;
         font-size: 0.74rem;
         font-weight: 700;
         letter-spacing: 0.02em;
-        color: #ffffff;
-        background: linear-gradient(135deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.16));
-        border: 1px solid rgba(255, 255, 255, 0.35);
-        backdrop-filter: blur(8px);
-        box-shadow: 0 6px 16px rgba(67, 56, 202, 0.25);
+        color: #ecfdf5;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.96), rgba(5, 150, 105, 0.96));
+        border: 1px solid rgba(236, 253, 245, 0.65);
+        box-shadow: 0 8px 20px rgba(5, 150, 105, 0.35);
         z-index: 2;
         user-select: none;
     }
 
     .completion-mark i {
         font-size: 0.72rem;
-        color: #d1fae5;
+        color: #ffffff;
         opacity: 1;
         transform: none !important;
     }
@@ -645,16 +648,15 @@ require_once __DIR__ . '/../includes/header.php';
         }
 
         .completion-mark {
-            top: 0.55rem;
-            right: 0.55rem;
-            padding: 0.32rem 0.62rem;
+            top: 0.58rem;
+            right: 0.58rem;
+            padding: 0.3rem 0.62rem;
             font-size: 0.68rem;
         }
 
         .course-card-header.completed .course-header-icon {
-            left: 0.85rem;
-            bottom: 0.65rem;
-            font-size: 2rem;
+            top: 55%;
+            font-size: 2.45rem;
         }
     }
 
