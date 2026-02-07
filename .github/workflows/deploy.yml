@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: 🚚 Get latest code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
       - name: 📂 Sync files (FTP)
         uses: SamKirkland/FTP-Deploy-Action@4.3.0
@@ -39,4 +39,4 @@ jobs:
     steps:
       - name: 🚀 Trigger DB Update Script
         run: |
-          curl -s -H "X-Deploy-Key: ${{ secrets.DEPLOY_KEY }}" ${{ secrets.APP_URL }}/scripts/auto_deploy_db.php
+          curl -fsS -X POST -H "X-Deploy-Key: ${{ secrets.DEPLOY_KEY }}" -H "Accept: application/json" "${{ secrets.APP_URL }}/api/auto_deploy_db.php"
