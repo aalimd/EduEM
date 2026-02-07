@@ -65,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                u.first_name, u.last_name, u.email, sp.name as plan_name, pm.name as payment_method_name
         FROM payment_transactions pt
         LEFT JOIN users u ON pt.user_id = u.id
-        LEFT JOIN subscription_plans sp ON u.current_plan_id = sp.id
+        LEFT JOIN subscription_plans sp ON pt.plan_id = sp.id
         LEFT JOIN payment_methods pm ON pt.payment_method_id = pm.id
         $whereClause
         ORDER BY pt.created_at DESC
@@ -74,7 +74,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     $stmt->execute($params);
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         $studentName = trim(($row['first_name'] ?? '') . ' ' . ($row['last_name'] ?? ''));
-        fputcsv($output, [
+        // Sanitize to prevent CSV formula injection
+        $csvRow = array_map(function ($value) {
+            $value = (string) $value;
+            if (preg_match('/^[=\+\-@]/', $value)) {
+                return "\t" . $value;
+            }
+            return $value;
+        }, [
             $row['transaction_id'],
             $row['created_at'],
             $studentName ?: 'Unknown',
@@ -85,6 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             $row['currency'],
             $row['status']
         ]);
+        fputcsv($output, $csvRow);
     }
     exit;
 }
@@ -256,7 +264,7 @@ try {
                sp.name as plan_name, pm.name as payment_method_name, pm.provider
         FROM payment_transactions pt
         LEFT JOIN users u ON pt.user_id = u.id
-        LEFT JOIN subscription_plans sp ON u.current_plan_id = sp.id
+        LEFT JOIN subscription_plans sp ON pt.plan_id = sp.id
         LEFT JOIN payment_methods pm ON pt.payment_method_id = pm.id
         $whereClause
         ORDER BY pt.created_at DESC
@@ -460,20 +468,7 @@ $failedCount = (int) ($stats['failed'] ?? 0) + (int) ($stats['cancelled'] ?? 0) 
                     class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
                     <i class="fas fa-times mr-2"></i>Clear
                 </a>
-                <form method="POST" class="inline">
-                    <input type="hidden" name="action" value="export_csv">
-                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
-                    <input type="hidden" name="status" value="<?php echo htmlspecialchars($statusFilter); ?>">
-                    <input type="hidden" name="provider" value="<?php echo htmlspecialchars($providerFilter); ?>">
-                    <input type="hidden" name="payment_method" value="<?php echo htmlspecialchars($methodFilter); ?>">
-                    <input type="hidden" name="date_from" value="<?php echo htmlspecialchars($dateFrom); ?>">
-                    <input type="hidden" name="date_to" value="<?php echo htmlspecialchars($dateTo); ?>">
-                    <input type="hidden" name="search" value="<?php echo htmlspecialchars($search); ?>">
-                    <button type="submit"
-                        class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
-                        <i class="fas fa-download mr-2"></i>Export CSV
-                    </button>
-                </form>
+
                 <a href="<?php echo htmlspecialchars($printUrl); ?>" target="_blank"
                     class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
                     <i class="fas fa-print mr-2"></i>Print
@@ -483,6 +478,22 @@ $failedCount = (int) ($stats['failed'] ?? 0) + (int) ($stats['cancelled'] ?? 0) 
                     <i class="fas fa-file-pdf mr-2"></i>Export PDF
                 </a>
             </div>
+        </form>
+
+        <!-- Separate Export Form to avoid nesting -->
+        <form method="POST" class="mt-4">
+            <input type="hidden" name="action" value="export_csv">
+            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
+            <input type="hidden" name="status" value="<?php echo htmlspecialchars($statusFilter); ?>">
+            <input type="hidden" name="provider" value="<?php echo htmlspecialchars($providerFilter); ?>">
+            <input type="hidden" name="payment_method" value="<?php echo htmlspecialchars($methodFilter); ?>">
+            <input type="hidden" name="date_from" value="<?php echo htmlspecialchars($dateFrom); ?>">
+            <input type="hidden" name="date_to" value="<?php echo htmlspecialchars($dateTo); ?>">
+            <input type="hidden" name="search" value="<?php echo htmlspecialchars($search); ?>">
+            <button type="submit"
+                class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+                <i class="fas fa-download mr-2"></i>Export CSV
+            </button>
         </form>
     </div>
 
@@ -520,7 +531,7 @@ $failedCount = (int) ($stats['failed'] ?? 0) + (int) ($stats['cancelled'] ?? 0) 
                             <?php
                             $status = $transaction['status'] ?? '';
                             $amount = (float) ($transaction['amount'] ?? 0);
-                            $currency = $transaction['currency'] ?? 'USD';
+                            $currency = $transaction['currency'] ?? 'SAR';
                             $fullName = trim(($transaction['first_name'] ?? '') . ' ' . ($transaction['last_name'] ?? ''));
                             $isBankTransfer = in_array($transaction['provider'] ?? '', ['manual', 'bank_transfer'], true);
                             ?>
@@ -623,7 +634,7 @@ $failedCount = (int) ($stats['failed'] ?? 0) + (int) ($stats['cancelled'] ?? 0) 
                             <?php
                             $adminName = trim(($log['first_name'] ?? '') . ' ' . ($log['last_name'] ?? ''));
                             $details = $log['details'] ? json_decode($log['details'], true) : [];
-                            
+
                             // Format action name with icon
                             $actionMap = [
                                 'payment_status_updated' => ['icon' => 'fa-sync-alt', 'label' => 'Payment Status Updated', 'color' => 'text-blue-600'],
@@ -642,8 +653,10 @@ $failedCount = (int) ($stats['failed'] ?? 0) + (int) ($stats['cancelled'] ?? 0) 
                             <tr>
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-2">
-                                        <i class="fas <?php echo $actionInfo['icon']; ?> <?php echo $actionInfo['color']; ?>"></i>
-                                        <span class="text-sm font-medium text-gray-900"><?php echo htmlspecialchars($actionInfo['label']); ?></span>
+                                        <i
+                                            class="fas <?php echo $actionInfo['icon']; ?> <?php echo $actionInfo['color']; ?>"></i>
+                                        <span
+                                            class="text-sm font-medium text-gray-900"><?php echo htmlspecialchars($actionInfo['label']); ?></span>
                                     </div>
                                 </td>
                                 <td class="px-6 py-4 text-sm text-gray-700">

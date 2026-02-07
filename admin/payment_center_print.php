@@ -50,7 +50,7 @@ try {
                u.first_name, u.last_name, u.email, sp.name as plan_name, pm.name as payment_method_name
         FROM payment_transactions pt
         LEFT JOIN users u ON pt.user_id = u.id
-        LEFT JOIN subscription_plans sp ON u.current_plan_id = sp.id
+        LEFT JOIN subscription_plans sp ON pt.plan_id = sp.id
         LEFT JOIN payment_methods pm ON pt.payment_method_id = pm.id
         $whereClause
         ORDER BY pt.created_at DESC
@@ -100,23 +100,72 @@ $pdfMode = isset($_GET['pdf']) && $_GET['pdf'] === '1';
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Payments Report</title>
     <style>
-        body { font-family: Arial, sans-serif; color: #1f2937; margin: 24px; }
-        h1 { font-size: 20px; margin-bottom: 8px; }
-        .meta { font-size: 12px; color: #6b7280; margin-bottom: 16px; }
-        table { width: 100%; border-collapse: collapse; font-size: 12px; }
-        th, td { border: 1px solid #e5e7eb; padding: 8px; text-align: left; }
-        th { background: #f3f4f6; text-transform: uppercase; font-size: 11px; letter-spacing: 0.04em; }
-        .badge { padding: 2px 6px; border-radius: 12px; font-size: 11px; }
-        .status-completed { background: #dcfce7; color: #166534; }
-        .status-pending { background: #fef9c3; color: #854d0e; }
-        .status-failed { background: #fee2e2; color: #991b1b; }
+        body {
+            font-family: Arial, sans-serif;
+            color: #1f2937;
+            margin: 24px;
+        }
+
+        h1 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .meta {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        th,
+        td {
+            border: 1px solid #e5e7eb;
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background: #f3f4f6;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.04em;
+        }
+
+        .badge {
+            padding: 2px 6px;
+            border-radius: 12px;
+            font-size: 11px;
+        }
+
+        .status-completed {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-pending {
+            background: #fef9c3;
+            color: #854d0e;
+        }
+
+        .status-failed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
     </style>
 </head>
+
 <body>
     <h1>Payments Report</h1>
     <div class="meta">
@@ -186,8 +235,11 @@ $pdfMode = isset($_GET['pdf']) && $_GET['pdf'] === '1';
                         <td><?php echo htmlspecialchars($transaction['email'] ?? ''); ?></td>
                         <td><?php echo htmlspecialchars($transaction['plan_name'] ?? 'N/A'); ?></td>
                         <td><?php echo htmlspecialchars($transaction['payment_method_name'] ?? 'N/A'); ?></td>
-                        <td><?php echo htmlspecialchars(formatCurrency((float) ($transaction['amount'] ?? 0), $transaction['currency'] ?? 'USD')); ?></td>
-                        <td><span class="badge <?php echo $statusClass; ?>"><?php echo htmlspecialchars(ucfirst($status)); ?></span></td>
+                        <td><?php echo htmlspecialchars(formatCurrency((float) ($transaction['amount'] ?? 0), $transaction['currency'] ?? 'SAR')); ?>
+                        </td>
+                        <td><span
+                                class="badge <?php echo $statusClass; ?>"><?php echo htmlspecialchars(ucfirst($status)); ?></span>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
             <?php endif; ?>
@@ -197,4 +249,5 @@ $pdfMode = isset($_GET['pdf']) && $_GET['pdf'] === '1';
         window.onload = function () { window.print(); };
     </script>
 </body>
+
 </html>

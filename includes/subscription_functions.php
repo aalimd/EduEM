@@ -648,7 +648,7 @@ function processPaymentStatusUpdate($transactionId, $status, $adminId, $options 
         FROM payment_transactions pt
         LEFT JOIN payment_methods pm ON pt.payment_method_id = pm.id
         LEFT JOIN users u ON pt.user_id = u.id
-        LEFT JOIN subscription_plans sp ON u.current_plan_id = sp.id
+        LEFT JOIN subscription_plans sp ON pt.plan_id = sp.id
         WHERE pt.id = ?
     ");
     $stmt->execute([$transactionId]);
@@ -659,7 +659,7 @@ function processPaymentStatusUpdate($transactionId, $status, $adminId, $options 
     }
 
     $userId = (int) ($transaction['user_id'] ?? 0);
-    $planId = (int) ($transaction['current_plan_id'] ?? 0);
+    $planId = (int) ($transaction['plan_id'] ?? $transaction['current_plan_id'] ?? 0);
     $fullName = trim(($transaction['first_name'] ?? '') . ' ' . ($transaction['last_name'] ?? ''));
 
     if ($status === 'completed') {
@@ -712,6 +712,10 @@ function processPaymentStatusUpdate($transactionId, $status, $adminId, $options 
 
             $stmt = $db->prepare("UPDATE payment_transactions SET status = ?, processed_at = COALESCE(processed_at, NOW()), subscription_id = ?, updated_at = NOW() WHERE id = ?");
             $stmt->execute([$status, $subscriptionId, $transactionId]);
+
+            // Update user_subscriptions with payment details
+            $stmt = $db->prepare("UPDATE user_subscriptions SET status = 'active', payment_status = 'paid', amount_paid = ?, currency = ?, transaction_id = ?, updated_at = NOW() WHERE id = ?");
+            $stmt->execute([$transaction['amount'], $transaction['currency'], $transactionId, $subscriptionId]);
 
             $stmt = $db->prepare("UPDATE users SET is_active = 1, admin_approved = 1, subscription_status = 'active', current_plan_id = ? WHERE id = ?");
             $stmt->execute([$planId, $userId]);
@@ -1096,18 +1100,22 @@ function getSubscriptionStatistics()
         $stmt = $db->query("SELECT SUM(amount_paid) as revenue FROM user_subscriptions WHERE payment_status IN ('paid','completed')");
         $totalRevenue = $stmt->fetch()['revenue'] ?: 0;
 
-        // Plans statistics
+        // Plans statistics with keys expected by admin UI
         $stmt = $db->query("
-            SELECT sp.name as plan_name, COUNT(us.id) as count
+            SELECT sp.id, sp.name, sp.price, sp.currency,
+                   COUNT(us.id) as active_users,
+                   COALESCE(SUM(us.amount_paid), 0) as revenue
             FROM subscription_plans sp
-            LEFT JOIN user_subscriptions us ON sp.id = us.plan_id AND us.status = 'active'
-            GROUP BY sp.id, sp.name
+            LEFT JOIN user_subscriptions us ON sp.id = us.plan_id AND us.status = 'active' AND us.end_date >= CURDATE()
+            GROUP BY sp.id, sp.name, sp.price, sp.currency
+            ORDER BY active_users DESC
         ");
         $plans = $stmt->fetchAll();
 
         return [
             'total_subscriptions' => $totalSubscriptions,
             'active_subscriptions' => $activeSubscriptions,
+            'total_active' => $activeSubscriptions,  // Alias for admin UI compatibility
             'total_revenue' => $totalRevenue,
             'plans' => $plans
         ];

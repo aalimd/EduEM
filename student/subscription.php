@@ -115,6 +115,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     exit;
                     break;
 
+                case 'cancel_pending_transaction':
+                    if ($pendingTransfer) {
+                        $stmt = $db->prepare("UPDATE payment_transactions SET status = 'cancelled', updated_at = NOW() WHERE id = ? AND user_id = ? AND status IN ('pending', 'processing')");
+                        $stmt->execute([$pendingTransfer['id'], $user['id']]);
+                        $pendingTransfer = null;
+                        $message = 'Pending transaction cancelled. You can now select a new plan.';
+                    }
+                    break;
+
                 case 'cancel_subscription':
                     // Use the cancelUserSubscription function instead of direct DB access
                     $subscriptionId = getUserSubscription($user['id']);
@@ -559,7 +568,8 @@ require_once '../includes/header.php';
             </div>
         <?php else: ?>
             <div class="alert alert-warning flex flex-wrap items-center gap-3">
-                <div class="font-medium">Your account cannot be activated without an active plan. Choose a plan to continue.</div>
+                <div class="font-medium">Your account cannot be activated without an active plan. Choose a plan to continue.
+                </div>
                 <a href="#plans" class="alert-action">View Plans</a>
             </div>
         <?php endif; ?>
@@ -574,13 +584,26 @@ require_once '../includes/header.php';
     <?php if ($pendingTransfer): ?>
         <div class="alert alert-info">
             <div class="font-semibold mb-1">Bank transfer pending confirmation</div>
-            <div class="text-sm">
-                We received your transfer request. Status: <?php echo htmlspecialchars(ucfirst($pendingTransfer['status'])); ?>.
-                Amount: <?php echo htmlspecialchars($pendingTransfer['currency']); ?> <?php echo number_format($pendingTransfer['amount'], 2); ?>.
-                Method: <?php echo htmlspecialchars($pendingTransfer['payment_method_name'] ?? 'Bank Transfer'); ?>.
-                <?php if (!empty($pendingPlanName)): ?>
-                    Plan: <?php echo htmlspecialchars($pendingPlanName); ?>.
-                <?php endif; ?>
+            <div class="sm:flex sm:justify-between sm:items-center">
+                <div class="text-sm">
+                    We received your transfer request. Status:
+                    <?php echo htmlspecialchars(ucfirst($pendingTransfer['status'])); ?>.
+                    Amount: <?php echo htmlspecialchars($pendingTransfer['currency']); ?>
+                    <?php echo number_format($pendingTransfer['amount'], 2); ?>.
+                    Method: <?php echo htmlspecialchars($pendingTransfer['payment_method_name'] ?? 'Bank Transfer'); ?>.
+                    <?php if (!empty($pendingPlanName)): ?>
+                        Plan: <?php echo htmlspecialchars($pendingPlanName); ?>.
+                    <?php endif; ?>
+                </div>
+                <form method="POST" class="mt-2 sm:mt-0 ml-0 sm:ml-4">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
+                    <input type="hidden" name="action" value="cancel_pending_transaction">
+                    <button type="submit"
+                        class="text-sm text-red-600 hover:text-red-800 underline font-medium bg-transparent border-0 p-0 cursor-pointer"
+                        onclick="return confirm('Are you sure you want to cancel this pending request?');">
+                        Cancel Request
+                    </button>
+                </form>
             </div>
         </div>
     <?php endif; ?>
@@ -603,7 +626,8 @@ require_once '../includes/header.php';
                 <div>
                     <div class="eyebrow">Current Plan</div>
                     <div class="plan-name"><?php echo htmlspecialchars($userSubscription['plan_name']); ?></div>
-                    <div class="plan-end">Ends on <?php echo date('M j, Y', strtotime($userSubscription['end_date'])); ?></div>
+                    <div class="plan-end">Ends on <?php echo date('M j, Y', strtotime($userSubscription['end_date'])); ?>
+                    </div>
                 </div>
                 <form method="POST">
                     <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
@@ -621,7 +645,7 @@ require_once '../includes/header.php';
             <?php foreach ($plans as $plan): ?>
                 <?php
                 $isCurrent = $userSubscription && $userSubscription['status'] === 'active' && $userSubscription['plan_id'] == $plan['id'];
-                $currency = function_exists('getDisplayCurrency') ? getDisplayCurrency($plan['currency'] ?? null) : ($plan['currency'] ?? 'USD');
+                $currency = function_exists('getDisplayCurrency') ? getDisplayCurrency($plan['currency'] ?? null) : ($plan['currency'] ?? 'SAR');
                 $price = formatCurrency($plan['price'], $currency);
                 ?>
                 <div class="plan-card <?php echo $isCurrent ? 'is-current' : ''; ?>">

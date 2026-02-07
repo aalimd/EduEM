@@ -159,7 +159,7 @@ require_once __DIR__ . '/../includes/controllers/register_controller.php';
                                             <div class="text-right">
                                                 <div class="text-2xl font-bold text-blue-600">
                                                     <?php
-                                                    $displayCurrency = function_exists('getDisplayCurrency') ? getDisplayCurrency($plan['currency'] ?? null) : ($plan['currency'] ?? 'USD');
+                                                    $displayCurrency = function_exists('getDisplayCurrency') ? getDisplayCurrency($plan['currency'] ?? null) : ($plan['currency'] ?? 'SAR');
                                                     echo $plan['price'] > 0 ? formatCurrency($plan['price'], $displayCurrency) : 'FREE';
                                                     ?>
                                                 </div>

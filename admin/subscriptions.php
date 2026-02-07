@@ -22,6 +22,344 @@ define('IN_SUBSCRIPTION_ADMIN', true);
 require_once '../includes/subscription_functions.php';
 require_once '../includes/header.php';
 
+// Include CSRF protection
+require_once '../includes/csrf.php';
+$csrfToken = generateCSRFToken();
+
+// Handle form submissions (Moved to top to prevent header issues)
+$message = '';
+$error = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Validate CSRF token
+    if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
+        $error = 'Security validation failed (CSRF). Please refresh and try again.';
+    } else {
+        if (isset($_POST['action'])) {
+            try {
+                $db = getDB();
+
+                switch ($_POST['action']) {
+                    case 'create_faq':
+                        $question = trim($_POST['question']);
+                        $answer = trim($_POST['answer']);
+                        $sortOrder = (int) $_POST['sort_order'];
+
+                        $stmt = $db->prepare("
+                            INSERT INTO subscription_faqs (question, answer, sort_order, created_at, updated_at)
+                            VALUES (?, ?, ?, NOW(), NOW())
+                        ");
+                        $stmt->execute([$question, $answer, $sortOrder]);
+                        $message = 'FAQ added successfully.';
+                        break;
+
+                    case 'update_faq':
+                        $faqId = (int) $_POST['faq_id'];
+                        $question = trim($_POST['question']);
+                        $answer = trim($_POST['answer']);
+                        $sortOrder = (int) $_POST['sort_order'];
+
+                        $stmt = $db->prepare("
+                            UPDATE subscription_faqs
+                            SET question = ?, answer = ?, sort_order = ?, updated_at = NOW()
+                            WHERE id = ?
+                        ");
+                        $stmt->execute([$question, $answer, $sortOrder, $faqId]);
+                        $message = 'FAQ updated successfully.';
+                        break;
+
+                    case 'delete_faq':
+                        $faqId = (int) $_POST['faq_id'];
+
+                        $stmt = $db->prepare("DELETE FROM subscription_faqs WHERE id = ?");
+                        $stmt->execute([$faqId]);
+                        $message = 'FAQ deleted successfully.';
+                        break;
+
+                    case 'create_feature':
+                        $title = trim($_POST['title']);
+                        $description = trim($_POST['description']);
+                        $icon = trim($_POST['icon']);
+                        $iconColor = trim($_POST['icon_color']);
+                        $sortOrder = (int) $_POST['sort_order'];
+
+                        $stmt = $db->prepare("
+                            INSERT INTO subscription_features (title, description, icon, icon_color, sort_order, created_at, updated_at)
+                            VALUES (?, ?, ?, ?, ?, NOW(), NOW())
+                        ");
+                        $stmt->execute([$title, $description, $icon, $iconColor, $sortOrder]);
+                        $message = 'Feature added successfully.';
+                        break;
+
+                    case 'update_feature':
+                        $featureId = (int) $_POST['feature_id'];
+                        $title = trim($_POST['title']);
+                        $description = trim($_POST['description']);
+                        $icon = trim($_POST['icon']);
+                        $iconColor = trim($_POST['icon_color']);
+                        $sortOrder = (int) $_POST['sort_order'];
+
+                        $stmt = $db->prepare("
+                            UPDATE subscription_features
+                            SET title = ?, description = ?, icon = ?, icon_color = ?, sort_order = ?, updated_at = NOW()
+                            WHERE id = ?
+                        ");
+                        $stmt->execute([$title, $description, $icon, $iconColor, $sortOrder, $featureId]);
+                        $message = 'Feature updated successfully.';
+                        break;
+
+                    case 'delete_feature':
+                        $featureId = (int) $_POST['feature_id'];
+
+                        $stmt = $db->prepare("DELETE FROM subscription_features WHERE id = ?");
+                        $stmt->execute([$featureId]);
+                        $message = 'Feature deleted successfully.';
+                        break;
+
+                    case 'toggle_system':
+                        $enabled = isset($_POST['subscription_enabled']) ? 'true' : 'false';
+                        updateSystemSetting('subscription_system_enabled', $enabled);
+                        $message = 'Subscription system ' . ($enabled === 'true' ? 'enabled' : 'disabled') . ' successfully.';
+                        break;
+
+                    case 'create_plan':
+                        $name = trim($_POST['name']);
+                        $nameAr = trim($_POST['name_ar'] ?? '');
+                        $description = trim($_POST['description']);
+                        $descriptionAr = trim($_POST['description_ar'] ?? '');
+                        $price = (float) $_POST['price'];
+                        $currency = trim($_POST['currency'] ?? 'SAR');
+                        $duration = (int) $_POST['duration_days'];
+                        $maxCourses = (int) $_POST['max_courses'];
+                        $isActive = isset($_POST['is_active']) ? 1 : 0;
+                        $sortOrder = (int) $_POST['sort_order'];
+
+                        $stmt = $db->prepare("
+                            INSERT INTO subscription_plans
+                            (name, name_ar, description, description_ar, price, currency, duration_days, max_courses, is_active, sort_order, created_at, updated_at)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
+                        ");
+                        $stmt->execute([$name, $nameAr, $description, $descriptionAr, $price, $currency, $duration, $maxCourses, $isActive, $sortOrder]);
+                        $message = 'Subscription plan created successfully.';
+                        break;
+
+                    case 'delete_plan':
+                        $planId = (int) $_POST['plan_id'];
+
+                        // Check if any users have this subscription
+                        $stmt = $db->prepare("SELECT COUNT(*) as count FROM user_subscriptions WHERE plan_id = ?");
+                        $stmt->execute([$planId]);
+                        $result = $stmt->fetch();
+
+                        if ($result['count'] > 0) {
+                            $error = 'Cannot delete this plan because ' . $result['count'] . ' user(s) have this subscription. Please cancel their subscriptions first.';
+                        } else {
+                            $stmt = $db->prepare("DELETE FROM subscription_plans WHERE id = ?");
+                            $stmt->execute([$planId]);
+                            $message = 'Subscription plan deleted successfully.';
+                        }
+                        break;
+
+                    case 'update_plan':
+                        $planId = (int) $_POST['plan_id'];
+                        $name = trim($_POST['name']);
+                        $nameAr = trim($_POST['name_ar'] ?? '');
+                        $description = trim($_POST['description']);
+                        $descriptionAr = trim($_POST['description_ar'] ?? '');
+                        $price = (float) $_POST['price'];
+                        $currency = trim($_POST['currency'] ?? 'SAR');
+                        $duration = (int) $_POST['duration_days'];
+                        $maxCourses = (int) $_POST['max_courses'];
+                        $isActive = isset($_POST['is_active']) ? 1 : 0;
+                        $sortOrder = (int) $_POST['sort_order'];
+
+                        $stmt = $db->prepare("
+                            UPDATE subscription_plans SET
+                            name = ?, name_ar = ?, description = ?, description_ar = ?,
+                            price = ?, currency = ?, duration_days = ?, max_courses = ?, is_active = ?, sort_order = ?, updated_at = NOW()
+                            WHERE id = ?
+                        ");
+                        $stmt->execute([$name, $nameAr, $description, $descriptionAr, $price, $currency, $duration, $maxCourses, $isActive, $sortOrder, $planId]);
+                        $message = 'Subscription plan updated successfully.';
+                        break;
+
+                    case 'assign_subscription':
+                        $userId = (int) $_POST['user_id'];
+                        $planId = (int) $_POST['plan_id'];
+                        $notes = trim($_POST['notes']);
+
+                        $plan = getSubscriptionPlan($planId);
+                        $planPrice = (float) ($plan['price'] ?? 0);
+                        if ($planPrice > 0) {
+                            $error = 'Cannot assign a paid plan without a completed payment. Approve payment first.';
+                            break;
+                        }
+
+                        assignUserSubscription($userId, $planId, 'admin');
+                        $message = 'Subscription assigned successfully.';
+                        break;
+
+                    case 'cancel_subscription':
+                        $subscriptionId = (int) $_POST['subscription_id'];
+                        $stmt = $db->prepare("UPDATE user_subscriptions SET status = 'cancelled' WHERE id = ?");
+                        $stmt->execute([$subscriptionId]);
+                        $message = 'Subscription cancelled successfully.';
+                        break;
+
+                    case 'delete_subscription':
+                        $subscriptionId = (int) $_POST['subscription_id'];
+
+                        // First, check if subscription exists
+                        $stmt = $db->prepare("SELECT * FROM user_subscriptions WHERE id = ?");
+                        $stmt->execute([$subscriptionId]);
+                        $subscription = $stmt->fetch();
+
+                        if (!$subscription) {
+                            $error = 'Subscription not found.';
+                        } else {
+                            // Delete the subscription completely
+                            $stmt = $db->prepare("DELETE FROM user_subscriptions WHERE id = ?");
+                            $stmt->execute([$subscriptionId]);
+                            $message = 'Subscription deleted permanently.';
+                        }
+                        break;
+
+                    case 'update_settings':
+                        $settings = [
+                            'trial_auto_assign' => isset($_POST['trial_auto_assign']) ? 'true' : 'false',
+                            'free_course_limit' => (int) $_POST['free_course_limit'],
+                            'currency' => trim($_POST['currency'])
+                        ];
+
+                        foreach ($settings as $key => $value) {
+                            updateSystemSetting($key, $value);
+                        }
+                        $message = 'System settings updated successfully.';
+                        break;
+
+                    case 'update_pricing_settings':
+                        $settings = [
+                            'currency' => trim($_POST['default_currency']),
+                            'price_update_mode' => trim($_POST['price_update_mode']),
+                            'currency_display_mode' => trim($_POST['currency_display_mode'] ?? 'system')
+                        ];
+
+                        foreach ($settings as $key => $value) {
+                            updateSystemSetting($key, $value);
+                        }
+                        $message = 'Pricing settings updated successfully.';
+                        break;
+
+                    case 'bulk_update_prices':
+                        $fromCurrency = trim($_POST['bulk_currency_from']);
+                        $toCurrency = trim($_POST['bulk_currency_to']);
+                        $customRate = !empty($_POST['bulk_conversion_rate']) ? (float) $_POST['bulk_conversion_rate'] : null;
+
+                        try {
+                            $db = getDB();
+
+                            // Get all plans
+                            $stmt = $db->prepare("SELECT id, price, currency FROM subscription_plans WHERE is_active = 1");
+                            $stmt->execute();
+                            $plans = $stmt->fetchAll();
+
+                            $updatedCount = 0;
+                            foreach ($plans as $plan) {
+                                if ($plan['currency'] === $fromCurrency) {
+                                    // Convert price
+                                    $newPrice = $customRate ?
+                                        ($plan['price'] * $customRate) :
+                                        $plan['price']; // No automatic conversion without custom rate
+
+                                    // Update plan
+                                    $stmt = $db->prepare("UPDATE subscription_plans SET price = ?, currency = ? WHERE id = ?");
+                                    $stmt->execute([$newPrice, $toCurrency, $plan['id']]);
+                                    $updatedCount++;
+                                }
+                            }
+
+                            $message = "Successfully updated prices for {$updatedCount} subscription plans.";
+                        } catch (Exception $e) {
+                            $error = 'Error updating prices: ' . $e->getMessage();
+                        }
+                        break;
+
+                    case 'create_payment_method':
+                        $name = trim($_POST['name']);
+                        $description = trim($_POST['description']);
+                        $provider = trim($_POST['provider']);
+                        $providerConfig = trim($_POST['provider_config'] ?? '');
+                        $currency = trim($_POST['currency']);
+                        $processingFee = (float) $_POST['processing_fee'];
+                        $minAmount = (float) $_POST['min_amount'];
+                        $maxAmount = (float) $_POST['max_amount'];
+                        $isActive = isset($_POST['is_active']) ? 1 : 0;
+                        $sortOrder = (int) $_POST['sort_order'];
+                        $testMode = isset($_POST['test_mode']) ? 1 : 0;
+
+                        $stmt = $db->prepare("
+                            INSERT INTO payment_methods
+                            (name, description, provider, provider_config, currency, processing_fee, min_amount, max_amount, is_active, sort_order, test_mode, created_at, updated_at)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
+                        ");
+                        $stmt->execute([$name, $description, $provider, $providerConfig, $currency, $processingFee, $minAmount, $maxAmount, $isActive, $sortOrder, $testMode]);
+                        $message = 'Payment method created successfully.';
+                        break;
+
+                    case 'update_payment_method':
+                        $methodId = (int) $_POST['method_id'];
+                        $name = trim($_POST['name']);
+                        $description = trim($_POST['description']);
+                        $provider = trim($_POST['provider']);
+                        $providerConfig = trim($_POST['provider_config'] ?? '');
+                        $currency = trim($_POST['currency']);
+                        $processingFee = (float) $_POST['processing_fee'];
+                        $minAmount = (float) $_POST['min_amount'];
+                        $maxAmount = (float) $_POST['max_amount'];
+                        $isActive = isset($_POST['is_active']) ? 1 : 0;
+                        $sortOrder = (int) $_POST['sort_order'];
+                        $testMode = isset($_POST['test_mode']) ? 1 : 0;
+
+                        $stmt = $db->prepare("
+                            UPDATE payment_methods SET
+                            name = ?, description = ?, provider = ?, provider_config = ?, currency = ?,
+                            processing_fee = ?, min_amount = ?, max_amount = ?,
+                            is_active = ?, sort_order = ?, test_mode = ?, updated_at = NOW()
+                            WHERE id = ?
+                        ");
+                        $stmt->execute([$name, $description, $provider, $providerConfig, $currency, $processingFee, $minAmount, $maxAmount, $isActive, $sortOrder, $testMode, $methodId]);
+                        $message = 'Payment method updated successfully.';
+                        break;
+
+                    case 'delete_payment_method':
+                        $methodId = (int) $_POST['method_id'];
+
+                        // Check if payment_transactions table exists and if any transactions use this method
+                        try {
+                            $stmt = $db->prepare("SELECT COUNT(*) as count FROM payment_transactions WHERE payment_method_id = ?");
+                            $stmt->execute([$methodId]);
+                            $result = $stmt->fetch();
+
+                            if ($result['count'] > 0) {
+                                $error = 'Cannot delete this payment method because it has ' . $result['count'] . ' transaction(s). Please disable it instead.';
+                                break;
+                            }
+                        } catch (PDOException $e) {
+                            // Table might not exist, continue with deletion
+                        }
+
+                        $stmt = $db->prepare("DELETE FROM payment_methods WHERE id = ?");
+                        $stmt->execute([$methodId]);
+                        $message = 'Payment method deleted successfully.';
+                        break;
+                }
+            } catch (Exception $e) {
+                $error = 'Error: ' . $e->getMessage();
+            }
+        }
+    }
+}
+
 // Smart auto-setup function
 function autoSetupSubscriptionSystem()
 {
@@ -241,333 +579,7 @@ try {
 }
 
 // Handle form submissions
-$message = '';
-$error = '';
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (isset($_POST['action'])) {
-        try {
-            $db = getDB();
-
-            switch ($_POST['action']) {
-                case 'create_faq':
-                    $question = trim($_POST['question']);
-                    $answer = trim($_POST['answer']);
-                    $sortOrder = (int) $_POST['sort_order'];
-
-                    $stmt = $db->prepare("
-                        INSERT INTO subscription_faqs (question, answer, sort_order, created_at, updated_at)
-                        VALUES (?, ?, ?, NOW(), NOW())
-                    ");
-                    $stmt->execute([$question, $answer, $sortOrder]);
-                    $message = 'FAQ added successfully.';
-                    break;
-
-                case 'update_faq':
-                    $faqId = (int) $_POST['faq_id'];
-                    $question = trim($_POST['question']);
-                    $answer = trim($_POST['answer']);
-                    $sortOrder = (int) $_POST['sort_order'];
-
-                    $stmt = $db->prepare("
-                        UPDATE subscription_faqs
-                        SET question = ?, answer = ?, sort_order = ?, updated_at = NOW()
-                        WHERE id = ?
-                    ");
-                    $stmt->execute([$question, $answer, $sortOrder, $faqId]);
-                    $message = 'FAQ updated successfully.';
-                    break;
-
-                case 'delete_faq':
-                    $faqId = (int) $_POST['faq_id'];
-
-                    $stmt = $db->prepare("DELETE FROM subscription_faqs WHERE id = ?");
-                    $stmt->execute([$faqId]);
-                    $message = 'FAQ deleted successfully.';
-                    break;
-
-                case 'create_feature':
-                    $title = trim($_POST['title']);
-                    $description = trim($_POST['description']);
-                    $icon = trim($_POST['icon']);
-                    $iconColor = trim($_POST['icon_color']);
-                    $sortOrder = (int) $_POST['sort_order'];
-
-                    $stmt = $db->prepare("
-                        INSERT INTO subscription_features (title, description, icon, icon_color, sort_order, created_at, updated_at)
-                        VALUES (?, ?, ?, ?, ?, NOW(), NOW())
-                    ");
-                    $stmt->execute([$title, $description, $icon, $iconColor, $sortOrder]);
-                    $message = 'Feature added successfully.';
-                    break;
-
-                case 'update_feature':
-                    $featureId = (int) $_POST['feature_id'];
-                    $title = trim($_POST['title']);
-                    $description = trim($_POST['description']);
-                    $icon = trim($_POST['icon']);
-                    $iconColor = trim($_POST['icon_color']);
-                    $sortOrder = (int) $_POST['sort_order'];
-
-                    $stmt = $db->prepare("
-                        UPDATE subscription_features
-                        SET title = ?, description = ?, icon = ?, icon_color = ?, sort_order = ?, updated_at = NOW()
-                        WHERE id = ?
-                    ");
-                    $stmt->execute([$title, $description, $icon, $iconColor, $sortOrder, $featureId]);
-                    $message = 'Feature updated successfully.';
-                    break;
-
-                case 'delete_feature':
-                    $featureId = (int) $_POST['feature_id'];
-
-                    $stmt = $db->prepare("DELETE FROM subscription_features WHERE id = ?");
-                    $stmt->execute([$featureId]);
-                    $message = 'Feature deleted successfully.';
-                    break;
-
-                case 'toggle_system':
-                    $enabled = isset($_POST['subscription_enabled']) ? 'true' : 'false';
-                    updateSystemSetting('subscription_system_enabled', $enabled);
-                    $message = 'Subscription system ' . ($enabled === 'true' ? 'enabled' : 'disabled') . ' successfully.';
-                    break;
-
-                case 'create_plan':
-                    $name = trim($_POST['name']);
-                    $nameAr = trim($_POST['name_ar'] ?? '');
-                    $description = trim($_POST['description']);
-                    $descriptionAr = trim($_POST['description_ar'] ?? '');
-                    $price = (float) $_POST['price'];
-                    $currency = trim($_POST['currency'] ?? 'USD');
-                    $duration = (int) $_POST['duration_days'];
-                    $maxCourses = (int) $_POST['max_courses'];
-                    $isActive = isset($_POST['is_active']) ? 1 : 0;
-                    $sortOrder = (int) $_POST['sort_order'];
-
-                    $stmt = $db->prepare("
-                        INSERT INTO subscription_plans
-                        (name, name_ar, description, description_ar, price, currency, duration_days, max_courses, is_active, sort_order, created_at, updated_at)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
-                    ");
-                    $stmt->execute([$name, $nameAr, $description, $descriptionAr, $price, $currency, $duration, $maxCourses, $isActive, $sortOrder]);
-                    $message = 'Subscription plan created successfully.';
-                    break;
-
-                case 'delete_plan':
-                    $planId = (int) $_POST['plan_id'];
-
-                    // Check if any users have this subscription
-                    $stmt = $db->prepare("SELECT COUNT(*) as count FROM user_subscriptions WHERE plan_id = ?");
-                    $stmt->execute([$planId]);
-                    $result = $stmt->fetch();
-
-                    if ($result['count'] > 0) {
-                        $error = 'Cannot delete this plan because ' . $result['count'] . ' user(s) have this subscription. Please cancel their subscriptions first.';
-                    } else {
-                        $stmt = $db->prepare("DELETE FROM subscription_plans WHERE id = ?");
-                        $stmt->execute([$planId]);
-                        $message = 'Subscription plan deleted successfully.';
-                    }
-                    break;
-
-                case 'update_plan':
-                    $planId = (int) $_POST['plan_id'];
-                    $name = trim($_POST['name']);
-                    $nameAr = trim($_POST['name_ar'] ?? '');
-                    $description = trim($_POST['description']);
-                    $descriptionAr = trim($_POST['description_ar'] ?? '');
-                    $price = (float) $_POST['price'];
-                    $currency = trim($_POST['currency'] ?? 'USD');
-                    $duration = (int) $_POST['duration_days'];
-                    $maxCourses = (int) $_POST['max_courses'];
-                    $isActive = isset($_POST['is_active']) ? 1 : 0;
-                    $sortOrder = (int) $_POST['sort_order'];
-
-                    $stmt = $db->prepare("
-                        UPDATE subscription_plans SET
-                        name = ?, name_ar = ?, description = ?, description_ar = ?,
-                        price = ?, currency = ?, duration_days = ?, max_courses = ?, is_active = ?, sort_order = ?, updated_at = NOW()
-                        WHERE id = ?
-                    ");
-                    $stmt->execute([$name, $nameAr, $description, $descriptionAr, $price, $currency, $duration, $maxCourses, $isActive, $sortOrder, $planId]);
-                    $message = 'Subscription plan updated successfully.';
-                    break;
-
-                case 'assign_subscription':
-                    $userId = (int) $_POST['user_id'];
-                    $planId = (int) $_POST['plan_id'];
-                    $notes = trim($_POST['notes']);
-
-                    $plan = getSubscriptionPlan($planId);
-                    $planPrice = (float) ($plan['price'] ?? 0);
-                    if ($planPrice > 0) {
-                        $error = 'Cannot assign a paid plan without a completed payment. Approve payment first.';
-                        break;
-                    }
-
-                    assignUserSubscription($userId, $planId, 'admin');
-                    $message = 'Subscription assigned successfully.';
-                    break;
-
-                case 'cancel_subscription':
-                    $subscriptionId = (int) $_POST['subscription_id'];
-                    $stmt = $db->prepare("UPDATE user_subscriptions SET status = 'cancelled' WHERE id = ?");
-                    $stmt->execute([$subscriptionId]);
-                    $message = 'Subscription cancelled successfully.';
-                    break;
-
-                case 'delete_subscription':
-                    $subscriptionId = (int) $_POST['subscription_id'];
-
-                    // First, check if subscription exists
-                    $stmt = $db->prepare("SELECT * FROM user_subscriptions WHERE id = ?");
-                    $stmt->execute([$subscriptionId]);
-                    $subscription = $stmt->fetch();
-
-                    if (!$subscription) {
-                        $error = 'Subscription not found.';
-                    } else {
-                        // Delete the subscription completely
-                        $stmt = $db->prepare("DELETE FROM user_subscriptions WHERE id = ?");
-                        $stmt->execute([$subscriptionId]);
-                        $message = 'Subscription deleted permanently.';
-                    }
-                    break;
-
-                case 'update_settings':
-                    $settings = [
-                        'trial_auto_assign' => isset($_POST['trial_auto_assign']) ? 'true' : 'false',
-                        'free_course_limit' => (int) $_POST['free_course_limit'],
-                        'currency' => trim($_POST['currency'])
-                    ];
-
-                    foreach ($settings as $key => $value) {
-                        updateSystemSetting($key, $value);
-                    }
-                    $message = 'System settings updated successfully.';
-                    break;
-
-                case 'update_pricing_settings':
-                    $settings = [
-                        'currency' => trim($_POST['default_currency']),
-                        'price_update_mode' => trim($_POST['price_update_mode']),
-                        'currency_display_mode' => trim($_POST['currency_display_mode'] ?? 'system')
-                    ];
-
-                    foreach ($settings as $key => $value) {
-                        updateSystemSetting($key, $value);
-                    }
-                    $message = 'Pricing settings updated successfully.';
-                    break;
-
-                case 'bulk_update_prices':
-                    $fromCurrency = trim($_POST['bulk_currency_from']);
-                    $toCurrency = trim($_POST['bulk_currency_to']);
-                    $customRate = !empty($_POST['bulk_conversion_rate']) ? (float) $_POST['bulk_conversion_rate'] : null;
-
-                    try {
-                        $db = getDB();
-
-                        // Get all plans
-                        $stmt = $db->prepare("SELECT id, price, currency FROM subscription_plans WHERE is_active = 1");
-                        $stmt->execute();
-                        $plans = $stmt->fetchAll();
-
-                        $updatedCount = 0;
-                        foreach ($plans as $plan) {
-                            if ($plan['currency'] === $fromCurrency) {
-                                // Convert price
-                                $newPrice = $customRate ?
-                                    ($plan['price'] * $customRate) :
-                                    $plan['price']; // No automatic conversion without custom rate
-
-                                // Update plan
-                                $stmt = $db->prepare("UPDATE subscription_plans SET price = ?, currency = ? WHERE id = ?");
-                                $stmt->execute([$newPrice, $toCurrency, $plan['id']]);
-                                $updatedCount++;
-                            }
-                        }
-
-                        $message = "Successfully updated prices for {$updatedCount} subscription plans.";
-                    } catch (Exception $e) {
-                        $error = 'Error updating prices: ' . $e->getMessage();
-                    }
-                    break;
-
-                case 'create_payment_method':
-                    $name = trim($_POST['name']);
-                    $description = trim($_POST['description']);
-                    $provider = trim($_POST['provider']);
-                    $providerConfig = trim($_POST['provider_config'] ?? '');
-                    $currency = trim($_POST['currency']);
-                    $processingFee = (float) $_POST['processing_fee'];
-                    $minAmount = (float) $_POST['min_amount'];
-                    $maxAmount = (float) $_POST['max_amount'];
-                    $isActive = isset($_POST['is_active']) ? 1 : 0;
-                    $sortOrder = (int) $_POST['sort_order'];
-                    $testMode = isset($_POST['test_mode']) ? 1 : 0;
-
-                    $stmt = $db->prepare("
-                        INSERT INTO payment_methods
-                        (name, description, provider, provider_config, currency, processing_fee, min_amount, max_amount, is_active, sort_order, test_mode, created_at, updated_at)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
-                    ");
-                    $stmt->execute([$name, $description, $provider, $providerConfig, $currency, $processingFee, $minAmount, $maxAmount, $isActive, $sortOrder, $testMode]);
-                    $message = 'Payment method created successfully.';
-                    break;
-
-                case 'update_payment_method':
-                    $methodId = (int) $_POST['method_id'];
-                    $name = trim($_POST['name']);
-                    $description = trim($_POST['description']);
-                    $provider = trim($_POST['provider']);
-                    $providerConfig = trim($_POST['provider_config'] ?? '');
-                    $currency = trim($_POST['currency']);
-                    $processingFee = (float) $_POST['processing_fee'];
-                    $minAmount = (float) $_POST['min_amount'];
-                    $maxAmount = (float) $_POST['max_amount'];
-                    $isActive = isset($_POST['is_active']) ? 1 : 0;
-                    $sortOrder = (int) $_POST['sort_order'];
-                    $testMode = isset($_POST['test_mode']) ? 1 : 0;
-
-                    $stmt = $db->prepare("
-                        UPDATE payment_methods SET
-                        name = ?, description = ?, provider = ?, provider_config = ?, currency = ?,
-                        processing_fee = ?, min_amount = ?, max_amount = ?,
-                        is_active = ?, sort_order = ?, test_mode = ?, updated_at = NOW()
-                        WHERE id = ?
-                    ");
-                    $stmt->execute([$name, $description, $provider, $providerConfig, $currency, $processingFee, $minAmount, $maxAmount, $isActive, $sortOrder, $testMode, $methodId]);
-                    $message = 'Payment method updated successfully.';
-                    break;
-
-                case 'delete_payment_method':
-                    $methodId = (int) $_POST['method_id'];
-
-                    // Check if payment_transactions table exists and if any transactions use this method
-                    try {
-                        $stmt = $db->prepare("SELECT COUNT(*) as count FROM payment_transactions WHERE payment_method_id = ?");
-                        $stmt->execute([$methodId]);
-                        $result = $stmt->fetch();
-
-                        if ($result['count'] > 0) {
-                            $error = 'Cannot delete this payment method because it has ' . $result['count'] . ' transaction(s). Please disable it instead.';
-                            break;
-                        }
-                    } catch (PDOException $e) {
-                        // Table might not exist, continue with deletion
-                    }
-
-                    $stmt = $db->prepare("DELETE FROM payment_methods WHERE id = ?");
-                    $stmt->execute([$methodId]);
-                    $message = 'Payment method deleted successfully.';
-                    break;
-            }
-        } catch (Exception $e) {
-            $error = 'Error: ' . $e->getMessage();
-        }
-    }
-}
+// (Moved to top)
 
 // Get recent subscriptions
 $recentSubscriptions = [];
@@ -634,7 +646,7 @@ try {
             <div class="ml-4">
                 <div class="text-sm font-medium text-gray-500">Active Subscriptions</div>
                 <div class="text-2xl font-bold text-gray-900">
-                    <?php echo number_format(isset($stats['total_active']) ? $stats['total_active'] : 0); ?>
+                    <h3 class="stat-number"><?php echo number_format($stats['active_subscriptions'] ?? 0); ?></h3>
                 </div>
             </div>
         </div>
@@ -647,7 +659,8 @@ try {
             </div>
             <div class="ml-4">
                 <div class="text-sm font-medium text-gray-500">Total Revenue</div>
-                <div class="text-2xl font-bold text-gray-900">$<?php echo number_format($stats['total_revenue'], 2); ?>
+                <div class="text-2xl font-bold text-gray-900">
+                    <?php echo formatCurrency($stats['total_revenue'], getDisplayCurrency()); ?>
                 </div>
             </div>
         </div>
@@ -676,6 +689,7 @@ try {
 
     <div class="p-6">
         <form method="POST" class="space-y-4">
+            <?php echo csrfTokenField(); ?>
             <input type="hidden" name="action" value="toggle_system">
 
             <div class="flex items-center">
@@ -719,9 +733,12 @@ try {
                 <table class="min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
                         <tr>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Registered</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Student</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Registered</th>
                         </tr>
                     </thead>
                     <tbody class="bg-white divide-y divide-gray-200">
@@ -730,8 +747,12 @@ try {
                                 <td class="px-6 py-4 text-sm text-gray-800">
                                     <?php echo htmlspecialchars(trim(($user['first_name'] ?? '') . ' ' . ($user['last_name'] ?? '')) ?: ($user['username'] ?? 'Unknown')); ?>
                                 </td>
-                                <td class="px-6 py-4 text-sm text-gray-600"><?php echo htmlspecialchars($user['email'] ?? ''); ?></td>
-                                <td class="px-6 py-4 text-sm text-gray-600"><?php echo htmlspecialchars($user['created_at'] ?? ''); ?></td>
+                                <td class="px-6 py-4 text-sm text-gray-600">
+                                    <?php echo htmlspecialchars($user['email'] ?? ''); ?>
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-600">
+                                    <?php echo htmlspecialchars($user['created_at'] ?? ''); ?>
+                                </td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -766,7 +787,8 @@ try {
                         <p class="text-sm text-gray-500 mt-1"><?php echo htmlspecialchars($plan['description']); ?></p>
 
                         <div class="mt-2 flex items-center space-x-4 text-sm">
-                            <span class="text-green-600 font-medium">$<?php echo number_format($plan['price'], 2); ?></span>
+                            <span
+                                class="text-green-600 font-medium"><?php echo formatCurrency($plan['price'], $plan['currency']); ?></span>
                             <span class="text-gray-500">•</span>
                             <span><?php echo $plan['duration_days']; ?> days</span>
                             <span class="text-gray-500">•</span>
@@ -785,6 +807,7 @@ try {
                         </button>
                         <form method="POST" class="inline"
                             onsubmit="return confirm('Are you sure you want to delete this plan? This action cannot be undone.')">
+                            <?php echo csrfTokenField(); ?>
                             <input type="hidden" name="action" value="delete_plan">
                             <input type="hidden" name="plan_id" value="<?php echo $plan['id']; ?>">
                             <button type="submit" class="text-red-600 hover:text-red-900">
@@ -864,10 +887,17 @@ try {
 
         if (!empty($_GET['subscription_status'])) {
             $status = $_GET['subscription_status'];
+            $allowedStatuses = ['active', 'expired', 'cancelled', 'pending', 'none'];
+
+            if (!in_array($status, $allowedStatuses, true)) {
+                $status = null; // Whitelist check: ignore invalid statuses
+            }
+
             if ($status === 'none') {
                 $whereConditions[] = "us.id IS NULL";
-            } else {
-                $whereConditions[] = "us.status = '$status'";
+            } elseif ($status) {
+                $whereConditions[] = "us.status = ?";
+                $params[] = $status;
             }
         }
 
@@ -878,7 +908,12 @@ try {
                            us.id as subscription_id, us.status as sub_status, us.start_date, us.end_date,
                            sp.name as plan_name, sp.price
                     FROM users u
-                    LEFT JOIN user_subscriptions us ON u.id = us.user_id AND us.status = 'active'
+                    LEFT JOIN (
+                        SELECT user_id, MAX(id) as latest_id 
+                        FROM user_subscriptions 
+                        GROUP BY user_id
+                    ) latest ON u.id = latest.user_id
+                    LEFT JOIN user_subscriptions us ON us.id = latest.latest_id
                     LEFT JOIN subscription_plans sp ON us.plan_id = sp.id
                     WHERE " . implode(' AND ', $whereConditions) . "
                     ORDER BY u.created_at DESC
@@ -934,7 +969,7 @@ try {
                                         <?php echo htmlspecialchars($user['plan_name']); ?>
                                     </div>
                                     <div class="text-sm text-gray-500">
-                                        $<?php echo number_format($user['price'], 2); ?>/month
+                                        <?php echo formatCurrency($user['price'], $user['currency'] ?? 'SAR') . '/month'; ?>
                                     </div>
                                     <div class="text-xs text-gray-400">
                                         <?php echo date('M d', strtotime($user['start_date'])); ?> -
@@ -965,6 +1000,7 @@ try {
                                         <!-- Cancel Subscription -->
                                         <form method="POST" class="inline"
                                             onsubmit="return confirm('Cancel this user\'s subscription?')">
+                                            <?php echo csrfTokenField(); ?>
                                             <input type="hidden" name="action" value="cancel_subscription">
                                             <input type="hidden" name="subscription_id"
                                                 value="<?php echo $user['subscription_id']; ?>">
@@ -975,6 +1011,7 @@ try {
                                         <!-- Delete Subscription -->
                                         <form method="POST" class="inline"
                                             onsubmit="return confirm('Are you sure you want to permanently delete this subscription? This action cannot be undone.')">
+                                            <?php echo csrfTokenField(); ?>
                                             <input type="hidden" name="action" value="delete_subscription">
                                             <input type="hidden" name="subscription_id"
                                                 value="<?php echo $user['subscription_id']; ?>">
@@ -1059,6 +1096,7 @@ try {
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                             <?php if ($sub['status'] === 'active'): ?>
                                 <form method="POST" class="inline" onsubmit="return confirm('Cancel this subscription?')">
+                                    <?php echo csrfTokenField(); ?>
                                     <input type="hidden" name="action" value="cancel_subscription">
                                     <input type="hidden" name="subscription_id" value="<?php echo $sub['id']; ?>">
                                     <button type="submit" class="text-red-600 hover:text-red-900">
@@ -1067,6 +1105,7 @@ try {
                                 </form>
                                 <form method="POST" class="inline"
                                     onsubmit="return confirm('Are you sure you want to permanently delete this subscription? This action cannot be undone.')">
+                                    <?php echo csrfTokenField(); ?>
                                     <input type="hidden" name="action" value="delete_subscription">
                                     <input type="hidden" name="subscription_id" value="<?php echo $sub['id']; ?>">
                                     <button type="submit" class="text-red-800 hover:text-red-900">
@@ -1089,7 +1128,7 @@ try {
         <div class="mt-3">
             <h3 class="text-lg font-medium text-gray-900 mb-4" id="assignModalTitle">Assign Subscription</h3>
 
-            <form method="POST" id="assignSubscriptionForm">
+            <form method="POST" id="assignSubscriptionForm"><?php echo csrfTokenField(); ?>
                 <input type="hidden" name="action" value="assign_subscription">
                 <input type="hidden" name="user_id" id="assign_user_id">
 
@@ -1111,7 +1150,7 @@ try {
                             <?php if ($plan['is_active']): ?>
                                 <option value="<?php echo $plan['id']; ?>">
                                     <?php echo htmlspecialchars($plan['name']); ?> -
-                                    $<?php echo number_format($plan['price'], 2); ?>/<?php echo $plan['duration_days']; ?>
+                                    <?php echo formatCurrency($plan['price'], $plan['currency'] ?? 'SAR'); ?>/<?php echo $plan['duration_days']; ?>
                                     days -
                                     <?php echo isset($plan['max_courses']) && $plan['max_courses'] == -1 ? 'Unlimited' : (isset($plan['max_courses']) ? $plan['max_courses'] : 'N/A'); ?>
                                     courses
@@ -1149,7 +1188,7 @@ try {
         <div class="mt-3">
             <h3 class="text-lg font-medium text-gray-900 mb-4">Edit Subscription Plan</h3>
 
-            <form method="POST" id="editPlanForm">
+            <form method="POST" id="editPlanForm"><?php echo csrfTokenField(); ?>
                 <input type="hidden" name="action" value="update_plan">
                 <input type="hidden" name="plan_id" id="edit_plan_id">
 
@@ -1227,7 +1266,7 @@ try {
         <div class="mt-3">
             <h3 class="text-lg font-medium text-gray-900 mb-4">Create New Subscription Plan</h3>
 
-            <form method="POST" id="createPlanForm">
+            <form method="POST" id="createPlanForm"><?php echo csrfTokenField(); ?>
                 <input type="hidden" name="action" value="create_plan">
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
@@ -1326,7 +1365,7 @@ try {
     </div>
 
     <div class="p-6">
-        <form method="POST" class="space-y-6">
+        <form method="POST" class="space-y-6"><?php echo csrfTokenField(); ?>
             <input type="hidden" name="action" value="update_pricing_settings">
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1564,6 +1603,7 @@ try {
                                 </button>
                                 <form method="POST" class="inline"
                                     onsubmit="return confirm('Are you sure you want to delete this FAQ?')">
+                                    <?php echo csrfTokenField(); ?>
                                     <input type="hidden" name="action" value="delete_faq">
                                     <input type="hidden" name="faq_id" value="<?php echo $faq['id']; ?>">
                                     <button type="submit" class="text-red-600 hover:text-red-900">
@@ -1585,7 +1625,7 @@ try {
         <div class="mt-3">
             <h3 class="text-lg font-medium text-gray-900 mb-4">Add New Question</h3>
 
-            <form method="POST" id="createFaqForm">
+            <form method="POST" id="createFaqForm"><?php echo csrfTokenField(); ?>
                 <input type="hidden" name="action" value="create_faq">
 
                 <div class="mb-4">
@@ -1627,7 +1667,7 @@ try {
         <div class="mt-3">
             <h3 class="text-lg font-medium text-gray-900 mb-4">Edit Question</h3>
 
-            <form method="POST" id="editFaqForm">
+            <form method="POST" id="editFaqForm"><?php echo csrfTokenField(); ?>
                 <input type="hidden" name="action" value="update_faq">
                 <input type="hidden" name="faq_id" id="edit_faq_id">
 
@@ -1721,6 +1761,7 @@ try {
                                 </button>
                                 <form method="POST" class="inline"
                                     onsubmit="return confirm('Are you sure you want to delete this feature?')">
+                                    <?php echo csrfTokenField(); ?>
                                     <input type="hidden" name="action" value="delete_feature">
                                     <input type="hidden" name="feature_id" value="<?php echo $feature['id']; ?>">
                                     <button type="submit" class="text-red-600 hover:text-red-900">
@@ -1742,7 +1783,7 @@ try {
         <div class="mt-3">
             <h3 class="text-lg font-medium text-gray-900 mb-4">Add New Feature</h3>
 
-            <form method="POST" id="createFeatureForm">
+            <form method="POST" id="createFeatureForm"><?php echo csrfTokenField(); ?>
                 <input type="hidden" name="action" value="create_feature">
 
                 <div class="mb-4">
@@ -1820,7 +1861,7 @@ try {
         <div class="mt-3">
             <h3 class="text-lg font-medium text-gray-900 mb-4">Edit Feature</h3>
 
-            <form method="POST" id="editFeatureForm">
+            <form method="POST" id="editFeatureForm"><?php echo csrfTokenField(); ?>
                 <input type="hidden" name="action" value="update_feature">
                 <input type="hidden" name="feature_id" id="edit_feature_id">
 
@@ -2043,9 +2084,9 @@ try {
                                             <span>Currency:
                                                 <?php echo isset($method['currency']) ? $method['currency'] : 'USD'; ?></span>
                                             <span>Min:
-                                                <?php echo isset($method['min_amount']) ? formatCurrency($method['min_amount'], $method['currency'] ?? 'USD') : 'N/A'; ?></span>
+                                                <?php echo isset($method['min_amount']) ? formatCurrency($method['min_amount'], $method['currency'] ?? 'SAR') : 'N/A'; ?></span>
                                             <span>Max:
-                                                <?php echo isset($method['max_amount']) ? formatCurrency($method['max_amount'], $method['currency'] ?? 'USD') : 'N/A'; ?></span>
+                                                <?php echo isset($method['max_amount']) ? formatCurrency($method['max_amount'], $method['currency'] ?? 'SAR') : 'N/A'; ?></span>
                                             <?php if (isset($method['processing_fee']) && $method['processing_fee'] > 0): ?>
                                                 <span>Processing Fee: <?php echo $method['processing_fee']; ?>%</span>
                                             <?php endif; ?>
@@ -2060,6 +2101,7 @@ try {
                                 </button>
                                 <form method="POST" class="inline"
                                     onsubmit="return confirm('Are you sure you want to delete this payment method?')">
+                                    <?php echo csrfTokenField(); ?>
                                     <input type="hidden" name="action" value="delete_payment_method">
                                     <input type="hidden" name="method_id" value="<?php echo $method['id']; ?>">
                                     <button type="submit" class="text-red-600 hover:text-red-900">
@@ -2082,7 +2124,7 @@ try {
         <div class="mt-3">
             <h3 class="text-lg font-medium text-gray-900 mb-4">Add New Payment Method</h3>
 
-            <form method="POST" id="createPaymentMethodForm">
+            <form method="POST" id="createPaymentMethodForm"><?php echo csrfTokenField(); ?>
                 <input type="hidden" name="action" value="create_payment_method">
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
@@ -2093,7 +2135,8 @@ try {
                             class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3">
                     </div>
                     <div>
-                        <label for="create_method_provider" class="block text-sm font-medium text-gray-700">Provider</label>
+                        <label for="create_method_provider"
+                            class="block text-sm font-medium text-gray-700">Provider</label>
                         <select name="provider" id="create_method_provider" required
                             class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3">
                             <option value="credit_card">Credit Card</option>
@@ -2208,7 +2251,7 @@ try {
         <div class="mt-3">
             <h3 class="text-lg font-medium text-gray-900 mb-4">Edit Payment Method</h3>
 
-            <form method="POST" id="editPaymentMethodForm">
+            <form method="POST" id="editPaymentMethodForm"><?php echo csrfTokenField(); ?>
                 <input type="hidden" name="action" value="update_payment_method">
                 <input type="hidden" name="method_id" id="edit_method_id">
 
@@ -2220,7 +2263,8 @@ try {
                             class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3">
                     </div>
                     <div>
-                        <label for="edit_method_provider" class="block text-sm font-medium text-gray-700">Provider</label>
+                        <label for="edit_method_provider"
+                            class="block text-sm font-medium text-gray-700">Provider</label>
                         <select name="provider" id="edit_method_provider" required
                             class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3">
                             <option value="credit_card">Credit Card</option>
@@ -2329,7 +2373,7 @@ try {
 </div>
 
 <script>
-     function editPlan(planId) {
+    function editPlan(planId) {
         // Fetch plan data and populate form
         fetch('get_plan_data.php?id=' + planId)
             .then(response => response.json())
