@@ -220,7 +220,9 @@ $stats = [
     'completed' => 0,
     'failed' => 0,
     'cancelled' => 0,
-    'refunded' => 0
+    'refunded' => 0,
+    'rejected' => 0,
+    'chargeback' => 0
 ];
 
 try {
@@ -232,7 +234,9 @@ try {
             SUM(CASE WHEN pt.status = 'completed' THEN 1 ELSE 0 END) as completed,
             SUM(CASE WHEN pt.status = 'failed' THEN 1 ELSE 0 END) as failed,
             SUM(CASE WHEN pt.status = 'cancelled' THEN 1 ELSE 0 END) as cancelled,
-            SUM(CASE WHEN pt.status = 'refunded' THEN 1 ELSE 0 END) as refunded
+            SUM(CASE WHEN pt.status = 'refunded' THEN 1 ELSE 0 END) as refunded,
+            SUM(CASE WHEN pt.status = 'rejected' THEN 1 ELSE 0 END) as rejected,
+            SUM(CASE WHEN pt.status = 'chargeback' THEN 1 ELSE 0 END) as chargeback
         FROM payment_transactions pt
         LEFT JOIN users u ON pt.user_id = u.id
         LEFT JOIN payment_methods pm ON pt.payment_method_id = pm.id
@@ -379,7 +383,9 @@ $failedCount = (int) ($stats['failed'] ?? 0) + (int) ($stats['cancelled'] ?? 0) 
                 </div>
                 <div class="ml-4">
                     <p class="text-sm text-gray-600">Failed/Cancelled</p>
-                    <p class="text-2xl font-bold text-gray-800"><?php echo (int) $stats['failed'] + (int) $stats['cancelled'] + (int) $stats['refunded'] + (int) $stats['rejected'] + (int) $stats['chargeback']; ?></p>
+                    <p class="text-2xl font-bold text-gray-800">
+                        <?php echo (int) $stats['failed'] + (int) $stats['cancelled'] + (int) $stats['refunded'] + (int) $stats['rejected'] + (int) $stats['chargeback']; ?>
+                    </p>
                 </div>
             </div>
         </div>
@@ -389,7 +395,8 @@ $failedCount = (int) ($stats['failed'] ?? 0) + (int) ($stats['cancelled'] ?? 0) 
         <form method="GET" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 items-end">
             <div>
                 <label class="block text-sm font-medium text-gray-700">Status</label>
-                <select name="status" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                <select name="status"
+                    class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
                     <option value="">All</option>
                     <?php foreach (['pending', 'processing', 'completed', 'failed', 'cancelled', 'refunded', 'rejected', 'chargeback'] as $statusOption): ?>
                         <option value="<?php echo $statusOption; ?>" <?php echo $statusFilter === $statusOption ? 'selected' : ''; ?>>
@@ -401,10 +408,12 @@ $failedCount = (int) ($stats['failed'] ?? 0) + (int) ($stats['cancelled'] ?? 0) 
 
             <div>
                 <label class="block text-sm font-medium text-gray-700">Provider</label>
-                <select name="provider" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                <select name="provider"
+                    class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
                     <option value="">All</option>
                     <option value="manual" <?php echo $providerFilter === 'manual' ? 'selected' : ''; ?>>Manual</option>
-                    <option value="bank_transfer" <?php echo $providerFilter === 'bank_transfer' ? 'selected' : ''; ?>>Bank Transfer</option>
+                    <option value="bank_transfer" <?php echo $providerFilter === 'bank_transfer' ? 'selected' : ''; ?>>
+                        Bank Transfer</option>
                     <option value="stripe" <?php echo $providerFilter === 'stripe' ? 'selected' : ''; ?>>Stripe</option>
                     <option value="paypal" <?php echo $providerFilter === 'paypal' ? 'selected' : ''; ?>>PayPal</option>
                 </select>
@@ -412,7 +421,8 @@ $failedCount = (int) ($stats['failed'] ?? 0) + (int) ($stats['cancelled'] ?? 0) 
 
             <div>
                 <label class="block text-sm font-medium text-gray-700">Payment Method</label>
-                <select name="payment_method" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                <select name="payment_method"
+                    class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
                     <option value="">All</option>
                     <?php foreach ($paymentMethods as $method): ?>
                         <option value="<?php echo (int) $method['id']; ?>" <?php echo $methodFilter !== '' && (int) $methodFilter === (int) $method['id'] ? 'selected' : ''; ?>>
@@ -436,15 +446,18 @@ $failedCount = (int) ($stats['failed'] ?? 0) + (int) ($stats['cancelled'] ?? 0) 
 
             <div>
                 <label class="block text-sm font-medium text-gray-700">Search</label>
-                <input type="text" name="search" value="<?php echo htmlspecialchars($search); ?>" placeholder="Email or TXN"
+                <input type="text" name="search" value="<?php echo htmlspecialchars($search); ?>"
+                    placeholder="Email or TXN"
                     class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
             </div>
 
             <div class="lg:col-span-6 flex gap-3">
-                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+                <button type="submit"
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
                     <i class="fas fa-filter mr-2"></i>Apply Filters
                 </button>
-                <a href="<?php echo basename($_SERVER['PHP_SELF']); ?>" class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+                <a href="<?php echo basename($_SERVER['PHP_SELF']); ?>"
+                    class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
                     <i class="fas fa-times mr-2"></i>Clear
                 </a>
                 <form method="POST" class="inline">
@@ -456,7 +469,8 @@ $failedCount = (int) ($stats['failed'] ?? 0) + (int) ($stats['cancelled'] ?? 0) 
                     <input type="hidden" name="date_from" value="<?php echo htmlspecialchars($dateFrom); ?>">
                     <input type="hidden" name="date_to" value="<?php echo htmlspecialchars($dateTo); ?>">
                     <input type="hidden" name="search" value="<?php echo htmlspecialchars($search); ?>">
-                    <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+                    <button type="submit"
+                        class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
                         <i class="fas fa-download mr-2"></i>Export CSV
                     </button>
                 </form>
@@ -480,13 +494,20 @@ $failedCount = (int) ($stats['failed'] ?? 0) + (int) ($stats['cancelled'] ?? 0) 
             <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-gray-50">
                     <tr>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Transaction</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Plan</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Payment</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Transaction</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Student</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Plan
+                        </th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Payment</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Amount</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Status</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Actions</th>
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
@@ -505,12 +526,16 @@ $failedCount = (int) ($stats['failed'] ?? 0) + (int) ($stats['cancelled'] ?? 0) 
                             ?>
                             <tr>
                                 <td class="px-6 py-4">
-                                    <div class="text-sm font-semibold text-gray-900"><?php echo htmlspecialchars($transaction['transaction_id'] ?? 'N/A'); ?></div>
-                                    <div class="text-xs text-gray-500"><?php echo htmlspecialchars($transaction['created_at'] ?? ''); ?></div>
+                                    <div class="text-sm font-semibold text-gray-900">
+                                        <?php echo htmlspecialchars($transaction['transaction_id'] ?? 'N/A'); ?></div>
+                                    <div class="text-xs text-gray-500">
+                                        <?php echo htmlspecialchars($transaction['created_at'] ?? ''); ?></div>
                                 </td>
                                 <td class="px-6 py-4">
-                                    <div class="text-sm font-semibold text-gray-900"><?php echo htmlspecialchars($fullName ?: 'Unknown'); ?></div>
-                                    <div class="text-xs text-gray-500"><?php echo htmlspecialchars($transaction['email'] ?? ''); ?></div>
+                                    <div class="text-sm font-semibold text-gray-900">
+                                        <?php echo htmlspecialchars($fullName ?: 'Unknown'); ?></div>
+                                    <div class="text-xs text-gray-500">
+                                        <?php echo htmlspecialchars($transaction['email'] ?? ''); ?></div>
                                 </td>
                                 <td class="px-6 py-4 text-sm text-gray-700">
                                     <?php echo htmlspecialchars($transaction['plan_name'] ?? 'N/A'); ?>
@@ -522,7 +547,8 @@ $failedCount = (int) ($stats['failed'] ?? 0) + (int) ($stats['cancelled'] ?? 0) 
                                     <?php echo formatCurrency($amount, $currency); ?>
                                 </td>
                                 <td class="px-6 py-4">
-                                    <span class="px-2 py-1 text-xs font-medium rounded-full
+                                    <span
+                                        class="px-2 py-1 text-xs font-medium rounded-full
                                         <?php echo $status === 'completed' ? 'bg-green-100 text-green-800' : ($status === 'pending' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'); ?>">
                                         <?php echo ucfirst($status); ?>
                                     </span>
@@ -531,7 +557,8 @@ $failedCount = (int) ($stats['failed'] ?? 0) + (int) ($stats['cancelled'] ?? 0) 
                                     <div class="flex flex-col gap-2">
                                         <form method="POST" class="flex gap-2 items-center">
                                             <input type="hidden" name="action" value="update_status">
-                                            <input type="hidden" name="transaction_id" value="<?php echo (int) $transaction['id']; ?>">
+                                            <input type="hidden" name="transaction_id"
+                                                value="<?php echo (int) $transaction['id']; ?>">
                                             <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
                                             <select name="status" class="px-3 py-1 border border-gray-300 rounded-md text-xs">
                                                 <?php foreach (['pending', 'processing', 'completed', 'failed', 'cancelled', 'refunded', 'rejected', 'chargeback'] as $statusOption): ?>
@@ -540,14 +567,18 @@ $failedCount = (int) ($stats['failed'] ?? 0) + (int) ($stats['cancelled'] ?? 0) 
                                                     </option>
                                                 <?php endforeach; ?>
                                             </select>
-                                            <button type="submit" class="px-3 py-1 bg-blue-600 text-white rounded-md text-xs">Update</button>
+                                            <button type="submit"
+                                                class="px-3 py-1 bg-blue-600 text-white rounded-md text-xs">Update</button>
                                         </form>
                                         <?php if ($isBankTransfer): ?>
                                             <form method="POST">
                                                 <input type="hidden" name="action" value="notify_not_received">
-                                                <input type="hidden" name="transaction_id" value="<?php echo (int) $transaction['id']; ?>">
+                                                <input type="hidden" name="transaction_id"
+                                                    value="<?php echo (int) $transaction['id']; ?>">
                                                 <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
-                                                <button type="submit" class="px-3 py-1 bg-red-600 text-white rounded-md text-xs">Notify Not Received</button>
+                                                <button type="submit"
+                                                    class="px-3 py-1 bg-red-600 text-white rounded-md text-xs">Notify Not
+                                                    Received</button>
                                             </form>
                                         <?php endif; ?>
                                     </div>
@@ -568,10 +599,14 @@ $failedCount = (int) ($stats['failed'] ?? 0) + (int) ($stats['cancelled'] ?? 0) 
             <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-gray-50">
                     <tr>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Admin</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Details</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Action</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Admin
+                        </th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Details</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date
+                        </th>
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
@@ -586,8 +621,10 @@ $failedCount = (int) ($stats['failed'] ?? 0) + (int) ($stats['cancelled'] ?? 0) 
                             $details = $log['details'] ? json_decode($log['details'], true) : [];
                             ?>
                             <tr>
-                                <td class="px-6 py-4 text-sm font-semibold text-gray-900"><?php echo htmlspecialchars($log['action']); ?></td>
-                                <td class="px-6 py-4 text-sm text-gray-700"><?php echo htmlspecialchars($adminName ?: ($log['username'] ?? 'System')); ?></td>
+                                <td class="px-6 py-4 text-sm font-semibold text-gray-900">
+                                    <?php echo htmlspecialchars($log['action']); ?></td>
+                                <td class="px-6 py-4 text-sm text-gray-700">
+                                    <?php echo htmlspecialchars($adminName ?: ($log['username'] ?? 'System')); ?></td>
                                 <td class="px-6 py-4 text-sm text-gray-700">
                                     <?php if (!empty($details)): ?>
                                         <?php echo htmlspecialchars(json_encode($details)); ?>
@@ -595,7 +632,8 @@ $failedCount = (int) ($stats['failed'] ?? 0) + (int) ($stats['cancelled'] ?? 0) 
                                         -
                                     <?php endif; ?>
                                 </td>
-                                <td class="px-6 py-4 text-sm text-gray-500"><?php echo htmlspecialchars($log['created_at']); ?></td>
+                                <td class="px-6 py-4 text-sm text-gray-500"><?php echo htmlspecialchars($log['created_at']); ?>
+                                </td>
                             </tr>
                         <?php endforeach; ?>
                     <?php endif; ?>
