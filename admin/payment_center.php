@@ -623,10 +623,28 @@ $failedCount = (int) ($stats['failed'] ?? 0) + (int) ($stats['cancelled'] ?? 0) 
                             <?php
                             $adminName = trim(($log['first_name'] ?? '') . ' ' . ($log['last_name'] ?? ''));
                             $details = $log['details'] ? json_decode($log['details'], true) : [];
+                            
+                            // Format action name with icon
+                            $actionMap = [
+                                'payment_status_updated' => ['icon' => 'fa-sync-alt', 'label' => 'Payment Status Updated', 'color' => 'text-blue-600'],
+                                'payment_notice_sent' => ['icon' => 'fa-envelope', 'label' => 'Payment Notice Sent', 'color' => 'text-purple-600'],
+                                'subscription_activated' => ['icon' => 'fa-check-circle', 'label' => 'Subscription Activated', 'color' => 'text-green-600'],
+                                'subscription_cancelled' => ['icon' => 'fa-times-circle', 'label' => 'Subscription Cancelled', 'color' => 'text-red-600'],
+                                'refund_processed' => ['icon' => 'fa-undo', 'label' => 'Refund Processed', 'color' => 'text-orange-600'],
+                            ];
+                            $actionKey = $log['action'] ?? '';
+                            $actionInfo = $actionMap[$actionKey] ?? [
+                                'icon' => 'fa-info-circle',
+                                'label' => ucwords(str_replace('_', ' ', $actionKey)),
+                                'color' => 'text-gray-600'
+                            ];
                             ?>
                             <tr>
-                                <td class="px-6 py-4 text-sm font-semibold text-gray-900">
-                                    <?php echo htmlspecialchars($log['action']); ?>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-2">
+                                        <i class="fas <?php echo $actionInfo['icon']; ?> <?php echo $actionInfo['color']; ?>"></i>
+                                        <span class="text-sm font-medium text-gray-900"><?php echo htmlspecialchars($actionInfo['label']); ?></span>
+                                    </div>
                                 </td>
                                 <td class="px-6 py-4 text-sm text-gray-700">
                                     <?php echo htmlspecialchars($adminName ?: ($log['username'] ?? 'System')); ?>
