@@ -8,33 +8,39 @@ if (!defined('CLI_ACCESS') && php_sapi_name() !== 'cli') {
     die('This script can only be run from command line or with CLI_ACCESS defined');
 }
 
-define('CLI_ACCESS', true);
+if (!defined('CLI_ACCESS')) {
+    define('CLI_ACCESS', true);
+}
 
-require_once '../config/env.php';
-require_once '../includes/hostinger_compatibility.php';
+require_once __DIR__ . '/../config/env.php';
+require_once __DIR__ . '/../includes/hostinger_compatibility.php';
 
 /**
  * Database Update Manager
  */
-class DatabaseUpdateManager {
+class DatabaseUpdateManager
+{
     private $db;
     private $updateDir;
     private $appliedUpdates = [];
 
-    public function __construct() {
+    public function __construct()
+    {
         $this->db = getOptimizedDBConnection();
         $this->updateDir = __DIR__ . '/db_updates';
         $this->ensureUpdateDir();
         $this->loadAppliedUpdates();
     }
 
-    private function ensureUpdateDir() {
+    private function ensureUpdateDir()
+    {
         if (!is_dir($this->updateDir)) {
             mkdir($this->updateDir, 0755, true);
         }
     }
 
-    private function loadAppliedUpdates() {
+    private function loadAppliedUpdates()
+    {
         try {
             $stmt = $this->db->query("SHOW TABLES LIKE 'db_updates'");
             if ($stmt->rowCount() === 0) {
@@ -49,7 +55,8 @@ class DatabaseUpdateManager {
         }
     }
 
-    private function createUpdatesTable() {
+    private function createUpdatesTable()
+    {
         try {
             $this->db->exec("
                 CREATE TABLE db_updates (
@@ -66,7 +73,8 @@ class DatabaseUpdateManager {
         }
     }
 
-    private function recordUpdate($filename, $status, $error = null) {
+    private function recordUpdate($filename, $status, $error = null)
+    {
         try {
             $stmt = $this->db->prepare("
                 INSERT INTO db_updates (update_file, status, error_message)
@@ -85,7 +93,8 @@ class DatabaseUpdateManager {
     /**
      * Get all available update files
      */
-    public function getAvailableUpdates() {
+    public function getAvailableUpdates()
+    {
         $files = glob($this->updateDir . '/*.sql');
         sort($files);
         return array_map('basename', $files);
@@ -94,14 +103,16 @@ class DatabaseUpdateManager {
     /**
      * Check if update has been applied
      */
-    public function isUpdateApplied($filename) {
+    public function isUpdateApplied($filename)
+    {
         return in_array($filename, $this->appliedUpdates);
     }
 
     /**
      * Apply a single update file
      */
-    public function applyUpdate($filename) {
+    public function applyUpdate($filename)
+    {
         $filepath = $this->updateDir . '/' . $filename;
 
         if (!file_exists($filepath)) {
@@ -152,7 +163,8 @@ class DatabaseUpdateManager {
     /**
      * Apply all pending updates
      */
-    public function applyAllPendingUpdates() {
+    public function applyAllPendingUpdates()
+    {
         $availableUpdates = $this->getAvailableUpdates();
         $applied = 0;
         $failed = 0;
@@ -183,7 +195,8 @@ class DatabaseUpdateManager {
     /**
      * Create a new update file template
      */
-    public function createUpdateTemplate($name) {
+    public function createUpdateTemplate($name)
+    {
         $filename = date('Y-m-d_H-i-s') . '_' . preg_replace('/[^a-zA-Z0-9_-]/', '_', $name) . '.sql';
         $filepath = $this->updateDir . '/' . $filename;
 
@@ -210,7 +223,8 @@ class DatabaseUpdateManager {
     /**
      * Show update status
      */
-    public function showStatus() {
+    public function showStatus()
+    {
         $available = $this->getAvailableUpdates();
         $applied = $this->appliedUpdates;
 
@@ -236,7 +250,8 @@ class DatabaseUpdateManager {
 /**
  * Main update function
  */
-function runDatabaseUpdates($command = 'apply', $param = null) {
+function runDatabaseUpdates($command = 'apply', $param = null)
+{
     $updater = new DatabaseUpdateManager();
 
     switch ($command) {
