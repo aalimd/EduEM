@@ -51,15 +51,18 @@ $courseYear = '2026';
         const COURSE_ID = CURRENT_COURSE_ID;
         const CSRF_TOKEN = '<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES); ?>';
     </script>
-    <!-- Dynamic Content from Database -->
     <?php
     require_once '../../config/db.php';
     $db = getDB();
-    // Fetch Burn Management Course (ID 45)
-    $stmt = $db->prepare("SELECT html_content FROM courses WHERE id = 45");
-    $stmt->execute();
+    // Fetch Burn Management Course by title
+    $stmt = $db->prepare("SELECT id, html_content FROM courses WHERE title = ?");
+    $stmt->execute([$courseTitle]);
     $course = $stmt->fetch();
-    
+
+    if ($course) {
+        $courseId = (int) $course['id'];
+    }
+
     if ($course && !empty($course['html_content'])) {
         $htmlContent = $course['html_content'];
         // Inject CSP Nonce into any inline scripts from the DB
@@ -73,7 +76,7 @@ $courseYear = '2026';
     <script nonce="<?php echo $cspNonce; ?>">
         const totalSlides = 28; // Updated count
         let currentSlide = 1;
-        
+
         // Navigation Functions
         function showSlide(n) {
             const currentObj = document.getElementById(`slide${currentSlide}`);
@@ -105,7 +108,7 @@ $courseYear = '2026';
         });
 
         // Quiz Logic Wrappers
-        // The actual quiz variables (questions, score) and logic (loadQuestion, selectAnswer) 
+        // The actual quiz variables (questions, score) and logic (loadQuestion, selectAnswer)
         // are defined in the DB content's <script> block, which is now nonce-enabled.
     </script>
 </body>
