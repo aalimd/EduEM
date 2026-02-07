@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 exit;
             }
         } elseif ($_POST['action'] === 'invalidate_user_sessions' && isset($_POST['user_id'])) {
-            $userId = (int)$_POST['user_id'];
+            $userId = (int) $_POST['user_id'];
 
             // Delete all sessions for this user except current session
             $currentSessionId = $_SESSION['session_id'] ?? null;
@@ -103,17 +103,17 @@ try {
     </div>
 
     <?php if ($error): ?>
-    <div class="bg-red-50 text-red-700 p-4 rounded-lg mb-6 flex items-center">
-        <i class="fas fa-exclamation-circle mr-2"></i>
-        <?php echo htmlspecialchars($error); ?>
-    </div>
+        <div class="bg-red-50 text-red-700 p-4 rounded-lg mb-6 flex items-center">
+            <i class="fas fa-exclamation-circle mr-2"></i>
+            <?php echo htmlspecialchars($error); ?>
+        </div>
     <?php endif; ?>
 
     <?php if ($success): ?>
-    <div class="bg-green-50 text-green-700 p-4 rounded-lg mb-6 flex items-center">
-        <i class="fas fa-check-circle mr-2"></i>
-        <?php echo htmlspecialchars($success); ?>
-    </div>
+        <div class="bg-green-50 text-green-700 p-4 rounded-lg mb-6 flex items-center">
+            <i class="fas fa-check-circle mr-2"></i>
+            <?php echo htmlspecialchars($success); ?>
+        </div>
     <?php endif; ?>
 
     <!-- Statistics Cards -->
@@ -137,7 +137,8 @@ try {
                 </div>
                 <div class="ml-4">
                     <p class="text-sm font-medium text-gray-600">Active (5 min)</p>
-                    <p class="text-2xl font-bold text-gray-900"><?php echo number_format($stats['active_last_5min']); ?></p>
+                    <p class="text-2xl font-bold text-gray-900"><?php echo number_format($stats['active_last_5min']); ?>
+                    </p>
                 </div>
             </div>
         </div>
@@ -149,7 +150,8 @@ try {
                 </div>
                 <div class="ml-4">
                     <p class="text-sm font-medium text-gray-600">Active (1 hour)</p>
-                    <p class="text-2xl font-bold text-gray-900"><?php echo number_format($stats['active_last_hour']); ?></p>
+                    <p class="text-2xl font-bold text-gray-900"><?php echo number_format($stats['active_last_hour']); ?>
+                    </p>
                 </div>
             </div>
         </div>
@@ -173,7 +175,8 @@ try {
         <div class="flex flex-wrap gap-4">
             <form method="post" class="inline">
                 <input type="hidden" name="action" value="cleanup_expired">
-                <button type="submit" onclick="return confirm('Are you sure you want to clean up expired sessions?')" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+                <button type="submit" onclick="return confirm('Are you sure you want to clean up expired sessions?')"
+                    class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
                     <i class="fas fa-trash mr-2"></i>Cleanup Expired Sessions (<?php echo $expiredCount; ?>)
                 </button>
             </form>
@@ -189,86 +192,100 @@ try {
             <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-gray-50">
                     <tr>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">IP Address</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User Agent</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Activity</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Expires</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User
+                        </th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">IP
+                            Address</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User
+                            Agent</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last
+                            Activity</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Expires</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Actions</th>
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
                     <?php foreach ($activeSessions as $session): ?>
-                    <tr>
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <div class="flex items-center">
-                                <div class="flex-shrink-0 h-10 w-10">
-                                    <div class="h-10 w-10 rounded-full bg-gray-300 flex items-center justify-center">
-                                        <i class="fas fa-user text-gray-600"></i>
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 h-10 w-10">
+                                        <div class="h-10 w-10 rounded-full bg-gray-300 flex items-center justify-center">
+                                            <i class="fas fa-user text-gray-600"></i>
+                                        </div>
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="text-sm font-medium text-gray-900">
+                                            <?php echo htmlspecialchars(($session['first_name'] ?? '') . ' ' . ($session['last_name'] ?? '')); ?>
+                                            <?php if ($session['role']): ?>
+                                                <span
+                                                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 ml-2">
+                                                    <?php echo htmlspecialchars(ucfirst($session['role'])); ?>
+                                                </span>
+                                            <?php endif; ?>
+                                        </div>
+                                        <div class="text-sm text-gray-500">
+                                            <?php echo htmlspecialchars($session['email'] ?? 'Unknown'); ?></div>
                                     </div>
                                 </div>
-                                <div class="ml-4">
-                                    <div class="text-sm font-medium text-gray-900">
-                                        <?php echo htmlspecialchars(($session['first_name'] ?? '') . ' ' . ($session['last_name'] ?? '')); ?>
-                                        <?php if ($session['role']): ?>
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 ml-2">
-                                            <?php echo htmlspecialchars(ucfirst($session['role'])); ?>
-                                        </span>
-                                        <?php endif; ?>
-                                    </div>
-                                    <div class="text-sm text-gray-500"><?php echo htmlspecialchars($session['email'] ?? 'Unknown'); ?></div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                <?php echo htmlspecialchars($session['ip_address'] ?? 'Unknown'); ?>
+                            </td>
+                            <td class="px-6 py-4 text-sm text-gray-500 max-w-xs truncate"
+                                title="<?php echo htmlspecialchars($session['user_agent'] ?? ''); ?>">
+                                <?php echo htmlspecialchars(substr($session['user_agent'] ?? '', 0, 50) . (strlen($session['user_agent'] ?? '') > 50 ? '...' : '')); ?>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                <?php echo date('M j, Y H:i', strtotime($session['last_activity'])); ?>
+                                <div class="text-xs text-gray-400">
+                                    <?php echo timeAgo(strtotime($session['last_activity'])); ?> ago
                                 </div>
-                            </div>
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            <?php echo htmlspecialchars($session['ip_address'] ?? 'Unknown'); ?>
-                        </td>
-                        <td class="px-6 py-4 text-sm text-gray-500 max-w-xs truncate" title="<?php echo htmlspecialchars($session['user_agent'] ?? ''); ?>">
-                            <?php echo htmlspecialchars(substr($session['user_agent'] ?? '', 0, 50) . (strlen($session['user_agent'] ?? '') > 50 ? '...' : '')); ?>
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            <?php echo date('M j, Y H:i', strtotime($session['last_activity'])); ?>
-                            <div class="text-xs text-gray-400">
-                                <?php echo $this->timeAgo(strtotime($session['last_activity'])); ?> ago
-                            </div>
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            <?php echo date('M j, Y H:i', strtotime($session['last_activity'])); ?>
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                            <?php if (($session['user_id'] ?? 0) != ($_SESSION['user_id'] ?? 0)): ?>
-                            <form method="post" class="inline mr-2">
-                                <input type="hidden" name="action" value="invalidate_session">
-                                <input type="hidden" name="session_id" value="<?php echo $session['id']; ?>">
-                                <button type="submit" onclick="return confirm('Are you sure you want to invalidate this session?')" class="text-red-600 hover:text-red-900">
-                                    <i class="fas fa-ban"></i> Invalidate
-                                </button>
-                            </form>
-                            <?php endif; ?>
-                            <form method="post" class="inline">
-                                <input type="hidden" name="action" value="invalidate_user_sessions">
-                                <input type="hidden" name="user_id" value="<?php echo $session['user_id']; ?>">
-                                <button type="submit" onclick="return confirm('Are you sure you want to invalidate ALL sessions for this user?')" class="text-orange-600 hover:text-orange-900">
-                                    <i class="fas fa-user-times"></i> Invalidate All
-                                </button>
-                            </form>
-                        </td>
-                    </tr>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                <?php echo date('M j, Y H:i', strtotime($session['last_activity'])); ?>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <?php if (($session['user_id'] ?? 0) != ($_SESSION['user_id'] ?? 0)): ?>
+                                    <form method="post" class="inline mr-2">
+                                        <input type="hidden" name="action" value="invalidate_session">
+                                        <input type="hidden" name="session_id" value="<?php echo $session['id']; ?>">
+                                        <button type="submit"
+                                            onclick="return confirm('Are you sure you want to invalidate this session?')"
+                                            class="text-red-600 hover:text-red-900">
+                                            <i class="fas fa-ban"></i> Invalidate
+                                        </button>
+                                    </form>
+                                <?php endif; ?>
+                                <form method="post" class="inline">
+                                    <input type="hidden" name="action" value="invalidate_user_sessions">
+                                    <input type="hidden" name="user_id" value="<?php echo $session['user_id']; ?>">
+                                    <button type="submit"
+                                        onclick="return confirm('Are you sure you want to invalidate ALL sessions for this user?')"
+                                        class="text-orange-600 hover:text-orange-900">
+                                        <i class="fas fa-user-times"></i> Invalidate All
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
                     <?php endforeach; ?>
                 </tbody>
             </table>
         </div>
         <?php if (empty($activeSessions)): ?>
-        <div class="px-6 py-4 text-center text-gray-500">
-            No active sessions found.
-        </div>
+            <div class="px-6 py-4 text-center text-gray-500">
+                No active sessions found.
+            </div>
         <?php endif; ?>
     </div>
 </div>
 
 <?php
 // Helper function for time ago
-function timeAgo($timestamp) {
+function timeAgo($timestamp)
+{
     $diff = time() - $timestamp;
 
     if ($diff < 60) {

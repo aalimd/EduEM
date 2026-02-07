@@ -425,6 +425,16 @@ class SessionManager
             if ($db) {
                 $stmt = $db->prepare("UPDATE users SET last_login = NOW() WHERE id = ?");
                 $stmt->execute([$user['id']]);
+
+                // Record session in sessions table for admin monitoring
+                $sessionToken = session_id();
+                $ipAddress = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+                $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'unknown';
+
+                $stmt = $db->prepare("INSERT INTO sessions (user_id, session_token, ip_address, user_agent, login_time, last_activity, is_active) VALUES (?, ?, ?, ?, NOW(), NOW(), 1)");
+                $stmt->execute([$user['id'], $sessionToken, $ipAddress, $userAgent]);
+
+                $_SESSION['session_id'] = $db->lastInsertId();
             }
         } catch (Exception $e) {
             error_log("Failed to update last_login for user " . $user['id'] . ": " . $e->getMessage());
