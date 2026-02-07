@@ -527,15 +527,19 @@ $failedCount = (int) ($stats['failed'] ?? 0) + (int) ($stats['cancelled'] ?? 0) 
                             <tr>
                                 <td class="px-6 py-4">
                                     <div class="text-sm font-semibold text-gray-900">
-                                        <?php echo htmlspecialchars($transaction['transaction_id'] ?? 'N/A'); ?></div>
+                                        <?php echo htmlspecialchars($transaction['transaction_id'] ?? 'N/A'); ?>
+                                    </div>
                                     <div class="text-xs text-gray-500">
-                                        <?php echo htmlspecialchars($transaction['created_at'] ?? ''); ?></div>
+                                        <?php echo htmlspecialchars($transaction['created_at'] ?? ''); ?>
+                                    </div>
                                 </td>
                                 <td class="px-6 py-4">
                                     <div class="text-sm font-semibold text-gray-900">
-                                        <?php echo htmlspecialchars($fullName ?: 'Unknown'); ?></div>
+                                        <?php echo htmlspecialchars($fullName ?: 'Unknown'); ?>
+                                    </div>
                                     <div class="text-xs text-gray-500">
-                                        <?php echo htmlspecialchars($transaction['email'] ?? ''); ?></div>
+                                        <?php echo htmlspecialchars($transaction['email'] ?? ''); ?>
+                                    </div>
                                 </td>
                                 <td class="px-6 py-4 text-sm text-gray-700">
                                     <?php echo htmlspecialchars($transaction['plan_name'] ?? 'N/A'); ?>
@@ -622,14 +626,32 @@ $failedCount = (int) ($stats['failed'] ?? 0) + (int) ($stats['cancelled'] ?? 0) 
                             ?>
                             <tr>
                                 <td class="px-6 py-4 text-sm font-semibold text-gray-900">
-                                    <?php echo htmlspecialchars($log['action']); ?></td>
+                                    <?php echo htmlspecialchars($log['action']); ?>
+                                </td>
                                 <td class="px-6 py-4 text-sm text-gray-700">
-                                    <?php echo htmlspecialchars($adminName ?: ($log['username'] ?? 'System')); ?></td>
+                                    <?php echo htmlspecialchars($adminName ?: ($log['username'] ?? 'System')); ?>
+                                </td>
                                 <td class="px-6 py-4 text-sm text-gray-700">
                                     <?php if (!empty($details)): ?>
-                                        <?php echo htmlspecialchars(json_encode($details)); ?>
+                                        <div class="flex flex-wrap gap-2">
+                                            <?php foreach ($details as $key => $value): ?>
+                                                <span
+                                                    class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-800">
+                                                    <span
+                                                        class="text-gray-500 mr-1"><?php echo htmlspecialchars(ucfirst(str_replace('_', ' ', $key))); ?>:</span>
+                                                    <?php if ($key === 'status'): ?>
+                                                        <span
+                                                            class="<?php echo $value === 'completed' ? 'text-green-600' : ($value === 'failed' ? 'text-red-600' : 'text-yellow-600'); ?> font-semibold">
+                                                            <?php echo htmlspecialchars(ucfirst($value)); ?>
+                                                        </span>
+                                                    <?php else: ?>
+                                                        <?php echo htmlspecialchars($value); ?>
+                                                    <?php endif; ?>
+                                                </span>
+                                            <?php endforeach; ?>
+                                        </div>
                                     <?php else: ?>
-                                        -
+                                        <span class="text-gray-400">-</span>
                                     <?php endif; ?>
                                 </td>
                                 <td class="px-6 py-4 text-sm text-gray-500"><?php echo htmlspecialchars($log['created_at']); ?>
