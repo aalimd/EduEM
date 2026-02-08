@@ -49,6 +49,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax_action'])) {
     header('Content-Type: application/json');
     $response = ['success' => false, 'message' => ''];
 
+    // CSRF Validation
+    $csrfToken = $_POST['csrf_token'] ?? '';
+    if (empty($csrfToken) || !isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $csrfToken)) {
+        $response['message'] = 'Security validation failed. Please refresh the page.';
+        echo json_encode($response);
+        exit;
+    }
+
     try {
         switch ($_POST['ajax_action']) {
             case 'add_question':
@@ -302,6 +310,7 @@ require_once '../includes/header.php';
 
 <script>
     let currentAssessmentId = <?php echo $assessmentId; ?>;
+    let csrfToken = '<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES); ?>';
 
     function openQuestionModal() {
         document.getElementById('question-form').reset();
@@ -387,6 +396,7 @@ require_once '../includes/header.php';
         }
 
         const formData = new FormData();
+        formData.append('csrf_token', csrfToken);
         formData.append('ajax_action', 'add_question');
         formData.append('assessment_id', currentAssessmentId);
         formData.append('question_text', form.question_text.value);
@@ -416,6 +426,7 @@ require_once '../includes/header.php';
         if (!confirm('Are you sure you want to delete this question?')) return;
 
         const formData = new FormData();
+        formData.append('csrf_token', csrfToken);
         formData.append('ajax_action', 'delete_question');
         formData.append('question_id', id);
 
@@ -435,6 +446,7 @@ require_once '../includes/header.php';
         e.preventDefault();
         const form = e.target;
         const formData = new FormData(form);
+        formData.append('csrf_token', csrfToken);
         formData.append('ajax_action', 'update_settings');
 
         try {

@@ -11,6 +11,10 @@ require_once '../includes/auth.php';
 
 SessionManager::initialize();
 requireFullActivation();
+
+// Get user first, then check role
+$user = getCurrentUser();
+
 // Admin can access all instructor functions
 if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
     $redirects = [
@@ -38,7 +42,7 @@ $success = '';
 
 // Get full user information
 try {
-    $stmt = $db->prepare("SELECT id, username, email, first_name, last_name, role, created_at FROM users WHERE id = ?");
+    $stmt = $db->prepare("SELECT id, username, email, first_name, last_name, role, password, created_at FROM users WHERE id = ?");
     $stmt->execute([$_SESSION['user_id']]);
     $fetchedUser = $stmt->fetch();
 

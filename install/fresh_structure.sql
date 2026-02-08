@@ -418,7 +418,9 @@ CREATE TABLE `course_floating_buttons` (
   `show_on_all_courses` tinyint(1) NOT NULL DEFAULT 1,
   `specific_course_ids` text DEFAULT NULL COMMENT 'JSON array of course IDs if not showing on all',
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  UNIQUE KEY `uniq_name` (`name`),
+  KEY `idx_active_order` (`is_active`, `display_order`)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 --
 -- Default floating buttons

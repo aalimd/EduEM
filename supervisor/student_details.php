@@ -106,40 +106,53 @@ try {
 $successMsg = '';
 $errorMsg = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_mentor'])) {
-    $mentorId = (int) $_POST['mentor_id'];
+    // CSRF Validation
+    $csrfToken = $_POST['csrf_token'] ?? '';
+    if (empty($csrfToken) || !isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $csrfToken)) {
+        $errorMsg = 'Security validation failed. Please refresh and try again.';
+    } else {
+        $mentorId = (int) $_POST['mentor_id'];
 
-    try {
-        $db->beginTransaction();
+        try {
+            $db->beginTransaction();
 
-        // Remove existing mentor assignment
-        $stmt = $db->prepare("DELETE FROM mentor_assignments WHERE student_id = ?");
-        $stmt->execute([$student_id]);
+            // Remove existing mentor assignment
+            $stmt = $db->prepare("DELETE FROM mentor_assignments WHERE student_id = ?");
+            $stmt->execute([$student_id]);
 
-        if ($mentorId > 0) {
-            // Assign new mentor
-            $stmt = $db->prepare("INSERT INTO mentor_assignments (student_id, mentor_id, assigned_at) VALUES (?, ?, NOW())");
-            $stmt->execute([$student_id, $mentorId]);
-            $successMsg = "Mentor assigned successfully.";
-        } else {
-            $successMsg = "Mentor removed successfully.";
+            if ($mentorId > 0) {
+                // Validate mentor exists and is active
+                $stmtCheck = $db->prepare("SELECT id FROM users WHERE id = ? AND role = 'mentor' AND is_active = 1");
+                $stmtCheck->execute([$mentorId]);
+                if (!$stmtCheck->fetch()) {
+                    throw new Exception("Invalid mentor selected.");
+                }
+
+                // Assign new mentor (using correct column name: assignment_date)
+                $stmt = $db->prepare("INSERT INTO mentor_assignments (student_id, mentor_id, assignment_date, status) VALUES (?, ?, NOW(), 'active')");
+                $stmt->execute([$student_id, $mentorId]);
+                $successMsg = "Mentor assigned successfully.";
+            } else {
+                $successMsg = "Mentor removed successfully.";
+            }
+
+            $db->commit();
+
+            // Refresh current mentor
+            $stmt = $db->prepare("
+                SELECT m.id, m.first_name, m.last_name, m.email 
+                FROM mentor_assignments ma 
+                JOIN users m ON ma.mentor_id = m.id 
+                WHERE ma.student_id = ?
+            ");
+            $stmt->execute([$student_id]);
+            $currentMentor = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        } catch (Exception $e) {
+            $db->rollBack();
+            error_log("Error assigning mentor: " . $e->getMessage());
+            $errorMsg = "Failed to update mentor assignment.";
         }
-
-        $db->commit();
-
-        // Refresh current mentor
-        $stmt = $db->prepare("
-            SELECT m.id, m.first_name, m.last_name, m.email 
-            FROM mentor_assignments ma 
-            JOIN users m ON ma.mentor_id = m.id 
-            WHERE ma.student_id = ?
-        ");
-        $stmt->execute([$student_id]);
-        $currentMentor = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    } catch (Exception $e) {
-        $db->rollBack();
-        error_log("Error assigning mentor: " . $e->getMessage());
-        $errorMsg = "Failed to update mentor assignment.";
     }
 }
 ?>
@@ -336,6 +349,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_mentor'])) {
                 </div>
 
                 <form method="POST">
+                    <input type="hidden" name="csrf_token"
+                        value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES); ?>">
                     <div class="mb-4">
                         <label for="mentor_id" class="block text-sm font-medium text-gray-700 mb-1">Assign/Change
                             Mentor</label>

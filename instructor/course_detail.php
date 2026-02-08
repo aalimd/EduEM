@@ -5,6 +5,10 @@
  */
 
 require_once '../includes/auth.php';
+
+// Get user first, then check role
+$user = getCurrentUser();
+
 // Admin can access all instructor functions
 if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
     $redirects = [
@@ -18,7 +22,6 @@ if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
     exit;
 }
 
-$user = getCurrentUser();
 $course_id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 
 if (!$course_id) {
@@ -141,7 +144,8 @@ require_once '../includes/header.php';
                 </div>
                 <div class="ml-4">
                     <h3 class="text-lg font-medium text-gray-900">
-                        <?php echo date('M j, Y', strtotime($course['created_at'])); ?></h3>
+                        <?php echo date('M j, Y', strtotime($course['created_at'])); ?>
+                    </h3>
                     <p class="text-sm text-gray-500">Created</p>
                 </div>
             </div>

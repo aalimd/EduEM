@@ -26,18 +26,31 @@ if ($studentId === 0) {
     exit;
 }
 
-// Fetch Student Info
+// Fetch Student Info - with IDOR protection
 $student = [];
 try {
-    $stmt = $db->prepare("SELECT * FROM users WHERE id = ? AND role = 'student'");
-    $stmt->execute([$studentId]);
+    // Admin can view any student, instructors can only view students in their courses
+    if ($user['role'] === 'admin') {
+        $stmt = $db->prepare("SELECT * FROM users WHERE id = ? AND role = 'student'");
+        $stmt->execute([$studentId]);
+    } else {
+        // Check if student is enrolled in any of this instructor's courses
+        $stmt = $db->prepare("
+            SELECT DISTINCT u.* 
+            FROM users u
+            JOIN enrollments e ON u.id = e.student_id
+            JOIN courses c ON e.course_id = c.id
+            WHERE u.id = ? AND u.role = 'student' AND c.instructor_id = ?
+        ");
+        $stmt->execute([$studentId, $user['id']]);
+    }
     $student = $stmt->fetch();
 } catch (Exception $e) {
     error_log("Error fetching student: " . $e->getMessage());
 }
 
 if (!$student) {
-    echo '<div class="max-w-7xl mx-auto px-4 py-8"><div class="bg-red-50 text-red-700 p-4 rounded-lg">Student not found.</div></div>';
+    echo '<div class="max-w-7xl mx-auto px-4 py-8"><div class="bg-red-50 text-red-700 p-4 rounded-lg">Student not found or you do not have permission to view this student.</div></div>';
     require_once '../includes/footer.php';
     exit;
 }
@@ -81,6 +94,7 @@ try {
         ORDER BY p.updated_at DESC
         LIMIT 10
     ");
+    $stmt->execute([$studentId, $user['id']]);
     $activities = $stmt->fetchAll();
 } catch (Exception $e) {
     error_log("Error fetching student activities: " . $e->getMessage());
@@ -114,40 +128,53 @@ try {
 $successMsg = '';
 $errorMsg = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_mentor'])) {
-    $mentorId = (int) $_POST['mentor_id'];
+    // CSRF Validation
+    $csrfToken = $_POST['csrf_token'] ?? '';
+    if (empty($csrfToken) || !isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $csrfToken)) {
+        $errorMsg = 'Security validation failed. Please refresh and try again.';
+    } else {
+        $mentorId = (int) $_POST['mentor_id'];
 
-    try {
-        $db->beginTransaction();
+        try {
+            $db->beginTransaction();
 
-        // Remove existing mentor assignment
-        $stmt = $db->prepare("DELETE FROM mentor_assignments WHERE student_id = ?");
-        $stmt->execute([$studentId]);
+            // Remove existing mentor assignment
+            $stmt = $db->prepare("DELETE FROM mentor_assignments WHERE student_id = ?");
+            $stmt->execute([$studentId]);
 
-        if ($mentorId > 0) {
-            // Assign new mentor
-            $stmt = $db->prepare("INSERT INTO mentor_assignments (student_id, mentor_id, assigned_at) VALUES (?, ?, NOW())");
-            $stmt->execute([$studentId, $mentorId]);
-            $successMsg = "Mentor assigned successfully.";
-        } else {
-            $successMsg = "Mentor removed successfully.";
+            if ($mentorId > 0) {
+                // Validate mentor exists and is active
+                $stmtCheck = $db->prepare("SELECT id FROM users WHERE id = ? AND role = 'mentor' AND is_active = 1");
+                $stmtCheck->execute([$mentorId]);
+                if (!$stmtCheck->fetch()) {
+                    throw new Exception("Invalid mentor selected.");
+                }
+
+                // Assign new mentor (using correct column name: assignment_date)
+                $stmt = $db->prepare("INSERT INTO mentor_assignments (student_id, mentor_id, assignment_date, status) VALUES (?, ?, NOW(), 'active')");
+                $stmt->execute([$studentId, $mentorId]);
+                $successMsg = "Mentor assigned successfully.";
+            } else {
+                $successMsg = "Mentor removed successfully.";
+            }
+
+            $db->commit();
+
+            // Refresh current mentor
+            $stmt = $db->prepare("
+                SELECT m.id, m.first_name, m.last_name, m.email 
+                FROM mentor_assignments ma 
+                JOIN users m ON ma.mentor_id = m.id 
+                WHERE ma.student_id = ?
+            ");
+            $stmt->execute([$studentId]);
+            $currentMentor = $stmt->fetch();
+
+        } catch (Exception $e) {
+            $db->rollBack();
+            error_log("Error assigning mentor: " . $e->getMessage());
+            $errorMsg = "Failed to update mentor assignment.";
         }
-
-        $db->commit();
-
-        // Refresh current mentor
-        $stmt = $db->prepare("
-            SELECT m.id, m.first_name, m.last_name, m.email 
-            FROM mentor_assignments ma 
-            JOIN users m ON ma.mentor_id = m.id 
-            WHERE ma.student_id = ?
-        ");
-        $stmt->execute([$studentId]);
-        $currentMentor = $stmt->fetch();
-
-    } catch (Exception $e) {
-        $db->rollBack();
-        error_log("Error assigning mentor: " . $e->getMessage());
-        $errorMsg = "Failed to update mentor assignment.";
     }
 }
 ?>
@@ -254,13 +281,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_mentor'])) {
             <!-- Mentor Assignment -->
             <div class="bg-white rounded-lg shadow-md p-6">
                 <h2 class="text-lg font-bold text-gray-900 mb-4">Mentor Assignment</h2>
-                
+
                 <?php if (!empty($successMsg)): ?>
                     <div class="bg-green-50 text-green-700 p-3 rounded-md mb-4 text-sm">
                         <?php echo htmlspecialchars($successMsg); ?>
                     </div>
                 <?php endif; ?>
-                
+
                 <?php if (!empty($errorMsg)): ?>
                     <div class="bg-red-50 text-red-700 p-3 rounded-md mb-4 text-sm">
                         <?php echo htmlspecialchars($errorMsg); ?>
@@ -271,12 +298,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_mentor'])) {
                     <p class="text-sm font-medium text-gray-500">Current Mentor</p>
                     <?php if ($currentMentor): ?>
                         <div class="flex items-center mt-2 p-3 bg-blue-50 rounded-lg">
-                            <div class="h-8 w-8 rounded-full bg-blue-200 flex items-center justify-center text-blue-700 font-bold text-xs mr-3">
+                            <div
+                                class="h-8 w-8 rounded-full bg-blue-200 flex items-center justify-center text-blue-700 font-bold text-xs mr-3">
                                 <?php echo substr($currentMentor['first_name'], 0, 1) . substr($currentMentor['last_name'], 0, 1); ?>
                             </div>
                             <div>
-                                <p class="text-sm font-bold text-gray-900"><?php echo htmlspecialchars($currentMentor['first_name'] . ' ' . $currentMentor['last_name']); ?></p>
-                                <p class="text-xs text-gray-600"><?php echo htmlspecialchars($currentMentor['email']); ?></p>
+                                <p class="text-sm font-bold text-gray-900">
+                                    <?php echo htmlspecialchars($currentMentor['first_name'] . ' ' . $currentMentor['last_name']); ?>
+                                </p>
+                                <p class="text-xs text-gray-600"><?php echo htmlspecialchars($currentMentor['email']); ?>
+                                </p>
                             </div>
                         </div>
                     <?php else: ?>
@@ -285,18 +316,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_mentor'])) {
                 </div>
 
                 <form method="POST">
+                    <input type="hidden" name="csrf_token"
+                        value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES); ?>">
                     <div class="mb-4">
-                        <label for="mentor_id" class="block text-sm font-medium text-gray-700 mb-1">Assign/Change Mentor</label>
-                        <select name="mentor_id" id="mentor_id" class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm border p-2">
+                        <label for="mentor_id" class="block text-sm font-medium text-gray-700 mb-1">Assign/Change
+                            Mentor</label>
+                        <select name="mentor_id" id="mentor_id"
+                            class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm border p-2">
                             <option value="0">-- No Mentor --</option>
                             <?php foreach ($mentors as $mentor): ?>
                                 <option value="<?php echo $mentor['id']; ?>" <?php echo ($currentMentor && $currentMentor['id'] == $mentor['id']) ? 'selected' : ''; ?>>
-                                    <?php echo htmlspecialchars($mentor['first_name'] . ' ' . $mentor['last_name']); ?> (<?php echo htmlspecialchars($mentor['email']); ?>)
+                                    <?php echo htmlspecialchars($mentor['first_name'] . ' ' . $mentor['last_name']); ?>
+                                    (<?php echo htmlspecialchars($mentor['email']); ?>)
                                 </option>
                             <?php endforeach; ?>
                         </select>
                     </div>
-                    <button type="submit" name="assign_mentor" class="w-full bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 text-sm font-medium">
+                    <button type="submit" name="assign_mentor"
+                        class="w-full bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 text-sm font-medium">
                         Update Assignment
                     </button>
                 </form>

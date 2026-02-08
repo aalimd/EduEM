@@ -7,6 +7,9 @@
 require_once '../includes/auth.php';
 require_once '../includes/instructor_course_manager.php';
 
+// Get user first, then check role
+$user = getCurrentUser();
+
 // Admin can access all instructor functions
 if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
     $redirects = [
@@ -20,7 +23,6 @@ if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
     exit;
 }
 
-$user = getCurrentUser();
 $course_id = isset($_GET['course_id']) ? (int) $_GET['course_id'] : 0;
 
 if (!$course_id) {
@@ -208,9 +210,11 @@ require_once '../includes/header.php';
                                 </div>
                                 <div class="ml-4">
                                     <h3 class="text-lg font-medium text-gray-900">Revision
-                                        <?php echo $revision['revision_number']; ?></h3>
+                                        <?php echo $revision['revision_number']; ?>
+                                    </h3>
                                     <p class="text-sm text-gray-500">Created on
-                                        <?php echo date('M j, Y g:i A', strtotime($revision['created_at'])); ?></p>
+                                        <?php echo date('M j, Y g:i A', strtotime($revision['created_at'])); ?>
+                                    </p>
                                 </div>
                             </div>
                             <div class="flex space-x-2">
@@ -240,7 +244,8 @@ require_once '../includes/header.php';
                     <?php foreach ($revisions as $revision): ?>
                         <option value="<?php echo $revision['revision_number']; ?>">Revision
                             <?php echo $revision['revision_number']; ?>
-                            (<?php echo date('M j, Y', strtotime($revision['created_at'])); ?>)</option>
+                            (<?php echo date('M j, Y', strtotime($revision['created_at'])); ?>)
+                        </option>
                     <?php endforeach; ?>
                 </select>
             </div>
@@ -252,7 +257,8 @@ require_once '../includes/header.php';
                     <?php foreach ($revisions as $revision): ?>
                         <option value="<?php echo $revision['revision_number']; ?>">Revision
                             <?php echo $revision['revision_number']; ?>
-                            (<?php echo date('M j, Y', strtotime($revision['created_at'])); ?>)</option>
+                            (<?php echo date('M j, Y', strtotime($revision['created_at'])); ?>)
+                        </option>
                     <?php endforeach; ?>
                 </select>
             </div>
