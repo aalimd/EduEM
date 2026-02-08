@@ -146,7 +146,7 @@ $currentMenu = $menus[$role] ?? $menus['student'];
                                 continue;
                             }
                             ?>
-                            <a href="<?php echo $basePath . ($subItem['link'] ?? '#'); ?>"
+                            <a href="<?php echo toCleanUrl($basePath . ($subItem['link'] ?? '#')); ?>"
                                 class="flex items-center px-4 py-2.5 text-[13px] font-medium rounded-lg text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-white dark:hover:bg-slate-800 transition-all border border-transparent hover:border-gray-100 dark:hover:border-slate-700 shadow-sm hover:shadow-md">
                                 <i class="<?php echo $subItem['icon'] ?? 'fas fa-circle'; ?> w-4 h-4 mr-3 opacity-70"></i>
                                 <?php echo $subItem['title'] ?? 'Link'; ?>
@@ -175,7 +175,7 @@ $currentMenu = $menus[$role] ?? $menus['student'];
 
                 $linkHref = (strpos($link, 'scripts/') === 0) ? $basePath . $link : $basePath . $link;
                 ?>
-                <a href="<?php echo $linkHref; ?>"
+                <a href="<?php echo toCleanUrl($linkHref); ?>"
                     class="flex items-center px-4 py-3.5 text-[14px] font-medium rounded-xl transition-all duration-200 group mb-1 <?php echo $isLinkActive ? 'bg-gradient-to-r from-blue-50 to-white dark:from-blue-900/20 dark:to-slate-900 text-blue-600 dark:text-blue-400 shadow-[0_2px_8px_rgba(37,99,235,0.08)] ring-1 ring-blue-100/50 dark:ring-blue-800/30' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-800 hover:text-gray-900 dark:hover:text-white'; ?>">
                     <i
                         class="<?php echo $item['icon']; ?> w-5 h-5 mr-3 text-center transition-transform <?php echo $isLinkActive ? 'scale-110 text-blue-600 dark:text-blue-400' : 'group-hover:scale-110 text-gray-400 dark:text-gray-500'; ?>"></i>
@@ -191,7 +191,7 @@ $currentMenu = $menus[$role] ?? $menus['student'];
     <!-- Logout (Fixed Bottom) -->
     <div
         class="flex-shrink-0 p-4 border-t border-gray-100 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm">
-        <a href="<?php echo $basePath; ?>auth/logout.php"
+        <a href="<?php echo toCleanUrl($basePath . 'auth/logout.php'); ?>"
             class="flex items-center justify-center px-4 py-3 text-[14px] font-bold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/10 rounded-xl transition-all border border-transparent hover:border-red-100 dark:hover:border-red-900/20 group">
             <i class="fas fa-sign-out-alt w-5 h-5 mr-2 transition-transform group-hover:-translate-x-1"></i>
             Sign Out

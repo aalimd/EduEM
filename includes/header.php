@@ -398,7 +398,7 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
                     $dashboardLink = $basePath . strtolower($_SESSION['role']) . '/dashboard.php';
                 }
                 ?>
-                <a href="<?php echo $dashboardLink; ?>" class="flex items-center gap-2 group text-decoration-none">
+                <a href="<?php echo toCleanUrl($dashboardLink); ?>" class="flex items-center gap-2 group text-decoration-none">
                     <div
                         class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-violet-600 flex items-center justify-center text-white shadow-lg group-hover:shadow-blue-500/30 transition-all duration-300">
                         <i class="fas fa-graduation-cap text-lg"></i>
@@ -457,7 +457,7 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
                             </div>
                             <div
                                 class="p-3 border-t border-gray-100 dark:border-slate-700 text-center bg-gray-50 dark:bg-slate-800/50 rounded-b-xl">
-                                <a href="<?php echo $basePath . strtolower($_SESSION['role'] ?? 'student'); ?>/notifications.php"
+                                <a href="<?php echo toCleanUrl($basePath . strtolower($_SESSION['role'] ?? 'student') . '/notifications.php'); ?>"
                                     class="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline">View
                                     All</a>
                             </div>
@@ -499,16 +499,16 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
                             </div>
 
                             <div class="p-1">
-                                <a href="<?php echo $basePath . strtolower($_SESSION['role'] ?? 'student'); ?>/profile.php"
+                                <a href="<?php echo toCleanUrl($basePath . strtolower($_SESSION['role'] ?? 'student') . '/profile.php'); ?>"
                                     class="flex items-center gap-3 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors">
                                     <i class="fas fa-user w-5 text-gray-400"></i> Profile
                                 </a>
-                                <a href="<?php echo $basePath . strtolower($_SESSION['role'] ?? 'student'); ?>/dashboard.php"
+                                <a href="<?php echo toCleanUrl($basePath . strtolower($_SESSION['role'] ?? 'student') . '/dashboard.php'); ?>"
                                     class="flex items-center gap-3 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors">
                                     <i class="fas fa-tachometer-alt w-5 text-gray-400"></i> Dashboard
                                 </a>
                                 <div class="my-1 border-t border-gray-100 dark:border-slate-700"></div>
-                                <a href="<?php echo $basePath; ?>auth/logout.php"
+                                <a href="<?php echo toCleanUrl($basePath . 'auth/logout.php'); ?>"
                                     class="flex items-center gap-3 px-3 py-2 text-sm text-red-600 dark:text-red-400 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors">
                                     <i class="fas fa-sign-out-alt w-5"></i> Logout
                                 </a>
@@ -519,10 +519,10 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
                 <?php else: ?>
                     <!-- Guest -->
                     <div class="flex items-center gap-3">
-                        <a href="<?php echo $basePath; ?>auth/login.php"
+                        <a href="<?php echo toCleanUrl($basePath . 'auth/login.php'); ?>"
                             class="text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors hidden sm:block">Log
                             In</a>
-                        <a href="<?php echo $basePath; ?>auth/register.php"
+                        <a href="<?php echo toCleanUrl($basePath . 'auth/register.php'); ?>"
                             class="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-blue-600 to-violet-600 rounded-xl shadow-lg hover:shadow-blue-500/30 transition-all hover:-translate-y-0.5">Sign
                             Up</a>
                     </div>
@@ -574,7 +574,7 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
             const notifBtn = document.getElementById('header-notif-btn');
             if (notifBtn) {
                 // Load Count
-                fetch('<?php echo $basePath; ?>api/notifications.php?action=get_unread_count')
+                fetch('<?php echo toCleanUrl($basePath . 'api/notifications.php?action=get_unread_count'); ?>')
                     .then(r => r.json())
                     .then(data => {
                         const badge = document.getElementById('header-notif-badge');
@@ -591,7 +591,7 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
 
                     // Only load if opening
                     if (!dropdown.classList.contains('active')) {
-                        fetch('<?php echo $basePath; ?>api/notifications.php?action=get_recent')
+                        fetch('<?php echo toCleanUrl($basePath . 'api/notifications.php?action=get_recent'); ?>')
                             .then(r => r.json())
                             .then(data => {
                                 if (data.success && data.notifications.length > 0) {

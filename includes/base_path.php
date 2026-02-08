@@ -161,3 +161,14 @@ function toAbsoluteUrl($relativePath)
 {
     return getBaseUrl() . ltrim($relativePath, '/');
 }
+
+/**
+ * Convert a URL/path to a "clean" URL by removing a trailing ".php".
+ * Preserves query strings and fragments (e.g. "page.php?x=1" -> "page?x=1").
+ */
+if (!function_exists('toCleanUrl')) {
+    function toCleanUrl($url)
+    {
+        return preg_replace('/\\.php(?=($|\\?|#))/', '', (string) $url);
+    }
+}
