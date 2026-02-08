@@ -8,8 +8,8 @@ require_once '../includes/auth.php';
 require_once '../includes/instructor_course_manager.php';
 
 // Standard authentication protocol
-requireLogin();
-$user = getCurrentUser();
+	requireLogin();
+	$user = getCurrentUser();
 
 // Admin can access all instructor functions
 if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
@@ -20,10 +20,13 @@ if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
         'student' => '../student/dashboard.php'
     ];
     $target = $redirects[$user['role'] ?? 'student'] ?? '../student/dashboard.php';
-    header('Location: ' . $target);
-    exit;
-}
-$course_id = isset($_GET['course_id']) ? (int) $_GET['course_id'] : (isset($_GET['id']) ? (int) $_GET['id'] : 0);
+	    header('Location: ' . $target);
+	    exit;
+	}
+
+	// Enforce full account activation before rendering anything
+	requireFullActivation();
+	$course_id = isset($_GET['course_id']) ? (int) $_GET['course_id'] : (isset($_GET['id']) ? (int) $_GET['id'] : 0);
 
 if (!$course_id) {
     header('Location: courses.php');

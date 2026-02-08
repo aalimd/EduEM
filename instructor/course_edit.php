@@ -57,9 +57,9 @@ try {
     $stmt->execute([$course_id]);
     $enrolled_count = $stmt->fetch()['enrolled'];
 
-    $stmt = $db->prepare("SELECT COUNT(*) as completed FROM progress WHERE course_id = ? AND status = 'completed'");
-    $stmt->execute([$course_id]);
-    $completed_count = $stmt->fetch()['completed'];
+	    $stmt = $db->prepare("SELECT COUNT(*) as completed FROM enrollments WHERE course_id = ? AND completion_status = 'completed'");
+	    $stmt->execute([$course_id]);
+	    $completed_count = $stmt->fetch()['completed'];
 
     $completion_rate = $enrolled_count > 0 ? round(($completed_count / $enrolled_count) * 100, 1) : 0;
 

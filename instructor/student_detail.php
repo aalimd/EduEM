@@ -3,28 +3,27 @@
  * Instructor Student Detail View
  * Deep dive into a specific student's performance
  */
+	
+	require_once '../includes/auth.php';
+	
+	$user = getCurrentUser();
+	
+	// Check role
+	if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
+	    header('Location: ../auth/login.php');
+	    exit;
+	}
 
-require_once '../includes/auth.php';
-require_once '../includes/db.php';
-
-$user = getCurrentUser();
-
-// Check role
-if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
-    header('Location: ../auth/login.php');
-    exit;
-}
-
-$pageTitle = 'Student Details';
-require_once '../includes/header.php';
-
-$db = getDB();
-$studentId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-
-if ($studentId === 0) {
-    header('Location: students.php');
-    exit;
-}
+	// Enforce full account activation before rendering anything
+	requireFullActivation();
+	
+	$db = getDB();
+	$studentId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+	
+	if ($studentId === 0) {
+	    header('Location: students.php');
+	    exit;
+	}
 
 // Fetch Student Info - with IDOR protection
 $student = [];
@@ -45,60 +44,92 @@ try {
         $stmt->execute([$studentId, $user['id']]);
     }
     $student = $stmt->fetch();
-} catch (Exception $e) {
-    error_log("Error fetching student: " . $e->getMessage());
-}
+	} catch (Exception $e) {
+	    error_log("Error fetching student: " . $e->getMessage());
+	}
 
-if (!$student) {
-    echo '<div class="max-w-7xl mx-auto px-4 py-8"><div class="bg-red-50 text-red-700 p-4 rounded-lg">Student not found or you do not have permission to view this student.</div></div>';
-    require_once '../includes/footer.php';
-    exit;
-}
-
-// Fetch Enrollments & Progress for THIS instructor's courses
-$courses = [];
-try {
-    $stmt = $db->prepare("
-        SELECT 
-            c.id,
-            c.title,
-            e.enrollment_date,
-            e.completion_status,
-            COALESCE(e.progress_percentage, 0) as completion_rate,
-            p.last_accessed,
-            p.completed_lessons
-        FROM enrollments e
-        JOIN courses c ON e.course_id = c.id
-        LEFT JOIN progress p ON e.id = p.enrollment_id
-        WHERE e.student_id = ? AND c.instructor_id = ?
-        ORDER BY e.enrollment_date DESC
-    ");
-    $stmt->execute([$studentId, $user['id']]);
-    $courses = $stmt->fetchAll();
-} catch (Exception $e) {
-    error_log("Error fetching student enrollments: " . $e->getMessage());
-}
+	$pageTitle = 'Student Details';
+	require_once '../includes/header.php';
+	
+	if (!$student) {
+	    echo '<div class="max-w-7xl mx-auto px-4 py-8"><div class="bg-red-50 text-red-700 p-4 rounded-lg">Student not found or you do not have permission to view this student.</div></div>';
+	    require_once '../includes/footer.php';
+	    exit;
+	}
+	
+	// Fetch Enrollments & Progress for THIS instructor's courses
+	$courses = [];
+	try {
+	    if ($user['role'] === 'admin') {
+	        $stmt = $db->prepare("
+	            SELECT 
+	                c.id,
+	                c.title,
+	                e.enrollment_date,
+	                e.completion_status,
+	                COALESCE(e.progress_percentage, 0) as completion_rate,
+	                e.last_accessed
+	            FROM enrollments e
+	            JOIN courses c ON e.course_id = c.id
+	            WHERE e.student_id = ?
+	            ORDER BY e.enrollment_date DESC
+	        ");
+	        $stmt->execute([$studentId]);
+	    } else {
+	        $stmt = $db->prepare("
+	            SELECT 
+	                c.id,
+	                c.title,
+	                e.enrollment_date,
+	                e.completion_status,
+	                COALESCE(e.progress_percentage, 0) as completion_rate,
+	                e.last_accessed
+	            FROM enrollments e
+	            JOIN courses c ON e.course_id = c.id
+	            WHERE e.student_id = ? AND c.instructor_id = ?
+	            ORDER BY e.enrollment_date DESC
+	        ");
+	        $stmt->execute([$studentId, $user['id']]);
+	    }
+	    $courses = $stmt->fetchAll();
+	} catch (Exception $e) {
+	    error_log("Error fetching student enrollments: " . $e->getMessage());
+	}
 
 // Fetch Recent Activity for this student
-$activities = [];
-try {
-    $stmt = $db->prepare("
-        SELECT 
-            c.title as course_title,
-            p.status,
-            p.updated_at
-        FROM progress p
-        JOIN enrollments e ON p.enrollment_id = e.id
-        JOIN courses c ON e.course_id = c.id
-        WHERE e.student_id = ? AND c.instructor_id = ?
-        ORDER BY p.updated_at DESC
-        LIMIT 10
-    ");
-    $stmt->execute([$studentId, $user['id']]);
-    $activities = $stmt->fetchAll();
-} catch (Exception $e) {
-    error_log("Error fetching student activities: " . $e->getMessage());
-}
+	$activities = [];
+	try {
+	    if ($user['role'] === 'admin') {
+	        $stmt = $db->prepare("
+	            SELECT 
+	                c.title as course_title,
+	                e.completion_status as status,
+	                COALESCE(e.last_accessed, e.updated_at, e.enrollment_date) as updated_at
+	            FROM enrollments e
+	            JOIN courses c ON e.course_id = c.id
+	            WHERE e.student_id = ?
+	            ORDER BY e.last_accessed DESC
+	            LIMIT 10
+	        ");
+	        $stmt->execute([$studentId]);
+	    } else {
+	        $stmt = $db->prepare("
+	            SELECT 
+	                c.title as course_title,
+	                e.completion_status as status,
+	                COALESCE(e.last_accessed, e.updated_at, e.enrollment_date) as updated_at
+	            FROM enrollments e
+	            JOIN courses c ON e.course_id = c.id
+	            WHERE e.student_id = ? AND c.instructor_id = ?
+	            ORDER BY e.last_accessed DESC
+	            LIMIT 10
+	        ");
+	        $stmt->execute([$studentId, $user['id']]);
+	    }
+	    $activities = $stmt->fetchAll();
+	} catch (Exception $e) {
+	    error_log("Error fetching student activities: " . $e->getMessage());
+	}
 
 // Fetch All Mentors for Dropdown
 $mentors = [];

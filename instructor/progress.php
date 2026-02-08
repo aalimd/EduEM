@@ -7,7 +7,7 @@
 require_once '../includes/auth.php';
 $user = getCurrentUser();
 // Admin can access all instructor functions
-if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
+	if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
     $redirects = [
         'admin' => '../admin/dashboard.php',
         'supervisor' => '../supervisor/dashboard.php',
@@ -15,70 +15,71 @@ if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
         'student' => '../student/dashboard.php'
     ];
     $target = $redirects[$user['role'] ?? 'student'] ?? '../student/dashboard.php';
-    header('Location: ' . $target);
-    exit;
-}
+	    header('Location: ' . $target);
+	    exit;
+	}
 
-$pageTitle = 'Student Progress';
-require_once '../includes/header.php';
+	// Enforce full account activation before rendering anything
+	requireFullActivation();
+	
+	$pageTitle = 'Student Progress';
+	require_once '../includes/header.php';
 
 $user = getCurrentUser();
 $db = getDB();
 
 // Get course progress statistics
-$courseStats = [];
-try {
-    $stmt = $db->prepare("
-        SELECT
-            c.id,
-            c.title,
-            COUNT(DISTINCT e.student_id) as enrolled_students,
-            COUNT(DISTINCT CASE WHEN p.status = 'completed' THEN p.id END) as completed_students,
-            ROUND(
-                CASE
-                    WHEN COUNT(DISTINCT e.student_id) > 0
-                    THEN (COUNT(DISTINCT CASE WHEN p.status = 'completed' THEN p.id END) / COUNT(DISTINCT e.student_id)) * 100
-                    ELSE 0
-                END, 1
-            ) as completion_rate
-        FROM courses c
-        LEFT JOIN enrollments e ON c.id = e.course_id
-        LEFT JOIN progress p ON e.id = p.enrollment_id
-        WHERE c.instructor_id = ?
-        GROUP BY c.id, c.title
-        ORDER BY c.title
-    ");
-    $stmt->execute([$user['id']]);
+	$courseStats = [];
+	try {
+	    $stmt = $db->prepare("
+	        SELECT
+	            c.id,
+	            c.title,
+	            COUNT(DISTINCT e.student_id) as enrolled_students,
+	            COUNT(DISTINCT CASE WHEN e.completion_status = 'completed' THEN e.student_id END) as completed_students,
+	            ROUND(
+	                CASE
+	                    WHEN COUNT(DISTINCT e.student_id) > 0
+	                    THEN (COUNT(DISTINCT CASE WHEN e.completion_status = 'completed' THEN e.student_id END) / COUNT(DISTINCT e.student_id)) * 100
+	                    ELSE 0
+	                END, 1
+	            ) as completion_rate
+	        FROM courses c
+	        LEFT JOIN enrollments e ON c.id = e.course_id
+	        WHERE c.instructor_id = ?
+	        GROUP BY c.id, c.title
+	        ORDER BY c.title
+	    ");
+	    $stmt->execute([$user['id']]);
     $courseStats = $stmt->fetchAll();
 } catch (Exception $e) {
     error_log("Error fetching course stats: " . $e->getMessage());
 }
 
 // Get recent student activities
-$recentActivities = [];
-try {
-    $stmt = $db->prepare("
-        SELECT
-            u.first_name,
-            u.last_name,
-            c.title as course_title,
-            p.status,
-            p.last_accessed,
-            CASE
-                WHEN p.status = 'completed' THEN 'completed this course'
-                WHEN p.last_accessed >= DATE_SUB(NOW(), INTERVAL 1 HOUR) THEN 'is actively studying'
-                ELSE 'last accessed the course'
-            END as activity_description
-        FROM progress p
-        JOIN enrollments e ON p.enrollment_id = e.id
-        JOIN courses c ON e.course_id = c.id
-        JOIN users u ON e.student_id = u.id
-        WHERE c.instructor_id = ?
-        ORDER BY p.last_accessed DESC
-        LIMIT 20
-    ");
-    $stmt->execute([$user['id']]);
-    $recentActivities = $stmt->fetchAll();
+	$recentActivities = [];
+	try {
+	    $stmt = $db->prepare("
+	        SELECT
+	            u.first_name,
+	            u.last_name,
+	            c.title as course_title,
+	            e.completion_status as status,
+	            e.last_accessed,
+	            CASE
+	                WHEN e.completion_status = 'completed' THEN 'completed this course'
+	                WHEN e.last_accessed >= DATE_SUB(NOW(), INTERVAL 1 HOUR) THEN 'is actively studying'
+	                ELSE 'last accessed the course'
+	            END as activity_description
+	        FROM enrollments e
+	        JOIN courses c ON e.course_id = c.id
+	        JOIN users u ON e.student_id = u.id
+	        WHERE c.instructor_id = ?
+	        ORDER BY e.last_accessed DESC
+	        LIMIT 20
+	    ");
+	    $stmt->execute([$user['id']]);
+	    $recentActivities = $stmt->fetchAll();
 } catch (Exception $e) {
     error_log("Error fetching recent activities: " . $e->getMessage());
 }

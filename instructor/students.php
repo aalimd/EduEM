@@ -7,7 +7,7 @@
 require_once '../includes/auth.php';
 $user = getCurrentUser();
 // Admin can access all instructor functions
-if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
+	if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
     $redirects = [
         'admin' => '../admin/dashboard.php',
         'supervisor' => '../supervisor/dashboard.php',
@@ -15,39 +15,41 @@ if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
         'student' => '../student/dashboard.php'
     ];
     $target = $redirects[$user['role'] ?? 'student'] ?? '../student/dashboard.php';
-    header('Location: ' . $target);
-    exit;
-}
+	    header('Location: ' . $target);
+	    exit;
+	}
 
-$pageTitle = 'My Students';
-require_once '../includes/header.php';
+	// Enforce full account activation before rendering anything
+	requireFullActivation();
+	
+	$pageTitle = 'My Students';
+	require_once '../includes/header.php';
 
 $user = getCurrentUser();
 $db = getDB();
 
 // Get students enrolled in instructor's courses
-$students = [];
-try {
-    $stmt = $db->prepare("
-        SELECT
-            u.id,
-            u.first_name,
-            u.last_name,
-            u.email,
-            u.created_at as student_registered,
-            COUNT(DISTINCT e.course_id) as enrolled_courses,
-            COUNT(DISTINCT CASE WHEN p.status = 'completed' THEN p.id END) as completed_courses,
-            MAX(p.last_accessed) as last_activity
-        FROM users u
-        JOIN enrollments e ON u.id = e.student_id
-        JOIN courses c ON e.course_id = c.id
-        LEFT JOIN progress p ON e.id = p.enrollment_id
-        WHERE c.instructor_id = ? AND u.role = 'student'
-        GROUP BY u.id, u.first_name, u.last_name, u.email, u.created_at
-        ORDER BY u.first_name, u.last_name
-    ");
-    $stmt->execute([$user['id']]);
-    $students = $stmt->fetchAll();
+	$students = [];
+	try {
+	    $stmt = $db->prepare("
+	        SELECT
+	            u.id,
+	            u.first_name,
+	            u.last_name,
+	            u.email,
+	            u.created_at as student_registered,
+	            COUNT(DISTINCT e.course_id) as enrolled_courses,
+	            COUNT(DISTINCT CASE WHEN e.completion_status = 'completed' THEN e.course_id END) as completed_courses,
+	            MAX(COALESCE(e.last_accessed, e.updated_at, e.enrollment_date)) as last_activity
+	        FROM users u
+	        JOIN enrollments e ON u.id = e.student_id
+	        JOIN courses c ON e.course_id = c.id
+	        WHERE c.instructor_id = ? AND u.role = 'student'
+	        GROUP BY u.id, u.first_name, u.last_name, u.email, u.created_at
+	        ORDER BY u.first_name, u.last_name
+	    ");
+	    $stmt->execute([$user['id']]);
+	    $students = $stmt->fetchAll();
 } catch (Exception $e) {
     error_log("Error fetching instructor students: " . $e->getMessage());
 }

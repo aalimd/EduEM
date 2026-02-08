@@ -7,11 +7,14 @@
 require_once '../bootstrap.php';
 
 // Auth Check
-$user = getCurrentUser();
-if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
-    header('Location: ../auth/login.php');
-    exit;
-}
+	$user = getCurrentUser();
+	if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
+	    header('Location: ../auth/login.php');
+	    exit;
+	}
+
+	// Enforce full account activation before rendering anything / serving AJAX
+	requireFullActivation();
 
 $assessmentId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 if (!$assessmentId) {
@@ -102,10 +105,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax_action'])) {
                 $response['message'] = 'Settings saved';
                 break;
         }
-    } catch (Exception $e) {
-        $db->rollBack();
-        $response['message'] = $e->getMessage();
-    }
+	    } catch (Exception $e) {
+	        if ($db->inTransaction()) {
+	            $db->rollBack();
+	        }
+	        $response['message'] = $e->getMessage();
+	    }
 
     echo json_encode($response);
     exit;
@@ -404,11 +409,15 @@ require_once '../includes/header.php';
         formData.append('points', form.points.value);
         formData.append('options', JSON.stringify(options));
 
-        try {
-            const res = await fetch(window.location.href, {
-                method: 'POST',
-                body: formData
-            });
+	        try {
+	            const res = await fetch(window.location.href, {
+	                method: 'POST',
+	                headers: {
+	                    'X-Requested-With': 'XMLHttpRequest',
+	                    'Accept': 'application/json'
+	                },
+	                body: formData
+	            });
             const data = await res.json();
 
             if (data.success) {
@@ -430,11 +439,15 @@ require_once '../includes/header.php';
         formData.append('ajax_action', 'delete_question');
         formData.append('question_id', id);
 
-        try {
-            const res = await fetch(window.location.href, {
-                method: 'POST',
-                body: formData
-            });
+	        try {
+	            const res = await fetch(window.location.href, {
+	                method: 'POST',
+	                headers: {
+	                    'X-Requested-With': 'XMLHttpRequest',
+	                    'Accept': 'application/json'
+	                },
+	                body: formData
+	            });
             const data = await res.json();
             if (data.success) location.reload();
         } catch (err) {
@@ -449,11 +462,15 @@ require_once '../includes/header.php';
         formData.append('csrf_token', csrfToken);
         formData.append('ajax_action', 'update_settings');
 
-        try {
-            const res = await fetch(window.location.href, {
-                method: 'POST',
-                body: formData
-            });
+	        try {
+	            const res = await fetch(window.location.href, {
+	                method: 'POST',
+	                headers: {
+	                    'X-Requested-With': 'XMLHttpRequest',
+	                    'Accept': 'application/json'
+	                },
+	                body: formData
+	            });
             const data = await res.json();
             if (data.success) {
                 alert('Settings saved successfully');

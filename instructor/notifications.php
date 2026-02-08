@@ -11,7 +11,7 @@ require_once '../includes/notifications.php';
 $user = getCurrentUser();
 
 // Admin can access all instructor functions
-if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
+	if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
     $redirects = [
         'admin' => '../admin/dashboard.php',
         'supervisor' => '../supervisor/dashboard.php',
@@ -19,12 +19,15 @@ if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
         'student' => '../student/dashboard.php'
     ];
     $target = $redirects[$user['role'] ?? 'student'] ?? '../student/dashboard.php';
-    header('Location: ' . $target);
-    exit;
-}
+	    header('Location: ' . $target);
+	    exit;
+	}
 
-$pageTitle = 'My Notifications';
-require_once '../includes/header.php';
+	// Enforce full account activation before rendering anything
+	requireFullActivation();
+	
+	$pageTitle = 'My Notifications';
+	require_once '../includes/header.php';
 
 $userId = $_SESSION['user_id'];
 $error = '';

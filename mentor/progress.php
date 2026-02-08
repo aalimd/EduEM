@@ -14,45 +14,54 @@ if (!$user || ($user['role'] !== 'mentor' && $user['role'] !== 'admin')) {
     exit;
 }
 
-$pageTitle = 'Student Progress';
-require_once '../includes/header.php';
+	$pageTitle = 'Student Progress';
+	// Enforce full account activation before rendering anything
+	requireFullActivation();
+	
+	require_once '../includes/header.php';
 
 $user = getCurrentUser();
 
-try {
-    $db = getDB();
-
-    // Get progress statistics for assigned students
-    $stmt = $db->prepare("SELECT COUNT(DISTINCT ma.student_id) as total_students FROM mentor_assignments ma WHERE ma.mentor_id = ?");
-    $stmt->execute([$user['id']]);
-    $totalStudents = $stmt->fetch()['total_students'];
-
-    $stmt = $db->prepare("SELECT COUNT(DISTINCT p.enrollment_id) as completed_students FROM mentor_assignments ma JOIN enrollments e ON ma.student_id = e.student_id JOIN (
-                SELECT p1.enrollment_id, p1.status
-                FROM progress p1
-                WHERE p1.id = (
-                    SELECT MAX(p2.id)
-                    FROM progress p2
-                    WHERE p2.enrollment_id = p1.enrollment_id
-                )
-            ) p ON e.id = p.enrollment_id WHERE ma.mentor_id = ? AND p.status = 'completed'");
-    $stmt->execute([$user['id']]);
-    $completedStudents = $stmt->fetch()['completed_students'];
+	try {
+	    $db = getDB();
+	
+	    // Get progress statistics for assigned students
+	    $stmt = $db->prepare("SELECT COUNT(DISTINCT ma.student_id) as total_students FROM mentor_assignments ma WHERE ma.mentor_id = ?");
+	    $stmt->execute([$user['id']]);
+	    $totalStudents = $stmt->fetch()['total_students'];
+	
+	    // Students (assigned to this mentor) who have at least one completed course
+	    $stmt = $db->prepare("
+	        SELECT COUNT(DISTINCT ma.student_id) as completed_students
+	        FROM mentor_assignments ma
+	        JOIN enrollments e ON ma.student_id = e.student_id
+	        WHERE ma.mentor_id = ?
+	          AND e.completion_status = 'completed'
+	    ");
+	    $stmt->execute([$user['id']]);
+	    $completedStudents = $stmt->fetch()['completed_students'];
 
     $completionRate = $totalStudents > 0 ? round(($completedStudents / $totalStudents) * 100, 1) : 0;
 
-    // Get recent activity for assigned students
-    $stmt = $db->prepare("SELECT u.first_name, u.last_name, c.title, p.status, p.completion_date, p.last_accessed FROM mentor_assignments ma JOIN users u ON ma.student_id = u.id JOIN enrollments e ON u.id = e.student_id JOIN (
-                SELECT p1.enrollment_id, p1.status, p1.completion_date, p1.last_accessed
-                FROM progress p1
-                WHERE p1.id = (
-                    SELECT MAX(p2.id)
-                    FROM progress p2
-                    WHERE p2.enrollment_id = p1.enrollment_id
-                )
-            ) p ON e.id = p.enrollment_id WHERE ma.mentor_id = ? ORDER BY p.last_accessed DESC LIMIT 10");
-    $stmt->execute([$user['id']]);
-    $recentActivity = $stmt->fetchAll();
+	    // Get recent activity for assigned students
+	    $stmt = $db->prepare("
+	        SELECT
+	            u.first_name,
+	            u.last_name,
+	            c.title,
+	            e.completion_status,
+	            e.completion_date,
+	            COALESCE(e.last_accessed, e.updated_at, e.enrollment_date) as last_accessed
+	        FROM mentor_assignments ma
+	        JOIN users u ON ma.student_id = u.id
+	        JOIN enrollments e ON u.id = e.student_id
+	        JOIN courses c ON e.course_id = c.id
+	        WHERE ma.mentor_id = ?
+	        ORDER BY COALESCE(e.last_accessed, e.updated_at, e.enrollment_date) DESC
+	        LIMIT 10
+	    ");
+	    $stmt->execute([$user['id']]);
+	    $recentActivity = $stmt->fetchAll();
 
 } catch (PDOException $e) {
     $error = "Error loading progress data.";
@@ -123,27 +132,27 @@ try {
                                 </p>
                             </div>
                         </div>
-                        <div class="flex items-center">
-                            <?php if ($activity['completed']): ?>
-                                <span
-                                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                    <i class="fas fa-check-circle mr-1"></i>
-                                    Completed
-                                </span>
-                                <span class="ml-3 text-xs text-gray-500">
-                                    <?php echo date('M j, Y', strtotime($activity['completion_date'])); ?>
-                                </span>
-                            <?php else: ?>
-                                <span
-                                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
-                                    <i class="fas fa-clock mr-1"></i>
-                                    In Progress
-                                </span>
-                                <span class="ml-3 text-xs text-gray-500">
-                                    <?php echo date('M j, Y', strtotime($activity['last_accessed'])); ?>
-                                </span>
-                            <?php endif; ?>
-                        </div>
+	                        <div class="flex items-center">
+	                            <?php if (($activity['completion_status'] ?? '') === 'completed'): ?>
+	                                <span
+	                                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+	                                    <i class="fas fa-check-circle mr-1"></i>
+	                                    Completed
+	                                </span>
+	                                <span class="ml-3 text-xs text-gray-500">
+	                                    <?php echo !empty($activity['completion_date']) ? date('M j, Y', strtotime($activity['completion_date'])) : ''; ?>
+	                                </span>
+	                            <?php else: ?>
+	                                <span
+	                                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+	                                    <i class="fas fa-clock mr-1"></i>
+	                                    <?php echo ($activity['completion_status'] ?? '') === 'in_progress' ? 'In Progress' : 'Not Started'; ?>
+	                                </span>
+	                                <span class="ml-3 text-xs text-gray-500">
+	                                    <?php echo !empty($activity['last_accessed']) ? date('M j, Y', strtotime($activity['last_accessed'])) : ''; ?>
+	                                </span>
+	                            <?php endif; ?>
+	                        </div>
                     </div>
                 </div>
             <?php endforeach; ?>

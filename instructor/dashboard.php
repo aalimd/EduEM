@@ -69,58 +69,56 @@ try {
     error_log("Error fetching instructor stats: " . $e->getMessage());
 }
 
-// Get "At Risk" students (inactive for > 7 days or stuck < 20% progress after 30 days)
-$atRiskStudents = [];
-try {
-    $stmt = $db->prepare("
-        SELECT DISTINCT 
-            u.id, 
-            u.first_name, 
-            u.last_name, 
-            u.email,
-            c.title as course_title,
-            p.last_accessed,
-            COALESCE(e.progress_percentage, 0) as completion_rate
-        FROM enrollments e
-        JOIN users u ON e.student_id = u.id
-        JOIN courses c ON e.course_id = c.id
-        LEFT JOIN progress p ON e.id = p.enrollment_id
-        WHERE c.instructor_id = ? 
-        AND e.completion_status = 'in_progress'
-        AND (
-            p.last_accessed < DATE_SUB(NOW(), INTERVAL 7 DAY) 
-            OR (e.created_at < DATE_SUB(NOW(), INTERVAL 30 DAY) AND COALESCE(e.progress_percentage, 0) < 20)
-        )
-        LIMIT 5
-    ");
-    $stmt->execute([$user['id']]);
-    $atRiskStudents = $stmt->fetchAll();
-} catch (Exception $e) {
-    error_log("Error fetching at-risk students: " . $e->getMessage());
-}
+	// Get "At Risk" students (inactive for > 7 days or stuck < 20% progress after 30 days)
+	$atRiskStudents = [];
+	try {
+	    $stmt = $db->prepare("
+	        SELECT DISTINCT 
+	            u.id, 
+	            u.first_name, 
+	            u.last_name, 
+	            u.email,
+	            c.title as course_title,
+	            e.last_accessed,
+	            COALESCE(e.progress_percentage, 0) as completion_rate
+	        FROM enrollments e
+	        JOIN users u ON e.student_id = u.id
+	        JOIN courses c ON e.course_id = c.id
+	        WHERE c.instructor_id = ? 
+	        AND e.completion_status = 'in_progress'
+	        AND (
+	            COALESCE(e.last_accessed, e.created_at) < DATE_SUB(NOW(), INTERVAL 7 DAY) 
+	            OR (e.created_at < DATE_SUB(NOW(), INTERVAL 30 DAY) AND COALESCE(e.progress_percentage, 0) < 20)
+	        )
+	        LIMIT 5
+	    ");
+	    $stmt->execute([$user['id']]);
+	    $atRiskStudents = $stmt->fetchAll();
+	} catch (Exception $e) {
+	    error_log("Error fetching at-risk students: " . $e->getMessage());
+	}
 
-// Get Recent Activity Feed
-$recentActivities = [];
-try {
-    $stmt = $db->prepare("
-        SELECT 
-            u.first_name, 
-            u.last_name,
-            c.title as course_title,
-            p.status,
-            p.updated_at,
-            'progress' as type
-        FROM progress p
-        JOIN enrollments e ON p.enrollment_id = e.id
-        JOIN users u ON e.student_id = u.id
-        JOIN courses c ON e.course_id = c.id
-        WHERE c.instructor_id = ?
-        ORDER BY p.updated_at DESC
-        LIMIT 10
-    ");
-    $stmt->execute([$user['id']]);
-    $recentActivities = $stmt->fetchAll();
-} catch (Exception $e) {
+	// Get Recent Activity Feed
+	$recentActivities = [];
+	try {
+	    $stmt = $db->prepare("
+	        SELECT 
+	            u.first_name, 
+	            u.last_name,
+	            c.title as course_title,
+	            e.completion_status as status,
+	            COALESCE(e.last_accessed, e.updated_at, e.enrollment_date) as updated_at,
+	            'enrollment' as type
+	        FROM enrollments e
+	        JOIN users u ON e.student_id = u.id
+	        JOIN courses c ON e.course_id = c.id
+	        WHERE c.instructor_id = ?
+	        ORDER BY COALESCE(e.last_accessed, e.updated_at, e.enrollment_date) DESC
+	        LIMIT 10
+	    ");
+	    $stmt->execute([$user['id']]);
+	    $recentActivities = $stmt->fetchAll();
+	} catch (Exception $e) {
     error_log("Error fetching recent activities: " . $e->getMessage());
 }
 ?>

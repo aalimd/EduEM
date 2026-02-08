@@ -4,27 +4,26 @@
  * Deep dive into course performance
  */
 
-require_once '../includes/auth.php';
-require_once '../includes/db.php';
+	require_once '../includes/auth.php';
 
-$user = getCurrentUser();
+	$user = getCurrentUser();
 
-// Check role
-if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
-    header('Location: ../auth/login.php');
-    exit;
-}
+	// Check role
+	if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
+	    header('Location: ../auth/login.php');
+	    exit;
+	}
 
-$pageTitle = 'Course Analytics';
-require_once '../includes/header.php';
+	// Enforce full account activation before rendering anything
+	requireFullActivation();
 
-$db = getDB();
-$courseId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+	$db = getDB();
+	$courseId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 
-if ($courseId === 0) {
-    header('Location: courses.php');
-    exit;
-}
+	if ($courseId === 0) {
+	    header('Location: courses.php');
+	    exit;
+	}
 
 // Fetch Course Info
 $course = [];
@@ -37,20 +36,25 @@ try {
         $stmt->execute([$courseId, $user['id']]);
     }
     $course = $stmt->fetch();
-} catch (Exception $e) {
-    error_log("Error fetching course: " . $e->getMessage());
-}
+	} catch (Exception $e) {
+	    error_log("Error fetching course: " . $e->getMessage());
+	}
 
-if (!$course) {
-    echo '<div class="max-w-7xl mx-auto px-4 py-8"><div class="bg-red-50 text-red-700 p-4 rounded-lg">Course not found.</div></div>';
-    require_once '../includes/footer.php';
-    exit;
-}
+	if (!$course) {
+	    $pageTitle = 'Course Analytics';
+	    require_once '../includes/header.php';
+	    echo '<div class="max-w-7xl mx-auto px-4 py-8"><div class="bg-red-50 text-red-700 p-4 rounded-lg">Course not found.</div></div>';
+	    require_once '../includes/footer.php';
+	    exit;
+	}
 
-// 1. Completion Distribution
-$completionStats = [];
-try {
-    $stmt = $db->prepare("
+	$pageTitle = 'Course Analytics';
+	require_once '../includes/header.php';
+
+	// 1. Completion Distribution
+	$completionStats = [];
+	try {
+	    $stmt = $db->prepare("
         SELECT 
             completion_status, 
             COUNT(*) as count 
@@ -69,42 +73,40 @@ $inProgress = $completionStats['in_progress'] ?? 0;
 $total = $completed + $inProgress;
 $completionRate = $total > 0 ? round(($completed / $total) * 100) : 0;
 
-// 2. Engagement (Active in last 7 days)
-$activeCount = 0;
-try {
-    $stmt = $db->prepare("
-        SELECT COUNT(DISTINCT e.student_id) 
-        FROM enrollments e 
-        JOIN progress p ON e.id = p.enrollment_id 
-        WHERE e.course_id = ? 
-        AND p.last_accessed >= DATE_SUB(NOW(), INTERVAL 7 DAY)
-    ");
-    $stmt->execute([$courseId]);
-    $activeCount = $stmt->fetchColumn();
-} catch (Exception $e) {
+	// 2. Engagement (Active in last 7 days)
+	$activeCount = 0;
+	try {
+	    $stmt = $db->prepare("
+	        SELECT COUNT(DISTINCT student_id)
+	        FROM enrollments
+	        WHERE course_id = ?
+	        AND last_accessed >= DATE_SUB(NOW(), INTERVAL 7 DAY)
+	    ");
+	    $stmt->execute([$courseId]);
+	    $activeCount = $stmt->fetchColumn();
+	} catch (Exception $e) {
     $activeCount = 0;
 }
 
-// 3. Top Students (by completion rate)
-$topStudents = [];
-try {
-    $stmt = $db->prepare("
-        SELECT 
-            u.first_name, 
-            u.last_name, 
-            u.email,
-            COALESCE(e.progress_percentage, 0) as completion_rate,
-            p.last_accessed
-        FROM enrollments e
-        JOIN users u ON e.student_id = u.id
-        LEFT JOIN progress p ON e.id = p.enrollment_id
-        WHERE e.course_id = ?
-        ORDER BY e.progress_percentage DESC, p.last_accessed DESC
-        LIMIT 5
-    ");
-    $stmt->execute([$courseId]);
-    $topStudents = $stmt->fetchAll();
-} catch (Exception $e) {
+	// 3. Top Students (by completion rate)
+	$topStudents = [];
+	try {
+	    $stmt = $db->prepare("
+	        SELECT 
+	            u.first_name, 
+	            u.last_name, 
+	            u.email,
+	            COALESCE(e.progress_percentage, 0) as completion_rate,
+	            e.last_accessed
+	        FROM enrollments e
+	        JOIN users u ON e.student_id = u.id
+	        WHERE e.course_id = ?
+	        ORDER BY e.progress_percentage DESC, e.last_accessed DESC
+	        LIMIT 5
+	    ");
+	    $stmt->execute([$courseId]);
+	    $topStudents = $stmt->fetchAll();
+	} catch (Exception $e) {
     $topStudents = [];
 }
 

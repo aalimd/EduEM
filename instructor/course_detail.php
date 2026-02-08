@@ -10,7 +10,7 @@ require_once '../includes/auth.php';
 $user = getCurrentUser();
 
 // Admin can access all instructor functions
-if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
+	if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
     $redirects = [
         'admin' => '../admin/dashboard.php',
         'supervisor' => '../supervisor/dashboard.php',
@@ -18,11 +18,14 @@ if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
         'student' => '../student/dashboard.php'
     ];
     $target = $redirects[$user['role'] ?? 'student'] ?? '../student/dashboard.php';
-    header('Location: ' . $target);
-    exit;
-}
+	    header('Location: ' . $target);
+	    exit;
+	}
 
-$course_id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+	// Enforce full account activation before rendering anything
+	requireFullActivation();
+	
+	$course_id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 
 if (!$course_id) {
     header('Location: courses.php');
@@ -48,13 +51,13 @@ try {
     }
 
     // Get enrollment statistics
-    $stmt = $db->prepare("SELECT COUNT(*) as enrolled FROM enrollments WHERE course_id = ?");
-    $stmt->execute([$course_id]);
-    $enrolled_count = $stmt->fetch()['enrolled'];
-
-    $stmt = $db->prepare("SELECT COUNT(*) as completed FROM progress WHERE course_id = ? AND status = 'completed'");
-    $stmt->execute([$course_id]);
-    $completed_count = $stmt->fetch()['completed'];
+	    $stmt = $db->prepare("SELECT COUNT(*) as enrolled FROM enrollments WHERE course_id = ?");
+	    $stmt->execute([$course_id]);
+	    $enrolled_count = $stmt->fetch()['enrolled'];
+	
+	    $stmt = $db->prepare("SELECT COUNT(*) as completed FROM enrollments WHERE course_id = ? AND completion_status = 'completed'");
+	    $stmt->execute([$course_id]);
+	    $completed_count = $stmt->fetch()['completed'];
 
     $completion_rate = $enrolled_count > 0 ? round(($completed_count / $enrolled_count) * 100, 1) : 0;
 

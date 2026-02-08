@@ -2,7 +2,7 @@
 require_once '../includes/auth.php';
 $user = getCurrentUser();
 // Admin can access all supervisor functions
-if (!$user || ($user['role'] !== 'supervisor' && $user['role'] !== 'admin')) {
+	if (!$user || ($user['role'] !== 'supervisor' && $user['role'] !== 'admin')) {
     $redirects = [
         'admin' => '../admin/dashboard.php',
         'instructor' => '../instructor/dashboard.php',
@@ -10,12 +10,15 @@ if (!$user || ($user['role'] !== 'supervisor' && $user['role'] !== 'admin')) {
         'student' => '../student/dashboard.php'
     ];
     $target = $redirects[$user['role'] ?? 'student'] ?? '../student/dashboard.php';
-    header('Location: ' . $target);
-    exit;
-}
+	    header('Location: ' . $target);
+	    exit;
+	}
 
-$pageTitle = 'Mentors';
-require_once '../includes/header.php';
+	// Enforce full account activation before rendering anything
+	requireFullActivation();
+	
+	$pageTitle = 'Mentors';
+	require_once '../includes/header.php';
 
 try {
     $db = getDB();

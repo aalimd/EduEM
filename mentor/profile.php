@@ -1,8 +1,8 @@
 <?php
-require_once '../includes/auth.php';
-$user = getCurrentUser();
-// Admin can access all mentor functions
-if (!$user || ($user['role'] !== 'mentor' && $user['role'] !== 'admin')) {
+	require_once '../includes/auth.php';
+	$user = getCurrentUser();
+	// Admin can access all mentor functions
+	if (!$user || ($user['role'] !== 'mentor' && $user['role'] !== 'admin')) {
     $redirects = [
         'admin' => '../admin/dashboard.php',
         'instructor' => '../instructor/dashboard.php',
@@ -10,14 +10,16 @@ if (!$user || ($user['role'] !== 'mentor' && $user['role'] !== 'admin')) {
         'student' => '../student/dashboard.php'
     ];
     $target = $redirects[$user['role'] ?? 'student'] ?? '../student/dashboard.php';
-    header('Location: ' . $target);
-    exit;
-}
+	    header('Location: ' . $target);
+	    exit;
+	}
 
-$pageTitle = 'My Profile';
-require_once '../includes/header.php';
+	// Enforce full account activation before rendering anything
+	requireFullActivation();
 
-$user = getCurrentUser();
+	$pageTitle = 'My Profile';
+
+	$user = getCurrentUser();
 
 // Get CSRF token
 $csrf_token = $_SESSION['csrf_token'] ?? '';
@@ -33,7 +35,7 @@ try {
 }
 
 // Handle form submissions
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+	if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Validate CSRF token
     if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
         $error = 'Security validation failed. Please try again.';
@@ -141,8 +143,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = "Error updating profile.";
         }
     }
-}
-?>
+	}
+
+	require_once '../includes/header.php';
+	?>
 
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
     <div class="bg-white rounded-lg shadow overflow-hidden">

@@ -48,18 +48,40 @@ try {
     // Get active courses count (simplified)
     $stmt = $db->query("SELECT COUNT(*) as count FROM courses WHERE is_active = 1");
     $result = $stmt->fetch();
-    $activeCourses = $result ? (int) $result['count'] : 0;
-
-    // Get pending reviews count (simplified)
-    $stmt = $db->prepare("SELECT COUNT(*) as count FROM progress p JOIN enrollments e ON p.enrollment_id = e.id JOIN mentor_assignments ma ON ma.student_id = e.student_id WHERE ma.mentor_id = ? AND p.status = 'completed' AND (p.reviewed = 0 OR p.reviewed IS NULL)");
-    $stmt->execute([$user['id']]);
-    $result = $stmt->fetch();
-    $pendingReviews = $result ? (int) $result['count'] : 0;
-
-    // Get recent activities (last 10 student assignments)
-    $stmt = $db->prepare("SELECT u.username, u.first_name, u.last_name, c.title as course_title, ma.assignment_date FROM mentor_assignments ma JOIN users u ON ma.student_id = u.id JOIN courses c ON ma.course_id = c.id WHERE ma.mentor_id = ? ORDER BY ma.assignment_date DESC LIMIT 10");
-    $stmt->execute([$user['id']]);
-    $recentActivities = $stmt->fetchAll();
+	    $activeCourses = $result ? (int) $result['count'] : 0;
+	
+	    // Get pending reviews count (simplified)
+	    // NOTE: No explicit "review" tracking exists in the current schema.
+	    // Treat recent course completions for assigned students as items that may need review.
+	    $stmt = $db->prepare("
+	        SELECT COUNT(*) as count
+	        FROM mentor_assignments ma
+	        JOIN enrollments e ON ma.student_id = e.student_id
+	        WHERE ma.mentor_id = ?
+	          AND e.completion_status = 'completed'
+	          AND e.completion_date >= DATE_SUB(NOW(), INTERVAL 30 DAY)
+	    ");
+	    $stmt->execute([$user['id']]);
+	    $result = $stmt->fetch();
+	    $pendingReviews = $result ? (int) $result['count'] : 0;
+	
+	    // Get recent activities (last 10 student assignments)
+	    $stmt = $db->prepare("
+	        SELECT
+	            u.username,
+	            u.first_name,
+	            u.last_name,
+	            COALESCE(c.title, 'Student Assignment') as course_title,
+	            ma.assignment_date
+	        FROM mentor_assignments ma
+	        JOIN users u ON ma.student_id = u.id
+	        LEFT JOIN courses c ON ma.course_id = c.id
+	        WHERE ma.mentor_id = ?
+	        ORDER BY ma.assignment_date DESC
+	        LIMIT 10
+	    ");
+	    $stmt->execute([$user['id']]);
+	    $recentActivities = $stmt->fetchAll();
 
 } catch (PDOException $e) {
     error_log("Database error in mentor dashboard: " . $e->getMessage());

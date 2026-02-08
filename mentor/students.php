@@ -14,26 +14,35 @@ if (!$user || ($user['role'] !== 'mentor' && $user['role'] !== 'admin')) {
     exit;
 }
 
-$pageTitle = 'My Students';
-require_once '../includes/header.php';
+	$pageTitle = 'My Students';
+	// Enforce full account activation before rendering anything
+	requireFullActivation();
+	
+	require_once '../includes/header.php';
 
 $user = getCurrentUser();
 
-try {
-    $db = getDB();
-
-    // Get assigned students with their progress
-    $stmt = $db->prepare("SELECT u.id, u.first_name, u.last_name, u.email, COUNT(e.id) as enrolled_courses, SUM(CASE WHEN p.status = 'completed' THEN 1 ELSE 0 END) as completed_courses FROM mentor_assignments ma JOIN users u ON ma.student_id = u.id LEFT JOIN enrollments e ON u.id = e.student_id LEFT JOIN (
-                SELECT p1.enrollment_id, p1.status
-                FROM progress p1
-                WHERE p1.id = (
-                    SELECT MAX(p2.id)
-                    FROM progress p2
-                    WHERE p2.enrollment_id = p1.enrollment_id
-                )
-            ) p ON e.id = p.enrollment_id WHERE ma.mentor_id = ? GROUP BY u.id, u.first_name, u.last_name, u.email ORDER BY u.first_name, u.last_name");
-    $stmt->execute([$user['id']]);
-    $students = $stmt->fetchAll();
+	try {
+	    $db = getDB();
+	
+	    // Get assigned students with their progress
+	    $stmt = $db->prepare("
+	        SELECT
+	            u.id,
+	            u.first_name,
+	            u.last_name,
+	            u.email,
+	            COUNT(DISTINCT e.course_id) as enrolled_courses,
+	            COUNT(DISTINCT CASE WHEN e.completion_status = 'completed' THEN e.course_id END) as completed_courses
+	        FROM mentor_assignments ma
+	        JOIN users u ON ma.student_id = u.id
+	        LEFT JOIN enrollments e ON u.id = e.student_id
+	        WHERE ma.mentor_id = ?
+	        GROUP BY u.id, u.first_name, u.last_name, u.email
+	        ORDER BY u.first_name, u.last_name
+	    ");
+	    $stmt->execute([$user['id']]);
+	    $students = $stmt->fetchAll();
 
 } catch (PDOException $e) {
     $error = "Error loading students.";

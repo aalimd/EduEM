@@ -2,7 +2,7 @@
 require_once '../includes/auth.php';
 $user = getCurrentUser();
 // Admin can access all supervisor functions
-if (!$user || ($user['role'] !== 'supervisor' && $user['role'] !== 'admin')) {
+	if (!$user || ($user['role'] !== 'supervisor' && $user['role'] !== 'admin')) {
     $redirects = [
         'admin' => '../admin/dashboard.php',
         'instructor' => '../instructor/dashboard.php',
@@ -10,12 +10,15 @@ if (!$user || ($user['role'] !== 'supervisor' && $user['role'] !== 'admin')) {
         'student' => '../student/dashboard.php'
     ];
     $target = $redirects[$user['role'] ?? 'student'] ?? '../student/dashboard.php';
-    header('Location: ' . $target);
-    exit;
-}
+	    header('Location: ' . $target);
+	    exit;
+	}
 
-$pageTitle = 'Progress Reports';
-require_once '../includes/header.php';
+	$pageTitle = 'Progress Reports';
+	// Enforce full account activation before rendering anything
+	requireFullActivation();
+
+	require_once '../includes/header.php';
 
 try {
     $db = getDB();
@@ -25,32 +28,34 @@ try {
     $stmt->execute();
     $totalStudents = $stmt->fetch()['total_students'];
 
-    $stmt = $db->prepare("SELECT COUNT(DISTINCT enrollment_id) as completed_students FROM (
-                SELECT p1.enrollment_id
-                FROM progress p1
-                WHERE p1.id = (
-                    SELECT MAX(p2.id)
-                    FROM progress p2
-                    WHERE p2.enrollment_id = p1.enrollment_id
-                ) AND p1.status = 'completed'
-            ) AS completed_progress");
-    $stmt->execute();
-    $completedStudents = $stmt->fetch()['completed_students'];
+	    $stmt = $db->prepare("
+	        SELECT COUNT(DISTINCT e.student_id) as completed_students
+	        FROM enrollments e
+	        JOIN users u ON e.student_id = u.id
+	        WHERE u.role = 'student'
+	          AND u.is_active = 1
+	          AND e.completion_status = 'completed'
+	    ");
+	    $stmt->execute();
+	    $completedStudents = $stmt->fetch()['completed_students'];
 
     $completionRate = $totalStudents > 0 ? round(($completedStudents / $totalStudents) * 100, 1) : 0;
 
-    // Get recent completions
-    $stmt = $db->prepare("SELECT u.first_name, u.last_name, c.title, p.completion_date FROM (
-                SELECT p1.enrollment_id, p1.status, p1.completion_date
-                FROM progress p1
-                WHERE p1.id = (
-                    SELECT MAX(p2.id)
-                    FROM progress p2
-                    WHERE p2.enrollment_id = p1.enrollment_id
-                )
-            ) p JOIN enrollments e ON p.enrollment_id = e.id JOIN users u ON e.student_id = u.id JOIN courses c ON e.course_id = c.id WHERE p.status = 'completed' ORDER BY p.completion_date DESC LIMIT 10");
-    $stmt->execute();
-    $recentCompletions = $stmt->fetchAll();
+	    // Get recent completions
+	    $stmt = $db->prepare("
+	        SELECT u.first_name, u.last_name, c.title, e.completion_date
+	        FROM enrollments e
+	        JOIN users u ON e.student_id = u.id
+	        JOIN courses c ON e.course_id = c.id
+	        WHERE u.role = 'student'
+	          AND u.is_active = 1
+	          AND e.completion_status = 'completed'
+	          AND e.completion_date IS NOT NULL
+	        ORDER BY e.completion_date DESC
+	        LIMIT 10
+	    ");
+	    $stmt->execute();
+	    $recentCompletions = $stmt->fetchAll();
 
 } catch (PDOException $e) {
     $error = "Error loading progress reports.";

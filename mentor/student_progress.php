@@ -14,13 +14,18 @@ if (!$user || ($user['role'] !== 'mentor' && $user['role'] !== 'admin')) {
     exit;
 }
 
-$pageTitle = 'Student Progress';
-require_once '../includes/header.php';
-
-$user = getCurrentUser();
-
-// Get student ID from URL parameter
-$student_id = isset($_GET['student_id']) ? (int) $_GET['student_id'] : 0;
+	$pageTitle = 'Student Progress';
+	// Enforce full account activation before rendering anything
+	requireFullActivation();
+	
+	$user = getCurrentUser();
+	
+	// Get student ID from URL parameter
+	$student_id = isset($_GET['student_id']) ? (int) $_GET['student_id'] : 0;
+	if ($student_id <= 0) {
+	    header('Location: students.php');
+	    exit;
+	}
 
 // Verify that this student is assigned to the current mentor
 try {
@@ -36,42 +41,41 @@ try {
         exit;
     }
 
-    // Get student's progress (based on enrollments to show all courses)
-    $stmt = $db->prepare("
-        SELECT c.title, c.directory_name, e.enrollment_date, 
-               p.completed, p.completion_date, p.last_accessed, p.status
-        FROM enrollments e 
-        JOIN courses c ON e.course_id = c.id 
-        LEFT JOIN (
-            SELECT p1.enrollment_id, p1.completed, p1.completion_date, p1.last_accessed, p1.status
-            FROM progress p1
-            WHERE p1.id = (
-                SELECT MAX(p2.id)
-                FROM progress p2
-                WHERE p2.enrollment_id = p1.enrollment_id
-            )
-        ) p ON e.id = p.enrollment_id
-        WHERE e.student_id = ? 
-        ORDER BY e.enrollment_date DESC
-    ");
-    $stmt->execute([$student_id]);
-    $progressData = $stmt->fetchAll();
+	    // Get student's progress (based on enrollments to show all courses)
+	    $stmt = $db->prepare("
+	        SELECT
+	            c.title,
+	            c.directory_name,
+	            e.enrollment_date,
+	            e.completion_status,
+	            e.completion_date,
+	            e.last_accessed,
+	            COALESCE(e.progress_percentage, 0) as progress_percentage
+	        FROM enrollments e 
+	        JOIN courses c ON e.course_id = c.id 
+	        WHERE e.student_id = ? 
+	        ORDER BY e.enrollment_date DESC
+	    ");
+	    $stmt->execute([$student_id]);
+	    $progressData = $stmt->fetchAll();
 
     // Calculate completion percentage
-    $totalCourses = count($progressData);
-    $completedCourses = 0;
-    foreach ($progressData as $progress) {
-        if (!empty($progress['completed']) || (!empty($progress['status']) && $progress['status'] === 'completed')) {
-            $completedCourses++;
-        }
-    }
+	    $totalCourses = count($progressData);
+	    $completedCourses = 0;
+	    foreach ($progressData as $progress) {
+	        if (($progress['completion_status'] ?? '') === 'completed') {
+	            $completedCourses++;
+	        }
+	    }
 
     $completionPercentage = $totalCourses > 0 ? round(($completedCourses / $totalCourses) * 100) : 0;
 
-} catch (PDOException $e) {
-    $error = "Error loading student progress.";
-}
-?>
+	} catch (PDOException $e) {
+	    $error = "Error loading student progress.";
+	}
+
+	require_once '../includes/header.php';
+	?>
 
 <div class="mb-6">
     <div class="flex justify-between items-start">
@@ -156,25 +160,25 @@ try {
                                 </p>
                             </div>
                         </div>
-                        <div class="flex items-center">
-                            <?php if (!empty($progress['completed']) || (!empty($progress['status']) && $progress['status'] === 'completed')): ?>
-                                <span
-                                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                    <i class="fas fa-check-circle mr-1"></i>
-                                    Completed
-                                </span>
-                                <span class="ml-3 text-xs text-gray-500">
-                                    <?php echo date('M j, Y', strtotime($progress['completion_date'])); ?>
-                                </span>
-                            <?php else: ?>
-                                <span
-                                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
-                                    <i class="fas fa-clock mr-1"></i>
-                                    <?php echo !empty($progress['last_accessed']) ? 'In Progress' : 'Not Started'; ?>
-                                </span>
-                                <?php if (!empty($progress['last_accessed'])): ?>
-                                    <span class="ml-3 text-xs text-gray-500">
-                                        Last: <?php echo date('M j, Y g:i A', strtotime($progress['last_accessed'])); ?>
+	                        <div class="flex items-center">
+	                            <?php if (($progress['completion_status'] ?? '') === 'completed'): ?>
+	                                <span
+	                                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+	                                    <i class="fas fa-check-circle mr-1"></i>
+	                                    Completed
+	                                </span>
+	                                <span class="ml-3 text-xs text-gray-500">
+	                                    <?php echo !empty($progress['completion_date']) ? date('M j, Y', strtotime($progress['completion_date'])) : ''; ?>
+	                                </span>
+	                            <?php else: ?>
+	                                <span
+	                                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+	                                    <i class="fas fa-clock mr-1"></i>
+	                                    <?php echo ($progress['completion_status'] ?? '') === 'in_progress' ? 'In Progress' : 'Not Started'; ?>
+	                                </span>
+	                                <?php if (!empty($progress['last_accessed'])): ?>
+	                                    <span class="ml-3 text-xs text-gray-500">
+	                                        Last: <?php echo date('M j, Y g:i A', strtotime($progress['last_accessed'])); ?>
                                     </span>
                                 <?php endif; ?>
                             <?php endif; ?>

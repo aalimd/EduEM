@@ -7,13 +7,12 @@
 // CRITICAL: Load essential files first
 require_once '../config/env.php';
 require_once '../includes/session_manager.php';
-require_once '../includes/auth.php';
-
-SessionManager::initialize();
-requireFullActivation();
-
-// Get user first, then check role
-$user = getCurrentUser();
+	require_once '../includes/auth.php';
+	
+	SessionManager::initialize();
+	
+	// Get user first, then check role
+	$user = getCurrentUser();
 
 // Admin can access all instructor functions
 if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
@@ -24,14 +23,16 @@ if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
         'student' => '../student/dashboard.php'
     ];
     $target = $redirects[$user['role'] ?? 'student'] ?? '../student/dashboard.php';
-    header('Location: ' . $target);
-    exit;
-}
+	    header('Location: ' . $target);
+	    exit;
+	}
 
-$pageTitle = 'My Profile';
-require_once '../includes/header.php';
-
-$user = getCurrentUser();
+	// Enforce full account activation before rendering anything
+	requireFullActivation();
+	
+	$pageTitle = 'My Profile';
+	
+	$user = getCurrentUser();
 
 // Get CSRF token
 $csrf_token = $_SESSION['csrf_token'] ?? '';
@@ -75,7 +76,7 @@ try {
 }
 
 // Handle profile update
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+	if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Validate CSRF token
     if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
         $error = 'Security validation failed. Please try again.';
@@ -150,8 +151,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
-}
-?>
+	}
+
+	require_once '../includes/header.php';
+	?>
 
 <div class="max-w-4xl mx-auto px-4 py-8">
     <div class="mb-8">
