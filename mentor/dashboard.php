@@ -39,11 +39,11 @@ $recentActivities = [];
 try {
     $db = getDB();
 
-    // Get assigned students count
-    $stmt = $db->prepare("SELECT COUNT(*) as count FROM mentor_assignments WHERE mentor_id = ?");
-    $stmt->execute([$user['id']]);
-    $result = $stmt->fetch();
-    $assignedStudents = $result ? (int) $result['count'] : 0;
+	    // Get assigned students count
+	    $stmt = $db->prepare("SELECT COUNT(DISTINCT student_id) as count FROM mentor_assignments WHERE mentor_id = ?");
+	    $stmt->execute([$user['id']]);
+	    $result = $stmt->fetch();
+	    $assignedStudents = $result ? (int) $result['count'] : 0;
 
     // Get active courses count (simplified)
     $stmt = $db->query("SELECT COUNT(*) as count FROM courses WHERE is_active = 1");
