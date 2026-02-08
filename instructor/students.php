@@ -128,8 +128,8 @@ try {
                                         <i class="fas fa-eye mr-1"></i>View Details
                                     </a>
                                     <?php if ($student['completed_courses'] > 0): ?>
-                                        <a href="../certificates/generate.php?course_id=1&student_id=<?php echo $student['id']; ?>"
-                                            target="_blank" class="text-green-600 hover:text-green-900">
+                                        <a href="student_detail.php?id=<?php echo $student['id']; ?>#certificates"
+                                            class="text-green-600 hover:text-green-900">
                                             <i class="fas fa-certificate mr-1"></i>Certificates
                                         </a>
                                     <?php endif; ?>

@@ -64,7 +64,7 @@ try {
             c.title,
             e.enrollment_date,
             e.completion_status,
-            p.completion_rate,
+            COALESCE(e.progress_percentage, 0) as completion_rate,
             p.last_accessed,
             p.completed_lessons
         FROM enrollments e

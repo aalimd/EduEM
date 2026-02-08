@@ -93,13 +93,13 @@ try {
             u.first_name, 
             u.last_name, 
             u.email,
-            p.completion_rate,
+            COALESCE(e.progress_percentage, 0) as completion_rate,
             p.last_accessed
         FROM enrollments e
         JOIN users u ON e.student_id = u.id
         LEFT JOIN progress p ON e.id = p.enrollment_id
         WHERE e.course_id = ?
-        ORDER BY p.completion_rate DESC, p.last_accessed DESC
+        ORDER BY e.progress_percentage DESC, p.last_accessed DESC
         LIMIT 5
     ");
     $stmt->execute([$courseId]);
@@ -214,7 +214,8 @@ try {
                                     </span>
                                     <div class="ml-4">
                                         <p class="text-sm font-medium text-gray-900">
-                                            <?php echo htmlspecialchars($s['first_name'] . ' ' . $s['last_name']); ?></p>
+                                            <?php echo htmlspecialchars($s['first_name'] . ' ' . $s['last_name']); ?>
+                                        </p>
                                         <p class="text-xs text-gray-500"><?php echo htmlspecialchars($s['email']); ?></p>
                                     </div>
                                 </div>
