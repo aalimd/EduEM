@@ -15,17 +15,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 require_once '../bootstrap.php';
 
+header('Content-Type: application/json; charset=utf-8');
+header('X-Content-Type-Options: nosniff');
+
 // Get action from query parameter or POST data
 $action = $_GET['action'] ?? $_POST['action'] ?? '';
+$mutatingActions = ['enroll', 'unenroll'];
+if (in_array($action, $mutatingActions, true) && (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST')) {
+    http_response_code(405);
+    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    exit;
+}
 
 try {
-    // Check authentication for most actions
-    if (!in_array($action, ['health_check'])) {
-        if (!SessionManager::isLoggedIn()) {
-            http_response_code(401);
-            echo json_encode(['success' => false, 'message' => 'Authentication required']);
-            exit;
-        }
+    // Require login + full activation for all non-health actions (also enforces CSRF on POST).
+    if (!in_array($action, ['health_check'], true)) {
+        requireFullActivation();
     }
 
     $user = getCurrentUser();
@@ -42,23 +47,18 @@ try {
                 if ($courseId <= 0) {
                     $response = ['success' => false, 'message' => 'Invalid course ID'];
                 } else {
-                    // Validate CSRF token
-                    if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
-                        $response = ['success' => false, 'message' => 'Invalid security token'];
+                    $result = enrollUser((int) $user['id'], $courseId);
+                    if (!$result['success']) {
+                        $response = ['success' => false, 'message' => $result['message']];
                     } else {
-                        $result = enrollUser((int) $user['id'], $courseId);
-                        if (!$result['success']) {
-                            $response = ['success' => false, 'message' => $result['message']];
-                        } else {
-                            $response = [
-                                'success' => true,
-                                'message' => $result['message'],
-                                'course' => [
-                                    'id' => $courseId,
-                                    'title' => $result['course_title'] ?? null
-                                ]
-                            ];
-                        }
+                        $response = [
+                            'success' => true,
+                            'message' => $result['message'],
+                            'course' => [
+                                'id' => $courseId,
+                                'title' => $result['course_title'] ?? null
+                            ]
+                        ];
                     }
                 }
             }
@@ -74,41 +74,36 @@ try {
                 if ($courseId <= 0) {
                     $response = ['success' => false, 'message' => 'Invalid course ID'];
                 } else {
-                    // Validate CSRF token
-                    if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
-                        $response = ['success' => false, 'message' => 'Invalid security token'];
+                    $db = getDB();
+
+                    // Check if enrolled and not completed
+                    $stmt = $db->prepare("SELECT id, completion_status FROM enrollments WHERE student_id = ? AND course_id = ?");
+                    $stmt->execute([$user['id'], $courseId]);
+                    $enrollment = $stmt->fetch();
+
+                    if (!$enrollment) {
+                        $response = ['success' => false, 'message' => 'Not enrolled in this course'];
+                    } elseif ($enrollment['completion_status'] === 'completed') {
+                        $response = ['success' => false, 'message' => 'Cannot unenroll from completed course'];
                     } else {
-                        $db = getDB();
+                        $db->beginTransaction();
 
-                        // Check if enrolled and not completed
-                        $stmt = $db->prepare("SELECT id, completion_status FROM enrollments WHERE student_id = ? AND course_id = ?");
-                        $stmt->execute([$user['id'], $courseId]);
-                        $enrollment = $stmt->fetch();
+                        // Keep unenroll resilient even if FK cascade differs between environments.
+                        $stmt = $db->prepare("DELETE FROM progress WHERE enrollment_id = ?");
+                        $stmt->execute([(int) $enrollment['id']]);
 
-                        if (!$enrollment) {
-                            $response = ['success' => false, 'message' => 'Not enrolled in this course'];
-                        } elseif ($enrollment['completion_status'] === 'completed') {
-                            $response = ['success' => false, 'message' => 'Cannot unenroll from completed course'];
+                        $stmt = $db->prepare("DELETE FROM enrollments WHERE id = ?");
+                        $stmt->execute([(int) $enrollment['id']]);
+
+                        if ($stmt->rowCount() > 0) {
+                            $db->commit();
+                            $response = [
+                                'success' => true,
+                                'message' => 'Successfully unenrolled from course'
+                            ];
                         } else {
-                            $db->beginTransaction();
-
-                            // Keep unenroll resilient even if FK cascade differs between environments.
-                            $stmt = $db->prepare("DELETE FROM progress WHERE enrollment_id = ?");
-                            $stmt->execute([(int) $enrollment['id']]);
-
-                            $stmt = $db->prepare("DELETE FROM enrollments WHERE id = ?");
-                            $stmt->execute([(int) $enrollment['id']]);
-
-                            if ($stmt->rowCount() > 0) {
-                                $db->commit();
-                                $response = [
-                                    'success' => true,
-                                    'message' => 'Successfully unenrolled from course'
-                                ];
-                            } else {
-                                $db->rollBack();
-                                $response = ['success' => false, 'message' => 'Failed to unenroll from course'];
-                            }
+                            $db->rollBack();
+                            $response = ['success' => false, 'message' => 'Failed to unenroll from course'];
                         }
                     }
                 }

@@ -4,13 +4,17 @@
  * Returns details about a specific course for editing
  */
 
-require_once '../includes/auth.php';
+require_once __DIR__ . '/../bootstrap.php';
 checkRole('admin');
+requireFullActivation();
+
+header('Content-Type: application/json; charset=utf-8');
+header('X-Content-Type-Options: nosniff');
 
 // Get course ID from POST or GET
-$courseId = $_POST['course_id'] ?? $_GET['course_id'] ?? null;
+$courseId = (int) ($_POST['course_id'] ?? $_GET['course_id'] ?? 0);
 
-if (!$courseId) {
+if ($courseId <= 0) {
     http_response_code(400);
     echo json_encode(['success' => false, 'message' => 'Course ID required']);
     exit;
@@ -39,8 +43,8 @@ try {
     $stmt = $db->prepare("
         SELECT
             COUNT(*) as total_enrollments,
-            COUNT(CASE WHEN status = 'completed' THEN 1 END) as completed_enrollments,
-            COUNT(CASE WHEN status = 'in_progress' THEN 1 END) as in_progress_enrollments,
+            COUNT(CASE WHEN completion_status = 'completed' THEN 1 END) as completed_enrollments,
+            COUNT(CASE WHEN completion_status = 'in_progress' THEN 1 END) as in_progress_enrollments,
             AVG(CASE WHEN completion_date IS NOT NULL THEN DATEDIFF(completion_date, enrollment_date) END) as avg_completion_days
         FROM enrollments
         WHERE course_id = ?

@@ -29,7 +29,8 @@ if (function_exists('getCurrentUser')) {
 }
 
 // CSRF token
-$csrf_token = $_SESSION['csrf_token'] ?? '';
+// Always ensure a CSRF token exists for any rendered page (used by forms and AJAX).
+$csrf_token = generateCSRFToken();
 
 // Enhanced security headers
 header("Cache-Control: no-cache, no-store, must-revalidate, max-age=0");
@@ -121,7 +122,120 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
         content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
     <meta name="format-detection" content="telephone=no">
     <meta name="base-path" content="<?php echo htmlspecialchars($baseUrlPath); ?>">
+    <meta name="csrf-token" content="<?php echo htmlspecialchars($csrf_token); ?>">
     <title><?php echo htmlspecialchars($pageTitle); ?></title>
+
+    <script>
+        // CSRF helper:
+        // - Injects csrf_token into all POST forms (even if a page forgot to add the hidden input).
+        // - Adds X-CSRF-Token header to same-origin fetch() requests.
+        (function () {
+            try {
+                var meta = document.querySelector('meta[name="csrf-token"]');
+                var token = meta ? meta.getAttribute('content') : '';
+                if (!token) return;
+
+                function ensureFormToken(form) {
+                    if (!form || form.nodeName !== 'FORM') return;
+                    var method = (form.getAttribute('method') || 'get').toLowerCase();
+                    if (method !== 'post') return;
+                    if (form.querySelector('input[name="csrf_token"]')) return;
+                    var input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'csrf_token';
+                    input.value = token;
+                    form.appendChild(input);
+                }
+
+                // Inject immediately for existing forms.
+                document.addEventListener('DOMContentLoaded', function () {
+                    document.querySelectorAll('form[method="post"]').forEach(ensureFormToken);
+                });
+
+                // Also ensure token exists at submit time (covers dynamically-added forms).
+                document.addEventListener('submit', function (e) {
+                    try { ensureFormToken(e.target); } catch (_) { }
+                }, true);
+
+                // Patch fetch to include CSRF token for same-origin calls.
+                if (window.fetch) {
+                    var originalFetch = window.fetch;
+                    window.fetch = function (input, init) {
+                        init = init || {};
+
+                        // Resolve request URL.
+                        var url = '';
+                        if (typeof input === 'string') url = input;
+                        else if (input && typeof input.url === 'string') url = input.url;
+
+                        // Only attach token to same-origin requests.
+                        var sameOrigin = true;
+                        try {
+                            if (url && /^https?:/i.test(url)) {
+                                sameOrigin = (new URL(url, window.location.href)).origin === window.location.origin;
+                            }
+                        } catch (_) { }
+                        if (!sameOrigin) {
+                            return originalFetch(input, init);
+                        }
+
+                        var headers = init.headers || {};
+                        // Normalize headers to plain object if possible.
+                        if (headers instanceof Headers) {
+                            if (!headers.has('X-Requested-With')) {
+                                headers.set('X-Requested-With', 'XMLHttpRequest');
+                            }
+                            headers.set('X-CSRF-Token', token);
+                            init.headers = headers;
+                        } else if (Array.isArray(headers)) {
+                            var hasXrw = headers.some(function (h) { return (h && h[0] && String(h[0]).toLowerCase() === 'x-requested-with'); });
+                            if (!hasXrw) {
+                                headers.push(['X-Requested-With', 'XMLHttpRequest']);
+                            }
+                            headers.push(['X-CSRF-Token', token]);
+                            init.headers = headers;
+                        } else {
+                            if (!headers['X-Requested-With'] && !headers['x-requested-with']) {
+                                headers['X-Requested-With'] = 'XMLHttpRequest';
+                            }
+                            headers['X-CSRF-Token'] = token;
+                            init.headers = headers;
+                        }
+
+                        return originalFetch(input, init);
+                    };
+                }
+
+                // Patch XMLHttpRequest to include CSRF token for same-origin calls.
+                if (window.XMLHttpRequest && window.XMLHttpRequest.prototype) {
+                    var origOpen = window.XMLHttpRequest.prototype.open;
+                    var origSend = window.XMLHttpRequest.prototype.send;
+
+                    window.XMLHttpRequest.prototype.open = function (method, url) {
+                        try { this._csrfUrl = url; } catch (_) { }
+                        return origOpen.apply(this, arguments);
+                    };
+
+                    window.XMLHttpRequest.prototype.send = function (body) {
+                        try {
+                            var url = this._csrfUrl || '';
+                            var sameOrigin = true;
+                            if (url && /^https?:/i.test(url)) {
+                                sameOrigin = (new URL(url, window.location.href)).origin === window.location.origin;
+                            }
+                            if (sameOrigin) {
+                                try { this.setRequestHeader('X-Requested-With', 'XMLHttpRequest'); } catch (_) { }
+                                this.setRequestHeader('X-CSRF-Token', token);
+                            }
+                        } catch (_) { }
+                        return origSend.apply(this, arguments);
+                    };
+                }
+            } catch (_) {
+                // Never break page load due to CSRF helper issues.
+            }
+        })();
+    </script>
 
     <script>
         (function () {

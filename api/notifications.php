@@ -16,13 +16,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 require_once '../config/env.php';
 require_once '../includes/session_manager.php';
 require_once '../includes/auth.php';
+require_once '../includes/csrf.php';
 require_once '../includes/notifications.php';
+
+header('Content-Type: application/json; charset=utf-8');
+header('X-Content-Type-Options: nosniff');
 
 // Initialize session
 SessionManager::initialize();
 
 // Get action from query parameter or POST data
 $action = $_GET['action'] ?? $_POST['action'] ?? '';
+
+// Mutating actions must be POST + CSRF.
+$mutatingActions = ['mark_read', 'mark_all_read', 'delete', 'create', 'broadcast'];
+$isMutating = in_array($action, $mutatingActions, true);
+if ($isMutating) {
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+        http_response_code(405);
+        echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+        exit;
+    }
+    // Enforce CSRF (supports csrf_token field and X-CSRF-Token header).
+    requireCSRFToken();
+}
 
 try {
     // Check authentication for most actions
@@ -96,7 +113,7 @@ try {
             if (!$user) {
                 $response = ['success' => false, 'message' => 'User not authenticated'];
             } else {
-                $notificationId = (int)($_POST['id'] ?? $_GET['id'] ?? 0);
+                $notificationId = (int)($_POST['id'] ?? 0);
 
                 if ($notificationId <= 0) {
                     $response = ['success' => false, 'message' => 'Invalid notification ID'];
@@ -130,7 +147,7 @@ try {
             if (!$user) {
                 $response = ['success' => false, 'message' => 'User not authenticated'];
             } else {
-                $notificationId = (int)($_POST['id'] ?? $_GET['id'] ?? 0);
+                $notificationId = (int)($_POST['id'] ?? 0);
 
                 if ($notificationId <= 0) {
                     $response = ['success' => false, 'message' => 'Invalid notification ID'];

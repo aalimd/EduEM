@@ -1,0 +1,4 @@
+# Security: backups must never be web-accessible (even if directory listing is disabled).
+Options -Indexes -MultiViews
+Require all denied
+

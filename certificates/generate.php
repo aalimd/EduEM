@@ -17,7 +17,7 @@ $course_id = isset($_GET['course_id']) ? (int) $_GET['course_id'] : 0;
 $student_id = isset($_GET['student_id']) ? (int) $_GET['student_id'] : $user['id'];
 
 // Verify user has permission to view this certificate
-if ($user['role'] !== 'admin' && $user['role'] !== 'instructor' && $student_id !== $user['id']) {
+if ($user['role'] !== 'admin' && $user['role'] !== 'supervisor' && $user['role'] !== 'instructor' && $student_id !== $user['id']) {
     die('Access denied');
 }
 
@@ -41,7 +41,7 @@ if ($cert_id > 0) {
     }
 
     // Verify access
-    if ($user['role'] !== 'admin' && $certificate['user_id'] !== $user['id']) {
+    if ($user['role'] !== 'admin' && $user['role'] !== 'supervisor' && $certificate['user_id'] !== $user['id']) {
         if ($user['role'] === 'instructor') {
             $stmt = $db->prepare("SELECT id FROM courses WHERE id = ? AND instructor_id = ?");
             $stmt->execute([$certificate['course_id'], $user['id']]);

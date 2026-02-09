@@ -1,0 +1,4 @@
+# Security: temp files can include session data and other secrets. Block all web access.
+Options -Indexes -MultiViews
+Require all denied
+

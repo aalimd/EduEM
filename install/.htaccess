@@ -1,0 +1,18 @@
+# Security: restrict direct access to installer support scripts.
+# The installer UI uses index.php + style.css and makes AJAX calls to install_helper.php.
+Options -Indexes -MultiViews
+
+# Deny everything in this folder by default
+Require all denied
+
+# Allow only the installer entrypoints/assets
+<Files "index.php">
+  Require all granted
+</Files>
+<Files "install_helper.php">
+  Require all granted
+</Files>
+<Files "style.css">
+  Require all granted
+</Files>
+

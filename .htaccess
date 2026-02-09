@@ -62,7 +62,9 @@ Options -Indexes -MultiViews
   RewriteCond %{REQUEST_METHOD} =HEAD
   RewriteCond %{REQUEST_URI} !/courses/ [NC]
   RewriteCond %{THE_REQUEST} \s/([^\s?]+)\.php[?\s] [NC]
-  RewriteRule ^ %{ENV:BASE}%1 [R=301,L]
+  # %1 already contains the full requested path (e.g. "EduBasic/admin/dashboard" on localhost),
+  # so do not prefix with BASE or it becomes /EduBasic/EduBasic/...
+  RewriteRule ^ /%1 [R=301,L]
 
   # Internally rewrite clean -> .php (when file exists)
   RewriteCond %{REQUEST_URI} !/courses/ [NC]

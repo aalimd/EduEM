@@ -4,26 +4,29 @@
  * Handles fetching and updating course assignments to subscription plans
  */
 
-require_once '../includes/auth.php';
-require_once '../includes/subscription_functions.php';
-require_once '../config/db.php';
+require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../includes/subscription_functions.php';
 
-// Ensure user is admin - use the proper session variables
-if (!isset($_SESSION['user_id']) || !isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
+header('Content-Type: application/json; charset=utf-8');
+header('X-Content-Type-Options: nosniff');
+
+// Enforce full account activation and CSRF for POST requests.
+requireFullActivation();
+
+// Ensure user is admin (return JSON, do not redirect).
+$user = getCurrentUser();
+if (!$user || ($user['role'] ?? '') !== 'admin') {
     http_response_code(403);
     echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
     exit;
 }
 
-header('Content-Type: application/json');
-
-$action = $_REQUEST['action'] ?? '';
+$action = (string) ($_GET['action'] ?? $_POST['action'] ?? '');
 $mutatingActions = ['assign_course', 'remove_course', 'set_course_access', 'sync_plan_courses', 'toggle_course_plan', 'set_course_plan_access'];
 if (in_array($action, $mutatingActions, true)) {
-    $csrfToken = $_POST['csrf_token'] ?? '';
-    if (!isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $csrfToken)) {
-        http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Invalid CSRF token']);
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+        http_response_code(405);
+        echo json_encode(['success' => false, 'message' => 'Method not allowed']);
         exit;
     }
 }
@@ -68,7 +71,7 @@ try {
             break;
 
         case 'get_plan_courses':
-            $planId = intval($_REQUEST['plan_id'] ?? 0);
+            $planId = (int) ($_GET['plan_id'] ?? $_POST['plan_id'] ?? 0);
             if (!$planId) {
                 throw new Exception('Plan ID is required');
             }
@@ -81,7 +84,7 @@ try {
             break;
 
         case 'get_course_plans':
-            $courseId = intval($_REQUEST['course_id'] ?? 0);
+            $courseId = (int) ($_GET['course_id'] ?? $_POST['course_id'] ?? 0);
             if (!$courseId) {
                 throw new Exception('Course ID is required');
             }
@@ -188,7 +191,7 @@ try {
             break;
 
         case 'search_courses':
-            $search = trim($_REQUEST['search'] ?? '');
+            $search = trim((string) ($_GET['search'] ?? $_POST['search'] ?? ''));
             $db = getDB();
 
             $stmt = $db->prepare("

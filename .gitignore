@@ -7,11 +7,15 @@ config/.env.*
 !config/.env.example
 
 # Runtime/storage artifacts
-logs/
-tmp/
-uploads/
-backups/
-release/
+logs/*
+tmp/*
+uploads/*
+backups/*
+release/*
+!logs/.htaccess
+!tmp/.htaccess
+!uploads/.htaccess
+!backups/.htaccess
 
 # Dependency/build artifacts
 node_modules/

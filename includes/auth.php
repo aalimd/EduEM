@@ -5,6 +5,7 @@ require_once __DIR__ . '/../config/env.php';
 require_once __DIR__ . '/../includes/hostinger_compatibility.php';
 require_once __DIR__ . '/session_manager.php';
 require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/csrf.php';
 
 /**
  * Check maintenance mode and redirect if enabled (admins can bypass)
@@ -97,6 +98,12 @@ function requireLogin()
         header('Location: ../auth/login.php');
         exit;
     }
+
+    // Enforce CSRF for any authenticated POST request (covers admin/instructor/student actions).
+    // Many pages rely on the global header JS injector, but server-side validation must exist.
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && function_exists('requireCSRFToken')) {
+        requireCSRFToken();
+    }
 }
 
 function requireFullActivation()
@@ -121,6 +128,11 @@ function requireFullActivation()
 
         header('Location: ../auth/login.php');
         exit;
+    }
+
+    // Enforce CSRF for any authenticated POST request.
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && function_exists('requireCSRFToken')) {
+        requireCSRFToken();
     }
 
     // CRITICAL: Force verification for ANY error or uncertain state

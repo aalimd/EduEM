@@ -13,18 +13,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
-require_once '../includes/auth.php';
-require_once '../includes/csrf.php';
+require_once '../bootstrap.php';
+
+header('Content-Type: application/json; charset=utf-8');
+header('X-Content-Type-Options: nosniff');
 
 // Get action from query parameter or POST data
 $action = $_GET['action'] ?? $_POST['action'] ?? '';
+$mutatingActions = ['update_progress', 'mark_completed'];
+if (in_array($action, $mutatingActions, true) && (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST')) {
+    http_response_code(405);
+    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    exit;
+}
 
 try {
-    // Check authentication for all actions
-    if (!SessionManager::isLoggedIn()) {
-        http_response_code(401);
-        echo json_encode(['success' => false, 'message' => 'Authentication required']);
-        exit;
+    // Require login + full activation for all non-health actions (also enforces CSRF on POST).
+    if (!in_array($action, ['health_check'], true)) {
+        requireFullActivation();
     }
 
     $user = getCurrentUser();
@@ -100,39 +106,34 @@ try {
             if ($courseId <= 0) {
                 $response = ['success' => false, 'message' => 'Invalid course ID'];
             } else {
-                // Validate CSRF token
-                if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
-                    $response = ['success' => false, 'message' => 'Invalid security token'];
+                $db = getDB();
+
+                // Verify enrollment
+                $stmt = $db->prepare("SELECT id FROM enrollments WHERE student_id = ? AND course_id = ?");
+                $stmt->execute([$user['id'], $courseId]);
+                $enrollment = $stmt->fetch();
+
+                if (!$enrollment) {
+                    $response = ['success' => false, 'message' => 'Not enrolled in this course'];
                 } else {
-                    $db = getDB();
+                    // Update or insert progress record
+                    $stmt = $db->prepare("
+                        INSERT INTO progress (enrollment_id, student_id, course_id, lesson_id, lesson_title, status, last_accessed)
+                        VALUES (?, ?, ?, ?, ?, 'in_progress', NOW())
+                        ON DUPLICATE KEY UPDATE
+                            last_accessed = NOW(),
+                            lesson_title = VALUES(lesson_title)
+                    ");
+                    $result = $stmt->execute([$enrollment['id'], $user['id'], $courseId, $lessonId, $lessonTitle]);
 
-                    // Verify enrollment
-                    $stmt = $db->prepare("SELECT id FROM enrollments WHERE student_id = ? AND course_id = ?");
-                    $stmt->execute([$user['id'], $courseId]);
-                    $enrollment = $stmt->fetch();
-
-                    if (!$enrollment) {
-                        $response = ['success' => false, 'message' => 'Not enrolled in this course'];
+                    if ($result) {
+                        $response = [
+                            'success' => true,
+                            'message' => 'Progress updated successfully',
+                            'enrollment_id' => $enrollment['id']
+                        ];
                     } else {
-                        // Update or insert progress record
-                        $stmt = $db->prepare("
-                            INSERT INTO progress (enrollment_id, student_id, course_id, lesson_id, lesson_title, status, last_accessed)
-                            VALUES (?, ?, ?, ?, ?, 'in_progress', NOW())
-                            ON DUPLICATE KEY UPDATE
-                                last_accessed = NOW(),
-                                lesson_title = VALUES(lesson_title)
-                        ");
-                        $result = $stmt->execute([$enrollment['id'], $user['id'], $courseId, $lessonId, $lessonTitle]);
-
-                        if ($result) {
-                            $response = [
-                                'success' => true,
-                                'message' => 'Progress updated successfully',
-                                'enrollment_id' => $enrollment['id']
-                            ];
-                        } else {
-                            $response = ['success' => false, 'message' => 'Failed to update progress'];
-                        }
+                        $response = ['success' => false, 'message' => 'Failed to update progress'];
                     }
                 }
             }
@@ -145,27 +146,22 @@ try {
             if ($courseId <= 0) {
                 $response = ['success' => false, 'message' => 'Invalid course ID'];
             } else {
-                // Validate CSRF token
-                if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
-                    $response = ['success' => false, 'message' => 'Invalid security token'];
+                // Use ProgressService for consistent logic
+                require_once '../includes/progress_service.php';
+
+                $db = getDB();
+                $progressService = new ProgressService($db);
+                $result = $progressService->markComplete($user['id'], $courseId);
+
+                if ($result['success']) {
+                    $response = [
+                        'success' => true,
+                        'message' => $result['message'],
+                        'completion_date' => date('c'),
+                        'certificate_generated' => $result['certificate_generated'] ?? false
+                    ];
                 } else {
-                    // Use ProgressService for consistent logic
-                    require_once '../includes/progress_service.php';
-
-                    $db = getDB();
-                    $progressService = new ProgressService($db);
-                    $result = $progressService->markComplete($user['id'], $courseId);
-
-                    if ($result['success']) {
-                        $response = [
-                            'success' => true,
-                            'message' => $result['message'],
-                            'completion_date' => date('c'),
-                            'certificate_generated' => $result['certificate_generated'] ?? false
-                        ];
-                    } else {
-                        $response = ['success' => false, 'message' => $result['message']];
-                    }
+                    $response = ['success' => false, 'message' => $result['message']];
                 }
             }
             break;

@@ -12,6 +12,7 @@ class SessionManager
 {
     private static $initialized = false;
     private static $initializationFailed = false;
+    private const DB_TOUCH_INTERVAL_SECONDS = 60;
 
     /**
      * Initialize secure session configuration
@@ -103,10 +104,18 @@ class SessionManager
                 }
 
                 // Session security settings
+                @ini_set('session.use_strict_mode', 1);
                 ini_set('session.cookie_httponly', 1);
                 ini_set('session.use_only_cookies', 1);
-                ini_set('session.cookie_secure', EnvLoader::isProduction() ? 1 : 0); // HTTPS only in production
-                ini_set('session.cookie_samesite', 'Strict');
+
+                // Use Secure cookies whenever the current request is HTTPS (works behind proxies too).
+                $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ||
+                    (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') ||
+                    (!empty($_SERVER['SERVER_PORT']) && (int) $_SERVER['SERVER_PORT'] === 443);
+                ini_set('session.cookie_secure', $isHttps ? 1 : 0);
+
+                // Lax is compatible with payment/email redirect flows; CSRF is enforced server-side for POST.
+                ini_set('session.cookie_samesite', 'Lax');
                 ini_set('session.gc_maxlifetime', 1800);
                 ini_set('session.cookie_lifetime', 0);
                 ini_set('session.gc_probability', 1);
@@ -177,6 +186,80 @@ class SessionManager
     }
 
     /**
+     * Keep the "sessions" database table in sync with the active PHP session.
+     * This enables admin session monitoring + server-side invalidation.
+     *
+     * Returns false if the DB session was invalidated (e.g., admin revoked it).
+     */
+    private static function touchDbSession($force = false)
+    {
+        // Some entrypoints include SessionManager before db.php is loaded.
+        if (!function_exists('getDB')) {
+            return true;
+        }
+
+        if (!isset($_SESSION['user_id']) || empty($_SESSION['user_id'])) {
+            return true;
+        }
+
+        $now = time();
+        $lastTouch = (int) ($_SESSION['db_session_last_touch'] ?? 0);
+        if (!$force && $lastTouch > 0 && ($now - $lastTouch) < self::DB_TOUCH_INTERVAL_SECONDS) {
+            return true;
+        }
+
+        $userId = (int) $_SESSION['user_id'];
+        $sessionRowId = (int) ($_SESSION['session_id'] ?? 0);
+        $sessionToken = session_id();
+        $ipAddress = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+        $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'unknown';
+
+        try {
+            $db = getDB();
+            if (!$db) {
+                return true;
+            }
+
+            // If we have a DB session id, ensure it's still active.
+            if ($sessionRowId > 0) {
+                $stmt = $db->prepare("SELECT is_active FROM sessions WHERE id = ? AND user_id = ? LIMIT 1");
+                $stmt->execute([$sessionRowId, $userId]);
+                $row = $stmt->fetch(PDO::FETCH_ASSOC);
+                $isActive = $row ? (int) ($row['is_active'] ?? 0) : 0;
+
+                if ($isActive !== 1) {
+                    // Admin invalidated this session (or row was deleted).
+                    self::destroy();
+                    return false;
+                }
+
+                // Update heartbeat and keep token/ip/ua in sync.
+                $stmt = $db->prepare("
+                    UPDATE sessions
+                    SET session_token = ?, ip_address = ?, user_agent = ?, last_activity = NOW(), is_active = 1
+                    WHERE id = ? AND user_id = ?
+                ");
+                $stmt->execute([$sessionToken, $ipAddress, $userAgent, $sessionRowId, $userId]);
+            } else {
+                // Older sessions might not have a DB row yet. Create one.
+                $stmt = $db->prepare("
+                    INSERT INTO sessions (user_id, session_token, ip_address, user_agent, login_time, last_activity, is_active)
+                    VALUES (?, ?, ?, ?, NOW(), NOW(), 1)
+                ");
+                $stmt->execute([$userId, $sessionToken, $ipAddress, $userAgent]);
+                $_SESSION['session_id'] = (int) $db->lastInsertId();
+            }
+
+            $_SESSION['db_session_last_touch'] = $now;
+        } catch (Exception $e) {
+            // Never break auth if session tracking fails.
+            error_log("Session DB sync error: " . $e->getMessage());
+        }
+
+        return true;
+    }
+
+    /**
      * Safely destroy session
      */
     public static function destroy()
@@ -184,6 +267,24 @@ class SessionManager
         if (EnvLoader::isDebug()) {
             error_log("Destroying session");
         }
+
+        // Best-effort: mark DB session inactive (if session tracking is enabled).
+        try {
+            if (function_exists('getDB') && session_status() == PHP_SESSION_ACTIVE) {
+                $sessionRowId = (int) ($_SESSION['session_id'] ?? 0);
+                $userId = (int) ($_SESSION['user_id'] ?? 0);
+                if ($sessionRowId > 0 && $userId > 0) {
+                    $db = getDB();
+                    if ($db) {
+                        $stmt = $db->prepare("UPDATE sessions SET is_active = 0, last_activity = NOW() WHERE id = ? AND user_id = ?");
+                        $stmt->execute([$sessionRowId, $userId]);
+                    }
+                }
+            }
+        } catch (Exception $e) {
+            error_log("Failed to mark DB session inactive: " . $e->getMessage());
+        }
+
         if (session_status() == PHP_SESSION_ACTIVE) {
             $_SESSION = array();
 
@@ -248,6 +349,9 @@ class SessionManager
         }
         self::initialize();
         $isLoggedIn = isset($_SESSION['user_id']) && !empty($_SESSION['user_id']);
+        if ($isLoggedIn) {
+            $isLoggedIn = self::touchDbSession() === true;
+        }
         if (EnvLoader::isDebug()) {
             error_log("isLoggedIn check: " . ($isLoggedIn ? 'true' : 'false'));
         }

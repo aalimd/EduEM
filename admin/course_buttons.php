@@ -25,20 +25,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'])) {
         $error_message = 'Security validation failed.';
     } else {
-        try {
-            switch ($_POST['action']) {
-                case 'add':
-                    $stmt = $db->prepare("
-                        INSERT INTO course_floating_buttons 
-                        (name, title, icon, position, offset_bottom, offset_right, 
-                         background_color, text_color, button_type, action_content, 
+	        try {
+	            switch ($_POST['action']) {
+	                case 'add':
+	                    $name = trim((string) ($_POST['name'] ?? ''));
+	                    if ($name === '') {
+	                        throw new Exception('Name is required.');
+	                    }
+	                    // Prevent duplicates even if the DB unique index is missing.
+	                    $stmt = $db->prepare("SELECT COUNT(*) FROM course_floating_buttons WHERE name = ?");
+	                    $stmt->execute([$name]);
+	                    if ((int) $stmt->fetchColumn() > 0) {
+	                        throw new Exception('A button with this name already exists.');
+	                    }
+	                    $stmt = $db->prepare("
+	                        INSERT INTO course_floating_buttons 
+	                        (name, title, icon, position, offset_bottom, offset_right, 
+	                         background_color, text_color, button_type, action_content, 
                          modal_title, display_order, is_active, show_on_all_courses)
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ");
-                    $stmt->execute([
-                        trim($_POST['name']),
-                        trim($_POST['title']),
-                        trim($_POST['icon']),
+	                    $stmt->execute([
+	                        $name,
+	                        trim($_POST['title']),
+	                        trim($_POST['icon']),
                         $_POST['position'],
                         (int) $_POST['offset_bottom'],
                         (int) $_POST['offset_right'],
@@ -51,13 +61,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                         isset($_POST['is_active']) ? 1 : 0,
                         isset($_POST['show_on_all_courses']) ? 1 : 0
                     ]);
-                    $success_message = 'Button added successfully!';
-                    break;
+	                    $success_message = 'Button added successfully!';
+	                    break;
 
-                case 'update':
-                    $stmt = $db->prepare("
-                        UPDATE course_floating_buttons SET
-                            name = ?, title = ?, icon = ?, position = ?,
+	                case 'update':
+	                    $name = trim((string) ($_POST['name'] ?? ''));
+	                    if ($name === '') {
+	                        throw new Exception('Name is required.');
+	                    }
+	                    $buttonId = (int) ($_POST['button_id'] ?? 0);
+	                    if ($buttonId <= 0) {
+	                        throw new Exception('Invalid button ID.');
+	                    }
+	                    // Prevent duplicates even if the DB unique index is missing.
+	                    $stmt = $db->prepare("SELECT COUNT(*) FROM course_floating_buttons WHERE name = ? AND id != ?");
+	                    $stmt->execute([$name, $buttonId]);
+	                    if ((int) $stmt->fetchColumn() > 0) {
+	                        throw new Exception('A button with this name already exists.');
+	                    }
+	                    $stmt = $db->prepare("
+	                        UPDATE course_floating_buttons SET
+	                            name = ?, title = ?, icon = ?, position = ?,
                             offset_bottom = ?, offset_right = ?,
                             background_color = ?, text_color = ?,
                             button_type = ?, action_content = ?,
@@ -65,10 +89,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                             is_active = ?, show_on_all_courses = ?
                         WHERE id = ?
                     ");
-                    $stmt->execute([
-                        trim($_POST['name']),
-                        trim($_POST['title']),
-                        trim($_POST['icon']),
+	                    $stmt->execute([
+	                        $name,
+	                        trim($_POST['title']),
+	                        trim($_POST['icon']),
                         $_POST['position'],
                         (int) $_POST['offset_bottom'],
                         (int) $_POST['offset_right'],
@@ -80,10 +104,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                         (int) $_POST['display_order'],
                         isset($_POST['is_active']) ? 1 : 0,
                         isset($_POST['show_on_all_courses']) ? 1 : 0,
-                        (int) $_POST['button_id']
-                    ]);
-                    $success_message = 'Button updated successfully!';
-                    break;
+	                        $buttonId
+	                    ]);
+	                    $success_message = 'Button updated successfully!';
+	                    break;
 
                 case 'delete':
                     $stmt = $db->prepare("DELETE FROM course_floating_buttons WHERE id = ?");
@@ -91,18 +115,70 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     $success_message = 'Button deleted successfully!';
                     break;
 
-                case 'toggle':
-                    $stmt = $db->prepare("UPDATE course_floating_buttons SET is_active = NOT is_active WHERE id = ?");
-                    $stmt->execute([(int) $_POST['button_id']]);
-                    $success_message = 'Button status toggled!';
-                    break;
-            }
-        } catch (PDOException $e) {
-            error_log("Course buttons error: " . $e->getMessage());
-            $error_message = 'Database error occurred.';
-        }
-    }
-}
+	                case 'toggle':
+	                    $stmt = $db->prepare("UPDATE course_floating_buttons SET is_active = NOT is_active WHERE id = ?");
+	                    $stmt->execute([(int) $_POST['button_id']]);
+	                    $success_message = 'Button status toggled!';
+	                    break;
+
+	                case 'fix_integrity':
+	                    $deleted = 0;
+	                    // Delete duplicates by name (keep the most recently updated record).
+	                    // Use a transaction for deletes only. ALTER TABLE auto-commits in MySQL.
+	                    $db->beginTransaction();
+	                    try {
+	                        $dupNames = $db->query("
+	                            SELECT name
+	                            FROM course_floating_buttons
+	                            GROUP BY name
+	                            HAVING COUNT(*) > 1
+	                        ")->fetchAll(PDO::FETCH_COLUMN) ?: [];
+
+	                        $selectIds = $db->prepare("
+	                            SELECT id
+	                            FROM course_floating_buttons
+	                            WHERE name = ?
+	                            ORDER BY updated_at DESC, id DESC
+	                        ");
+
+	                        foreach ($dupNames as $dupName) {
+	                            $selectIds->execute([(string) $dupName]);
+	                            $ids = $selectIds->fetchAll(PDO::FETCH_COLUMN) ?: [];
+	                            if (count($ids) <= 1) {
+	                                continue;
+	                            }
+	                            array_shift($ids); // keep latest
+	                            $idsToDelete = array_map('intval', $ids);
+	                            if (!empty($idsToDelete)) {
+	                                $placeholders = implode(',', array_fill(0, count($idsToDelete), '?'));
+	                                $stmt = $db->prepare("DELETE FROM course_floating_buttons WHERE id IN ($placeholders)");
+	                                $stmt->execute($idsToDelete);
+	                                $deleted += $stmt->rowCount();
+	                            }
+	                        }
+
+	                        $db->commit();
+	                    } catch (Exception $e) {
+	                        $db->rollBack();
+	                        throw $e;
+	                    }
+
+	                    // Add unique index if missing (prevents future duplicates).
+	                    $idx = $db->query("SHOW INDEX FROM course_floating_buttons WHERE Key_name = 'uniq_name'")->fetchAll(PDO::FETCH_ASSOC);
+	                    $hasUnique = !empty($idx);
+	                    if (!$hasUnique) {
+	                        $db->exec("ALTER TABLE course_floating_buttons ADD UNIQUE KEY uniq_name (name)");
+	                    }
+
+	                    $success_message = "Integrity fixed. Removed duplicates: {$deleted}. Unique index: " . ($hasUnique ? 'already present' : 'added') . ".";
+	                    break;
+	            }
+	        } catch (Exception $e) {
+	            error_log("Course buttons error: " . $e->getMessage());
+	            $error_message = $e instanceof PDOException ? 'Database error occurred.' : $e->getMessage();
+	        }
+	    }
+	}
 
 // Fetch all buttons
 $buttons = [];
@@ -113,18 +189,41 @@ try {
     $error_message = 'Failed to load buttons.';
 }
 
-// Get button for editing
-$editButton = null;
-if (isset($_GET['edit'])) {
+	// Get button for editing
+	$editButton = null;
+	if (isset($_GET['edit'])) {
     foreach ($buttons as $btn) {
         if ($btn['id'] == $_GET['edit']) {
             $editButton = $btn;
             break;
         }
-    }
-}
+	    }
+	}
 
-require_once __DIR__ . '/../includes/header.php';
+	// Integrity checks: missing unique index or duplicated names cause repeated/default buttons on some hosts.
+	$integrity = [
+	    'has_unique_index' => true,
+	    'duplicate_names' => [],
+	];
+	try {
+	    $idx = $db->query("SHOW INDEX FROM course_floating_buttons WHERE Key_name = 'uniq_name'")->fetchAll(PDO::FETCH_ASSOC);
+	    $integrity['has_unique_index'] = !empty($idx);
+	} catch (Exception $e) {
+	    $integrity['has_unique_index'] = false;
+	}
+	try {
+	    $integrity['duplicate_names'] = $db->query("
+	        SELECT name, COUNT(*) AS cnt
+	        FROM course_floating_buttons
+	        GROUP BY name
+	        HAVING COUNT(*) > 1
+	        ORDER BY cnt DESC, name
+	    ")->fetchAll(PDO::FETCH_ASSOC) ?: [];
+	} catch (Exception $e) {
+	    $integrity['duplicate_names'] = [];
+	}
+
+	require_once __DIR__ . '/../includes/header.php';
 ?>
 
 <style>
@@ -264,19 +363,62 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
     <?php endif; ?>
 
-    <?php if ($error_message): ?>
-        <div
-            style="background: var(--error-light); color: var(--error); padding: 1rem 1.5rem; border-radius: 1rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.75rem; border: 1px solid var(--border-color);">
-            <i class="fas fa-exclamation-circle text-xl"></i>
-            <span>
-                <?php echo htmlspecialchars($error_message); ?>
-            </span>
-        </div>
-    <?php endif; ?>
+	    <?php if ($error_message): ?>
+	        <div
+	            style="background: var(--error-light); color: var(--error); padding: 1rem 1.5rem; border-radius: 1rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.75rem; border: 1px solid var(--border-color);">
+	            <i class="fas fa-exclamation-circle text-xl"></i>
+	            <span>
+	                <?php echo htmlspecialchars($error_message); ?>
+	            </span>
+	        </div>
+	    <?php endif; ?>
 
-    <div style="display: grid; grid-template-columns: 1fr 400px; gap: 2rem;">
-        <!-- Buttons List -->
-        <div>
+	    <?php if (!$integrity['has_unique_index'] || !empty($integrity['duplicate_names'])): ?>
+	        <div
+	            style="background: #fffbeb; color: #92400e; padding: 1rem 1.5rem; border-radius: 1rem; margin-bottom: 1.5rem; border: 1px solid #fcd34d;">
+	            <div style="display:flex; align-items:center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+	                <div style="display:flex; align-items:center; gap: 0.75rem;">
+	                    <i class="fas fa-shield-alt text-xl"></i>
+	                    <div>
+	                        <div style="font-weight: 700;">Data Integrity Warning</div>
+	                        <div style="font-size: 0.875rem; opacity: 0.9;">
+	                            <?php if (!$integrity['has_unique_index']): ?>
+	                                The unique index on button <code>name</code> is missing. This can cause duplicated buttons after imports.
+	                            <?php else: ?>
+	                                Duplicate button names were detected. This can cause duplicated buttons in the UI.
+	                            <?php endif; ?>
+	                        </div>
+	                    </div>
+	                </div>
+	                <form method="post" style="display:inline;">
+	                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
+	                    <input type="hidden" name="action" value="fix_integrity">
+	                    <button type="submit"
+	                        onclick="return confirm('Fix integrity now? This will remove duplicate button records and add a unique index on name.');"
+	                        class="admin-btn admin-btn-primary" style="padding: 0.6rem 1rem; border-radius: 0.75rem;">
+	                        <i class="fas fa-wrench mr-2"></i>Fix Integrity
+	                    </button>
+	                </form>
+	            </div>
+
+	            <?php if (!empty($integrity['duplicate_names'])): ?>
+	                <div style="margin-top: 0.75rem; font-size: 0.85rem;">
+	                    <div style="font-weight: 600; margin-bottom: 0.25rem;">Duplicates:</div>
+	                    <div style="display:flex; gap: 0.5rem; flex-wrap: wrap;">
+	                        <?php foreach ($integrity['duplicate_names'] as $dup): ?>
+	                            <span style="background:#fef3c7; border:1px solid #fcd34d; padding: 0.15rem 0.5rem; border-radius: 9999px;">
+	                                <?php echo htmlspecialchars($dup['name']); ?> (<?php echo (int) ($dup['cnt'] ?? 0); ?>)
+	                            </span>
+	                        <?php endforeach; ?>
+	                    </div>
+	                </div>
+	            <?php endif; ?>
+	        </div>
+	    <?php endif; ?>
+
+	    <div style="display: grid; grid-template-columns: 1fr 400px; gap: 2rem;">
+	        <!-- Buttons List -->
+	        <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
                 <h2 style="font-size: 1.25rem; font-weight: 600;">
                     <i class="fas fa-list text-gray-500 mr-2"></i>All Buttons

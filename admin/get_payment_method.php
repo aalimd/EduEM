@@ -4,17 +4,21 @@
  * Returns payment method data for editing
  */
 
-require_once '../includes/auth.php';
+require_once __DIR__ . '/../bootstrap.php';
 checkRole('admin');
+requireFullActivation();
 
-header('Content-Type: application/json');
+header('Content-Type: application/json; charset=utf-8');
+header('X-Content-Type-Options: nosniff');
 
 try {
-    if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
-        throw new Exception('Invalid payment method ID');
+    $id = (int) ($_GET['id'] ?? 0);
+    if ($id <= 0) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'Invalid payment method ID']);
+        exit;
     }
 
-    $id = (int)$_GET['id'];
     $db = getDB();
 
     $stmt = $db->prepare("SELECT * FROM payment_methods WHERE id = ?");
@@ -22,7 +26,9 @@ try {
     $method = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$method) {
-        throw new Exception('Payment method not found');
+        http_response_code(404);
+        echo json_encode(['success' => false, 'message' => 'Payment method not found']);
+        exit;
     }
 
     echo json_encode([
@@ -31,10 +37,10 @@ try {
     ]);
 
 } catch (Exception $e) {
-    http_response_code(400);
+    http_response_code(500);
     echo json_encode([
         'success' => false,
-        'error' => $e->getMessage()
+        'message' => 'Database error'
     ]);
 }
 ?>

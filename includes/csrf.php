@@ -155,7 +155,13 @@ function csrfTokenField()
 function requireCSRFToken()
 {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
+        // Support both standard form posts and JSON/AJAX requests.
+        $token = (string) ($_POST['csrf_token'] ?? '');
+        if ($token === '' && isset($_SERVER['HTTP_X_CSRF_TOKEN'])) {
+            $token = (string) $_SERVER['HTTP_X_CSRF_TOKEN'];
+        }
+
+        if ($token === '' || !validateCSRFToken($token)) {
             // Log security incident
             error_log('CSRF token validation failed for IP: ' . ($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
 
@@ -175,7 +181,12 @@ function requireCSRFToken()
             if ($isAjax) {
                 // For AJAX requests or JSON requests
                 header('Content-Type: application/json');
-                echo json_encode(['error' => $errorMessage, 'code' => 403]);
+                echo json_encode([
+                    'success' => false,
+                    'error' => $errorMessage,
+                    'message' => $errorMessage,
+                    'code' => 403
+                ]);
                 exit;
             }
 
@@ -221,7 +232,12 @@ function requireCSRFToken()
             } else {
                 // Fallback to JSON
                 header('Content-Type: application/json');
-                echo json_encode(['error' => $errorMessage, 'code' => 403]);
+                echo json_encode([
+                    'success' => false,
+                    'error' => $errorMessage,
+                    'message' => $errorMessage,
+                    'code' => 403
+                ]);
             }
             exit;
         }

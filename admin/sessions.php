@@ -8,7 +8,6 @@ require_once '../includes/auth.php';
 checkRole('admin');
 
 $pageTitle = 'Session Management';
-require_once '../includes/header.php';
 
 $db = getDB();
 $error = '';
@@ -18,10 +17,10 @@ $success = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     try {
         if ($_POST['action'] === 'invalidate_session' && isset($_POST['session_id'])) {
-            $sessionId = $_POST['session_id'];
+            $sessionId = (int) $_POST['session_id'];
 
-            // Delete the session from database
-            $stmt = $db->prepare("DELETE FROM sessions WHERE id = ?");
+            // Mark inactive (actual logout happens on next request via SessionManager DB check)
+            $stmt = $db->prepare("UPDATE sessions SET is_active = 0, last_activity = NOW() WHERE id = ?");
             $stmt->execute([$sessionId]);
 
             $success = 'Session invalidated successfully.';
@@ -34,13 +33,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         } elseif ($_POST['action'] === 'invalidate_user_sessions' && isset($_POST['user_id'])) {
             $userId = (int) $_POST['user_id'];
 
-            // Delete all sessions for this user except current session
+            // Mark all sessions for this user inactive except current session
             $currentSessionId = $_SESSION['session_id'] ?? null;
             if ($currentSessionId) {
-                $stmt = $db->prepare("DELETE FROM sessions WHERE user_id = ? AND id != ?");
+                $stmt = $db->prepare("UPDATE sessions SET is_active = 0, last_activity = NOW() WHERE user_id = ? AND id != ?");
                 $stmt->execute([$userId, $currentSessionId]);
             } else {
-                $stmt = $db->prepare("DELETE FROM sessions WHERE user_id = ?");
+                $stmt = $db->prepare("UPDATE sessions SET is_active = 0, last_activity = NOW() WHERE user_id = ?");
                 $stmt->execute([$userId]);
             }
 
@@ -94,6 +93,8 @@ try {
 } catch (Exception $e) {
     $expiredCount = 0;
 }
+
+require_once '../includes/header.php';
 ?>
 
 <div class="max-w-7xl mx-auto px-4 py-8">
@@ -171,13 +172,14 @@ try {
 
     <!-- Actions -->
     <div class="bg-white rounded-lg shadow-md p-6 mb-6">
-        <h2 class="text-lg font-semibold text-gray-800 mb-4">Maintenance Actions</h2>
-        <div class="flex flex-wrap gap-4">
-            <form method="post" class="inline">
-                <input type="hidden" name="action" value="cleanup_expired">
-                <button type="submit" onclick="return confirm('Are you sure you want to clean up expired sessions?')"
-                    class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
-                    <i class="fas fa-trash mr-2"></i>Cleanup Expired Sessions (<?php echo $expiredCount; ?>)
+	        <h2 class="text-lg font-semibold text-gray-800 mb-4">Maintenance Actions</h2>
+	        <div class="flex flex-wrap gap-4">
+	            <form method="post" class="inline">
+	                <?php echo csrfTokenField(); ?>
+	                <input type="hidden" name="action" value="cleanup_expired">
+	                <button type="submit" onclick="return confirm('Are you sure you want to clean up expired sessions?')"
+	                    class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+	                    <i class="fas fa-trash mr-2"></i>Cleanup Expired Sessions (<?php echo $expiredCount; ?>)
                 </button>
             </form>
         </div>
@@ -243,28 +245,33 @@ try {
                                 <div class="text-xs text-gray-400">
                                     <?php echo timeAgo(strtotime($session['last_activity'])); ?> ago
                                 </div>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                <?php echo date('M j, Y H:i', strtotime($session['last_activity'])); ?>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                <?php if (($session['user_id'] ?? 0) != ($_SESSION['user_id'] ?? 0)): ?>
-                                    <form method="post" class="inline mr-2">
-                                        <input type="hidden" name="action" value="invalidate_session">
-                                        <input type="hidden" name="session_id" value="<?php echo $session['id']; ?>">
-                                        <button type="submit"
-                                            onclick="return confirm('Are you sure you want to invalidate this session?')"
-                                            class="text-red-600 hover:text-red-900">
+	                            </td>
+	                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+	                                <?php
+	                                $last = strtotime($session['last_activity'] ?? '') ?: 0;
+	                                echo $last ? date('M j, Y H:i', $last + 1800) : '-';
+	                                ?>
+	                            </td>
+	                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+	                                <?php if (($session['user_id'] ?? 0) != ($_SESSION['user_id'] ?? 0)): ?>
+	                                    <form method="post" class="inline mr-2">
+	                                        <?php echo csrfTokenField(); ?>
+	                                        <input type="hidden" name="action" value="invalidate_session">
+	                                        <input type="hidden" name="session_id" value="<?php echo $session['id']; ?>">
+	                                        <button type="submit"
+	                                            onclick="return confirm('Are you sure you want to invalidate this session?')"
+	                                            class="text-red-600 hover:text-red-900">
                                             <i class="fas fa-ban"></i> Invalidate
                                         </button>
                                     </form>
-                                <?php endif; ?>
-                                <form method="post" class="inline">
-                                    <input type="hidden" name="action" value="invalidate_user_sessions">
-                                    <input type="hidden" name="user_id" value="<?php echo $session['user_id']; ?>">
-                                    <button type="submit"
-                                        onclick="return confirm('Are you sure you want to invalidate ALL sessions for this user?')"
-                                        class="text-orange-600 hover:text-orange-900">
+	                                <?php endif; ?>
+	                                <form method="post" class="inline">
+	                                    <?php echo csrfTokenField(); ?>
+	                                    <input type="hidden" name="action" value="invalidate_user_sessions">
+	                                    <input type="hidden" name="user_id" value="<?php echo $session['user_id']; ?>">
+	                                    <button type="submit"
+	                                        onclick="return confirm('Are you sure you want to invalidate ALL sessions for this user?')"
+	                                        class="text-orange-600 hover:text-orange-900">
                                         <i class="fas fa-user-times"></i> Invalidate All
                                     </button>
                                 </form>
