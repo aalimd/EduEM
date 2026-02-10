@@ -40,10 +40,14 @@ function sendEmail($to, $subject, $message, $fromEmail = null, $fromName = null)
         $subject = trim(preg_replace('/[\r\n]+/', ' ', strip_tags((string) $subject)));
 
         // Auto-prefix subject to prevent threading collisions with other apps using same email
-        $appName = EnvLoader::get('APP_NAME', 'EduBasic');
-        $prefix = "[{$appName}]";
-        if (stripos($subject, $prefix) === false) {
-            $subject = "{$prefix} {$subject}";
+        $appName = EnvLoader::get('APP_NAME', 'Edu EM Platform');
+
+        // Only add prefix if the app name isn't already in the subject
+        if (stripos($subject, $appName) === false) {
+            $prefix = "[{$appName}]";
+            if (stripos($subject, $prefix) === false) {
+                $subject = "{$prefix} {$subject}";
+            }
         }
         $fromEmail = filter_var($fromEmail, FILTER_SANITIZE_EMAIL);
         $fromName = trim(preg_replace('/[\r\n]+/', ' ', strip_tags((string) $fromName)));
