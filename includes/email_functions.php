@@ -23,6 +23,7 @@ function sendEmail($to, $subject, $message, $fromEmail = null, $fromName = null)
             $fromEmail = EnvLoader::get('MAIL_FROM_ADDRESS', 'noreply@aalimd.com');
         }
         if ($fromName === null) {
+            // STRICTLY enforce this name to differentiate from other apps using the same email
             $fromName = EnvLoader::get('MAIL_FROM_NAME', 'Edu EM Platform');
         }
 
