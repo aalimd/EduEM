@@ -7,11 +7,77 @@
 class SearchEngine
 {
     private $db;
+    private $coursesActiveWhere = '1=1';
+    private $coursesActiveWhereAlias = '1=1';
+    private $coursesDifficultySelect = "'All Levels' AS difficulty_level";
+    private $coursesDifficultyColumnAlias = '';
+    private $coursesDifficultyColumn = '';
+    private $coursesThumbnailSelect = 'NULL AS thumbnail';
 
     public function __construct()
     {
-        require_once __DIR__ . '/db.php';
+        require_once __DIR__ . '/../config/db.php';
         $this->db = getDB();
+
+        if (!$this->db) {
+            return;
+        }
+
+        $hasIsActive = $this->tableHasColumn('courses', 'is_active');
+        $hasStatus = $this->tableHasColumn('courses', 'status');
+        if ($hasIsActive) {
+            $this->coursesActiveWhere = 'is_active = 1';
+            $this->coursesActiveWhereAlias = 'c.is_active = 1';
+        } elseif ($hasStatus) {
+            $this->coursesActiveWhere = "status = 'active'";
+            $this->coursesActiveWhereAlias = "c.status = 'active'";
+        }
+
+        $hasDifficultyLevel = $this->tableHasColumn('courses', 'difficulty_level');
+        $hasLevel = $this->tableHasColumn('courses', 'level');
+        if ($hasDifficultyLevel) {
+            $this->coursesDifficultySelect = 'c.difficulty_level AS difficulty_level';
+            $this->coursesDifficultyColumnAlias = 'c.difficulty_level';
+            $this->coursesDifficultyColumn = 'difficulty_level';
+        } elseif ($hasLevel) {
+            $this->coursesDifficultySelect = "CONCAT(UCASE(LEFT(c.level, 1)), SUBSTRING(c.level, 2)) AS difficulty_level";
+            $this->coursesDifficultyColumnAlias = 'c.level';
+            $this->coursesDifficultyColumn = 'level';
+        }
+
+        $hasThumbnail = $this->tableHasColumn('courses', 'thumbnail');
+        if ($hasThumbnail) {
+            $this->coursesThumbnailSelect = 'c.thumbnail';
+        }
+    }
+
+    private function tableHasColumn($table, $column)
+    {
+        try {
+            $stmt = $this->db->prepare("SHOW COLUMNS FROM `$table` LIKE ?");
+            $stmt->execute([$column]);
+            return $stmt->fetch(PDO::FETCH_ASSOC) !== false;
+        } catch (Exception $e) {
+            return false;
+        }
+    }
+
+    private function normalizeDifficultyFilter($difficulty)
+    {
+        $difficulty = trim((string) $difficulty);
+        if ($difficulty === '') {
+            return '';
+        }
+
+        if ($this->coursesDifficultyColumn === 'level') {
+            $difficulty = strtolower($difficulty);
+            $allowed = ['beginner', 'intermediate', 'advanced'];
+            if (!in_array($difficulty, $allowed, true)) {
+                return '';
+            }
+        }
+
+        return $difficulty;
     }
 
     /**
@@ -19,6 +85,10 @@ class SearchEngine
      */
     public function search($query, $filters = [], $limit = 20)
     {
+        if (!$this->db) {
+            return [];
+        }
+
         $query = trim($query);
 
         // If no query, return recent courses
@@ -32,17 +102,16 @@ class SearchEngine
                     c.title,
                     c.description,
                     c.category,
-                    c.difficulty_level,
-                    c.thumbnail,
+                    {$this->coursesDifficultySelect},
+                    {$this->coursesThumbnailSelect},
                     c.created_at,
                     u.first_name,
                     u.last_name,
-                    u.email as instructor_email,
                     COUNT(DISTINCT e.id) as enrollment_count
                 FROM courses c
                 LEFT JOIN users u ON c.instructor_id = u.id
                 LEFT JOIN enrollments e ON c.id = e.course_id
-                WHERE c.status = 'active'
+                WHERE {$this->coursesActiveWhereAlias}
                 AND (
                     c.title LIKE ? OR
                     c.description LIKE ? OR
@@ -57,9 +126,12 @@ class SearchEngine
             $params[] = $filters['category'];
         }
 
-        if (!empty($filters['difficulty'])) {
-            $sql .= " AND c.difficulty_level = ?";
-            $params[] = $filters['difficulty'];
+        if (!empty($filters['difficulty']) && $this->coursesDifficultyColumnAlias !== '') {
+            $difficulty = $this->normalizeDifficultyFilter($filters['difficulty']);
+            if ($difficulty !== '') {
+                $sql .= " AND {$this->coursesDifficultyColumnAlias} = ?";
+                $params[] = $difficulty;
+            }
         }
 
         if (!empty($filters['instructor_id'])) {
@@ -96,22 +168,25 @@ class SearchEngine
      */
     private function getRecentCourses($filters = [], $limit = 20)
     {
+        if (!$this->db) {
+            return [];
+        }
+
         $sql = "SELECT 
                     c.id,
                     c.title,
                     c.description,
                     c.category,
-                    c.difficulty_level,
-                    c.thumbnail,
+                    {$this->coursesDifficultySelect},
+                    {$this->coursesThumbnailSelect},
                     c.created_at,
                     u.first_name,
                     u.last_name,
-                    u.email as instructor_email,
                     COUNT(DISTINCT e.id) as enrollment_count
                 FROM courses c
                 LEFT JOIN users u ON c.instructor_id = u.id
                 LEFT JOIN enrollments e ON c.id = e.course_id
-                WHERE c.status = 'active'";
+                WHERE {$this->coursesActiveWhereAlias}";
 
         $params = [];
 
@@ -121,9 +196,12 @@ class SearchEngine
             $params[] = $filters['category'];
         }
 
-        if (!empty($filters['difficulty'])) {
-            $sql .= " AND c.difficulty_level = ?";
-            $params[] = $filters['difficulty'];
+        if (!empty($filters['difficulty']) && $this->coursesDifficultyColumnAlias !== '') {
+            $difficulty = $this->normalizeDifficultyFilter($filters['difficulty']);
+            if ($difficulty !== '') {
+                $sql .= " AND {$this->coursesDifficultyColumnAlias} = ?";
+                $params[] = $difficulty;
+            }
         }
 
         $sql .= " GROUP BY c.id
@@ -147,6 +225,10 @@ class SearchEngine
      */
     public function autocomplete($query, $limit = 5)
     {
+        if (!$this->db) {
+            return [];
+        }
+
         $query = trim($query);
 
         if (strlen($query) < 2) {
@@ -155,7 +237,7 @@ class SearchEngine
 
         $sql = "SELECT DISTINCT title 
                 FROM courses 
-                WHERE status = 'active'
+                WHERE {$this->coursesActiveWhere}
                 AND title LIKE ? 
                 ORDER BY title
                 LIMIT ?";
@@ -175,9 +257,13 @@ class SearchEngine
      */
     public function getCategories()
     {
+        if (!$this->db) {
+            return [];
+        }
+
         $sql = "SELECT DISTINCT category 
                 FROM courses 
-                WHERE status = 'active'
+                WHERE {$this->coursesActiveWhere}
                 AND category IS NOT NULL
                 AND category != ''
                 ORDER BY category";
@@ -204,19 +290,23 @@ class SearchEngine
      */
     public function getStats()
     {
+        if (!$this->db) {
+            return [];
+        }
+
         try {
             $stats = [];
 
             // Total courses
-            $stmt = $this->db->query("SELECT COUNT(*) FROM courses WHERE status = 'active'");
+            $stmt = $this->db->query("SELECT COUNT(*) FROM courses WHERE {$this->coursesActiveWhere}");
             $stats['total_courses'] = $stmt->fetchColumn();
 
             // Categories count
-            $stmt = $this->db->query("SELECT COUNT(DISTINCT category) FROM courses WHERE status = 'active'");
+            $stmt = $this->db->query("SELECT COUNT(DISTINCT category) FROM courses WHERE {$this->coursesActiveWhere}");
             $stats['total_categories'] = $stmt->fetchColumn();
 
             // Instructors count
-            $stmt = $this->db->query("SELECT COUNT(DISTINCT instructor_id) FROM courses WHERE status = 'active'");
+            $stmt = $this->db->query("SELECT COUNT(DISTINCT instructor_id) FROM courses WHERE {$this->coursesActiveWhere}");
             $stats['total_instructors'] = $stmt->fetchColumn();
 
             return $stats;

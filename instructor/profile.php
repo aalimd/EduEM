@@ -7,12 +7,14 @@
 // CRITICAL: Load essential files first
 require_once '../config/env.php';
 require_once '../includes/session_manager.php';
-	require_once '../includes/auth.php';
-	
-	SessionManager::initialize();
-	
-	// Get user first, then check role
-	$user = getCurrentUser();
+require_once '../includes/auth.php';
+require_once '../includes/two_factor.php';
+require_once '../includes/two_factor.php';
+
+SessionManager::initialize();
+
+// Get user first, then check role
+$user = getCurrentUser();
 
 // Admin can access all instructor functions
 if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
@@ -23,19 +25,19 @@ if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
         'student' => '../student/dashboard.php'
     ];
     $target = $redirects[$user['role'] ?? 'student'] ?? '../student/dashboard.php';
-	    header('Location: ' . $target);
-	    exit;
-	}
+    header('Location: ' . $target);
+    exit;
+}
 
-	// Enforce full account activation before rendering anything
-	requireFullActivation();
-	
-	$pageTitle = 'My Profile';
-	
-	$user = getCurrentUser();
+// Enforce full account activation before rendering anything
+requireFullActivation();
+
+$pageTitle = 'My Profile';
+
+$user = getCurrentUser();
 
 // Get CSRF token
-$csrf_token = $_SESSION['csrf_token'] ?? '';
+$csrf_token = generateCSRFToken();
 
 $db = getDB();
 $error = '';
@@ -43,7 +45,7 @@ $success = '';
 
 // Get full user information
 try {
-    $stmt = $db->prepare("SELECT id, username, email, first_name, last_name, role, password, created_at FROM users WHERE id = ?");
+    $stmt = $db->prepare("SELECT id, username, email, first_name, last_name, role, password, created_at, two_factor_enabled FROM users WHERE id = ?");
     $stmt->execute([$_SESSION['user_id']]);
     $fetchedUser = $stmt->fetch();
 
@@ -76,7 +78,7 @@ try {
 }
 
 // Handle profile update
-	if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Validate CSRF token
     if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
         $error = 'Security validation failed. Please try again.';
@@ -149,12 +151,32 @@ try {
                     $error = 'Failed to change password. Please try again.';
                 }
             }
+        } elseif ($_POST['action'] === 'toggle_2fa') {
+            try {
+                $enable = isset($_POST['enable_2fa']) && $_POST['enable_2fa'] === '1';
+                if (TwoFactorAuth::setEnabled($db, $user['id'], $enable)) {
+                    $status = $enable ? 'enabled' : 'disabled';
+                    $success = "Two-Factor Authentication has been {$status}.";
+                    // Refresh user data
+                    $stmt = $db->prepare("SELECT id, username, email, first_name, last_name, role, password, created_at, two_factor_enabled FROM users WHERE id = ?");
+                    $stmt->execute([$_SESSION['user_id']]);
+                    if ($updatedUser = $stmt->fetch()) {
+                        $user = $updatedUser;
+                    }
+                } else {
+                    $error = 'Failed to update 2FA settings.';
+                }
+            } catch (Exception $e) {
+                error_log("Error toggling 2FA: " . $e->getMessage());
+                $error = 'An error occurred. Please try again.';
+            }
         }
     }
-	}
 
-	require_once '../includes/header.php';
-	?>
+}
+
+require_once '../includes/header.php';
+?>
 
 <div class="max-w-4xl mx-auto px-4 py-8">
     <div class="mb-8">
@@ -299,6 +321,51 @@ try {
                             <?php echo ($user['is_active'] ?? 1) ? 'Active' : 'Inactive'; ?>
                         </span>
                     </div>
+                </div>
+            </div>
+
+            <!-- Two-Factor Authentication -->
+            <div class="bg-white rounded-lg shadow-md p-6 mt-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center">
+                        <div class="bg-indigo-100 p-2 rounded-full mr-3">
+                            <i class="fas fa-shield-alt text-indigo-600 text-xl"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-gray-900">Two-Factor Auth</h2>
+                    </div>
+                </div>
+
+                <p class="text-gray-600 text-sm mb-6">
+                    Add an extra layer of security to your account by enabling email-based verification.
+                </p>
+
+                <div class="flex items-center justify-between bg-gray-50 p-4 rounded-lg border border-gray-200">
+                    <div class="flex items-center">
+                        <div
+                            class="<?php echo ($user['two_factor_enabled'] ?? 0) ? 'bg-green-500' : 'bg-gray-300'; ?> w-3 h-3 rounded-full mr-2">
+                        </div>
+                        <span class="text-sm font-medium text-gray-700">
+                            <?php echo ($user['two_factor_enabled'] ?? 0) ? 'Enabled' : 'Disabled'; ?>
+                        </span>
+                    </div>
+
+                    <form method="POST">
+                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
+                        <input type="hidden" name="action" value="toggle_2fa">
+                        <?php if ($user['two_factor_enabled'] ?? 0): ?>
+                            <input type="hidden" name="enable_2fa" value="0">
+                            <button type="submit"
+                                class="text-red-600 hover:text-red-800 text-sm font-medium focus:outline-none">
+                                Disable
+                            </button>
+                        <?php else: ?>
+                            <input type="hidden" name="enable_2fa" value="1">
+                            <button type="submit"
+                                class="text-indigo-600 hover:text-indigo-800 text-sm font-medium focus:outline-none">
+                                Enable
+                            </button>
+                        <?php endif; ?>
+                    </form>
                 </div>
             </div>
         </div>

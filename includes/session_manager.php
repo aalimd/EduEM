@@ -15,6 +15,44 @@ class SessionManager
     private const DB_TOUCH_INTERVAL_SECONDS = 60;
 
     /**
+     * Normalize an IP address for storage in VARCHAR(45) DB fields.
+     * Reverse proxies may send a comma-separated list in X-Forwarded-For.
+     */
+    private static function getClientIpForStorage(): string
+    {
+        $candidates = [
+            $_SERVER['HTTP_CF_CONNECTING_IP'] ?? '',
+            $_SERVER['HTTP_X_REAL_IP'] ?? '',
+            $_SERVER['HTTP_CLIENT_IP'] ?? '',
+            $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '',
+            $_SERVER['REMOTE_ADDR'] ?? '',
+        ];
+
+        foreach ($candidates as $candidate) {
+            $ip = trim((string) $candidate);
+            if ($ip === '') {
+                continue;
+            }
+
+            // Handle "client, proxy1, proxy2" format
+            if (strpos($ip, ',') !== false) {
+                $ip = trim(explode(',', $ip)[0]);
+            }
+
+            // Handle possible "1.2.3.4:1234" format (not valid for FILTER_VALIDATE_IP)
+            if (preg_match('/^\\d{1,3}(?:\\.\\d{1,3}){3}:\\d+$/', $ip)) {
+                $ip = explode(':', $ip)[0];
+            }
+
+            if (filter_var($ip, FILTER_VALIDATE_IP)) {
+                return $ip;
+            }
+        }
+
+        return 'unknown';
+    }
+
+    /**
      * Initialize secure session configuration
      */
     public static function initialize()
@@ -211,7 +249,7 @@ class SessionManager
         $userId = (int) $_SESSION['user_id'];
         $sessionRowId = (int) ($_SESSION['session_id'] ?? 0);
         $sessionToken = session_id();
-        $ipAddress = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+        $ipAddress = self::getClientIpForStorage();
         $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'unknown';
 
         try {
@@ -532,8 +570,8 @@ class SessionManager
 
                 // Record session in sessions table for admin monitoring
                 $sessionToken = session_id();
-                $ipAddress = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? 'unknown';
-                $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'unknown';
+	                $ipAddress = self::getClientIpForStorage();
+	                $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'unknown';
 
                 $stmt = $db->prepare("INSERT INTO sessions (user_id, session_token, ip_address, user_agent, login_time, last_activity, is_active) VALUES (?, ?, ?, ?, NOW(), NOW(), 1)");
                 $stmt->execute([$user['id'], $sessionToken, $ipAddress, $userAgent]);

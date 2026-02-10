@@ -6,6 +6,7 @@
 
 require_once '../includes/auth.php';
 checkRole('admin');
+requireFullActivation();
 
 $pageTitle = 'GDPR Compliance';
 require_once '../includes/header.php';
@@ -14,6 +15,7 @@ require_once '../includes/header.php';
 $db = getDB();
 $error = '';
 $success = '';
+$downloadUrl = '';
 
 if (!$db) {
     $error = 'Database connection failed. Please try again later or contact administrator.';
@@ -21,7 +23,7 @@ if (!$db) {
 }
 
 // Handle GDPR actions
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
+if ($db && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     // Rate limiting check (basic implementation)
     $rateLimitKey = 'gdpr_action_' . session_id();
     if (!isset($_SESSION[$rateLimitKey])) {
@@ -30,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         $error = 'Please wait a moment before performing another action.';
     }
 
-    if (!isset($error)) {
+    if (empty($error)) {
         try {
             $_SESSION[$rateLimitKey] = time(); // Update timestamp
 
@@ -38,7 +40,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             $userId = (int)$_POST['user_id'];
 
             // Get user data
-            $stmt = $db->prepare("SELECT * FROM users WHERE id = ?");
+            // Avoid exporting password hashes and other sensitive internal fields.
+            $stmt = $db->prepare("
+                SELECT
+                    id, username, email, first_name, last_name, role,
+                    subscription_status, current_plan_id, subscription_end_date,
+                    email_verified, admin_approved, is_active,
+                    created_at, last_login, login_count, updated_at
+                FROM users
+                WHERE id = ?
+                LIMIT 1
+            ");
             $stmt->execute([$userId]);
             $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -58,6 +70,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 }
             }
 
+            $hasColumn = function (string $table, string $column) use ($db): bool {
+                try {
+                    $stmt = $db->prepare("SHOW COLUMNS FROM `$table` LIKE ?");
+                    $stmt->execute([$column]);
+                    return $stmt->fetch(PDO::FETCH_ASSOC) !== false;
+                } catch (Exception $e) {
+                    return false;
+                }
+            };
+
             // Collect all user data
             $exportData = [
                 'user_profile' => $user,
@@ -73,16 +95,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 
             // Get enrollments
             if ($tableExists['enrollments']) {
-                $stmt = $db->prepare("SELECT e.*, c.title as course_title FROM enrollments e LEFT JOIN courses c ON e.course_id = c.id WHERE e.user_id = ?");
-                $stmt->execute([$userId]);
-                $exportData['enrollments'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
+                $userColumn = $hasColumn('enrollments', 'student_id') ? 'student_id' : ($hasColumn('enrollments', 'user_id') ? 'user_id' : null);
+                if ($userColumn) {
+                    $stmt = $db->prepare("
+                        SELECT e.*, c.title as course_title
+                        FROM enrollments e
+                        LEFT JOIN courses c ON e.course_id = c.id
+                        WHERE e.$userColumn = ?
+                        ORDER BY e.created_at DESC
+                    ");
+                    $stmt->execute([$userId]);
+                    $exportData['enrollments'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
+                }
             }
 
             // Get progress
             if ($tableExists['progress']) {
-                $stmt = $db->prepare("SELECT p.*, c.title as course_title FROM progress p LEFT JOIN courses c ON p.course_id = c.id WHERE p.user_id = ?");
-                $stmt->execute([$userId]);
-                $exportData['progress'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
+                $userColumn = $hasColumn('progress', 'student_id') ? 'student_id' : ($hasColumn('progress', 'user_id') ? 'user_id' : null);
+                if ($userColumn) {
+                    $stmt = $db->prepare("
+                        SELECT p.*, c.title as course_title
+                        FROM progress p
+                        LEFT JOIN courses c ON p.course_id = c.id
+                        WHERE p.$userColumn = ?
+                        ORDER BY p.updated_at DESC
+                    ");
+                    $stmt->execute([$userId]);
+                    $exportData['progress'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
+                }
             }
 
             // Get payment transactions
@@ -110,42 +150,70 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 $exportData['sessions'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
             }
 
-            // Check exports directory permissions
-            $exportsDir = '../exports/';
-            if (!is_dir($exportsDir)) {
-                if (!mkdir($exportsDir, 0755, true)) {
-                    throw new Exception('Cannot create exports directory');
+            // Store exports in a non-web-accessible location when possible.
+            // Prefer system temp (common on shared hosting) and fall back to an app tmp directory.
+            $exportsDirCandidates = [];
+            $sysTempDir = (string) @sys_get_temp_dir();
+            if ($sysTempDir !== '') {
+                $exportsDirCandidates[] = rtrim($sysTempDir, '/\\') . DIRECTORY_SEPARATOR . 'edubasic_gdpr_exports';
+            }
+            $exportsDirCandidates[] = __DIR__ . '/../tmp/gdpr_exports';
+
+            $exportsDir = null;
+            foreach ($exportsDirCandidates as $candidate) {
+                if (!is_dir($candidate)) {
+                    @mkdir($candidate, 0755, true);
+                }
+                if (is_dir($candidate) && is_writable($candidate)) {
+                    $exportsDir = $candidate;
+                    break;
                 }
             }
 
-            if (!is_writable($exportsDir)) {
+            if (!$exportsDir) {
                 throw new Exception('Exports directory is not writable');
             }
 
-            // Create JSON export
-            $filename = 'gdpr_data_export_' . $user['username'] . '_' . date('Y-m-d_H-i-s') . '.json';
-            $filepath = $exportsDir . $filename;
+            // If the export folder is under the app root, deny direct web access.
+            $htaccessPath = rtrim($exportsDir, '/\\') . DIRECTORY_SEPARATOR . '.htaccess';
+            if (!file_exists($htaccessPath)) {
+                @file_put_contents($htaccessPath, "Require all denied\nDeny from all\n");
+            }
 
-            file_put_contents($filepath, json_encode($exportData, JSON_PRETTY_PRINT));
+            $randomSuffix = bin2hex(random_bytes(8));
+            $filename = 'gdpr_data_export_user_' . $userId . '_' . date('Ymd_His') . '_' . $randomSuffix . '.json';
+            $filepath = rtrim($exportsDir, '/\\') . DIRECTORY_SEPARATOR . $filename;
 
-            // Log the export
+            $payload = json_encode($exportData, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            if ($payload === false) {
+                throw new Exception('Failed to encode export data');
+            }
+
+            if (file_put_contents($filepath, $payload) === false) {
+                throw new Exception('Failed to write export file');
+            }
+
+            // Log the export (store filename for download endpoint)
             $stmt = $db->prepare("INSERT INTO gdpr_requests (user_id, request_type, status, file_path, processed_by, processed_at) VALUES (?, 'export', 'completed', ?, ?, NOW())");
             $stmt->execute([$userId, $filename, $_SESSION['user_id']]);
+            $requestId = (int) $db->lastInsertId();
 
-            $success = 'Data export completed. File: ' . $filename;
+            $downloadLink = function_exists('toAbsoluteUrl')
+                ? toCleanUrl(toAbsoluteUrl('auth/gdpr_export_download.php?request_id=' . $requestId))
+                : ('../auth/gdpr_export_download.php?request_id=' . $requestId);
+            $downloadUrl = $downloadLink;
+
+            $success = 'Data export completed. Request ID: ' . $requestId;
 
             // Send email notification to user
             if (function_exists('sendEmail')) {
                 $userName = trim($user['first_name'] . ' ' . $user['last_name']) ?: $user['username'];
-                $scriptName = function_exists('getNormalizedScriptName') ? getNormalizedScriptName() : ($_SERVER['SCRIPT_NAME'] ?? '/');
-                $basePath = rtrim(dirname(dirname($scriptName)), '/');
-                $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-                $downloadLink = $scheme . '://' . $_SERVER['HTTP_HOST'] . $basePath . '/exports/' . $filename;
 
                 $emailSubject = 'Your GDPR Data Export is Ready - Edu EM Platform';
                 $body = "<p>Your GDPR data export request has been processed successfully and is ready for download.</p>
                     <p><strong>Included data:</strong> profile information, course history, progress, payment records, account activity, and sessions.</p>
                     <p><strong>Completed:</strong> " . date('F j, Y \a\t g:i A') . "</p>
+                    <p>You must be logged in to download your export.</p>
                     <p>For security reasons, do not share this link with others.</p>";
                 $emailMessage = function_exists('buildEmailLayout')
                     ? buildEmailLayout('GDPR Data Export', "Hello {$userName}", $body, 'Download Export', $downloadLink, '#2563eb', 'Your GDPR export is ready')
@@ -159,7 +227,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 }
             }
 
-            error_log("GDPR Data Export completed for user ID: $userId, file: $filename");
+            error_log("GDPR Data Export completed for user ID: $userId, file: $filename, request_id: $requestId");
 
         } elseif ($_POST['action'] === 'delete_data' && isset($_POST['user_id'])) {
             $userId = (int)$_POST['user_id'];
@@ -181,18 +249,61 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 $anonymizedEmail = 'deleted_' . $userId . '@anonymized.com';
                 $anonymizedName = 'Deleted User';
 
-                // Update user record (soft delete/anonymize)
-                $stmt = $db->prepare("UPDATE users SET
-                    email = ?,
-                    username = CONCAT('deleted_user_', id),
-                    first_name = ?,
-                    last_name = '',
-                    password = '',
-                    is_active = 0,
-                    email_verified = 0,
-                    deleted_at = NOW(),
-                    deletion_reason = 'GDPR Request'
-                    WHERE id = ?");
+                // Update user record (soft delete/anonymize).
+                // Some deployments don't have "deleted_at"/"deletion_reason" columns, so build the UPDATE dynamically.
+                $hasUserColumn = function (string $column) use ($db): bool {
+                    try {
+                        $stmt = $db->prepare("SHOW COLUMNS FROM `users` LIKE ?");
+                        $stmt->execute([$column]);
+                        return $stmt->fetch(PDO::FETCH_ASSOC) !== false;
+                    } catch (Exception $e) {
+                        return false;
+                    }
+                };
+
+                $updateFields = [
+                    'email = ?',
+                    "username = CONCAT('deleted_user_', id)",
+                    'first_name = ?',
+                    "last_name = ''",
+                    "password = ''",
+                    'is_active = 0',
+                    'email_verified = 0'
+                ];
+
+                if ($hasUserColumn('admin_approved')) {
+                    $updateFields[] = 'admin_approved = 0';
+                }
+                if ($hasUserColumn('can_change_email')) {
+                    $updateFields[] = 'can_change_email = 0';
+                }
+                if ($hasUserColumn('can_change_password')) {
+                    $updateFields[] = 'can_change_password = 0';
+                }
+                if ($hasUserColumn('subscription_status')) {
+                    $updateFields[] = "subscription_status = 'none'";
+                }
+                if ($hasUserColumn('current_plan_id')) {
+                    $updateFields[] = 'current_plan_id = NULL';
+                }
+                if ($hasUserColumn('subscription_end_date')) {
+                    $updateFields[] = 'subscription_end_date = NULL';
+                }
+                if ($hasUserColumn('last_login')) {
+                    $updateFields[] = 'last_login = NULL';
+                }
+                if ($hasUserColumn('login_count')) {
+                    $updateFields[] = 'login_count = 0';
+                }
+                if ($hasUserColumn('deleted_at')) {
+                    $updateFields[] = 'deleted_at = NOW()';
+                }
+                if ($hasUserColumn('deletion_reason')) {
+                    $updateFields[] = "deletion_reason = 'GDPR Request'";
+                }
+
+                $sql = "UPDATE users SET\n                    " . implode(",\n                    ", $updateFields) . "\n                    WHERE id = ?";
+                $stmt = $db->prepare($sql);
                 $stmt->execute([$anonymizedEmail, $anonymizedName, $userId]);
 
                 // Delete sensitive data
@@ -415,12 +526,18 @@ try {
     </div>
     <?php endif; ?>
 
-    <?php if ($success): ?>
-    <div class="bg-green-50 text-green-700 p-4 rounded-lg mb-6 flex items-center">
-        <i class="fas fa-check-circle mr-2"></i>
-        <?php echo htmlspecialchars($success); ?>
-    </div>
-    <?php endif; ?>
+	    <?php if ($success): ?>
+	    <div class="bg-green-50 text-green-700 p-4 rounded-lg mb-6 flex items-center">
+	        <i class="fas fa-check-circle mr-2"></i>
+	        <?php echo htmlspecialchars($success); ?>
+	        <?php if (!empty($downloadUrl)): ?>
+	            <a href="<?php echo htmlspecialchars($downloadUrl); ?>"
+	                class="ml-4 underline font-medium hover:text-green-800">
+	                Download export
+	            </a>
+	        <?php endif; ?>
+	    </div>
+	    <?php endif; ?>
 
     <!-- Statistics Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">

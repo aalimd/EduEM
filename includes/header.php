@@ -135,17 +135,23 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
                 var token = meta ? meta.getAttribute('content') : '';
                 if (!token) return;
 
-                function ensureFormToken(form) {
-                    if (!form || form.nodeName !== 'FORM') return;
-                    var method = (form.getAttribute('method') || 'get').toLowerCase();
-                    if (method !== 'post') return;
-                    if (form.querySelector('input[name="csrf_token"]')) return;
-                    var input = document.createElement('input');
-                    input.type = 'hidden';
-                    input.name = 'csrf_token';
-                    input.value = token;
-                    form.appendChild(input);
-                }
+	                function ensureFormToken(form) {
+	                    if (!form || form.nodeName !== 'FORM') return;
+	                    var method = (form.getAttribute('method') || 'get').toLowerCase();
+	                    if (method !== 'post') return;
+	                    var existing = form.querySelector('input[name="csrf_token"]');
+	                    if (existing) {
+	                        // Some pages render an empty csrf_token before header.php generates it.
+	                        // Fill it in so submit doesn't fail CSRF validation.
+	                        if (!existing.value) existing.value = token;
+	                        return;
+	                    }
+	                    var input = document.createElement('input');
+	                    input.type = 'hidden';
+	                    input.name = 'csrf_token';
+	                    input.value = token;
+	                    form.appendChild(input);
+	                }
 
                 // Inject immediately for existing forms.
                 document.addEventListener('DOMContentLoaded', function () {

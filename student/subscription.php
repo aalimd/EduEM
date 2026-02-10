@@ -10,13 +10,8 @@ require_once '../includes/subscription_functions.php';
 // Check if user is logged in
 requireLogin();
 
-// CSRF token is already generated in includes/csrf.php
-if (!isset($_SESSION['csrf_token']) || empty($_SESSION['csrf_token'])) {
-    if (function_exists('generateCSRFToken')) {
-        generateCSRFToken();
-    }
-}
-$csrf_token = $_SESSION['csrf_token'] ?? '';
+// Ensure CSRF token exists for forms and AJAX.
+$csrf_token = generateCSRFToken();
 
 // Set page title
 $pageTitle = 'Subscription Management';

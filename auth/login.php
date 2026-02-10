@@ -165,6 +165,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             // Successful login - reset rate limit for this IP
                             resetRateLimit($rateLimitKey);
 
+                            // ── Two-Factor Authentication Check ──
+                            require_once __DIR__ . '/../includes/two_factor.php';
+                            if (TwoFactorAuth::isEnabled($db, $user['id'])) {
+                                // Generate and send 2FA code (non-blocking: failures are caught)
+                                $codeSent = false;
+                                $code = TwoFactorAuth::generateAndStoreCode($db, $user['id']);
+                                if ($code) {
+                                    try {
+                                        $codeSent = TwoFactorAuth::sendCode($user['email'], $user['first_name'], $code);
+                                    } catch (Exception $e) {
+                                        error_log("2FA email send failed during login: " . $e->getMessage());
+                                    }
+                                }
+
+                                // Store pending state — do NOT call SessionManager::login() yet
+                                $_SESSION['2fa_pending_user_id'] = $user['id'];
+                                $_SESSION['2fa_email_sent'] = $codeSent;
+                                $_SESSION['2fa_pending_time'] = time();
+
+                                // Preserve intended redirect so we can use it after 2FA
+                                $pendingRedirect = null;
+                                if (isset($_GET['redirect']) && !empty($_GET['redirect'])) {
+                                    $pendingRedirect = $_GET['redirect'];
+                                    if (filter_var($pendingRedirect, FILTER_VALIDATE_URL)) {
+                                        $redirectHost = parse_url($pendingRedirect, PHP_URL_HOST);
+                                        $currentHost = $_SERVER['HTTP_HOST'] ?? '';
+                                        if ($redirectHost !== $currentHost) {
+                                            $pendingRedirect = null;
+                                        }
+                                    }
+                                }
+                                if ($pendingRedirect) {
+                                    $_SESSION['2fa_pending_redirect'] = $pendingRedirect;
+                                }
+
+                                session_write_close();
+                                header('Location: verify_2fa.php');
+                                exit;
+                            }
+                            // ── End 2FA Check ──
+
                             SessionManager::login($user);
 
                             // Check if there's a redirect parameter and use it
@@ -256,13 +297,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             backdrop-filter: blur(10px);
             background: rgba(255, 255, 255, 0.85);
         }
+
+        .brand-icon {
+            background: linear-gradient(135deg, #1e40af, #3b82f6);
+        }
+
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(0.9);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1.3);
+                opacity: 0;
+            }
+        }
+
+        .pulse-ring::before {
+            content: '';
+            position: absolute;
+            inset: -6px;
+            border-radius: 50%;
+            border: 3px solid rgba(59, 130, 246, 0.4);
+            animation: pulse-ring 2s infinite;
+        }
     </style>
 </head>
 
 <body class="min-h-screen flex items-center justify-center p-4">
     <div class="login-card rounded-2xl shadow-xl w-full max-w-md p-8">
         <div class="text-center mb-8">
-            <div class="mx-auto bg-blue-100 text-blue-600 w-16 h-16 rounded-full flex items-center justify-center mb-4">
+            <div
+                class="relative mx-auto brand-icon text-white w-16 h-16 rounded-full flex items-center justify-center mb-4 pulse-ring">
                 <i class="fas fa-graduation-cap text-2xl"></i>
             </div>
             <h1 class="text-3xl font-bold text-gray-800">Edu EM Platform</h1>
@@ -324,7 +391,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
 
             <button type="submit"
-                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 flex items-center justify-center">
+                class="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold py-3.5 px-4 rounded-xl transition duration-300 flex items-center justify-center shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
                 <i class="fas fa-sign-in-alt mr-2"></i>
                 Sign In
             </button>
@@ -341,7 +408,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </p>
             <div class="pt-2">
                 <a href="../index.php"
-                    class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white font-semibold rounded-lg transition duration-300 shadow-lg hover:shadow-xl transform hover:scale-105">
+                    class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-gray-700 to-gray-800 hover:from-gray-800 hover:to-gray-900 text-white font-semibold rounded-xl transition duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
                     <i class="fas fa-home mr-2"></i>
                     Back to Home
                 </a>

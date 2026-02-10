@@ -5,6 +5,7 @@
  */
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../includes/two_factor.php';
 
 $pageTitle = 'My Profile';
 
@@ -32,8 +33,9 @@ $passwordMode = isset($_GET['password']) && $_GET['password'] === '1';
 $userCreatedAt = null; // Store separately to avoid losing it
 $canChangeEmail = 1; // Default to allowed
 $canChangePassword = 1; // Default to allowed
+$twoFactorEnabled = false;
 try {
-    $stmt = $db->prepare("SELECT id, username, email, first_name, last_name, role, created_at, can_change_email, can_change_password FROM users WHERE id = ?");
+    $stmt = $db->prepare("SELECT id, username, email, first_name, last_name, role, created_at, can_change_email, can_change_password, two_factor_enabled FROM users WHERE id = ?");
     $stmt->execute([$_SESSION['user_id']]);
     $user = $stmt->fetch(); // Original line was causing overwrite with false
 
@@ -45,6 +47,7 @@ try {
         // Store lock settings
         $canChangeEmail = $user['can_change_email'] ?? 1;
         $canChangePassword = $user['can_change_password'] ?? 1;
+        $twoFactorEnabled = (int) ($user['two_factor_enabled'] ?? 0) === 1;
         // Auto-repair session if email is missing (fix for empty email display)
         if (!isset($_SESSION['email']) && !empty($user['email'])) {
             $_SESSION['email'] = $user['email'];
@@ -199,6 +202,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     } else {
                         $error = "All password fields are required.";
                         $passwordMode = true;
+                    }
+                    break;
+
+                case 'toggle_2fa':
+                    $enable = isset($_POST['two_factor_enabled']) && $_POST['two_factor_enabled'] === '1';
+                    if (TwoFactorAuth::setEnabled($db, $_SESSION['user_id'], $enable)) {
+                        $twoFactorEnabled = $enable;
+                        $success = $enable ? 'Two-Factor Authentication has been enabled.' : 'Two-Factor Authentication has been disabled.';
+                    } else {
+                        $error = 'Failed to update Two-Factor Authentication setting.';
                     }
                     break;
             }
@@ -858,6 +871,33 @@ require_once __DIR__ . '/../includes/header.php';
                             <i class="fas fa-key"></i> Change Password
                         </a>
                     <?php endif; ?>
+                </div>
+
+                <!-- Two-Factor Authentication -->
+                <div class="security-section"
+                    style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid #e2e8f0;">
+                    <div class="security-info">
+                        <div class="security-icon"
+                            style="background: linear-gradient(135deg, <?php echo $twoFactorEnabled ? '#059669, #10b981' : '#6366f1, #818cf8'; ?>);">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="security-text">
+                            <h4>Two-Factor Authentication</h4>
+                            <p><?php echo $twoFactorEnabled
+                                ? '<span style="color:#059669;font-weight:600;"><i class="fas fa-check-circle"></i> Enabled</span> — a code will be sent to your email on each login'
+                                : 'Add an extra layer of security to your account'; ?></p>
+                        </div>
+                    </div>
+                    <form method="POST" action="profile.php" style="margin: 0;">
+                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCSRFToken()); ?>">
+                        <input type="hidden" name="action" value="toggle_2fa">
+                        <input type="hidden" name="two_factor_enabled" value="<?php echo $twoFactorEnabled ? '0' : '1'; ?>">
+                        <button type="submit" class="btn <?php echo $twoFactorEnabled ? 'btn-secondary' : 'btn-primary'; ?>"
+                            style="min-width: 120px;">
+                            <i class="fas <?php echo $twoFactorEnabled ? 'fa-toggle-off' : 'fa-toggle-on'; ?>"></i>
+                            <?php echo $twoFactorEnabled ? 'Disable 2FA' : 'Enable 2FA'; ?>
+                        </button>
+                    </form>
                 </div>
             <?php else: ?>
                 <!-- Change Password Form -->

@@ -1,5 +1,6 @@
 <?php
 require_once '../includes/auth.php';
+require_once '../includes/two_factor.php';
 checkRole('admin');
 
 $pageTitle = 'My Profile';
@@ -10,13 +11,15 @@ $user = getCurrentUser();
 // Get full user information
 try {
     $db = getDB();
-    $stmt = $db->prepare("SELECT id, username, email, first_name, last_name, role FROM users WHERE id = ?");
+    $stmt = $db->prepare("SELECT id, username, email, first_name, last_name, role, two_factor_enabled FROM users WHERE id = ?");
+    $twoFactorEnabled = false;
     $stmt->execute([$_SESSION['user_id']]);
     $fetchedUser = $stmt->fetch();
 
     // SAFEGUARD: Only overwrite if fetch succeeded
     if ($fetchedUser) {
         $user = $fetchedUser;
+        $twoFactorEnabled = (int) ($user['two_factor_enabled'] ?? 0) === 1;
         // Auto-repair session if email is missing
         if (!isset($_SESSION['email']) && !empty($user['email'])) {
             $_SESSION['email'] = $user['email'];
@@ -130,6 +133,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         }
                     } else {
                         $error = "All password fields are required.";
+                    }
+                    break;
+
+                case 'toggle_2fa':
+                    if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
+                        $error = 'Security check failed. Please try again.';
+                    } else {
+                        $enable = isset($_POST['two_factor_enabled']) && $_POST['two_factor_enabled'] === '1';
+                        if (TwoFactorAuth::setEnabled($db, $_SESSION['user_id'], $enable)) {
+                            $twoFactorEnabled = $enable;
+                            $success = $enable ? 'Two-Factor Authentication has been enabled.' : 'Two-Factor Authentication has been disabled.';
+                        } else {
+                            $error = 'Failed to update Two-Factor Authentication setting.';
+                        }
                     }
                     break;
             }
@@ -264,6 +281,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </button>
             </div>
         </form>
+    </div>
+</div>
+
+<!-- Two-Factor Authentication Card -->
+<div class="mt-6 bg-white rounded-lg shadow overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200">
+        <h2 class="text-lg font-medium text-gray-900">
+            <i class="fas fa-shield-alt text-indigo-500 mr-2"></i>Two-Factor Authentication
+        </h2>
+    </div>
+    <div class="p-6">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <div
+                    class="flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center <?php echo $twoFactorEnabled ? 'bg-green-100' : 'bg-indigo-100'; ?>">
+                    <i
+                        class="fas fa-shield-alt text-lg <?php echo $twoFactorEnabled ? 'text-green-600' : 'text-indigo-600'; ?>"></i>
+                </div>
+                <div>
+                    <h3 class="text-sm font-semibold text-gray-900">Email Verification Code</h3>
+                    <p class="text-sm text-gray-500 mt-0.5">
+                        <?php echo $twoFactorEnabled
+                            ? '<span class="text-green-600 font-medium"><i class="fas fa-check-circle mr-1"></i>Enabled</span> — a code is sent to your email on each login'
+                            : 'Add an extra layer of security by requiring an email code on login'; ?>
+                    </p>
+                </div>
+            </div>
+            <form method="POST" class="ml-4 flex-shrink-0">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCSRFToken()); ?>">
+                <input type="hidden" name="action" value="toggle_2fa">
+                <input type="hidden" name="two_factor_enabled" value="<?php echo $twoFactorEnabled ? '0' : '1'; ?>">
+                <button type="submit" class="px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white <?php echo $twoFactorEnabled
+                    ? 'bg-gray-500 hover:bg-gray-600'
+                    : 'bg-indigo-600 hover:bg-indigo-700'; ?> focus:outline-none transition-colors">
+                    <i class="fas <?php echo $twoFactorEnabled ? 'fa-toggle-off' : 'fa-toggle-on'; ?> mr-1"></i>
+                    <?php echo $twoFactorEnabled ? 'Disable 2FA' : 'Enable 2FA'; ?>
+                </button>
+            </form>
+        </div>
     </div>
 </div>
 

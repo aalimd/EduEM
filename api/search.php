@@ -7,23 +7,38 @@
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/search_engine.php';
 
-header('Content-Type: application/json');
+header('Content-Type: application/json; charset=utf-8');
+header('X-Content-Type-Options: nosniff');
+
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
+    http_response_code(405);
+    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    exit;
+}
 
 // Get action
-$action = $_GET['action'] ?? 'search';
+$action = (string) ($_GET['action'] ?? 'search');
+$allowedActions = ['search', 'autocomplete', 'categories', 'stats'];
+if (!in_array($action, $allowedActions, true)) {
+    $action = 'search';
+}
 
 $search = new SearchEngine();
 
 try {
     switch ($action) {
         case 'search':
-            $query = $_GET['q'] ?? '';
+            $query = (string) ($_GET['q'] ?? '');
+            if (strlen($query) > 200) {
+                $query = substr($query, 0, 200);
+            }
             $filters = [
                 'category' => $_GET['category'] ?? null,
                 'difficulty' => $_GET['difficulty'] ?? null,
                 'instructor_id' => $_GET['instructor_id'] ?? null
             ];
             $limit = isset($_GET['limit']) ? (int) $_GET['limit'] : 20;
+            $limit = max(1, min(50, $limit));
 
             $results = $search->search($query, $filters, $limit);
 
@@ -36,8 +51,12 @@ try {
             break;
 
         case 'autocomplete':
-            $query = $_GET['q'] ?? '';
+            $query = (string) ($_GET['q'] ?? '');
+            if (strlen($query) > 100) {
+                $query = substr($query, 0, 100);
+            }
             $limit = isset($_GET['limit']) ? (int) $_GET['limit'] : 5;
+            $limit = max(1, min(20, $limit));
 
             $suggestions = $search->autocomplete($query, $limit);
 
@@ -66,15 +85,14 @@ try {
             break;
 
         default:
-            echo json_encode([
-                'success' => false,
-                'error' => 'Invalid action'
-            ]);
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Invalid action']);
     }
 } catch (Exception $e) {
     error_log("Search API error: " . $e->getMessage());
+    http_response_code(500);
     echo json_encode([
         'success' => false,
-        'error' => 'An error occurred while searching'
+        'message' => 'An error occurred while searching'
     ]);
 }

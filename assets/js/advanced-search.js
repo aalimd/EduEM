@@ -121,9 +121,9 @@ class AdvancedSearch {
         }
 
         container.innerHTML = suggestions.map(suggestion => `
-            <div class="px-4 py-2 hover:bg-gray-100 cursor-pointer autocomplete-item" data-value="${suggestion}">
+            <div class="px-4 py-2 hover:bg-gray-100 cursor-pointer autocomplete-item" data-value="${this.escapeHtml(String(suggestion))}">
                 <i class="fas fa-search text-gray-400 mr-2"></i>
-                ${this.highlightMatch(suggestion, this.currentQuery)}
+                ${this.highlightMatch(String(suggestion), String(this.currentQuery))}
             </div>
         `).join('');
 
@@ -143,8 +143,52 @@ class AdvancedSearch {
      * Highlight matching text
      */
     highlightMatch(text, query) {
-        const regex = new RegExp(`(${query})`, 'gi');
-        return text.replace(regex, '<strong>$1</strong>');
+        text = String(text ?? '');
+        query = String(query ?? '');
+        if (!query) return this.escapeHtml(text);
+
+        const safeQuery = this.escapeRegExp(query);
+        let regex;
+        try {
+            regex = new RegExp(safeQuery, 'gi');
+        } catch (_) {
+            return this.escapeHtml(text);
+        }
+
+        let out = '';
+        let lastIndex = 0;
+        text.replace(regex, (match, offset) => {
+            out += this.escapeHtml(text.slice(lastIndex, offset));
+            out += '<strong>' + this.escapeHtml(match) + '</strong>';
+            lastIndex = offset + match.length;
+            return match;
+        });
+        out += this.escapeHtml(text.slice(lastIndex));
+        return out;
+    }
+
+    escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, (ch) => {
+            switch (ch) {
+                case '&': return '&amp;';
+                case '<': return '&lt;';
+                case '>': return '&gt;';
+                case '"': return '&quot;';
+                case "'": return '&#39;';
+                default: return ch;
+            }
+        });
+    }
+
+    escapeRegExp(value) {
+        return String(value ?? '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    sanitizeUrl(url, fallback) {
+        url = String(url ?? '').trim();
+        if (!url) return fallback;
+        if (/^(javascript|data):/i.test(url)) return fallback;
+        return url;
     }
 
     /**
@@ -204,6 +248,8 @@ class AdvancedSearch {
         const container = document.querySelector(this.options.resultsContainer);
         if (!container) return;
 
+        const safeQuery = this.escapeHtml(query);
+
         if (results.length === 0) {
             container.innerHTML = `
                 <div class="text-center py-12">
@@ -217,7 +263,7 @@ class AdvancedSearch {
 
         container.innerHTML = `
             <div class="mb-4">
-                <p class="text-gray-600">Found <strong>${results.length}</strong> courses for "<strong>${query}</strong>"</p>
+                <p class="text-gray-600">Found <strong>${results.length}</strong> courses for "<strong>${safeQuery}</strong>"</p>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 ${results.map(course => this.renderCourseCard(course)).join('')}
@@ -229,30 +275,34 @@ class AdvancedSearch {
      * Render course card
      */
     renderCourseCard(course) {
-        const thumbnail = course.thumbnail || `${this.basePath}assets/images/default-course.jpg`;
+        const fallbackThumb = `${this.basePath}assets/images/default-course.jpg`;
+        const thumbnail = this.sanitizeUrl(course.thumbnail || fallbackThumb, fallbackThumb);
         const instructor = `${course.first_name || ''} ${course.last_name || ''}`.trim() || 'Unknown';
+        const courseId = Number.isFinite(Number(course.id)) ? parseInt(course.id, 10) : 0;
+        // Clean URL (rewritten to .php by .htaccess). Keep query string for the course id.
+        const courseUrl = `${this.basePath}student/view_course?id=${courseId}`;
 
         return `
             <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
-                <img data-src="${thumbnail}" alt="${course.title}" class="w-full h-48 object-cover lazy">
+                <img data-src="${this.escapeHtml(thumbnail)}" alt="${this.escapeHtml(course.title || '')}" class="w-full h-48 object-cover lazy">
                 <div class="p-4">
                     <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-semibold text-blue-600 uppercase">${course.category || 'General'}</span>
-                        <span class="text-xs text-gray-500">${course.difficulty_level || 'All Levels'}</span>
+                        <span class="text-xs font-semibold text-blue-600 uppercase">${this.escapeHtml(course.category || 'General')}</span>
+                        <span class="text-xs text-gray-500">${this.escapeHtml(course.difficulty_level || 'All Levels')}</span>
                     </div>
-                    <h3 class="text-lg font-bold text-gray-900 mb-2 line-clamp-2">${course.title}</h3>
-                    <p class="text-sm text-gray-600 mb-4 line-clamp-2">${course.description || ''}</p>
+                    <h3 class="text-lg font-bold text-gray-900 mb-2 line-clamp-2">${this.escapeHtml(course.title || '')}</h3>
+                    <p class="text-sm text-gray-600 mb-4 line-clamp-2">${this.escapeHtml(course.description || '')}</p>
                     <div class="flex items-center justify-between">
                         <div class="flex items-center text-sm text-gray-500">
                             <i class="fas fa-user mr-1"></i>
-                            ${instructor}
+                            ${this.escapeHtml(instructor)}
                         </div>
                         <div class="flex items-center text-sm text-gray-500">
                             <i class="fas fa-users mr-1"></i>
-                            ${course.enrollment_count || 0}
+                            ${Number.isFinite(Number(course.enrollment_count)) ? parseInt(course.enrollment_count, 10) : 0}
                         </div>
                     </div>
-                    <a href="${this.basePath}student/course_details.php?id=${course.id}" 
+                    <a href="${this.escapeHtml(courseUrl)}" 
                        class="mt-4 block w-full text-center bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors">
                         View Course
                     </a>
@@ -272,7 +322,7 @@ class AdvancedSearch {
             <div class="text-center py-12">
                 <i class="fas fa-exclamation-circle text-red-500 text-5xl mb-4"></i>
                 <h3 class="text-xl font-semibold text-gray-700 mb-2">Error</h3>
-                <p class="text-gray-500">${message}</p>
+                <p class="text-gray-500">${this.escapeHtml(message)}</p>
             </div>
         `;
     }
@@ -304,7 +354,7 @@ class AdvancedSearch {
             <div class="flex gap-4 mb-6">
                 <select id="category-filter" class="px-4 py-2 border border-gray-300 rounded-lg">
                     <option value="">All Categories</option>
-                    ${categories.map(cat => `<option value="${cat}">${cat}</option>`).join('')}
+                    ${categories.map(cat => `<option value="${this.escapeHtml(String(cat))}">${this.escapeHtml(String(cat))}</option>`).join('')}
                 </select>
                 <select id="difficulty-filter" class="px-4 py-2 border border-gray-300 rounded-lg">
                     <option value="">All Levels</option>

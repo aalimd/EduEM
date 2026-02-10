@@ -531,7 +531,7 @@ if (!function_exists('getSubscriptionStatistics')) {
 $stats = getSubscriptionStatistics();
 $systemEnabled = getSystemSetting('subscription_system_enabled', 'true') === 'true';
 $activationRequired = getSystemSetting('subscription_activation_required', 'false') === 'true';
-$plans = getSubscriptionPlans();
+$plans = getSubscriptionPlans(false);
 $features = getSubscriptionFeatures();
 $faqs = getSubscriptionFaqs();
 

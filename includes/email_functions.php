@@ -38,6 +38,13 @@ function sendEmail($to, $subject, $message, $fromEmail = null, $fromName = null)
         // Sanitize inputs
         $to = filter_var($to, FILTER_SANITIZE_EMAIL);
         $subject = trim(preg_replace('/[\r\n]+/', ' ', strip_tags((string) $subject)));
+
+        // Auto-prefix subject to prevent threading collisions with other apps using same email
+        $appName = EnvLoader::get('APP_NAME', 'EduBasic');
+        $prefix = "[{$appName}]";
+        if (stripos($subject, $prefix) === false) {
+            $subject = "{$prefix} {$subject}";
+        }
         $fromEmail = filter_var($fromEmail, FILTER_SANITIZE_EMAIL);
         $fromName = trim(preg_replace('/[\r\n]+/', ' ', strip_tags((string) $fromName)));
 
@@ -56,6 +63,48 @@ function sendEmail($to, $subject, $message, $fromEmail = null, $fromName = null)
         $debugFlag = strtolower((string) EnvLoader::get('APP_DEBUG', 'false'));
         $debugEnabled = $mailDebug !== '' ? in_array($mailDebug, ['1', 'true', 'yes', 'on'], true) : in_array($debugFlag, ['1', 'true', 'yes', 'on'], true);
 
+        // ── Strategy: Try ZeptoMail HTTP API FIRST if configured (Much faster than waiting for SMTP timeout) ──
+        if (stripos($mailHost, 'zeptomail') !== false && !empty($mailPassword) && function_exists('curl_init')) {
+            try {
+                $apiUrl = 'https://api.zeptomail.com/v1.1/email';
+                $payload = [
+                    'from' => ['address' => $fromEmail, 'name' => $fromName],
+                    'to' => [['email_address' => ['address' => $to]]],
+                    'subject' => $subject,
+                    'htmlbody' => (string) $message,
+                ];
+
+                $ch = curl_init($apiUrl);
+                curl_setopt_array($ch, [
+                    CURLOPT_RETURNTRANSFER => true,
+                    CURLOPT_POST => true,
+                    CURLOPT_POSTFIELDS => json_encode($payload),
+                    CURLOPT_TIMEOUT => 5, // Fast timeout for API
+                    CURLOPT_CONNECTTIMEOUT => 3,
+                    CURLOPT_HTTPHEADER => [
+                        'Accept: application/json',
+                        'Content-Type: application/json',
+                        'Authorization: Zoho-enczapikey ' . $mailPassword,
+                    ],
+                ]);
+
+                $response = curl_exec($ch);
+                $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                $curlError = curl_error($ch);
+                curl_close($ch);
+
+                if ($httpCode >= 200 && $httpCode < 300) {
+                    // Success! Return early.
+                    return true;
+                } else {
+                    error_log("ZeptoMail API send failed (HTTP $httpCode): $response $curlError");
+                }
+            } catch (Throwable $e) {
+                error_log("ZeptoMail API attempt exception: " . $e->getMessage());
+            }
+        }
+
+        // ── SMTP Fallback (or Primary if not using ZeptoMail) ──
         $smtpAttempt = function ($host, $port, $username, $password, $encryption) use ($to, $subject, $message, $fromEmail, $fromName, $debugEnabled) {
             if (!class_exists('\PHPMailer\PHPMailer\PHPMailer')) {
                 return false;
@@ -72,6 +121,7 @@ function sendEmail($to, $subject, $message, $fromEmail = null, $fromName = null)
             $mail->SMTPAuth = true;
             $mail->Username = $username;
             $mail->Password = $password;
+            $mail->Timeout = 3;          // Reduced to 3 seconds to prevent long hangs on blocked ports
 
             $enc = strtolower(trim((string) $encryption));
             if ($enc === 'tls' || $enc === 'starttls') {

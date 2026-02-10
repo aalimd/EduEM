@@ -1,8 +1,9 @@
 <?php
-	require_once '../includes/auth.php';
-	$user = getCurrentUser();
-	// Admin can access all mentor functions
-	if (!$user || ($user['role'] !== 'mentor' && $user['role'] !== 'admin')) {
+require_once '../includes/auth.php';
+require_once '../includes/two_factor.php';
+$user = getCurrentUser();
+// Admin can access all mentor functions
+if (!$user || ($user['role'] !== 'mentor' && $user['role'] !== 'admin')) {
     $redirects = [
         'admin' => '../admin/dashboard.php',
         'instructor' => '../instructor/dashboard.php',
@@ -10,24 +11,24 @@
         'student' => '../student/dashboard.php'
     ];
     $target = $redirects[$user['role'] ?? 'student'] ?? '../student/dashboard.php';
-	    header('Location: ' . $target);
-	    exit;
-	}
+    header('Location: ' . $target);
+    exit;
+}
 
-	// Enforce full account activation before rendering anything
-	requireFullActivation();
+// Enforce full account activation before rendering anything
+requireFullActivation();
 
-	$pageTitle = 'My Profile';
+$pageTitle = 'My Profile';
 
-	$user = getCurrentUser();
+$user = getCurrentUser();
 
 // Get CSRF token
-$csrf_token = $_SESSION['csrf_token'] ?? '';
+$csrf_token = generateCSRFToken();
 
 // Get full user information
 try {
     $db = getDB();
-    $stmt = $db->prepare("SELECT id, username, email, first_name, last_name, role FROM users WHERE id = ?");
+    $stmt = $db->prepare("SELECT id, username, email, first_name, last_name, role, two_factor_enabled FROM users WHERE id = ?");
     $stmt->execute([$_SESSION['user_id']]);
     $user = $stmt->fetch();
 } catch (PDOException $e) {
@@ -35,7 +36,7 @@ try {
 }
 
 // Handle form submissions
-	if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Validate CSRF token
     if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
         $error = 'Security validation failed. Please try again.';
@@ -138,15 +139,38 @@ try {
                         $error = "All password fields are required.";
                     }
                     break;
+
+
+                case 'toggle_2fa':
+                    try {
+                        $enable = isset($_POST['enable_2fa']) && $_POST['enable_2fa'] === '1';
+                        if (TwoFactorAuth::setEnabled($db, $user['id'], $enable)) {
+                            $status = $enable ? 'enabled' : 'disabled';
+                            $success = "Two-Factor Authentication has been {$status}.";
+
+                            // Refresh user data
+                            $stmt = $db->prepare("SELECT id, username, email, first_name, last_name, role, two_factor_enabled FROM users WHERE id = ?");
+                            $stmt->execute([$_SESSION['user_id']]);
+                            if ($updatedUser = $stmt->fetch()) {
+                                $user = $updatedUser;
+                            }
+                        } else {
+                            $error = 'Failed to update 2FA settings.';
+                        }
+                    } catch (Exception $e) {
+                        error_log("Error toggling 2FA: " . $e->getMessage());
+                        $error = 'An error occurred. Please try again.';
+                    }
+                    break;
             }
         } catch (PDOException $e) {
             $error = "Error updating profile.";
         }
     }
-	}
+}
 
-	require_once '../includes/header.php';
-	?>
+require_once '../includes/header.php';
+?>
 
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
     <div class="bg-white rounded-lg shadow overflow-hidden">
@@ -274,6 +298,79 @@ try {
                 </button>
             </div>
         </form>
+    </div>
+</div>
+
+<!-- Two-Factor Authentication Section -->
+<div class="mt-6 bg-white rounded-lg shadow overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+        <div class="flex items-center">
+            <div class="bg-indigo-100 p-2 rounded-full mr-3">
+                <i class="fas fa-shield-alt text-indigo-600 text-lg"></i>
+            </div>
+            <h2 class="text-lg font-medium text-gray-900">Two-Factor Authentication</h2>
+        </div>
+        <span
+            class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium <?php echo ($user['two_factor_enabled'] ?? 0) ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'; ?>">
+            <?php echo ($user['two_factor_enabled'] ?? 0) ? 'Enabled' : 'Disabled'; ?>
+        </span>
+    </div>
+
+    <div class="p-6">
+        <div class="flex items-start justify-between">
+            <div class="max-w-xl">
+                <p class="text-gray-600 mb-4">
+                    Add an extra layer of security to your account by enabling email-based verification. When enabled,
+                    you will be required to enter a code sent to your email address each time you login.
+                </p>
+                <?php if ($user['two_factor_enabled'] ?? 0): ?>
+                    <div class="bg-green-50 border-l-4 border-green-400 p-4 mb-4">
+                        <div class="flex">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-check-circle text-green-400"></i>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm text-green-700">
+                                    Your account is currently protected with Two-Factor Authentication.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                <?php else: ?>
+                    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-4">
+                        <div class="flex">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-exclamation-triangle text-yellow-400"></i>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm text-yellow-700">
+                                    Two-Factor Authentication is currently disabled. We recommend enabling it for better
+                                    security.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                <?php endif; ?>
+            </div>
+
+            <form method="POST" class="ml-6 flex-shrink-0">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
+                <input type="hidden" name="action" value="toggle_2fa">
+                <?php if ($user['two_factor_enabled'] ?? 0): ?>
+                    <input type="hidden" name="enable_2fa" value="0">
+                    <button type="submit"
+                        class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
+                        Disable 2FA
+                    </button>
+                <?php else: ?>
+                    <input type="hidden" name="enable_2fa" value="1">
+                    <button type="submit"
+                        class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        Enable 2FA
+                    </button>
+                <?php endif; ?>
+            </form>
+        </div>
     </div>
 </div>
 

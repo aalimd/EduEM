@@ -1,0 +1,213 @@
+<?php
+/**
+ * Two-Factor Authentication Helper
+ * Handles email-based OTP generation, sending, and verification.
+ */
+
+require_once __DIR__ . '/../config/env.php';
+require_once __DIR__ . '/email_functions.php';
+
+class TwoFactorAuth
+{
+    /** Code validity in minutes */
+    const CODE_EXPIRY_MINUTES = 10;
+
+    /** Maximum verification attempts before lockout */
+    const MAX_ATTEMPTS = 5;
+
+    /** Lockout duration in seconds after max attempts */
+    const LOCKOUT_DURATION = 900; // 15 minutes
+
+    /**
+     * Generate a 6-digit OTP and store it in the database for the given user.
+     *
+     * @param PDO $db  Database connection
+     * @param int $userId
+     * @return string|false  The generated code, or false on failure
+     */
+    public static function generateAndStoreCode($db, $userId)
+    {
+        try {
+            $code = str_pad(random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
+            $expiresAt = date('Y-m-d H:i:s', strtotime('+' . self::CODE_EXPIRY_MINUTES . ' minutes'));
+
+            $stmt = $db->prepare("UPDATE users SET two_factor_code = ?, two_factor_expires_at = ? WHERE id = ?");
+            $stmt->execute([$code, $expiresAt, $userId]);
+
+            return $code;
+        } catch (Exception $e) {
+            error_log("TwoFactorAuth::generateAndStoreCode failed: " . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Send the OTP code to the user's email address.
+     *
+     * @param string $email     Recipient email
+     * @param string $firstName User's first name
+     * @param string $code      The 6-digit code
+     * @return bool  True if email was sent successfully
+     */
+    public static function sendCode($email, $firstName, $code)
+    {
+        $bodyHtml = "
+            <p>You are receiving this email because a login attempt was made on your account with Two-Factor Authentication enabled.</p>
+            <p>Your verification code is:</p>
+            <div style=\"font-size:32px;font-weight:700;letter-spacing:8px;background:#eef2ff;border-radius:12px;padding:16px 24px;display:inline-block;color:#1e40af;margin:16px 0;\">"
+            . htmlspecialchars($code) .
+            "</div>
+            <p>This code will expire in <strong>" . self::CODE_EXPIRY_MINUTES . " minutes</strong>.</p>
+            <p style=\"color:#64748b;font-size:13px;\">If you did not attempt to log in, please change your password immediately as someone may know your credentials.</p>";
+
+        $message = function_exists('buildEmailLayout')
+            ? buildEmailLayout(
+                'Two-Factor Authentication',
+                'Hello ' . htmlspecialchars($firstName),
+                $bodyHtml,
+                '',
+                '',
+                '#1e40af',
+                'Your 2FA verification code'
+            )
+            : $bodyHtml;
+
+        return sendEmail(
+            $email,
+            'Your Login Verification Code - Edu EM Platform',
+            $message
+        );
+    }
+
+    /**
+     * Verify the submitted OTP code against the stored code.
+     *
+     * @param PDO    $db     Database connection
+     * @param int    $userId
+     * @param string $code   The code submitted by the user
+     * @return array  ['success' => bool, 'error' => string|null]
+     */
+    public static function verifyCode($db, $userId, $code)
+    {
+        try {
+            // Check rate limiting for 2FA attempts
+            if (function_exists('checkRateLimit')) {
+                require_once __DIR__ . '/security.php';
+                $rateLimitKey = "2fa_verify_{$userId}";
+                if (!checkRateLimit($rateLimitKey, self::MAX_ATTEMPTS, self::LOCKOUT_DURATION)) {
+                    return [
+                        'success' => false,
+                        'error' => 'Too many verification attempts. Please wait 15 minutes and try again.'
+                    ];
+                }
+            }
+
+            $stmt = $db->prepare("SELECT two_factor_code, two_factor_expires_at FROM users WHERE id = ?");
+            $stmt->execute([$userId]);
+            $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if (!$user) {
+                return ['success' => false, 'error' => 'User not found.'];
+            }
+
+            if (empty($user['two_factor_code'])) {
+                return ['success' => false, 'error' => 'No verification code found. Please request a new one.'];
+            }
+
+            // Check expiry
+            if (strtotime($user['two_factor_expires_at']) < time()) {
+                // Clear expired code
+                self::clearCode($db, $userId);
+                return ['success' => false, 'error' => 'Verification code has expired. Please request a new one.'];
+            }
+
+            // Compare codes (timing-safe)
+            $cleanStored = trim((string) $user['two_factor_code']);
+            $cleanInput = trim((string) $code);
+
+            if (!hash_equals($cleanStored, $cleanInput)) {
+                return ['success' => false, 'error' => 'Invalid verification code. Please try again.'];
+            }
+
+            // Code is valid — clear it so it cannot be reused
+            self::clearCode($db, $userId);
+
+            // Reset rate limit on success
+            if (function_exists('resetRateLimit')) {
+                resetRateLimit("2fa_verify_{$userId}");
+            }
+
+            return ['success' => true, 'error' => null];
+        } catch (Exception $e) {
+            error_log("TwoFactorAuth::verifyCode failed: " . $e->getMessage());
+            return ['success' => false, 'error' => 'Verification failed. Please try again.'];
+        }
+    }
+
+    /**
+     * Clear the stored OTP code for a user.
+     */
+    public static function clearCode($db, $userId)
+    {
+        try {
+            $stmt = $db->prepare("UPDATE users SET two_factor_code = NULL, two_factor_expires_at = NULL WHERE id = ?");
+            $stmt->execute([$userId]);
+        } catch (Exception $e) {
+            error_log("TwoFactorAuth::clearCode failed: " . $e->getMessage());
+        }
+    }
+
+    /**
+     * Check whether 2FA is enabled for a given user.
+     *
+     * @param PDO $db
+     * @param int $userId
+     * @return bool
+     */
+    public static function isEnabled($db, $userId)
+    {
+        try {
+            $stmt = $db->prepare("SELECT two_factor_enabled FROM users WHERE id = ?");
+            $stmt->execute([$userId]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            return $row && (int) $row['two_factor_enabled'] === 1;
+        } catch (Exception $e) {
+            error_log("TwoFactorAuth::isEnabled failed: " . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Toggle 2FA on or off for a user.
+     *
+     * @param PDO  $db
+     * @param int  $userId
+     * @param bool $enabled
+     * @return bool  True on success
+     */
+    public static function setEnabled($db, $userId, $enabled)
+    {
+        try {
+            $value = $enabled ? 1 : 0;
+            $stmt = $db->prepare("UPDATE users SET two_factor_enabled = ? WHERE id = ?");
+            $stmt->execute([$value, $userId]);
+
+            // Log the change
+            if (class_exists('AuditLog')) {
+                require_once __DIR__ . '/audit_log.php';
+                AuditLog::log(
+                    $enabled ? 'two_factor_enabled' : 'two_factor_disabled',
+                    $userId,
+                    'user',
+                    $userId,
+                    ['action' => $enabled ? 'enabled' : 'disabled']
+                );
+            }
+
+            return true;
+        } catch (Exception $e) {
+            error_log("TwoFactorAuth::setEnabled failed: " . $e->getMessage());
+            return false;
+        }
+    }
+}

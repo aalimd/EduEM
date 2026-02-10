@@ -44,12 +44,15 @@ require_once __DIR__ . '/../includes/controllers/register_controller.php';
     <style>
         body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%); }
         .register-card { backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.85); }
+        .brand-icon { background: linear-gradient(135deg, #1e40af, #3b82f6); }
+        @keyframes pulse-ring { 0% { transform: scale(0.9); opacity: 1; } 100% { transform: scale(1.3); opacity: 0; } }
+        .pulse-ring::before { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 3px solid rgba(59, 130, 246, 0.4); animation: pulse-ring 2s infinite; }
     </style>
 </head>
 <body class="min-h-screen flex items-center justify-center p-4">
     <div class="register-card rounded-2xl shadow-xl w-full max-w-2xl p-8">
         <div class="text-center mb-8">
-            <div class="mx-auto bg-blue-100 text-blue-600 w-16 h-16 rounded-full flex items-center justify-center mb-4">
+            <div class="relative mx-auto brand-icon text-white w-16 h-16 rounded-full flex items-center justify-center mb-4 pulse-ring">
                 <i class="fas fa-user-plus text-2xl"></i>
             </div>
             <h1 class="text-3xl font-bold text-gray-800">Create Account</h1>
@@ -262,7 +265,7 @@ require_once __DIR__ . '/../includes/controllers/register_controller.php';
                     </div>
                 </div>
 
-                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 flex items-center justify-center">
+                <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold py-3.5 px-4 rounded-xl transition duration-300 flex items-center justify-center shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
                     <i class="fas fa-user-plus mr-2"></i>
                     Create Account
                 </button>
@@ -274,7 +277,7 @@ require_once __DIR__ . '/../includes/controllers/register_controller.php';
                     <a href="login.php" class="text-blue-600 hover:text-blue-800 font-medium">Sign in</a>
                 </p>
                 <div class="pt-2">
-                    <a href="../index.php" class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white font-semibold rounded-lg transition duration-300 shadow-lg hover:shadow-xl transform hover:scale-105">
+                    <a href="../index.php" class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-gray-700 to-gray-800 hover:from-gray-800 hover:to-gray-900 text-white font-semibold rounded-xl transition duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
                         <i class="fas fa-home mr-2"></i>
                         Back to Home
                     </a>
