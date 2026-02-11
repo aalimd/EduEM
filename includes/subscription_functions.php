@@ -324,15 +324,21 @@ function getAllSystemSettings()
 /**
  * Get all active subscription plans
  */
-function getSubscriptionPlans($activeOnly = true)
+function getSubscriptionPlans($activeOnly = true, $includeUpcoming = false)
 {
     try {
         $db = getDB();
         if ($db === null) {
             return [];
         }
+        $dateSql = getPlanDateWindowSql($db, '', $includeUpcoming);
         if ($activeOnly) {
-            $stmt = $db->prepare("SELECT * FROM subscription_plans WHERE is_active = 1 ORDER BY sort_order, price");
+            $stmt = $db->prepare("
+                SELECT * FROM subscription_plans
+                WHERE is_active = 1
+                {$dateSql}
+                ORDER BY sort_order, price
+            ");
             $stmt->execute();
         } else {
             $stmt = $db->prepare("SELECT * FROM subscription_plans ORDER BY sort_order, price");
@@ -343,6 +349,45 @@ function getSubscriptionPlans($activeOnly = true)
         error_log("Error getting subscription plans: " . $e->getMessage());
         return [];
     }
+}
+
+function getPlanDateWindowSql($db, $alias = '', $includeUpcoming = false)
+{
+    static $cache = null;
+    if ($cache === null) {
+        $cache = [
+            'start_date' => false,
+            'end_date' => false
+        ];
+        try {
+            $stmt = $db->prepare("
+                SELECT COLUMN_NAME
+                FROM information_schema.columns
+                WHERE TABLE_SCHEMA = DATABASE()
+                AND TABLE_NAME = 'subscription_plans'
+                AND COLUMN_NAME IN ('start_date', 'end_date')
+            ");
+            $stmt->execute();
+            $columns = $stmt->fetchAll(PDO::FETCH_COLUMN);
+            $cache['start_date'] = in_array('start_date', $columns, true);
+            $cache['end_date'] = in_array('end_date', $columns, true);
+        } catch (Exception $e) {
+            $cache['start_date'] = false;
+            $cache['end_date'] = false;
+        }
+    }
+    $prefix = $alias !== '' ? $alias . '.' : '';
+    $conditions = [];
+    if ($cache['start_date'] && !$includeUpcoming) {
+        $conditions[] = "({$prefix}start_date IS NULL OR {$prefix}start_date = '0000-00-00' OR {$prefix}start_date <= CURDATE())";
+    }
+    if ($cache['end_date']) {
+        $conditions[] = "({$prefix}end_date IS NULL OR {$prefix}end_date = '0000-00-00' OR {$prefix}end_date >= CURDATE())";
+    }
+    if (empty($conditions)) {
+        return '';
+    }
+    return ' AND ' . implode(' AND ', $conditions);
 }
 
 function getSubscriptionPaymentStatusOptions($db)
@@ -419,11 +464,14 @@ function getUserSubscription($userId)
         if ($db === null) {
             return null;
         }
+        $dateSql = getPlanDateWindowSql($db, 'sp');
         $stmt = $db->prepare("
             SELECT us.*, sp.name as plan_name, sp.level
             FROM user_subscriptions us
             JOIN subscription_plans sp ON us.plan_id = sp.id
             WHERE us.user_id = ? AND us.status IN ('active','paid','completed') AND us.end_date >= CURDATE()
+            AND sp.is_active = 1
+            {$dateSql}
             ORDER BY us.end_date DESC LIMIT 1
         ");
         $stmt->execute([$userId]);
@@ -432,11 +480,14 @@ function getUserSubscription($userId)
             return $subscription;
         }
 
+        $dateSql = getPlanDateWindowSql($db, 'sp');
         $stmt = $db->prepare("
             SELECT us.*, sp.name as plan_name, sp.level, sp.duration_days
             FROM user_subscriptions us
             JOIN subscription_plans sp ON us.plan_id = sp.id
             WHERE us.user_id = ? AND us.status IN ('active','paid','completed')
+            AND sp.is_active = 1
+            {$dateSql}
             ORDER BY COALESCE(us.end_date, '0000-00-00') DESC, us.created_at DESC, us.id DESC
             LIMIT 1
         ");
@@ -474,11 +525,14 @@ function getUserSubscription($userId)
             $stmt = $db->prepare("UPDATE users SET subscription_status = 'active', current_plan_id = ?, subscription_end_date = ? WHERE id = ?");
             $stmt->execute([(int) $subscription['plan_id'], $endDate, $userId]);
 
+            $dateSql = getPlanDateWindowSql($db, 'sp');
             $stmt = $db->prepare("
                 SELECT us.*, sp.name as plan_name, sp.level
                 FROM user_subscriptions us
                 JOIN subscription_plans sp ON us.plan_id = sp.id
                 WHERE us.id = ?
+                AND sp.is_active = 1
+                {$dateSql}
                 LIMIT 1
             ");
             $stmt->execute([$subscription['id']]);
@@ -497,10 +551,17 @@ function getUserSubscription($userId)
             return null;
         }
 
-        $stmt = $db->prepare("SELECT id, name, price, duration_days, is_active FROM subscription_plans WHERE id = ?");
+        $dateSql = getPlanDateWindowSql($db);
+        $stmt = $db->prepare("
+            SELECT id, name, price, duration_days, is_active
+            FROM subscription_plans
+            WHERE id = ?
+            AND is_active = 1
+            {$dateSql}
+        ");
         $stmt->execute([$planId]);
         $plan = $stmt->fetch(PDO::FETCH_ASSOC);
-        if (!$plan || (int) ($plan['is_active'] ?? 0) !== 1) {
+        if (!$plan) {
             return null;
         }
 
@@ -587,7 +648,13 @@ function createUserSubscription($userId, $planId, $paymentStatus = 'pending')
             return false;
         }
 
-        $stmt = $db->prepare("SELECT * FROM subscription_plans WHERE id = ? AND is_active = 1");
+        $dateSql = getPlanDateWindowSql($db);
+        $stmt = $db->prepare("
+            SELECT * FROM subscription_plans
+            WHERE id = ?
+            AND is_active = 1
+            {$dateSql}
+        ");
         $stmt->execute([$planId]);
         $plan = $stmt->fetch();
 
@@ -1136,16 +1203,26 @@ function getSubscriptionStatistics()
  * @param int $planId Plan ID
  * @return array|null Plan data or null if not found
  */
-function getSubscriptionPlan($planId)
+function getSubscriptionPlan($planId, $activeOnly = true)
 {
     try {
         $db = getDB();
         if ($db === null) {
             return null;
         }
-
-        $stmt = $db->prepare("SELECT * FROM subscription_plans WHERE id = ? AND is_active = 1");
-        $stmt->execute([$planId]);
+        if ($activeOnly) {
+            $dateSql = getPlanDateWindowSql($db);
+            $stmt = $db->prepare("
+                SELECT * FROM subscription_plans
+                WHERE id = ?
+                AND is_active = 1
+                {$dateSql}
+            ");
+            $stmt->execute([$planId]);
+        } else {
+            $stmt = $db->prepare("SELECT * FROM subscription_plans WHERE id = ?");
+            $stmt->execute([$planId]);
+        }
         return $stmt->fetch(PDO::FETCH_ASSOC);
 
     } catch (PDOException $e) {
@@ -1372,11 +1449,13 @@ function getCoursePlans($courseId)
             return [];
         }
 
+        $dateSql = getPlanDateWindowSql($db, 'sp');
         $stmt = $db->prepare("
             SELECT sp.*, csp.permission_level, csp.permission_type, csp.access_type
             FROM subscription_plans sp
             INNER JOIN course_subscription_permissions csp ON sp.id = csp.plan_id
             WHERE csp.course_id = ? AND sp.is_active = 1
+            {$dateSql}
             ORDER BY sp.sort_order
         ");
         $stmt->execute([$courseId]);
@@ -1763,6 +1842,7 @@ function getAllCourseAssignments()
             return [];
         }
 
+        $dateSql = getPlanDateWindowSql($db, 'sp');
         $stmt = $db->query("
             SELECT 
                 c.id as course_id, 
@@ -1777,7 +1857,10 @@ function getAllCourseAssignments()
                 csp.permission_type
             FROM courses c
             LEFT JOIN course_subscription_permissions csp ON c.id = csp.course_id
-            LEFT JOIN subscription_plans sp ON csp.plan_id = sp.id
+            LEFT JOIN subscription_plans sp
+                ON csp.plan_id = sp.id
+                AND sp.is_active = 1
+                {$dateSql}
             WHERE c.is_active = 1
             ORDER BY c.title, sp.sort_order
         ");

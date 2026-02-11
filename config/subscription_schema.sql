@@ -13,6 +13,8 @@ CREATE TABLE IF NOT EXISTS `subscription_plans` (
   `duration_days` int(11) NOT NULL DEFAULT 30,
   `level` enum('free', 'basic', 'premium', 'vip') NOT NULL DEFAULT 'free',
   `max_courses` int(11) DEFAULT NULL COMMENT 'NULL means unlimited',
+  `start_date` date DEFAULT NULL,
+  `end_date` date DEFAULT NULL,
   `is_active` tinyint(1) NOT NULL DEFAULT 1,
   `sort_order` int(11) NOT NULL DEFAULT 0,
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,

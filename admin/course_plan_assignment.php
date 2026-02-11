@@ -292,6 +292,42 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
         cursor: pointer;
     }
 
+    .cpa-quick-actions {
+        background: var(--bg-primary, #fff);
+        border-radius: 0.75rem;
+        padding: 0.75rem 1rem;
+        margin-bottom: 1rem;
+        border: 1px solid var(--border-color, #e5e7eb);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+    }
+
+    .cpa-quick-title {
+        font-weight: 600;
+        color: var(--text-primary, #1f2937);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-right: 0.5rem;
+    }
+
+    .cpa-quick-actions select {
+        padding: 0.5rem 2rem 0.5rem 0.75rem;
+        border: 1px solid var(--border-color, #d1d5db);
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        background: var(--bg-primary, #fff);
+        color: var(--text-primary, #1f2937);
+        cursor: pointer;
+    }
+
+    .cpa-btn-sm {
+        padding: 0.5rem 0.9rem;
+        font-size: 0.8rem;
+    }
+
     /* Bulk Actions Bar */
     .cpa-bulk-bar {
         background: linear-gradient(135deg, #8b5cf6, #7c3aed);
@@ -771,6 +807,11 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
             margin-left: 0;
             justify-content: center;
         }
+
+        .cpa-quick-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
     }
 </style>
 
@@ -851,6 +892,23 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
                     <option value="unassigned">No Plans Assigned</option>
                 </select>
             </div>
+        </div>
+
+        <div class="cpa-quick-actions">
+            <div class="cpa-quick-title"><i class="fas fa-bolt"></i> Quick Plan Action</div>
+            <select id="quick-plan">
+                <option value="">Select Plan</option>
+                <?php foreach ($plans as $plan): ?>
+                    <option value="<?php echo (int) $plan['id']; ?>"><?php echo htmlspecialchars($plan['name']); ?></option>
+                <?php endforeach; ?>
+            </select>
+            <select id="quick-access">
+                <option value="allow">Allow</option>
+                <option value="deny">Deny</option>
+                <option value="inherit">Inherit</option>
+            </select>
+            <button class="cpa-btn cpa-btn-primary cpa-btn-sm" onclick="applyPlanAccessToSelected()">Apply to Selected</button>
+            <button class="cpa-btn cpa-btn-secondary cpa-btn-sm" onclick="applyPlanAccessToFiltered()">Apply to Filtered</button>
         </div>
 
         <div class="cpa-bulk-bar" id="bulk-bar">
@@ -1473,8 +1531,46 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
     async function bulkSetPlanAccess(planId, accessType) {
         if (selectedCourses.size === 0) return;
 
+        await applyPlanAccess(Array.from(selectedCourses), planId, accessType, true);
+    }
+
+    function getQuickPlanAction() {
+        const planEl = document.getElementById('quick-plan');
+        const accessEl = document.getElementById('quick-access');
+        if (!planEl || !accessEl) return null;
+        const planId = parseInt(planEl.value);
+        if (!planId) {
+            showToast('Select a plan first', 'error');
+            return null;
+        }
+        return { planId, accessType: accessEl.value };
+    }
+
+    function applyPlanAccessToSelected() {
+        const values = getQuickPlanAction();
+        if (!values) return;
+        if (selectedCourses.size === 0) {
+            showToast('Select courses first', 'error');
+            return;
+        }
+        applyPlanAccess(Array.from(selectedCourses), values.planId, values.accessType, true);
+    }
+
+    function applyPlanAccessToFiltered() {
+        const values = getQuickPlanAction();
+        if (!values) return;
+        const ids = filteredData.map(c => parseInt(c.id));
+        if (ids.length === 0) {
+            showToast('No courses in current filter', 'error');
+            return;
+        }
+        applyPlanAccess(ids, values.planId, values.accessType, false);
+    }
+
+    async function applyPlanAccess(ids, planId, accessType, clearAfter) {
+        if (!ids.length) return;
+
         planId = parseInt(planId);
-        const ids = Array.from(selectedCourses);
         let success = 0, failed = 0, skipped = 0;
 
         showProgress(0);
@@ -1520,7 +1616,7 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
         showProgress(100);
         filterCourses();
         updateStats();
-        clearSelection();
+        if (clearAfter) clearSelection();
 
         let msg = `${success} updated`;
         if (skipped) msg += ` (${skipped} free skipped)`;

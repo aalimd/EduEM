@@ -1145,6 +1145,8 @@ CREATE TABLE `subscription_plans` (
   `duration_days` int(11) NOT NULL,
   `level` enum('free', 'basic', 'premium', 'vip', 'enterprise') NOT NULL DEFAULT 'basic',
   `max_courses` int(11) DEFAULT NULL,
+  `start_date` date DEFAULT NULL,
+  `end_date` date DEFAULT NULL,
   `sort_order` int(11) NOT NULL DEFAULT 0,
   `is_active` tinyint(1) NOT NULL DEFAULT 1,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),

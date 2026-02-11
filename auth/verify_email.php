@@ -11,6 +11,7 @@ $files_to_include = [
     __DIR__ . '/../includes/session_manager.php',
     __DIR__ . '/../includes/csrf.php',
     __DIR__ . '/../config/db.php',
+    __DIR__ . '/../includes/subscription_functions.php',
     __DIR__ . '/../includes/email_functions.php'
 ];
 
@@ -318,7 +319,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $showVerificationForm) {
                         $planPrice = 0;
                         $planName = 'Basic Access';
                         if ($planId) {
-                            $stmt = $db->prepare("SELECT price, name FROM subscription_plans WHERE id = ? AND is_active = 1");
+                            $dateSql = function_exists('getPlanDateWindowSql') ? getPlanDateWindowSql($db) : '';
+                            $stmt = $db->prepare("
+                                SELECT price, name
+                                FROM subscription_plans
+                                WHERE id = ?
+                                AND is_active = 1
+                                {$dateSql}
+                            ");
                             $stmt->execute([$planId]);
                             $planRow = $stmt->fetch(PDO::FETCH_ASSOC);
                             if ($planRow) {

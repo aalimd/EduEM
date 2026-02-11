@@ -54,7 +54,7 @@ if ($systemEnabled) {
                 $stmt->execute([$user['id']]);
                 $currentPlanId = (int) ($stmt->fetchColumn() ?: 0);
                 if ($currentPlanId > 0) {
-                    $plan = getSubscriptionPlan($currentPlanId);
+                    $plan = getSubscriptionPlan($currentPlanId, false);
                     $pendingPlanName = $plan['name'] ?? null;
                 }
             }
@@ -75,9 +75,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $planId = (int) $_POST['plan_id'];
 
                     // Check if plan exists and is active
-                    $plan = getSubscriptionPlan($planId);
+                    $plan = getSubscriptionPlan($planId, false);
                     if (!$plan || !$plan['is_active']) {
                         throw new Exception('Invalid subscription plan selected.');
+                    }
+                    $today = date('Y-m-d');
+                    if (!empty($plan['start_date']) && $plan['start_date'] !== '0000-00-00' && $plan['start_date'] > $today) {
+                        throw new Exception('This plan has not started yet.');
+                    }
+                    if (!empty($plan['end_date']) && $plan['end_date'] !== '0000-00-00' && $plan['end_date'] < $today) {
+                        throw new Exception('This plan has expired.');
                     }
 
                     if (!$systemEnabled) {
@@ -142,7 +149,7 @@ $subscriptionStats = getUserSubscriptionStats($user['id']);
 $hasActiveSubscription = $userSubscription && $userSubscription['status'] === 'active' && strtotime($userSubscription['end_date']) >= strtotime(date('Y-m-d'));
 
 // Get available plans
-$plans = getSubscriptionPlans(); // Only active plans
+$plans = getSubscriptionPlans(true, true);
 
 // Check for error messages from course access
 if (isset($_GET['error'])) {
@@ -642,6 +649,8 @@ require_once '../includes/header.php';
                 $isCurrent = $userSubscription && $userSubscription['status'] === 'active' && $userSubscription['plan_id'] == $plan['id'];
                 $currency = function_exists('getDisplayCurrency') ? getDisplayCurrency($plan['currency'] ?? null) : ($plan['currency'] ?? 'SAR');
                 $price = formatCurrency($plan['price'], $currency);
+                $today = date('Y-m-d');
+                $startsInFuture = !empty($plan['start_date']) && $plan['start_date'] > $today;
                 ?>
                 <div class="plan-card <?php echo $isCurrent ? 'is-current' : ''; ?>">
                     <div class="plan-card-head">
@@ -652,6 +661,9 @@ require_once '../includes/header.php';
                     </div>
                     <div class="plan-title"><?php echo $price; ?></div>
                     <div class="plan-duration"><?php echo $plan['duration_days']; ?> days</div>
+                    <?php if ($startsInFuture): ?>
+                        <div class="plan-duration">Starts on <?php echo date('M j, Y', strtotime($plan['start_date'])); ?></div>
+                    <?php endif; ?>
                     <p class="plan-description"><?php echo htmlspecialchars($plan['description']); ?></p>
                     <div class="plan-limit">
                         <?php echo (isset($plan['max_courses']) && $plan['max_courses'] == -1) ? 'Unlimited courses' : (isset($plan['max_courses']) ? $plan['max_courses'] . ' courses' : ''); ?>
@@ -663,8 +675,8 @@ require_once '../includes/header.php';
                             <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
                             <input type="hidden" name="action" value="select_plan">
                             <input type="hidden" name="plan_id" value="<?php echo $plan['id']; ?>">
-                            <button type="submit" class="btn btn-primary" <?php echo (!$systemEnabled || $pendingTransfer) ? 'disabled' : ''; ?>>
-                                Subscribe
+                            <button type="submit" class="btn btn-primary" <?php echo (!$systemEnabled || $pendingTransfer || $startsInFuture) ? 'disabled' : ''; ?>>
+                                <?php echo $startsInFuture ? 'Not Started' : 'Subscribe'; ?>
                             </button>
                         </form>
                     <?php endif; ?>

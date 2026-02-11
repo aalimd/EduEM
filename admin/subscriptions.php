@@ -129,17 +129,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $descriptionAr = trim($_POST['description_ar'] ?? '');
                         $price = (float) $_POST['price'];
                         $currency = trim($_POST['currency'] ?? 'SAR');
+                        $level = strtolower(trim($_POST['level'] ?? 'basic'));
+                        $allowedLevels = ['free', 'basic', 'premium', 'vip'];
+                        if (!in_array($level, $allowedLevels, true)) {
+                            $level = 'basic';
+                        }
                         $duration = (int) $_POST['duration_days'];
                         $maxCourses = (int) $_POST['max_courses'];
                         $isActive = isset($_POST['is_active']) ? 1 : 0;
                         $sortOrder = (int) $_POST['sort_order'];
+                        $startDate = trim($_POST['start_date'] ?? '');
+                        $endDate = trim($_POST['end_date'] ?? '');
+                        $startDate = $startDate !== '' ? $startDate : null;
+                        $endDate = $endDate !== '' ? $endDate : null;
 
                         $stmt = $db->prepare("
                             INSERT INTO subscription_plans
-                            (name, name_ar, description, description_ar, price, currency, duration_days, max_courses, is_active, sort_order, created_at, updated_at)
-                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
+                            (name, name_ar, description, description_ar, price, currency, level, duration_days, max_courses, start_date, end_date, is_active, sort_order, created_at, updated_at)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
                         ");
-                        $stmt->execute([$name, $nameAr, $description, $descriptionAr, $price, $currency, $duration, $maxCourses, $isActive, $sortOrder]);
+                        $stmt->execute([$name, $nameAr, $description, $descriptionAr, $price, $currency, $level, $duration, $maxCourses, $startDate, $endDate, $isActive, $sortOrder]);
                         $message = 'Subscription plan created successfully.';
                         break;
 
@@ -168,19 +177,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $descriptionAr = trim($_POST['description_ar'] ?? '');
                         $price = (float) $_POST['price'];
                         $currency = trim($_POST['currency'] ?? 'SAR');
+                        $level = strtolower(trim($_POST['level'] ?? 'basic'));
+                        $allowedLevels = ['free', 'basic', 'premium', 'vip'];
+                        if (!in_array($level, $allowedLevels, true)) {
+                            $level = 'basic';
+                        }
                         $duration = (int) $_POST['duration_days'];
                         $maxCourses = (int) $_POST['max_courses'];
                         $isActive = isset($_POST['is_active']) ? 1 : 0;
                         $sortOrder = (int) $_POST['sort_order'];
+                        $startDate = trim($_POST['start_date'] ?? '');
+                        $endDate = trim($_POST['end_date'] ?? '');
+                        $startDate = $startDate !== '' ? $startDate : null;
+                        $endDate = $endDate !== '' ? $endDate : null;
 
                         $stmt = $db->prepare("
                             UPDATE subscription_plans SET
                             name = ?, name_ar = ?, description = ?, description_ar = ?,
-                            price = ?, currency = ?, duration_days = ?, max_courses = ?, is_active = ?, sort_order = ?, updated_at = NOW()
+                            price = ?, currency = ?, level = ?, duration_days = ?, max_courses = ?, start_date = ?, end_date = ?, is_active = ?, sort_order = ?, updated_at = NOW()
                             WHERE id = ?
                         ");
-                        $stmt->execute([$name, $nameAr, $description, $descriptionAr, $price, $currency, $duration, $maxCourses, $isActive, $sortOrder, $planId]);
+                        $stmt->execute([$name, $nameAr, $description, $descriptionAr, $price, $currency, $level, $duration, $maxCourses, $startDate, $endDate, $isActive, $sortOrder, $planId]);
                         $message = 'Subscription plan updated successfully.';
+                        break;
+
+                    case 'bulk_set_plan_level':
+                        $level = strtolower(trim($_POST['level'] ?? ''));
+                        $allowedLevels = ['free', 'basic', 'premium', 'vip'];
+                        if (!in_array($level, $allowedLevels, true)) {
+                            throw new Exception('Invalid level selected.');
+                        }
+                        $planIdsRaw = trim($_POST['plan_ids'] ?? '');
+                        $planIds = array_values(array_filter(array_map('intval', explode(',', $planIdsRaw))));
+                        if (empty($planIds)) {
+                            throw new Exception('Select at least one plan.');
+                        }
+                        $placeholders = implode(',', array_fill(0, count($planIds), '?'));
+                        $stmt = $db->prepare("UPDATE subscription_plans SET level = ?, updated_at = NOW() WHERE id IN ($placeholders)");
+                        $stmt->execute(array_merge([$level], $planIds));
+                        $message = 'Plan levels updated successfully.';
                         break;
 
                     case 'assign_subscription':
@@ -397,6 +432,16 @@ function autoSetupSubscriptionSystem()
                         }
                     }
                 }
+            }
+        }
+        if ($tablesExist) {
+            $stmt = $db->query("SHOW COLUMNS FROM subscription_plans LIKE 'start_date'");
+            if ($stmt->rowCount() === 0) {
+                $db->exec("ALTER TABLE subscription_plans ADD COLUMN start_date DATE NULL AFTER max_courses");
+            }
+            $stmt = $db->query("SHOW COLUMNS FROM subscription_plans LIKE 'end_date'");
+            if ($stmt->rowCount() === 0) {
+                $db->exec("ALTER TABLE subscription_plans ADD COLUMN end_date DATE NULL AFTER start_date");
             }
         }
 
@@ -773,17 +818,70 @@ try {
         </button>
     </div>
 
+    <div class="px-6 py-4 border-b border-gray-200 bg-gray-50">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-white border border-gray-200 rounded-md p-4">
+                <div class="text-sm font-semibold text-gray-900 mb-2">Level Rules</div>
+                <div class="text-sm text-gray-700">
+                    Order: <span class="font-medium">Free</span> → <span class="font-medium">Basic</span> → <span
+                        class="font-medium">Premium</span> → <span class="font-medium">VIP</span>
+                </div>
+                <div class="text-xs text-gray-600 mt-2">
+                    Inherit uses this order. Allow/Deny in Course Access overrides levels.
+                </div>
+            </div>
+            <div class="bg-white border border-gray-200 rounded-md p-4">
+                <form method="POST" id="bulkLevelForm" class="flex flex-wrap items-end gap-3">
+                    <?php echo csrfTokenField(); ?>
+                    <input type="hidden" name="action" value="bulk_set_plan_level">
+                    <input type="hidden" name="plan_ids" id="bulk_plan_ids">
+                    <div class="text-sm font-semibold text-gray-900">Bulk Level Update</div>
+                    <div>
+                        <label class="block text-xs text-gray-600">Selected</label>
+                        <div class="text-sm font-medium text-gray-900"><span id="bulk_selected_count">0</span> plans</div>
+                    </div>
+                    <div>
+                        <label for="bulk_level" class="block text-xs text-gray-600">Level</label>
+                        <select name="level" id="bulk_level"
+                            class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 px-2">
+                            <option value="">Select level</option>
+                            <option value="free">Free</option>
+                            <option value="basic">Basic</option>
+                            <option value="premium">Premium</option>
+                            <option value="vip">VIP</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="inline-flex items-center text-sm text-gray-700">
+                            <input type="checkbox" id="plan_select_all"
+                                class="h-4 w-4 text-indigo-600 border-gray-300 rounded">
+                            <span class="ml-2">Select all</span>
+                        </label>
+                    </div>
+                    <button type="submit"
+                        class="px-3 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 text-sm">
+                        Apply to selected
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <div class="divide-y divide-gray-200">
         <?php foreach ($plans as $plan): ?>
             <div class="p-6">
                 <div class="flex items-center justify-between">
                     <div class="flex-1">
-                        <h3 class="text-lg font-medium text-gray-900">
-                            <?php echo htmlspecialchars($plan['name']); ?>
-                            <?php if (isset($plan['name_ar']) && !empty($plan['name_ar'])): ?>
-                                <span class="text-sm text-gray-500">(<?php echo htmlspecialchars($plan['name_ar']); ?>)</span>
-                            <?php endif; ?>
-                        </h3>
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" class="plan-select h-4 w-4 text-indigo-600 border-gray-300 rounded"
+                                data-plan-id="<?php echo $plan['id']; ?>" onchange="updateSelectedPlans()">
+                            <h3 class="text-lg font-medium text-gray-900">
+                                <?php echo htmlspecialchars($plan['name']); ?>
+                                <?php if (isset($plan['name_ar']) && !empty($plan['name_ar'])): ?>
+                                    <span class="text-sm text-gray-500">(<?php echo htmlspecialchars($plan['name_ar']); ?>)</span>
+                                <?php endif; ?>
+                            </h3>
+                        </div>
                         <p class="text-sm text-gray-500 mt-1"><?php echo htmlspecialchars($plan['description']); ?></p>
 
                         <div class="mt-2 flex items-center space-x-4 text-sm">
@@ -795,8 +893,22 @@ try {
                             <span><?php echo isset($plan['max_courses']) && $plan['max_courses'] == -1 ? 'Unlimited' : (isset($plan['max_courses']) ? $plan['max_courses'] : 'N/A'); ?>
                                 courses</span>
                             <span class="text-gray-500">•</span>
+                            <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-purple-100 text-purple-800">
+                                <?php echo ucfirst($plan['level'] ?? 'basic'); ?>
+                            </span>
+                            <span class="text-gray-500">•</span>
                             <span class="<?php echo $plan['is_active'] ? 'text-green-600' : 'text-red-600'; ?>">
                                 <?php echo $plan['is_active'] ? 'Active' : 'Inactive'; ?>
+                            </span>
+                            <span class="text-gray-500">•</span>
+                            <span>
+                                Start:
+                                <?php echo !empty($plan['start_date']) ? date('M d, Y', strtotime($plan['start_date'])) : 'Any'; ?>
+                            </span>
+                            <span class="text-gray-500">•</span>
+                            <span>
+                                End:
+                                <?php echo !empty($plan['end_date']) ? date('M d, Y', strtotime($plan['end_date'])) : 'Any'; ?>
                             </span>
                         </div>
                     </div>
@@ -1146,8 +1258,13 @@ try {
                     <select name="plan_id" id="assign_plan_id" required
                         class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500">
                         <option value="">Choose a plan...</option>
+                        <?php $today = date('Y-m-d'); ?>
                         <?php foreach ($plans as $plan): ?>
-                            <?php if ($plan['is_active']): ?>
+                            <?php
+                            $startOk = empty($plan['start_date']) || $plan['start_date'] <= $today;
+                            $endOk = empty($plan['end_date']) || $plan['end_date'] >= $today;
+                            ?>
+                            <?php if ($plan['is_active'] && $startOk && $endOk): ?>
                                 <option value="<?php echo $plan['id']; ?>">
                                     <?php echo htmlspecialchars($plan['name']); ?> -
                                     <?php echo formatCurrency($plan['price'], $plan['currency'] ?? 'SAR'); ?>/<?php echo $plan['duration_days']; ?>
@@ -1241,6 +1358,29 @@ try {
                     </div>
                 </div>
 
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Level</label>
+                        <select name="level" id="edit_level"
+                            class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3">
+                            <option value="free">Free</option>
+                            <option value="basic">Basic</option>
+                            <option value="premium">Premium</option>
+                            <option value="vip">VIP</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Start Date</label>
+                        <input type="date" name="start_date" id="edit_start_date"
+                            class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">End Date</label>
+                        <input type="date" name="end_date" id="edit_end_date"
+                            class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3">
+                    </div>
+                </div>
+
                 <div class="mb-4">
                     <label class="block text-sm font-medium text-gray-700">Active</label>
                     <input type="checkbox" name="is_active" id="edit_is_active" class="mt-1">
@@ -1320,6 +1460,19 @@ try {
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                     <div>
+                        <label class="block text-sm font-medium text-gray-700">Start Date</label>
+                        <input type="date" name="start_date" id="create_start_date"
+                            class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">End Date</label>
+                        <input type="date" name="end_date" id="create_end_date"
+                            class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
                         <label class="block text-sm font-medium text-gray-700">Currency</label>
                         <select name="currency" id="create_currency"
                             class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3">
@@ -1332,9 +1485,10 @@ try {
                         <label class="block text-sm font-medium text-gray-700">Level</label>
                         <select name="level" id="create_level"
                             class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3">
+                            <option value="free">Free</option>
                             <option value="basic">Basic</option>
                             <option value="premium">Premium</option>
-                            <option value="enterprise">Enterprise</option>
+                            <option value="vip">VIP</option>
                         </select>
                     </div>
                 </div>
@@ -2389,7 +2543,13 @@ try {
                     document.getElementById('edit_duration_days').value = plan.duration_days || 30;
                     document.getElementById('edit_max_courses').value = plan.max_courses || -1;
                     document.getElementById('edit_sort_order').value = plan.sort_order || 0;
+                    document.getElementById('edit_start_date').value = plan.start_date || '';
+                    document.getElementById('edit_end_date').value = plan.end_date || '';
                     document.getElementById('edit_is_active').checked = plan.is_active == 1;
+                    const editLevel = document.getElementById('edit_level');
+                    if (editLevel) {
+                        editLevel.value = (plan.level || 'basic').toLowerCase();
+                    }
 
                     document.getElementById('editPlanModal').classList.remove('hidden');
                 } else {
@@ -2428,6 +2588,32 @@ try {
         document.getElementById('createPlanForm').reset();
     }
 
+    function getSelectedPlanIds() {
+        return Array.from(document.querySelectorAll('.plan-select:checked'))
+            .map(el => parseInt(el.getAttribute('data-plan-id')))
+            .filter(id => !Number.isNaN(id));
+    }
+
+    function updateSelectedPlans() {
+        const ids = getSelectedPlanIds();
+        const countEl = document.getElementById('bulk_selected_count');
+        if (countEl) countEl.textContent = ids.length;
+        const hidden = document.getElementById('bulk_plan_ids');
+        if (hidden) hidden.value = ids.join(',');
+        const allCheckbox = document.getElementById('plan_select_all');
+        if (allCheckbox) {
+            const total = document.querySelectorAll('.plan-select').length;
+            allCheckbox.checked = total > 0 && ids.length === total;
+        }
+    }
+
+    function toggleSelectAllPlans(checked) {
+        document.querySelectorAll('.plan-select').forEach(cb => {
+            cb.checked = checked;
+        });
+        updateSelectedPlans();
+    }
+
     // Close modal when clicking outside
     document.getElementById('editPlanModal').addEventListener('click', function (e) {
         if (e.target === this) {
@@ -2446,6 +2632,33 @@ try {
             closeCreatePlanModal();
         }
     });
+
+    const planSelectAll = document.getElementById('plan_select_all');
+    if (planSelectAll) {
+        planSelectAll.addEventListener('change', function () {
+            toggleSelectAllPlans(this.checked);
+        });
+    }
+
+    const bulkLevelForm = document.getElementById('bulkLevelForm');
+    if (bulkLevelForm) {
+        bulkLevelForm.addEventListener('submit', function (e) {
+            updateSelectedPlans();
+            const ids = document.getElementById('bulk_plan_ids').value;
+            const level = document.getElementById('bulk_level').value;
+            if (!ids) {
+                e.preventDefault();
+                alert('Select at least one plan.');
+                return;
+            }
+            if (!level) {
+                e.preventDefault();
+                alert('Select a level.');
+            }
+        });
+    }
+
+    updateSelectedPlans();
 
     function openCreateFaqModal() {
         document.getElementById('createFaqModal').classList.remove('hidden');
