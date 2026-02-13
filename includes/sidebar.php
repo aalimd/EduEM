@@ -93,45 +93,75 @@ $currentMenu = $menus[$role] ?? $menus['student'];
 ?>
 
 <style>
-    /* Premium Sidebar Transitions */
     #main-sidebar {
         transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         width: 16rem;
-        /* 256px (w-64) default desktop */
+        /* Mobile default: full width off-screen */
     }
 
-    /* Collapsed Desktop State */
+    /* Desktop Default State: Collapsed (Icon only) */
     @media (min-width: 768px) {
-        body.sidebar-collapsed #main-sidebar {
+        #main-sidebar {
             width: 5rem;
-            /* 80px */
+            /* 80px default desktop */
         }
 
-        /* Hide text elements */
-        body.sidebar-collapsed .sidebar-text,
-        body.sidebar-collapsed .sidebar-header,
-        body.sidebar-collapsed .sidebar-dropdown-arrow,
-        body.sidebar-collapsed .sidebar-role-label {
+        /* Hide text elements by default on desktop */
+        .sidebar-text,
+        .sidebar-header,
+        .sidebar-dropdown-arrow,
+        .sidebar-role-label {
             display: none !important;
             opacity: 0;
             pointer-events: none;
         }
 
-        /* Center icons */
-        body.sidebar-collapsed .sidebar-link-content {
+        /* Center icons by default on desktop */
+        .sidebar-link-content {
             justify-content: center;
             padding: 0;
             margin: 0;
         }
 
-        body.sidebar-collapsed .sidebar-icon {
+        .sidebar-icon {
             margin-right: 0 !important;
             transform: scale(1.1);
         }
 
         /* Hide dropdowns completely in collapsed mode */
-        body.sidebar-collapsed .sidebar-dropdown-container {
+        .sidebar-dropdown-container {
             display: none !important;
+        }
+
+        /* EXPANDED DESKTOP STATE */
+        body.sidebar-expanded #main-sidebar {
+            width: 16rem;
+            /* 256px */
+        }
+
+        body.sidebar-expanded .sidebar-text,
+        body.sidebar-expanded .sidebar-header,
+        body.sidebar-expanded .sidebar-dropdown-arrow,
+        body.sidebar-expanded .sidebar-role-label {
+            display: block !important;
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        body.sidebar-expanded .sidebar-link-content {
+            justify-content: flex-start;
+            padding: 0;
+            margin: 0;
+        }
+
+        body.sidebar-expanded .sidebar-icon {
+            margin-right: 0.75rem !important;
+            /* mr-3 */
+            transform: none;
+        }
+
+        body.sidebar-expanded .sidebar-dropdown-container {
+            display: block !important;
         }
     }
 
@@ -156,16 +186,15 @@ $currentMenu = $menus[$role] ?? $menus['student'];
         pointer-events: none;
     }
 
-    /* Show tooltip on hover only when collapsed */
+    /* Tooltip visible by default on desktop (since default is collapsed) */
     @media (min-width: 768px) {
-        body.sidebar-collapsed .sidebar-link-item:hover .sidebar-tooltip {
+        .sidebar-link-item:hover .sidebar-tooltip {
             opacity: 1;
             visibility: visible;
             transform: translateY(-50%) translateX(16px);
         }
 
-        /* Arrow for tooltip */
-        body.sidebar-collapsed .sidebar-link-item:hover .sidebar-tooltip::before {
+        .sidebar-link-item:hover .sidebar-tooltip::before {
             content: '';
             position: absolute;
             left: -4px;
@@ -174,6 +203,11 @@ $currentMenu = $menus[$role] ?? $menus['student'];
             width: 8px;
             height: 8px;
             background: #1e293b;
+        }
+
+        /* Hide tooltips when expanded */
+        body.sidebar-expanded .sidebar-tooltip {
+            display: none !important;
         }
     }
 </style>
@@ -190,7 +224,7 @@ $currentMenu = $menus[$role] ?? $menus['student'];
             </span>
             <span
                 class="px-2 py-0.5 rounded text-[10px] font-semibold bg-gray-100 dark:bg-slate-800 text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-slate-700">
-                v2.1
+                v2.2
             </span>
         </div>
     </div>
@@ -351,12 +385,20 @@ $currentMenu = $menus[$role] ?? $menus['student'];
 
         // --- 2. Desktop Collapse Logic ---
         function toggleDesktopCollapse() {
-            body.classList.toggle('sidebar-collapsed');
-            const isCollapsed = body.classList.contains('sidebar-collapsed');
+            body.classList.toggle('sidebar-expanded');
+            const isExpanded = body.classList.contains('sidebar-expanded');
             try {
-                localStorage.setItem('sidebar-collapsed', isCollapsed);
+                localStorage.setItem('sidebar-expanded', isExpanded);
             } catch (e) { }
         }
+
+        // Initialize State on Load (Default Closed)
+        // Check ONLY if explicitly expanded
+        try {
+            if (localStorage.getItem('sidebar-expanded') === 'true') {
+                body.classList.add('sidebar-expanded');
+            }
+        } catch (e) { }
 
         if (desktopToggleBtn) desktopToggleBtn.addEventListener('click', (e) => {
             e.stopPropagation();
