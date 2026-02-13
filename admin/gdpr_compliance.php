@@ -24,6 +24,7 @@ if (!$db) {
 
 // Handle GDPR actions
 if ($db && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
+    requireCSRFToken();
     // Rate limiting check (basic implementation)
     $rateLimitKey = 'gdpr_action_' . session_id();
     if (!isset($_SESSION[$rateLimitKey])) {
@@ -64,7 +65,7 @@ if ($db && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             foreach ($optionalTables as $table) {
                 try {
                     $stmt = $db->query("SHOW TABLES LIKE '$table'");
-                    $tableExists[$table] = $stmt->rowCount() > 0;
+                    $tableExists[$table] = $stmt && $stmt->fetchColumn() !== false;
                 } catch (Exception $e) {
                     $tableExists[$table] = false;
                 }
@@ -470,13 +471,16 @@ if ($db && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             }
 
         } catch (Exception $e) {
-            $error = 'Error: ' . $e->getMessage();
+            $rawMessage = (string) $e->getMessage();
+            $error = ($e instanceof PDOException)
+                ? 'Database operation failed while processing the GDPR request.'
+                : ('Error: ' . $rawMessage);
             error_log("GDPR compliance error: " . $e->getMessage());
 
             // Additional error recovery
-            if (strpos($e->getMessage(), 'directory') !== false) {
+            if (strpos($rawMessage, 'directory') !== false) {
                 $error .= ' Please check file permissions and contact administrator.';
-            } elseif (strpos($e->getMessage(), 'connection') !== false) {
+            } elseif (strpos($rawMessage, 'connection') !== false) {
                 $error .= ' Database connection issue. Please try again later.';
             }
         }
@@ -606,6 +610,7 @@ try {
     <div class="bg-white rounded-lg shadow-md p-6 mb-6">
         <h2 class="text-xl font-semibold text-gray-800 mb-4">Process GDPR Request</h2>
         <form method="post" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <?php echo csrfTokenField(); ?>
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-2">User ID or Email</label>
                 <input type="text" name="user_identifier" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500" placeholder="Enter user ID or email">
@@ -692,6 +697,7 @@ try {
                             <?php if ($request['status'] === 'pending'): ?>
                             <div class="flex space-x-2">
                                 <form method="post" class="inline">
+                                    <?php echo csrfTokenField(); ?>
                                     <input type="hidden" name="action" value="export_data">
                                     <input type="hidden" name="user_id" value="<?php echo $request['user_id']; ?>">
                                     <button type="submit" onclick="return confirm('Export all user data?')" class="text-purple-600 hover:text-purple-900">
@@ -700,6 +706,7 @@ try {
                                 </form>
 
                                 <form method="post" class="inline">
+                                    <?php echo csrfTokenField(); ?>
                                     <input type="hidden" name="action" value="delete_data">
                                     <input type="hidden" name="user_id" value="<?php echo $request['user_id']; ?>">
                                     <button type="submit" onclick="return confirm('This will anonymize user data. Continue?')" class="text-red-600 hover:text-red-900">
@@ -712,7 +719,7 @@ try {
                                 </button>
                             </div>
                             <?php elseif ($request['status'] === 'completed' && $request['file_path']): ?>
-                                <a href="../exports/<?php echo htmlspecialchars($request['file_path']); ?>" target="_blank" class="text-blue-600 hover:text-blue-900">
+                                <a href="../auth/gdpr_export_download.php?request_id=<?php echo (int) $request['id']; ?>" class="text-blue-600 hover:text-blue-900">
                                     <i class="fas fa-file-download"></i> Download
                                 </a>
                             <?php else: ?>
@@ -743,6 +750,7 @@ try {
                 </button>
             </div>
             <form method="post" id="rejectForm">
+                <?php echo csrfTokenField(); ?>
                 <input type="hidden" name="action" value="reject_request">
                 <input type="hidden" name="request_id" id="rejectRequestId">
 

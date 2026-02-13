@@ -7,6 +7,7 @@ require_once '../includes/header.php';
 
 // Handle form submissions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    requireCSRFToken();
     if (isset($_POST['action'])) {
         try {
             $db = getDB();
@@ -119,6 +120,7 @@ try {
         <?php endif; ?>
         
         <form method="POST" class="p-6">
+            <?php echo csrfTokenField(); ?>
             <input type="hidden" name="action" value="assign_mentor">
             <div class="space-y-4">
                 <div>
@@ -174,6 +176,7 @@ try {
                                 </p>
                             </div>
                             <form method="POST" onsubmit="return confirm('Are you sure you want to remove this assignment?');">
+                                <?php echo csrfTokenField(); ?>
                                 <input type="hidden" name="assignment_id" value="<?php echo $assignment['assignment_id']; ?>">
                                 <input type="hidden" name="action" value="remove_assignment">
                                 <button type="submit" class="text-sm text-red-600 hover:text-red-900">

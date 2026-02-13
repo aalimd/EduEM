@@ -10,6 +10,7 @@ require_once '../includes/audit_log.php';
 
 $user = getCurrentUser();
 $db = getDB();
+$csrfToken = generateCSRFToken();
 
 // Get user ID from URL
 $userId = (int)($_GET['id'] ?? 0);
@@ -30,7 +31,7 @@ if (!$userData) {
     // Handle form submission
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         // CSRF protection
-        if (!isset($_POST['csrf_token']) || !isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+        if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
             $error_message = 'Security validation failed. Please try again.';
         } else {
             try {
@@ -55,11 +56,15 @@ if (!$userData) {
                     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
                         throw new Exception('Invalid email address');
                     }
+                    $allowedRoles = ['student', 'instructor', 'mentor', 'supervisor', 'admin'];
+                    if (!in_array($role, $allowedRoles, true)) {
+                        throw new Exception('Invalid role specified');
+                    }
 
                     // Check if username or email already exists (excluding current user)
                     $stmt = $db->prepare("SELECT id FROM users WHERE (username = ? OR email = ?) AND id != ?");
                     $stmt->execute([$username, $email, $userId]);
-                    if ($stmt->rowCount() > 0) {
+                    if ($stmt->fetchColumn() !== false) {
                         throw new Exception('Username or email already exists');
                     }
 
@@ -124,7 +129,9 @@ if (!$userData) {
                     break;
             }
         } catch (Exception $e) {
-            $error_message = $e->getMessage();
+            $error_message = ($e instanceof PDOException)
+                ? 'Database operation failed. Please try again.'
+                : $e->getMessage();
             error_log("User update error: " . $e->getMessage());
         }
         }
@@ -169,7 +176,7 @@ require_once '../includes/header.php';
     <div class="bg-white rounded-lg shadow p-6">
         <form method="POST" class="space-y-6">
             <input type="hidden" name="action" value="update_user">
-            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>">
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
@@ -282,7 +289,7 @@ require_once '../includes/header.php';
         <h3 class="text-lg font-medium text-gray-900 mb-4">Change Password</h3>
         <form method="POST" class="space-y-4">
             <input type="hidden" name="action" value="change_password">
-            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>">
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>

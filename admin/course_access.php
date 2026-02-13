@@ -47,9 +47,10 @@ try {
         <?php else: ?>
             <?php foreach ($courses as $course):
                 $courseDir = $course['directory_name'] ?? '';
-                $courseFilePath = $courseDir ? (__DIR__ . '/../courses/' . $courseDir . '/index.php') : '';
-                $courseUrl = ($courseDir && file_exists($courseFilePath))
-                    ? "../courses/" . rawurlencode($courseDir) . "/"
+                $isSafeCourseDir = is_string($courseDir) && preg_match('/^[a-zA-Z0-9_-]+$/', $courseDir);
+                $courseFilePath = ($isSafeCourseDir && $courseDir !== '') ? (__DIR__ . '/../courses/' . $courseDir . '/index.php') : '';
+                $courseUrl = ($courseFilePath !== '' && file_exists($courseFilePath))
+                    ? "../courses/" . rawurlencode((string) $courseDir) . "/"
                     : "../student/view_course.php?id=" . (int) $course['id'];
                 ?>
                 <div class="px-6 py-4">

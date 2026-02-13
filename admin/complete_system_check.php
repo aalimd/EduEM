@@ -26,7 +26,7 @@ $requiredTables = [
 foreach ($requiredTables as $table) {
     try {
         $stmt = $db->query("SHOW TABLES LIKE '$table'");
-        if ($stmt->rowCount() > 0) {
+        if ($stmt && $stmt->fetchColumn() !== false) {
             $successes[] = "Table '$table' exists";
         } else {
             $issues[] = "Table '$table' missing";

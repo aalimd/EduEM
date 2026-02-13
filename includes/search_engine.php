@@ -122,8 +122,13 @@ class SearchEngine
 
         // Add filters
         if (!empty($filters['category'])) {
-            $sql .= " AND c.category = ?";
-            $params[] = $filters['category'];
+            if (is_numeric($filters['category'])) {
+                $sql .= " AND c.category_id = ?";
+                $params[] = (int) $filters['category'];
+            } else {
+                $sql .= " AND c.category = ?";
+                $params[] = $filters['category'];
+            }
         }
 
         if (!empty($filters['difficulty']) && $this->coursesDifficultyColumnAlias !== '') {
@@ -192,8 +197,13 @@ class SearchEngine
 
         // Add filters
         if (!empty($filters['category'])) {
-            $sql .= " AND c.category = ?";
-            $params[] = $filters['category'];
+            if (is_numeric($filters['category'])) {
+                $sql .= " AND c.category_id = ?";
+                $params[] = (int) $filters['category'];
+            } else {
+                $sql .= " AND c.category = ?";
+                $params[] = $filters['category'];
+            }
         }
 
         if (!empty($filters['difficulty']) && $this->coursesDifficultyColumnAlias !== '') {
@@ -261,16 +271,16 @@ class SearchEngine
             return [];
         }
 
-        $sql = "SELECT DISTINCT category 
-                FROM courses 
-                WHERE {$this->coursesActiveWhere}
-                AND category IS NOT NULL
-                AND category != ''
-                ORDER BY category";
+        $sql = "SELECT DISTINCT cat.id, cat.name
+                FROM categories cat
+                INNER JOIN courses c ON c.category_id = cat.id
+                WHERE {$this->coursesActiveWhereAlias}
+                AND cat.is_active = 1
+                ORDER BY cat.display_order ASC, cat.name ASC";
 
         try {
             $stmt = $this->db->query($sql);
-            return $stmt->fetchAll(PDO::FETCH_COLUMN);
+            return $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (PDOException $e) {
             error_log("Categories error: " . $e->getMessage());
             return [];

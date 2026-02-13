@@ -46,8 +46,10 @@ if (EnvLoader::isDebug()) {
 if (!function_exists('isSubscriptionSystemEnabled')) {
     $subscriptionFile = __DIR__ . '/subscription_functions.php';
     if (file_exists($subscriptionFile)) {
-        // Temporarily suppress errors to avoid fatal errors
-        @include_once $subscriptionFile;
+        include_once $subscriptionFile;
+        if (!function_exists('isSubscriptionSystemEnabled') && EnvLoader::isDebug()) {
+            error_log("Course auth: subscription_functions.php loaded but isSubscriptionSystemEnabled() is still unavailable");
+        }
     }
 }
 
@@ -123,36 +125,15 @@ if (!SessionManager::isLoggedIn()) {
         }
     }
 
-    // This block was moved inside the above if statement based on the user's instruction.
-    // The original code had this outside, but the instruction implies it should be part of the conditional redirect logic.
-    // If the user is already on the login page, no redirect is needed, so this block should not execute.
-    // If strpos($currentUri, '/auth/login.php') === false is true, then the above block handles the redirect.
-    // If strpos($currentUri, '/auth/login.php') === false is false, then we are already on the login page, and no redirect should occur.
-    // Therefore, the original `if (!headers_sent())` block that was here is now redundant or incorrectly placed if the user's intent was to move it.
-    // Given the instruction, the new AJAX check and the subsequent redirect logic replaces the original redirect logic.
-    // The original code had:
-    // if (!headers_sent()) {
-    //     header('Location: ' . $redirectUrl);
-    //     exit;
-    // } else {
-    //     if (EnvLoader::isDebug()) {
-    //         error_log("Course auth: Headers already sent, cannot redirect");
-    //     }
-    //     http_response_code(500);
-    //     // Use the same dynamic path for the error message
-    //     $basePath = getBasePath();
-    //     die("Authentication error. Please <a href='" . $basePath . "/auth/login.php'>login</a> first.");
-    // }
-    // This block is now effectively replaced by the new block inside the `if (strpos($currentUri, '/auth/login.php') === false)` condition.
-    // If the user is already on the login page, this entire `if (!SessionManager::isLoggedIn())` block should ideally just finish without redirecting.
-    // The instruction implies the new block should be *inside* the `if (strpos($currentUri, '/auth/login.php') === false)` block.
-    // This means if `strpos($currentUri, '/auth/login.php') === false` is false (i.e., we are on the login page), no redirect or AJAX response will be sent.
-    // This is a logical change.
 }
 
 // Generate CSRF token for forms (only if session is working)
 if (SessionManager::isLoggedIn() && !isset($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    if (function_exists('generateCSRFToken')) {
+        generateCSRFToken();
+    } else {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
 }
 
 // Fallback function for subscription system check
@@ -225,8 +206,6 @@ try {
 
     if ($course) {
         $course_id = $course['id'];
-        // Make course_id available globally for JavaScript and other files
-        global $course_id;
         if (!defined('CURRENT_COURSE_ID')) {
             define('CURRENT_COURSE_ID', $course_id);
         }
@@ -631,7 +610,7 @@ function hasCompletedCourse($courseId, $userId = null)
         ");
         $stmt->execute([$userId, $courseId]);
 
-        return $stmt->rowCount() > 0;
+        return $stmt->fetchColumn() !== false;
 
     } catch (Exception $e) {
         error_log("Failed to check course completion: " . $e->getMessage());
@@ -693,7 +672,7 @@ function verifyCourseOwnership($courseId, $userId = null)
         ");
         $stmt->execute([$courseId, $userId]);
 
-        return $stmt->rowCount() > 0;
+        return $stmt->fetchColumn() !== false;
 
     } catch (Exception $e) {
         error_log("Failed to verify course ownership: " . $e->getMessage());
@@ -744,27 +723,29 @@ function getCourseEnrollmentStats($courseId)
 /**
  * Get the base path for redirects
  */
-function getBasePath()
-{
-    $scriptPath = function_exists('getNormalizedScriptName')
-        ? getNormalizedScriptName()
-        : ($_SERVER['SCRIPT_NAME'] ?? '');
+if (!function_exists('getBasePath')) {
+    function getBasePath()
+    {
+        $scriptPath = function_exists('getNormalizedScriptName')
+            ? getNormalizedScriptName()
+            : ($_SERVER['SCRIPT_NAME'] ?? '');
 
-    // Handle edge cases
-    if (empty($scriptPath) || $scriptPath === '/') {
-        return '';
+        // Handle edge cases
+        if (empty($scriptPath) || $scriptPath === '/') {
+            return '';
+        }
+
+        // Remove the courses directory part and everything after it to get to the root
+        // This handles paths like /Edu/courses/AbdominalPain/index.php
+        $basePath = preg_replace('#/courses/.*$#', '', $scriptPath);
+
+        // Make sure we don't end with a slash unless it's the root
+        if ($basePath !== '') {
+            $basePath = rtrim($basePath, '/');
+        }
+
+        return $basePath;
     }
-
-    // Remove the courses directory part and everything after it to get to the root
-    // This handles paths like /Edu/courses/AbdominalPain/index.php
-    $basePath = preg_replace('#/courses/.*$#', '', $scriptPath);
-
-    // Make sure we don't end with a slash unless it's the root
-    if ($basePath !== '') {
-        $basePath = rtrim($basePath, '/');
-    }
-
-    return $basePath;
 }
 
 // User has access

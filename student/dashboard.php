@@ -166,14 +166,18 @@ if ($user) {
         $activityDates = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
         $streak = 0;
-        $today = new DateTime();
-        foreach ($activityDates as $date) {
-            $activityDate = new DateTime($date);
-            $diff = $today->diff($activityDate)->days;
-            if ($diff === $streak) {
+        if (!empty($activityDates)) {
+            $activitySet = array_fill_keys($activityDates, true);
+            $cursor = new DateTime('today');
+
+            // If there is no activity today, allow the streak to start from yesterday.
+            if (!isset($activitySet[$cursor->format('Y-m-d')])) {
+                $cursor->modify('-1 day');
+            }
+
+            while (isset($activitySet[$cursor->format('Y-m-d')])) {
                 $streak++;
-            } else {
-                break;
+                $cursor->modify('-1 day');
             }
         }
         $learningStreak = $streak;
@@ -691,7 +695,7 @@ foreach ($courseProgressData as $item) {
     <div class="welcome-banner mb-8">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between">
             <div>
-                <h1>Welcome back, <?php echo htmlspecialchars($user['first_name']); ?>! 🎓</h1>
+                <h1>Welcome back, <?php echo htmlspecialchars((string) ($user['first_name'] ?? '')); ?>! 🎓</h1>
                 <p class="text-lg">Keep up the great work on your learning journey!</p>
                 <?php if ($learningStreak > 0): ?>
                     <div class="mt-3">

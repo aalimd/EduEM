@@ -6,8 +6,8 @@ $pageTitle = 'Edit Course HTML Content';
 require_once '../includes/header.php';
 
 // Get course ID from URL
-$courseId = $_GET['id'] ?? 0;
-if (!$courseId || !is_numeric($courseId)) {
+$courseId = (int) ($_GET['id'] ?? 0);
+if ($courseId <= 0) {
     die("Invalid course ID");
 }
 
@@ -22,6 +22,15 @@ if (!$course) {
     die("Course not found");
 }
 
+// Load active categories for consistent category/category_id updates
+$courseCategories = [];
+try {
+    $catStmt = $db->query("SELECT id, name FROM categories WHERE is_active = 1 ORDER BY display_order ASC, name ASC");
+    $courseCategories = $catStmt->fetchAll(PDO::FETCH_ASSOC);
+} catch (Exception $e) {
+    error_log("Error loading categories in edit_html_course.php: " . $e->getMessage());
+}
+
 // Load existing HTML content
 $userHtml = '';
 
@@ -30,25 +39,29 @@ if (!empty($course['html_content'])) {
     $userHtml = $course['html_content'];
 } elseif (!empty($course['directory_name'])) {
     // Priority 2: Fallback to physical file (Legacy)
-    $courseFilePath = __DIR__ . '/../courses/' . $course['directory_name'] . '/index.php';
-    if (file_exists($courseFilePath)) {
-        $fileContent = file_get_contents($courseFilePath);
-        // Find the user content between the wrapper divs
-        if (preg_match('/<div style="max-width: 1200px[^>]*>(.*?)<\/div>\s*<button class="complete-btn"/s', $fileContent, $matches)) {
-            $userHtml = $matches[1];
-        } elseif (preg_match('/<div class="user-content">(.*?)<\/div>/s', $fileContent, $matches)) {
-            $userHtml = $matches[1];
-        } else {
-            // Fallback: try to get everything inside body
-            if (preg_match('/<body[^>]*>(.*?)<\/body>/s', $fileContent, $matches)) {
+    $directoryName = (string) $course['directory_name'];
+    if (preg_match('/^[a-zA-Z0-9_-]+$/', $directoryName)) {
+        $coursesRoot = realpath(__DIR__ . '/../courses');
+        $courseFilePath = $coursesRoot ? realpath($coursesRoot . DIRECTORY_SEPARATOR . $directoryName . DIRECTORY_SEPARATOR . 'index.php') : false;
+        if ($coursesRoot && $courseFilePath && strncmp($courseFilePath, $coursesRoot . DIRECTORY_SEPARATOR, strlen($coursesRoot) + 1) === 0 && is_file($courseFilePath)) {
+            $fileContent = file_get_contents($courseFilePath);
+            // Find the user content between the wrapper divs
+            if (preg_match('/<div style="max-width: 1200px[^>]*>(.*?)<\/div>\s*<button class="complete-btn"/s', $fileContent, $matches)) {
                 $userHtml = $matches[1];
+            } elseif (preg_match('/<div class="user-content">(.*?)<\/div>/s', $fileContent, $matches)) {
+                $userHtml = $matches[1];
+            } else {
+                // Fallback: try to get everything inside body
+                if (preg_match('/<body[^>]*>(.*?)<\/body>/s', $fileContent, $matches)) {
+                    $userHtml = $matches[1];
+                }
             }
         }
     }
 }
 
 // Simple HTML course updater - SECURITY FIX: Store in DB, no file writes
-function updateCourse_simple($courseId, $title, $description, $category, $htmlContent)
+function updateCourse_simple($courseId, $title, $description, $categoryName, $categoryId, $htmlContent)
 {
     require_once '../config/db.php';
     $db = getDB();
@@ -59,8 +72,8 @@ function updateCourse_simple($courseId, $title, $description, $category, $htmlCo
     $safeHtmlContent = preg_replace('/<\?.*?\?>/s', '', $safeHtmlContent);
 
     // Update course in database with HTML content
-    $stmt = $db->prepare("UPDATE courses SET title = ?, description = ?, category = ?, html_content = ?, updated_at = NOW() WHERE id = ?");
-    $stmt->execute([$title, $description, $category, $safeHtmlContent, $courseId]);
+    $stmt = $db->prepare("UPDATE courses SET title = ?, description = ?, category = ?, category_id = ?, html_content = ?, updated_at = NOW() WHERE id = ?");
+    $stmt->execute([$title, $description, $categoryName, $categoryId, $safeHtmlContent, $courseId]);
 
     // NOTE: We no longer write static PHP files - content served via student/view_course.php
     return true;
@@ -71,23 +84,22 @@ $message = '';
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    requireCSRFToken();
     try {
         $title = trim($_POST['title'] ?? '');
         $description = trim($_POST['description'] ?? '');
-        $category = trim($_POST['category'] ?? '');
-        $newCategory = trim($_POST['new_category'] ?? '');
+        $categoryId = (int) ($_POST['category_id'] ?? 0);
         $htmlContent = trim($_POST['html_content'] ?? '');
 
-        // Handle new category
-        if ($category === '+ Add New' && !empty($newCategory)) {
-            $category = $newCategory;
-        }
+        $categoryStmt = $db->prepare("SELECT id, name FROM categories WHERE id = ? AND is_active = 1");
+        $categoryStmt->execute([$categoryId]);
+        $categoryRow = $categoryStmt->fetch(PDO::FETCH_ASSOC);
 
-        if (empty($title) || empty($category) || empty($htmlContent)) {
+        if (empty($title) || empty($htmlContent) || !$categoryRow) {
             throw new Exception("Title, category, and HTML content are required");
         }
 
-        updateCourse_simple($courseId, $title, $description, $category, $htmlContent);
+        updateCourse_simple($courseId, $title, $description, $categoryRow['name'], (int) $categoryRow['id'], $htmlContent);
         $message = "Course '{$title}' content updated successfully!";
 
         // Refresh course data
@@ -96,7 +108,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $course = $stmt->fetch();
 
     } catch (Exception $e) {
-        $error = "Error: " . $e->getMessage();
+        $error = "An error occurred while updating the course.";
+        error_log("edit_html_course update error: " . $e->getMessage());
     }
 }
 ?>
@@ -120,6 +133,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php endif; ?>
 
     <form method="POST" class="p-6">
+        <?php echo csrfTokenField(); ?>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Course Title *</label>
@@ -138,28 +152,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Category *</label>
-                <select name="category" required class="w-full border border-gray-300 rounded-md px-3 py-2">
+                <select name="category_id" required class="w-full border border-gray-300 rounded-md px-3 py-2">
                     <option value="">Select category</option>
-                    <?php
-                    // Get existing categories from database
-                    try {
-                        $stmt = $db->prepare("SELECT DISTINCT category FROM courses ORDER BY category");
-                        $stmt->execute();
-                        $categories = $stmt->fetchAll(PDO::FETCH_COLUMN);
-
-                        foreach ($categories as $cat) {
-                            $selected = ($cat === $course['category']) ? ' selected' : '';
-                            echo '<option value="' . htmlspecialchars($cat) . '"' . $selected . '>' . htmlspecialchars($cat) . '</option>';
-                        }
-                    } catch (PDOException $e) {
-                        // Ignore errors
-                    }
-                    ?>
-                    <option value="Other">Other</option>
-                    <option value="+ Add New">+ Add New Category</option>
+                    <?php foreach ($courseCategories as $cat): ?>
+                        <option value="<?php echo (int) $cat['id']; ?>" <?php echo ((int) ($course['category_id'] ?? 0)) === (int) $cat['id'] ? ' selected' : ''; ?>>
+                            <?php echo htmlspecialchars($cat['name']); ?>
+                        </option>
+                    <?php endforeach; ?>
                 </select>
-                <input type="text" name="new_category" placeholder="Or type new category name"
-                    class="mt-2 w-full border border-gray-300 rounded-md px-3 py-2" style="display: none;">
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
@@ -187,27 +187,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
     </form>
 </div>
-
-<script>
-    // Handle category selection
-    document.addEventListener('DOMContentLoaded', function () {
-        const categorySelect = document.querySelector('select[name="category"]');
-        const newCategoryInput = document.querySelector('input[name="new_category"]');
-
-        if (categorySelect) {
-            categorySelect.addEventListener('change', function () {
-                if (this.value === '+ Add New') {
-                    newCategoryInput.style.display = 'block';
-                    newCategoryInput.required = true;
-                    this.required = false;
-                } else {
-                    newCategoryInput.style.display = 'none';
-                    newCategoryInput.required = false;
-                    this.required = true;
-                }
-            });
-        }
-    });
-</script>
 
 <?php require_once '../includes/footer.php'; ?>

@@ -73,12 +73,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'run')
                 ];
             } catch (Exception $e) {
                 $errors++;
+                $rowMessage = ($e instanceof PDOException)
+                    ? 'Database error while issuing certificate.'
+                    : $e->getMessage();
                 $results[] = [
                     'student' => $studentName,
                     'course' => $courseTitle,
                     'status' => 'error',
-                    'message' => $e->getMessage(),
+                    'message' => $rowMessage,
                 ];
+                error_log("issue_certificates per-row error for user {$enrollment['student_id']} course {$enrollment['course_id']}: " . $e->getMessage());
             }
         }
         $runSuccess = "Completed. Issued: {$issued}. Errors: {$errors}.";

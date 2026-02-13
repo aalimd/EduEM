@@ -36,10 +36,11 @@ require_once __DIR__ . '/includes/course_functions.php';
 // Handle form submissions
 $success_message = '';
 $error_message = '';
+$csrfToken = generateCSRFToken();
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action'])) {
     // CSRF protection
-    if (!isset($_POST['csrf_token']) || !isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+    if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
         $error_message = 'Security validation failed. Please try again.';
     } else {
         try {
@@ -76,7 +77,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action'])) {
                         // Check if directory name already exists (inside transaction to prevent race conditions)
                         $stmt = $db->prepare("SELECT id FROM courses WHERE directory_name = ? FOR UPDATE");
                         $stmt->execute([$directoryName]);
-                        if ($stmt->rowCount() > 0) {
+                        if ($stmt->fetchColumn() !== false) {
                             $db->rollBack();
                             throw new Exception('Directory name already exists');
                         }
@@ -91,12 +92,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action'])) {
                         // Create course in database with consistent fields
                         $stmt = $db->prepare("
                         INSERT INTO courses (
-                            title, description, directory_name, instructor_id, category, 
+                            title, description, directory_name, instructor_id, category, category_id, 
                             level, duration_hours, subscription_level, is_active, created_at, updated_at
-                        ) VALUES (?, ?, ?, ?, ?, 'beginner', 1, 'all', ?, NOW(), NOW())
+                        ) VALUES (?, ?, ?, ?, ?, ?, 'beginner', 1, 'all', ?, NOW(), NOW())
                     ");
-                        $category = 'General'; // Default category for quick create
-                        $result = $stmt->execute([$title, $description, $directoryName, $instructorId, $category, $isActive]);
+                        $categoryRow = $db->query("SELECT id, name FROM categories WHERE is_active = 1 ORDER BY display_order ASC, name ASC LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+                        if (!$categoryRow || !isset($categoryRow['id'])) {
+                            $db->rollBack();
+                            throw new Exception('No active course categories found. Please create a category first.');
+                        }
+                        $category = $categoryRow['name'];
+                        $categoryId = (int) $categoryRow['id'];
+                        $result = $stmt->execute([$title, $description, $directoryName, $instructorId, $category, $categoryId, $isActive]);
 
                         if (!$result) {
                             $db->rollBack();
@@ -153,11 +160,21 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action'])) {
                     $instructorId = (int) $_POST['instructor_id'];
                     $isActive = isset($_POST['is_active']) ? 1 : 0;
                     $htmlContent = trim($_POST['html_content'] ?? '');
+                    if ($courseId <= 0) {
+                        throw new Exception('Invalid course ID');
+                    }
+                    if ($title === '') {
+                        throw new Exception('Course title is required');
+                    }
 
                     // Get old course data
                     $stmt = $db->prepare("SELECT title, description, directory_name, instructor_id FROM courses WHERE id = ?");
                     $stmt->execute([$courseId]);
                     $oldCourse = $stmt->fetch(PDO::FETCH_ASSOC);
+                    if (!$oldCourse) {
+                        throw new Exception('Course not found');
+                    }
+                    $directoryName = (string) ($oldCourse['directory_name'] ?? '');
 
                     // Update course basic information (don't update directory_name since it's readonly)
                     $stmt = $db->prepare("
@@ -175,7 +192,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action'])) {
                             $title,
                             $description,
                             $courseId,
-                            $oldCourse['directory_name'], // directory_name from old set
+                            $directoryName, // directory_name from old set
                             $htmlContent
                         );
                         if (!$result) {
@@ -204,6 +221,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action'])) {
                     $stmt = $db->prepare("SELECT title, directory_name FROM courses WHERE id = ?");
                     $stmt->execute([$courseId]);
                     $courseData = $stmt->fetch(PDO::FETCH_ASSOC);
+                    if (!$courseData) {
+                        throw new Exception('Course not found');
+                    }
 
                     // Delete course
                     $stmt = $db->prepare("DELETE FROM courses WHERE id = ?");
@@ -225,6 +245,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action'])) {
                     $stmt = $db->prepare("SELECT is_active, title FROM courses WHERE id = ?");
                     $stmt->execute([$courseId]);
                     $course = $stmt->fetch(PDO::FETCH_ASSOC);
+                    if (!$course) {
+                        throw new Exception('Course not found');
+                    }
 
                     $newStatus = $course['is_active'] ? 0 : 1;
 
@@ -242,7 +265,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action'])) {
                     break;
 
                 case 'bulk_activate':
-                    $courseIds = isset($_POST['course_ids']) ? $_POST['course_ids'] : [];
+                    $courseIds = array_values(array_filter(array_map('intval', (array) ($_POST['course_ids'] ?? [])), static function ($id) {
+                        return $id > 0;
+                    }));
                     if (empty($courseIds)) {
                         throw new Exception('No courses selected');
                     }
@@ -261,7 +286,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action'])) {
                     break;
 
                 case 'bulk_deactivate':
-                    $courseIds = isset($_POST['course_ids']) ? $_POST['course_ids'] : [];
+                    $courseIds = array_values(array_filter(array_map('intval', (array) ($_POST['course_ids'] ?? [])), static function ($id) {
+                        return $id > 0;
+                    }));
                     if (empty($courseIds)) {
                         throw new Exception('No courses selected');
                     }
@@ -280,7 +307,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action'])) {
                     break;
 
                 case 'bulk_delete':
-                    $courseIds = isset($_POST['course_ids']) ? $_POST['course_ids'] : [];
+                    $courseIds = array_values(array_filter(array_map('intval', (array) ($_POST['course_ids'] ?? [])), static function ($id) {
+                        return $id > 0;
+                    }));
                     if (empty($courseIds)) {
                         throw new Exception('No courses selected');
                     }
@@ -305,7 +334,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action'])) {
                     break;
             }
         } catch (Exception $e) {
-            $error_message = $e->getMessage();
+            $error_message = ($e instanceof PDOException)
+                ? 'Database operation failed. Please try again.'
+                : $e->getMessage();
             error_log("Course management error: " . $e->getMessage());
         }
     }
@@ -877,7 +908,7 @@ $stats = $stmt->fetch(PDO::FETCH_ASSOC);
             <form method="POST" class="space-y-4">
                 <input type="hidden" name="action" value="create_course">
                 <input type="hidden" name="csrf_token"
-                    value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                    value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>">
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Course Title</label>
@@ -971,7 +1002,7 @@ $stats = $stmt->fetch(PDO::FETCH_ASSOC);
             <form method="POST" id="editCourseForm" class="space-y-4">
                 <input type="hidden" name="action" value="update_course">
                 <input type="hidden" name="csrf_token"
-                    value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                    value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>">
                 <input type="hidden" name="course_id" id="edit_course_id">
 
                 <!-- Basic Information Tab -->
@@ -1145,7 +1176,7 @@ $stats = $stmt->fetch(PDO::FETCH_ASSOC);
             const csrfInput = document.createElement('input');
             csrfInput.type = 'hidden';
             csrfInput.name = 'csrf_token';
-            csrfInput.value = '<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>';
+            csrfInput.value = '<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>';
             form.appendChild(csrfInput);
 
             // Add action
@@ -1243,7 +1274,7 @@ $stats = $stmt->fetch(PDO::FETCH_ASSOC);
             const csrfInput = document.createElement('input');
             csrfInput.type = 'hidden';
             csrfInput.name = 'csrf_token';
-            csrfInput.value = '<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>';
+            csrfInput.value = '<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>';
             form.appendChild(csrfInput);
 
             // Add action
@@ -1320,7 +1351,7 @@ $stats = $stmt->fetch(PDO::FETCH_ASSOC);
             const csrfInput = document.createElement('input');
             csrfInput.type = 'hidden';
             csrfInput.name = 'csrf_token';
-            csrfInput.value = '<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>';
+            csrfInput.value = '<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>';
             form.appendChild(csrfInput);
 
             // Add action
@@ -1354,7 +1385,7 @@ $stats = $stmt->fetch(PDO::FETCH_ASSOC);
             const csrfInput = document.createElement('input');
             csrfInput.type = 'hidden';
             csrfInput.name = 'csrf_token';
-            csrfInput.value = '<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>';
+            csrfInput.value = '<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>';
             form.appendChild(csrfInput);
 
             // Add action
@@ -1439,6 +1470,12 @@ $stats = $stmt->fetch(PDO::FETCH_ASSOC);
         sortOrderInput.name = 'sort_order';
         sortOrderInput.value = '<?php echo htmlspecialchars($sortOrder); ?>';
         form.appendChild(sortOrderInput);
+
+        const csrfInput = document.createElement('input');
+        csrfInput.type = 'hidden';
+        csrfInput.name = 'csrf_token';
+        csrfInput.value = '<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>';
+        form.appendChild(csrfInput);
 
         document.body.appendChild(form);
         form.submit();

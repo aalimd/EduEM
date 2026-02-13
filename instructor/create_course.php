@@ -32,11 +32,20 @@ require_once '../includes/header.php';
 
 require_once '../includes/instructor_course_manager.php';
 require_once '../config/db.php';
+require_once '../includes/subscription_functions.php';
 
 $db = getDB();
+$allowedLevels = function_exists('getAllowedCourseLevels') ? getAllowedCourseLevels() : ['beginner', 'intermediate', 'advanced'];
+$categories = [];
+try {
+    $stmt = $db->query("SELECT id, name FROM categories WHERE is_active = 1 ORDER BY display_order ASC, name ASC");
+    $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
+} catch (Exception $e) {
+    error_log("Error loading categories: " . $e->getMessage());
+}
 
 // Generate CSRF token
-$csrfToken = $_SESSION['csrf_token'] ?? '';
+$csrfToken = generateCSRFToken();
 
 $error = '';
 $success = '';
@@ -55,7 +64,7 @@ if ($editCourseId > 0) {
 
         // Get course data for editing
         $stmt = $db->prepare("
-            SELECT c.id, c.title, c.description, c.category, c.level, c.duration_hours,
+            SELECT c.id, c.title, c.description, c.category, c.category_id, c.level, c.duration_hours,
                    c.directory_name, c.is_active, c.created_at, c.updated_at
             FROM courses c
             WHERE c.id = ? AND c.instructor_id = ?
@@ -96,7 +105,7 @@ if ($editCourseId > 0) {
 // Handle form submissions
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     // Validate CSRF token
-    if (!isset($_POST['csrf_token']) || !hash_equals($csrfToken, $_POST['csrf_token'])) {
+    if (!isset($_POST['csrf_token']) || !isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
         $error = 'Security validation failed. Please try again.';
     } else {
         try {
@@ -108,7 +117,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                             $editCourseId,
                             $_POST['title'] ?? '',
                             $_POST['description'] ?? '',
-                            $_POST['category'] ?? '',
+                            (int) ($_POST['category_id'] ?? 0),
                             $_POST['level'] ?? 'beginner',
                             (int)($_POST['duration'] ?? 1),
                             isset($_POST['is_active']) ? 1 : 0
@@ -120,7 +129,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                             $user['id'],
                             $_POST['title'] ?? '',
                             $_POST['description'] ?? '',
-                            $_POST['category'] ?? '',
+                            (int) ($_POST['category_id'] ?? 0),
                             $_POST['level'] ?? 'beginner',
                             (int)($_POST['duration'] ?? 1)
                         );
@@ -135,7 +144,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                             $editCourseId,
                             $_POST['title'] ?? '',
                             $_POST['description'] ?? '',
-                            $_POST['category'] ?? '',
+                            (int) ($_POST['category_id'] ?? 0),
                             $_POST['level'] ?? 'beginner',
                             $_POST['html_content'] ?? '',
                             isset($_POST['is_active']) ? 1 : 0
@@ -147,7 +156,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                             $user['id'],
                             $_POST['title'] ?? '',
                             $_POST['description'] ?? '',
-                            $_POST['category'] ?? '',
+                            (int) ($_POST['category_id'] ?? 0),
                             $_POST['level'] ?? 'beginner',
                             $_POST['html_content'] ?? ''
                         );
@@ -171,6 +180,7 @@ $courses = InstructorCourseManager::getInstructorCourses($user['id']);
 // Page metadata
 $pageTitle = $isEditMode ? 'Edit Course' : 'Create Course';
 $pageDescription = 'Create and manage your educational courses';
+$selectedCategoryId = (int) ($_POST['category_id'] ?? ($editingCourse['category_id'] ?? 0));
 ?>
 
 <!-- Gradient Welcome Banner -->
@@ -271,10 +281,15 @@ $pageDescription = 'Create and manage your educational courses';
                         <label for="basic_category" class="block text-sm font-medium text-gray-700 mb-2">
                             Category
                         </label>
-                        <input type="text" id="basic_category" name="category"
-                               class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                               placeholder="e.g., Emergency Medicine"
-                               value="<?php echo htmlspecialchars($_POST['category'] ?? ($editingCourse['category'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
+                        <select id="basic_category" name="category_id"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option value="">Select category</option>
+                            <?php foreach ($categories as $cat): ?>
+                                <option value="<?php echo (int) $cat['id']; ?>" <?php echo $selectedCategoryId === (int) $cat['id'] ? 'selected' : ''; ?>>
+                                    <?php echo htmlspecialchars($cat['name'], ENT_QUOTES, 'UTF-8'); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
                     </div>
                 </div>
 
@@ -294,9 +309,11 @@ $pageDescription = 'Create and manage your educational courses';
                         </label>
                         <select id="basic_level" name="level"
                                 class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                            <option value="beginner" <?php echo (isset($_POST['level']) ? $_POST['level'] : ($editingCourse['level'] ?? '')) === 'beginner' ? 'selected' : ''; ?>>Beginner</option>
-                            <option value="intermediate" <?php echo (isset($_POST['level']) ? $_POST['level'] : ($editingCourse['level'] ?? '')) === 'intermediate' ? 'selected' : ''; ?>>Intermediate</option>
-                            <option value="advanced" <?php echo (isset($_POST['level']) ? $_POST['level'] : ($editingCourse['level'] ?? '')) === 'advanced' ? 'selected' : ''; ?>>Advanced</option>
+                            <?php foreach ($allowedLevels as $level): ?>
+                                <option value="<?php echo htmlspecialchars($level); ?>" <?php echo (isset($_POST['level']) ? $_POST['level'] : ($editingCourse['level'] ?? '')) === $level ? 'selected' : ''; ?>>
+                                    <?php echo htmlspecialchars(ucwords(str_replace('_', ' ', $level))); ?>
+                                </option>
+                            <?php endforeach; ?>
                         </select>
                     </div>
 
@@ -372,10 +389,15 @@ $pageDescription = 'Create and manage your educational courses';
                         <label for="html_category" class="block text-sm font-medium text-gray-700 mb-2">
                             Category
                         </label>
-                        <input type="text" id="html_category" name="category"
-                               class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                               placeholder="e.g., Emergency Medicine"
-                               value="<?php echo htmlspecialchars($_POST['category'] ?? ($editingCourse['category'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
+                        <select id="html_category" name="category_id"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option value="">Select category</option>
+                            <?php foreach ($categories as $cat): ?>
+                                <option value="<?php echo (int) $cat['id']; ?>" <?php echo $selectedCategoryId === (int) $cat['id'] ? 'selected' : ''; ?>>
+                                    <?php echo htmlspecialchars($cat['name'], ENT_QUOTES, 'UTF-8'); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
                     </div>
                 </div>
 
@@ -395,9 +417,11 @@ $pageDescription = 'Create and manage your educational courses';
                         </label>
                         <select id="html_level" name="level"
                                 class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                            <option value="beginner" <?php echo (isset($_POST['level']) ? $_POST['level'] : ($editingCourse['level'] ?? '')) === 'beginner' ? 'selected' : ''; ?>>Beginner</option>
-                            <option value="intermediate" <?php echo (isset($_POST['level']) ? $_POST['level'] : ($editingCourse['level'] ?? '')) === 'intermediate' ? 'selected' : ''; ?>>Intermediate</option>
-                            <option value="advanced" <?php echo (isset($_POST['level']) ? $_POST['level'] : ($editingCourse['level'] ?? '')) === 'advanced' ? 'selected' : ''; ?>>Advanced</option>
+                            <?php foreach ($allowedLevels as $level): ?>
+                                <option value="<?php echo htmlspecialchars($level); ?>" <?php echo (isset($_POST['level']) ? $_POST['level'] : ($editingCourse['level'] ?? '')) === $level ? 'selected' : ''; ?>>
+                                    <?php echo htmlspecialchars(ucwords(str_replace('_', ' ', $level))); ?>
+                                </option>
+                            <?php endforeach; ?>
                         </select>
                     </div>
                 </div>

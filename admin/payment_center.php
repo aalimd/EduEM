@@ -153,7 +153,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
         $success = 'Notification email sent successfully.';
     } catch (Exception $e) {
-        $error = $e->getMessage();
+        $error = ($e instanceof PDOException)
+            ? 'Database operation failed. Please try again.'
+            : $e->getMessage();
         error_log("Payment center notify error: " . $e->getMessage());
     }
 }
@@ -178,7 +180,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         if ($db && $db->inTransaction()) {
             $db->rollBack();
         }
-        $error = $e->getMessage();
+        $error = ($e instanceof PDOException)
+            ? 'Database operation failed. Please try again.'
+            : $e->getMessage();
         error_log("Payment center update error: " . $e->getMessage());
     }
 }

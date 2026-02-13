@@ -6,15 +6,24 @@
 
 require_once '../includes/auth.php';
 checkRole('admin');
+requireFullActivation();
 
 require_once '../config/db.php';
 
 header('Content-Type: application/json');
+header('X-Content-Type-Options: nosniff');
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
+    http_response_code(405);
+    echo json_encode(['success' => false, 'error' => 'Method not allowed']);
+    exit;
+}
 
 $type = $_GET['type'] ?? '';
 $id = (int)($_GET['id'] ?? 0);
 
 if (empty($type) || $id <= 0) {
+    http_response_code(400);
     echo json_encode(['success' => false, 'error' => 'Invalid parameters']);
     exit;
 }
@@ -42,6 +51,7 @@ try {
             break;
 
         default:
+            http_response_code(400);
             echo json_encode(['success' => false, 'error' => 'Invalid type']);
             exit;
     }
@@ -53,6 +63,8 @@ try {
     }
 
 } catch (PDOException $e) {
-    echo json_encode(['success' => false, 'error' => 'Database error: ' . $e->getMessage()]);
+    error_log('get_subscription_data database error: ' . $e->getMessage());
+    http_response_code(500);
+    echo json_encode(['success' => false, 'error' => 'Database error']);
 }
 ?>

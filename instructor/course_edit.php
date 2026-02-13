@@ -5,6 +5,7 @@
  */
 
 require_once '../includes/auth.php';
+require_once '../includes/subscription_functions.php';
 
 // Standard authentication protocol
 requireLogin();
@@ -36,6 +37,14 @@ if (!$course_id) {
 
 // Verify instructor owns this course or user is admin
 $db = getDB();
+$allowedLevels = function_exists('getAllowedCourseLevels') ? getAllowedCourseLevels() : ['beginner', 'intermediate', 'advanced'];
+$categories = [];
+try {
+    $stmt = $db->query("SELECT id, name FROM categories WHERE is_active = 1 ORDER BY display_order ASC, name ASC");
+    $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
+} catch (Exception $e) {
+    error_log("Error loading categories: " . $e->getMessage());
+}
 try {
     if ($user['role'] === 'admin') {
         // Admins can edit any course
@@ -88,23 +97,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($tab === 'basic') {
             $title = trim($_POST['title']);
             $description = trim($_POST['description']);
-            $category = trim($_POST['category']);
+            $categoryId = (int) ($_POST['category_id'] ?? 0);
             $level = $_POST['level'];
             $duration = (int) $_POST['duration'];
             $is_active = isset($_POST['is_active']) ? 1 : 0;
 
             if (empty($title)) {
                 $error = 'Course title is required.';
+            } elseif ($categoryId <= 0) {
+                $error = 'Category is required.';
+            } elseif (!in_array($level, $allowedLevels, true)) {
+                $error = 'Invalid course level.';
             } else {
                 try {
+                    $stmt = $db->prepare("SELECT id, name FROM categories WHERE id = ? AND is_active = 1");
+                    $stmt->execute([$categoryId]);
+                    $categoryRow = $stmt->fetch(PDO::FETCH_ASSOC);
+                    if (!$categoryRow) {
+                        throw new Exception('Invalid category');
+                    }
                     if ($user['role'] === 'admin') {
                         // Admins can edit any course
-                        $stmt = $db->prepare("UPDATE courses SET title = ?, description = ?, category = ?, level = ?, duration_hours = ?, is_active = ? WHERE id = ?");
-                        $stmt->execute([$title, $description, $category, $level, $duration, $is_active, $course_id]);
+                        $stmt = $db->prepare("UPDATE courses SET title = ?, description = ?, category = ?, category_id = ?, level = ?, duration_hours = ?, is_active = ? WHERE id = ?");
+                        $stmt->execute([$title, $description, $categoryRow['name'], $categoryRow['id'], $level, $duration, $is_active, $course_id]);
                     } else {
                         // Instructors can only edit their own courses
-                        $stmt = $db->prepare("UPDATE courses SET title = ?, description = ?, category = ?, level = ?, duration_hours = ?, is_active = ? WHERE id = ? AND instructor_id = ?");
-                        $stmt->execute([$title, $description, $category, $level, $duration, $is_active, $course_id, $user['id']]);
+                        $stmt = $db->prepare("UPDATE courses SET title = ?, description = ?, category = ?, category_id = ?, level = ?, duration_hours = ?, is_active = ? WHERE id = ? AND instructor_id = ?");
+                        $stmt->execute([$title, $description, $categoryRow['name'], $categoryRow['id'], $level, $duration, $is_active, $course_id, $user['id']]);
                     }
                     $success = 'Course updated successfully!';
 
@@ -253,14 +272,14 @@ require_once '../includes/header.php';
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
                                 <label for="category" class="block text-sm font-medium text-gray-700">Category</label>
-                                <select name="category" id="category"
+                                <select name="category_id" id="category"
                                     class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500">
-                                    <option value="Emergency Medicine" <?php echo $course['category'] === 'Emergency Medicine' ? 'selected' : ''; ?>>Emergency Medicine</option>
-                                    <option value="Internal Medicine" <?php echo $course['category'] === 'Internal Medicine' ? 'selected' : ''; ?>>Internal Medicine</option>
-                                    <option value="Surgery" <?php echo $course['category'] === 'Surgery' ? 'selected' : ''; ?>>Surgery</option>
-                                    <option value="Pediatrics" <?php echo $course['category'] === 'Pediatrics' ? 'selected' : ''; ?>>Pediatrics</option>
-                                    <option value="Other" <?php echo $course['category'] === 'Other' ? 'selected' : ''; ?>>
-                                        Other</option>
+                                    <option value="">Select category</option>
+                                    <?php foreach ($categories as $cat): ?>
+                                        <option value="<?php echo (int) $cat['id']; ?>" <?php echo ((int) ($course['category_id'] ?? 0)) === (int) $cat['id'] ? 'selected' : ''; ?>>
+                                            <?php echo htmlspecialchars($cat['name'], ENT_QUOTES, 'UTF-8'); ?>
+                                        </option>
+                                    <?php endforeach; ?>
                                 </select>
                             </div>
 
@@ -268,11 +287,11 @@ require_once '../includes/header.php';
                                 <label for="level" class="block text-sm font-medium text-gray-700">Level</label>
                                 <select name="level" id="level"
                                     class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500">
-                                    <option value="beginner" <?php echo $course['level'] === 'beginner' ? 'selected' : ''; ?>>
-                                        Beginner</option>
-                                    <option value="intermediate" <?php echo $course['level'] === 'intermediate' ? 'selected' : ''; ?>>Intermediate</option>
-                                    <option value="advanced" <?php echo $course['level'] === 'advanced' ? 'selected' : ''; ?>>
-                                        Advanced</option>
+                                    <?php foreach ($allowedLevels as $level): ?>
+                                        <option value="<?php echo htmlspecialchars($level); ?>" <?php echo ($course['level'] ?? '') === $level ? 'selected' : ''; ?>>
+                                            <?php echo htmlspecialchars(ucwords(str_replace('_', ' ', $level))); ?>
+                                        </option>
+                                    <?php endforeach; ?>
                                 </select>
                             </div>
                         </div>

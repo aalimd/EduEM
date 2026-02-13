@@ -16,11 +16,12 @@ require_once '../includes/header.php';
 $db = getDB();
 $error = '';
 $success = '';
+$csrfToken = generateCSRFToken();
 
 // Handle form submissions
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     // CSRF protection
-    if (!isset($_POST['csrf_token']) || !isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+    if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
         $error = 'Security validation failed. Please try again.';
     } else {
         try {
@@ -116,7 +117,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 break;
         }
     } catch (Exception $e) {
-        $error = 'Error: ' . $e->getMessage();
+        $error = ($e instanceof PDOException)
+            ? 'Database operation failed. Please try again.'
+            : ('Error: ' . $e->getMessage());
         error_log("Notification management error: " . $e->getMessage());
     }
     }
@@ -226,7 +229,7 @@ try {
             <h2 class="text-xl font-semibold text-gray-800 mb-4">Send Notification</h2>
             <form method="post">
                 <input type="hidden" name="action" value="send_notification">
-                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>">
 
                 <div class="mb-4">
                     <label class="block text-sm font-medium text-gray-700 mb-2">Recipient</label>
@@ -322,7 +325,7 @@ try {
                 <h2 class="text-xl font-semibold text-gray-800">Recent Notifications</h2>
                 <form method="post" class="inline">
                     <input type="hidden" name="action" value="cleanup_expired">
-                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>">
                     <button type="submit" onclick="return confirm('Delete all expired notifications?')" class="text-red-600 hover:text-red-900 text-sm">
                         <i class="fas fa-trash mr-1"></i> Cleanup Expired
                     </button>
@@ -369,7 +372,7 @@ try {
                         <form method="post" class="ml-2">
                             <input type="hidden" name="action" value="delete_notification">
                             <input type="hidden" name="notification_id" value="<?php echo $notification['id']; ?>">
-                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>">
                             <button type="submit" onclick="return confirm('Delete this notification?')" class="text-red-600 hover:text-red-900">
                                 <i class="fas fa-trash"></i>
                             </button>

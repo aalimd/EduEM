@@ -78,8 +78,12 @@ function processRegistration()
 {
     global $error, $success, $subscriptionSystemEnabled, $plans, $hasPaymentMethods;
 
+    if (!function_exists('getClientIP') || !function_exists('hashPassword')) {
+        require_once __DIR__ . '/../security.php';
+    }
+
     // Rate Limiting
-    $clientIP = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+    $clientIP = function_exists('getClientIP') ? getClientIP() : ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
     $rateKey = 'register_' . md5($clientIP);
     if (function_exists('checkRateLimit') && !checkRateLimit($rateKey, 5, 600)) {
         $error = 'Too many registration attempts. Please try again in 10 minutes.';
@@ -165,7 +169,9 @@ function processRegistration()
             return;
         }
 
-        $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+        $hashedPassword = function_exists('hashPassword')
+            ? hashPassword($password)
+            : password_hash($password, PASSWORD_DEFAULT);
 
         $planId = $subscriptionSystemEnabled && $hasPlans ? (int) ($selectedPlan['id'] ?? 0) : null;
         if (createPendingRegistration($db, $username, $email, $hashedPassword, $firstName, $lastName, $planId)) {
@@ -224,9 +230,6 @@ function handlePostRegistration($userId, $email, $firstName, $username, $status,
     if ($status['is_active']) {
         $success = 'Registration successful! Account activated.';
         sendCustomWelcomeEmail($email, $firstName, $username, $planName);
-        $_SESSION['user_id'] = $userId;
-        $_SESSION['username'] = $username;
-        $_SESSION['role'] = 'student';
         $_SESSION['login_message'] = $success;
         header('Location: login.php');
         exit;

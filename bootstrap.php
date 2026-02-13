@@ -46,14 +46,12 @@ if (php_sapi_name() !== 'cli' && class_exists('EnvLoader') && EnvLoader::isLocal
         $appBasePath = function_exists('getAppBasePath') ? getAppBasePath() : '';
         if ($normalized !== '' && ($normalized !== $path || strpos($path, '/Applications/') !== false || strpos($path, '/xamppfiles/') !== false)) {
             $query = parse_url($requestUri, PHP_URL_QUERY);
-            $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-            $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
             $targetPath = $normalized;
             if ($appBasePath !== '' && $appBasePath !== '/' && strpos($normalized, $appBasePath) !== 0) {
                 $targetPath = rtrim($appBasePath, '/') . '/' . ltrim($normalized, '/');
             }
-            $target = $scheme . '://' . $host . $targetPath . ($query ? '?' . $query : '');
-            if ($target !== ($scheme . '://' . $host . $path . ($query ? '?' . $query : ''))) {
+            $target = $targetPath . ($query ? '?' . $query : '');
+            if ($target !== ($path . ($query ? '?' . $query : ''))) {
                 header('Location: ' . $target, true, 302);
                 exit;
             }

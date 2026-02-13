@@ -11,7 +11,13 @@ requireFullActivation();
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 
-$userId = (int) ($_POST['user_id'] ?? $_GET['user_id'] ?? 0);
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
+    http_response_code(405);
+    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    exit;
+}
+
+$userId = (int) ($_GET['user_id'] ?? 0);
 if ($userId <= 0) {
     http_response_code(400);
     echo json_encode(['success' => false, 'message' => 'User ID required']);
@@ -79,4 +85,3 @@ try {
     http_response_code(500);
     echo json_encode(['success' => false, 'message' => 'Database error']);
 }
-

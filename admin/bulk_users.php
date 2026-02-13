@@ -12,6 +12,23 @@ $db = getDB();
 $error = '';
 $success = '';
 
+$normalizeUserIds = static function ($values) {
+    $ids = array_map('intval', is_array($values) ? $values : []);
+    $ids = array_values(array_filter(array_unique($ids), static function ($id) {
+        return $id > 0;
+    }));
+    return $ids;
+};
+$tableExists = static function ($db, $table) {
+    try {
+        $stmt = $db->prepare("SHOW TABLES LIKE ?");
+        $stmt->execute([$table]);
+        return $stmt->fetchColumn() !== false;
+    } catch (Exception $e) {
+        return false;
+    }
+};
+
 // Handle CSV export before including header (to prevent header conflicts)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     // CSRF protection
@@ -49,19 +66,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         $stmt = $db->prepare($query);
         $stmt->execute($params);
 
-        while ($user = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            fputcsv($output, [
-                $user['id'],
-                $user['username'],
-                $user['email'],
-                $user['first_name'],
-                $user['last_name'],
-                $user['role'],
-                $user['is_active'] ? 'Active' : 'Inactive',
-                $user['email_verified'] ? 'Yes' : 'No',
-                $user['created_at']
-            ]);
-        }
+	        while ($user = $stmt->fetch(PDO::FETCH_ASSOC)) {
+	            $csvRow = [
+	                $user['id'],
+	                $user['username'],
+	                $user['email'],
+	                $user['first_name'],
+	                $user['last_name'],
+	                $user['role'],
+	                $user['is_active'] ? 'Active' : 'Inactive',
+	                $user['email_verified'] ? 'Yes' : 'No',
+	                $user['created_at']
+	            ];
+	            // Prevent CSV formula injection when opened in spreadsheet tools.
+	            $csvRow = array_map(static function ($value) {
+	                $value = (string) $value;
+	                return preg_match('/^[=\+\-@]/', $value) ? "\t" . $value : $value;
+	            }, $csvRow);
+	            fputcsv($output, $csvRow);
+	        }
 
         fclose($output);
         exit;
@@ -71,9 +94,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     // CSRF verified above
     // CSRF verified above
     try {
-        if ($_POST['action'] === 'bulk_activate' && isset($_POST['user_ids'])) {
-            $userIds = array_map('intval', $_POST['user_ids']);
-            $placeholders = str_repeat('?,', count($userIds) - 1) . '?';
+	        if ($_POST['action'] === 'bulk_activate' && isset($_POST['user_ids'])) {
+	            $userIds = $normalizeUserIds($_POST['user_ids']);
+	            if (empty($userIds)) {
+	                throw new Exception('No valid users selected.');
+	            }
+	            $placeholders = str_repeat('?,', count($userIds) - 1) . '?';
 
             // Update user status
             $stmt = $db->prepare("UPDATE users SET is_active = 1, updated_at = NOW() WHERE id IN ($placeholders)");
@@ -86,9 +112,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             }
 
             $success = count($userIds) . ' users activated successfully.';
-        } elseif ($_POST['action'] === 'bulk_deactivate' && isset($_POST['user_ids'])) {
-            $userIds = array_map('intval', $_POST['user_ids']);
-            $placeholders = str_repeat('?,', count($userIds) - 1) . '?';
+	        } elseif ($_POST['action'] === 'bulk_deactivate' && isset($_POST['user_ids'])) {
+	            $userIds = $normalizeUserIds($_POST['user_ids']);
+	            $currentUserId = (int) ($_SESSION['user_id'] ?? 0);
+	            if ($currentUserId > 0) {
+	                $userIds = array_values(array_filter($userIds, static function ($id) use ($currentUserId) {
+	                    return $id !== $currentUserId;
+	                }));
+	            }
+	            if (empty($userIds)) {
+	                throw new Exception('No valid users selected.');
+	            }
+	            $placeholders = str_repeat('?,', count($userIds) - 1) . '?';
 
             $stmt = $db->prepare("UPDATE users SET is_active = 0, updated_at = NOW() WHERE id IN ($placeholders)");
             $stmt->execute($userIds);
@@ -99,24 +134,76 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             }
 
             $success = count($userIds) . ' users deactivated successfully.';
-        } elseif ($_POST['action'] === 'bulk_delete' && isset($_POST['user_ids'])) {
-            $userIds = array_map('intval', $_POST['user_ids']);
-            $placeholders = str_repeat('?,', count($userIds) - 1) . '?';
+	        } elseif ($_POST['action'] === 'bulk_delete' && isset($_POST['user_ids'])) {
+	            $userIds = $normalizeUserIds($_POST['user_ids']);
+	            $currentUserId = (int) ($_SESSION['user_id'] ?? 0);
+	            if ($currentUserId > 0) {
+	                $userIds = array_values(array_filter($userIds, static function ($id) use ($currentUserId) {
+	                    return $id !== $currentUserId;
+	                }));
+	            }
+	            if (empty($userIds)) {
+	                throw new Exception('No valid users selected.');
+	            }
+	            $placeholders = str_repeat('?,', count($userIds) - 1) . '?';
 
-            // Start transaction
-            $db->beginTransaction();
+	            // Start transaction
+	            $db->beginTransaction();
 
-            try {
-                // Delete related records first
-                $tables = ['progress', 'enrollments', 'user_activation_logs', 'sessions'];
-                foreach ($tables as $table) {
-                    $stmt = $db->prepare("DELETE FROM $table WHERE user_id IN ($placeholders)");
-                    $stmt->execute($userIds);
-                }
+	            try {
+	                // Delete related records first (table-specific user reference columns).
+	                if ($tableExists($db, 'user_activation_logs')) {
+	                    $stmt = $db->prepare("DELETE FROM user_activation_logs WHERE user_id IN ($placeholders) OR performed_by IN ($placeholders)");
+	                    $stmt->execute(array_merge($userIds, $userIds));
+	                }
 
-                // Delete users
-                $stmt = $db->prepare("DELETE FROM users WHERE id IN ($placeholders)");
-                $stmt->execute($userIds);
+	                if ($tableExists($db, 'sessions')) {
+	                    $stmt = $db->prepare("DELETE FROM sessions WHERE user_id IN ($placeholders)");
+	                    $stmt->execute($userIds);
+	                }
+
+	                if ($tableExists($db, 'certificates_issued')) {
+	                    $stmt = $db->prepare("DELETE FROM certificates_issued WHERE user_id IN ($placeholders)");
+	                    $stmt->execute($userIds);
+	                }
+
+	                // Remove assessment data owned by these users.
+	                if ($tableExists($db, 'student_assessment_attempts') && $tableExists($db, 'student_assessment_answers')) {
+	                    $stmt = $db->prepare("DELETE FROM student_assessment_answers WHERE attempt_id IN (SELECT id FROM student_assessment_attempts WHERE user_id IN ($placeholders))");
+	                    $stmt->execute($userIds);
+	                    $stmt = $db->prepare("DELETE FROM student_assessment_attempts WHERE user_id IN ($placeholders)");
+	                    $stmt->execute($userIds);
+	                }
+
+	                // Enrollments are keyed by student_id.
+	                if ($tableExists($db, 'enrollments')) {
+	                    $stmt = $db->prepare("SELECT id FROM enrollments WHERE student_id IN ($placeholders)");
+	                    $stmt->execute($userIds);
+	                    $enrollmentIds = $stmt->fetchAll(PDO::FETCH_COLUMN) ?: [];
+
+	                    if (!empty($enrollmentIds) && $tableExists($db, 'progress')) {
+	                        $enrollmentPlaceholders = str_repeat('?,', count($enrollmentIds) - 1) . '?';
+	                        $stmt = $db->prepare("DELETE FROM progress WHERE enrollment_id IN ($enrollmentPlaceholders)");
+	                        $stmt->execute(array_map('intval', $enrollmentIds));
+	                    }
+
+	                    $stmt = $db->prepare("DELETE FROM enrollments WHERE student_id IN ($placeholders)");
+	                    $stmt->execute($userIds);
+	                }
+
+	                if ($tableExists($db, 'progress')) {
+	                    $stmt = $db->prepare("DELETE FROM progress WHERE student_id IN ($placeholders)");
+	                    $stmt->execute($userIds);
+	                }
+
+	                if ($tableExists($db, 'notifications')) {
+	                    $stmt = $db->prepare("DELETE FROM notifications WHERE user_id IN ($placeholders)");
+	                    $stmt->execute($userIds);
+	                }
+
+	                // Delete users
+	                $stmt = $db->prepare("DELETE FROM users WHERE id IN ($placeholders)");
+	                $stmt->execute($userIds);
 
                 $db->commit();
                 $success = count($userIds) . ' users and their data deleted successfully.';
@@ -124,19 +211,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 $db->rollBack();
                 throw $e;
             }
-        } elseif ($_POST['action'] === 'bulk_role_change' && isset($_POST['user_ids']) && isset($_POST['new_role'])) {
-            $userIds = array_map('intval', $_POST['user_ids']);
-            $newRole = $_POST['new_role'];
-            $placeholders = str_repeat('?,', count($userIds) - 1) . '?';
+	        } elseif ($_POST['action'] === 'bulk_role_change' && isset($_POST['user_ids']) && isset($_POST['new_role'])) {
+	            $userIds = $normalizeUserIds($_POST['user_ids']);
+	            if (empty($userIds)) {
+	                throw new Exception('No valid users selected.');
+	            }
+	            $newRole = $_POST['new_role'];
+	            $allowedRoles = ['student', 'instructor', 'mentor', 'supervisor', 'admin'];
+	            if (!in_array($newRole, $allowedRoles, true)) {
+	                throw new Exception('Invalid role selected.');
+	            }
+	            $placeholders = str_repeat('?,', count($userIds) - 1) . '?';
 
             $stmt = $db->prepare("UPDATE users SET role = ?, updated_at = NOW() WHERE id IN ($placeholders)");
             array_unshift($userIds, $newRole); // Add role to beginning
             $stmt->execute($userIds);
 
             $success = count(array_slice($userIds, 1)) . ' users role changed to ' . ucfirst($newRole) . '.';
-        } elseif ($_POST['action'] === 'bulk_email_verified' && isset($_POST['user_ids'])) {
-            $userIds = array_map('intval', $_POST['user_ids']);
-            $placeholders = str_repeat('?,', count($userIds) - 1) . '?';
+	        } elseif ($_POST['action'] === 'bulk_email_verified' && isset($_POST['user_ids'])) {
+	            $userIds = $normalizeUserIds($_POST['user_ids']);
+	            if (empty($userIds)) {
+	                throw new Exception('No valid users selected.');
+	            }
+	            $placeholders = str_repeat('?,', count($userIds) - 1) . '?';
 
             $stmt = $db->prepare("UPDATE users SET email_verified = 1, updated_at = NOW() WHERE id IN ($placeholders)");
             $stmt->execute($userIds);
@@ -144,7 +241,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             $success = count($userIds) . ' users marked as email verified.';
         }
     } catch (Exception $e) {
-        $error = 'Error: ' . $e->getMessage();
+        $error = ($e instanceof PDOException)
+            ? 'Database operation failed. Please try again.'
+            : ('Error: ' . $e->getMessage());
         error_log("Bulk user operation error: " . $e->getMessage());
     }
 }
@@ -158,10 +257,10 @@ $progressExists = false;
 
 try {
     $stmt = $db->query("SHOW TABLES LIKE 'enrollments'");
-    $enrollmentsExists = $stmt->rowCount() > 0;
+    $enrollmentsExists = $stmt && $stmt->fetchColumn() !== false;
 
     $stmt = $db->query("SHOW TABLES LIKE 'progress'");
-    $progressExists = $stmt->rowCount() > 0;
+    $progressExists = $stmt && $stmt->fetchColumn() !== false;
 } catch (Exception $e) {
     // Tables don't exist, continue without JOINs
 }

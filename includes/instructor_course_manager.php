@@ -6,6 +6,7 @@
 
 require_once __DIR__ . '/validation.php';
 require_once __DIR__ . '/security.php';
+require_once __DIR__ . '/subscription_functions.php';
 
 class InstructorCourseManager {
     private static $db = null;
@@ -17,6 +18,18 @@ class InstructorCourseManager {
         if (self::$db === null) {
             self::$db = getDB();
         }
+    }
+
+    private static function getCategoryById($categoryId) {
+        self::initDB();
+        $stmt = self::$db->prepare("SELECT id, name FROM categories WHERE id = ? AND is_active = 1");
+        $stmt->execute([$categoryId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row ?: null;
+    }
+
+    private static function getAllowedLevels() {
+        return function_exists('getAllowedCourseLevels') ? getAllowedCourseLevels() : ['beginner', 'intermediate', 'advanced'];
     }
 
     /**
@@ -56,7 +69,7 @@ class InstructorCourseManager {
             // Check both database and filesystem
             $stmt = self::$db->prepare("SELECT id FROM courses WHERE directory_name = ?");
             $stmt->execute([$directory]);
-            $existsInDb = $stmt->rowCount() > 0;
+            $existsInDb = $stmt->fetchColumn() !== false;
             $existsInFs = file_exists(__DIR__ . '/../courses/' . $directory);
             
             // If doesn't exist in either, we're good
@@ -81,7 +94,7 @@ class InstructorCourseManager {
     /**
      * Create basic course
      */
-    public static function createBasicCourse($instructorId, $title, $description, $category, $level, $duration) {
+    public static function createBasicCourse($instructorId, $title, $description, $categoryId, $level, $duration) {
         self::initDB();
 
         // Validate inputs
@@ -89,8 +102,13 @@ class InstructorCourseManager {
             throw new Exception('Course title is required');
         }
 
-        if (!in_array($level, ['beginner', 'intermediate', 'advanced'])) {
+        if (!in_array($level, self::getAllowedLevels(), true)) {
             throw new Exception('Invalid course level');
+        }
+
+        $categoryRow = self::getCategoryById((int) $categoryId);
+        if (!$categoryRow) {
+            throw new Exception('Invalid category');
         }
 
         if ($duration < 1 || $duration > 100) {
@@ -105,16 +123,17 @@ class InstructorCourseManager {
 
             $stmt = self::$db->prepare("
                 INSERT INTO courses (
-                    title, description, instructor_id, category, level,
+                    title, description, instructor_id, category, category_id, level,
                     duration_hours, directory_name, subscription_level, is_active, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, 'all', 1, NOW(), NOW())
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'all', 1, NOW(), NOW())
             ");
 
             $stmt->execute([
                 sanitizeString($title),
                 sanitizeString($description),
                 $instructorId,
-                sanitizeString($category),
+                sanitizeString($categoryRow['name']),
+                (int) $categoryRow['id'],
                 $level,
                 $duration,
                 $directoryName
@@ -170,7 +189,7 @@ class InstructorCourseManager {
     /**
      * Create HTML-based course
      */
-    public static function createHtmlCourse($instructorId, $title, $description, $category, $level, $htmlContent) {
+    public static function createHtmlCourse($instructorId, $title, $description, $categoryId, $level, $htmlContent) {
         self::initDB();
 
         // Validate inputs
@@ -182,8 +201,13 @@ class InstructorCourseManager {
             throw new Exception('Course content is required');
         }
 
-        if (!in_array($level, ['beginner', 'intermediate', 'advanced'])) {
+        if (!in_array($level, self::getAllowedLevels(), true)) {
             throw new Exception('Invalid course level');
+        }
+
+        $categoryRow = self::getCategoryById((int) $categoryId);
+        if (!$categoryRow) {
+            throw new Exception('Invalid category');
         }
 
         // Sanitize and validate HTML content
@@ -202,16 +226,17 @@ class InstructorCourseManager {
             // Insert course record
             $stmt = self::$db->prepare("
                 INSERT INTO courses (
-                    title, description, instructor_id, category, level,
+                    title, description, instructor_id, category, category_id, level,
                     duration_hours, directory_name, subscription_level, is_active, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, 'all', 1, NOW(), NOW())
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'all', 1, NOW(), NOW())
             ");
 
             $stmt->execute([
                 sanitizeString($title),
                 sanitizeString($description),
                 $instructorId,
-                sanitizeString($category),
+                sanitizeString($categoryRow['name']),
+                (int) $categoryRow['id'],
                 $level,
                 1, // Default 1 hour for HTML courses
                 $directoryName
@@ -395,7 +420,7 @@ header('Content-Type: text/html; charset=utf-8');
 
         try {
             $stmt = self::$db->prepare("
-                SELECT id, title, description, category, level, duration_hours,
+                SELECT id, title, description, category, category_id, level, duration_hours,
                        directory_name, is_active, created_at, updated_at
                 FROM courses
                 WHERE instructor_id = ?
@@ -414,7 +439,7 @@ header('Content-Type: text/html; charset=utf-8');
     /**
      * Update basic course
      */
-    public static function updateBasicCourse($courseId, $title, $description, $category, $level, $duration, $isActive) {
+    public static function updateBasicCourse($courseId, $title, $description, $categoryId, $level, $duration, $isActive) {
         self::initDB();
 
         // Validate inputs
@@ -422,8 +447,13 @@ header('Content-Type: text/html; charset=utf-8');
             throw new Exception('Course title is required');
         }
 
-        if (!in_array($level, ['beginner', 'intermediate', 'advanced'])) {
+        if (!in_array($level, self::getAllowedLevels(), true)) {
             throw new Exception('Invalid course level');
+        }
+
+        $categoryRow = self::getCategoryById((int) $categoryId);
+        if (!$categoryRow) {
+            throw new Exception('Invalid category');
         }
 
         if ($duration < 1 || $duration > 100) {
@@ -435,7 +465,7 @@ header('Content-Type: text/html; charset=utf-8');
         try {
             $stmt = self::$db->prepare("
                 UPDATE courses
-                SET title = ?, description = ?, category = ?, level = ?,
+                SET title = ?, description = ?, category = ?, category_id = ?, level = ?,
                     duration_hours = ?, is_active = ?, updated_at = NOW()
                 WHERE id = ?
             ");
@@ -443,7 +473,8 @@ header('Content-Type: text/html; charset=utf-8');
             $result = $stmt->execute([
                 sanitizeString($title),
                 sanitizeString($description),
-                sanitizeString($category),
+                sanitizeString($categoryRow['name']),
+                (int) $categoryRow['id'],
                 $level,
                 $duration,
                 $isActive,
@@ -465,7 +496,7 @@ header('Content-Type: text/html; charset=utf-8');
     /**
      * Update HTML-based course
      */
-    public static function updateHtmlCourse($courseId, $title, $description, $category, $level, $htmlContent, $isActive) {
+    public static function updateHtmlCourse($courseId, $title, $description, $categoryId, $level, $htmlContent, $isActive) {
         self::initDB();
 
         // Validate inputs
@@ -477,8 +508,13 @@ header('Content-Type: text/html; charset=utf-8');
             throw new Exception('Course content is required');
         }
 
-        if (!in_array($level, ['beginner', 'intermediate', 'advanced'])) {
+        if (!in_array($level, self::getAllowedLevels(), true)) {
             throw new Exception('Invalid course level');
+        }
+
+        $categoryRow = self::getCategoryById((int) $categoryId);
+        if (!$categoryRow) {
+            throw new Exception('Invalid category');
         }
 
         // Note: Course ownership should be validated in the calling code
@@ -494,7 +530,7 @@ header('Content-Type: text/html; charset=utf-8');
             // Update course record
             $stmt = self::$db->prepare("
                 UPDATE courses
-                SET title = ?, description = ?, category = ?, level = ?,
+                SET title = ?, description = ?, category = ?, category_id = ?, level = ?,
                     duration_hours = ?, is_active = ?, updated_at = NOW()
                 WHERE id = ?
             ");
@@ -502,7 +538,8 @@ header('Content-Type: text/html; charset=utf-8');
             $result = $stmt->execute([
                 sanitizeString($title),
                 sanitizeString($description),
-                sanitizeString($category),
+                sanitizeString($categoryRow['name']),
+                (int) $categoryRow['id'],
                 $level,
                 1, // Default 1 hour for HTML courses
                 $isActive,
@@ -551,7 +588,7 @@ header('Content-Type: text/html; charset=utf-8');
             ");
 
             $stmt->execute([$courseId, $instructorId]);
-            return $stmt->rowCount() > 0;
+            return $stmt->fetchColumn() !== false;
 
         } catch (PDOException $e) {
             error_log("Error validating course ownership: " . $e->getMessage());

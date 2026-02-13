@@ -105,10 +105,7 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
     $htdocsPos = strpos($currentRequestUri, $htdocsMarker);
     if ($htdocsPos !== false) {
         $cleanPath = substr($currentRequestUri, $htdocsPos + strlen($htdocsMarker) - 1); // -1 to keep the leading /
-        $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-        $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-        $redirectUrl = $scheme . '://' . $host . $cleanPath;
-        header('Location: ' . $redirectUrl, true, 302);
+        header('Location: ' . $cleanPath, true, 302);
         exit;
     }
 }
@@ -135,23 +132,23 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
                 var token = meta ? meta.getAttribute('content') : '';
                 if (!token) return;
 
-	                function ensureFormToken(form) {
-	                    if (!form || form.nodeName !== 'FORM') return;
-	                    var method = (form.getAttribute('method') || 'get').toLowerCase();
-	                    if (method !== 'post') return;
-	                    var existing = form.querySelector('input[name="csrf_token"]');
-	                    if (existing) {
-	                        // Some pages render an empty csrf_token before header.php generates it.
-	                        // Fill it in so submit doesn't fail CSRF validation.
-	                        if (!existing.value) existing.value = token;
-	                        return;
-	                    }
-	                    var input = document.createElement('input');
-	                    input.type = 'hidden';
-	                    input.name = 'csrf_token';
-	                    input.value = token;
-	                    form.appendChild(input);
-	                }
+                function ensureFormToken(form) {
+                    if (!form || form.nodeName !== 'FORM') return;
+                    var method = (form.getAttribute('method') || 'get').toLowerCase();
+                    if (method !== 'post') return;
+                    var existing = form.querySelector('input[name="csrf_token"]');
+                    if (existing) {
+                        // Some pages render an empty csrf_token before header.php generates it.
+                        // Fill it in so submit doesn't fail CSRF validation.
+                        if (!existing.value) existing.value = token;
+                        return;
+                    }
+                    var input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'csrf_token';
+                    input.value = token;
+                    form.appendChild(input);
+                }
 
                 // Inject immediately for existing forms.
                 document.addEventListener('DOMContentLoaded', function () {
@@ -284,6 +281,14 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
                     }
                 }
             } catch (e) { console.error('URL fix error:', e); }
+
+            // Sidebar Collapse: Initialize state immediately to prevent flash
+            try {
+                var sidebarState = localStorage.getItem('sidebar-collapsed');
+                if (sidebarState === 'true') {
+                    document.body.classList.add('sidebar-collapsed');
+                }
+            } catch (e) { }
         })();
     </script>
     <script src="<?php echo $basePath; ?>assets/js/theme-core.js"></script>
@@ -494,10 +499,29 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
             color: #f1f5f9;
             border-color: rgba(255, 255, 255, 0.05);
         }
+
+        /* Sidebar Collapse Overrides */
+        @media (min-width: 768px) {
+            body.sidebar-collapsed .glass-header>div {
+                padding-left: 5rem !important;
+                /* 80px (slightly wider for aesthetics) */
+            }
+
+            body.sidebar-collapsed main {
+                margin-left: 5rem !important;
+            }
+        }
+
+        /* Transition for layout */
+        .glass-header>div,
+        main {
+            transition: padding-left 0.3s cubic-bezier(0.4, 0, 0.2, 1), margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
     </style>
 </head>
 
-<body class="bg-gray-50 transition-colors duration-300 dark:bg-slate-900<?php echo htmlspecialchars($roleClass . $sectionClass); ?>">
+<body
+    class="bg-gray-50 transition-colors duration-300 dark:bg-slate-900<?php echo htmlspecialchars($roleClass . $sectionClass); ?>">
 
     <!-- Navbar -->
     <nav class="glass-header">
@@ -511,6 +535,12 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
                     <i class="fas fa-bars text-lg"></i>
                 </button>
 
+                <!-- Desktop Sidebar Toggle -->
+                <button id="desktop-sidebar-toggle" class="hidden md:flex nav-btn" aria-label="Toggle Sidebar"
+                    title="Toggle Sidebar (Ctrl+B)">
+                    <i class="fas fa-bars text-lg transform transition-transform duration-300"></i>
+                </button>
+
                 <!-- Logo (Links to Dashboard) -->
                 <?php
                 $dashboardLink = $basePath . 'index.php';
@@ -518,7 +548,8 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
                     $dashboardLink = $basePath . strtolower($_SESSION['role']) . '/dashboard.php';
                 }
                 ?>
-                <a href="<?php echo toCleanUrl($dashboardLink); ?>" class="flex items-center gap-2 group text-decoration-none">
+                <a href="<?php echo toCleanUrl($dashboardLink); ?>"
+                    class="flex items-center gap-2 group text-decoration-none">
                     <div
                         class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-violet-600 flex items-center justify-center text-white shadow-lg group-hover:shadow-blue-500/30 transition-all duration-300">
                         <i class="fas fa-graduation-cap text-lg"></i>
@@ -591,12 +622,12 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
                             <div class="avatar-ring">
                                 <div
                                     class="w-8 h-8 rounded-full bg-white dark:bg-slate-900 flex items-center justify-center text-sm font-bold text-gray-700 dark:text-gray-200">
-                                    <?php echo strtoupper(substr($_SESSION['first_name'] ?? 'U', 0, 1)); ?>
+                                    <?php echo strtoupper(substr(!empty($_SESSION['first_name']) ? $_SESSION['first_name'] : ($_SESSION['username'] ?? 'U'), 0, 1)); ?>
                                 </div>
                             </div>
                             <div class="hidden md:flex flex-col items-start">
                                 <span class="text-sm font-semibold text-gray-700 dark:text-gray-200 leading-tight">
-                                    <?php echo htmlspecialchars($_SESSION['first_name'] ?? 'User'); ?>
+                                    <?php echo htmlspecialchars(!empty($_SESSION['first_name']) ? $_SESSION['first_name'] : ($_SESSION['username'] ?? 'User')); ?>
                                 </span>
                                 <span class="text-[10px] text-gray-500 dark:text-gray-400 uppercase tracking-wide">
                                     <?php echo htmlspecialchars($_SESSION['role'] ?? 'Student'); ?>
@@ -608,10 +639,11 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
                         <!-- User Dropdown -->
                         <div id="header-user-dropdown" class="premium-dropdown top-16 right-4 w-56">
                             <!-- Mobile User Info -->
+                            <!-- User Info Header -->
                             <div
-                                class="md:hidden p-4 border-b border-gray-100 dark:border-slate-700 bg-gray-50 dark:bg-slate-800/50 rounded-t-xl">
-                                <p class="font-medium text-gray-900 dark:text-white">
-                                    <?php echo htmlspecialchars($_SESSION['first_name'] ?? 'User'); ?>
+                                class="p-4 border-b border-gray-100 dark:border-slate-700 bg-gray-50 dark:bg-slate-800/50 rounded-t-xl">
+                                <p class="font-medium text-gray-900 dark:text-white truncate">
+                                    <?php echo htmlspecialchars(!empty($_SESSION['first_name']) ? $_SESSION['first_name'] . ' ' . ($_SESSION['last_name'] ?? '') : ($_SESSION['username'] ?? 'User')); ?>
                                 </p>
                                 <p class="text-xs text-gray-500 dark:text-gray-400 truncate">
                                     <?php echo htmlspecialchars($_SESSION['email'] ?? ''); ?>

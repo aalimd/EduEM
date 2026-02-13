@@ -56,6 +56,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['export_csv'])) {
     header('Content-Disposition: attachment; filename="activation_logs_' . date('Y-m-d_H-i-s') . '.csv"');
     $output = fopen('php://output', 'w');
     fputcsv($output, ['ID', 'Timestamp', 'User', 'User Email', 'Action', 'Actor', 'Actor Email', 'Notes']);
+    $sanitizeCsvCell = static function ($value) {
+        $value = (string) $value;
+        return preg_match('/^[=\+\-@]/', $value) ? "\t" . $value : $value;
+    };
 
     $query = "
         SELECT ual.*, u.first_name as user_first_name, u.last_name as user_last_name, u.email as user_email,
@@ -71,7 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['export_csv'])) {
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         $userName = trim(($row['user_first_name'] ?? '') . ' ' . ($row['user_last_name'] ?? ''));
         $actorName = trim(($row['actor_first_name'] ?? '') . ' ' . ($row['actor_last_name'] ?? ''));
-        fputcsv($output, [
+        $csvRow = [
             $row['id'],
             $row['created_at'],
             $userName ?: 'Unknown',
@@ -80,7 +84,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['export_csv'])) {
             $actorName ?: 'System',
             $row['actor_email'] ?? '',
             $row['notes'] ?? ''
-        ]);
+        ];
+        $csvRow = array_map($sanitizeCsvCell, $csvRow);
+        fputcsv($output, $csvRow);
     }
     exit;
 }
@@ -130,6 +136,7 @@ if (!empty($filters['search'])) {
 $whereClause = !empty($where) ? "WHERE " . implode(" AND ", $where) : "";
 
 $page = (int) ($_GET['page'] ?? 1);
+$page = max(1, $page);
 $limit = 50;
 $offset = ($page - 1) * $limit;
 

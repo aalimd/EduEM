@@ -216,7 +216,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 
             }
         } catch (Exception $e) {
-            $error_message = $e->getMessage();
+            $error_message = ($e instanceof PDOException)
+                ? 'Database operation failed. Please try again.'
+                : $e->getMessage();
             error_log("System settings error: " . $e->getMessage());
         }
     }

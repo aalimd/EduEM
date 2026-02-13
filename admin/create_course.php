@@ -14,16 +14,20 @@ require_once '../includes/header.php';
 
 // Get all categories for dropdown
 $categories = getCourseCategories();
+$selectedCategoryId = (int) ($_POST['category_id'] ?? 0);
+$allowedLevels = function_exists('getAllowedCourseLevels') ? getAllowedCourseLevels() : ['beginner', 'intermediate', 'advanced'];
+$selectedLevel = $_POST['level'] ?? 'beginner';
 $plans = getSubscriptionPlans(true);
 
 // Handle form submission
 $message = '';
 $error = '';
 $success = false;
+$csrfToken = generateCSRFToken();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // CSRF protection
-    if (!isset($_POST['csrf_token']) || !isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+    if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
         $error = 'Security validation failed. Please try again.';
     } else {
         try {
@@ -32,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'title' => trim($_POST['title'] ?? ''),
             'description' => trim($_POST['description'] ?? ''),
             'directory_name' => trim($_POST['directory_name'] ?? ''),
-            'category' => trim($_POST['category'] ?? ''),
+            'category_id' => (int) ($_POST['category_id'] ?? 0),
             'subscription_level' => $_POST['subscription_level'] ?? 'all',
             'is_free' => ($_POST['is_free'] ?? '1') === '1' ? 1 : 0,
             'level' => $_POST['level'] ?? 'beginner',
@@ -41,11 +45,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'html_content' => trim($_POST['html_content'] ?? '')
         ];
         $selectedPlanIds = array_filter(array_map('intval', $_POST['plan_ids'] ?? []));
-
-        // Handle new category
-        if ($course_data['category'] === 'new' && !empty(trim($_POST['new_category'] ?? ''))) {
-            $course_data['category'] = trim($_POST['new_category']);
-        }
 
         // Create course
         $result = createCourse($course_data);
@@ -106,7 +105,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php endif; ?>
 
             <form method="POST" action="" class="space-y-6" id="createCourseForm">
-                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>">
                 <!-- Basic Information -->
                 <div class="bg-gray-50 p-6 rounded-lg">
                     <h2 class="text-xl font-semibold mb-4 text-gray-800 flex items-center">
@@ -213,15 +212,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <label for="category" class="block text-sm font-medium text-gray-700 mb-2">
                                 Category <span class="text-red-500">*</span>
                             </label>
-                            <select id="category" name="category" required
+                            <select id="category" name="category_id" required
                                 class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200">
                                 <option value="">Select Category</option>
                                 <?php foreach ($categories as $cat): ?>
-                                    <option value="<?php echo htmlspecialchars($cat); ?>">
-                                        <?php echo htmlspecialchars($cat); ?>
+                                    <option value="<?php echo (int) $cat['id']; ?>" <?php echo $selectedCategoryId === (int) $cat['id'] ? 'selected' : ''; ?>>
+                                        <?php echo htmlspecialchars($cat['name']); ?>
                                     </option>
                                 <?php endforeach; ?>
-                                <option value="new">+ Add New Category</option>
                             </select>
                         </div>
 
@@ -231,21 +229,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             </label>
                             <select id="level" name="level"
                                 class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200">
-                                <option value="beginner">Beginner</option>
-                                <option value="intermediate">Intermediate</option>
-                                <option value="advanced">Advanced</option>
+                                <?php foreach ($allowedLevels as $level): ?>
+                                    <option value="<?php echo htmlspecialchars($level); ?>" <?php echo $selectedLevel === $level ? 'selected' : ''; ?>>
+                                        <?php echo htmlspecialchars(ucwords(str_replace('_', ' ', $level))); ?>
+                                    </option>
+                                <?php endforeach; ?>
                             </select>
                         </div>
-                    </div>
-
-                    <!-- New Category Input (Hidden by default) -->
-                    <div id="new_category_container" class="mt-4 hidden">
-                        <label for="new_category" class="block text-sm font-medium text-gray-700 mb-2">
-                            New Category Name <span class="text-red-500">*</span>
-                        </label>
-                        <input type="text" id="new_category" name="new_category"
-                            class="w-full max-w-md px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200"
-                            placeholder="Enter new category name">
                     </div>
                 </div>
 
@@ -359,22 +349,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </div>
 
 <script>
-// Handle new category input
-document.getElementById('category').addEventListener('change', function() {
-    const newCategoryContainer = document.getElementById('new_category_container');
-    const newCategoryInput = document.getElementById('new_category');
-
-    if (this.value === 'new') {
-        newCategoryContainer.classList.remove('hidden');
-        newCategoryInput.required = true;
-        newCategoryInput.focus();
-    } else {
-        newCategoryContainer.classList.add('hidden');
-        newCategoryInput.required = false;
-        newCategoryInput.value = '';
-    }
-});
-
 // Handle course type change
 document.querySelectorAll('input[name="is_free"]').forEach(radio => {
     radio.addEventListener('change', function() {
@@ -423,7 +397,6 @@ document.getElementById('createCourseForm').addEventListener('submit', function(
     const title = document.getElementById('title').value.trim();
     const directoryName = document.getElementById('directory_name').value.trim();
     const category = document.getElementById('category').value;
-    const newCategory = document.getElementById('new_category').value.trim();
 
     let errors = [];
 
@@ -445,9 +418,6 @@ document.getElementById('createCourseForm').addEventListener('submit', function(
 
     if (!category) {
         errors.push('Category is required');
-        e.preventDefault();
-    } else if (category === 'new' && !newCategory) {
-        errors.push('New category name is required');
         e.preventDefault();
     }
 
@@ -582,7 +552,7 @@ function saveDraft() {
         title: document.getElementById('title').value,
         description: document.getElementById('description').value,
         directory_name: document.getElementById('directory_name').value,
-        category: document.getElementById('category').value,
+        category_id: document.getElementById('category').value,
         level: document.getElementById('level').value,
         duration_hours: document.getElementById('duration_hours').value,
         html_content: document.getElementById('html_content').value,
@@ -624,19 +594,10 @@ window.addEventListener('load', function() {
                     document.getElementById('title').value = draftData.title || '';
                     document.getElementById('description').value = draftData.description || '';
                     document.getElementById('directory_name').value = draftData.directory_name || '';
-                    document.getElementById('category').value = draftData.category || '';
+                    document.getElementById('category').value = draftData.category_id || '';
                     document.getElementById('level').value = draftData.level || 'beginner';
                     document.getElementById('duration_hours').value = draftData.duration_hours || '';
                     document.getElementById('html_content').value = draftData.html_content || '';
-
-                    // Update new category if needed
-                    if (draftData.category === 'new') {
-                        const newCategoryInput = document.getElementById('new_category');
-                        if (newCategoryInput) {
-                            newCategoryInput.value = draftData.new_category || '';
-                            newCategoryInput.style.display = 'block';
-                        }
-                    }
                 } else {
                     localStorage.removeItem('course_creation_draft');
                 }

@@ -127,7 +127,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     } catch (Exception $e) {
-        $error = $e->getMessage();
+        $error = ($e instanceof PDOException)
+            ? 'Database operation failed. Please try again.'
+            : $e->getMessage();
         error_log("Payment methods error: " . $e->getMessage());
     }
 }

@@ -7,6 +7,58 @@
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../includes/two_factor.php';
 
+/**
+ * Allow only safe same-origin application redirects.
+ */
+function sanitizeInternalRedirectTarget($redirectUrl)
+{
+    if (!is_string($redirectUrl)) {
+        return null;
+    }
+
+    $redirectUrl = trim($redirectUrl);
+    if ($redirectUrl === '' || strlen($redirectUrl) > 2048) {
+        return null;
+    }
+
+    if (preg_match('/[\x00-\x1F\x7F]/', $redirectUrl)) {
+        return null;
+    }
+
+    if (filter_var($redirectUrl, FILTER_VALIDATE_URL)) {
+        $parts = parse_url($redirectUrl);
+        if (!$parts) {
+            return null;
+        }
+
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        if ($scheme !== 'http' && $scheme !== 'https') {
+            return null;
+        }
+
+        $requestHost = parse_url('//' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST);
+        $targetHost = strtolower((string) ($parts['host'] ?? ''));
+        if ($targetHost === '' || strtolower((string) $requestHost) !== $targetHost) {
+            return null;
+        }
+
+        $path = (string) ($parts['path'] ?? '/');
+        $query = isset($parts['query']) ? ('?' . $parts['query']) : '';
+        $fragment = isset($parts['fragment']) ? ('#' . $parts['fragment']) : '';
+        $redirectUrl = $path . $query . $fragment;
+    }
+
+    if (strpos($redirectUrl, '\\') !== false || strpos($redirectUrl, '//') === 0 || preg_match('/^[a-z][a-z0-9+.-]*:/i', $redirectUrl)) {
+        return null;
+    }
+
+    if ($redirectUrl[0] !== '/') {
+        return null;
+    }
+
+    return $redirectUrl;
+}
+
 // ── Guard: Only accessible if a 2FA challenge is pending ──
 if (!isset($_SESSION['2fa_pending_user_id'])) {
     header('Location: login.php');
@@ -14,7 +66,6 @@ if (!isset($_SESSION['2fa_pending_user_id'])) {
 }
 
 $pendingUserId = (int) $_SESSION['2fa_pending_user_id'];
-$pendingRedirect = $_SESSION['2fa_pending_redirect'] ?? null;
 $emailWasSent = $_SESSION['2fa_email_sent'] ?? true; // default true for backward compat
 
 // Safety: auto-expire the pending state after 10 minutes
@@ -100,7 +151,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 if ($fullUser) {
                     // Clean up pending state BEFORE login to avoid stale data
-                    $redirect = $_SESSION['2fa_pending_redirect'] ?? null;
+                    $redirect = sanitizeInternalRedirectTarget($_SESSION['2fa_pending_redirect'] ?? null);
                     unset(
                         $_SESSION['2fa_pending_user_id'],
                         $_SESSION['2fa_pending_redirect'],

@@ -15,6 +15,7 @@ $success = '';
 
 // Handle session actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
+    requireCSRFToken();
     try {
         if ($_POST['action'] === 'invalidate_session' && isset($_POST['session_id'])) {
             $sessionId = (int) $_POST['session_id'];
@@ -52,7 +53,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             $success = $stmt->rowCount() . ' expired sessions cleaned up.';
         }
     } catch (Exception $e) {
-        $error = 'Error: ' . $e->getMessage();
+        $error = ($e instanceof PDOException)
+            ? 'Database operation failed. Please try again.'
+            : ('Error: ' . $e->getMessage());
         error_log("Session management error: " . $e->getMessage());
     }
 }

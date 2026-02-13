@@ -15,6 +15,10 @@ if (!$user || $user['role'] !== 'admin') {
 
 $db = getDB();
 $pageTitle = 'Course Buttons';
+if (empty($_SESSION['csrf_token'])) {
+    generateCSRFToken();
+}
+$csrfToken = $_SESSION['csrf_token'];
 
 // Handle form submissions
 $success_message = '';
@@ -22,21 +26,41 @@ $error_message = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     // CSRF check
-    if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'])) {
+    if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
         $error_message = 'Security validation failed.';
     } else {
 	        try {
-	            switch ($_POST['action']) {
-	                case 'add':
-	                    $name = trim((string) ($_POST['name'] ?? ''));
-	                    if ($name === '') {
-	                        throw new Exception('Name is required.');
-	                    }
-	                    // Prevent duplicates even if the DB unique index is missing.
-	                    $stmt = $db->prepare("SELECT COUNT(*) FROM course_floating_buttons WHERE name = ?");
-	                    $stmt->execute([$name]);
-	                    if ((int) $stmt->fetchColumn() > 0) {
-	                        throw new Exception('A button with this name already exists.');
+		            switch ($_POST['action']) {
+		                case 'add':
+		                    $name = trim((string) ($_POST['name'] ?? ''));
+		                    if ($name === '') {
+		                        throw new Exception('Name is required.');
+		                    }
+                        $position = (string) ($_POST['position'] ?? 'bottom-right');
+                        if (!in_array($position, ['bottom-right', 'bottom-left', 'top-right', 'top-left'], true)) {
+                            throw new Exception('Invalid button position.');
+                        }
+                        $buttonType = (string) ($_POST['button_type'] ?? 'modal');
+                        if (!in_array($buttonType, ['modal', 'link', 'function'], true)) {
+                            throw new Exception('Invalid button type.');
+                        }
+                        $backgroundColor = trim((string) ($_POST['background_color'] ?? '#2563eb'));
+                        $textColor = trim((string) ($_POST['text_color'] ?? '#ffffff'));
+                        if (!preg_match('/^#[0-9a-fA-F]{6}$/', $backgroundColor) || !preg_match('/^#[0-9a-fA-F]{6}$/', $textColor)) {
+                            throw new Exception('Invalid color format.');
+                        }
+                        $actionContent = trim((string) ($_POST['action_content'] ?? ''));
+                        if ($buttonType === 'link' && preg_match('/^\s*(javascript:|data:|vbscript:)/i', $actionContent)) {
+                            throw new Exception('Invalid link URL.');
+                        }
+                        if ($buttonType === 'function' && $actionContent !== '' && !preg_match('/^[a-zA-Z_$][a-zA-Z0-9_$]*(\.[a-zA-Z_$][a-zA-Z0-9_$]*)*$/', $actionContent)) {
+                            throw new Exception('Invalid function name.');
+                        }
+		                    // Prevent duplicates even if the DB unique index is missing.
+		                    $stmt = $db->prepare("SELECT COUNT(*) FROM course_floating_buttons WHERE name = ?");
+		                    $stmt->execute([$name]);
+		                    if ((int) $stmt->fetchColumn() > 0) {
+		                        throw new Exception('A button with this name already exists.');
 	                    }
 	                    $stmt = $db->prepare("
 	                        INSERT INTO course_floating_buttons 
@@ -46,16 +70,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ");
 	                    $stmt->execute([
-	                        $name,
-	                        trim($_POST['title']),
-	                        trim($_POST['icon']),
-                        $_POST['position'],
+		                        $name,
+		                        trim($_POST['title']),
+		                        trim($_POST['icon']),
+                        $position,
                         (int) $_POST['offset_bottom'],
                         (int) $_POST['offset_right'],
-                        $_POST['background_color'],
-                        $_POST['text_color'],
-                        $_POST['button_type'],
-                        $_POST['action_content'],
+                        $backgroundColor,
+                        $textColor,
+                        $buttonType,
+                        $actionContent,
                         trim($_POST['modal_title']),
                         (int) $_POST['display_order'],
                         isset($_POST['is_active']) ? 1 : 0,
@@ -64,20 +88,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 	                    $success_message = 'Button added successfully!';
 	                    break;
 
-	                case 'update':
-	                    $name = trim((string) ($_POST['name'] ?? ''));
-	                    if ($name === '') {
-	                        throw new Exception('Name is required.');
-	                    }
+		                case 'update':
+		                    $name = trim((string) ($_POST['name'] ?? ''));
+		                    if ($name === '') {
+		                        throw new Exception('Name is required.');
+		                    }
 	                    $buttonId = (int) ($_POST['button_id'] ?? 0);
-	                    if ($buttonId <= 0) {
-	                        throw new Exception('Invalid button ID.');
-	                    }
-	                    // Prevent duplicates even if the DB unique index is missing.
-	                    $stmt = $db->prepare("SELECT COUNT(*) FROM course_floating_buttons WHERE name = ? AND id != ?");
-	                    $stmt->execute([$name, $buttonId]);
-	                    if ((int) $stmt->fetchColumn() > 0) {
-	                        throw new Exception('A button with this name already exists.');
+		                    if ($buttonId <= 0) {
+		                        throw new Exception('Invalid button ID.');
+		                    }
+                        $position = (string) ($_POST['position'] ?? 'bottom-right');
+                        if (!in_array($position, ['bottom-right', 'bottom-left', 'top-right', 'top-left'], true)) {
+                            throw new Exception('Invalid button position.');
+                        }
+                        $buttonType = (string) ($_POST['button_type'] ?? 'modal');
+                        if (!in_array($buttonType, ['modal', 'link', 'function'], true)) {
+                            throw new Exception('Invalid button type.');
+                        }
+                        $backgroundColor = trim((string) ($_POST['background_color'] ?? '#2563eb'));
+                        $textColor = trim((string) ($_POST['text_color'] ?? '#ffffff'));
+                        if (!preg_match('/^#[0-9a-fA-F]{6}$/', $backgroundColor) || !preg_match('/^#[0-9a-fA-F]{6}$/', $textColor)) {
+                            throw new Exception('Invalid color format.');
+                        }
+                        $actionContent = trim((string) ($_POST['action_content'] ?? ''));
+                        if ($buttonType === 'link' && preg_match('/^\s*(javascript:|data:|vbscript:)/i', $actionContent)) {
+                            throw new Exception('Invalid link URL.');
+                        }
+                        if ($buttonType === 'function' && $actionContent !== '' && !preg_match('/^[a-zA-Z_$][a-zA-Z0-9_$]*(\.[a-zA-Z_$][a-zA-Z0-9_$]*)*$/', $actionContent)) {
+                            throw new Exception('Invalid function name.');
+                        }
+		                    // Prevent duplicates even if the DB unique index is missing.
+		                    $stmt = $db->prepare("SELECT COUNT(*) FROM course_floating_buttons WHERE name = ? AND id != ?");
+		                    $stmt->execute([$name, $buttonId]);
+		                    if ((int) $stmt->fetchColumn() > 0) {
+		                        throw new Exception('A button with this name already exists.');
 	                    }
 	                    $stmt = $db->prepare("
 	                        UPDATE course_floating_buttons SET
@@ -90,34 +134,48 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                         WHERE id = ?
                     ");
 	                    $stmt->execute([
-	                        $name,
-	                        trim($_POST['title']),
-	                        trim($_POST['icon']),
-                        $_POST['position'],
+		                        $name,
+		                        trim($_POST['title']),
+		                        trim($_POST['icon']),
+                        $position,
                         (int) $_POST['offset_bottom'],
                         (int) $_POST['offset_right'],
-                        $_POST['background_color'],
-                        $_POST['text_color'],
-                        $_POST['button_type'],
-                        $_POST['action_content'],
+                        $backgroundColor,
+                        $textColor,
+                        $buttonType,
+                        $actionContent,
                         trim($_POST['modal_title']),
                         (int) $_POST['display_order'],
                         isset($_POST['is_active']) ? 1 : 0,
                         isset($_POST['show_on_all_courses']) ? 1 : 0,
-	                        $buttonId
-	                    ]);
+		                        $buttonId
+		                    ]);
 	                    $success_message = 'Button updated successfully!';
 	                    break;
 
                 case 'delete':
+                    $buttonId = (int) ($_POST['button_id'] ?? 0);
+                    if ($buttonId <= 0) {
+                        throw new Exception('Invalid button ID.');
+                    }
                     $stmt = $db->prepare("DELETE FROM course_floating_buttons WHERE id = ?");
-                    $stmt->execute([(int) $_POST['button_id']]);
+                    $stmt->execute([$buttonId]);
+                    if ($stmt->rowCount() < 1) {
+                        throw new Exception('Button not found.');
+                    }
                     $success_message = 'Button deleted successfully!';
                     break;
 
-	                case 'toggle':
+		                case 'toggle':
+                        $buttonId = (int) ($_POST['button_id'] ?? 0);
+                        if ($buttonId <= 0) {
+                            throw new Exception('Invalid button ID.');
+                        }
 	                    $stmt = $db->prepare("UPDATE course_floating_buttons SET is_active = NOT is_active WHERE id = ?");
-	                    $stmt->execute([(int) $_POST['button_id']]);
+	                    $stmt->execute([$buttonId]);
+                        if ($stmt->rowCount() < 1) {
+                            throw new Exception('Button not found.');
+                        }
 	                    $success_message = 'Button status toggled!';
 	                    break;
 
@@ -391,7 +449,7 @@ try {
 	                    </div>
 	                </div>
 	                <form method="post" style="display:inline;">
-	                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
+	                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>">
 	                    <input type="hidden" name="action" value="fix_integrity">
 	                    <button type="submit"
 	                        onclick="return confirm('Fix integrity now? This will remove duplicate button records and add a unique index on name.');"
@@ -477,7 +535,7 @@ try {
                                 </a>
                                 <form method="POST" style="display: inline;">
                                     <input type="hidden" name="csrf_token"
-                                        value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
+                                        value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>">
                                     <input type="hidden" name="action" value="toggle">
                                     <input type="hidden" name="button_id" value="<?php echo $btn['id']; ?>">
                                     <button type="submit" class="admin-btn"
@@ -489,7 +547,7 @@ try {
                                 <form method="POST" style="display: inline;"
                                     onsubmit="return confirm('Delete this button?');">
                                     <input type="hidden" name="csrf_token"
-                                        value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
+                                        value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>">
                                     <input type="hidden" name="action" value="delete">
                                     <input type="hidden" name="button_id" value="<?php echo $btn['id']; ?>">
                                     <button type="submit" class="admin-btn"
@@ -522,7 +580,7 @@ try {
 
                 <form method="POST" id="buttonForm">
                     <input type="hidden" name="csrf_token"
-                        value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
+                        value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>">
                     <input type="hidden" name="action" value="<?php echo $editButton ? 'update' : 'add'; ?>">
                     <?php if ($editButton): ?>
                         <input type="hidden" name="button_id" value="<?php echo $editButton['id']; ?>">

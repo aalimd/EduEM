@@ -16,16 +16,34 @@ require_once __DIR__ . '/../includes/header.php';
 // Include the validator class
 require_once __DIR__ . '/../scripts/validate_course_structure.php';
 
-$selectedCourse = $_GET['course'] ?? '';
+$selectedCourseRaw = trim((string) ($_GET['course'] ?? ''));
+$selectedCourse = '';
 $validationResults = null;
 $error = '';
+$coursesRoot = realpath(__DIR__ . '/../courses');
 
-if ($selectedCourse && is_dir(__DIR__ . '/../courses/' . $selectedCourse)) {
-    try {
-        $validator = new CourseValidator(__DIR__ . '/../courses/' . $selectedCourse);
-        $validationResults = $validator->validate();
-    } catch (Exception $e) {
-        $error = "Validation error: " . $e->getMessage();
+if ($selectedCourseRaw !== '') {
+    if (!preg_match('/^[a-zA-Z0-9_-]+$/', $selectedCourseRaw)) {
+        $error = 'Invalid course selection.';
+    } else {
+        $selectedCourse = $selectedCourseRaw;
+        if ($coursesRoot) {
+            $candidatePath = realpath($coursesRoot . DIRECTORY_SEPARATOR . $selectedCourse);
+            $isSafePath = $candidatePath && strncmp($candidatePath, $coursesRoot . DIRECTORY_SEPARATOR, strlen($coursesRoot) + 1) === 0 && is_dir($candidatePath);
+            if ($isSafePath) {
+                try {
+                    $validator = new CourseValidator($candidatePath);
+                    $validationResults = $validator->validate();
+                } catch (Exception $e) {
+                    $error = 'Validation failed for the selected course.';
+                    error_log('validate_courses error: ' . $e->getMessage());
+                }
+            } else {
+                $error = 'Selected course directory was not found.';
+            }
+        } else {
+            $error = 'Courses directory is not available.';
+        }
     }
 }
 
@@ -330,4 +348,3 @@ sort($courses);
 </div>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
-

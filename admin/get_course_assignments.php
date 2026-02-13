@@ -6,6 +6,7 @@
 
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../includes/subscription_functions.php';
+require_once __DIR__ . '/../includes/audit_log.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
@@ -27,6 +28,11 @@ if (in_array($action, $mutatingActions, true)) {
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
         http_response_code(405);
         echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+        exit;
+    }
+    if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'message' => 'Invalid CSRF token']);
         exit;
     }
 }
@@ -105,6 +111,13 @@ try {
             }
 
             $result = setCoursePlanPermission($courseId, $planId, 'allow');
+            if ($result) {
+                AuditLog::log('subscription', 'plan_course_assign', $user['id'] ?? null, 'course_subscription_permissions', null, [
+                    'plan_id' => $planId,
+                    'course_id' => $courseId,
+                    'access_type' => 'allow'
+                ]);
+            }
             echo json_encode([
                 'success' => $result,
                 'message' => $result ? 'Course assigned successfully' : 'Failed to assign course'
@@ -120,6 +133,13 @@ try {
             }
 
             $result = setCoursePlanPermission($courseId, $planId, 'inherit');
+            if ($result) {
+                AuditLog::log('subscription', 'plan_course_remove', $user['id'] ?? null, 'course_subscription_permissions', null, [
+                    'plan_id' => $planId,
+                    'course_id' => $courseId,
+                    'access_type' => 'inherit'
+                ]);
+            }
             echo json_encode([
                 'success' => $result,
                 'message' => $result ? 'Course removed successfully' : 'Failed to remove course'
@@ -135,6 +155,11 @@ try {
             }
 
             $result = setCourseAccessMode($courseId, $isFree);
+            if ($result) {
+                AuditLog::log('course', 'course_access_mode_update', $user['id'] ?? null, 'courses', $courseId, [
+                    'is_free' => $isFree
+                ]);
+            }
             echo json_encode([
                 'success' => $result,
                 'message' => $result ? 'Course access mode updated' : 'Failed to update course access'
@@ -150,6 +175,12 @@ try {
             }
 
             $result = syncCoursePlanAssignments($planId, $courseIds);
+            if ($result) {
+                AuditLog::log('subscription', 'plan_course_sync', $user['id'] ?? null, 'course_subscription_permissions', null, [
+                    'plan_id' => $planId,
+                    'course_count' => is_array($courseIds) ? count($courseIds) : 0
+                ]);
+            }
             echo json_encode([
                 'success' => $result,
                 'message' => $result ? 'Plan courses synchronized' : 'Failed to sync courses'
@@ -166,6 +197,13 @@ try {
             }
 
             $result = setCoursePlanPermission($courseId, $planId, $assign ? 'allow' : 'inherit');
+            if ($result) {
+                AuditLog::log('subscription', 'plan_course_toggle', $user['id'] ?? null, 'course_subscription_permissions', null, [
+                    'plan_id' => $planId,
+                    'course_id' => $courseId,
+                    'access_type' => $assign ? 'allow' : 'inherit'
+                ]);
+            }
 
             echo json_encode([
                 'success' => $result,
@@ -183,6 +221,13 @@ try {
             }
 
             $result = setCoursePlanPermission($courseId, $planId, $accessType);
+            if ($result) {
+                AuditLog::log('subscription', 'plan_course_access_update', $user['id'] ?? null, 'course_subscription_permissions', null, [
+                    'plan_id' => $planId,
+                    'course_id' => $courseId,
+                    'access_type' => $accessType
+                ]);
+            }
 
             echo json_encode([
                 'success' => $result,
@@ -216,10 +261,12 @@ try {
             throw new Exception('Invalid action');
     }
 } catch (Exception $e) {
-    http_response_code(400);
+    error_log('get_course_assignments error: ' . $e->getMessage());
+    $isServerError = $e instanceof PDOException;
+    http_response_code($isServerError ? 500 : 400);
     echo json_encode([
         'success' => false,
-        'message' => $e->getMessage()
+        'message' => $isServerError ? 'Database operation failed.' : $e->getMessage()
     ]);
 }
 ?>

@@ -14,6 +14,13 @@ require_once '../includes/header.php';
 
 $user = getCurrentUser();
 $db = getDB();
+$normalizeUserIds = static function ($values) {
+    $ids = array_map('intval', is_array($values) ? $values : []);
+    $ids = array_values(array_filter(array_unique($ids), static function ($id) {
+        return $id > 0;
+    }));
+    return $ids;
+};
 
 // Handle form submissions
 $success_message = '';
@@ -57,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     // Check if username or email already exists
                     $stmt = $db->prepare("SELECT id FROM users WHERE username = ? OR email = ?");
                     $stmt->execute([$username, $email]);
-                    if ($stmt->rowCount() > 0) {
+                    if ($stmt->fetchColumn() !== false) {
                         throw new Exception('Username or email already exists');
                     }
 
@@ -86,6 +93,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     $userId = (int) $_POST['user_id'];
                     $newPassword = trim($_POST['password']);
                     $confirmPassword = trim($_POST['confirm_password']);
+                    if ($userId <= 0) {
+                        throw new Exception('Invalid user ID');
+                    }
 
                     // Validate password
                     if (empty($newPassword)) {
@@ -113,6 +123,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
                     $stmt = $db->prepare("UPDATE users SET password = ?, updated_at = NOW() WHERE id = ?");
                     $stmt->execute([$hashedPassword, $userId]);
+                    if ($stmt->rowCount() <= 0) {
+                        throw new Exception('User not found or password unchanged');
+                    }
 
                     // Log the action
                     require_once '../includes/audit_log.php';
@@ -132,11 +145,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     $lastName = trim($_POST['last_name']);
                     $role = $_POST['role'];
                     $isActive = isset($_POST['is_active']) ? 1 : 0;
+                    if ($userId <= 0) {
+                        throw new Exception('Invalid user ID');
+                    }
+                    $allowedRoles = ['student', 'instructor', 'mentor', 'supervisor', 'admin'];
+                    if (!in_array($role, $allowedRoles, true)) {
+                        throw new Exception('Invalid role specified');
+                    }
+                    if ($username === '' || $email === '') {
+                        throw new Exception('Username and email are required');
+                    }
+                    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                        throw new Exception('Invalid email address');
+                    }
 
                     // Get old user data for audit log
                     $stmt = $db->prepare("SELECT username, email, first_name, last_name, role FROM users WHERE id = ?");
                     $stmt->execute([$userId]);
                     $oldUser = $stmt->fetch(PDO::FETCH_ASSOC);
+                    if (!$oldUser) {
+                        throw new Exception('User not found');
+                    }
+
+                    // Check if username/email is already used by another user
+                    $stmt = $db->prepare("SELECT id FROM users WHERE (username = ? OR email = ?) AND id != ?");
+                    $stmt->execute([$username, $email, $userId]);
+                    if ($stmt->fetch(PDO::FETCH_ASSOC)) {
+                        throw new Exception('Username or email already exists');
+                    }
 
                     // Update user
                     $stmt = $db->prepare("
@@ -162,6 +198,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 
                 case 'delete_user':
                     $userId = (int) $_POST['user_id'];
+                    if ($userId <= 0) {
+                        throw new Exception('Invalid user ID');
+                    }
 
                     // Don't allow deleting yourself
                     if ($userId === $user['id']) {
@@ -172,6 +211,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     $stmt = $db->prepare("SELECT username, email, role FROM users WHERE id = ?");
                     $stmt->execute([$userId]);
                     $userData = $stmt->fetch(PDO::FETCH_ASSOC);
+                    if (!$userData) {
+                        throw new Exception('User not found');
+                    }
 
                     // Delete user
                     $stmt = $db->prepare("DELETE FROM users WHERE id = ?");
@@ -188,7 +230,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     break;
 
                 case 'bulk_activate':
-                    $userIds = $_POST['user_ids'] ?? [];
+                    $userIds = $normalizeUserIds($_POST['user_ids'] ?? []);
                     if (!empty($userIds)) {
                         $placeholders = str_repeat('?,', count($userIds) - 1) . '?';
                         $stmt = $db->prepare("UPDATE users SET is_active = 1 WHERE id IN ($placeholders)");
@@ -200,16 +242,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                         ]);
 
                         $success_message = count($userIds) . ' users activated successfully';
+                    } else {
+                        throw new Exception('No valid users selected');
                     }
                     break;
 
                 case 'bulk_deactivate':
-                    $userIds = $_POST['user_ids'] ?? [];
+                    $userIds = $normalizeUserIds($_POST['user_ids'] ?? []);
                     if (!empty($userIds)) {
                         // Don't allow deactivating yourself
-                        $userIds = array_filter($userIds, function ($id) use ($user) {
-                            return $id != $user['id'];
-                        });
+                        $userIds = array_values(array_filter($userIds, function ($id) use ($user) {
+                            return (int) $id !== (int) $user['id'];
+                        }));
 
                         if (!empty($userIds)) {
                             $placeholders = str_repeat('?,', count($userIds) - 1) . '?';
@@ -222,7 +266,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                             ]);
 
                             $success_message = count($userIds) . ' users deactivated successfully';
+                        } else {
+                            throw new Exception('Cannot deactivate your own account');
                         }
+                    } else {
+                        throw new Exception('No valid users selected');
                     }
                     break;
 
@@ -258,17 +306,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     // Get all enrollments
                     $enrollments = $progressService->getAllProgress($targetUserId);
                     $count = 0;
+                    $failed = 0;
 
                     foreach ($enrollments as $enr) {
-                        $progressService->resetEnrollment($targetUserId, $enr['course_id']);
-                        $count++;
+                        $result = $progressService->resetEnrollment($targetUserId, (int) $enr['course_id']);
+                        if (!empty($result['success'])) {
+                            $count++;
+                        } else {
+                            $failed++;
+                        }
                     }
 
-                    $success_message = "All enrolled courses ($count) have been reset and removed.";
+                    $success_message = "Enrollments reset: {$count} successful";
+                    if ($failed > 0) {
+                        $success_message .= ", {$failed} failed";
+                    }
                     break;
             }
         } catch (Exception $e) {
-            $error_message = $e->getMessage();
+            $error_message = ($e instanceof PDOException)
+                ? 'Database operation failed. Please try again.'
+                : $e->getMessage();
             error_log("User management error: " . $e->getMessage());
         }
     }
@@ -279,6 +337,7 @@ $search = $_GET['search'] ?? '';
 $roleFilter = $_GET['role'] ?? '';
 $statusFilter = $_GET['status'] ?? '';
 $page = (int) ($_GET['page'] ?? 1);
+$page = max(1, $page);
 $limit = 20;
 $offset = ($page - 1) * $limit;
 

@@ -17,6 +17,20 @@ $db = getDB();
 $period = $_GET['period'] ?? 'month';
 $startDate = $_GET['start_date'] ?? '';
 $endDate = $_GET['end_date'] ?? '';
+$allowedPeriods = ['today', 'week', 'month', 'year'];
+if (!in_array($period, $allowedPeriods, true)) {
+    $period = 'month';
+}
+$normalizeDate = static function ($value) {
+    $value = trim((string) $value);
+    if ($value === '') {
+        return '';
+    }
+    $dt = DateTime::createFromFormat('Y-m-d', $value);
+    return ($dt && $dt->format('Y-m-d') === $value) ? $value : '';
+};
+$startDate = $normalizeDate($startDate);
+$endDate = $normalizeDate($endDate);
 
 // Calculate date range based on period
 $now = new DateTime();
@@ -40,6 +54,9 @@ switch ($period) {
     default:
         $startDate = $startDate ?: $now->modify('-30 days')->format('Y-m-d');
         $endDate = $endDate ?: (new DateTime())->format('Y-m-d');
+}
+if ($startDate > $endDate) {
+    [$startDate, $endDate] = [$endDate, $startDate];
 }
 
 // Initialize variables with default values
@@ -141,22 +158,33 @@ $activityTrends = [];
 try {
     $stmt = $db->prepare("
         SELECT
-            DATE(created_at) as date,
-            COUNT(CASE WHEN DATE(created_at) = DATE(?) THEN 1 END) as new_users,
-            COUNT(CASE WHEN DATE(enrollment_date) = DATE(?) THEN 1 END) as new_enrollments,
-            COUNT(CASE WHEN DATE(updated_at) = DATE(?) AND status = 'completed' THEN 1 END) as completions
+            t.event_date as date,
+            SUM(t.new_users) as new_users,
+            SUM(t.new_enrollments) as new_enrollments,
+            SUM(t.completions) as completions
         FROM (
-            SELECT created_at, NULL as enrollment_date, NULL as updated_at, NULL as status FROM users WHERE DATE(created_at) >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+            SELECT DATE(created_at) as event_date, COUNT(*) as new_users, 0 as new_enrollments, 0 as completions
+            FROM users
+            WHERE DATE(created_at) BETWEEN ? AND ?
+            GROUP BY DATE(created_at)
             UNION ALL
-            SELECT NULL, enrollment_date, NULL, NULL FROM enrollments WHERE DATE(enrollment_date) >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+            SELECT DATE(enrollment_date) as event_date, 0 as new_users, COUNT(*) as new_enrollments, 0 as completions
+            FROM enrollments
+            WHERE DATE(enrollment_date) BETWEEN ? AND ?
+            GROUP BY DATE(enrollment_date)
             UNION ALL
-            SELECT NULL, NULL, updated_at, status FROM enrollments WHERE DATE(updated_at) >= DATE_SUB(CURDATE(), INTERVAL 30 DAY) AND status = 'completed'
-        ) combined
-        GROUP BY DATE(created_at)
+            SELECT DATE(completion_date) as event_date, 0 as new_users, 0 as new_enrollments, COUNT(*) as completions
+            FROM enrollments
+            WHERE completion_status = 'completed'
+              AND completion_date IS NOT NULL
+              AND DATE(completion_date) BETWEEN ? AND ?
+            GROUP BY DATE(completion_date)
+        ) t
+        GROUP BY t.event_date
         ORDER BY date DESC
         LIMIT 30
     ");
-    $stmt->execute([$now->format('Y-m-d'), $now->format('Y-m-d'), $now->format('Y-m-d')]);
+    $stmt->execute([$startDate, $endDate, $startDate, $endDate, $startDate, $endDate]);
     $activityTrends = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } catch (Exception $e) {
     error_log("Error getting activity trends: " . $e->getMessage());

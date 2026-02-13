@@ -1,8 +1,6 @@
 <?php
 // auth/register.php
 
-// auth/register.php
-
 require_once __DIR__ . '/../bootstrap.php';
 
 // Safe require helper
@@ -19,8 +17,10 @@ safeRequire(__DIR__ . '/../includes/subscription_functions.php');
 safeRequire(__DIR__ . '/../includes/auth.php');
 
 $db = function_exists('getDB') ? getDB() : null;
-if (!$db) require_once __DIR__ . '/../config/db.php'; // Fallback
-if (!$db) require_once __DIR__ . '/../config/db.php'; // Fallback
+if (!$db) {
+    require_once __DIR__ . '/../config/db.php'; // Fallback
+    $db = function_exists('getDB') ? getDB() : null;
+}
 
 // Initialize session if needed (Bootstrap does it, but redundant check is fine)
 try {

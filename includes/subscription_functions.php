@@ -25,8 +25,10 @@ if (file_exists($authFile)) {
 // Note: Session initialization is handled in auth.php to prevent conflicts
 // Do not initialize here as it can cause issues with include order
 
-// Ensure subscription system is enabled by default
-initializeSubscriptionSettings();
+function getAllowedCourseLevels()
+{
+    return ['beginner', 'intermediate', 'advanced'];
+}
 
 /**
  * System Settings Cache
@@ -514,16 +516,27 @@ function getUserSubscription($userId)
             $endDate = date('Y-m-d', strtotime($startDate . ' + ' . $durationDays . ' days'));
             $needsUpdate = empty($subscription['end_date']) || $subscription['end_date'] === '0000-00-00' || strtotime($subscription['end_date']) < strtotime($today);
 
-            if ($needsUpdate) {
-                $stmt = $db->prepare("UPDATE user_subscriptions SET start_date = ?, end_date = ?, status = 'active', updated_at = NOW() WHERE id = ?");
-                $stmt->execute([$startDate, $endDate, $subscription['id']]);
+            try {
+                $db->beginTransaction();
+
+                if ($needsUpdate) {
+                    $stmt = $db->prepare("UPDATE user_subscriptions SET start_date = ?, end_date = ?, status = 'active', updated_at = NOW() WHERE id = ?");
+                    $stmt->execute([$startDate, $endDate, $subscription['id']]);
+                }
+
+                $stmt = $db->prepare("UPDATE user_subscriptions SET status = 'expired', updated_at = NOW() WHERE user_id = ? AND status IN ('active','paid','completed') AND id <> ?");
+                $stmt->execute([$userId, $subscription['id']]);
+
+                $stmt = $db->prepare("UPDATE users SET subscription_status = 'active', current_plan_id = ?, subscription_end_date = ? WHERE id = ?");
+                $stmt->execute([(int) $subscription['plan_id'], $endDate, $userId]);
+
+                $db->commit();
+            } catch (Exception $e) {
+                if ($db->inTransaction()) {
+                    $db->rollBack();
+                }
+                throw $e;
             }
-
-            $stmt = $db->prepare("UPDATE user_subscriptions SET status = 'expired', updated_at = NOW() WHERE user_id = ? AND status IN ('active','paid','completed') AND id <> ?");
-            $stmt->execute([$userId, $subscription['id']]);
-
-            $stmt = $db->prepare("UPDATE users SET subscription_status = 'active', current_plan_id = ?, subscription_end_date = ? WHERE id = ?");
-            $stmt->execute([(int) $subscription['plan_id'], $endDate, $userId]);
 
             $dateSql = getPlanDateWindowSql($db, 'sp');
             $stmt = $db->prepare("

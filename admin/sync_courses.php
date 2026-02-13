@@ -17,14 +17,28 @@ $db = getDB();
 $success_messages = [];
 $error_messages = [];
 $synced_count = 0;
+$isValidDirectoryName = static function ($name) {
+    return is_string($name) && preg_match('/^[a-zA-Z0-9_-]+$/', $name);
+};
+$csrfToken = generateCSRFToken();
 
 // Handle sync action
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action']) && $_POST['action'] === 'sync_courses') {
     // CSRF protection
-    if (!isset($_POST['csrf_token']) || !isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+    if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
         $error_messages[] = 'Security validation failed. Please try again.';
     } else {
         try {
+            $defaultCategoryStmt = $db->query("SELECT id, name FROM categories WHERE is_active = 1 ORDER BY display_order ASC, name ASC LIMIT 1");
+            $defaultCategory = $defaultCategoryStmt ? $defaultCategoryStmt->fetch(PDO::FETCH_ASSOC) : null;
+            if (!$defaultCategory) {
+                throw new Exception('No active category found. Please create at least one active category before syncing.');
+            }
+            $defaultInstructorId = (int) ($user['id'] ?? 0);
+            if ($defaultInstructorId <= 0) {
+                throw new Exception('Unable to resolve admin user for sync operation.');
+            }
+
             $coursesDir = __DIR__ . '/../courses';
             $dirs = array_filter(glob($coursesDir . '/*'), 'is_dir');
             
@@ -34,6 +48,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action']) && 
                 
                 // Skip hidden directories
                 if (substr($dirName, 0, 1) === '.') {
+                    continue;
+                }
+
+                if (!$isValidDirectoryName($dirName)) {
+                    $error_messages[] = "Skipped invalid directory name: {$dirName}";
                     continue;
                 }
                 
@@ -52,6 +71,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action']) && 
             } else {
                 // Sync missing courses
                 foreach ($missingCourses as $dirName) {
+                    if (!$isValidDirectoryName($dirName)) {
+                        $error_messages[] = "Skipped invalid directory name: {$dirName}";
+                        continue;
+                    }
                     // Check if index.php exists
                     $indexPath = __DIR__ . "/../courses/$dirName/index.php";
                     if (!file_exists($indexPath)) {
@@ -78,19 +101,20 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action']) && 
                         $stmt = $db->prepare("
                             INSERT INTO courses (
                                 title, description, instructor_id, category, level,
-                                duration_hours, directory_name, subscription_level, is_active, created_at, updated_at
-                            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
+                                duration_hours, directory_name, subscription_level, category_id, is_active, created_at, updated_at
+                            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
                         ");
                         
                         $stmt->execute([
                             $title,
                             "Course content for $title",
-                            1, // Default instructor
-                            'Emergency Medicine',
+                            $defaultInstructorId,
+                            $defaultCategory['name'],
                             'intermediate',
                             8, // Default duration
                             $dirName,
                             'all',
+                            (int) $defaultCategory['id'],
                             1 // Active by default
                         ]);
                         
@@ -99,7 +123,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action']) && 
                         $success_messages[] = "Added: $title (ID: $courseId)";
                         
                     } catch (Exception $e) {
-                        $error_messages[] = "Failed to add $dirName: " . $e->getMessage();
+                        $error_messages[] = "Failed to add {$dirName}.";
+                        error_log("sync_courses add failure for {$dirName}: " . $e->getMessage());
                     }
                 }
                 
@@ -109,7 +134,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action']) && 
             }
             
         } catch (Exception $e) {
-            $error_messages[] = "Error during sync: " . $e->getMessage();
+            $error_messages[] = 'Error during sync operation. Please try again.';
             error_log("Course sync error: " . $e->getMessage());
         }
     }
@@ -124,6 +149,9 @@ $missingCourses = [];
 foreach ($dirs as $dir) {
     $dirName = basename($dir);
     if (substr($dirName, 0, 1) !== '.') {
+        if (!$isValidDirectoryName($dirName)) {
+            continue;
+        }
         $totalDirectories++;
         
         $stmt = $db->prepare("SELECT id, title FROM courses WHERE directory_name = ?");
@@ -241,12 +269,12 @@ $totalInDatabase = $stmt->fetch(PDO::FETCH_ASSOC)['total'];
         <h2 class="text-lg font-medium text-gray-900 mb-4">Sync Courses</h2>
         <p class="text-gray-600 mb-6">
             This will scan the courses directory and add any missing courses to the database.
-            Courses will be created with default settings (Active, Emergency Medicine category, Intermediate level).
+            Courses will be created with default settings (Active, first active category, Intermediate level).
         </p>
         
         <form method="POST" onsubmit="return confirm('Are you sure you want to sync courses? This will add all missing courses to the database.');">
             <input type="hidden" name="action" value="sync_courses">
-            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>">
             
             <div class="flex items-center gap-4">
                 <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700">
@@ -261,4 +289,3 @@ $totalInDatabase = $stmt->fetch(PDO::FETCH_ASSOC)['total'];
 </div>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>
-

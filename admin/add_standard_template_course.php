@@ -5,7 +5,6 @@ SessionManager::initialize();
 require_once '../includes/auth.php';
 require_once '../includes/csrf.php';
 checkRole('admin');
-require_once '../includes/header.php';
 
 $pageTitle = 'Register Standard Template Course';
 $message = '';
@@ -21,6 +20,12 @@ try {
     $stmt = $db->prepare("SELECT id, title FROM courses WHERE directory_name = ?");
     $stmt->execute(['StandardTemplate']);
     $existing = $stmt->fetch(PDO::FETCH_ASSOC);
+    $categoryStmt = $db->query("SELECT id, name FROM categories WHERE is_active = 1 AND name = 'Templates' ORDER BY display_order ASC, name ASC LIMIT 1");
+    $category = $categoryStmt ? $categoryStmt->fetch(PDO::FETCH_ASSOC) : null;
+    if (!$category) {
+        $fallbackCategoryStmt = $db->query("SELECT id, name FROM categories WHERE is_active = 1 ORDER BY display_order ASC, name ASC LIMIT 1");
+        $category = $fallbackCategoryStmt ? $fallbackCategoryStmt->fetch(PDO::FETCH_ASSOC) : null;
+    }
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'create') {
         // Validate CSRF token to prevent forged submissions
@@ -31,20 +36,24 @@ try {
         if ($existing) {
             $message = "Course already exists (ID {$existing['id']}, {$existing['title']}).";
         } else {
+            if (!$category || !isset($category['id'])) {
+                throw new Exception('No active category found. Please create a category first.');
+            }
             $insert = $db->prepare("
                 INSERT INTO courses (
-                    title, description, directory_name, category,
+                    title, description, directory_name, category, category_id,
                     instructor_id, level, duration_hours, subscription_level,
                     is_active, created_at, updated_at
                 ) VALUES (
-                    ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW()
                 )
             ");
             $insert->execute([
                 'Standard Lesson Template',
                 'Baseline standardized lesson template for all future courses.',
                 'StandardTemplate',
-                'Templates',
+                $category['name'],
+                (int) $category['id'],
                 $_SESSION['user_id'] ?? 1,
                 'beginner',
                 1,
@@ -56,8 +65,13 @@ try {
         }
     }
 } catch (Exception $e) {
-    $error = $e->getMessage();
+    $error = ($e instanceof PDOException)
+        ? 'Database operation failed. Please try again.'
+        : $e->getMessage();
+    error_log("add_standard_template_course error: " . $e->getMessage());
 }
+
+require_once '../includes/header.php';
 ?>
 
 <div class="bg-white shadow rounded-lg p-6 max-w-3xl mx-auto">
@@ -86,4 +100,3 @@ try {
 </div>
 
 <?php require_once '../includes/footer.php'; ?>
-

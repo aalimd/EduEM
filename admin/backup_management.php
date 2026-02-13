@@ -10,22 +10,23 @@
 
 require_once '../includes/auth.php';
 checkRole('admin');
+require_once '../includes/csrf.php';
+require_once '../includes/audit_log.php';
 
 $pageTitle = 'Backup Management';
 require_once '../includes/header.php';
 
 $db = getDB();
+$user = getCurrentUser();
 $error = '';
 $success = '';
 $backupOutput = '';
 
 // Handle backup action
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
-    require_once '../includes/csrf.php';
+    requireCSRFToken();
 
-    if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
-        $error = 'Security validation failed. Please refresh the page and try again.';
-    } elseif ($_POST['action'] === 'run_backup') {
+    if ($_POST['action'] === 'run_backup') {
         try {
             // Path to backup script
             $backupScriptPath = __DIR__ . '/../scripts/automated_backup.php';
@@ -68,7 +69,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             // Log the action
             try {
                 if (class_exists('AuditLog')) {
-                    AuditLog::log($user['id'], 'backup_created', 'Manual backup triggered', [
+                    AuditLog::log('backup', 'created', $user['id'] ?? null, 'backups', null, [
+                        'message' => 'Manual backup triggered',
                         'success' => !empty($success)
                     ]);
                 }
@@ -77,12 +79,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             }
 
         } catch (Throwable $e) {
-            $error = 'Backup Error: ' . $e->getMessage();
-            $backupOutput = "Error Details:\n";
-            $backupOutput .= "Message: " . $e->getMessage() . "\n";
-            $backupOutput .= "File: " . $e->getFile() . "\n";
-            $backupOutput .= "Line: " . $e->getLine() . "\n";
-            error_log("Backup error: " . $e->getMessage());
+            $error = 'Backup failed. Please try again.';
+            $backupOutput = "Backup operation failed.\nPlease review server logs for technical details.";
+            error_log("Backup error: " . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
         }
 
     } elseif ($_POST['action'] === 'delete_backup') {
@@ -93,20 +92,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         } else {
             // Security: basename only
             $filename = basename($filename);
+            if (!preg_match('/^[a-zA-Z0-9_.-]+\.(sql|sql\.gz|tar\.gz)$/', $filename)) {
+                $error = 'Invalid backup file.';
+                $filename = '';
+            }
             $backupPath = __DIR__ . '/../backups/' . $filename;
 
             // Verify path
             $realPath = realpath($backupPath);
             $backupDirReal = realpath(__DIR__ . '/../backups');
 
-            if ($realPath && $backupDirReal && strpos($realPath, $backupDirReal) === 0) {
+            if ($filename !== '' && $realPath && $backupDirReal && strncmp($realPath, $backupDirReal . DIRECTORY_SEPARATOR, strlen($backupDirReal) + 1) === 0) {
                 if (unlink($realPath)) {
                     $success = 'Backup deleted successfully.';
 
                     // Log deletion
                     try {
                         if (class_exists('AuditLog')) {
-                            AuditLog::log($user['id'], 'backup_deleted', 'Deleted: ' . $filename);
+                            AuditLog::log('backup', 'deleted', $user['id'] ?? null, 'backups', null, [
+                                'filename' => $filename
+                            ]);
                         }
                     } catch (Exception $e) {
                         // Silent fail
@@ -185,8 +190,7 @@ if (!function_exists('formatBytes')) {
         <h3 class="text-md font-medium text-gray-900 mb-4">Create New Backup</h3>
         <form method="POST">
             <input type="hidden" name="action" value="run_backup">
-            <input type="hidden" name="csrf_token"
-                value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
+            <?php echo csrfTokenField(); ?>
             <button type="submit"
                 class="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
                 <i class="fas fa-save mr-2"></i>Run Backup Now
@@ -244,7 +248,7 @@ if (!function_exists('formatBytes')) {
                                     <?php echo date('Y-m-d H:i:s', $backup['date']); ?>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm">
-                                    <a href="../backups/<?php echo htmlspecialchars($backup['name']); ?>" download
+                                    <a href="download_backup.php?file=<?php echo urlencode($backup['name']); ?>"
                                         class="text-blue-600 hover:text-blue-900 mr-4">
                                         <i class="fas fa-download"></i> Download
                                     </a>
@@ -252,8 +256,7 @@ if (!function_exists('formatBytes')) {
                                         <input type="hidden" name="action" value="delete_backup">
                                         <input type="hidden" name="filename"
                                             value="<?php echo htmlspecialchars($backup['name']); ?>">
-                                        <input type="hidden" name="csrf_token"
-                                            value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
+                                        <?php echo csrfTokenField(); ?>
                                         <button type="submit" class="text-red-600 hover:text-red-900">
                                             <i class="fas fa-trash"></i> Delete
                                         </button>

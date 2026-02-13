@@ -8,7 +8,6 @@ require_once '../includes/auth.php';
 checkRole('admin');
 
 $pageTitle = 'Category Management';
-require_once '../includes/header.php';
 
 $db = getDB();
 $error = '';
@@ -19,12 +18,21 @@ if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && $_SERVER['HTTP_X_REQUESTED_WITH'
     header('Content-Type: application/json');
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'message' => 'Security validation failed']);
+            exit;
+        }
+
         $action = $_POST['action'] ?? '';
 
         switch ($action) {
             case 'update_order':
-                $orders = json_decode($_POST['orders'] ?? '[]', true);
-                if (is_array($orders)) {
+                $ordersRaw = json_decode($_POST['orders'] ?? '[]', true);
+                $orders = array_values(array_filter(array_map('intval', is_array($ordersRaw) ? $ordersRaw : []), static function ($id) {
+                    return $id > 0;
+                }));
+                if (!empty($orders)) {
                     $stmt = $db->prepare("UPDATE categories SET display_order = ? WHERE id = ?");
                     foreach ($orders as $order => $id) {
                         $stmt->execute([$order, $id]);
@@ -150,7 +158,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     break;
             }
         } catch (Exception $e) {
-            $error = $e->getMessage();
+            $error = ($e instanceof PDOException)
+                ? 'Database operation failed. Please try again.'
+                : $e->getMessage();
+            error_log('categories.php operation error: ' . $e->getMessage());
         }
     }
 }
@@ -196,6 +207,8 @@ $availableIcons = [
     'fa-smoking-ban',
     'fa-wheelchair'
 ];
+
+require_once '../includes/header.php';
 ?>
 
 <style>
@@ -655,6 +668,8 @@ $availableIcons = [
 </div>
 
 <script>
+    const csrfToken = <?php echo json_encode(generateCSRFToken()); ?>;
+
     // Modal functions
     function openModal(mode, data = null) {
         document.getElementById('categoryModal').classList.add('show');
@@ -702,7 +717,7 @@ $availableIcons = [
         fetch(window.location.href, {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
-            body: `action=toggle_status&id=${id}`
+            body: `action=toggle_status&id=${id}&csrf_token=${encodeURIComponent(csrfToken)}`
         })
             .then(r => r.json())
             .then(data => {
@@ -787,7 +802,7 @@ $availableIcons = [
         fetch(window.location.href, {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
-            body: `action=update_order&orders=${JSON.stringify(orders)}`
+            body: `action=update_order&orders=${encodeURIComponent(JSON.stringify(orders))}&csrf_token=${encodeURIComponent(csrfToken)}`
         });
     }
 

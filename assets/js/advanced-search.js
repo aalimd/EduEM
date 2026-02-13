@@ -354,7 +354,11 @@ class AdvancedSearch {
             <div class="flex gap-4 mb-6">
                 <select id="category-filter" class="px-4 py-2 border border-gray-300 rounded-lg">
                     <option value="">All Categories</option>
-                    ${categories.map(cat => `<option value="${this.escapeHtml(String(cat))}">${this.escapeHtml(String(cat))}</option>`).join('')}
+                    ${categories.map(cat => {
+                        const value = cat && typeof cat === 'object' ? String(cat.id ?? '') : String(cat);
+                        const label = cat && typeof cat === 'object' ? String(cat.name ?? '') : String(cat);
+                        return `<option value="${this.escapeHtml(value)}">${this.escapeHtml(label)}</option>`;
+                    }).join('')}
                 </select>
                 <select id="difficulty-filter" class="px-4 py-2 border border-gray-300 rounded-lg">
                     <option value="">All Levels</option>

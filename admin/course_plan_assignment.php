@@ -16,19 +16,17 @@ if (!isset($_SESSION['user_id']) || !isset($_SESSION['role']) || $_SESSION['role
 $pageTitle = 'Course Plan Assignment';
 require_once '../includes/subscription_functions.php';
 require_once '../includes/header.php';
+require_once '../includes/audit_log.php';
 
 $plans = getSubscriptionPlans(true);
-if (empty($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
-$csrfToken = $_SESSION['csrf_token'];
+$csrfToken = generateCSRFToken();
 $message = '';
 $error = '';
 $activeTab = $_GET['tab'] ?? 'course';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $postedToken = $_POST['csrf_token'] ?? '';
-    if (!hash_equals($_SESSION['csrf_token'], $postedToken)) {
+    if (!validateCSRFToken($postedToken)) {
         $error = 'Security validation failed. Please try again.';
     } elseif (isset($_POST['action'])) {
         try {
@@ -40,6 +38,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $permissionType = $_POST['permission_type'] ?? 'inherit';
                     if (setCoursePlanPermission($courseId, $planId, $permissionType)) {
                         $message = 'Course permission updated successfully.';
+                        AuditLog::log('subscription', 'plan_course_permission_update', $_SESSION['user_id'] ?? null, 'course_subscription_permissions', null, [
+                            'plan_id' => $planId,
+                            'course_id' => $courseId,
+                            'access_type' => $permissionType
+                        ]);
                     } else {
                         $error = 'Failed to update course permission.';
                     }
@@ -52,6 +55,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                     if (bulkSetCoursePermissions($planId, $coursePermissions)) {
                         $message = 'Bulk permissions updated successfully.';
+                        $mode = isset($coursePermissions['all']) ? 'all' : 'selected';
+                        AuditLog::log('subscription', 'plan_course_permissions_bulk_update', $_SESSION['user_id'] ?? null, 'course_subscription_permissions', null, [
+                            'plan_id' => $planId,
+                            'mode' => $mode,
+                            'count' => $mode === 'all' ? null : count($coursePermissions)
+                        ]);
                     } else {
                         $error = 'Failed to update bulk permissions.';
                     }
@@ -61,13 +70,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $toPlanId = (int) $_POST['to_plan_id'];
                     if ($fromPlanId !== $toPlanId && copyCoursePermissions($fromPlanId, $toPlanId)) {
                         $message = 'Permissions copied successfully.';
+                        AuditLog::log('subscription', 'plan_course_permissions_copy', $_SESSION['user_id'] ?? null, 'course_subscription_permissions', null, [
+                            'from_plan_id' => $fromPlanId,
+                            'to_plan_id' => $toPlanId
+                        ]);
                     } else {
                         $error = 'Failed to copy permissions.';
                     }
                     break;
             }
         } catch (Exception $e) {
-            $error = 'Error: ' . $e->getMessage();
+            $error = ($e instanceof PDOException)
+                ? 'Database operation failed. Please try again.'
+                : ('Error: ' . $e->getMessage());
+            error_log("course_plan_assignment error: " . $e->getMessage());
         }
     }
 }
@@ -1106,6 +1122,38 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
                                 class="px-3 py-1 bg-gray-600 text-white text-sm rounded hover:bg-gray-700">
                                 Select All Inherit
                             </button>
+                        </div>
+                        <?php
+                        $copySourcePlans = array_values(array_filter($plans, function ($plan) use ($selectedPlanId) {
+                            return (int) $plan['id'] !== (int) $selectedPlanId;
+                        }));
+                        ?>
+                        <div class="mt-4">
+                            <?php if (!empty($copySourcePlans)): ?>
+                                <form method="POST" class="flex flex-wrap items-end gap-3">
+                                    <input type="hidden" name="csrf_token"
+                                        value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>">
+                                    <input type="hidden" name="action" value="copy_permissions">
+                                    <input type="hidden" name="to_plan_id" value="<?php echo $selectedPlanId; ?>">
+                                    <div>
+                                        <label class="block text-xs text-gray-600">Copy from plan</label>
+                                        <select name="from_plan_id"
+                                            class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 px-2">
+                                            <?php foreach ($copySourcePlans as $plan): ?>
+                                                <option value="<?php echo $plan['id']; ?>">
+                                                    <?php echo htmlspecialchars($plan['name']); ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                    <button type="submit"
+                                        class="px-3 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 text-sm">
+                                        Copy permissions
+                                    </button>
+                                </form>
+                            <?php else: ?>
+                                <div class="text-xs text-gray-600">Add another plan to copy permissions.</div>
+                            <?php endif; ?>
                         </div>
                     </div>
                 <?php endif; ?>

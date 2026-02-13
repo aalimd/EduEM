@@ -2,6 +2,15 @@
 require_once '../bootstrap.php';
 requireLogin();
 checkRole('admin');
+require_once '../includes/csrf.php';
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    http_response_code(405);
+    header('Content-Type: text/plain; charset=utf-8');
+    echo 'Method not allowed';
+    exit;
+}
+requireCSRFToken();
 
 $db = getDB();
 
@@ -103,9 +112,14 @@ fputcsv($output, [
     'Created Date'
 ]);
 
+$sanitizeCsvCell = static function ($value) {
+    $value = (string) $value;
+    return preg_match('/^[=\+\-@]/', $value) ? "\t" . $value : $value;
+};
+
 // Write course data
 foreach ($courses as $course) {
-    fputcsv($output, [
+    $row = [
         $course['id'],
         $course['title'],
         $course['description'],
@@ -117,7 +131,9 @@ foreach ($courses as $course) {
         $course['enrollment_count'],
         $course['completion_count'],
         $course['created_at']
-    ]);
+    ];
+    $row = array_map($sanitizeCsvCell, $row);
+    fputcsv($output, $row);
 }
 
 fclose($output);

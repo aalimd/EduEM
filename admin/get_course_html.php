@@ -11,8 +11,14 @@ requireFullActivation();
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 
-// Get course ID from POST or GET
-$courseId = (int) ($_POST['course_id'] ?? $_GET['course_id'] ?? 0);
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
+    http_response_code(405);
+    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    exit;
+}
+
+// Get course ID from GET
+$courseId = (int) ($_GET['course_id'] ?? 0);
 
 if ($courseId <= 0) {
     http_response_code(400);

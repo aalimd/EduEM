@@ -11,9 +11,8 @@ require_once __DIR__ . '/../bootstrap.php';
 // Let's rely on bootstrap for the core stuff.
 require_once __DIR__ . '/../config/db.php'; // Explicitly keep for now to avoid breaking if bootstrap doesn't load it globally consistently yet.
 
-$maintenanceMode = function_exists('getSystemSetting') ? (getSystemSetting('maintenance_mode', '0') === '1') : false;
+$maintenanceMode = function_exists('getSystemSetting') && getSystemSetting('maintenance_mode', '0') === '1';
 // Check maintenance mode (allow login page and admin access)
-$maintenanceMode = getSystemSetting('maintenance_mode', '0') === '1';
 if ($maintenanceMode) {
     // Allow admins to login during maintenance
     if (SessionManager::isLoggedIn()) {
@@ -27,6 +26,61 @@ if ($maintenanceMode) {
         }
     }
     // Allow access to login page itself (so admins can login)
+}
+
+/**
+ * Allow only safe same-origin application redirects.
+ */
+function sanitizeInternalRedirectTarget($redirectUrl)
+{
+    if (!is_string($redirectUrl)) {
+        return null;
+    }
+
+    $redirectUrl = trim($redirectUrl);
+    if ($redirectUrl === '' || strlen($redirectUrl) > 2048) {
+        return null;
+    }
+
+    if (preg_match('/[\x00-\x1F\x7F]/', $redirectUrl)) {
+        return null;
+    }
+
+    // Support absolute URLs only when they point to the current host.
+    if (filter_var($redirectUrl, FILTER_VALIDATE_URL)) {
+        $parts = parse_url($redirectUrl);
+        if (!$parts) {
+            return null;
+        }
+
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        if ($scheme !== 'http' && $scheme !== 'https') {
+            return null;
+        }
+
+        $requestHost = parse_url('//' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST);
+        $targetHost = strtolower((string) ($parts['host'] ?? ''));
+        if ($targetHost === '' || strtolower((string) $requestHost) !== $targetHost) {
+            return null;
+        }
+
+        $path = (string) ($parts['path'] ?? '/');
+        $query = isset($parts['query']) ? ('?' . $parts['query']) : '';
+        $fragment = isset($parts['fragment']) ? ('#' . $parts['fragment']) : '';
+        $redirectUrl = $path . $query . $fragment;
+    }
+
+    // Block protocol-relative and scheme-prefixed payloads.
+    if (strpos($redirectUrl, '\\') !== false || strpos($redirectUrl, '//') === 0 || preg_match('/^[a-z][a-z0-9+.-]*:/i', $redirectUrl)) {
+        return null;
+    }
+
+    // Require absolute path within this app.
+    if ($redirectUrl[0] !== '/') {
+        return null;
+    }
+
+    return $redirectUrl;
 }
 
 // Generate CSRF token once and store it
@@ -45,23 +99,12 @@ if (SessionManager::isLoggedIn()) {
     // Check if there's a redirect parameter and use it
     $redirectUrl = null;
     if (isset($_GET['redirect']) && !empty($_GET['redirect'])) {
-        $redirectUrl = $_GET['redirect'];
-
-        // Security check: make sure the redirect URL is relative or from the same domain
-        if (filter_var($redirectUrl, FILTER_VALIDATE_URL)) {
-            // It's a full URL, check if it's from the same domain
-            $redirectHost = parse_url($redirectUrl, PHP_URL_HOST);
-            $currentHost = $_SERVER['HTTP_HOST'] ?? '';
-            if ($redirectHost !== $currentHost) {
-                $redirectUrl = null; // Reject external redirects
-            }
-        }
-        // If it's a relative URL, it's safe to use
+        $redirectUrl = sanitizeInternalRedirectTarget($_GET['redirect']);
     }
 
     if ($redirectUrl) {
         // Make sure the redirect URL doesn't create loops
-        if (strpos($redirectUrl, '/auth/login.php') === false) {
+        if (strpos($redirectUrl, '/auth/login.php') === false && strpos($redirectUrl, '/auth/verify_2fa.php') === false) {
             header('Location: ' . $redirectUrl);
             exit;
         }
@@ -82,7 +125,7 @@ if (SessionManager::isLoggedIn()) {
     }
 }
 
-$error = '';
+$error = $error ?? '';
 
 // Check for timeout cookie
 if (isset($_COOKIE['session_timeout'])) {
@@ -187,14 +230,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 // Preserve intended redirect so we can use it after 2FA
                                 $pendingRedirect = null;
                                 if (isset($_GET['redirect']) && !empty($_GET['redirect'])) {
-                                    $pendingRedirect = $_GET['redirect'];
-                                    if (filter_var($pendingRedirect, FILTER_VALIDATE_URL)) {
-                                        $redirectHost = parse_url($pendingRedirect, PHP_URL_HOST);
-                                        $currentHost = $_SERVER['HTTP_HOST'] ?? '';
-                                        if ($redirectHost !== $currentHost) {
-                                            $pendingRedirect = null;
-                                        }
-                                    }
+                                    $pendingRedirect = sanitizeInternalRedirectTarget($_GET['redirect']);
                                 }
                                 if ($pendingRedirect) {
                                     $_SESSION['2fa_pending_redirect'] = $pendingRedirect;
@@ -211,23 +247,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             // Check if there's a redirect parameter and use it
                             $redirectUrl = null;
                             if (isset($_GET['redirect']) && !empty($_GET['redirect'])) {
-                                $redirectUrl = $_GET['redirect'];
-
-                                // Security check: make sure the redirect URL is relative or from the same domain
-                                if (filter_var($redirectUrl, FILTER_VALIDATE_URL)) {
-                                    // It's a full URL, check if it's from the same domain
-                                    $redirectHost = parse_url($redirectUrl, PHP_URL_HOST);
-                                    $currentHost = $_SERVER['HTTP_HOST'] ?? '';
-                                    if ($redirectHost !== $currentHost) {
-                                        $redirectUrl = null; // Reject external redirects
-                                    }
-                                }
-                                // If it's a relative URL, it's safe to use
+                                $redirectUrl = sanitizeInternalRedirectTarget($_GET['redirect']);
                             }
 
                             if ($redirectUrl) {
                                 // Make sure the redirect URL doesn't create loops
-                                if (strpos($redirectUrl, '/auth/login.php') === false) {
+                                if (strpos($redirectUrl, '/auth/login.php') === false && strpos($redirectUrl, '/auth/verify_2fa.php') === false) {
                                     header('Location: ' . $redirectUrl);
                                     exit;
                                 }

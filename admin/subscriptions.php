@@ -29,6 +29,61 @@ $csrfToken = generateCSRFToken();
 // Handle form submissions (Moved to top to prevent header issues)
 $message = '';
 $error = '';
+$redirectPlanId = 0;
+
+function computePlanDurationDays($startDate, $endDate, $fallback)
+{
+    if (!$startDate || !$endDate) {
+        return $fallback;
+    }
+    try {
+        $start = new DateTime($startDate);
+        $end = new DateTime($endDate);
+        if ($end < $start) {
+            return $fallback;
+        }
+        $days = (int) $start->diff($end)->days + 1;
+        return $days > 0 ? $days : $fallback;
+    } catch (Exception $e) {
+        return $fallback;
+    }
+}
+
+function getPlanLevelOptions($db)
+{
+    $fallback = ['free', 'basic', 'premium', 'vip'];
+    if (!$db) {
+        return $fallback;
+    }
+    try {
+        $stmt = $db->query("SHOW COLUMNS FROM subscription_plans LIKE 'level'");
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$row || !isset($row['Type'])) {
+            return $fallback;
+        }
+        if (preg_match("/^enum\((.*)\)$/", $row['Type'], $matches)) {
+            $values = str_getcsv($matches[1], ',', "'");
+            $values = array_values(array_filter(array_map(function ($value) {
+                return strtolower(trim($value));
+            }, $values), 'strlen'));
+            if (!empty($values)) {
+                return $values;
+            }
+        }
+    } catch (Exception $e) {
+        return $fallback;
+    }
+    return $fallback;
+}
+
+function formatPlanLevelLabel($level)
+{
+    $normalized = strtolower((string) $level);
+    if ($normalized === 'vip') {
+        return 'VIP';
+    }
+    return ucfirst($normalized);
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Validate CSRF token
@@ -130,9 +185,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $price = (float) $_POST['price'];
                         $currency = trim($_POST['currency'] ?? 'SAR');
                         $level = strtolower(trim($_POST['level'] ?? 'basic'));
-                        $allowedLevels = ['free', 'basic', 'premium', 'vip'];
+                        $allowedLevels = getPlanLevelOptions($db);
                         if (!in_array($level, $allowedLevels, true)) {
-                            $level = 'basic';
+                            $level = $allowedLevels[0] ?? 'basic';
                         }
                         $duration = (int) $_POST['duration_days'];
                         $maxCourses = (int) $_POST['max_courses'];
@@ -142,6 +197,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $endDate = trim($_POST['end_date'] ?? '');
                         $startDate = $startDate !== '' ? $startDate : null;
                         $endDate = $endDate !== '' ? $endDate : null;
+                        $duration = computePlanDurationDays($startDate, $endDate, $duration);
 
                         $stmt = $db->prepare("
                             INSERT INTO subscription_plans
@@ -150,6 +206,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         ");
                         $stmt->execute([$name, $nameAr, $description, $descriptionAr, $price, $currency, $level, $duration, $maxCourses, $startDate, $endDate, $isActive, $sortOrder]);
                         $message = 'Subscription plan created successfully.';
+                        if (isset($_POST['open_course_access'])) {
+                            $redirectPlanId = (int) $db->lastInsertId();
+                        }
                         break;
 
                     case 'delete_plan':
@@ -178,9 +237,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $price = (float) $_POST['price'];
                         $currency = trim($_POST['currency'] ?? 'SAR');
                         $level = strtolower(trim($_POST['level'] ?? 'basic'));
-                        $allowedLevels = ['free', 'basic', 'premium', 'vip'];
+                        $allowedLevels = getPlanLevelOptions($db);
                         if (!in_array($level, $allowedLevels, true)) {
-                            $level = 'basic';
+                            $level = $allowedLevels[0] ?? 'basic';
                         }
                         $duration = (int) $_POST['duration_days'];
                         $maxCourses = (int) $_POST['max_courses'];
@@ -190,6 +249,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $endDate = trim($_POST['end_date'] ?? '');
                         $startDate = $startDate !== '' ? $startDate : null;
                         $endDate = $endDate !== '' ? $endDate : null;
+                        $duration = computePlanDurationDays($startDate, $endDate, $duration);
 
                         $stmt = $db->prepare("
                             UPDATE subscription_plans SET
@@ -199,11 +259,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         ");
                         $stmt->execute([$name, $nameAr, $description, $descriptionAr, $price, $currency, $level, $duration, $maxCourses, $startDate, $endDate, $isActive, $sortOrder, $planId]);
                         $message = 'Subscription plan updated successfully.';
+                        if (isset($_POST['open_course_access'])) {
+                            $redirectPlanId = $planId;
+                        }
                         break;
 
                     case 'bulk_set_plan_level':
                         $level = strtolower(trim($_POST['level'] ?? ''));
-                        $allowedLevels = ['free', 'basic', 'premium', 'vip'];
+                        $allowedLevels = getPlanLevelOptions($db);
                         if (!in_array($level, $allowedLevels, true)) {
                             throw new Exception('Invalid level selected.');
                         }
@@ -315,7 +378,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                             $message = "Successfully updated prices for {$updatedCount} subscription plans.";
                         } catch (Exception $e) {
-                            $error = 'Error updating prices: ' . $e->getMessage();
+                            $error = ($e instanceof PDOException)
+                                ? 'Database operation failed while updating prices.'
+                                : ('Error updating prices: ' . $e->getMessage());
+                            error_log("subscriptions bulk_update_prices error: " . $e->getMessage());
                         }
                         break;
 
@@ -389,7 +455,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         break;
                 }
             } catch (Exception $e) {
-                $error = 'Error: ' . $e->getMessage();
+                $error = ($e instanceof PDOException)
+                    ? 'Database operation failed. Please try again.'
+                    : ('Error: ' . $e->getMessage());
+                error_log("subscriptions action error: " . $e->getMessage());
             }
         }
     }
@@ -407,7 +476,7 @@ function autoSetupSubscriptionSystem()
 
         foreach ($requiredTables as $table) {
             $stmt = $db->query("SHOW TABLES LIKE '$table'");
-            if ($stmt->rowCount() == 0) {
+            if (!$stmt || $stmt->fetchColumn() === false) {
                 $tablesExist = false;
                 break;
             }
@@ -436,11 +505,11 @@ function autoSetupSubscriptionSystem()
         }
         if ($tablesExist) {
             $stmt = $db->query("SHOW COLUMNS FROM subscription_plans LIKE 'start_date'");
-            if ($stmt->rowCount() === 0) {
+            if (!$stmt || $stmt->fetchColumn() === false) {
                 $db->exec("ALTER TABLE subscription_plans ADD COLUMN start_date DATE NULL AFTER max_courses");
             }
             $stmt = $db->query("SHOW COLUMNS FROM subscription_plans LIKE 'end_date'");
-            if ($stmt->rowCount() === 0) {
+            if (!$stmt || $stmt->fetchColumn() === false) {
                 $db->exec("ALTER TABLE subscription_plans ADD COLUMN end_date DATE NULL AFTER start_date");
             }
         }
@@ -579,6 +648,8 @@ $activationRequired = getSystemSetting('subscription_activation_required', 'fals
 $plans = getSubscriptionPlans(false);
 $features = getSubscriptionFeatures();
 $faqs = getSubscriptionFaqs();
+$dbForLevels = getDB();
+$planLevelOptions = getPlanLevelOptions($dbForLevels);
 
 $nonCompliantCount = 0;
 $nonCompliantUsers = [];
@@ -657,6 +728,12 @@ try {
         <strong class="font-bold">Error!</strong>
         <span class="block sm:inline"><?php echo htmlspecialchars($error); ?></span>
     </div>
+<?php endif; ?>
+
+<?php if ($redirectPlanId): ?>
+    <script>
+        window.location.href = 'course_plan_assignment.php?tab=plan&plan_id=<?php echo (int) $redirectPlanId; ?>';
+    </script>
 <?php endif; ?>
 
 <?php if (empty($plans) && empty($features) && empty($faqs) && empty($recentSubscriptions)): ?>
@@ -823,8 +900,10 @@ try {
             <div class="bg-white border border-gray-200 rounded-md p-4">
                 <div class="text-sm font-semibold text-gray-900 mb-2">Level Rules</div>
                 <div class="text-sm text-gray-700">
-                    Order: <span class="font-medium">Free</span> → <span class="font-medium">Basic</span> → <span
-                        class="font-medium">Premium</span> → <span class="font-medium">VIP</span>
+                    Order:
+                    <span class="font-medium">
+                        <?php echo htmlspecialchars(implode(' → ', array_map('formatPlanLevelLabel', $planLevelOptions))); ?>
+                    </span>
                 </div>
                 <div class="text-xs text-gray-600 mt-2">
                     Inherit uses this order. Allow/Deny in Course Access overrides levels.
@@ -845,10 +924,11 @@ try {
                         <select name="level" id="bulk_level"
                             class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 px-2">
                             <option value="">Select level</option>
-                            <option value="free">Free</option>
-                            <option value="basic">Basic</option>
-                            <option value="premium">Premium</option>
-                            <option value="vip">VIP</option>
+                            <?php foreach ($planLevelOptions as $levelOption): ?>
+                                <option value="<?php echo htmlspecialchars($levelOption); ?>">
+                                    <?php echo htmlspecialchars(formatPlanLevelLabel($levelOption)); ?>
+                                </option>
+                            <?php endforeach; ?>
                         </select>
                     </div>
                     <div class="flex items-center gap-2">
@@ -894,7 +974,7 @@ try {
                                 courses</span>
                             <span class="text-gray-500">•</span>
                             <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-purple-100 text-purple-800">
-                                <?php echo ucfirst($plan['level'] ?? 'basic'); ?>
+                                <?php echo htmlspecialchars(formatPlanLevelLabel($plan['level'] ?? '')); ?>
                             </span>
                             <span class="text-gray-500">•</span>
                             <span class="<?php echo $plan['is_active'] ? 'text-green-600' : 'text-red-600'; ?>">
@@ -1037,7 +1117,8 @@ try {
             $users = $stmt->fetchAll();
         } catch (PDOException $e) {
             $users = [];
-            $error = "Error loading users: " . $e->getMessage();
+            $error = 'Error loading users. Please try again.';
+            error_log("subscriptions users load error: " . $e->getMessage());
         }
         ?>
 
@@ -1344,6 +1425,7 @@ try {
                         <label class="block text-sm font-medium text-gray-700">Duration (Days)</label>
                         <input type="number" name="duration_days" id="edit_duration_days" min="1" required
                             class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3">
+                        <div class="text-xs text-gray-500 mt-1" id="edit_duration_hint">Auto from dates when set</div>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Max Courses (-1 =
@@ -1363,10 +1445,11 @@ try {
                         <label class="block text-sm font-medium text-gray-700">Level</label>
                         <select name="level" id="edit_level"
                             class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3">
-                            <option value="free">Free</option>
-                            <option value="basic">Basic</option>
-                            <option value="premium">Premium</option>
-                            <option value="vip">VIP</option>
+                            <?php foreach ($planLevelOptions as $levelOption): ?>
+                                <option value="<?php echo htmlspecialchars($levelOption); ?>">
+                                    <?php echo htmlspecialchars(formatPlanLevelLabel($levelOption)); ?>
+                                </option>
+                            <?php endforeach; ?>
                         </select>
                     </div>
                     <div>
@@ -1384,6 +1467,13 @@ try {
                 <div class="mb-4">
                     <label class="block text-sm font-medium text-gray-700">Active</label>
                     <input type="checkbox" name="is_active" id="edit_is_active" class="mt-1">
+                </div>
+
+                <div class="mb-4">
+                    <label class="inline-flex items-center text-sm text-gray-700">
+                        <input type="checkbox" name="open_course_access" class="h-4 w-4 text-blue-600 border-gray-300 rounded">
+                        <span class="ml-2">Open course access after save</span>
+                    </label>
                 </div>
 
                 <div class="flex justify-end space-x-3">
@@ -1444,6 +1534,7 @@ try {
                         <label class="block text-sm font-medium text-gray-700">Duration (Days)</label>
                         <input type="number" name="duration_days" id="create_duration_days" min="1" required
                             class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3">
+                        <div class="text-xs text-gray-500 mt-1" id="create_duration_hint">Auto from dates when set</div>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Max Courses (-1 =
@@ -1485,10 +1576,11 @@ try {
                         <label class="block text-sm font-medium text-gray-700">Level</label>
                         <select name="level" id="create_level"
                             class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3">
-                            <option value="free">Free</option>
-                            <option value="basic">Basic</option>
-                            <option value="premium">Premium</option>
-                            <option value="vip">VIP</option>
+                            <?php foreach ($planLevelOptions as $levelOption): ?>
+                                <option value="<?php echo htmlspecialchars($levelOption); ?>">
+                                    <?php echo htmlspecialchars(formatPlanLevelLabel($levelOption)); ?>
+                                </option>
+                            <?php endforeach; ?>
                         </select>
                     </div>
                 </div>
@@ -1496,6 +1588,13 @@ try {
                 <div class="mb-4">
                     <label class="block text-sm font-medium text-gray-700">Active</label>
                     <input type="checkbox" name="is_active" id="create_is_active" checked class="mt-1">
+                </div>
+
+                <div class="mb-4">
+                    <label class="inline-flex items-center text-sm text-gray-700">
+                        <input type="checkbox" name="open_course_access" class="h-4 w-4 text-blue-600 border-gray-300 rounded">
+                        <span class="ml-2">Open course access after save</span>
+                    </label>
                 </div>
 
                 <div class="flex justify-end space-x-3">
@@ -2107,7 +2206,7 @@ try {
             if ($db) {
                 // Check if payment_methods table exists
                 $stmt = $db->query("SHOW TABLES LIKE 'payment_methods'");
-                if ($stmt->rowCount() > 0) {
+                if ($stmt && $stmt->fetchColumn() !== false) {
                     $stmt = $db->query("SELECT * FROM payment_methods ORDER BY sort_order ASC, name ASC");
                     $paymentMethods = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 } else {
@@ -2550,6 +2649,7 @@ try {
                     if (editLevel) {
                         editLevel.value = (plan.level || 'basic').toLowerCase();
                     }
+                    updateDurationFromDates('edit');
 
                     document.getElementById('editPlanModal').classList.remove('hidden');
                 } else {
@@ -2586,6 +2686,40 @@ try {
         document.getElementById('createPlanModal').classList.add('hidden');
         // Reset form
         document.getElementById('createPlanForm').reset();
+    }
+
+    function updateDurationFromDates(prefix) {
+        const startInput = document.getElementById(prefix + '_start_date');
+        const endInput = document.getElementById(prefix + '_end_date');
+        const durationInput = document.getElementById(prefix + '_duration_days');
+        if (!startInput || !endInput || !durationInput) {
+            return;
+        }
+        const startValue = startInput.value;
+        const endValue = endInput.value;
+        if (!startValue || !endValue) {
+            durationInput.readOnly = false;
+            return;
+        }
+        const startParts = startValue.split('-').map(Number);
+        const endParts = endValue.split('-').map(Number);
+        if (startParts.length !== 3 || endParts.length !== 3) {
+            durationInput.readOnly = false;
+            return;
+        }
+        const startUtc = Date.UTC(startParts[0], startParts[1] - 1, startParts[2]);
+        const endUtc = Date.UTC(endParts[0], endParts[1] - 1, endParts[2]);
+        if (Number.isNaN(startUtc) || Number.isNaN(endUtc) || endUtc < startUtc) {
+            durationInput.readOnly = false;
+            return;
+        }
+        const days = Math.floor((endUtc - startUtc) / (1000 * 60 * 60 * 24)) + 1;
+        if (days > 0) {
+            durationInput.value = days;
+            durationInput.readOnly = true;
+        } else {
+            durationInput.readOnly = false;
+        }
     }
 
     function getSelectedPlanIds() {
@@ -2633,6 +2767,32 @@ try {
         }
     });
 
+    const createStartDate = document.getElementById('create_start_date');
+    const createEndDate = document.getElementById('create_end_date');
+    if (createStartDate) {
+        createStartDate.addEventListener('change', function () {
+            updateDurationFromDates('create');
+        });
+    }
+    if (createEndDate) {
+        createEndDate.addEventListener('change', function () {
+            updateDurationFromDates('create');
+        });
+    }
+
+    const editStartDate = document.getElementById('edit_start_date');
+    const editEndDate = document.getElementById('edit_end_date');
+    if (editStartDate) {
+        editStartDate.addEventListener('change', function () {
+            updateDurationFromDates('edit');
+        });
+    }
+    if (editEndDate) {
+        editEndDate.addEventListener('change', function () {
+            updateDurationFromDates('edit');
+        });
+    }
+
     const planSelectAll = document.getElementById('plan_select_all');
     if (planSelectAll) {
         planSelectAll.addEventListener('change', function () {
@@ -2659,6 +2819,8 @@ try {
     }
 
     updateSelectedPlans();
+    updateDurationFromDates('create');
+    updateDurationFromDates('edit');
 
     function openCreateFaqModal() {
         document.getElementById('createFaqModal').classList.remove('hidden');

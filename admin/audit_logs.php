@@ -91,6 +91,10 @@ if (isset($_POST['export_csv'])) {
 
     // CSV headers
     fputcsv($output, ['ID', 'Timestamp', 'User', 'Action', 'Resource Type', 'Resource ID', 'Severity', 'IP Address', 'Details']);
+    $sanitizeCsvCell = static function ($value) {
+        $value = (string) $value;
+        return preg_match('/^[=\+\-@]/', $value) ? "\t" . $value : $value;
+    };
 
     // Build filters for export
     $filters = [];
@@ -110,7 +114,7 @@ if (isset($_POST['export_csv'])) {
     $logs = AuditLog::getLogs($filters, 10000); // Export up to 10k records
 
     foreach ($logs as $log) {
-        fputcsv($output, [
+        $row = [
             $log['id'],
             $log['created_at'],
             $log['username'] ?? 'System',
@@ -120,7 +124,9 @@ if (isset($_POST['export_csv'])) {
             $log['severity'],
             $log['ip_address'],
             substr($log['details'] ?? '', 0, 500) // Truncate details for CSV
-        ]);
+        ];
+        $row = array_map($sanitizeCsvCell, $row);
+        fputcsv($output, $row);
     }
 
     fclose($output);
@@ -150,6 +156,7 @@ if (isset($_GET['date_to']) && !empty($_GET['date_to']))
     $filters['date_to'] = $_GET['date_to'];
 
 $page = (int) ($_GET['page'] ?? 1);
+$page = max(1, $page);
 $limit = 50;
 $offset = ($page - 1) * $limit;
 

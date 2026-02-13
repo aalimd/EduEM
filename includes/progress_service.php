@@ -104,7 +104,7 @@ class ProgressService
 
             // Log the completion
             if (class_exists('AuditLog')) {
-                AuditLog::log($userId, 'course_completion', "Completed course ID: $courseId", [
+                AuditLog::log('course', 'course_completion', $userId, 'courses', $courseId, [
                     'course_id' => $courseId,
                     'enrollment_id' => $enrollment['id']
                 ]);
@@ -479,7 +479,8 @@ class ProgressService
 
             // Log the action if AuditLog exists
             if (class_exists('AuditLog')) {
-                AuditLog::log($userId, 'enrollment_reset', "Enrollment reset for course ID: $courseId", [
+                AuditLog::log('course', 'enrollment_reset', getCurrentUser()['id'] ?? null, 'courses', $courseId, [
+                    'target_user_id' => $userId,
                     'course_id' => $courseId,
                     'action_by' => getCurrentUser()['id'] ?? null
                 ]);

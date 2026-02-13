@@ -11,6 +11,32 @@ requireLoginAndRole('admin');
 $pageTitle = 'Admin Dashboard';
 $user = getCurrentUser();
 
+// Force refresh user data from DB to ensure latest profile updates are shown immediately
+if ($user && isset($user['id'])) {
+    try {
+        $db = getDB();
+        $stmt = $db->prepare("SELECT username, email, first_name, last_name, role FROM users WHERE id = ?");
+        $stmt->execute([$user['id']]);
+        $freshUser = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($freshUser) {
+            // Update local user variable
+            $user = array_merge($user, $freshUser);
+
+            // Update session data to keep it in sync for header.php
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                $_SESSION['first_name'] = $freshUser['first_name'];
+                $_SESSION['last_name'] = $freshUser['last_name'];
+                $_SESSION['email'] = $freshUser['email'];
+                $_SESSION['username'] = $freshUser['username'];
+            }
+        }
+    } catch (Exception $e) {
+        // Continue with session data if DB fetch fails
+        error_log("Failed to refresh user data in dashboard: " . $e->getMessage());
+    }
+}
+
 // Initialize variables
 $totalUsers = 0;
 $totalStudents = 0;
@@ -720,7 +746,10 @@ foreach ($roleDistribution as $role) {
     <div class="welcome-banner mb-8">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between">
             <div>
-                <h1>Welcome back, <?php echo htmlspecialchars($user['first_name']); ?>! 👋</h1>
+                <h1>Welcome back,
+                    <?php echo htmlspecialchars(!empty($user['first_name']) ? $user['first_name'] : $user['username']); ?>!
+                    👋
+                </h1>
                 <p class="text-lg">Here's an overview of your platform activity today</p>
             </div>
             <div class="hidden md:block">
@@ -765,7 +794,9 @@ foreach ($roleDistribution as $role) {
                                 ?>
                                 <div class="mt-2 text-xs text-gray-600 dark:text-gray-300">
                                     <?php foreach ($previewUsers as $pendingUser): ?>
-                                        <div><?php echo htmlspecialchars(trim($pendingUser['first_name'] . ' ' . $pendingUser['last_name'])); ?></div>
+                                        <div>
+                                            <?php echo htmlspecialchars(trim($pendingUser['first_name'] . ' ' . $pendingUser['last_name'])); ?>
+                                        </div>
                                     <?php endforeach; ?>
                                     <?php if ($remainingCount > 0): ?>
                                         <div>+<?php echo $remainingCount; ?> more</div>

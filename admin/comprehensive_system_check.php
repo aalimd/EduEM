@@ -84,7 +84,7 @@ foreach ($requiredTables as $table) {
     $totalChecks++;
     try {
         $stmt = $db->query("SHOW TABLES LIKE '$table'");
-        if ($stmt->rowCount() > 0) {
+        if ($stmt && $stmt->fetchColumn() !== false) {
             $successes[] = "Table '$table' exists";
             $checks[] = ['category' => 'Database Tables', 'check' => "Table: $table", 'status' => '✅ PASS', 'details' => 'Table exists'];
         } else {

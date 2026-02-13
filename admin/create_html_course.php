@@ -82,7 +82,7 @@ function sanitizeHtml($html)
     return $cleanHtml;
 }
 
-function createCourseDirectory($directoryName)
+function createHtmlCourseDirectory($directoryName)
 {
     // Prevent path traversal attacks - ensure directory name is safe
     $directoryName = basename($directoryName); // Remove any path components
@@ -107,7 +107,7 @@ function createCourseDirectory($directoryName)
     return $coursesPath;
 }
 
-function generateCourseHtml($userHtml, $courseTitle, $directoryName, $courseId)
+function generateHtmlCourseTemplate($userHtml, $courseTitle, $directoryName, $courseId)
 {
     // Sanitize the user HTML
     $cleanHtml = sanitizeHtml($userHtml);
@@ -768,7 +768,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     error_log("Rollback error: " . $rollbackError->getMessage());
                 }
             }
-            $error = "Database error: " . $e->getMessage();
+            $error = "Database error occurred while creating the course.";
             error_log("Course creation database error: " . $e->getMessage());
             error_log("SQL State: " . $e->getCode());
         } catch (Exception $e) {
@@ -782,10 +782,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $error = "Error: " . $e->getMessage();
             error_log("Course creation error: " . $e->getMessage());
-            // For debugging, show the full error
-            if (ini_get('display_errors')) {
-                $error .= "<br><small>Debug: " . $e->getTraceAsString() . "</small>";
-            }
         }
     }
 } else {
@@ -954,6 +950,6 @@ try {
 } catch (Throwable $e) {
     error_log("Fatal error loading footer.php: " . $e->getMessage());
     // Don't die here, just log the error and close the page gracefully
-    echo "<!-- Footer error: " . htmlspecialchars($e->getMessage()) . " -->";
+    echo "<!-- Footer failed to load -->";
 }
 ?>

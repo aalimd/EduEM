@@ -8,6 +8,7 @@
 if (!defined('IN_EDU_PLATFORM')) {
     die('Direct access not allowed');
 }
+require_once __DIR__ . '/../../includes/subscription_functions.php';
 
 /**
  * Get all course categories
@@ -16,12 +17,26 @@ function getCourseCategories()
 {
     try {
         $db = getDB();
-        $stmt = $db->prepare("SELECT DISTINCT category FROM courses WHERE is_active = 1 ORDER BY category");
+        $stmt = $db->prepare("SELECT id, name FROM categories WHERE is_active = 1 ORDER BY display_order ASC, name ASC");
         $stmt->execute();
-        return $stmt->fetchAll(PDO::FETCH_COLUMN);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     } catch (PDOException $e) {
         error_log("Error getting course categories: " . $e->getMessage());
         return [];
+    }
+}
+
+function getCourseCategoryById($categoryId)
+{
+    try {
+        $db = getDB();
+        $stmt = $db->prepare("SELECT id, name FROM categories WHERE id = ? AND is_active = 1");
+        $stmt->execute([$categoryId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row ?: null;
+    } catch (PDOException $e) {
+        error_log("Error getting course category: " . $e->getMessage());
+        return null;
     }
 }
 
@@ -228,14 +243,24 @@ function validateCourseData($data)
         $errors[] = "Directory name can only contain letters, numbers, hyphens, and underscores";
     }
 
-    // Category validation
-    if (empty(trim($data['category'] ?? ''))) {
+    $categoryId = (int) ($data['category_id'] ?? 0);
+    if ($categoryId <= 0) {
         $errors[] = "Category is required";
+    } else {
+        $categoryRow = getCourseCategoryById($categoryId);
+        if (!$categoryRow) {
+            $errors[] = "Invalid category selected";
+        }
     }
 
     // Description validation (optional but recommended)
     if (empty(trim($data['description'] ?? ''))) {
         $errors[] = "Course description is recommended for better user experience";
+    }
+
+    $allowedLevels = function_exists('getAllowedCourseLevels') ? getAllowedCourseLevels() : ['beginner', 'intermediate', 'advanced'];
+    if (!in_array(($data['level'] ?? 'beginner'), $allowedLevels, true)) {
+        $errors[] = "Invalid course level";
     }
 
     // SUBSCRIPTION SYSTEM DISABLED - Skip subscription level validation
@@ -316,9 +341,10 @@ function sanitizeCourseData($data)
         'title' => trim($data['title'] ?? ''),
         'description' => trim($data['description'] ?? ''),
         'directory_name' => trim($data['directory_name'] ?? ''),
+        'category_id' => (int) ($data['category_id'] ?? 0),
         'category' => trim($data['category'] ?? ''),
         'subscription_level' => 'all', // SUBSCRIPTION SYSTEM DISABLED
-        'is_free' => isset($data['is_free']) ? 1 : 0,
+        'is_free' => ((int) ($data['is_free'] ?? 1)) === 1 ? 1 : 0,
         'level' => $data['level'] ?? 'beginner',
         'duration_hours' => (int) ($data['duration_hours'] ?? 0),
         'price' => (float) ($data['price'] ?? 0.00),
@@ -862,22 +888,28 @@ function createCourse($course_data)
     try {
         $db = getDB();
 
-        // Start transaction
-        $db->beginTransaction();
-
         // Validate data
         $errors = validateCourseData($course_data);
         if (!empty($errors)) {
             return ['success' => false, 'errors' => $errors];
         }
 
+        // Start transaction
+        $db->beginTransaction();
+
         // Sanitize data
         $data = sanitizeCourseData($course_data);
+        $categoryRow = getCourseCategoryById($data['category_id']);
+        if (!$categoryRow) {
+            $db->rollBack();
+            return ['success' => false, 'errors' => ['Invalid category selected']];
+        }
+        $data['category'] = $categoryRow['name'];
 
         // Check if course already exists (inside transaction to prevent race conditions)
         $stmt = $db->prepare("SELECT id FROM courses WHERE title = ? OR directory_name = ? FOR UPDATE");
         $stmt->execute([$data['title'], $data['directory_name']]);
-        if ($stmt->rowCount() > 0) {
+        if ($stmt->fetchColumn() !== false) {
             $db->rollBack();
             return ['success' => false, 'errors' => ['A course with this title or directory name already exists']];
         }
@@ -892,10 +924,10 @@ function createCourse($course_data)
         // Insert course
         $stmt = $db->prepare("
             INSERT INTO courses (
-                title, description, instructor_id, category, level,
+                title, description, instructor_id, category, category_id, level,
                 duration_hours, price, currency, directory_name,
                 subscription_level, is_free, is_active, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, 'USD', ?, ?, ?, 1, NOW(), NOW())
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'USD', ?, ?, ?, 1, NOW(), NOW())
         ");
 
         $result = $stmt->execute([
@@ -903,6 +935,7 @@ function createCourse($course_data)
             $data['description'],
             $_SESSION['user_id'] ?? 1, // Default to admin user
             $data['category'],
+            $data['category_id'],
             $data['level'],
             $data['duration_hours'],
             $data['price'],

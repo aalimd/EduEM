@@ -92,14 +92,100 @@ $menus['admin'] = [
 $currentMenu = $menus[$role] ?? $menus['student'];
 ?>
 
+<style>
+    /* Premium Sidebar Transitions */
+    #main-sidebar {
+        transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        width: 16rem;
+        /* 256px (w-64) default desktop */
+    }
+
+    /* Collapsed Desktop State */
+    @media (min-width: 768px) {
+        body.sidebar-collapsed #main-sidebar {
+            width: 5rem;
+            /* 80px */
+        }
+
+        /* Hide text elements */
+        body.sidebar-collapsed .sidebar-text,
+        body.sidebar-collapsed .sidebar-header,
+        body.sidebar-collapsed .sidebar-dropdown-arrow,
+        body.sidebar-collapsed .sidebar-role-label {
+            display: none !important;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Center icons */
+        body.sidebar-collapsed .sidebar-link-content {
+            justify-content: center;
+            padding: 0;
+            margin: 0;
+        }
+
+        body.sidebar-collapsed .sidebar-icon {
+            margin-right: 0 !important;
+            transform: scale(1.1);
+        }
+
+        /* Hide dropdowns completely in collapsed mode */
+        body.sidebar-collapsed .sidebar-dropdown-container {
+            display: none !important;
+        }
+    }
+
+    /* Tooltip Styles */
+    .sidebar-tooltip {
+        position: absolute;
+        left: 100%;
+        top: 50%;
+        transform: translateY(-50%) translateX(10px);
+        background: #1e293b;
+        color: white;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 500;
+        white-space: nowrap;
+        z-index: 60;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        pointer-events: none;
+    }
+
+    /* Show tooltip on hover only when collapsed */
+    @media (min-width: 768px) {
+        body.sidebar-collapsed .sidebar-link-item:hover .sidebar-tooltip {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(-50%) translateX(16px);
+        }
+
+        /* Arrow for tooltip */
+        body.sidebar-collapsed .sidebar-link-item:hover .sidebar-tooltip::before {
+            content: '';
+            position: absolute;
+            left: -4px;
+            top: 50%;
+            transform: translateY(-50%) rotate(45deg);
+            width: 8px;
+            height: 8px;
+            background: #1e293b;
+        }
+    }
+</style>
+
 <!-- Sidebar Container -->
 <aside id="main-sidebar"
-    class="fixed left-0 top-16 bottom-0 w-64 bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border-r border-gray-200 dark:border-slate-800 z-40 transition-transform duration-300 transform -translate-x-full md:translate-x-0 shadow-[4px_0_24px_rgba(0,0,0,0.02)] flex flex-col">
+    class="fixed left-0 top-16 bottom-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border-r border-gray-200 dark:border-slate-800 z-40 transform -translate-x-full md:translate-x-0 shadow-[4px_0_24px_rgba(0,0,0,0.02)] flex flex-col overflow-hidden">
 
     <!-- Role Label (Fixed Top) -->
-    <div class="flex-shrink-0 px-6 py-6 mb-2">
+    <div class="flex-shrink-0 px-6 py-6 mb-2 sidebar-role-label transition-opacity duration-200">
         <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest">
+            <span class="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest truncate">
                 <?php echo ucfirst($role); ?> Workspace
             </span>
             <span
@@ -109,38 +195,43 @@ $currentMenu = $menus[$role] ?? $menus['student'];
         </div>
     </div>
 
+    <!-- Collapsed Top Spacer -->
+    <div class="hidden md:block h-6 w-full sidebar-collapsed-spacer" style="display: none;"></div>
+
     <!-- Menu Items (Scrollable Area) -->
     <nav class="flex-1 overflow-y-auto custom-scrollbar px-3 pb-4 space-y-1">
         <?php foreach ($currentMenu as $index => $item): ?>
 
             <?php if (isset($item['type']) && $item['type'] === 'header'): ?>
                 <!-- Section Header -->
-                <div class="px-4 mt-8 mb-3 first:mt-2">
-                    <span class="text-[11px] font-extrabold text-slate-400/80 dark:text-slate-500 uppercase tracking-wider">
+                <div class="px-4 mt-8 mb-3 first:mt-2 sidebar-header">
+                    <span
+                        class="text-[11px] font-extrabold text-slate-400/80 dark:text-slate-500 uppercase tracking-wider block truncate">
                         <?php echo $item['title']; ?>
                     </span>
                 </div>
+                <!-- Divider for collapsed mode instead of text -->
+                <div class="hidden md:hidden border-t border-gray-100 dark:border-slate-800 my-4 mx-2 sidebar-divider"></div>
 
             <?php elseif (isset($item['type']) && $item['type'] === 'dropdown'): ?>
                 <!-- Dropdown Menu -->
-                <div class="relative group">
-                    <button onclick="toggleDropdown('dropdown-<?php echo $index; ?>')"
-                        class="w-full flex items-center justify-between px-4 py-3.5 text-[14px] font-medium rounded-xl text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-800 hover:text-gray-900 dark:hover:text-white transition-all duration-200 group focus:outline-none">
-                        <div class="flex items-center">
+                <div class="relative group sidebar-dropdown-container">
+                    <button onclick="toggleSidebarDropdown('dropdown-<?php echo $index; ?>')"
+                        class="w-full flex items-center justify-between px-4 py-3.5 text-[14px] font-medium rounded-xl text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-800 hover:text-gray-900 dark:hover:text-white transition-all duration-200 group focus:outline-none sidebar-link-item">
+                        <div class="flex items-center sidebar-link-content w-full">
                             <i
-                                class="<?php echo $item['icon']; ?> w-5 h-5 mr-3 text-center text-gray-400 dark:text-gray-500 group-hover:text-amber-500 transition-colors"></i>
-                            <span class="tracking-wide"><?php echo $item['title']; ?></span>
+                                class="<?php echo $item['icon']; ?> w-5 h-5 mr-3 text-center text-gray-400 dark:text-gray-500 group-hover:text-amber-500 transition-colors sidebar-icon"></i>
+                            <span class="tracking-wide sidebar-text truncate"><?php echo $item['title']; ?></span>
                         </div>
                         <i id="icon-dropdown-<?php echo $index; ?>"
-                            class="fas fa-chevron-down text-xs text-gray-400 transition-transform duration-200"></i>
+                            class="fas fa-chevron-down text-xs text-gray-400 transition-transform duration-200 sidebar-dropdown-arrow"></i>
                     </button>
 
                     <!-- Dropdown Content -->
                     <div id="dropdown-<?php echo $index; ?>"
-                        class="hidden pl-4 pr-2 py-2 space-y-1 bg-gray-50/50 dark:bg-slate-800/30 rounded-lg mt-1 mb-2 border border-gray-100 dark:border-slate-700/50 mx-2">
+                        class="hidden pl-4 pr-2 py-2 space-y-1 bg-gray-50/50 dark:bg-slate-800/30 rounded-lg mt-1 mb-2 border border-gray-100 dark:border-slate-700/50 mx-2 sidebar-dropdown-content">
                         <?php foreach ($item['items'] as $subItem): ?>
                             <?php
-                            // Skip headers inside dropdowns for cleaner look, or style them differently
                             if (isset($subItem['type']) && $subItem['type'] === 'header') {
                                 echo '<div class="px-4 py-1 mt-2 mb-1 text-[10px] font-bold text-gray-300 dark:text-gray-600 uppercase">' . $subItem['title'] . '</div>';
                                 continue;
@@ -175,26 +266,39 @@ $currentMenu = $menus[$role] ?? $menus['student'];
 
                 $linkHref = (strpos($link, 'scripts/') === 0) ? $basePath . $link : $basePath . $link;
                 ?>
-                <a href="<?php echo toCleanUrl($linkHref); ?>"
-                    class="flex items-center px-4 py-3.5 text-[14px] font-medium rounded-xl transition-all duration-200 group mb-1 <?php echo $isLinkActive ? 'bg-gradient-to-r from-blue-50 to-white dark:from-blue-900/20 dark:to-slate-900 text-blue-600 dark:text-blue-400 shadow-[0_2px_8px_rgba(37,99,235,0.08)] ring-1 ring-blue-100/50 dark:ring-blue-800/30' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-800 hover:text-gray-900 dark:hover:text-white'; ?>">
-                    <i
-                        class="<?php echo $item['icon']; ?> w-5 h-5 mr-3 text-center transition-transform <?php echo $isLinkActive ? 'scale-110 text-blue-600 dark:text-blue-400' : 'group-hover:scale-110 text-gray-400 dark:text-gray-500'; ?>"></i>
-                    <span class="tracking-wide"><?php echo $item['title']; ?></span>
-                    <?php if ($isLinkActive): ?>
-                        <div class="ml-auto w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.6)]"></div>
-                    <?php endif; ?>
-                </a>
+                <div class="relative sidebar-link-item group">
+                    <a href="<?php echo toCleanUrl($linkHref); ?>"
+                        class="flex items-center px-4 py-3.5 text-[14px] font-medium rounded-xl transition-all duration-200 mb-1 w-full <?php echo $isLinkActive ? 'bg-gradient-to-r from-blue-50 to-white dark:from-blue-900/20 dark:to-slate-900 text-blue-600 dark:text-blue-400 shadow-[0_2px_8px_rgba(37,99,235,0.08)] ring-1 ring-blue-100/50 dark:ring-blue-800/30' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-800 hover:text-gray-900 dark:hover:text-white'; ?>">
+                        <div class="flex items-center sidebar-link-content w-full">
+                            <i
+                                class="<?php echo $item['icon']; ?> w-5 h-5 mr-3 text-center transition-transform sidebar-icon <?php echo $isLinkActive ? 'scale-110 text-blue-600 dark:text-blue-400' : 'group-hover:scale-110 text-gray-400 dark:text-gray-500'; ?>"></i>
+                            <span class="tracking-wide sidebar-text truncate"><?php echo $item['title']; ?></span>
+                        </div>
+                        <?php if ($isLinkActive): ?>
+                            <div
+                                class="ml-auto w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.6)] sidebar-active-dot sidebar-text">
+                            </div>
+                        <?php endif; ?>
+                    </a>
+                    <!-- Tooltip (Only visible when collapsed) -->
+                    <div class="sidebar-tooltip"><?php echo $item['title']; ?></div>
+                </div>
             <?php endif; ?>
         <?php endforeach; ?>
     </nav>
 
     <!-- Logout (Fixed Bottom) -->
     <div
-        class="flex-shrink-0 p-4 border-t border-gray-100 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm">
+        class="flex-shrink-0 p-4 border-t border-gray-100 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm sidebar-footer">
         <a href="<?php echo toCleanUrl($basePath . 'auth/logout.php'); ?>"
-            class="flex items-center justify-center px-4 py-3 text-[14px] font-bold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/10 rounded-xl transition-all border border-transparent hover:border-red-100 dark:hover:border-red-900/20 group">
-            <i class="fas fa-sign-out-alt w-5 h-5 mr-2 transition-transform group-hover:-translate-x-1"></i>
-            Sign Out
+            class="flex items-center justify-center px-4 py-3 text-[14px] font-bold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/10 rounded-xl transition-all border border-transparent hover:border-red-100 dark:hover:border-red-900/20 group w-full sidebar-link-item relative">
+            <div class="flex items-center sidebar-link-content">
+                <i
+                    class="fas fa-sign-out-alt w-5 h-5 mr-2 transition-transform group-hover:-translate-x-1 sidebar-icon"></i>
+                <span class="sidebar-text">Sign Out</span>
+            </div>
+            <!-- Tooltip -->
+            <div class="sidebar-tooltip">Sign Out</div>
         </a>
     </div>
 </aside>
@@ -205,24 +309,34 @@ $currentMenu = $menus[$role] ?? $menus['student'];
 </div>
 
 <script>
-    function toggleDropdown(id) {
+    // --- Safe Toggler for Dropdowns ---
+    function toggleSidebarDropdown(id) {
         const el = document.getElementById(id);
         const icon = document.getElementById('icon-' + id);
+        if (!el) return;
+
         if (el.classList.contains('hidden')) {
             el.classList.remove('hidden');
-            icon.classList.add('rotate-180');
+            if (icon) icon.classList.add('rotate-180');
+            // Save state
+            try { localStorage.setItem('sidebar-dropdown-' + id, 'open'); } catch (e) { }
         } else {
             el.classList.add('hidden');
-            icon.classList.remove('rotate-180');
+            if (icon) icon.classList.remove('rotate-180');
+            // Save state
+            try { localStorage.removeItem('sidebar-dropdown-' + id); } catch (e) { }
         }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
         const sidebar = document.getElementById('main-sidebar');
         const overlay = document.getElementById('sidebar-overlay');
-        const toggleBtn = document.getElementById('mobile-sidebar-toggle');
+        const mobileToggleBtn = document.getElementById('mobile-sidebar-toggle');
+        const desktopToggleBtn = document.getElementById('desktop-sidebar-toggle');
+        const body = document.body;
 
-        function toggleSidebar() {
+        // --- 1. Mobile Toggle Logic ---
+        function toggleMobileSidebar() {
             if (sidebar.classList.contains('-translate-x-full')) {
                 sidebar.classList.remove('-translate-x-full');
                 overlay.classList.remove('hidden');
@@ -232,7 +346,61 @@ $currentMenu = $menus[$role] ?? $menus['student'];
             }
         }
 
-        if (toggleBtn) toggleBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleSidebar(); });
-        if (overlay) overlay.addEventListener('click', toggleSidebar);
+        if (mobileToggleBtn) mobileToggleBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleMobileSidebar(); });
+        if (overlay) overlay.addEventListener('click', toggleMobileSidebar);
+
+        // --- 2. Desktop Collapse Logic ---
+        function toggleDesktopCollapse() {
+            body.classList.toggle('sidebar-collapsed');
+            const isCollapsed = body.classList.contains('sidebar-collapsed');
+            try {
+                localStorage.setItem('sidebar-collapsed', isCollapsed);
+            } catch (e) { }
+        }
+
+        if (desktopToggleBtn) desktopToggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleDesktopCollapse();
+        });
+
+        // --- 3. Keyboard Shortcut (Ctrl+B) ---
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+                e.preventDefault();
+                // Only collapse on desktop
+                if (window.innerWidth >= 768) {
+                    toggleDesktopCollapse();
+                } else {
+                    toggleMobileSidebar();
+                }
+            }
+        });
+
+        // --- 4. Restore Dropdown State ---
+        // Restore open dropdowns only if not collapsed (or always try, css hides them anyway)
+        document.querySelectorAll('.sidebar-dropdown-content').forEach(el => {
+            const id = el.id;
+            try {
+                if (localStorage.getItem('sidebar-dropdown-' + id) === 'open') {
+                    el.classList.remove('hidden');
+                    const icon = document.getElementById('icon-' + id);
+                    if (icon) icon.classList.add('rotate-180');
+                }
+            } catch (e) { }
+        });
+
+        // --- 5. Auto-Scroll to Active Item (New) ---
+        // Try to find the active link (one with blue background gradient)
+        // Since gradients are complex, we look for 'text-blue-600' inside navigation but exclude simple hover states
+        // Better: look for the active dot we added in PHP
+        const activeDot = document.querySelector('.sidebar-active-dot');
+        if (activeDot) {
+            // Scroll its parent link into view
+            activeDot.closest('a')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        } else {
+            // Fallback: look for gradient background active class
+            const activeLink = document.querySelector('#main-sidebar a[class*="bg-gradient-to-r"]');
+            if (activeLink) activeLink.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }
     });
 </script>

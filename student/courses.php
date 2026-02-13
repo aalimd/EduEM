@@ -108,11 +108,18 @@ try {
 }
 
 // Pagination for available courses
-$page = isset($_GET['page']) ? (int) $_GET['page'] : 1;
+$page = max(1, (int) ($_GET['page'] ?? 1));
 $limit = 12;
 $offset = ($page - 1) * $limit;
-$search = isset($_GET['search']) ? trim($_GET['search']) : '';
-$category = isset($_GET['category']) ? trim($_GET['category']) : '';
+$search = isset($_GET['search']) ? trim((string) $_GET['search']) : '';
+if (function_exists('mb_strlen') && function_exists('mb_substr')) {
+    if (mb_strlen($search) > 200) {
+        $search = mb_substr($search, 0, 200);
+    }
+} elseif (strlen($search) > 200) {
+    $search = substr($search, 0, 200);
+}
+$categoryId = isset($_GET['category_id']) ? (int) $_GET['category_id'] : 0;
 
 $availableCourses = [];
 $totalCourses = 0;
@@ -132,9 +139,9 @@ try {
         $params[] = "%{$search}%";
         $params[] = "%{$search}%";
     }
-    if ($category) {
-        $whereClause .= " AND c.category = ?";
-        $params[] = $category;
+    if ($categoryId > 0) {
+        $whereClause .= " AND c.category_id = ?";
+        $params[] = $categoryId;
     }
 
     $stmt = $db->prepare("
@@ -934,11 +941,11 @@ require_once __DIR__ . '/../includes/header.php';
                         value="<?php echo htmlspecialchars($search); ?>" class="search-input">
                 </div>
                 <div class="flex gap-2 flex-wrap">
-                    <a href="?" class="filter-btn <?php echo !$category ? 'active' : ''; ?>">All</a>
+                    <a href="?" class="filter-btn <?php echo $categoryId <= 0 ? 'active' : ''; ?>">All</a>
                     <?php foreach ($categories as $cat): ?>
-                        <a href="?category=<?php echo urlencode($cat['name']); ?>"
-                            class="filter-btn <?php echo $category === $cat['name'] ? 'active' : ''; ?>"
-                            style="<?php echo $category === $cat['name'] ? 'background-color: ' . htmlspecialchars($cat['color']) . '; color: white;' : ''; ?>">
+                        <a href="?category_id=<?php echo (int) $cat['id']; ?>"
+                            class="filter-btn <?php echo $categoryId === (int) $cat['id'] ? 'active' : ''; ?>"
+                            style="<?php echo $categoryId === (int) $cat['id'] ? 'background-color: ' . htmlspecialchars($cat['color']) . '; color: white;' : ''; ?>">
                             <i class="fas <?php echo htmlspecialchars($cat['icon']); ?> mr-1"></i>
                             <?php echo htmlspecialchars($cat['name']); ?>
                         </a>
@@ -1003,21 +1010,21 @@ require_once __DIR__ . '/../includes/header.php';
             <?php if ($totalPages > 1): ?>
                 <div class="pagination">
                     <?php if ($page > 1): ?>
-                        <a href="?page=<?php echo $page - 1; ?><?php echo $search ? '&search=' . urlencode($search) : ''; ?><?php echo $category ? '&category=' . urlencode($category) : ''; ?>"
+                        <a href="?page=<?php echo $page - 1; ?><?php echo $search ? '&search=' . urlencode($search) : ''; ?><?php echo $categoryId > 0 ? '&category_id=' . $categoryId : ''; ?>"
                             class="page-btn">
                             <i class="fas fa-chevron-left"></i>
                         </a>
                     <?php endif; ?>
 
                     <?php for ($i = max(1, $page - 2); $i <= min($totalPages, $page + 2); $i++): ?>
-                        <a href="?page=<?php echo $i; ?><?php echo $search ? '&search=' . urlencode($search) : ''; ?><?php echo $category ? '&category=' . urlencode($category) : ''; ?>"
+                        <a href="?page=<?php echo $i; ?><?php echo $search ? '&search=' . urlencode($search) : ''; ?><?php echo $categoryId > 0 ? '&category_id=' . $categoryId : ''; ?>"
                             class="page-btn <?php echo $i === $page ? 'active' : ''; ?>">
                             <?php echo $i; ?>
                         </a>
                     <?php endfor; ?>
 
                     <?php if ($page < $totalPages): ?>
-                        <a href="?page=<?php echo $page + 1; ?><?php echo $search ? '&search=' . urlencode($search) : ''; ?><?php echo $category ? '&category=' . urlencode($category) : ''; ?>"
+                        <a href="?page=<?php echo $page + 1; ?><?php echo $search ? '&search=' . urlencode($search) : ''; ?><?php echo $categoryId > 0 ? '&category_id=' . $categoryId : ''; ?>"
                             class="page-btn">
                             <i class="fas fa-chevron-right"></i>
                         </a>
