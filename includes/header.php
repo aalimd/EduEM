@@ -500,20 +500,21 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
             border-color: rgba(255, 255, 255, 0.05);
         }
 
-        /* Sidebar Collapse Overrides */
+        /* Main Content Margin Logic (Sidebar Width) */
         @media (min-width: 768px) {
-            body.sidebar-collapsed .glass-header>div {
-                padding-left: 5rem !important;
-                /* 80px (slightly wider for aesthetics) */
+            main {
+                margin-left: 5rem !important;
+                /* Default Collapsed (5rem) */
             }
 
-            body.sidebar-collapsed main {
-                margin-left: 5rem !important;
+            /* Expanded State Overrides (16rem) */
+            body.sidebar-expanded main {
+                margin-left: 16rem !important;
+                /* Expanded (16rem) */
             }
         }
 
         /* Transition for layout */
-        .glass-header>div,
         main {
             transition: padding-left 0.3s cubic-bezier(0.4, 0, 0.2, 1), margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
@@ -526,7 +527,7 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
     <!-- Navbar -->
     <nav class="glass-header">
         <div
-            class="h-full max-w-full px-4 sm:px-6 lg:px-8 flex items-center justify-between md:pl-64 transition-all duration-300">
+            class="h-full max-w-full px-4 sm:px-6 lg:px-8 flex items-center justify-between transition-all duration-300">
 
             <!-- Left: Sidebar Toggle & Logo -->
             <div class="flex items-center gap-4">
@@ -779,5 +780,5 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
 
         <!-- Main Content (Opens here, closes in footer.php) -->
         <main
-            class="flex-1 <?php echo isset($_SESSION['user_id']) ? 'md:ml-64' : ''; ?> p-4 lg:p-6 transition-all duration-300 w-full overflow-x-hidden">
+            class="flex-1 <?php echo isset($_SESSION['user_id']) ? 'md:ml-20' : ''; ?> p-4 lg:p-6 transition-all duration-300 w-full overflow-x-hidden">
             <div class="max-w-7xl mx-auto h-full">
