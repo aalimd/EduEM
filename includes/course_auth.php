@@ -31,6 +31,7 @@ if (!function_exists('sendCourseAuthError')) {
 // Include required dependencies with error handling FIRST
 try {
     require_once __DIR__ . '/../bootstrap.php';
+    require_once __DIR__ . '/base_path.php';
 } catch (Exception $e) {
     error_log("Course auth: Failed to include required files: " . $e->getMessage());
     sendCourseAuthError("Configuration error. Please contact administrator.", 500);
@@ -210,15 +211,27 @@ try {
             define('CURRENT_COURSE_ID', $course_id);
         }
 
+        $userRole = (string) ($user['role'] ?? '');
+        $hasSubscriptionAccess = false;
+        $hasEnrollment = false;
+
         // Check access permissions
-        if ($user['role'] === 'admin') {
+        if ($userRole === 'admin') {
             // Admins have access to all courses
             $has_access = true;
         } else {
-            if (function_exists('hasAccessToCourse')) {
-                $has_access = hasAccessToCourse($user['id'], $course_id);
-            } else {
+            if ($userRole !== 'student') {
                 $has_access = false;
+            } else {
+                if (function_exists('hasAccessToCourse')) {
+                    $hasSubscriptionAccess = hasAccessToCourse($user['id'], $course_id);
+                }
+
+                $stmt = $db->prepare("SELECT id FROM enrollments WHERE student_id = ? AND course_id = ? LIMIT 1");
+                $stmt->execute([$user['id'], $course_id]);
+                $hasEnrollment = (bool) $stmt->fetchColumn();
+
+                $has_access = $hasSubscriptionAccess && $hasEnrollment;
             }
         }
 
@@ -229,12 +242,17 @@ try {
                 error_log("Unauthorized course access attempt: User {$user['id']} tried to access course {$course_id} ({$current_directory})");
             }
 
-            // Redirect to subscription page with error if subscription system is enabled
-            if (function_exists('isSubscriptionSystemEnabled') && isSubscriptionSystemEnabled()) {
-                $basePath = getBasePath();
+            $basePath = getBasePath();
+
+            if ($userRole !== 'student') {
+                $redirectUrl = $basePath . '/student/courses.php?error=access_denied&course=' . urlencode($course['title']);
+            } elseif (!$hasSubscriptionAccess && function_exists('isSubscriptionSystemEnabled') && isSubscriptionSystemEnabled()) {
+                // Redirect to subscription page when subscription access is missing.
                 $redirectUrl = $basePath . '/student/subscription.php?error=subscription_required&course=' . urlencode($course['title']);
+            } elseif (!$hasEnrollment) {
+                // Subscription is valid but user must enroll first.
+                $redirectUrl = $basePath . '/student/courses.php?error=enrollment_required&course=' . urlencode($course['title']);
             } else {
-                $basePath = getBasePath();
                 $redirectUrl = $basePath . '/student/courses.php?error=access_denied&course=' . urlencode($course['title']);
             }
 
@@ -463,8 +481,18 @@ function checkCourseAccess($courseId, $userId = null)
         $userId = $user['id'];
     }
 
+    $courseId = (int) $courseId;
+    $userId = (int) $userId;
+    if ($courseId <= 0 || $userId <= 0) {
+        return false;
+    }
+
     try {
         $db = getDB();
+
+        if (function_exists('hasAccessToCourse') && !hasAccessToCourse($userId, $courseId)) {
+            return false;
+        }
 
         // Check if user is enrolled in the course
         $stmt = $db->prepare("
