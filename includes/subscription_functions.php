@@ -471,7 +471,7 @@ function getUserSubscription($userId)
             SELECT us.*, sp.name as plan_name, sp.level
             FROM user_subscriptions us
             JOIN subscription_plans sp ON us.plan_id = sp.id
-            WHERE us.user_id = ? AND us.status IN ('active','paid','completed') AND us.end_date >= CURDATE()
+            WHERE us.user_id = ? AND us.status = 'active' AND us.end_date >= CURDATE()
             AND sp.is_active = 1
             {$dateSql}
             ORDER BY us.end_date DESC LIMIT 1
@@ -483,11 +483,12 @@ function getUserSubscription($userId)
         }
 
         $dateSql = getPlanDateWindowSql($db, 'sp');
+        // Second pass: find active subscriptions that may need date repair (never initialized)
         $stmt = $db->prepare("
             SELECT us.*, sp.name as plan_name, sp.level, sp.duration_days
             FROM user_subscriptions us
             JOIN subscription_plans sp ON us.plan_id = sp.id
-            WHERE us.user_id = ? AND us.status IN ('active','paid','completed')
+            WHERE us.user_id = ? AND us.status = 'active'
             AND sp.is_active = 1
             {$dateSql}
             ORDER BY COALESCE(us.end_date, '0000-00-00') DESC, us.created_at DESC, us.id DESC
@@ -496,61 +497,72 @@ function getUserSubscription($userId)
         $stmt->execute([$userId]);
         $subscription = $stmt->fetch(PDO::FETCH_ASSOC);
         if ($subscription) {
-            $startDate = $subscription['start_date'] ?? null;
-            $createdAt = $subscription['created_at'] ?? null;
-            $durationDays = (int) ($subscription['duration_days'] ?? 0);
             $today = date('Y-m-d');
+            $endDate = $subscription['end_date'] ?? null;
 
-            if (empty($startDate) || $startDate === '0000-00-00') {
-                $startDate = $createdAt ? date('Y-m-d', strtotime($createdAt)) : $today;
-            }
+            // If end_date exists and is in the past, this subscription is genuinely expired — mark it so
+            if (!empty($endDate) && $endDate !== '0000-00-00' && strtotime($endDate) < strtotime($today)) {
+                $stmt = $db->prepare("UPDATE user_subscriptions SET status = 'expired', updated_at = NOW() WHERE id = ?");
+                $stmt->execute([$subscription['id']]);
+                // Fall through to check users table below
+            } else {
+                // Only repair if end_date was never set (NULL or 0000-00-00)
+                $needsDateRepair = empty($endDate) || $endDate === '0000-00-00';
 
-            if (strtotime($startDate) < strtotime($today)) {
-                $startDate = $today;
-            }
+                if ($needsDateRepair) {
+                    $startDate = $subscription['start_date'] ?? null;
+                    $createdAt = $subscription['created_at'] ?? null;
+                    $durationDays = (int) ($subscription['duration_days'] ?? 0);
 
-            if ($durationDays <= 0) {
-                $durationDays = 30;
-            }
+                    if (empty($startDate) || $startDate === '0000-00-00') {
+                        $startDate = $createdAt ? date('Y-m-d', strtotime($createdAt)) : $today;
+                    }
 
-            $endDate = date('Y-m-d', strtotime($startDate . ' + ' . $durationDays . ' days'));
-            $needsUpdate = empty($subscription['end_date']) || $subscription['end_date'] === '0000-00-00' || strtotime($subscription['end_date']) < strtotime($today);
+                    if ($durationDays <= 0) {
+                        $durationDays = 30;
+                    }
 
-            try {
-                $db->beginTransaction();
+                    $endDate = date('Y-m-d', strtotime($startDate . ' + ' . $durationDays . ' days'));
 
-                if ($needsUpdate) {
-                    $stmt = $db->prepare("UPDATE user_subscriptions SET start_date = ?, end_date = ?, status = 'active', updated_at = NOW() WHERE id = ?");
-                    $stmt->execute([$startDate, $endDate, $subscription['id']]);
-                }
+                    try {
+                        $db->beginTransaction();
 
-                $stmt = $db->prepare("UPDATE user_subscriptions SET status = 'expired', updated_at = NOW() WHERE user_id = ? AND status IN ('active','paid','completed') AND id <> ?");
-                $stmt->execute([$userId, $subscription['id']]);
+                        $stmt = $db->prepare("UPDATE user_subscriptions SET start_date = ?, end_date = ?, status = 'active', updated_at = NOW() WHERE id = ?");
+                        $stmt->execute([$startDate, $endDate, $subscription['id']]);
 
-                $stmt = $db->prepare("UPDATE users SET subscription_status = 'active', current_plan_id = ?, subscription_end_date = ? WHERE id = ?");
-                $stmt->execute([(int) $subscription['plan_id'], $endDate, $userId]);
+                        // Expire any other active subscriptions for this user
+                        $stmt = $db->prepare("UPDATE user_subscriptions SET status = 'expired', updated_at = NOW() WHERE user_id = ? AND status = 'active' AND id <> ?");
+                        $stmt->execute([$userId, $subscription['id']]);
 
-                $db->commit();
-            } catch (Exception $e) {
-                if ($db->inTransaction()) {
-                    $db->rollBack();
-                }
-                throw $e;
-            }
+                        $stmt = $db->prepare("UPDATE users SET subscription_status = 'active', current_plan_id = ?, subscription_end_date = ? WHERE id = ?");
+                        $stmt->execute([(int) $subscription['plan_id'], $endDate, $userId]);
 
-            $dateSql = getPlanDateWindowSql($db, 'sp');
-            $stmt = $db->prepare("
-                SELECT us.*, sp.name as plan_name, sp.level
-                FROM user_subscriptions us
-                JOIN subscription_plans sp ON us.plan_id = sp.id
-                WHERE us.id = ?
-                AND sp.is_active = 1
-                {$dateSql}
-                LIMIT 1
-            ");
-            $stmt->execute([$subscription['id']]);
-            return $stmt->fetch();
-        }
+                        $db->commit();
+                    } catch (Exception $e) {
+                        if ($db->inTransaction()) {
+                            $db->rollBack();
+                        }
+                        throw $e;
+                    }
+
+                    $dateSql = getPlanDateWindowSql($db, 'sp');
+                    $stmt = $db->prepare("
+                    SELECT us.*, sp.name as plan_name, sp.level
+                    FROM user_subscriptions us
+                    JOIN subscription_plans sp ON us.plan_id = sp.id
+                    WHERE us.id = ?
+                    AND sp.is_active = 1
+                    {$dateSql}
+                    LIMIT 1
+                ");
+                    $stmt->execute([$subscription['id']]);
+                    return $stmt->fetch();
+                } // end needsDateRepair
+
+                // Dates are set and valid, return the subscription directly
+                return $subscription;
+            } // end else (not expired)
+        } // end if subscription found
 
         $stmt = $db->prepare("SELECT subscription_status, current_plan_id FROM users WHERE id = ?");
         $stmt->execute([$userId]);
@@ -580,6 +592,22 @@ function getUserSubscription($userId)
 
         $planPrice = (float) ($plan['price'] ?? 0);
         if ($planPrice <= 0) {
+            // Check if user already has an active subscription for this plan to prevent duplicates
+            $stmt = $db->prepare("SELECT id FROM user_subscriptions WHERE user_id = ? AND plan_id = ? AND status = 'active' AND end_date >= CURDATE() LIMIT 1");
+            $stmt->execute([$userId, $planId]);
+            if ($stmt->fetch()) {
+                // Already has an active subscription for this plan
+                $stmt = $db->prepare("
+                    SELECT us.*, sp.name as plan_name, sp.level
+                    FROM user_subscriptions us
+                    JOIN subscription_plans sp ON us.plan_id = sp.id
+                    WHERE us.user_id = ? AND us.plan_id = ? AND us.status = 'active' AND us.end_date >= CURDATE()
+                    ORDER BY us.end_date DESC LIMIT 1
+                ");
+                $stmt->execute([$userId, $planId]);
+                return $stmt->fetch();
+            }
+
             if (createUserSubscription($userId, $planId, getPaidPaymentStatusValue($db))) {
                 $stmt = $db->prepare("
                     SELECT us.*, sp.name as plan_name, sp.level
@@ -1031,6 +1059,16 @@ function cancelUserSubscription($subscriptionId, $userId = null)
             return false;
         }
 
+        // Get the user_id from the subscription if not provided
+        $actualUserId = $userId;
+        if (!$actualUserId) {
+            $stmt = $db->prepare("SELECT user_id FROM user_subscriptions WHERE id = ?");
+            $stmt->execute([$subscriptionId]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            $actualUserId = $row ? (int) $row['user_id'] : null;
+        }
+
+        // Cancel the subscription
         if ($userId) {
             $stmt = $db->prepare("UPDATE user_subscriptions SET status = 'cancelled', updated_at = NOW() WHERE id = ? AND user_id = ?");
             $stmt->execute([$subscriptionId, $userId]);
@@ -1039,7 +1077,22 @@ function cancelUserSubscription($subscriptionId, $userId = null)
             $stmt->execute([$subscriptionId]);
         }
 
-        return $stmt->rowCount() > 0;
+        $cancelled = $stmt->rowCount() > 0;
+
+        // Also update the users table so the user loses access immediately
+        if ($cancelled && $actualUserId) {
+            // Only reset users table if the user has no other active subscriptions
+            $stmt = $db->prepare("SELECT COUNT(*) as cnt FROM user_subscriptions WHERE user_id = ? AND status = 'active' AND end_date >= CURDATE() AND id <> ?");
+            $stmt->execute([$actualUserId, $subscriptionId]);
+            $otherActive = (int) $stmt->fetch(PDO::FETCH_ASSOC)['cnt'];
+
+            if ($otherActive === 0) {
+                $stmt = $db->prepare("UPDATE users SET subscription_status = 'cancelled', current_plan_id = NULL, subscription_end_date = NULL WHERE id = ?");
+                $stmt->execute([$actualUserId]);
+            }
+        }
+
+        return $cancelled;
 
     } catch (PDOException $e) {
         error_log("Error cancelling subscription: " . $e->getMessage());
@@ -1163,6 +1216,7 @@ function getSubscriptionStatistics()
             return [
                 'total_subscriptions' => 0,
                 'active_subscriptions' => 0,
+                'total_active' => 0,
                 'total_revenue' => 0,
                 'plans' => []
             ];
@@ -1205,6 +1259,7 @@ function getSubscriptionStatistics()
         return [
             'total_subscriptions' => 0,
             'active_subscriptions' => 0,
+            'total_active' => 0,
             'total_revenue' => 0,
             'plans' => []
         ];

@@ -31,7 +31,13 @@ CREATE TABLE IF NOT EXISTS `user_subscriptions` (
   `start_date` date NOT NULL,
   `end_date` date NOT NULL,
   `status` enum('pending', 'active', 'cancelled', 'expired') NOT NULL DEFAULT 'pending',
-  `payment_status` enum('pending', 'paid', 'completed', 'failed', 'refunded') NOT NULL DEFAULT 'pending',
+  `payment_status` enum(
+    'pending',
+    'paid',
+    'completed',
+    'failed',
+    'refunded'
+  ) NOT NULL DEFAULT 'pending',
   `amount_paid` decimal(10, 2) DEFAULT 0.00,
   `currency` varchar(10) DEFAULT 'USD',
   `payment_method` varchar(50) DEFAULT NULL,
@@ -416,7 +422,7 @@ VALUES (
     'Bank Transfer',
     'Direct bank transfer (manual processing)',
     'Direct bank transfer (manual processing)',
-    'manual',
+    'bank_transfer',
     '{}',
     0.00,
     10.00,

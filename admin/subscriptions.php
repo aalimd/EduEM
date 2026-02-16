@@ -299,9 +299,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     case 'cancel_subscription':
                         $subscriptionId = (int) $_POST['subscription_id'];
-                        $stmt = $db->prepare("UPDATE user_subscriptions SET status = 'cancelled' WHERE id = ?");
-                        $stmt->execute([$subscriptionId]);
-                        $message = 'Subscription cancelled successfully.';
+                        if (cancelUserSubscription($subscriptionId)) {
+                            $message = 'Subscription cancelled successfully.';
+                        } else {
+                            $error = 'Failed to cancel subscription.';
+                        }
                         break;
 
                     case 'delete_subscription':
@@ -446,7 +448,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 break;
                             }
                         } catch (PDOException $e) {
-                            // Table might not exist, continue with deletion
+                            // Only ignore if the payment_transactions table doesn't exist (SQLSTATE 42S02)
+                            if ($e->getCode() !== '42S02') {
+                                $error = 'Error checking payment transactions: ' . $e->getMessage();
+                                break;
+                            }
                         }
 
                         $stmt = $db->prepare("DELETE FROM payment_methods WHERE id = ?");
@@ -464,10 +470,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Smart auto-setup function
+// Smart auto-setup function (runs expensive setup only once)
 function autoSetupSubscriptionSystem()
 {
     $db = getDB();
+
+    // Skip expensive setup if already initialized
+    try {
+        $stmt = $db->query("SELECT setting_value FROM system_settings WHERE setting_key = 'subscription_system_initialized' LIMIT 1");
+        if ($stmt && $row = $stmt->fetch()) {
+            if ($row['setting_value'] === 'true') {
+                return true;
+            }
+        }
+    } catch (PDOException $e) {
+        // system_settings table may not exist yet, continue with setup
+    }
 
     try {
         // Check if tables exist
@@ -571,6 +589,13 @@ function autoSetupSubscriptionSystem()
             }
         }
 
+        // Mark as initialized so this doesn't run again
+        try {
+            $db->exec("INSERT INTO system_settings (setting_key, setting_value) VALUES ('subscription_system_initialized', 'true') ON DUPLICATE KEY UPDATE setting_value = 'true'");
+        } catch (PDOException $e) {
+            // Non-critical, will just re-run setup next time
+        }
+
         return true;
     } catch (Exception $e) {
         error_log("Auto-setup error: " . $e->getMessage());
@@ -584,63 +609,6 @@ autoSetupSubscriptionSystem();
 // Ensure subscription system defaults exist
 initializeSubscriptionSettings();
 clearSystemSettingsCache();
-
-if (!function_exists('getSubscriptionStatistics')) {
-    function getSubscriptionStatistics()
-    {
-        try {
-            $db = getDB();
-            if (!$db) {
-                return [
-                    'total_subscriptions' => 0,
-                    'total_active' => 0,
-                    'total_revenue' => 0,
-                    'plans' => []
-                ];
-            }
-
-            // Get total subscriptions
-            $stmt = $db->query("SELECT COUNT(*) as total FROM user_subscriptions");
-            $result = $stmt->fetch();
-            $totalSubscriptions = isset($result['total']) ? $result['total'] : 0;
-
-            // Get active subscriptions
-            $stmt = $db->query("SELECT COUNT(*) as active FROM user_subscriptions WHERE status = 'active' AND end_date >= CURDATE()");
-            $result = $stmt->fetch();
-            $totalActive = isset($result['active']) ? $result['active'] : 0;
-
-            // Get total revenue (simplified - in real implementation would sum payment_transactions)
-            $totalRevenue = 0;
-
-            // Get plan statistics
-            $stmt = $db->query("
-                SELECT sp.name, sp.price, COUNT(us.id) as active_users, (sp.price * COUNT(us.id)) as revenue
-                FROM subscription_plans sp
-                LEFT JOIN user_subscriptions us ON sp.id = us.plan_id AND us.status = 'active' AND us.end_date >= CURDATE()
-                WHERE sp.is_active = 1
-                GROUP BY sp.id, sp.name, sp.price
-                ORDER BY active_users DESC
-            ");
-            $plans = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-            return [
-                'total_subscriptions' => $totalSubscriptions,
-                'total_active' => $totalActive,
-                'total_revenue' => $totalRevenue,
-                'plans' => $plans
-            ];
-        } catch (Exception $e) {
-            error_log("Error calculating subscription statistics: " . $e->getMessage());
-            // Ensure we always return a proper array structure
-            return [
-                'total_subscriptions' => 0,
-                'total_active' => 0,
-                'total_revenue' => 0,
-                'plans' => []
-            ];
-        }
-    }
-}
 
 $stats = getSubscriptionStatistics();
 $systemEnabled = getSystemSetting('subscription_system_enabled', 'true') === 'true';
@@ -917,7 +885,8 @@ try {
                     <div class="text-sm font-semibold text-gray-900">Bulk Level Update</div>
                     <div>
                         <label class="block text-xs text-gray-600">Selected</label>
-                        <div class="text-sm font-medium text-gray-900"><span id="bulk_selected_count">0</span> plans</div>
+                        <div class="text-sm font-medium text-gray-900"><span id="bulk_selected_count">0</span> plans
+                        </div>
                     </div>
                     <div>
                         <label for="bulk_level" class="block text-xs text-gray-600">Level</label>
@@ -958,7 +927,8 @@ try {
                             <h3 class="text-lg font-medium text-gray-900">
                                 <?php echo htmlspecialchars($plan['name']); ?>
                                 <?php if (isset($plan['name_ar']) && !empty($plan['name_ar'])): ?>
-                                    <span class="text-sm text-gray-500">(<?php echo htmlspecialchars($plan['name_ar']); ?>)</span>
+                                    <span
+                                        class="text-sm text-gray-500">(<?php echo htmlspecialchars($plan['name_ar']); ?>)</span>
                                 <?php endif; ?>
                             </h3>
                         </div>
@@ -1471,7 +1441,8 @@ try {
 
                 <div class="mb-4">
                     <label class="inline-flex items-center text-sm text-gray-700">
-                        <input type="checkbox" name="open_course_access" class="h-4 w-4 text-blue-600 border-gray-300 rounded">
+                        <input type="checkbox" name="open_course_access"
+                            class="h-4 w-4 text-blue-600 border-gray-300 rounded">
                         <span class="ml-2">Open course access after save</span>
                     </label>
                 </div>
@@ -1592,7 +1563,8 @@ try {
 
                 <div class="mb-4">
                     <label class="inline-flex items-center text-sm text-gray-700">
-                        <input type="checkbox" name="open_course_access" class="h-4 w-4 text-blue-600 border-gray-300 rounded">
+                        <input type="checkbox" name="open_course_access"
+                            class="h-4 w-4 text-blue-600 border-gray-300 rounded">
                         <span class="ml-2">Open course access after save</span>
                     </label>
                 </div>

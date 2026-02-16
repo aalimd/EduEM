@@ -5,20 +5,10 @@
  */
 
 require_once __DIR__ . '/../config/env.php';
-require_once __DIR__ . '/../includes/hostinger_compatibility.php';
-require_once __DIR__ . '/../includes/session_manager.php';
-require_once __DIR__ . '/../includes/csrf.php';
-require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../includes/email_functions.php';
-require_once __DIR__ . '/../includes/error_handler.php';
 require_once __DIR__ . '/../includes/subscription_functions.php';
-
-SessionManager::initialize();
-
-// Generate CSRF token
-if (!isset($_SESSION['csrf_token']) || empty($_SESSION['csrf_token'])) {
-    generateCSRFToken();
-}
+$csrfToken = generateCSRFToken();
 
 $isLoggedIn = SessionManager::isLoggedIn();
 $pendingKey = $isLoggedIn ? 'pending_subscription' : 'pending_registration';
@@ -37,6 +27,16 @@ $userId = $pendingReg['user_id'] ?? ($_SESSION['user_id'] ?? null);
 $planId = $pendingReg['plan_id'] ?? null;
 $email = $pendingReg['email'] ?? '';
 $username = $pendingReg['username'] ?? '';
+
+if ($isLoggedIn) {
+    $sessionUserId = (int) ($_SESSION['user_id'] ?? 0);
+    if ($sessionUserId <= 0 || (int) $userId !== $sessionUserId) {
+        error_log("Payment page blocked due to session user mismatch. session_user_id={$sessionUserId}, pending_user_id=" . (int) $userId);
+        unset($_SESSION[$pendingKey]);
+        header('Location: ../student/subscription.php');
+        exit;
+    }
+}
 
 $db = getDB();
 if (!$db) {
@@ -101,8 +101,14 @@ if ($selectedPlan) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['payment_method'])) {
+    // Rate limiting on payment submissions - 3 per 10 minutes
+    $clientIP = function_exists('getClientIP') ? getClientIP() : ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+    $rateKey = 'payment_' . md5($clientIP . '_' . ($userId ?? ''));
+    if (function_exists('checkRateLimit') && !checkRateLimit($rateKey, 3, 600)) {
+        $error = 'Too many payment submissions. Please try again in 10 minutes.';
+    }
     // CSRF protection
-    if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
+    elseif (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
         $error = 'Security validation failed. Please refresh the page and try again.';
     } elseif (!$db) {
         $error = 'Database connection unavailable. Please try again later.';
@@ -111,6 +117,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['payment_method'])) {
     } elseif (empty($paymentMethods)) {
         $error = 'Payment methods are currently unavailable. Please contact support.';
     } else {
+        // Re-verify plan price at submission time to prevent stale pricing
+        $stmt = $db->prepare("SELECT price FROM subscription_plans WHERE id = ? AND is_active = 1");
+        $stmt->execute([$selectedPlan['id']]);
+        $currentPrice = $stmt->fetchColumn();
+        if ($currentPrice === false || (float) $currentPrice !== (float) $selectedPlan['price']) {
+            $error = 'Plan pricing has changed. Please refresh the page and try again.';
+            // Refresh plan data
+            $selectedPlan['price'] = $currentPrice;
+        }
+    }
+
+    if (empty($error)) {
         // Process payment (simplified - in real implementation, this would integrate with payment gateways)
         $paymentMethodId = (int) $_POST['payment_method'];
 
@@ -333,8 +351,7 @@ require_once '../includes/header.php';
 
             <!-- Payment Method Selection -->
             <form method="POST" autocomplete="off">
-                <input type="hidden" name="csrf_token"
-                    value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
 
                 <div class="mb-6">
                     <h3 class="text-lg font-semibold text-gray-800 mb-4">Select Payment Method</h3>
