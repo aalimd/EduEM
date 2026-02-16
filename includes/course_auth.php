@@ -89,13 +89,13 @@ if (!SessionManager::isLoggedIn()) {
         if (EnvLoader::isDebug()) {
             error_log("Course auth: Too many redirects detected, showing error page");
         }
-        $basePath = getBasePath();
+        $basePath = rtrim(getBasePath(), '/');
         $loginUrl = $basePath . '/auth/login.php';
         sendCourseAuthError("Too many redirects. Please <a href='{$loginUrl}'>login directly</a>.", 500);
     }
 
     // Use dynamic base path for redirect to work with subdirectories
-    $basePath = getBasePath();
+    $basePath = rtrim(getBasePath(), '/');
     $redirectUrl = $basePath . '/auth/login.php';
 
     // Prevent redirect loops by checking if we're already redirecting to login
@@ -242,7 +242,7 @@ try {
                 error_log("Unauthorized course access attempt: User {$user['id']} tried to access course {$course_id} ({$current_directory})");
             }
 
-            $basePath = getBasePath();
+            $basePath = rtrim(getBasePath(), '/');
 
             if ($userRole !== 'student') {
                 $redirectUrl = $basePath . '/student/courses.php?error=access_denied&course=' . urlencode($course['title']);
@@ -272,7 +272,7 @@ try {
                 if (EnvLoader::isDebug()) {
                     error_log("Course auth: Headers already sent, cannot redirect");
                 }
-                $basePath = getBasePath();
+                $basePath = rtrim(getBasePath(), '/');
                 if (function_exists('isSubscriptionSystemEnabled') && isSubscriptionSystemEnabled()) {
                     sendCourseAuthError("Access denied to this course. A subscription is required. Please <a href='" . $basePath . "/student/subscription.php'>select a subscription plan</a>.", 403);
                 } else {
@@ -291,7 +291,7 @@ try {
         if (EnvLoader::isDebug()) {
             error_log("Course not found in database: {$current_directory}");
         }
-        $basePath = getBasePath();
+        $basePath = rtrim(getBasePath(), '/');
         $redirectUrl = $basePath . '/student/courses.php?error=course_not_found';
 
         // Check for AJAX first
@@ -310,7 +310,7 @@ try {
             if (EnvLoader::isDebug()) {
                 error_log("Course auth: Headers already sent, cannot redirect to courses page");
             }
-            $basePath = getBasePath();
+            $basePath = rtrim(getBasePath(), '/');
             sendCourseAuthError("Course not found. Please <a href='" . $basePath . "/student/courses.php'>return to courses page</a>.", 404);
         }
     }
@@ -330,7 +330,7 @@ try {
     if (!headers_sent()) {
         // Instead of redirecting, show a more user-friendly error
         http_response_code(500);
-        $basePath = getBasePath();
+        $basePath = rtrim(getBasePath(), '/');
         echo "<!DOCTYPE html>
         <html>
         <head>
@@ -549,7 +549,7 @@ function requireCourseAccess($courseId, $userId = null)
 
         // Redirect to courses page with error
         $_SESSION['error_message'] = 'You do not have access to this course. Please enroll first.';
-        $basePath = getBasePath();
+        $basePath = rtrim(getBasePath(), '/');
         header('Location: ' . $basePath . '/student/courses.php');
         exit;
     }
