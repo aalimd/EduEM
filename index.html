@@ -324,21 +324,68 @@
 </head>
 
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100">
-    <!-- Disclaimer Modal -->
-    <div id="disclaimer-modal" class="fixed inset-0 bg-slate-900/85 flex items-center justify-center p-4 z-50">
+    <!-- Disclaimer Modal (Blocking) -->
+    <div id="disclaimer-modal"
+        class="fixed inset-0 bg-slate-900 flex items-center justify-center p-4 z-[9999] hidden transition-opacity duration-300">
         <div id="disclaimer-modal-content"
-            class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-lg p-8 text-center border border-slate-200 dark:border-slate-700">
+            class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-lg p-8 text-center border border-slate-200 dark:border-slate-700 relative overflow-hidden transform scale-95 opacity-0 transition-all duration-300">
             <div
-                class="w-16 h-16 mx-auto mb-4 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
-                <i class="fas fa-exclamation-triangle text-3xl text-amber-500"></i>
+                class="w-16 h-16 mx-auto mb-4 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center animate-pulse">
+                <i class="fas fa-exclamation-triangle text-3xl text-red-600 dark:text-red-500"></i>
             </div>
-            <h2 class="text-2xl font-bold mb-3 text-slate-800 dark:text-slate-100">Beta Version Disclaimer</h2>
-            <p class="text-slate-600 dark:text-slate-300 mb-6 leading-relaxed">This is a beta version of Edu EM
-                Platform. The content is for educational purposes only and is still undergoing validation. It should not
-                be used for direct patient care decisions.</p>
+            <h2 class="text-2xl font-bold mb-3 text-slate-800 dark:text-slate-100">Beta Version Warning</h2>
+            <div class="space-y-4 mb-8 text-slate-600 dark:text-slate-300 leading-relaxed text-sm md:text-base">
+                <p>This is a <strong>validating beta version</strong> of Edu EM Platform.</p>
+                <div class="bg-red-50 dark:bg-red-900/20 p-4 rounded-xl border border-red-100 dark:border-red-900/30">
+                    <p class="font-bold text-red-700 dark:text-red-400">
+                        <i class="fa-solid fa-hand-paper mr-2"></i>Content is NOT for clinical use.
+                    </p>
+                    <p class="text-xs mt-1 text-red-600/80 dark:text-red-400/80">Do not use for direct patient care
+                        decisions.</p>
+                </div>
+                <p>By proceeding, you acknowledge that this platform is for educational and testing purposes only.</p>
+            </div>
             <button id="agree-btn"
-                class="w-full px-6 py-3.5 rounded-xl bg-gradient-to-r from-primary to-primary-dark hover:from-primary-dark hover:to-primary text-white font-bold transition-all duration-300 transform hover:scale-[1.02] btn-ripple">
-                I Understand and Agree
+                class="w-full px-6 py-4 rounded-xl bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-bold text-lg shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] btn-ripple ring-2 ring-offset-2 ring-red-500 dark:ring-offset-slate-900">
+                I Understand & Agree
+            </button>
+        </div>
+    </div>
+
+    <!-- Ramadan Modal -->
+    <div id="ramadan-modal"
+        class="fixed inset-0 bg-slate-900/95 flex items-center justify-center p-4 z-[9998] hidden transition-opacity duration-300">
+        <div id="ramadan-modal-content"
+            class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-lg p-8 text-center border border-amber-200 dark:border-amber-900/50 relative overflow-hidden transform scale-95 opacity-0 transition-all duration-300">
+            <!-- Decorative background elements -->
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-amber-300 via-amber-500 to-amber-300">
+            </div>
+            <div class="absolute top-0 right-0 -mt-10 -mr-10 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl"></div>
+            <div class="absolute bottom-0 left-0 -mb-10 -ml-10 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl"></div>
+
+            <div class="w-20 h-20 mx-auto mb-6 flex items-center justify-center relative">
+                <div class="absolute inset-0 bg-amber-500/20 rounded-full animate-ping"></div>
+                <div
+                    class="relative w-20 h-20 rounded-full bg-gradient-to-br from-amber-100 to-amber-200 dark:from-amber-900/40 dark:to-amber-800/40 flex items-center justify-center border border-amber-200 dark:border-amber-700">
+                    <i class="fas fa-moon text-4xl text-amber-600 dark:text-amber-400"></i>
+                </div>
+                <i class="fas fa-star text-amber-400 absolute top-0 right-0 text-lg animate-pulse"
+                    style="animation-delay: 0.5s"></i>
+                <i class="fas fa-star text-amber-400 absolute bottom-2 left-0 text-sm animate-pulse"
+                    style="animation-delay: 1s"></i>
+            </div>
+
+            <h2 class="text-3xl font-bold mb-2 font-serif text-slate-800 dark:text-slate-100">Ramadan Kareem</h2>
+            <div class="w-24 h-1 bg-gradient-to-r from-transparent via-amber-500 to-transparent mx-auto mb-6"></div>
+
+            <p class="text-slate-600 dark:text-slate-300 mb-8 leading-relaxed text-lg">
+                Wishing you a blessed month filled with peace, prosperity, and spiritual growth. May your days be
+                illuminated with light and grace.
+            </p>
+
+            <button id="ramadan-close-btn"
+                class="w-full px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-bold text-lg shadow-lg hover:shadow-amber-500/30 transition-all duration-300 transform hover:scale-[1.02] btn-ripple">
+                Ramadan Mubarak
             </button>
         </div>
     </div>
@@ -673,7 +720,8 @@
                     <div class="flex items-center gap-3 mb-4">
                         <div
                             class="w-12 h-12 rounded-xl bg-gradient-to-br from-pink-500 to-rose-500 text-white flex items-center justify-center feature-icon">
-                            <i class="fa-solid fa-heart-pulse"></i></div>
+                            <i class="fa-solid fa-heart-pulse"></i>
+                        </div>
                         <span
                             class="ml-auto tag bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300 px-3 py-1.5 rounded-full">Cardiology</span>
                     </div>
@@ -688,7 +736,8 @@
                     <div class="flex items-center gap-3 mb-4">
                         <div
                             class="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 text-white flex items-center justify-center feature-icon">
-                            <i class="fa-solid fa-stethoscope"></i></div>
+                            <i class="fa-solid fa-stethoscope"></i>
+                        </div>
                         <span
                             class="ml-auto tag bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300 px-3 py-1.5 rounded-full">General
                             EM</span>
@@ -704,7 +753,8 @@
                     <div class="flex items-center gap-3 mb-4">
                         <div
                             class="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-500 text-white flex items-center justify-center feature-icon">
-                            <i class="fa-solid fa-lungs"></i></div>
+                            <i class="fa-solid fa-lungs"></i>
+                        </div>
                         <span
                             class="ml-auto tag bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300 px-3 py-1.5 rounded-full">Pulmonology</span>
                     </div>
@@ -718,7 +768,8 @@
                     <div class="flex items-center gap-3 mb-4">
                         <div
                             class="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 text-white flex items-center justify-center feature-icon">
-                            <i class="fa-solid fa-brain"></i></div>
+                            <i class="fa-solid fa-brain"></i>
+                        </div>
                         <span
                             class="ml-auto tag bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300 px-3 py-1.5 rounded-full">Neurology</span>
                     </div>
@@ -733,7 +784,8 @@
                     <div class="flex items-center gap-3 mb-4">
                         <div
                             class="w-12 h-12 rounded-xl bg-gradient-to-br from-red-500 to-orange-500 text-white flex items-center justify-center feature-icon">
-                            <i class="fa-solid fa-bolt"></i></div>
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
                         <span
                             class="ml-auto tag bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 px-3 py-1.5 rounded-full">Critical
                             Care</span>
@@ -748,7 +800,8 @@
                     <div class="flex items-center gap-3 mb-4">
                         <div
                             class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white flex items-center justify-center feature-icon">
-                            <i class="fa-solid fa-syringe"></i></div>
+                            <i class="fa-solid fa-syringe"></i>
+                        </div>
                         <span
                             class="ml-auto tag bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 px-3 py-1.5 rounded-full">Critical
                             Care</span>
@@ -763,7 +816,8 @@
                     <div class="flex items-center gap-3 mb-4">
                         <div
                             class="w-12 h-12 rounded-xl bg-gradient-to-br from-rose-500 to-pink-500 text-white flex items-center justify-center feature-icon">
-                            <i class="fa-solid fa-heartbeat"></i></div>
+                            <i class="fa-solid fa-heartbeat"></i>
+                        </div>
                         <span
                             class="ml-auto tag bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 px-3 py-1.5 rounded-full">Critical
                             Care</span>
@@ -779,7 +833,8 @@
                     <div class="flex items-center gap-3 mb-4">
                         <div
                             class="w-12 h-12 rounded-xl bg-gradient-to-br from-violet-500 to-purple-500 text-white flex items-center justify-center feature-icon">
-                            <i class="fa-solid fa-robot"></i></div>
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
                         <span
                             class="ml-auto tag bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 px-3 py-1.5 rounded-full">Critical
                             Care</span>
@@ -794,7 +849,8 @@
                     <div class="flex items-center gap-3 mb-4">
                         <div
                             class="w-12 h-12 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-500 text-white flex items-center justify-center feature-icon">
-                            <i class="fa-solid fa-brain"></i></div>
+                            <i class="fa-solid fa-brain"></i>
+                        </div>
                         <span
                             class="ml-auto tag bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 px-3 py-1.5 rounded-full">Critical
                             Care</span>
@@ -809,7 +865,8 @@
                     <div class="flex items-center gap-3 mb-4">
                         <div
                             class="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-fuchsia-500 text-white flex items-center justify-center feature-icon">
-                            <i class="fa-solid fa-bolt"></i></div>
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
                         <span
                             class="ml-auto tag bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300 px-3 py-1.5 rounded-full">Neurology</span>
                     </div>
@@ -823,7 +880,8 @@
                     <div class="flex items-center gap-3 mb-4">
                         <div
                             class="w-12 h-12 rounded-xl bg-gradient-to-br from-fuchsia-500 to-pink-500 text-white flex items-center justify-center feature-icon">
-                            <i class="fa-solid fa-circle-question"></i></div>
+                            <i class="fa-solid fa-circle-question"></i>
+                        </div>
                         <span
                             class="ml-auto tag bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300 px-3 py-1.5 rounded-full">Neurology</span>
                     </div>
@@ -838,7 +896,8 @@
                     <div class="flex items-center gap-3 mb-4">
                         <div
                             class="w-12 h-12 rounded-xl bg-gradient-to-br from-pink-500 to-rose-400 text-white flex items-center justify-center feature-icon">
-                            <i class="fa-solid fa-venus"></i></div>
+                            <i class="fa-solid fa-venus"></i>
+                        </div>
                         <span
                             class="ml-auto tag bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300 px-3 py-1.5 rounded-full">OB/GYN</span>
                     </div>
@@ -853,7 +912,8 @@
                     <div class="flex items-center gap-3 mb-4">
                         <div
                             class="w-12 h-12 rounded-xl bg-gradient-to-br from-rose-400 to-red-400 text-white flex items-center justify-center feature-icon">
-                            <i class="fa-solid fa-baby"></i></div>
+                            <i class="fa-solid fa-baby"></i>
+                        </div>
                         <span
                             class="ml-auto tag bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300 px-3 py-1.5 rounded-full">OB/GYN</span>
                     </div>
@@ -867,7 +927,8 @@
                     <div class="flex items-center gap-3 mb-4">
                         <div
                             class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center feature-icon">
-                            <i class="fa-solid fa-fire-flame-curved"></i></div>
+                            <i class="fa-solid fa-fire-flame-curved"></i>
+                        </div>
                         <span
                             class="ml-auto tag bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300 px-3 py-1.5 rounded-full">Endocrine</span>
                     </div>
@@ -882,7 +943,8 @@
                     <div class="flex items-center gap-3 mb-4">
                         <div
                             class="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500 to-red-500 text-white flex items-center justify-center feature-icon">
-                            <i class="fa-solid fa-biohazard"></i></div>
+                            <i class="fa-solid fa-biohazard"></i>
+                        </div>
                         <span
                             class="ml-auto tag bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300 px-3 py-1.5 rounded-full">Critical
                             Care</span>
@@ -973,17 +1035,65 @@
         document.getElementById('themeToggle')?.addEventListener('click', toggleTheme);
         document.getElementById('themeToggleM')?.addEventListener('click', toggleTheme);
 
-        // Disclaimer Modal
-        const modal = document.getElementById('disclaimer-modal');
+        // Modals Management
+        const disclaimerModal = document.getElementById('disclaimer-modal');
+        const disclaimerContent = document.getElementById('disclaimer-modal-content');
         const agreeBtn = document.getElementById('agree-btn');
-        if (modal && agreeBtn) {
+
+        const ramadanModal = document.getElementById('ramadan-modal');
+        const ramadanContent = document.getElementById('ramadan-modal-content');
+        const ramadanCloseBtn = document.getElementById('ramadan-close-btn');
+
+        function showModal(modal, content) {
+            modal.classList.remove('hidden');
+            // Small delay to allow display:block to apply before opacity transition
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
             document.body.classList.add('modal-open');
-            agreeBtn.addEventListener('click', () => {
-                modal.style.opacity = '0';
-                setTimeout(() => {
-                    modal.style.display = 'none';
+        }
+
+        function hideModal(modal, content) {
+            modal.classList.add('opacity-0');
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                // Only remove blocking if no other modals are open
+                if (disclaimerModal.classList.contains('hidden') && ramadanModal.classList.contains('hidden')) {
                     document.body.classList.remove('modal-open');
-                }, 300);
+                }
+            }, 300);
+        }
+
+        // Logic Sequence: Disclaimer -> Ramadan -> App
+        const hasAgreed = localStorage.getItem('edu_beta_agreed_v1'); // v1 to reset consent if needed later
+        const hasSeenRamadan = localStorage.getItem('ramadan_seen_2026'); // seasonal key
+
+        if (!hasAgreed) {
+            showModal(disclaimerModal, disclaimerContent);
+        } else if (!hasSeenRamadan) {
+            showModal(ramadanModal, ramadanContent);
+        }
+
+        if (agreeBtn) {
+            agreeBtn.addEventListener('click', () => {
+                localStorage.setItem('edu_beta_agreed_v1', 'true');
+                hideModal(disclaimerModal, disclaimerContent);
+
+                // Check for Ramadan modal after closing disclaimer
+                if (!hasSeenRamadan) {
+                    setTimeout(() => showModal(ramadanModal, ramadanContent), 300);
+                }
+            });
+        }
+
+        if (ramadanCloseBtn) {
+            ramadanCloseBtn.addEventListener('click', () => {
+                localStorage.setItem('ramadan_seen_2026', 'true');
+                hideModal(ramadanModal, ramadanContent);
             });
         }
 
