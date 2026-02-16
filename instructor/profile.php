@@ -10,6 +10,7 @@ require_once '../includes/session_manager.php';
 require_once '../includes/auth.php';
 require_once '../includes/two_factor.php';
 require_once '../includes/two_factor.php';
+require_once '../includes/validation.php';
 
 SessionManager::initialize();
 
@@ -136,8 +137,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = 'All password fields are required.';
             } elseif ($new_password !== $confirm_password) {
                 $error = 'New passwords do not match.';
-            } elseif (strlen($new_password) < 8) {
-                $error = 'Password must be at least 8 characters long.';
+            } elseif (!validatePassword($new_password)) {
+                $error = 'Password must be at least 8 characters and include uppercase, lowercase, and a number.';
             } elseif (!isset($user['password']) || !password_verify($current_password, $user['password'])) {
                 $error = 'Current password is incorrect.';
             } else {

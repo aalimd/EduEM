@@ -189,15 +189,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: ['class', '[data-theme="dark"]'],
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            bg: '#0f172a',    // slate-900
+                            surface: '#1e293b', // slate-800
+                            border: '#334155',  // slate-700
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="../assets/css/dark-mode.css">
+    <script src="../assets/js/theme-core.js"></script>
     <style>
         body {
             font-family: 'Inter', sans-serif;
             background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
         }
 
+        [data-theme="dark"] body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+
         .reset-card {
             backdrop-filter: blur(10px);
             background: rgba(255, 255, 255, 0.85);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        [data-theme="dark"] .reset-card {
+            background: rgba(30, 41, 59, 0.85);
+            /* slate-800 opacity 0.85 */
+            border: 1px solid rgba(51, 65, 85, 0.5);
+            /* slate-700 */
         }
 
         .brand-icon {
@@ -227,15 +257,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
     </style>
 </head>
 
-<body class="min-h-screen flex items-center justify-center p-4">
+<body
+    class="min-h-screen flex items-center justify-center p-4 transition-colors duration-300 dark:bg-slate-900 dark:text-slate-100">
+    <!-- Theme Toggle -->
+    <div class="absolute top-4 right-4 z-50">
+        <button id="theme-toggle"
+            class="p-3 rounded-full bg-white/80 dark:bg-slate-800/80 shadow-lg text-gray-800 dark:text-gray-200 hover:scale-105 transition-transform backdrop-blur-sm border border-gray-200 dark:border-slate-700">
+            <i class="fas fa-sun hidden dark:block text-amber-500 text-lg"></i>
+            <i class="fas fa-moon block dark:hidden text-slate-600 text-lg"></i>
+        </button>
+    </div>
     <div class="reset-card rounded-2xl shadow-xl w-full max-w-md p-8">
         <div class="text-center mb-8">
             <div
                 class="relative mx-auto brand-icon text-white w-16 h-16 rounded-full flex items-center justify-center mb-4 pulse-ring">
                 <i class="fas fa-key text-2xl"></i>
             </div>
-            <h1 class="text-3xl font-bold text-gray-800">Reset Password</h1>
-            <p class="text-gray-600 mt-2">
+            <h1 class="text-3xl font-bold text-gray-800 dark:text-white">Reset Password</h1>
+            <p class="text-gray-600 dark:text-gray-400 mt-2">
                 <?php echo $showForm ? 'Enter your new password' : 'Enter your email to reset password'; ?>
             </p>
         </div>
@@ -272,27 +311,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
                 <input type="hidden" name="reset_password" value="1">
 
                 <div class="mb-5">
-                    <label for="password" class="block text-sm font-medium text-gray-700 mb-1">New Password</label>
+                    <label for="password" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">New
+                        Password</label>
                     <div class="relative">
                         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                             <i class="fas fa-lock text-gray-400"></i>
                         </div>
                         <input type="password" id="password" name="password"
-                            class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+                            class="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400"
                             placeholder="Enter your new password" minlength="8" required>
                     </div>
-                    <p class="text-xs text-gray-500 mt-1">Minimum 8 characters</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Minimum 8 characters</p>
                 </div>
 
                 <div class="mb-6">
-                    <label for="confirm_password" class="block text-sm font-medium text-gray-700 mb-1">Confirm New
+                    <label for="confirm_password"
+                        class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Confirm New
                         Password</label>
                     <div class="relative">
                         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                             <i class="fas fa-lock text-gray-400"></i>
                         </div>
                         <input type="password" id="confirm_password" name="confirm_password"
-                            class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+                            class="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400"
                             placeholder="Confirm your new password" required>
                     </div>
                 </div>
@@ -310,17 +351,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
                 <input type="hidden" name="request_reset" value="1">
 
                 <div class="mb-6">
-                    <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                    <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email
+                        Address</label>
                     <div class="relative">
                         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                             <i class="fas fa-envelope text-gray-400"></i>
                         </div>
                         <input type="email" id="email" name="email"
-                            class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+                            class="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400"
                             placeholder="Enter your email address"
                             value="<?php echo isset($_POST['email']) ? htmlspecialchars($_POST['email']) : ''; ?>" required>
                     </div>
-                    <p class="text-xs text-gray-500 mt-1">We'll send you a link to reset your password</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">We'll send you a link to reset your password
+                    </p>
                 </div>
 
                 <button type="submit"
@@ -332,9 +375,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
         <?php endif; ?>
 
         <div class="mt-6 text-center space-y-3">
-            <p class="text-sm text-gray-600">
+            <p class="text-sm text-gray-600 dark:text-gray-400">
                 Remember your password?
-                <a href="login.php" class="text-blue-600 hover:text-blue-800 font-medium">Sign in</a>
+                <a href="login.php"
+                    class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium">Sign
+                    in</a>
             </p>
             <div class="pt-2">
                 <a href="../index.php"
@@ -347,6 +392,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
     </div>
 
     <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Theme Toggle Logic
+            const themeBtn = document.getElementById('theme-toggle');
+            themeBtn?.addEventListener('click', () => {
+                if (window.EduTheme && typeof window.EduTheme.toggle === 'function') {
+                    window.EduTheme.toggle(true);
+                }
+            });
+
+            // Initialize theme
+            if (window.EduTheme) {
+                window.EduTheme.init();
+            }
+        });
+
         // Password confirmation validation
         const confirmPasswordInput = document.getElementById('confirm_password');
         const passwordInput = document.getElementById('password');

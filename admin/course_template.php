@@ -305,7 +305,7 @@ header('Referrer-Policy: no-referrer');
             });
 
             // Send the data using fetch API
-            fetch('../student/update_progress.php', {
+            fetch('../student/mark_complete.php', {
                 method: 'POST',
                 body: formData,
                 headers: { 'X-Requested-With': 'XMLHttpRequest' }

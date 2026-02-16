@@ -175,7 +175,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $confirm_password = $_POST['confirm_password'];
 
                     if (!empty($current_password) && !empty($new_password) && !empty($confirm_password)) {
-                        if (strlen($new_password) >= 6) {
+                        if (validatePassword($new_password)) {
                             if ($new_password === $confirm_password) {
                                 $stmt = $db->prepare("SELECT password FROM users WHERE id = ?");
                                 $stmt->execute([$_SESSION['user_id']]);
@@ -196,7 +196,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 $passwordMode = true;
                             }
                         } else {
-                            $error = "New password must be at least 6 characters long.";
+                            $error = "New password must be at least 8 characters and include uppercase, lowercase, and a number.";
                             $passwordMode = true;
                         }
                     } else {

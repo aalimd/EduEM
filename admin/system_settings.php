@@ -79,6 +79,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                         }
                     }
 
+                    // Validate email addresses
+                    if (!filter_var($settings['admin_email'], FILTER_VALIDATE_EMAIL)) {
+                        throw new Exception('Invalid admin email address');
+                    }
+                    if (!filter_var($settings['support_email'], FILTER_VALIDATE_EMAIL)) {
+                        throw new Exception('Invalid support email address');
+                    }
+
                     $subscriptionRequiredForRegistration = isset($_POST['subscription_required_for_registration']) ? 'true' : 'false';
                     $subscriptionActivationRequired = isset($_POST['subscription_activation_required']) ? 'true' : 'false';
 
@@ -87,14 +95,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     updateSystemSetting('default_subscription_plan', $defaultSubscriptionPlan);
                     updateSystemSetting('subscription_required_for_registration', $subscriptionRequiredForRegistration);
                     updateSystemSetting('subscription_activation_required', $subscriptionActivationRequired);
-
-                    // Validate email addresses
-                    if (!filter_var($settings['admin_email'], FILTER_VALIDATE_EMAIL)) {
-                        throw new Exception('Invalid admin email address');
-                    }
-                    if (!filter_var($settings['support_email'], FILTER_VALIDATE_EMAIL)) {
-                        throw new Exception('Invalid support email address');
-                    }
 
                     // Save general settings to database
                     foreach ($settings as $key => $value) {
@@ -121,10 +121,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                                     continue; // Skip password update if unchanged placeholder
                                 }
                                 $pattern = "/^{$key}=(.*)$/m";
+                                $safeVal = str_replace(["\r", "\n", "\0"], '', (string) $val);
                                 if (preg_match($pattern, $envContent)) {
-                                    $envContent = preg_replace($pattern, "{$key}={$val}", $envContent);
+                                    $envContent = preg_replace($pattern, "{$key}={$safeVal}", $envContent);
                                 } else {
-                                    $envContent .= "\n{$key}={$val}";
+                                    $envContent .= "\n{$key}={$safeVal}";
                                 }
                             }
                             file_put_contents($envPath, $envContent);

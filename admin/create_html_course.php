@@ -499,7 +499,7 @@ header(\'Content-Type: text/html; charset=utf-8\');
             
             formData.append(\'csrf_token\', csrfToken);
             
-            fetch(\'../../student/update_progress.php\', {
+            fetch(\'../../student/mark_complete.php\', {
                 method: \'POST\',
                 body: formData,
                 headers: {

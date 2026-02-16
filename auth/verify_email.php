@@ -398,130 +398,130 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $showVerificationForm) {
                 }
             } else {
                 try {
-                // Get the latest verification code for the user
-                error_log("[VERIFY_EMAIL] Looking for verification code for user ID: $userId");
+                    // Get the latest verification code for the user
+                    error_log("[VERIFY_EMAIL] Looking for verification code for user ID: $userId");
 
-                // First try to find records with the correct action
-                $stmt = $db->prepare("SELECT notes FROM user_activation_logs WHERE user_id = ? AND action = 'email_sent' ORDER BY created_at DESC LIMIT 1");
-                error_log("[VERIFY_EMAIL] Executing primary query with user ID: $userId");
-                $stmt->execute([$userId]);
-                $result = $stmt->fetch();
-
-                // If no records found with action, try to find any records with notes that look like verification codes
-                if (!$result) {
-                    error_log("[VERIFY_EMAIL] No records found with action, trying fallback query");
-                    // Get all records for this user and check which ones have the right format
-                    $stmt = $db->prepare("SELECT notes, created_at FROM user_activation_logs WHERE user_id = ? ORDER BY created_at DESC");
+                    // First try to find records with the correct action
+                    $stmt = $db->prepare("SELECT notes FROM user_activation_logs WHERE user_id = ? AND action = 'email_sent' ORDER BY created_at DESC LIMIT 1");
+                    error_log("[VERIFY_EMAIL] Executing primary query with user ID: $userId");
                     $stmt->execute([$userId]);
-                    $allRecords = $stmt->fetchAll();
+                    $result = $stmt->fetch();
 
-                    error_log("[VERIFY_EMAIL] Checking " . count($allRecords) . " records for user $userId");
-                    foreach ($allRecords as $record) {
-                        // error_log("[VERIFY_EMAIL] Checking record: " . print_r($record, true));
-                        // Check if notes contain a 6-digit code followed by a pipe
-                        if (preg_match('/^\d{6}\|/', $record['notes'])) {
-                            $result = $record;
-                            // error_log("[VERIFY_EMAIL] Found valid verification code record: " . print_r($result, true));
-                            break;
-                        } else {
-                            error_log("[VERIFY_EMAIL] Record does not match pattern. Notes: " . $record['notes']);
+                    // If no records found with action, try to find any records with notes that look like verification codes
+                    if (!$result) {
+                        error_log("[VERIFY_EMAIL] No records found with action, trying fallback query");
+                        // Get all records for this user and check which ones have the right format
+                        $stmt = $db->prepare("SELECT notes, created_at FROM user_activation_logs WHERE user_id = ? ORDER BY created_at DESC");
+                        $stmt->execute([$userId]);
+                        $allRecords = $stmt->fetchAll();
+
+                        error_log("[VERIFY_EMAIL] Checking " . count($allRecords) . " records for user $userId");
+                        foreach ($allRecords as $record) {
+                            // error_log("[VERIFY_EMAIL] Checking record: " . print_r($record, true));
+                            // Check if notes contain a 6-digit code followed by a pipe
+                            if (preg_match('/^\d{6}\|/', $record['notes'])) {
+                                $result = $record;
+                                // error_log("[VERIFY_EMAIL] Found valid verification code record: " . print_r($result, true));
+                                break;
+                            } else {
+                                error_log("[VERIFY_EMAIL] Record does not match pattern. Notes: " . $record['notes']);
+                            }
                         }
                     }
-                }
 
-                // error_log("[VERIFY_EMAIL] Final query result: " . print_r($result, true));
+                    // error_log("[VERIFY_EMAIL] Final query result: " . print_r($result, true));
 
-                if (!$result) {
-                    // If no code exists, check if we are ALREADY trying to resend (to avoid loop)
-                    if (isset($_GET['resend']) && $_GET['resend'] === 'true') {
-                        // Fall through to Resend Logic at bottom of file
-                        error_log("DEBUG: No code found, but Resend logic should handle it.");
-                    } else {
-                        // First visit: Auto-trigger Resend Logic
-                        error_log("DEBUG: No code found. Auto-redirecting to generate one.");
-                        header("Location: verify_email.php?resend=true");
-                        exit;
-                    }
-                } else {
-                    // Extract verification code and expiry time from notes
-                    $notesData = explode('|', $result['notes']);
-                    if (count($notesData) < 2) {
-                        $error = 'Invalid verification data. Please request a new code.';
-                    } else {
-                        $storedCode = trim($notesData[0]);
-                        $expiryTime = $notesData[1];
-
-                        // Check if the code has expired
-                        if (strtotime($expiryTime) < time()) {
-                            $error = 'Verification code has expired. Please request a new code.';
+                    if (!$result) {
+                        // If no code exists, check if we are ALREADY trying to resend (to avoid loop)
+                        if (isset($_GET['resend']) && $_GET['resend'] === 'true') {
+                            // Fall through to Resend Logic at bottom of file
+                            error_log("DEBUG: No code found, but Resend logic should handle it.");
                         } else {
-                            // Check if the code matches (ensure both are strings)
-                            // FIXED: Use direct comparison with trimming for better reliability
-                            // Additional debugging to see exact values
-                            error_log("DEBUG: Comparing codes. Stored: '$storedCode' (length: " . strlen($storedCode) . "), Entered: '$verificationCode' (length: " . strlen($verificationCode) . ")");
+                            // First visit: Auto-trigger Resend Logic
+                            error_log("DEBUG: No code found. Auto-redirecting to generate one.");
+                            header("Location: verify_email.php?resend=true");
+                            exit;
+                        }
+                    } else {
+                        // Extract verification code and expiry time from notes
+                        $notesData = explode('|', $result['notes']);
+                        if (count($notesData) < 2) {
+                            $error = 'Invalid verification data. Please request a new code.';
+                        } else {
+                            $storedCode = trim($notesData[0]);
+                            $expiryTime = $notesData[1];
 
-                            // Convert both to strings and trim whitespace
-                            $cleanStoredCode = trim((string) $storedCode);
-                            $cleanEnteredCode = trim((string) $verificationCode);
-
-                            error_log("DEBUG: After cleaning. Stored: '$cleanStoredCode' (length: " . strlen($cleanStoredCode) . "), Entered: '$cleanEnteredCode' (length: " . strlen($cleanEnteredCode) . ")");
-
-                            // Additional check - convert both to integers for numeric comparison
-                            $numericStoredCode = (int) $cleanStoredCode;
-                            $numericEnteredCode = (int) $cleanEnteredCode;
-
-                            error_log("DEBUG: Numeric comparison. Stored: '$numericStoredCode', Entered: '$numericEnteredCode'");
-
-                            // Check if codes match either as strings or as numbers
-                            if ($cleanStoredCode !== $cleanEnteredCode && $numericStoredCode !== $numericEnteredCode) {
-                                error_log("Verification code mismatch. Stored: '$cleanStoredCode', Entered: '$cleanEnteredCode'");
-                                $error = 'Invalid verification code. Please try again.';
+                            // Check if the code has expired
+                            if (strtotime($expiryTime) < time()) {
+                                $error = 'Verification code has expired. Please request a new code.';
                             } else {
-                                // Mark email as verified
-                                $stmt = $db->prepare("UPDATE users SET email_verified = 1 WHERE id = ?");
-                                $result = $stmt->execute([$userId]);
+                                // Check if the code matches (ensure both are strings)
+                                // FIXED: Use direct comparison with trimming for better reliability
+                                // Additional debugging to see exact values
+                                error_log("DEBUG: Comparing codes. Stored: '$storedCode' (length: " . strlen($storedCode) . "), Entered: '$verificationCode' (length: " . strlen($verificationCode) . ")");
 
-                                // Check if the update was successful
-                                // Even if rowCount is 0 (same value), we still consider it successful
-                                if ($result) {
-                                    // Log successful verification
-                                    $stmt = $db->prepare("INSERT INTO user_activation_logs (user_id, action) VALUES (?, 'email_verified')");
-                                    $stmt->execute([$userId]);
+                                // Convert both to strings and trim whitespace
+                                $cleanStoredCode = trim((string) $storedCode);
+                                $cleanEnteredCode = trim((string) $verificationCode);
 
-                                    // Notify admin of new user registration
-                                    if (function_exists('notifyAdminOfNewUser')) {
-                                        notifyAdminOfNewUser($userId);
-                                    }
+                                error_log("DEBUG: After cleaning. Stored: '$cleanStoredCode' (length: " . strlen($cleanStoredCode) . "), Entered: '$cleanEnteredCode' (length: " . strlen($cleanEnteredCode) . ")");
 
-                                    // Success - email verified, now wait for admin approval
-                                    // Set success message in session and redirect to login
-                                    $_SESSION['login_message'] = 'Email verified successfully! Please wait for admin activation of your account.';
+                                // Additional check - convert both to integers for numeric comparison
+                                $numericStoredCode = (int) $cleanStoredCode;
+                                $numericEnteredCode = (int) $cleanEnteredCode;
 
-                                    // Update user session data to reflect email verification
-                                    if (isset($_SESSION['user_id']) && $_SESSION['user_id'] == $userId) {
-                                        $_SESSION['email_verified'] = 1;
-                                    }
+                                error_log("DEBUG: Numeric comparison. Stored: '$numericStoredCode', Entered: '$numericEnteredCode'");
 
-                                    // Clear verification session to prevent reuse
-                                    unset($_SESSION['verification_user_id']);
-                                    unset($_SESSION['verification_form_submitted']);
-
-                                    // Ensure session data is saved before redirect
-                                    session_write_close();
-                                    header('Location: login.php');
-                                    exit;
+                                // Check if codes match either as strings or as numbers
+                                if ($cleanStoredCode !== $cleanEnteredCode && $numericStoredCode !== $numericEnteredCode) {
+                                    error_log("Verification code mismatch. Stored: '$cleanStoredCode', Entered: '$cleanEnteredCode'");
+                                    $error = 'Invalid verification code. Please try again.';
                                 } else {
-                                    error_log("Failed to update email_verified status for user $userId");
-                                    $error = 'Verification failed. Please try again.';
+                                    // Mark email as verified
+                                    $stmt = $db->prepare("UPDATE users SET email_verified = 1 WHERE id = ?");
+                                    $result = $stmt->execute([$userId]);
+
+                                    // Check if the update was successful
+                                    // Even if rowCount is 0 (same value), we still consider it successful
+                                    if ($result) {
+                                        // Log successful verification
+                                        $stmt = $db->prepare("INSERT INTO user_activation_logs (user_id, action) VALUES (?, 'email_verified')");
+                                        $stmt->execute([$userId]);
+
+                                        // Notify admin of new user registration
+                                        if (function_exists('notifyAdminOfNewUser')) {
+                                            notifyAdminOfNewUser($userId);
+                                        }
+
+                                        // Success - email verified, now wait for admin approval
+                                        // Set success message in session and redirect to login
+                                        $_SESSION['login_message'] = 'Email verified successfully! Please wait for admin activation of your account.';
+
+                                        // Update user session data to reflect email verification
+                                        if (isset($_SESSION['user_id']) && $_SESSION['user_id'] == $userId) {
+                                            $_SESSION['email_verified'] = 1;
+                                        }
+
+                                        // Clear verification session to prevent reuse
+                                        unset($_SESSION['verification_user_id']);
+                                        unset($_SESSION['verification_form_submitted']);
+
+                                        // Ensure session data is saved before redirect
+                                        session_write_close();
+                                        header('Location: login.php');
+                                        exit;
+                                    } else {
+                                        error_log("Failed to update email_verified status for user $userId");
+                                        $error = 'Verification failed. Please try again.';
+                                    }
                                 }
                             }
                         }
                     }
+                } catch (Exception $e) {
+                    error_log("Error verifying email code: " . $e->getMessage());
+                    $error = 'Verification failed. Please try again.';
                 }
-            } catch (Exception $e) {
-                error_log("Error verifying email code: " . $e->getMessage());
-                $error = 'Verification failed. Please try again.';
-            }
             }
         }
     }
@@ -567,91 +567,91 @@ if (isset($_GET['resend']) && $_GET['resend'] === 'true') {
         }
     }
     if (!$pendingMode) {
-    // Rate limiting: Check if user has requested resend recently (max 3 per hour)
-    $resendRateLimitKey = "resend_code_{$userId}";
-    if (function_exists('checkRateLimit')) {
-        require_once __DIR__ . '/../includes/security.php';
-        if (!checkRateLimit($resendRateLimitKey, 3, 3600)) { // 3 resends per hour
-            $error = 'Too many resend requests. Please wait before requesting another code.';
+        // Rate limiting: Check if user has requested resend recently (max 3 per hour)
+        $resendRateLimitKey = "resend_code_{$userId}";
+        if (function_exists('checkRateLimit')) {
+            require_once __DIR__ . '/../includes/security.php';
+            if (!checkRateLimit($resendRateLimitKey, 3, 3600)) { // 3 resends per hour
+                $error = 'Too many resend requests. Please wait before requesting another code.';
+            }
         }
-    }
 
-    // Prevent multiple resends in same session
-    if (isset($_SESSION['resend_requested']) && $_SESSION['resend_requested'] === true) {
-        // Resend already requested, redirect to prevent multiple requests
-        header('Location: ' . strtok($_SERVER['REQUEST_URI'], '?'));
-        exit;
-    }
+        // Prevent multiple resends in same session
+        if (isset($_SESSION['resend_requested']) && $_SESSION['resend_requested'] === true) {
+            // Resend already requested, redirect to prevent multiple requests
+            header('Location: ' . strtok($_SERVER['REQUEST_URI'], '?'));
+            exit;
+        }
 
-    // Only proceed if rate limit check passed
-    if (empty($error)) {
-        // Mark resend as requested
-        $_SESSION['resend_requested'] = true;
-        try {
-            // Get user details
-            $stmt = $db->prepare("SELECT email, first_name, last_name FROM users WHERE id = ?");
-            $stmt->execute([$userId]);
-            $user = $stmt->fetch();
+        // Only proceed if rate limit check passed
+        if (empty($error)) {
+            // Mark resend as requested
+            $_SESSION['resend_requested'] = true;
+            try {
+                // Get user details
+                $stmt = $db->prepare("SELECT email, first_name, last_name FROM users WHERE id = ?");
+                $stmt->execute([$userId]);
+                $user = $stmt->fetch();
 
-            if ($user) {
-                // Generate new verification code
-                $verificationCode = str_pad(random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
-                $expiryTime = date('Y-m-d H:i:s', strtotime('+24 hours'));
+                if ($user) {
+                    // Generate new verification code
+                    $verificationCode = str_pad(random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
+                    $expiryTime = date('Y-m-d H:i:s', strtotime('+24 hours'));
 
-                // Delete any existing email verification records for this user
-                error_log("[VERIFY_EMAIL] Deleting existing verification records for user $userId");
-                $deleteStmt = $db->prepare("DELETE FROM user_activation_logs WHERE user_id = ? AND action = 'email_sent'");
-                $deleteStmt->execute([$userId]);
-                error_log("[VERIFY_EMAIL] Deleted " . $deleteStmt->rowCount() . " records with action");
+                    // Delete any existing email verification records for this user
+                    error_log("[VERIFY_EMAIL] Deleting existing verification records for user $userId");
+                    $deleteStmt = $db->prepare("DELETE FROM user_activation_logs WHERE user_id = ? AND action = 'email_sent'");
+                    $deleteStmt->execute([$userId]);
+                    error_log("[VERIFY_EMAIL] Deleted " . $deleteStmt->rowCount() . " records with action");
 
-                // Also delete any records that look like verification codes (fallback for records without action)
-                $deleteStmt2 = $db->prepare("DELETE FROM user_activation_logs WHERE user_id = ? AND notes REGEXP '^[0-9]{6}\\|'");
-                $deleteStmt2->execute([$userId]);
-                error_log("[VERIFY_EMAIL] Deleted " . $deleteStmt2->rowCount() . " records with verification code pattern");
+                    // Also delete any records that look like verification codes (fallback for records without action)
+                    $deleteStmt2 = $db->prepare("DELETE FROM user_activation_logs WHERE user_id = ? AND notes REGEXP '^[0-9]{6}\\|'");
+                    $deleteStmt2->execute([$userId]);
+                    error_log("[VERIFY_EMAIL] Deleted " . $deleteStmt2->rowCount() . " records with verification code pattern");
 
-                // Store verification code in database
-                error_log("[VERIFY_EMAIL] Storing verification code for user ID: $userId, Code: $verificationCode, Expiry: $expiryTime");
-                $stmt = $db->prepare("INSERT INTO user_activation_logs (user_id, action, notes, created_at) VALUES (?, 'email_sent', ?, NOW())");
-                if ($stmt->execute([$userId, $verificationCode . '|' . $expiryTime])) {
-                    error_log("[VERIFY_EMAIL] Verification code stored successfully for user $userId");
-                    // Send email with verification code
-                    if (function_exists('sendEmail')) {
-                        $emailSent = sendEmail(
-                            $user['email'],
-                            'Email Verification - Edu EM Platform',
-                            (function () use ($user, $verificationCode) {
-                                $body = "<p>Please verify your email address by entering the code below:</p>
+                    // Store verification code in database
+                    error_log("[VERIFY_EMAIL] Storing verification code for user ID: $userId, Code: $verificationCode, Expiry: $expiryTime");
+                    $stmt = $db->prepare("INSERT INTO user_activation_logs (user_id, action, notes, created_at) VALUES (?, 'email_sent', ?, NOW())");
+                    if ($stmt->execute([$userId, $verificationCode . '|' . $expiryTime])) {
+                        error_log("[VERIFY_EMAIL] Verification code stored successfully for user $userId");
+                        // Send email with verification code
+                        if (function_exists('sendEmail')) {
+                            $emailSent = sendEmail(
+                                $user['email'],
+                                'Email Verification - Edu EM Platform',
+                                (function () use ($user, $verificationCode) {
+                                    $body = "<p>Please verify your email address by entering the code below:</p>
                                     <div style=\"font-size:24px;font-weight:700;letter-spacing:6px;background:#eef2ff;border-radius:10px;padding:12px 16px;display:inline-block;color:#1e40af;\">" . htmlspecialchars($verificationCode) . "</div>
                                     <p>This code expires in 24 hours.</p>";
-                                return function_exists('buildEmailLayout')
-                                    ? buildEmailLayout('Email Verification', "Hello " . htmlspecialchars($user['first_name'] . ' ' . $user['last_name']) . "", $body, '', '', '#2563eb', 'Verification code')
-                                    : $body;
-                            })(),
-                            EnvLoader::get('MAIL_FROM_ADDRESS', 'noreply@edu.com'),
-                            'Edu EM Platform'
-                        );
+                                    return function_exists('buildEmailLayout')
+                                        ? buildEmailLayout('Email Verification', "Hello " . htmlspecialchars($user['first_name'] . ' ' . $user['last_name']) . "", $body, '', '', '#2563eb', 'Verification code')
+                                        : $body;
+                                })(),
+                                EnvLoader::get('MAIL_FROM_ADDRESS', 'noreply@edu.com'),
+                                'Edu EM Platform'
+                            );
 
-                        if ($emailSent) {
-                            $success = 'New verification code sent to your email.';
+                            if ($emailSent) {
+                                $success = 'New verification code sent to your email.';
+                            } else {
+                                $error = 'Failed to send verification code. Please try again.';
+                            }
                         } else {
-                            $error = 'Failed to send verification code. Please try again.';
+                            $error = 'Email function not available. Please contact support.';
                         }
                     } else {
-                        $error = 'Email function not available. Please contact support.';
+                        error_log("[VERIFY_EMAIL] Failed to store verification code in database for user $userId");
+                        error_log("[VERIFY_EMAIL] Database error info: " . print_r($stmt->errorInfo(), true));
+                        $error = 'Failed to generate new verification code. Please try again.';
                     }
                 } else {
-                    error_log("[VERIFY_EMAIL] Failed to store verification code in database for user $userId");
-                    error_log("[VERIFY_EMAIL] Database error info: " . print_r($stmt->errorInfo(), true));
-                    $error = 'Failed to generate new verification code. Please try again.';
+                    $error = 'User not found.';
                 }
-            } else {
-                $error = 'User not found.';
+            } catch (Exception $e) {
+                error_log("Error resending verification code: " . $e->getMessage());
+                $error = 'Failed to resend verification code. Please try again.';
             }
-        } catch (Exception $e) {
-            error_log("Error resending verification code: " . $e->getMessage());
-            $error = 'Failed to resend verification code. Please try again.';
         }
-    }
     }
 }
 ?>
@@ -665,27 +665,66 @@ if (isset($_GET['resend']) && $_GET['resend'] === 'true') {
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: ['class', '[data-theme="dark"]'],
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            bg: '#0f172a',    // slate-900
+                            surface: '#1e293b', // slate-800
+                            border: '#334155',  // slate-700
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="../assets/css/dark-mode.css">
+    <script src="../assets/js/theme-core.js"></script>
     <style>
         body {
             font-family: 'Inter', sans-serif;
             background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
         }
 
+        [data-theme="dark"] body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+
         .verification-card {
             backdrop-filter: blur(10px);
             background: rgba(255, 255, 255, 0.85);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        [data-theme="dark"] .verification-card {
+            background: rgba(30, 41, 59, 0.85);
+            /* slate-800 opacity 0.85 */
+            border: 1px solid rgba(51, 65, 85, 0.5);
+            /* slate-700 */
         }
     </style>
 </head>
 
-<body class="min-h-screen flex items-center justify-center p-4">
+<body
+    class="min-h-screen flex items-center justify-center p-4 transition-colors duration-300 dark:bg-slate-900 dark:text-slate-100">
+    <!-- Theme Toggle -->
+    <div class="absolute top-4 right-4 z-50">
+        <button id="theme-toggle"
+            class="p-3 rounded-full bg-white/80 dark:bg-slate-800/80 shadow-lg text-gray-800 dark:text-gray-200 hover:scale-105 transition-transform backdrop-blur-sm border border-gray-200 dark:border-slate-700">
+            <i class="fas fa-sun hidden dark:block text-amber-500 text-lg"></i>
+            <i class="fas fa-moon block dark:hidden text-slate-600 text-lg"></i>
+        </button>
+    </div>
     <div class="verification-card rounded-2xl shadow-xl w-full max-w-md p-8">
         <div class="text-center mb-8">
             <div class="mx-auto bg-blue-100 text-blue-600 w-16 h-16 rounded-full flex items-center justify-center mb-4">
                 <i class="fas fa-envelope-open-text text-2xl"></i>
             </div>
-            <h1 class="text-3xl font-bold text-gray-800">Email Verification</h1>
-            <p class="text-gray-600 mt-2">Verify your email address</p>
+            <h1 class="text-3xl font-bold text-gray-800 dark:text-white">Email Verification</h1>
+            <p class="text-gray-600 dark:text-gray-400 mt-2">Verify your email address</p>
         </div>
 
         <?php if ($error): ?>
@@ -714,17 +753,18 @@ if (isset($_GET['resend']) && $_GET['resend'] === 'true') {
                 <input type="hidden" name="csrf_token"
                     value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                 <div class="mb-6">
-                    <label for="verification_code" class="block text-sm font-medium text-gray-700 mb-1">Verification
+                    <label for="verification_code"
+                        class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Verification
                         Code</label>
                     <div class="relative">
                         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                             <i class="fas fa-key text-gray-400"></i>
                         </div>
                         <input type="text" id="verification_code" name="verification_code"
-                            class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+                            class="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400"
                             placeholder="Enter 6-digit code" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" required>
                     </div>
-                    <p class="text-xs text-gray-500 mt-1">Check your email for the verification code</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Check your email for the verification code</p>
                 </div>
 
                 <button type="submit"
@@ -737,14 +777,17 @@ if (isset($_GET['resend']) && $_GET['resend'] === 'true') {
             <div class="mt-6 text-center">
                 <p class="text-sm text-gray-600">
                     Didn't receive the code?
-                    <a href="?resend=true" class="text-blue-600 hover:text-blue-800 font-medium">Resend Code</a>
+                    <a href="?resend=true"
+                        class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium">Resend
+                        Code</a>
                 </p>
             </div>
         <?php endif; ?>
 
         <div class="mt-6 text-center space-y-3">
-            <p class="text-sm text-gray-600">
-                <a href="login.php" class="text-blue-600 hover:text-blue-800 font-medium">
+            <p class="text-sm text-gray-600 dark:text-gray-400">
+                <a href="login.php"
+                    class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium">
                     <i class="fas fa-sign-in-alt mr-1"></i>Back to Login
                 </a>
             </p>
@@ -758,5 +801,23 @@ if (isset($_GET['resend']) && $_GET['resend'] === 'true') {
         </div>
     </div>
 </body>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Theme Toggle Logic
+        const themeBtn = document.getElementById('theme-toggle');
+        themeBtn?.addEventListener('click', () => {
+            if (window.EduTheme && typeof window.EduTheme.toggle === 'function') {
+                window.EduTheme.toggle(true);
+            }
+        });
+
+        // Initialize theme
+        if (window.EduTheme) {
+            window.EduTheme.init();
+        }
+    });
+</script>
+
+</html>
 
 </html>

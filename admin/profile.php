@@ -1,6 +1,7 @@
 <?php
 require_once '../includes/auth.php';
 require_once '../includes/two_factor.php';
+require_once '../includes/validation.php';
 checkRole('admin');
 
 $pageTitle = 'My Profile';
@@ -106,7 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     // Validate input
                     if (!empty($current_password) && !empty($new_password) && !empty($confirm_password)) {
-                        if (strlen($new_password) >= 6) {
+                        if (validatePassword($new_password)) {
                             if ($new_password === $confirm_password) {
                                 // Verify current password
                                 $stmt = $db->prepare("SELECT password FROM users WHERE id = ?");
@@ -129,7 +130,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 $error = "New passwords do not match.";
                             }
                         } else {
-                            $error = "New password must be at least 6 characters long.";
+                            $error = "New password must be at least 8 characters and include uppercase, lowercase, and a number.";
                         }
                     } else {
                         $error = "All password fields are required.";

@@ -72,12 +72,14 @@ function sanitizeHtml($html)
     $html = strip_tags($html, $allowed_tags);
 
     // Remove dangerous attributes (event handlers like onclick, onload, etc.)
-    $html = preg_replace('/\s+on[a-z]+\s*=\s*[\'"][^\'"]*[\'"]/i', '', $html);
-    $html = preg_replace('/\s+on[a-z]+\s*=\s*[^>\s]+/i', '', $html);
+    $html = preg_replace('/\s+on\w+\s*=\s*(["\']).*?\1/isu', '', $html);
+    $html = preg_replace('/\s+on\w+\s*=\s*[^>\s]+/iu', '', $html);
 
-    // Remove javascript: protocol in href and src
-    $html = preg_replace('/\s+href\s*=\s*[\'"]\s*javascript:[^\'"]*[\'"]/i', ' href="#"', $html);
-    $html = preg_replace('/\s+src\s*=\s*[\'"]\s*javascript:[^\'"]*[\'"]/i', ' src=""', $html);
+    // Remove dangerous protocols in href/src (quoted and unquoted)
+    $html = preg_replace('/\s+href\s*=\s*(["\'])\s*(?:javascript|data|vbscript):[^"\']*\1/iu', ' href="#"', $html);
+    $html = preg_replace('/\s+href\s*=\s*(?:javascript|data|vbscript):[^>\s]+/iu', ' href="#"', $html);
+    $html = preg_replace('/\s+src\s*=\s*(["\'])\s*(?:javascript|data|vbscript):[^"\']*\1/iu', ' src=""', $html);
+    $html = preg_replace('/\s+src\s*=\s*(?:javascript|data|vbscript):[^>\s]+/iu', ' src=""', $html);
 
     return $html;
 }
@@ -146,18 +148,25 @@ function validateFileUpload($file, $allowedTypes = ['jpg', 'jpeg', 'png', 'gif',
 
         // Helper to convert size string to bytes
         $convertToBytes = function ($val) {
-            $val = trim($val);
-            $last = strtolower($val[strlen($val) - 1]);
-            $val = (int) $val;
-            switch ($last) {
-                case 'g':
-                    $val *= 1024;
-                case 'm':
-                    $val *= 1024;
-                case 'k':
-                    $val *= 1024;
+            $val = trim((string) $val);
+            if ($val === '') {
+                return 0;
             }
-            return $val;
+
+            if (!preg_match('/^(\d+)\s*([gmk])?$/i', $val, $matches)) {
+                return (int) $val;
+            }
+
+            $size = (int) $matches[1];
+            $unit = strtolower($matches[2] ?? '');
+            $multipliers = [
+                '' => 1,
+                'k' => 1024,
+                'm' => 1024 * 1024,
+                'g' => 1024 * 1024 * 1024
+            ];
+
+            return $size * ($multipliers[$unit] ?? 1);
         };
 
         $maxSize = min(

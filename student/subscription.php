@@ -612,7 +612,7 @@ require_once '../includes/header.php';
 
     <?php if (!$userSubscription && (($user['subscription_status'] ?? '') === 'active')): ?>
         <div class="alert alert-warning">
-            تم تفعيل اشتراكك لكن لم يتم مزامنته بالكامل بعد. يرجى إعادة المحاولة لاحقًا أو التواصل مع الإدارة.
+            Your subscription is active but synchronization is still in progress. Please try again shortly or contact support.
         </div>
     <?php endif; ?>
 

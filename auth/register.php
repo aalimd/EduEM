@@ -41,22 +41,49 @@ require_once __DIR__ . '/../includes/controllers/register_controller.php';
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: ['class', '[data-theme="dark"]'],
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            bg: '#0f172a',    // slate-900
+                            surface: '#1e293b', // slate-800
+                            border: '#334155',  // slate-700
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="../assets/css/dark-mode.css">
+    <script src="../assets/js/theme-core.js"></script>
     <style>
         body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%); }
-        .register-card { backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.85); }
+        [data-theme="dark"] body { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); }
+        .register-card { backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.85); transition: background-color 0.3s ease, border-color 0.3s ease; }
+        [data-theme="dark"] .register-card { background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(51, 65, 85, 0.5); }
         .brand-icon { background: linear-gradient(135deg, #1e40af, #3b82f6); }
         @keyframes pulse-ring { 0% { transform: scale(0.9); opacity: 1; } 100% { transform: scale(1.3); opacity: 0; } }
         .pulse-ring::before { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 3px solid rgba(59, 130, 246, 0.4); animation: pulse-ring 2s infinite; }
     </style>
 </head>
-<body class="min-h-screen flex items-center justify-center p-4">
-    <div class="register-card rounded-2xl shadow-xl w-full max-w-2xl p-8">
+<body class="min-h-screen flex items-center justify-center p-4 transition-colors duration-300 dark:bg-slate-900 dark:text-slate-100">
+    <!-- Theme Toggle -->
+    <div class="absolute top-4 right-4 z-50">
+        <button id="theme-toggle" class="p-3 rounded-full bg-white/80 dark:bg-slate-800/80 shadow-lg text-gray-800 dark:text-gray-200 hover:scale-105 transition-transform backdrop-blur-sm border border-gray-200 dark:border-slate-700">
+            <i class="fas fa-sun hidden dark:block text-amber-500 text-lg"></i>
+            <i class="fas fa-moon block dark:hidden text-slate-600 text-lg"></i>
+        </button>
+    </div>
+    <div class="register-card rounded-2xl shadow-xl w-full max-w-2xl p-8 dark:bg-slate-800 dark:border dark:border-slate-700">
         <div class="text-center mb-8">
             <div class="relative mx-auto brand-icon text-white w-16 h-16 rounded-full flex items-center justify-center mb-4 pulse-ring">
                 <i class="fas fa-user-plus text-2xl"></i>
             </div>
-            <h1 class="text-3xl font-bold text-gray-800">Create Account</h1>
-            <p class="text-gray-600 mt-2">Join our educational platform</p>
+            <h1 class="text-3xl font-bold text-gray-800 dark:text-white">Create Account</h1>
+            <p class="text-gray-600 dark:text-gray-400 mt-2">Join our educational platform</p>
         </div>
 
         <?php if ($success): ?>
@@ -148,7 +175,7 @@ require_once __DIR__ . '/../includes/controllers/register_controller.php';
                 <?php if ($subscriptionSystemEnabled): ?>
                     <!-- Subscription Plan Selection -->
                     <div class="mb-6">
-                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Choose Your Subscription Plan</h3>
+                        <h3 class="text-lg font-semibold text-gray-800 dark:text-white mb-4">Choose Your Subscription Plan</h3>
                         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                             <?php foreach ($plans as $plan): ?>
                                 <label class="relative">
@@ -158,7 +185,7 @@ require_once __DIR__ . '/../includes/controllers/register_controller.php';
                                            <?php echo !$allowRegistration ? 'disabled' : ''; ?>>
                                     <div class="p-4 border-2 border-gray-200 rounded-lg <?php echo $allowRegistration ? 'cursor-pointer hover:border-gray-300' : 'opacity-50 cursor-not-allowed'; ?> peer-checked:border-blue-500 peer-checked:bg-blue-50 transition-all duration-200">
                                         <div class="flex items-center justify-between mb-2">
-                                            <h4 class="font-semibold text-gray-800"><?php echo htmlspecialchars($plan['name'] ?? 'Unnamed Plan'); ?></h4>
+                                            <h4 class="font-semibold text-gray-800 dark:text-gray-200"><?php echo htmlspecialchars($plan['name'] ?? 'Unnamed Plan'); ?></h4>
                                             <div class="text-right">
                                                 <div class="text-2xl font-bold text-blue-600">
                                                     <?php
@@ -166,13 +193,13 @@ require_once __DIR__ . '/../includes/controllers/register_controller.php';
                                                     echo $plan['price'] > 0 ? formatCurrency($plan['price'], $displayCurrency) : 'FREE';
                                                     ?>
                                                 </div>
-                                                <div class="text-sm text-gray-500">
+                                                <div class="text-sm text-gray-500 dark:text-gray-400">
                                                     <?php echo $plan['duration_days'] == 365 ? 'per year' : ($plan['duration_days'] == 30 ? 'per month' : 'for ' . $plan['duration_days'] . ' days'); ?>
                                                 </div>
                                             </div>
                                         </div>
-                                        <p class="text-sm text-gray-600 mb-2"><?php echo htmlspecialchars($plan['description']); ?></p>
-                                        <div class="text-xs text-gray-500">
+                                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-2"><?php echo htmlspecialchars($plan['description']); ?></p>
+                                        <div class="text-xs text-gray-500 dark:text-gray-400">
                                             <strong>Features:</strong> <?php echo isset($plan['max_courses']) && $plan['max_courses'] !== null ? ($plan['max_courses'] == -1 ? 'Unlimited courses' : 'Up to ' . $plan['max_courses'] . ' courses') : 'Full access'; ?>
                                             <?php if ($plan['price'] > 0 && !$hasPaymentMethods): ?>
                                                 <br><span class="text-orange-600 font-medium">⚠️ Payment required - admin approval needed</span>
@@ -205,62 +232,62 @@ require_once __DIR__ . '/../includes/controllers/register_controller.php';
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                     <div>
-                        <label for="first_name" class="block text-sm font-medium text-gray-700 mb-1">First Name</label>
+                        <label for="first_name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">First Name</label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <i class="fas fa-user text-gray-400"></i>
                             </div>
-                            <input type="text" id="first_name" name="first_name" class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition <?php echo !$allowRegistration ? 'opacity-50 cursor-not-allowed' : ''; ?>" placeholder="Enter your first name" value="<?php echo isset($_POST['first_name']) ? htmlspecialchars($_POST['first_name']) : ''; ?>" <?php echo !$allowRegistration ? 'disabled' : 'required'; ?>>
+                            <input type="text" id="first_name" name="first_name" class="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400 <?php echo !$allowRegistration ? 'opacity-50 cursor-not-allowed' : ''; ?>" placeholder="Enter your first name" value="<?php echo isset($_POST['first_name']) ? htmlspecialchars($_POST['first_name']) : ''; ?>" <?php echo !$allowRegistration ? 'disabled' : 'required'; ?>>
                         </div>
                     </div>
 
                     <div>
-                        <label for="last_name" class="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
+                        <label for="last_name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Last Name</label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <i class="fas fa-user text-gray-400"></i>
                             </div>
-                            <input type="text" id="last_name" name="last_name" class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition <?php echo !$allowRegistration ? 'opacity-50 cursor-not-allowed' : ''; ?>" placeholder="Enter your last name" value="<?php echo isset($_POST['last_name']) ? htmlspecialchars($_POST['last_name']) : ''; ?>" <?php echo !$allowRegistration ? 'disabled' : 'required'; ?>>
+                            <input type="text" id="last_name" name="last_name" class="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400 <?php echo !$allowRegistration ? 'opacity-50 cursor-not-allowed' : ''; ?>" placeholder="Enter your last name" value="<?php echo isset($_POST['last_name']) ? htmlspecialchars($_POST['last_name']) : ''; ?>" <?php echo !$allowRegistration ? 'disabled' : 'required'; ?>>
                         </div>
                     </div>
 
                     <div>
-                        <label for="username" class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                        <label for="username" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Username</label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <i class="fas fa-user-tag text-gray-400"></i>
                             </div>
-                            <input type="text" id="username" name="username" class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition <?php echo !$allowRegistration ? 'opacity-50 cursor-not-allowed' : ''; ?>" placeholder="Choose a username" value="<?php echo isset($_POST['username']) ? htmlspecialchars($_POST['username']) : ''; ?>" <?php echo !$allowRegistration ? 'disabled' : 'required'; ?>>
+                            <input type="text" id="username" name="username" class="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400 <?php echo !$allowRegistration ? 'opacity-50 cursor-not-allowed' : ''; ?>" placeholder="Choose a username" value="<?php echo isset($_POST['username']) ? htmlspecialchars($_POST['username']) : ''; ?>" <?php echo !$allowRegistration ? 'disabled' : 'required'; ?>>
                         </div>
                     </div>
 
                     <div>
-                        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                        <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email Address</label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <i class="fas fa-envelope text-gray-400"></i>
                             </div>
-                            <input type="email" id="email" name="email" class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition <?php echo !$allowRegistration ? 'opacity-50 cursor-not-allowed' : ''; ?>" placeholder="Enter your email" value="<?php echo isset($_POST['email']) ? htmlspecialchars($_POST['email']) : ''; ?>" <?php echo !$allowRegistration ? 'disabled' : 'required'; ?>>
+                            <input type="email" id="email" name="email" class="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400 <?php echo !$allowRegistration ? 'opacity-50 cursor-not-allowed' : ''; ?>" placeholder="Enter your email" value="<?php echo isset($_POST['email']) ? htmlspecialchars($_POST['email']) : ''; ?>" <?php echo !$allowRegistration ? 'disabled' : 'required'; ?>>
                         </div>
                     </div>
 
                     <div>
-                        <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                        <label for="password" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Password</label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <i class="fas fa-lock text-gray-400"></i>
                             </div>
-                            <input type="password" id="password" name="password" class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition <?php echo !$allowRegistration ? 'opacity-50 cursor-not-allowed' : ''; ?>" placeholder="Create a password" <?php echo !$allowRegistration ? 'disabled' : 'required'; ?>>
+                            <input type="password" id="password" name="password" class="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400 <?php echo !$allowRegistration ? 'opacity-50 cursor-not-allowed' : ''; ?>" placeholder="Create a password" <?php echo !$allowRegistration ? 'disabled' : 'required'; ?>>
                         </div>
                     </div>
 
                     <div>
-                        <label for="confirm_password" class="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
+                        <label for="confirm_password" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Confirm Password</label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <i class="fas fa-lock text-gray-400"></i>
                             </div>
-                            <input type="password" id="confirm_password" name="confirm_password" class="w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition <?php echo !$allowRegistration ? 'opacity-50 cursor-not-allowed' : ''; ?>" placeholder="Confirm your password" <?php echo !$allowRegistration ? 'disabled' : 'required'; ?>>
+                            <input type="password" id="confirm_password" name="confirm_password" class="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400 <?php echo !$allowRegistration ? 'opacity-50 cursor-not-allowed' : ''; ?>" placeholder="Confirm your password" <?php echo !$allowRegistration ? 'disabled' : 'required'; ?>>
                         </div>
                     </div>
                 </div>
@@ -272,9 +299,9 @@ require_once __DIR__ . '/../includes/controllers/register_controller.php';
             </form>
         
             <div class="mt-6 text-center space-y-3">
-                <p class="text-sm text-gray-600">
+                <p class="text-sm text-gray-600 dark:text-gray-400">
                     Already have an account?
-                    <a href="login.php" class="text-blue-600 hover:text-blue-800 font-medium">Sign in</a>
+                    <a href="login.php" class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium">Sign in</a>
                 </p>
                 <div class="pt-2">
                     <a href="../index.php" class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-gray-700 to-gray-800 hover:from-gray-800 hover:to-gray-900 text-white font-semibold rounded-xl transition duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
@@ -286,4 +313,20 @@ require_once __DIR__ . '/../includes/controllers/register_controller.php';
         <?php endif; ?>
     </div>
 </body>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Theme Toggle Logic
+            const themeBtn = document.getElementById('theme-toggle');
+            themeBtn?.addEventListener('click', () => {
+                if (window.EduTheme && typeof window.EduTheme.toggle === 'function') {
+                    window.EduTheme.toggle(true);
+                }
+            });
+            
+            // Initialize theme
+            if (window.EduTheme) {
+                window.EduTheme.init();
+            }
+        });
+    </script>
 </html>

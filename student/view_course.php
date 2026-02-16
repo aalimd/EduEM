@@ -377,7 +377,7 @@ $pageTitle = htmlspecialchars($course['title']);
                     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
                     formData.append('csrf_token', csrfToken);
 
-                    fetch('update_progress.php', {
+                    fetch('mark_complete.php', {
                         method: 'POST',
                         body: formData,
                         headers: { 'X-Requested-With': 'XMLHttpRequest' }

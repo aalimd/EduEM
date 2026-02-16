@@ -4,6 +4,10 @@
  * Comprehensive logging for user and system activities
  */
 
+if (!function_exists('getClientIP')) {
+    require_once __DIR__ . '/security.php';
+}
+
 class AuditLog {
     private static $db = null;
 
@@ -61,7 +65,15 @@ class AuditLog {
             $oldValuesJson = $oldValues ? json_encode($oldValues) : null;
             $newValuesJson = $newValues ? json_encode($newValues) : null;
 
-            $ipAddress = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? null;
+            // Default to REMOTE_ADDR; only trust forwarded headers from configured proxies.
+            $ipAddress = $_SERVER['REMOTE_ADDR'] ?? null;
+            if (function_exists('getClientIP') && class_exists('EnvLoader')) {
+                $trustedProxiesRaw = (string) EnvLoader::get('TRUSTED_PROXIES', '');
+                $trustedProxies = array_filter(array_map('trim', explode(',', $trustedProxiesRaw)));
+                if (!empty($trustedProxies) && $ipAddress !== null && in_array($ipAddress, $trustedProxies, true)) {
+                    $ipAddress = getClientIP();
+                }
+            }
             $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? null;
 
             $stmt->execute([

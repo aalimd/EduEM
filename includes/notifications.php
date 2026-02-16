@@ -407,6 +407,7 @@ class NotificationManager {
                 DELETE FROM notifications
                 WHERE expires_at IS NOT NULL AND expires_at <= NOW()
             ");
+            $stmt->execute();
             return $stmt->rowCount();
         } catch (Exception $e) {
             error_log("Failed to clean expired notifications: " . $e->getMessage());

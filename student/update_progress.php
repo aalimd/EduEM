@@ -11,9 +11,8 @@ header("Cache-Control: post-check=0, pre-check=0", false);
 // Start output buffering to catch any unwanted output
 ob_start();
 
-// Suppress any warnings/notices that might be output
-error_reporting(E_ALL & ~E_WARNING & ~E_NOTICE & ~E_DEPRECATED);
-// Error reporting handled by error_handler.php
+// Keep runtime error visibility consistent with global error handler configuration
+error_reporting(E_ALL);
 
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../includes/api_response.php';

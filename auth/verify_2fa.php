@@ -220,15 +220,45 @@ try {
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: ['class', '[data-theme="dark"]'],
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            bg: '#0f172a',    // slate-900
+                            surface: '#1e293b', // slate-800
+                            border: '#334155',  // slate-700
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="../assets/css/dark-mode.css">
+    <script src="../assets/js/theme-core.js"></script>
     <style>
         body {
             font-family: 'Inter', sans-serif;
             background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
         }
 
+        [data-theme="dark"] body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+
         .verify-card {
             backdrop-filter: blur(10px);
             background: rgba(255, 255, 255, 0.85);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        [data-theme="dark"] .verify-card {
+            background: rgba(30, 41, 59, 0.85);
+            /* slate-800 opacity 0.85 */
+            border: 1px solid rgba(51, 65, 85, 0.5);
+            /* slate-700 */
         }
 
         .code-input {
@@ -265,7 +295,16 @@ try {
     </style>
 </head>
 
-<body class="min-h-screen flex items-center justify-center p-4">
+<body
+    class="min-h-screen flex items-center justify-center p-4 transition-colors duration-300 dark:bg-slate-900 dark:text-slate-100">
+    <!-- Theme Toggle -->
+    <div class="absolute top-4 right-4 z-50">
+        <button id="theme-toggle"
+            class="p-3 rounded-full bg-white/80 dark:bg-slate-800/80 shadow-lg text-gray-800 dark:text-gray-200 hover:scale-105 transition-transform backdrop-blur-sm border border-gray-200 dark:border-slate-700">
+            <i class="fas fa-sun hidden dark:block text-amber-500 text-lg"></i>
+            <i class="fas fa-moon block dark:hidden text-slate-600 text-lg"></i>
+        </button>
+    </div>
     <div class="verify-card rounded-2xl shadow-xl w-full max-w-md p-8">
         <!-- Header -->
         <div class="text-center mb-8">
@@ -273,10 +312,10 @@ try {
                 class="relative mx-auto shield-icon text-white w-16 h-16 rounded-full flex items-center justify-center mb-4 pulse-ring">
                 <i class="fas fa-shield-alt text-2xl"></i>
             </div>
-            <h1 class="text-2xl font-bold text-gray-800">Two-Factor Verification</h1>
-            <p class="text-gray-500 mt-2 text-sm">
+            <h1 class="text-2xl font-bold text-gray-800 dark:text-white">Two-Factor Verification</h1>
+            <p class="text-gray-500 dark:text-gray-400 mt-2 text-sm">
                 Enter the 6-digit code sent to<br>
-                <span class="font-semibold text-gray-700">
+                <span class="font-semibold text-gray-700 dark:text-gray-300">
                     <?php echo htmlspecialchars($maskedEmail); ?>
                 </span>
             </p>
@@ -316,10 +355,11 @@ try {
         <form method="POST" autocomplete="off" id="verifyForm">
             <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
             <div class="mb-6">
-                <label for="verification_code" class="block text-sm font-medium text-gray-700 mb-2">Verification
+                <label for="verification_code"
+                    class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Verification
                     Code</label>
                 <input type="text" id="verification_code" name="verification_code"
-                    class="code-input w-full py-4 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
+                    class="code-input w-full py-4 border-2 border-gray-200 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400"
                     placeholder="000000" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" required autofocus>
                 <p class="text-xs text-gray-400 mt-2 text-center">
                     <i class="fas fa-clock mr-1"></i>
@@ -337,12 +377,15 @@ try {
 
         <!-- Actions -->
         <div class="mt-6 text-center space-y-3">
-            <p class="text-sm text-gray-600">
+            <p class="text-sm text-gray-600 dark:text-gray-400">
                 Didn't receive the code?
-                <a href="?resend=1" class="text-blue-600 hover:text-blue-800 font-medium">Resend Code</a>
+                <a href="?resend=1"
+                    class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium">Resend
+                    Code</a>
             </p>
-            <p class="text-sm text-gray-500">
-                <a href="login.php" class="text-gray-500 hover:text-gray-700">
+            <p class="text-sm text-gray-500 dark:text-gray-400">
+                <a href="login.php"
+                    class="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300">
                     <i class="fas fa-arrow-left mr-1"></i>Back to Login
                 </a>
             </p>
@@ -369,6 +412,21 @@ try {
             this.value = digits;
             if (digits.length === 6) {
                 setTimeout(() => document.getElementById('verifyForm').submit(), 200);
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Theme Toggle Logic
+            const themeBtn = document.getElementById('theme-toggle');
+            themeBtn?.addEventListener('click', () => {
+                if (window.EduTheme && typeof window.EduTheme.toggle === 'function') {
+                    window.EduTheme.toggle(true);
+                }
+            });
+
+            // Initialize theme
+            if (window.EduTheme) {
+                window.EduTheme.init();
             }
         });
     </script>
