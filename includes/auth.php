@@ -75,6 +75,326 @@ function checkMaintenanceMode()
     }
 }
 
+/**
+ * Beta acknowledgement helpers
+ * Server-side, per-user acknowledgement gate shown after login.
+ */
+if (!function_exists('betaAckIsTruthy')) {
+    function betaAckIsTruthy($value)
+    {
+        $normalized = strtolower(trim((string) $value));
+        return in_array($normalized, ['1', 'true', 'yes', 'on'], true);
+    }
+}
+
+if (!function_exists('getAppBasePathPrefix')) {
+    function getAppBasePathPrefix()
+    {
+        $base = '';
+        if (function_exists('getAppBasePath')) {
+            $base = (string) getAppBasePath();
+        }
+        $base = '/' . trim($base, '/');
+        return $base === '/' ? '' : $base;
+    }
+}
+
+if (!function_exists('buildAppPath')) {
+    function buildAppPath($path)
+    {
+        return getAppBasePathPrefix() . '/' . ltrim((string) $path, '/');
+    }
+}
+
+if (!function_exists('getRoleDashboardPath')) {
+    function getRoleDashboardPath($role)
+    {
+        $role = strtolower((string) $role);
+        $dashboards = [
+            'admin' => 'admin/dashboard.php',
+            'instructor' => 'instructor/dashboard.php',
+            'supervisor' => 'supervisor/dashboard.php',
+            'mentor' => 'mentor/dashboard.php',
+            'student' => 'student/dashboard.php'
+        ];
+        return buildAppPath($dashboards[$role] ?? 'student/dashboard.php');
+    }
+}
+
+if (!function_exists('getBetaAcknowledgementPath')) {
+    function getBetaAcknowledgementPath()
+    {
+        return buildAppPath('auth/beta_acknowledgement.php');
+    }
+}
+
+if (!function_exists('getBetaAcknowledgementKey')) {
+    function getBetaAcknowledgementKey()
+    {
+        return 'beta_notice';
+    }
+}
+
+if (!function_exists('getBetaAcknowledgementVersion')) {
+    function getBetaAcknowledgementVersion()
+    {
+        $version = trim((string) EnvLoader::get('BETA_ACK_VERSION', '2026.1'));
+        return $version !== '' ? $version : '2026.1';
+    }
+}
+
+if (!function_exists('isBetaAcknowledgementRequired')) {
+    function isBetaAcknowledgementRequired()
+    {
+        $env = EnvLoader::get('BETA_ACK_REQUIRED', null);
+        if ($env !== null && $env !== '') {
+            return betaAckIsTruthy($env);
+        }
+
+        if (function_exists('getSystemSetting')) {
+            $setting = getSystemSetting('beta_ack_required', null);
+            if ($setting !== null) {
+                return betaAckIsTruthy($setting);
+            }
+        }
+
+        return true;
+    }
+}
+
+if (!function_exists('isBetaAcknowledgementBypassPath')) {
+    function isBetaAcknowledgementBypassPath()
+    {
+        $script = basename((string) ($_SERVER['SCRIPT_FILENAME'] ?? ($_SERVER['PHP_SELF'] ?? '')));
+        return $script === 'beta_acknowledgement.php';
+    }
+}
+
+if (!function_exists('ensureUserAcknowledgementsTable')) {
+    function ensureUserAcknowledgementsTable($db)
+    {
+        static $initialized = false;
+        if ($initialized) {
+            return true;
+        }
+        if (!$db) {
+            return false;
+        }
+
+        try {
+            $db->exec("
+                CREATE TABLE IF NOT EXISTS user_acknowledgements (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    user_id INT NOT NULL,
+                    ack_key VARCHAR(100) NOT NULL,
+                    ack_version VARCHAR(50) NOT NULL,
+                    acknowledged_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    ip_address VARCHAR(45) DEFAULT NULL,
+                    user_agent VARCHAR(255) DEFAULT NULL,
+                    UNIQUE KEY uniq_user_ack (user_id, ack_key, ack_version),
+                    KEY idx_ack_key (ack_key)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+            ");
+            $initialized = true;
+            return true;
+        } catch (Exception $e) {
+            error_log('Failed to ensure user_acknowledgements table: ' . $e->getMessage());
+            return false;
+        }
+    }
+}
+
+if (!function_exists('usersSharedAccountColumnExists')) {
+    function usersSharedAccountColumnExists($db, $forceRefresh = false)
+    {
+        static $cached = null;
+        if (!$forceRefresh && $cached !== null) {
+            return $cached;
+        }
+        if (!$db) {
+            return false;
+        }
+        try {
+            $stmt = $db->query("SHOW COLUMNS FROM users LIKE 'is_shared_account'");
+            $cached = (bool) $stmt->fetch(PDO::FETCH_ASSOC);
+            return $cached;
+        } catch (Exception $e) {
+            error_log('Error checking is_shared_account column: ' . $e->getMessage());
+            return false;
+        }
+    }
+}
+
+if (!function_exists('ensureUsersSharedAccountColumn')) {
+    function ensureUsersSharedAccountColumn($db)
+    {
+        if (usersSharedAccountColumnExists($db)) {
+            return true;
+        }
+        if (!$db) {
+            return false;
+        }
+        try {
+            $db->exec("ALTER TABLE users ADD COLUMN is_shared_account TINYINT(1) NOT NULL DEFAULT 0 AFTER role");
+            return usersSharedAccountColumnExists($db, true);
+        } catch (Exception $e) {
+            error_log('Failed to ensure is_shared_account column: ' . $e->getMessage());
+            return usersSharedAccountColumnExists($db, true);
+        }
+    }
+}
+
+if (!function_exists('isSharedAccountUser')) {
+    function isSharedAccountUser($userId = null)
+    {
+        $userId = (int) ($userId ?? ($_SESSION['user_id'] ?? 0));
+        if ($userId <= 0) {
+            return false;
+        }
+
+        $sessionUserId = (int) ($_SESSION['user_id'] ?? 0);
+        if (
+            $sessionUserId > 0
+            && $sessionUserId === $userId
+            && isset($_SESSION['is_shared_account'])
+        ) {
+            return (int) $_SESSION['is_shared_account'] === 1;
+        }
+
+        try {
+            $db = getDB();
+            if (!$db || !ensureUsersSharedAccountColumn($db)) {
+                return false;
+            }
+            $stmt = $db->prepare("SELECT is_shared_account FROM users WHERE id = ? LIMIT 1");
+            $stmt->execute([$userId]);
+            $isShared = (int) $stmt->fetchColumn() === 1;
+            if ($sessionUserId === $userId) {
+                $_SESSION['is_shared_account'] = $isShared ? 1 : 0;
+            }
+            return $isShared;
+        } catch (Exception $e) {
+            error_log('Error checking shared account flag: ' . $e->getMessage());
+            return false;
+        }
+    }
+}
+
+if (!function_exists('hasUserAcknowledgedBetaNotice')) {
+    function hasUserAcknowledgedBetaNotice($userId)
+    {
+        if (!isBetaAcknowledgementRequired()) {
+            return true;
+        }
+
+        $userId = (int) $userId;
+        if ($userId <= 0) {
+            return false;
+        }
+
+        if (isSharedAccountUser($userId)) {
+            return !empty($_SESSION['beta_ack_session_accepted']);
+        }
+
+        try {
+            $db = getDB();
+            if (!$db || !ensureUserAcknowledgementsTable($db)) {
+                return false;
+            }
+
+            $stmt = $db->prepare("
+                SELECT 1
+                FROM user_acknowledgements
+                WHERE user_id = ?
+                AND ack_key = ?
+                AND ack_version = ?
+                LIMIT 1
+            ");
+            $stmt->execute([$userId, getBetaAcknowledgementKey(), getBetaAcknowledgementVersion()]);
+            return (bool) $stmt->fetchColumn();
+        } catch (Exception $e) {
+            error_log('Error checking beta acknowledgement: ' . $e->getMessage());
+            return false;
+        }
+    }
+}
+
+if (!function_exists('recordUserBetaAcknowledgement')) {
+    function recordUserBetaAcknowledgement($userId)
+    {
+        $userId = (int) $userId;
+        if ($userId <= 0) {
+            return false;
+        }
+
+        if (isSharedAccountUser($userId)) {
+            $_SESSION['beta_ack_session_accepted'] = 1;
+            return true;
+        }
+
+        try {
+            $db = getDB();
+            if (!$db || !ensureUserAcknowledgementsTable($db)) {
+                return false;
+            }
+
+            $stmt = $db->prepare("
+                INSERT INTO user_acknowledgements (user_id, ack_key, ack_version, ip_address, user_agent)
+                VALUES (?, ?, ?, ?, ?)
+                ON DUPLICATE KEY UPDATE
+                    acknowledged_at = NOW(),
+                    ip_address = VALUES(ip_address),
+                    user_agent = VALUES(user_agent)
+            ");
+            return $stmt->execute([
+                $userId,
+                getBetaAcknowledgementKey(),
+                getBetaAcknowledgementVersion(),
+                (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+                substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 255)
+            ]);
+        } catch (Exception $e) {
+            error_log('Error recording beta acknowledgement: ' . $e->getMessage());
+            return false;
+        }
+    }
+}
+
+if (!function_exists('enforceBetaAcknowledgementGate')) {
+    function enforceBetaAcknowledgementGate($userId, $isAjax = false, $nextUrl = null)
+    {
+        if (!isBetaAcknowledgementRequired() || isBetaAcknowledgementBypassPath()) {
+            return;
+        }
+
+        $userId = (int) $userId;
+        if ($userId <= 0 || hasUserAcknowledgedBetaNotice($userId)) {
+            return;
+        }
+
+        if (is_string($nextUrl) && $nextUrl !== '') {
+            $_SESSION['beta_ack_redirect_after'] = $nextUrl;
+        } elseif (!empty($_SERVER['REQUEST_URI'])) {
+            $_SESSION['beta_ack_redirect_after'] = (string) $_SERVER['REQUEST_URI'];
+        }
+
+        $redirectTarget = getBetaAcknowledgementPath();
+        if ($isAjax) {
+            header('Content-Type: application/json');
+            http_response_code(403);
+            echo json_encode([
+                'success' => false,
+                'message' => 'Acknowledgement required.',
+                'redirect' => $redirectTarget
+            ]);
+            exit;
+        }
+
+        header('Location: ' . $redirectTarget);
+        exit;
+    }
+}
+
 function requireLogin()
 {
     // Check maintenance mode first (before login check)
@@ -86,9 +406,11 @@ function requireLogin()
         error_log("Session data: " . print_r($_SESSION, true));
     }
 
+    $isAjax = !empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) == 'xmlhttprequest';
+
     if (!SessionManager::isLoggedIn()) {
         // Handle AJAX requests
-        if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) == 'xmlhttprequest') {
+        if ($isAjax) {
             header('Content-Type: application/json');
             http_response_code(401);
             echo json_encode(['success' => false, 'message' => 'Session expired. Please login again.', 'redirect' => '../auth/login.php']);
@@ -104,6 +426,8 @@ function requireLogin()
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && function_exists('requireCSRFToken')) {
         requireCSRFToken();
     }
+
+    enforceBetaAcknowledgementGate((int) ($_SESSION['user_id'] ?? 0), $isAjax, $_SERVER['REQUEST_URI'] ?? null);
 }
 
 function requireFullActivation()
@@ -117,9 +441,11 @@ function requireFullActivation()
     }
 
     // CRITICAL: Check login first - NO EXCEPTIONS
+    $isAjax = !empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) == 'xmlhttprequest';
+
     if (!SessionManager::isLoggedIn()) {
         // Handle AJAX requests
-        if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) == 'xmlhttprequest') {
+        if ($isAjax) {
             header('Content-Type: application/json');
             http_response_code(401);
             echo json_encode(['success' => false, 'message' => 'Session expired. Please login again.', 'redirect' => '../auth/login.php']);
@@ -153,8 +479,6 @@ function requireFullActivation()
 
             // Determine redirect target and perform necessary session updates
             $redirectTarget = '../auth/verify_email.php'; // Default fallback
-            $isAjax = !empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) == 'xmlhttprequest';
-
             $userId = $_SESSION['user_id'];
             $db = getDB();
 
@@ -243,6 +567,8 @@ function requireFullActivation()
             error_log("requireFullActivation: User " . $_SESSION['user_id'] . " is fully activated - allowing access");
         }
 
+        enforceBetaAcknowledgementGate((int) ($_SESSION['user_id'] ?? 0), $isAjax, $_SERVER['REQUEST_URI'] ?? null);
+
     } catch (Exception $e) {
         // CRITICAL: ANY error forces verification
         if (EnvLoader::isDebug()) {
@@ -270,12 +596,19 @@ if (SessionManager::isLoggedIn() && isset($_SESSION['role'])) {
 
     // Only redirect if on home page
     if (($currentScript === 'index.php' || $currentScript === 'index.html') && $currentDir === '/') {
+        $userId = (int) ($_SESSION['user_id'] ?? 0);
+        if ($userId > 0 && isBetaAcknowledgementRequired() && !hasUserAcknowledgedBetaNotice($userId)) {
+            $_SESSION['beta_ack_redirect_after'] = getRoleDashboardPath($_SESSION['role'] ?? 'student');
+            header('Location: ' . getBetaAcknowledgementPath());
+            exit;
+        }
+
         $redirects = [
-            'admin' => 'admin/dashboard.php',
-            'instructor' => 'instructor/dashboard.php',
-            'supervisor' => 'supervisor/dashboard.php',
-            'mentor' => 'mentor/dashboard.php',
-            'student' => 'student/dashboard.php'
+            'admin' => getRoleDashboardPath('admin'),
+            'instructor' => getRoleDashboardPath('instructor'),
+            'supervisor' => getRoleDashboardPath('supervisor'),
+            'mentor' => getRoleDashboardPath('mentor'),
+            'student' => getRoleDashboardPath('student')
         ];
 
         if (isset($redirects[$_SESSION['role']])) {

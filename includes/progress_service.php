@@ -39,6 +39,13 @@ class ProgressService
                 ];
             }
 
+            if (!$this->hasCourseAccess((int) $userId, (int) $courseId)) {
+                return [
+                    'success' => false,
+                    'message' => 'Active subscription required for this course.'
+                ];
+            }
+
             // Check if enrollment exists
             $stmt = $this->db->prepare("
                 SELECT id, completion_status 
@@ -422,6 +429,18 @@ class ProgressService
             return ['passed' => false, 'message' => 'Error verifying assessment status.'];
         }
     }
+
+    /**
+     * Validate that the user is still entitled to access this course.
+     */
+    private function hasCourseAccess($userId, $courseId)
+    {
+        if (!function_exists('hasAccessToCourse')) {
+            return false;
+        }
+        return hasAccessToCourse((int) $userId, (int) $courseId);
+    }
+
     /**
      * Reset and unenroll a user from a course
      * This deletes all progress, assessment attempts, certificates, and the enrollment record.

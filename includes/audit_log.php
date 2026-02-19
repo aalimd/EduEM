@@ -12,6 +12,26 @@ class AuditLog {
     private static $db = null;
 
     /**
+     * Normalize values before binding to PDO to avoid array-to-string warnings.
+     */
+    private static function normalizeDbParam($value) {
+        if ($value === null || is_scalar($value)) {
+            return $value;
+        }
+
+        if (is_array($value) || is_object($value)) {
+            $encoded = json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            return $encoded !== false ? $encoded : null;
+        }
+
+        if (is_resource($value)) {
+            return null;
+        }
+
+        return (string) $value;
+    }
+
+    /**
      * Initialize audit system
      */
     public static function init() {
@@ -77,16 +97,16 @@ class AuditLog {
             $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? null;
 
             $stmt->execute([
-                $userId,
-                $action,
-                $resourceType,
-                $resourceId,
-                $detailsJson,
-                $oldValuesJson,
-                $newValuesJson,
-                $ipAddress,
-                $userAgent,
-                $severity
+                self::normalizeDbParam($userId),
+                self::normalizeDbParam($action),
+                self::normalizeDbParam($resourceType),
+                self::normalizeDbParam($resourceId),
+                self::normalizeDbParam($detailsJson),
+                self::normalizeDbParam($oldValuesJson),
+                self::normalizeDbParam($newValuesJson),
+                self::normalizeDbParam($ipAddress),
+                self::normalizeDbParam($userAgent),
+                self::normalizeDbParam($severity)
             ]);
 
         } catch (Exception $e) {

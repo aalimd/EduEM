@@ -1,5 +1,6 @@
 <?php
 require_once '../includes/auth.php';
+require_once '../includes/html_sanitizer.php';
 
 $pageTitle = 'Edit Course Content';
 
@@ -84,24 +85,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_content'])) {
     } else {
         $newContent = $_POST['course_content'] ?? '';
 
-        // Sanitize: strip dangerous tags and PHP code
-        $newContent = strip_tags($newContent, '<p><br><strong><em><u><h1><h2><h3><h4><h5><h6><ul><ol><li><a><img><table><tr><td><th><thead><tbody><div><span>');
-
-        // SECURITY FIX: Remove dangerous event handlers and javascript: URLs to prevent XSS
-        // Remove all on* attributes (onclick, onerror, onload, onmouseover, etc.)
-        $newContent = preg_replace('/\s+on\w+\s*=\s*(["\'])[^"\']*\1/i', '', $newContent);
-        $newContent = preg_replace('/\s+on\w+\s*=\s*[^\s>]*/i', '', $newContent);
-
-        // Remove javascript: and data: URLs from href and src attributes
-        $newContent = preg_replace('/href\s*=\s*(["\'])javascript:[^"\']*\1/i', 'href=$1#$1', $newContent);
-        $newContent = preg_replace('/src\s*=\s*(["\'])javascript:[^"\']*\1/i', 'src=$1#$1', $newContent);
-        $newContent = preg_replace('/href\s*=\s*(["\'])data:[^"\']*\1/i', 'href=$1#$1', $newContent);
-        $newContent = preg_replace('/src\s*=\s*(["\'])data:[^"\']*\1/i', 'src=$1#$1', $newContent);
-
-        // SECURITY FIX: Remove any PHP code to prevent RCE
-        $newContent = preg_replace('/<\?php.*?\?>/s', '', $newContent);
-        $newContent = preg_replace('/<\?=.*?\?>/s', '', $newContent);
-        $newContent = preg_replace('/<\?.*?\?>/s', '', $newContent);
+        // Sanitize HTML before storing.
+        $newContent = sanitizeCourseHtmlContent($newContent);
 
         try {
             // Update database with new content instead of writing to file

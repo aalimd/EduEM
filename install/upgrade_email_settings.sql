@@ -21,7 +21,7 @@ UPDATE system_settings
 SET setting_value = 'emailapikey'
 WHERE setting_key = 'smtp_username';
 UPDATE system_settings
-SET setting_value = 'wSsVR60krhD3DakszzOpc71qnlpWAginFRkoi1rw7n+uSvrC88dvnkWYVw71SvYXGGVqQjob8rspkUsCgDtf3twlzVxWCCiF9mqRe1U4J3x17qnvhDzIXG5flBKOJYwLzwlun2hpEsAr+g=='
+SET setting_value = 'YOUR_ZEPTOMAIL_API_KEY_HERE'
 WHERE setting_key = 'smtp_password';
 UPDATE system_settings
 SET setting_value = 'tls'
@@ -37,14 +37,14 @@ UPDATE system_settings
 SET setting_value = 'emailapikey'
 WHERE setting_key = 'mail_username';
 UPDATE system_settings
-SET setting_value = 'wSsVR60krhD3DakszzOpc71qnlpWAginFRkoi1rw7n+uSvrC88dvnkWYVw71SvYXGGVqQjob8rspkUsCgDtf3twlzVxWCCiF9mqRe1U4J3x17qnvhDzIXG5flBKOJYwLzwlun2hpEsAr+g=='
+SET setting_value = 'YOUR_ZEPTOMAIL_API_KEY_HERE'
 WHERE setting_key = 'mail_password';
 UPDATE system_settings
 SET setting_value = 'tls'
 WHERE setting_key = 'mail_encryption';
 -- Update From Address
 UPDATE system_settings
-SET setting_value = 'noreply@aalimd.com'
+SET setting_value = 'noreply@aamd.sa'
 WHERE setting_key = 'from_email';
 -- Verify Changes
 SELECT setting_key,

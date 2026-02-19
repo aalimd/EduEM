@@ -87,6 +87,14 @@ if ($user) {
         ");
         $stmt->execute([$user['id']]);
         $recentCourses = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        if (function_exists('hasAccessToCourse')) {
+            $recentCourses = array_values(array_filter($recentCourses, function ($course) use ($user) {
+                return hasAccessToCourse((int) $user['id'], (int) ($course['id'] ?? 0));
+            }));
+            if (count($recentCourses) > 5) {
+                $recentCourses = array_slice($recentCourses, 0, 5);
+            }
+        }
 
         // Get certificates count
         try {
@@ -835,7 +843,7 @@ foreach ($courseProgressData as $item) {
                     <i class="fas fa-book-open text-gray-300"></i>
                     <h4 class="text-lg font-medium text-gray-700 mb-2">No Courses Yet</h4>
                     <p class="mb-4">Start your learning journey by enrolling in a course!</p>
-                    <a href="../index.php"
+                    <a href="courses.php"
                         class="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">
                         <i class="fas fa-search mr-2"></i> Browse Courses
                     </a>

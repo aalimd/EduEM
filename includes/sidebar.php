@@ -66,6 +66,7 @@ $menus['admin'] = [
     ['type' => 'link', 'title' => 'Course Access', 'icon' => 'fas fa-lock-open', 'link' => 'admin/course_access.php'],
     ['type' => 'link', 'title' => 'Course Buttons', 'icon' => 'fas fa-mouse-pointer', 'link' => 'admin/course_buttons.php'],
     ['type' => 'link', 'title' => 'Subscriptions', 'icon' => 'fas fa-crown', 'link' => 'admin/subscriptions.php'],
+    ['type' => 'link', 'title' => 'Control Center', 'icon' => 'fas fa-layer-group', 'link' => 'admin/subscription_control_center.php'],
     ['type' => 'link', 'title' => 'Reports', 'icon' => 'fas fa-file-alt', 'link' => 'admin/reports.php'],
 
     ['type' => 'header', 'title' => 'System Tools'],
@@ -233,7 +234,7 @@ $currentMenu = $menus[$role] ?? $menus['student'];
     <div class="hidden md:block h-6 w-full sidebar-collapsed-spacer" style="display: none;"></div>
 
     <!-- Menu Items (Scrollable Area) -->
-    <nav class="flex-1 overflow-y-auto custom-scrollbar px-3 pb-4 space-y-1">
+    <nav class="flex-1 overflow-y-auto custom-scrollbar px-3 py-4 space-y-1">
         <?php foreach ($currentMenu as $index => $item): ?>
 
             <?php if (isset($item['type']) && $item['type'] === 'header'): ?>

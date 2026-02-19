@@ -42,6 +42,7 @@ if (!$userData) {
                     $firstName = trim($_POST['first_name']);
                     $lastName = trim($_POST['last_name']);
                     $role = $_POST['role'];
+                    $accountType = $_POST['account_type'] ?? ((($userData['is_shared_account'] ?? 0) ? 'shared' : 'normal'));
                     $isActive = isset($_POST['is_active']) ? 1 : 0;
                     $emailVerified = isset($_POST['email_verified']) ? 1 : 0;
                     $adminApproved = isset($_POST['admin_approved']) ? 1 : 0;
@@ -60,6 +61,11 @@ if (!$userData) {
                     if (!in_array($role, $allowedRoles, true)) {
                         throw new Exception('Invalid role specified');
                     }
+                    $allowedAccountTypes = ['normal', 'shared'];
+                    if (!in_array($accountType, $allowedAccountTypes, true)) {
+                        throw new Exception('Invalid account type specified');
+                    }
+                    $isSharedAccount = $accountType === 'shared' ? 1 : 0;
 
                     // Check if username or email already exists (excluding current user)
                     $stmt = $db->prepare("SELECT id FROM users WHERE (username = ? OR email = ?) AND id != ?");
@@ -69,13 +75,29 @@ if (!$userData) {
                     }
 
                     // Update user
-                    $stmt = $db->prepare("
-                        UPDATE users
-                        SET username = ?, email = ?, first_name = ?, last_name = ?, role = ?, is_active = ?, email_verified = ?, admin_approved = ?,
-                            can_change_email = ?, can_change_password = ?, updated_at = NOW()
-                        WHERE id = ?
-                    ");
-                    $stmt->execute([$username, $email, $firstName, $lastName, $role, $isActive, $emailVerified, $adminApproved, $canChangeEmail, $canChangePassword, $userId]);
+                    $sharedColumnAvailable = function_exists('ensureUsersSharedAccountColumn')
+                        ? ensureUsersSharedAccountColumn($db)
+                        : false;
+                    if (!$sharedColumnAvailable && $isSharedAccount === 1) {
+                        throw new Exception('Shared account type is unavailable until database migration is applied.');
+                    }
+                    if ($sharedColumnAvailable) {
+                        $stmt = $db->prepare("
+                            UPDATE users
+                            SET username = ?, email = ?, first_name = ?, last_name = ?, role = ?, is_shared_account = ?, is_active = ?, email_verified = ?, admin_approved = ?,
+                                can_change_email = ?, can_change_password = ?, updated_at = NOW()
+                            WHERE id = ?
+                        ");
+                        $stmt->execute([$username, $email, $firstName, $lastName, $role, $isSharedAccount, $isActive, $emailVerified, $adminApproved, $canChangeEmail, $canChangePassword, $userId]);
+                    } else {
+                        $stmt = $db->prepare("
+                            UPDATE users
+                            SET username = ?, email = ?, first_name = ?, last_name = ?, role = ?, is_active = ?, email_verified = ?, admin_approved = ?,
+                                can_change_email = ?, can_change_password = ?, updated_at = NOW()
+                            WHERE id = ?
+                        ");
+                        $stmt->execute([$username, $email, $firstName, $lastName, $role, $isActive, $emailVerified, $adminApproved, $canChangeEmail, $canChangePassword, $userId]);
+                    }
 
                     // Log the action
                     require_once '../includes/audit_log.php';
@@ -214,6 +236,14 @@ require_once '../includes/header.php';
                     <option value="mentor" <?php echo $userData['role'] === 'mentor' ? 'selected' : ''; ?>>Mentor</option>
                     <option value="supervisor" <?php echo $userData['role'] === 'supervisor' ? 'selected' : ''; ?>>Supervisor</option>
                     <option value="admin" <?php echo $userData['role'] === 'admin' ? 'selected' : ''; ?>>Admin</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Account Type</label>
+                <select name="account_type" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                    <option value="normal" <?php echo empty($userData['is_shared_account']) ? 'selected' : ''; ?>>Normal</option>
+                    <option value="shared" <?php echo !empty($userData['is_shared_account']) ? 'selected' : ''; ?>>Shared</option>
                 </select>
             </div>
 

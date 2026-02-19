@@ -326,27 +326,27 @@
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100">
     <!-- Disclaimer Modal (Blocking) -->
     <div id="disclaimer-modal"
-        class="fixed inset-0 bg-slate-900 flex items-center justify-center p-4 z-[9999] hidden transition-opacity duration-300">
+        class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 z-[9999] hidden transition-opacity duration-300">
         <div id="disclaimer-modal-content"
-            class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-lg p-8 text-center border border-slate-200 dark:border-slate-700 relative overflow-hidden transform scale-95 opacity-0 transition-all duration-300">
+            class="bg-white/95 dark:bg-slate-900/95 rounded-2xl shadow-2xl w-full max-w-lg p-8 text-center border border-sky-100/80 dark:border-sky-900/40 relative overflow-hidden transform scale-95 opacity-0 transition-all duration-300">
             <div
-                class="w-16 h-16 mx-auto mb-4 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center animate-pulse">
-                <i class="fas fa-exclamation-triangle text-3xl text-red-600 dark:text-red-500"></i>
+                class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-sky-100 to-indigo-100 dark:from-sky-900/40 dark:to-indigo-900/40 flex items-center justify-center">
+                <i class="fas fa-circle-info text-3xl text-sky-600 dark:text-sky-400"></i>
             </div>
-            <h2 class="text-2xl font-bold mb-3 text-slate-800 dark:text-slate-100">Beta Version Warning</h2>
+            <h2 class="text-2xl font-bold mb-3 text-slate-800 dark:text-slate-100">Beta Version Notice</h2>
             <div class="space-y-4 mb-8 text-slate-600 dark:text-slate-300 leading-relaxed text-sm md:text-base">
                 <p>This is a <strong>validating beta version</strong> of Edu EM Platform.</p>
-                <div class="bg-red-50 dark:bg-red-900/20 p-4 rounded-xl border border-red-100 dark:border-red-900/30">
-                    <p class="font-bold text-red-700 dark:text-red-400">
-                        <i class="fa-solid fa-hand-paper mr-2"></i>Content is NOT for clinical use.
+                <div class="bg-amber-50 dark:bg-amber-900/20 p-4 rounded-xl border border-amber-200/70 dark:border-amber-900/40">
+                    <p class="font-semibold text-amber-800 dark:text-amber-300">
+                        <i class="fa-solid fa-circle-exclamation mr-2"></i>Content is not for clinical use.
                     </p>
-                    <p class="text-xs mt-1 text-red-600/80 dark:text-red-400/80">Do not use for direct patient care
+                    <p class="text-xs mt-1 text-amber-700/90 dark:text-amber-200/80">Do not use for direct patient care
                         decisions.</p>
                 </div>
                 <p>By proceeding, you acknowledge that this platform is for educational and testing purposes only.</p>
             </div>
             <button id="agree-btn"
-                class="w-full px-6 py-4 rounded-xl bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-bold text-lg shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] btn-ripple ring-2 ring-offset-2 ring-red-500 dark:ring-offset-slate-900">
+                class="w-full px-6 py-4 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white font-bold text-lg shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] btn-ripple ring-2 ring-offset-2 ring-sky-500 dark:ring-offset-slate-900">
                 I Understand & Agree
             </button>
         </div>
@@ -381,6 +381,10 @@
             <p class="text-slate-600 dark:text-slate-300 mb-8 leading-relaxed text-lg">
                 Wishing you a blessed month filled with peace, prosperity, and spiritual growth. May your days be
                 illuminated with light and grace.
+            </p>
+
+            <p class="text-sm text-amber-700 dark:text-amber-300 font-semibold mb-4">
+                Dr. AbdulRahman Alzahrani
             </p>
 
             <button id="ramadan-close-btn"
@@ -476,6 +480,25 @@
                             <i class="fa-solid fa-play-circle mr-2"></i>Launch Demo <i
                                 class="fa-solid fa-arrow-right ml-2"></i>
                         </a>
+                    </div>
+
+                    <!-- Ramadan Gift Credentials -->
+                    <div class="mb-8 p-4 rounded-2xl bg-gradient-to-r from-amber-400/20 to-orange-400/20 border border-amber-300/40 backdrop-blur-sm">
+                        <div class="flex items-center gap-2 mb-3">
+                            <i class="fa-solid fa-gift text-amber-200"></i>
+                            <span class="text-sm font-bold text-amber-100">Ramadan Gift Access</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                            <div class="rounded-lg bg-white/10 px-3 py-2 border border-white/20">
+                                <span class="text-white/70">Username:</span>
+                                <span class="font-bold text-white ml-1">Ramdan</span>
+                            </div>
+                            <div class="rounded-lg bg-white/10 px-3 py-2 border border-white/20">
+                                <span class="text-white/70">Password:</span>
+                                <span class="font-bold text-white ml-1">Ramdan123</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-white/75 mt-3">Free access for users during Ramadan.</p>
                     </div>
 
                     <div class="flex flex-col sm:flex-row gap-3">
@@ -1068,13 +1091,11 @@
             }, 300);
         }
 
-        // Logic Sequence: Disclaimer -> Ramadan -> App
-        const hasAgreed = localStorage.getItem('edu_beta_agreed_v1'); // v1 to reset consent if needed later
+        // Landing page should not block guests with acknowledgement.
+        // Acknowledgement is now enforced server-side after login.
         const hasSeenRamadan = localStorage.getItem('ramadan_seen_2026'); // seasonal key
 
-        if (!hasAgreed) {
-            showModal(disclaimerModal, disclaimerContent);
-        } else if (!hasSeenRamadan) {
+        if (!hasSeenRamadan) {
             showModal(ramadanModal, ramadanContent);
         }
 

@@ -4,6 +4,7 @@ require_once __DIR__ . '/../config/env.php';
 require_once __DIR__ . '/../includes/hostinger_compatibility.php';
 require_once __DIR__ . '/../includes/session_manager.php';
 require_once __DIR__ . '/../includes/csrf.php';
+require_once __DIR__ . '/../includes/security.php';
 require_once __DIR__ . '/../config/db.php';
 
 SessionManager::initialize();
@@ -39,6 +40,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['resend_request'])) {
     // CSRF protection
     if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
         $error = 'Security validation failed. Please refresh the page and try again.';
+    } elseif (!checkRateLimit('pending_approval_resend_' . (int) ($_SESSION['user_id'] ?? 0), 3, 3600)) {
+        $error = 'Too many requests. Please wait before sending another reminder.';
     } else {
         try {
             $db = getDB();

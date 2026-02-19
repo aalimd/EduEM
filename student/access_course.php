@@ -9,6 +9,22 @@ require_once __DIR__ . '/../includes/course_url_resolver.php';
 requireFullActivation();
 
 $user = getCurrentUser();
+if (!$user || ($user['role'] ?? '') !== 'student') {
+    $redirects = [
+        'admin' => '../admin/dashboard.php',
+        'instructor' => '../instructor/dashboard.php',
+        'supervisor' => '../supervisor/dashboard.php',
+        'mentor' => '../mentor/dashboard.php',
+    ];
+    $target = $redirects[$user['role'] ?? ''] ?? '../auth/login.php';
+    header('Location: ' . $target);
+    exit;
+}
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
+    header('Location: courses.php?error=invalid_request');
+    exit;
+}
 
 if (!isset($_GET['course'])) {
     header('Location: courses.php?error=invalid_request');
@@ -47,21 +63,8 @@ try {
     }
 
     if (!$enrollment) {
-        $result = enrollUser($user['id'], $course['id']);
-        if ($result['success']) {
-            $enrollment = ['id' => $result['enrollment_id'] ?? null];
-        } elseif (($result['message'] ?? '') === 'Already enrolled') {
-            $stmt = $db->prepare("SELECT id FROM enrollments WHERE student_id = ? AND course_id = ?");
-            $stmt->execute([$user['id'], $course['id']]);
-            $enrollment = $stmt->fetch();
-            if (!$enrollment) {
-                header('Location: courses.php?error=enrollment_failed');
-                exit;
-            }
-        } else {
-            header('Location: subscription.php?course=' . urlencode($course_directory) . '&error=subscription_required');
-            exit;
-        }
+        header('Location: courses.php?error=enrollment_required&course=' . urlencode($course_directory));
+        exit;
     }
 
     // Log successful access

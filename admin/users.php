@@ -40,6 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     $firstName = trim($_POST['first_name']);
                     $lastName = trim($_POST['last_name']);
                     $role = $_POST['role'];
+                    $accountType = $_POST['account_type'] ?? 'normal';
                     $password = $_POST['password'];
 
                     // Validate role against whitelist
@@ -47,6 +48,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     if (!in_array($role, $allowedRoles, true)) {
                         throw new Exception('Invalid role specified');
                     }
+                    $allowedAccountTypes = ['normal', 'shared'];
+                    if (!in_array($accountType, $allowedAccountTypes, true)) {
+                        throw new Exception('Invalid account type specified');
+                    }
+                    $isSharedAccount = $accountType === 'shared' ? 1 : 0;
 
                     // Validate input
                     if (empty($username) || empty($email) || empty($password)) {
@@ -70,11 +76,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 
                     // Create user
                     $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-                    $stmt = $db->prepare("
-                    INSERT INTO users (username, email, password, first_name, last_name, role, is_active, email_verified, admin_approved, created_at)
-                    VALUES (?, ?, ?, ?, ?, ?, 1, 1, 1, NOW())
-                ");
-                    $stmt->execute([$username, $email, $hashedPassword, $firstName, $lastName, $role]);
+                    $sharedColumnAvailable = function_exists('ensureUsersSharedAccountColumn')
+                        ? ensureUsersSharedAccountColumn($db)
+                        : false;
+                    if (!$sharedColumnAvailable && $isSharedAccount === 1) {
+                        throw new Exception('Shared account type is unavailable until database migration is applied.');
+                    }
+                    if ($sharedColumnAvailable) {
+                        $stmt = $db->prepare("
+                        INSERT INTO users (username, email, password, first_name, last_name, role, is_shared_account, is_active, email_verified, admin_approved, created_at)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, 1, 1, 1, NOW())
+                    ");
+                        $stmt->execute([$username, $email, $hashedPassword, $firstName, $lastName, $role, $isSharedAccount]);
+                    } else {
+                        $stmt = $db->prepare("
+                        INSERT INTO users (username, email, password, first_name, last_name, role, is_active, email_verified, admin_approved, created_at)
+                        VALUES (?, ?, ?, ?, ?, ?, 1, 1, 1, NOW())
+                    ");
+                        $stmt->execute([$username, $email, $hashedPassword, $firstName, $lastName, $role]);
+                    }
 
                     $newUserId = $db->lastInsertId();
 
@@ -83,7 +103,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     AuditLog::logUserAction('user_created', $newUserId, [
                         'username' => $username,
                         'email' => $email,
-                        'role' => $role
+                        'role' => $role,
+                        'account_type' => $accountType
                     ]);
 
                     $success_message = 'User created successfully';
@@ -731,6 +752,15 @@ $stats = $stmt->fetch(PDO::FETCH_ASSOC);
                         <option value="mentor">Mentor</option>
                         <option value="supervisor">Supervisor</option>
                         <option value="admin">Admin</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Account Type</label>
+                    <select name="account_type"
+                        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                        <option value="normal" selected>Normal</option>
+                        <option value="shared">Shared</option>
                     </select>
                 </div>
 

@@ -7,6 +7,7 @@
 require_once __DIR__ . '/validation.php';
 require_once __DIR__ . '/security.php';
 require_once __DIR__ . '/subscription_functions.php';
+require_once __DIR__ . '/html_sanitizer.php';
 
 class InstructorCourseManager {
     private static $db = null;
@@ -290,31 +291,7 @@ class InstructorCourseManager {
      * Uses a whitelist approach for security
      */
     private static function sanitizeCourseContent($html) {
-        // Use proper HTML sanitization library approach
-        // For now, implement basic but secure sanitization
-
-        // Remove PHP code blocks completely
-        $html = preg_replace('/<\?.*?\?>/s', '', $html);
-
-        // Remove script tags and their contents
-        $html = preg_replace('/<script[^>]*>.*?<\/script>/is', '', $html);
-
-        // Remove javascript: protocols
-        $html = preg_replace('/javascript:[^"\'>\s]*/i', '#', $html);
-
-        // Remove event handlers
-        $html = preg_replace('/\s+on\w+="[^"]*"/i', '', $html);
-        $html = preg_replace('/\s+on\w+=\'[^\'\']*\'/i', '', $html);
-
-        // Remove iframes, objects, embeds
-        $html = preg_replace('/<iframe[^>]*>.*?<\/iframe>/is', '', $html);
-        $html = preg_replace('/<object[^>]*>.*?<\/object>/is', '', $html);
-        $html = preg_replace('/<embed[^>]*>.*?<\/embed>/is', '', $html);
-
-        // Allow only safe HTML tags
-        $allowedTags = '<p><br><strong><b><em><i><u><h1><h2><h3><h4><h5><h6><ul><ol><li><blockquote><code><pre><table><thead><tbody><tr><th><td><a><img><div><span><hr>';
-
-        return strip_tags($html, $allowedTags);
+        return sanitizeCourseHtmlContent($html);
     }
 
     /**

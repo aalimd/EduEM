@@ -145,9 +145,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if ($result['success']) {
                 // ── Success: complete login ──
-                $stmt = $db->prepare("SELECT id, username, email, password, first_name, last_name, role, is_active, email_verified, admin_approved FROM users WHERE id = ?");
+                $userFields = 'id, username, email, password, first_name, last_name, role, is_active, email_verified, admin_approved';
+                $sharedColumnAvailable = function_exists('ensureUsersSharedAccountColumn')
+                    ? ensureUsersSharedAccountColumn($db)
+                    : false;
+                if ($sharedColumnAvailable) {
+                    $userFields .= ', is_shared_account';
+                }
+                $stmt = $db->prepare("SELECT {$userFields} FROM users WHERE id = ?");
                 $stmt->execute([$pendingUserId]);
                 $fullUser = $stmt->fetch(PDO::FETCH_ASSOC);
+                if ($fullUser && !$sharedColumnAvailable) {
+                    $fullUser['is_shared_account'] = 0;
+                }
 
                 if ($fullUser) {
                     // Clean up pending state BEFORE login to avoid stale data
@@ -162,19 +172,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     SessionManager::login($fullUser);
 
                     // Redirect to intended destination or role-based dashboard
+                    $target = null;
                     if ($redirect && strpos($redirect, '/auth/login.php') === false && strpos($redirect, '/auth/verify_2fa.php') === false) {
-                        header('Location: ' . $redirect);
-                        exit;
+                        $target = $redirect;
+                    }
+                    if ($target === null && function_exists('getRoleDashboardPath')) {
+                        $target = getRoleDashboardPath($fullUser['role'] ?? '');
+                    }
+                    if ($target === null) {
+                        $redirects = [
+                            'admin' => '../admin/dashboard.php',
+                            'instructor' => '../instructor/dashboard.php',
+                            'supervisor' => '../supervisor/dashboard.php',
+                            'mentor' => '../mentor/dashboard.php',
+                            'student' => '../student/dashboard.php'
+                        ];
+                        $target = $redirects[$fullUser['role']] ?? '../student/dashboard.php';
                     }
 
-                    $redirects = [
-                        'admin' => '../admin/dashboard.php',
-                        'instructor' => '../instructor/dashboard.php',
-                        'supervisor' => '../supervisor/dashboard.php',
-                        'mentor' => '../mentor/dashboard.php',
-                        'student' => '../student/dashboard.php'
-                    ];
-                    $target = $redirects[$fullUser['role']] ?? '../student/dashboard.php';
+                    if (function_exists('isBetaAcknowledgementRequired') && isBetaAcknowledgementRequired()) {
+                        if (!hasUserAcknowledgedBetaNotice((int) ($fullUser['id'] ?? 0))) {
+                            $_SESSION['beta_ack_redirect_after'] = $target;
+                            header('Location: beta_acknowledgement.php');
+                            exit;
+                        }
+                    }
+
                     header('Location: ' . $target);
                     exit;
                 } else {

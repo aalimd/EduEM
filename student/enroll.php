@@ -3,6 +3,17 @@ require_once __DIR__ . '/../bootstrap.php';
 requireFullActivation(); // This includes all activation checks
 
 $user = getCurrentUser();
+if (!$user || ($user['role'] ?? '') !== 'student') {
+    $redirects = [
+        'admin' => '../admin/dashboard.php',
+        'instructor' => '../instructor/dashboard.php',
+        'supervisor' => '../supervisor/dashboard.php',
+        'mentor' => '../mentor/dashboard.php',
+    ];
+    $target = $redirects[$user['role'] ?? ''] ?? '../auth/login.php';
+    header('Location: ' . $target);
+    exit;
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['course_id'])) {
     // Validate CSRF token

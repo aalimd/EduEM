@@ -4,6 +4,7 @@
 
 // Protect this course content
 require_once '../../includes/course_auth.php';
+require_once '../../includes/html_sanitizer.php';
 
 // Set the content type to HTML
 header('Content-Type: text/html; charset=utf-8');
@@ -13,6 +14,12 @@ header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');
 header('X-XSS-Protection: 1; mode=block');
 header('Referrer-Policy: no-referrer');
+
+$defaultCourseHtml = '<h2>Welcome to the Course!</h2><p class="text-lg text-gray-700 mb-4">This course is ready for content. You can edit this content from the admin panel.</p>';
+$rawCourseHtml = $course['html_content'] ?? '';
+$renderCourseHtml = trim((string) $rawCourseHtml) !== ''
+    ? sanitizeCourseHtmlContent((string) $rawCourseHtml)
+    : $defaultCourseHtml;
 ?>
 
 <!DOCTYPE html>
@@ -253,7 +260,7 @@ header('Referrer-Policy: no-referrer');
     <main class="course-content">
         <div class="prose max-w-none">
             <!-- Course content goes here -->
-            <?php echo $course['html_content'] ?? '<h2>Welcome to the Course!</h2><p class="text-lg text-gray-700 mb-4">This course is ready for content. You can edit this content from the admin panel.</p>'; ?>
+            <?php echo $renderCourseHtml; ?>
         </div>
     </main>
 

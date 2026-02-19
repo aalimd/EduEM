@@ -8,6 +8,62 @@ require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/subscription_functions.php';
 
 /**
+ * Resolve user's effective course-enrollment limit from active subscription plan.
+ * Returns null when no enforceable limit is applicable.
+ *
+ * @param PDO $db
+ * @param int $userId
+ * @return array|null
+ */
+function resolveUserCourseLimit($db, $userId)
+{
+    $userId = (int) $userId;
+    if ($userId <= 0) {
+        return null;
+    }
+
+    if (!function_exists('isSubscriptionSystemEnabled') || !isSubscriptionSystemEnabled()) {
+        return null;
+    }
+
+    if (!function_exists('getUserSubscription')) {
+        return null;
+    }
+
+    $subscription = getUserSubscription($userId);
+    $planId = (int) ($subscription['plan_id'] ?? 0);
+    if ($planId <= 0) {
+        return null;
+    }
+
+    $plan = null;
+    if (function_exists('getSubscriptionPlan')) {
+        $plan = getSubscriptionPlan($planId, true);
+    }
+
+    if (!$plan) {
+        $stmt = $db->prepare("SELECT id, name, max_courses FROM subscription_plans WHERE id = ? AND is_active = 1 LIMIT 1");
+        $stmt->execute([$planId]);
+        $plan = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    if (!$plan) {
+        return null;
+    }
+
+    $maxCourses = isset($plan['max_courses']) ? (int) $plan['max_courses'] : -1;
+    if ($maxCourses < 0) {
+        return null; // -1 means unlimited
+    }
+
+    return [
+        'plan_id' => (int) ($plan['id'] ?? $planId),
+        'plan_name' => (string) ($plan['name'] ?? 'Current plan'),
+        'max_courses' => $maxCourses
+    ];
+}
+
+/**
  * Enroll a user in a course
  * Handles both the enrollment record and the initial progress record
  * 
@@ -39,6 +95,14 @@ function enrollUser($userId, $courseId)
 
         $db->beginTransaction();
 
+        // Serialize enrollment writes per user to prevent race-condition limit bypass.
+        $stmt = $db->prepare("SELECT id FROM users WHERE id = ? LIMIT 1 FOR UPDATE");
+        $stmt->execute([$userId]);
+        if (!$stmt->fetchColumn()) {
+            $db->rollBack();
+            return ['success' => false, 'message' => 'User not found'];
+        }
+
         // Lock this enrollment pair to avoid duplicate rows from rapid double-submits.
         $stmt = $db->prepare("SELECT id FROM enrollments WHERE student_id = ? AND course_id = ? LIMIT 1 FOR UPDATE");
         $stmt->execute([$userId, $courseId]);
@@ -47,6 +111,30 @@ function enrollUser($userId, $courseId)
         if ($existingEnrollment) {
             $db->rollBack();
             return ['success' => false, 'message' => 'Already enrolled', 'enrollment_id' => $existingEnrollment['id']];
+        }
+
+        // Enforce per-plan max_courses limit.
+        $courseLimit = resolveUserCourseLimit($db, $userId);
+        if ($courseLimit !== null) {
+            $stmt = $db->prepare("
+                SELECT COUNT(DISTINCT e.course_id)
+                FROM enrollments e
+                JOIN courses c ON c.id = e.course_id
+                WHERE e.student_id = ? AND c.is_active = 1
+            ");
+            $stmt->execute([$userId]);
+            $currentEnrolled = (int) $stmt->fetchColumn();
+
+            if ($currentEnrolled >= (int) $courseLimit['max_courses']) {
+                $db->rollBack();
+                return [
+                    'success' => false,
+                    'message' => 'You reached your plan course limit (' . (int) $courseLimit['max_courses'] . '). Upgrade your plan to enroll in more courses.',
+                    'error_code' => 'plan_course_limit_reached',
+                    'limit' => (int) $courseLimit['max_courses'],
+                    'current' => $currentEnrolled
+                ];
+            }
         }
 
         $stmt = $db->prepare("INSERT INTO enrollments (student_id, course_id, enrollment_date, completion_status) VALUES (?, ?, NOW(), 'not_started')");

@@ -433,7 +433,14 @@ class SessionManager
                 return false;
             }
 
-            $stmt = $db->prepare("SELECT email_verified, admin_approved, is_active, role FROM users WHERE id = ?");
+            $activationFields = 'email_verified, admin_approved, is_active, role';
+            $sharedColumnAvailable = function_exists('ensureUsersSharedAccountColumn')
+                ? ensureUsersSharedAccountColumn($db)
+                : false;
+            if ($sharedColumnAvailable) {
+                $activationFields .= ', is_shared_account';
+            }
+            $stmt = $db->prepare("SELECT {$activationFields} FROM users WHERE id = ?");
             $stmt->execute([$userId]);
             $user = $stmt->fetch();
 
@@ -447,6 +454,9 @@ class SessionManager
             $_SESSION['email_verified'] = (int) $user['email_verified'];
             $_SESSION['admin_approved'] = (int) $user['admin_approved'];
             $_SESSION['is_active'] = (int) $user['is_active'];
+            if ($sharedColumnAvailable) {
+                $_SESSION['is_shared_account'] = (int) ($user['is_shared_account'] ?? 0);
+            }
             if (!empty($user['role'])) {
                 $_SESSION['role'] = $user['role'];
             }
@@ -529,7 +539,8 @@ class SessionManager
             'first_name' => $_SESSION['first_name'] ?? null,
             'last_name' => $_SESSION['last_name'] ?? null,
             'role' => $_SESSION['role'] ?? null,
-            'is_active' => $_SESSION['is_active'] ?? null
+            'is_active' => $_SESSION['is_active'] ?? null,
+            'is_shared_account' => $_SESSION['is_shared_account'] ?? 0
         ];
 
         if (EnvLoader::isDebug()) {
@@ -558,6 +569,8 @@ class SessionManager
         $_SESSION['is_active'] = $user['is_active'] ?? 1;
         $_SESSION['email_verified'] = $user['email_verified'] ?? 0;
         $_SESSION['admin_approved'] = $user['admin_approved'] ?? 0;
+        $_SESSION['is_shared_account'] = (int) ($user['is_shared_account'] ?? 0);
+        $_SESSION['beta_ack_session_accepted'] = 0;
         $_SESSION['login_time'] = time();
         $_SESSION['last_activity'] = time();
 

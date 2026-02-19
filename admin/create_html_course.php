@@ -7,6 +7,7 @@ ini_set('display_startup_errors', 1);
 // Load environment and session manager first (before auth.php)
 require_once __DIR__ . '/../config/env.php';
 require_once __DIR__ . '/../includes/session_manager.php';
+require_once __DIR__ . '/../includes/html_sanitizer.php';
 
 // Initialize session using SessionManager (consistent with other admin pages)
 SessionManager::initialize();
@@ -64,22 +65,7 @@ function sanitizeDirectoryName($name)
 
 function sanitizeHtml($html)
 {
-    // Remove ONLY dangerous content, preserve safe JavaScript entirely
-    $patterns = [
-        '/<script[^>]*>.*?(?:eval|alert|prompt|confirm|document\.write|document\.cookie|window\.location|XMLHttpRequest|fetch\x28).*?<\/script>/is' => '', // Remove dangerous scripts
-        '/javascript:\s*(?:eval|alert|prompt|confirm|document\.write|document\.cookie|window\.location)/i' => '', // Remove dangerous javascript protocols
-        '/on\w+\s*=\s*["\']?(?:eval|alert|prompt|confirm|document\.write|document\.cookie|window\.location)/i' => '', // Remove dangerous event handlers
-        '/<iframe[^>]*>.*?<\/iframe>/is' => '', // Remove iframes
-        '/<object[^>]*>.*?<\/object>/is' => '', // Remove objects
-        '/<embed[^>]*>/i' => '', // Remove embed tags
-    ];
-
-    $cleanHtml = $html;
-    foreach ($patterns as $pattern => $replacement) {
-        $cleanHtml = preg_replace($pattern, $replacement, $cleanHtml);
-    }
-
-    return $cleanHtml;
+    return sanitizeCourseHtmlContent($html);
 }
 
 function createHtmlCourseDirectory($directoryName)
@@ -730,10 +716,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ");
             $instructorId = $_SESSION['user_id'] ?? 1; // Default to admin user
 
-            // Sanitize HTML content before storing (remove PHP code)
-            $safeHtmlContent = preg_replace('/<\?php.*?\?>/s', '', $html_content);
-            $safeHtmlContent = preg_replace('/<\?=.*?\?>/s', '', $safeHtmlContent);
-            $safeHtmlContent = preg_replace('/<\?.*?\?>/s', '', $safeHtmlContent);
+            // Sanitize HTML content before storing.
+            $safeHtmlContent = sanitizeCourseHtmlContent($html_content);
 
             $stmt->execute([
                 $title,

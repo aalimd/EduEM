@@ -921,39 +921,139 @@ function hasAccessToCourse($userId, $courseId)
             return false;
         }
 
-        // Get course details
-        $stmt = $db->prepare("SELECT subscription_level, is_free FROM courses WHERE id = ?");
-        $stmt->execute([$courseId]);
-        $course = $stmt->fetch();
+        $userId = (int) $userId;
+        $courseId = (int) $courseId;
+        if ($courseId <= 0) {
+            return false;
+        }
 
-        if (!$course) {
+        // Get course details
+        $stmt = $db->prepare("SELECT subscription_level, is_free, is_active FROM courses WHERE id = ?");
+        $stmt->execute([$courseId]);
+        $course = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$course || (int) ($course['is_active'] ?? 0) !== 1) {
             return false; // Course not found
         }
 
         // Check if subscription system is enabled
         $subscriptionSystemEnabled = getSystemSetting('subscription_system_enabled', 'true') === 'true';
         if (!$subscriptionSystemEnabled) {
+            // When subscriptions are disabled, all active courses are accessible.
+            return true;
+        }
+
+        // Course access for anonymous users is limited to explicitly free courses.
+        if ($userId <= 0) {
             return ($course['is_free'] == 1 || $course['subscription_level'] == 'free');
         }
 
-        // If course is marked as free, everyone has access
+        // Enforce account activation state before checking subscription entitlements.
+        static $userStatusCache = [];
+        if (!array_key_exists($userId, $userStatusCache)) {
+            $stmt = $db->prepare("
+                SELECT role, is_active, email_verified, admin_approved, subscription_status, current_plan_id, subscription_end_date
+                FROM users
+                WHERE id = ?
+                LIMIT 1
+            ");
+            $stmt->execute([$userId]);
+            $userStatusCache[$userId] = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+        }
+        $userStatus = $userStatusCache[$userId];
+        if (!$userStatus) {
+            return false;
+        }
+
+        $role = strtolower((string) ($userStatus['role'] ?? ''));
+        if ($role === 'admin') {
+            return true;
+        }
+        if ($role !== 'student') {
+            return false;
+        }
+        if (
+            (int) ($userStatus['is_active'] ?? 0) !== 1 ||
+            (int) ($userStatus['email_verified'] ?? 0) !== 1 ||
+            (int) ($userStatus['admin_approved'] ?? 0) !== 1
+        ) {
+            return false;
+        }
+
+        // Activated student accounts can always access explicitly free courses.
         if ($course['is_free'] == 1 || $course['subscription_level'] == 'free') {
             return true;
         }
 
-        // Course has plan restrictions - check if user has a matching subscription
-        if ($userId <= 0) {
-            return false; // Not logged in
+        // Strict active-subscription lookup for access control.
+        $dateSql = getPlanDateWindowSql($db, 'sp');
+        $stmt = $db->prepare("
+            SELECT us.id, us.plan_id, us.end_date, us.status, sp.level
+            FROM user_subscriptions us
+            JOIN subscription_plans sp ON us.plan_id = sp.id
+            WHERE us.user_id = ?
+            AND us.status = 'active'
+            AND us.end_date >= CURDATE()
+            AND sp.is_active = 1
+            {$dateSql}
+            ORDER BY us.end_date DESC, us.id DESC
+            LIMIT 1
+        ");
+        $stmt->execute([$userId]);
+        $subscription = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        // Legacy fallback: trust users table only when it has a non-expired end date.
+        if (!$subscription) {
+            $legacyStatus = strtolower((string) ($userStatus['subscription_status'] ?? ''));
+            $legacyPlanId = (int) ($userStatus['current_plan_id'] ?? 0);
+            $legacyEndRaw = (string) ($userStatus['subscription_end_date'] ?? '');
+            $legacyEndTs = $legacyEndRaw !== '' ? strtotime($legacyEndRaw) : false;
+            $todayStartTs = strtotime(date('Y-m-d 00:00:00'));
+
+            if (
+                $legacyStatus !== 'active' ||
+                $legacyPlanId <= 0 ||
+                $legacyEndTs === false ||
+                $legacyEndTs < $todayStartTs
+            ) {
+                return false;
+            }
+
+            $dateSql = getPlanDateWindowSql($db);
+            $stmt = $db->prepare("
+                SELECT id, level
+                FROM subscription_plans
+                WHERE id = ?
+                AND is_active = 1
+                {$dateSql}
+                LIMIT 1
+            ");
+            $stmt->execute([$legacyPlanId]);
+            $legacyPlan = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$legacyPlan) {
+                return false;
+            }
+
+            $subscription = [
+                'id' => null,
+                'plan_id' => (int) $legacyPlan['id'],
+                'level' => (string) ($legacyPlan['level'] ?? ''),
+                'status' => 'active',
+                'end_date' => date('Y-m-d', $legacyEndTs)
+            ];
         }
 
-        // Get user's active subscription
-        $subscription = getUserSubscription($userId);
         if (!$subscription) {
             return false; // No active subscription
         }
 
+        $subscriptionPlanId = (int) ($subscription['plan_id'] ?? 0);
+        if ($subscriptionPlanId <= 0) {
+            return false;
+        }
+
         $stmt = $db->prepare("SELECT access_type FROM course_subscription_permissions WHERE course_id = ? AND plan_id = ? LIMIT 1");
-        $stmt->execute([$courseId, $subscription['plan_id']]);
+        $stmt->execute([$courseId, $subscriptionPlanId]);
         $planAccess = $stmt->fetch();
 
         if ($planAccess && $planAccess['access_type'] === 'deny') {
@@ -984,18 +1084,28 @@ function hasAccessToCourse($userId, $courseId)
         ];
 
         $courseLevelKey = strtolower((string) ($course['subscription_level'] ?? ''));
-        if ($courseLevelKey === '' || $courseLevelKey === 'all') {
+        if ($courseLevelKey === '') {
             return false;
         }
-        $courseLevel = $levelHierarchy[$courseLevelKey] ?? 0;
+        if ($courseLevelKey === 'all') {
+            // Any active subscription may access "all" level courses.
+            return true;
+        }
+        if (!array_key_exists($courseLevelKey, $levelHierarchy)) {
+            return false;
+        }
+        $courseLevel = $levelHierarchy[$courseLevelKey];
         $planLevelKey = strtolower((string) ($subscription['level'] ?? ''));
-        if (!$planLevelKey && isset($subscription['plan_id'])) {
+        if (!$planLevelKey && $subscriptionPlanId > 0) {
             $stmt = $db->prepare("SELECT level FROM subscription_plans WHERE id = ?");
-            $stmt->execute([$subscription['plan_id']]);
+            $stmt->execute([$subscriptionPlanId]);
             $planRow = $stmt->fetch();
             $planLevelKey = strtolower((string) ($planRow['level'] ?? ''));
         }
-        $planLevel = $levelHierarchy[$planLevelKey] ?? 0;
+        if (!array_key_exists($planLevelKey, $levelHierarchy)) {
+            return false;
+        }
+        $planLevel = $levelHierarchy[$planLevelKey];
 
         return $planLevel >= $courseLevel;
 

@@ -43,9 +43,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
 
                     // Check credentials - MUST include password field
-                    $stmt = $db->prepare("SELECT id, username, email, password, first_name, last_name, role, is_active, email_verified, admin_approved FROM users WHERE username = ? OR email = ? LIMIT 1");
+                    $userFields = 'id, username, email, password, first_name, last_name, role, is_active, email_verified, admin_approved';
+                    $sharedColumnAvailable = function_exists('ensureUsersSharedAccountColumn')
+                        ? ensureUsersSharedAccountColumn($db)
+                        : false;
+                    if ($sharedColumnAvailable) {
+                        $userFields .= ', is_shared_account';
+                    }
+                    $stmt = $db->prepare("SELECT {$userFields} FROM users WHERE username = ? OR email = ? LIMIT 1");
                     $stmt->execute([$username, $username]);
                     $user = $stmt->fetch(PDO::FETCH_ASSOC);
+                    if ($user && !$sharedColumnAvailable) {
+                        $user['is_shared_account'] = 0;
+                    }
 
                     if ($user && password_verify($password, $user['password'])) {
                         // Check if user is fully activated
@@ -58,15 +68,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         } else {
                             // Use SessionManager for secure login
                             SessionManager::login($user);
-                            
-                            // Redirect based on role
-                            $redirects = [
-                                'admin' => '../admin/dashboard.php',
-                                'supervisor' => '../supervisor/dashboard.php',
-                                'mentor' => '../mentor/dashboard.php',
-                                'student' => '../student/dashboard.php'
-                            ];
-                            $target = $redirects[$user['role']] ?? '../student/dashboard.php';
+
+                            $target = function_exists('getRoleDashboardPath')
+                                ? getRoleDashboardPath($user['role'] ?? '')
+                                : null;
+                            if ($target === null) {
+                                // Redirect based on role
+                                $redirects = [
+                                    'admin' => '../admin/dashboard.php',
+                                    'supervisor' => '../supervisor/dashboard.php',
+                                    'mentor' => '../mentor/dashboard.php',
+                                    'student' => '../student/dashboard.php'
+                                ];
+                                $target = $redirects[$user['role']] ?? '../student/dashboard.php';
+                            }
+
+                            if (function_exists('isBetaAcknowledgementRequired') && isBetaAcknowledgementRequired()) {
+                                if (!hasUserAcknowledgedBetaNotice((int) ($user['id'] ?? 0))) {
+                                    $_SESSION['beta_ack_redirect_after'] = $target;
+                                    header('Location: beta_acknowledgement.php');
+                                    exit;
+                                }
+                            }
+
                             header('Location: ' . $target);
                             exit;
                         }

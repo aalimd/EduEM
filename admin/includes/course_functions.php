@@ -9,6 +9,7 @@ if (!defined('IN_EDU_PLATFORM')) {
     die('Direct access not allowed');
 }
 require_once __DIR__ . '/../../includes/subscription_functions.php';
+require_once __DIR__ . '/../../includes/html_sanitizer.php';
 
 /**
  * Get all course categories
@@ -364,8 +365,11 @@ function createCourseIndexFileWithContent($course_title, $course_description, $c
         mkdir($course_dir, 0755, true);
     }
 
+    // Sanitize user HTML before embedding into the course file.
+    $sanitizedHtmlContent = sanitizeCourseHtmlContent($html_content);
+
     // Generate course HTML
-    $courseHtml = generateCourseHtml($course_title, $course_description, $course_id, $directory_name, $html_content);
+    $courseHtml = generateCourseHtml($course_title, $course_description, $course_id, $directory_name, $sanitizedHtmlContent);
 
     // Write to index.php
     $filePath = "{$course_dir}/index.php";

@@ -20,7 +20,7 @@ function sendEmail($to, $subject, $message, $fromEmail = null, $fromName = null)
 
         // Set default from email and name for Hostinger
         if ($fromEmail === null) {
-            $fromEmail = EnvLoader::get('MAIL_FROM_ADDRESS', 'noreply@aalimd.com');
+            $fromEmail = EnvLoader::get('MAIL_FROM_ADDRESS', 'noreply@aamd.sa');
         }
         if ($fromName === null) {
             // STRICTLY enforce this name to differentiate from other apps using the same email
@@ -30,7 +30,7 @@ function sendEmail($to, $subject, $message, $fromEmail = null, $fromName = null)
         // Get SMTP settings with Hostinger defaults
         $mailHost = EnvLoader::get('MAIL_HOST', 'smtp.hostinger.com');
         $mailPort = (int) EnvLoader::get('MAIL_PORT', 587);
-        $mailUsername = EnvLoader::get('MAIL_USERNAME', 'noreply@aalimd.com');
+        $mailUsername = EnvLoader::get('MAIL_USERNAME', 'noreply@aamd.sa');
         $mailPassword = EnvLoader::get('MAIL_PASSWORD', '');
         $mailEncryption = EnvLoader::get('MAIL_ENCRYPTION', 'tls');
         $mailMailer = strtolower(trim((string) EnvLoader::get('MAIL_MAILER', 'mail')));
@@ -390,7 +390,7 @@ function sendAccountRejectedEmail($userEmail, $userName, $reason = '')
  */
 function sendAdminNotification($adminEmail, $subject, $message)
 {
-    $fromEmail = EnvLoader::get('MAIL_FROM_ADDRESS', 'noreply@aalimd.com');
+    $fromEmail = EnvLoader::get('MAIL_FROM_ADDRESS', 'noreply@aamd.sa');
     $fromName = EnvLoader::get('MAIL_FROM_NAME', 'Edu EM Platform');
     return sendEmail($adminEmail, 'ADMIN: ' . $subject, $message, $fromEmail, $fromName);
 }

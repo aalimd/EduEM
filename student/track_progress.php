@@ -21,6 +21,7 @@ $isAjaxRequest = !empty($_SERVER['HTTP_X_REQUESTED_WITH']) &&
 
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/csrf.php';
+require_once __DIR__ . '/../includes/subscription_functions.php';
 
 // Clear any output that might have been generated
 ob_clean();
@@ -28,10 +29,20 @@ ob_clean();
 // Get user
 $user = getCurrentUser();
 
-// Must be logged in as student or admin
-if (!$user || ($user['role'] !== 'student' && $user['role'] !== 'admin')) {
+// Must be logged in as student.
+if (!$user || ($user['role'] ?? '') !== 'student') {
     http_response_code(403);
     echo json_encode(['success' => false, 'message' => 'Unauthorized']);
+    exit;
+}
+
+if (!SessionManager::isFullyActivated((int) $user['id'])) {
+    http_response_code(403);
+    echo json_encode([
+        'success' => false,
+        'message' => 'Account activation required',
+        'redirect' => '../auth/verify_email.php'
+    ]);
     exit;
 }
 
@@ -82,6 +93,19 @@ if ($courseId <= 0 || $slideId <= 0 || $totalSlides <= 0) {
 
 try {
     $db = getDB();
+
+    $hasSubscriptionAccess = function_exists('hasAccessToCourse')
+        ? hasAccessToCourse((int) $user['id'], (int) $courseId)
+        : false;
+    if (!$hasSubscriptionAccess) {
+        http_response_code(403);
+        echo json_encode([
+            'success' => false,
+            'message' => 'Active subscription required to access this course.',
+            'redirect' => '../student/subscription.php?error=subscription_required'
+        ]);
+        exit;
+    }
 
     // Check if user is enrolled in this course
     $stmt = $db->prepare("

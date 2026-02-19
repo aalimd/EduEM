@@ -6,6 +6,31 @@
 
 require_once '../bootstrap.php';
 
+if (!function_exists('assessmentDefaultRedirect')) {
+    function assessmentDefaultRedirect($role)
+    {
+        switch ((string) $role) {
+            case 'admin':
+                return '../admin/dashboard.php';
+            case 'instructor':
+                return '../instructor/dashboard.php';
+            default:
+                return 'courses.php';
+        }
+    }
+}
+
+if (!function_exists('assessmentRedirectWithError')) {
+    function assessmentRedirectWithError($message, $target)
+    {
+        if ($message !== '') {
+            $_SESSION['error_message'] = $message;
+        }
+        header('Location: ' . $target);
+        exit;
+    }
+}
+
 // Auth Check
 $user = getCurrentUser();
 if (!$user) {
@@ -15,30 +40,46 @@ if (!$user) {
 
 $assessmentId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 $isPreview = isset($_GET['preview']) && $_GET['preview'] == 1 && ($user['role'] === 'instructor' || $user['role'] === 'admin');
+$role = (string) ($user['role'] ?? '');
 
 if (!$assessmentId) {
-    header('Location: courses.php');
-    exit;
+    $target = $role === 'student' ? 'courses.php?error=invalid_course' : assessmentDefaultRedirect($role);
+    assessmentRedirectWithError('Assessment not found.', $target);
+}
+
+if ($role !== 'student' && !$isPreview) {
+    assessmentRedirectWithError('Access denied.', assessmentDefaultRedirect($role));
 }
 
 $db = getDB();
 
 // Fetch Assessment Details
 try {
-    $stmt = $db->prepare("SELECT a.*, c.title as course_title, c.id as course_id FROM assessments a JOIN courses c ON a.course_id = c.id WHERE a.id = ?");
+    $stmt = $db->prepare("SELECT a.*, c.title as course_title, c.id as course_id FROM assessments a JOIN courses c ON a.course_id = c.id WHERE a.id = ? AND c.is_active = 1");
     $stmt->execute([$assessmentId]);
     $assessment = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$assessment) {
-        die('Assessment not found');
+        $target = $role === 'student' ? 'courses.php?error=invalid_course' : assessmentDefaultRedirect($role);
+        assessmentRedirectWithError('Assessment not found.', $target);
     }
 
     // Check Enrollment (unless preview)
     if (!$isPreview) {
+        $hasSubscriptionAccess = function_exists('hasAccessToCourse')
+            ? hasAccessToCourse((int) $user['id'], (int) $assessment['course_id'])
+            : false;
+        if (!$hasSubscriptionAccess) {
+            assessmentRedirectWithError(
+                'Active subscription required to access this assessment.',
+                'subscription.php?error=subscription_required&course=' . urlencode((string) ($assessment['course_title'] ?? ''))
+            );
+        }
+
         $enrolStmt = $db->prepare("SELECT id FROM enrollments WHERE student_id = ? AND course_id = ?");
         $enrolStmt->execute([$user['id'], $assessment['course_id']]);
         if (!$enrolStmt->fetch()) {
-            die('You must be enrolled in the course to take this assessment.');
+            assessmentRedirectWithError('You must be enrolled in this course first.', 'courses.php?error=enrollment_required');
         }
 
         // Check if already taken (if logic requires single attempt, but for now we'll allow retakes or just track attempts)
@@ -58,18 +99,26 @@ try {
     unset($q);
 
 } catch (Exception $e) {
-    die('Error loading assessment');
+    error_log('Error loading assessment: ' . $e->getMessage());
+    $target = $role === 'student' ? 'courses.php?error=system_error' : assessmentDefaultRedirect($role);
+    assessmentRedirectWithError('Error loading assessment. Please try again.', $target);
 }
 
 // Handle Submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_assessment'])) {
     if ($isPreview) {
-        die('Preview mode - submission disabled');
+        assessmentRedirectWithError(
+            'Preview mode does not allow submissions.',
+            'take_assessment.php?id=' . $assessmentId . '&preview=1'
+        );
     }
 
     // Validate CSRF token
     if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
-        die('Security validation failed. Please refresh the page and try again.');
+        assessmentRedirectWithError(
+            'Security validation failed. Please refresh the page and try again.',
+            'take_assessment.php?id=' . $assessmentId
+        );
     }
 
     try {
@@ -165,11 +214,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_assessment']))
     }
 }
 
+$flashError = '';
+if (!empty($_SESSION['error_message'])) {
+    $flashError = (string) $_SESSION['error_message'];
+    unset($_SESSION['error_message']);
+}
+
 $pageTitle = htmlspecialchars($assessment['title']);
 require_once '../includes/header.php';
 ?>
 
 <div class="max-w-4xl mx-auto px-4 py-8">
+    <?php if ($flashError): ?>
+        <div class="bg-red-50 border-l-4 border-red-400 p-4 mb-6">
+            <p class="text-sm text-red-700"><?php echo htmlspecialchars($flashError); ?></p>
+        </div>
+    <?php endif; ?>
+
     <?php if ($isPreview): ?>
         <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
             <div class="flex">

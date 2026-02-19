@@ -134,6 +134,11 @@ try {
                 ");
                 $stmt->execute([$user['id']]);
                 $enrollments = $stmt->fetchAll(PDO::FETCH_ASSOC);
+                if (function_exists('hasAccessToCourse')) {
+                    $enrollments = array_values(array_filter($enrollments, function ($course) use ($user) {
+                        return hasAccessToCourse((int) ($user['id'] ?? 0), (int) ($course['course_id'] ?? 0));
+                    }));
+                }
 
                 $response = [
                     'success' => true,

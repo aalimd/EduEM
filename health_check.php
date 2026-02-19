@@ -15,6 +15,40 @@ require_once __DIR__ . '/config/env.php';
 $isApi = isset($_GET['format']) && $_GET['format'] === 'json';
 $isCli = php_sapi_name() === 'cli';
 
+// Restrict web access to authenticated admins or token-based checks.
+if (!$isCli) {
+    $configuredToken = (string) EnvLoader::get('HEALTH_CHECK_TOKEN', '');
+    $providedToken = (string) ($_GET['token'] ?? ($_SERVER['HTTP_X_HEALTH_CHECK_TOKEN'] ?? ''));
+    $hasValidToken = $configuredToken !== '' && $providedToken !== '' && hash_equals($configuredToken, $providedToken);
+
+    $isAdminSession = false;
+    if (!$hasValidToken) {
+        try {
+            require_once __DIR__ . '/includes/session_manager.php';
+            SessionManager::initialize();
+            $isAdminSession = !empty($_SESSION['user_id']) && (($_SESSION['role'] ?? '') === 'admin');
+        } catch (Throwable $e) {
+            error_log('health_check auth initialization error: ' . $e->getMessage());
+        }
+    }
+
+    if (!$hasValidToken && !$isAdminSession) {
+        http_response_code(403);
+        header('X-Robots-Tag: noindex, nofollow');
+        if ($isApi) {
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'status' => 'forbidden',
+                'message' => 'Authentication required for health checks.'
+            ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        } else {
+            header('Content-Type: text/plain; charset=utf-8');
+            echo "403 Forbidden: Authentication required for health checks.";
+        }
+        exit;
+    }
+}
+
 if ($isApi || $isCli) {
     header('Content-Type: application/json; charset=utf-8');
 }

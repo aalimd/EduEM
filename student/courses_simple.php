@@ -41,6 +41,11 @@ try {
         ");
         $stmt->execute([$user['id']]);
         $enrolledCourses = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        if (function_exists('hasAccessToCourse')) {
+            $enrolledCourses = array_values(array_filter($enrolledCourses, function ($course) use ($user) {
+                return hasAccessToCourse((int) $user['id'], (int) ($course['id'] ?? 0));
+            }));
+        }
     }
 } catch (Exception $e) {
     $error = "Unable to load enrolled courses.";

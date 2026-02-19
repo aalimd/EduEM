@@ -1,5 +1,6 @@
 <?php
 require_once '../includes/auth.php';
+require_once '../includes/html_sanitizer.php';
 checkRole('admin');
 
 $pageTitle = 'Edit Course HTML Content';
@@ -66,10 +67,8 @@ function updateCourse_simple($courseId, $title, $description, $categoryName, $ca
     require_once '../config/db.php';
     $db = getDB();
 
-    // Sanitize HTML - remove PHP code to prevent RCE
-    $safeHtmlContent = preg_replace('/<\?php.*?\?>/s', '', $htmlContent);
-    $safeHtmlContent = preg_replace('/<\?=.*?\?>/s', '', $safeHtmlContent);
-    $safeHtmlContent = preg_replace('/<\?.*?\?>/s', '', $safeHtmlContent);
+    // Sanitize HTML before storing.
+    $safeHtmlContent = sanitizeCourseHtmlContent($htmlContent);
 
     // Update course in database with HTML content
     $stmt = $db->prepare("UPDATE courses SET title = ?, description = ?, category = ?, category_id = ?, html_content = ?, updated_at = NOW() WHERE id = ?");

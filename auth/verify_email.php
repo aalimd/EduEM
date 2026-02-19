@@ -267,7 +267,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $showVerificationForm && empty($erro
                             </div>
                         </body>
                         </html>',
-                                EnvLoader::get('MAIL_FROM_ADDRESS', 'noreply@aalimd.com'),
+                                EnvLoader::get('MAIL_FROM_ADDRESS', 'noreply@aamd.sa'),
                                 EnvLoader::get('MAIL_FROM_NAME', 'Edu EM Platform')
                             );
 
@@ -347,18 +347,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $showVerificationForm) {
                             $statusAdminApproved = 0;
                         }
 
-                        $stmt = $db->prepare("INSERT INTO users (username, email, password, first_name, last_name, role, is_active, admin_approved, email_verified, subscription_status, current_plan_id) VALUES (?, ?, ?, ?, ?, 'student', ?, ?, 1, ?, ?)");
-                        $stmt->execute([
-                            $pendingRegistration['username'],
-                            $pendingRegistration['email'],
-                            $pendingRegistration['password_hash'],
-                            $pendingRegistration['first_name'],
-                            $pendingRegistration['last_name'],
-                            $statusIsActive,
-                            $statusAdminApproved,
-                            $subscriptionStatus,
-                            $planId
-                        ]);
+                        $sharedColumnAvailable = function_exists('ensureUsersSharedAccountColumn')
+                            ? ensureUsersSharedAccountColumn($db)
+                            : false;
+                        if ($sharedColumnAvailable) {
+                            $stmt = $db->prepare("INSERT INTO users (username, email, password, first_name, last_name, role, is_shared_account, is_active, admin_approved, email_verified, subscription_status, current_plan_id) VALUES (?, ?, ?, ?, ?, 'student', 0, ?, ?, 1, ?, ?)");
+                            $stmt->execute([
+                                $pendingRegistration['username'],
+                                $pendingRegistration['email'],
+                                $pendingRegistration['password_hash'],
+                                $pendingRegistration['first_name'],
+                                $pendingRegistration['last_name'],
+                                $statusIsActive,
+                                $statusAdminApproved,
+                                $subscriptionStatus,
+                                $planId
+                            ]);
+                        } else {
+                            $stmt = $db->prepare("INSERT INTO users (username, email, password, first_name, last_name, role, is_active, admin_approved, email_verified, subscription_status, current_plan_id) VALUES (?, ?, ?, ?, ?, 'student', ?, ?, 1, ?, ?)");
+                            $stmt->execute([
+                                $pendingRegistration['username'],
+                                $pendingRegistration['email'],
+                                $pendingRegistration['password_hash'],
+                                $pendingRegistration['first_name'],
+                                $pendingRegistration['last_name'],
+                                $statusIsActive,
+                                $statusAdminApproved,
+                                $subscriptionStatus,
+                                $planId
+                            ]);
+                        }
 
                         $newUserId = (int) $db->lastInsertId();
                         $db->prepare("DELETE FROM pending_registrations WHERE id = ?")->execute([(int) $pendingRegistrationId]);

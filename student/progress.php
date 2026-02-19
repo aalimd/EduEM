@@ -50,6 +50,11 @@ try {
     ");
     $stmt->execute([$user['id']]);
     $progressData = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    if (function_exists('hasAccessToCourse')) {
+        $progressData = array_values(array_filter($progressData, function ($course) use ($user) {
+            return hasAccessToCourse((int) $user['id'], (int) ($course['course_id'] ?? 0));
+        }));
+    }
 
     // Get overall statistics
     $stmt = $db->prepare("
@@ -79,6 +84,23 @@ try {
     $inProgressCourses = (int) ($stats['in_progress'] ?? 0);
     $averageProgress = round((float) ($stats['avg_progress'] ?? 0), 1);
     $completionPercentage = $totalCourses > 0 ? round(($completedCourses / $totalCourses) * 100) : 0;
+    if (function_exists('hasAccessToCourse')) {
+        $totalCourses = count($progressData);
+        $completedCourses = 0;
+        $inProgressCourses = 0;
+        $totalProgress = 0.0;
+        foreach ($progressData as $course) {
+            $status = (string) ($course['status'] ?? '');
+            if ($status === 'completed') {
+                $completedCourses++;
+            } elseif ($status === 'in_progress') {
+                $inProgressCourses++;
+            }
+            $totalProgress += (float) ($course['progress_percentage'] ?? 0);
+        }
+        $averageProgress = $totalCourses > 0 ? round($totalProgress / $totalCourses, 1) : 0;
+        $completionPercentage = $totalCourses > 0 ? round(($completedCourses / $totalCourses) * 100) : 0;
+    }
 
     // Get weekly activity for chart
     $stmt = $db->prepare("

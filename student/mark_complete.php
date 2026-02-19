@@ -8,11 +8,12 @@ require_once __DIR__ . '/../includes/api_response.php';
 require_once __DIR__ . '/../includes/progress_service.php';
 
 $user = getCurrentUser();
-if (!$user || ($user['role'] !== 'student' && $user['role'] !== 'admin')) {
+requireFullActivation();
+$user = getCurrentUser();
+
+if (!$user || ($user['role'] ?? '') !== 'student') {
     ApiResponse::sendError('Access denied.', 'ACCESS_DENIED', [], 403);
 }
-
-requireFullActivation();
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     ApiResponse::sendError('Invalid request method', 'INVALID_METHOD', [], 405);

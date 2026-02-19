@@ -10,6 +10,19 @@ $pageTitle = 'My Courses';
 $user = getCurrentUser();
 
 requireFullActivation();
+$user = getCurrentUser();
+
+if (!$user || ($user['role'] ?? '') !== 'student') {
+    $redirects = [
+        'admin' => '../admin/dashboard.php',
+        'instructor' => '../instructor/dashboard.php',
+        'supervisor' => '../supervisor/dashboard.php',
+        'mentor' => '../mentor/dashboard.php',
+    ];
+    $target = $redirects[$user['role'] ?? ''] ?? '../auth/login.php';
+    header('Location: ' . $target);
+    exit;
+}
 
 $db = getDB();
 $csrfToken = generateCSRFToken();
@@ -17,6 +30,30 @@ $csrfToken = generateCSRFToken();
 // Handle enrollment/unenrollment
 $success_message = '';
 $error_message = '';
+
+if ($error_message === '' && isset($_GET['error'])) {
+    switch ((string) $_GET['error']) {
+        case 'enrollment_required':
+            $error_message = 'Please enroll in this course first.';
+            break;
+        case 'access_denied':
+            $error_message = 'You do not have access to this course.';
+            break;
+        case 'invalid_request':
+            $error_message = 'Invalid request. Please try again.';
+            break;
+        case 'system_error':
+            $error_message = 'A system error occurred. Please try again.';
+            break;
+        case 'missing_course':
+            $error_message = 'Please select a course first.';
+            break;
+        case 'invalid_course':
+        case 'course_not_found':
+            $error_message = 'Course not found.';
+            break;
+    }
+}
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action'])) {
     if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
@@ -95,6 +132,12 @@ try {
     ");
     $stmt->execute([$user['id']]);
     $enrolledCourses = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    if (function_exists('hasAccessToCourse')) {
+        $enrolledCourses = array_values(array_filter($enrolledCourses, function ($course) use ($user) {
+            return hasAccessToCourse((int) $user['id'], (int) ($course['id'] ?? 0));
+        }));
+    }
 
     $enrolledStats['total'] = count($enrolledCourses);
     foreach ($enrolledCourses as $c) {

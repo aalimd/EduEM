@@ -34,6 +34,9 @@ try {
     }
 
     $user = getCurrentUser();
+    $hasCourseAccess = static function ($userId, $courseId) {
+        return function_exists('hasAccessToCourse') && hasAccessToCourse((int) $userId, (int) $courseId);
+    };
     $response = ['success' => false, 'message' => 'Invalid action'];
 
     switch ($action) {
@@ -43,6 +46,8 @@ try {
 
             if ($courseId <= 0) {
                 $response = ['success' => false, 'message' => 'Invalid course ID'];
+            } elseif (!$hasCourseAccess((int) ($user['id'] ?? 0), $courseId)) {
+                $response = ['success' => false, 'message' => 'Active subscription required for this course'];
             } else {
                 $db = getDB();
 
@@ -105,6 +110,8 @@ try {
 
             if ($courseId <= 0) {
                 $response = ['success' => false, 'message' => 'Invalid course ID'];
+            } elseif (!$hasCourseAccess((int) ($user['id'] ?? 0), $courseId)) {
+                $response = ['success' => false, 'message' => 'Active subscription required for this course'];
             } else {
                 $db = getDB();
 
@@ -145,6 +152,8 @@ try {
 
             if ($courseId <= 0) {
                 $response = ['success' => false, 'message' => 'Invalid course ID'];
+            } elseif (!$hasCourseAccess((int) ($user['id'] ?? 0), $courseId)) {
+                $response = ['success' => false, 'message' => 'Active subscription required for this course'];
             } else {
                 // Use ProgressService for consistent logic
                 require_once '../includes/progress_service.php';
@@ -189,6 +198,11 @@ try {
             ");
             $stmt->execute([$user['id']]);
             $progressData = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            if (function_exists('hasAccessToCourse')) {
+                $progressData = array_values(array_filter($progressData, function ($course) use ($user) {
+                    return hasAccessToCourse((int) ($user['id'] ?? 0), (int) ($course['course_id'] ?? 0));
+                }));
+            }
 
             $response = [
                 'success' => true,

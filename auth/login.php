@@ -96,33 +96,44 @@ if (isset($_GET['redirect_depth']) && (int) $_GET['redirect_depth'] > 3) {
 }
 
 if (SessionManager::isLoggedIn()) {
+    $currentUser = SessionManager::getCurrentUser();
+
     // Check if there's a redirect parameter and use it
     $redirectUrl = null;
     if (isset($_GET['redirect']) && !empty($_GET['redirect'])) {
         $redirectUrl = sanitizeInternalRedirectTarget($_GET['redirect']);
     }
 
-    if ($redirectUrl) {
-        // Make sure the redirect URL doesn't create loops
-        if (strpos($redirectUrl, '/auth/login.php') === false && strpos($redirectUrl, '/auth/verify_2fa.php') === false) {
-            header('Location: ' . $redirectUrl);
+    $target = null;
+    if ($redirectUrl && strpos($redirectUrl, '/auth/login.php') === false && strpos($redirectUrl, '/auth/verify_2fa.php') === false) {
+        $target = $redirectUrl;
+    }
+
+    $role = $_SESSION['role'] ?? '';
+    if ($target === null && function_exists('getRoleDashboardPath')) {
+        $target = getRoleDashboardPath($role);
+    }
+    if ($target === null) {
+        $redirects = [
+            'admin' => '../admin/dashboard.php',
+            'instructor' => '../instructor/dashboard.php',
+            'supervisor' => '../supervisor/dashboard.php',
+            'mentor' => '../mentor/dashboard.php',
+            'student' => '../student/dashboard.php'
+        ];
+        $target = $redirects[$role] ?? '../student/dashboard.php';
+    }
+
+    if ($currentUser && function_exists('isBetaAcknowledgementRequired') && isBetaAcknowledgementRequired()) {
+        if (!hasUserAcknowledgedBetaNotice((int) ($currentUser['id'] ?? 0))) {
+            $_SESSION['beta_ack_redirect_after'] = $target;
+            header('Location: beta_acknowledgement.php');
             exit;
         }
     }
 
-    // Default redirects if no valid redirect URL
-    $role = $_SESSION['role'] ?? '';
-    $redirects = [
-        'admin' => '../admin/dashboard.php',
-        'instructor' => '../instructor/dashboard.php',
-        'supervisor' => '../supervisor/dashboard.php',
-        'mentor' => '../mentor/dashboard.php',
-        'student' => '../student/dashboard.php'
-    ];
-    if (isset($redirects[$role])) {
-        header('Location: ' . $redirects[$role]);
-        exit;
-    }
+    header('Location: ' . $target);
+    exit;
 }
 
 $error = $error ?? '';
@@ -176,9 +187,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         throw new Exception('Database connection unavailable');
                     }
 
-                    $stmt = $db->prepare("SELECT id, username, email, password, first_name, last_name, role, is_active, email_verified, admin_approved FROM users WHERE username = ? OR email = ? LIMIT 1");
+                    $userFields = 'id, username, email, password, first_name, last_name, role, is_active, email_verified, admin_approved';
+                    $sharedColumnAvailable = function_exists('ensureUsersSharedAccountColumn')
+                        ? ensureUsersSharedAccountColumn($db)
+                        : false;
+                    if ($sharedColumnAvailable) {
+                        $userFields .= ', is_shared_account';
+                    }
+                    $stmt = $db->prepare("SELECT {$userFields} FROM users WHERE username = ? OR email = ? LIMIT 1");
                     $stmt->execute([$username, $username]);
                     $user = $stmt->fetch();
+                    if ($user && !$sharedColumnAvailable) {
+                        $user['is_shared_account'] = 0;
+                    }
 
                     if ($user && password_verify($password, $user['password'])) {
                         // Check email verification
@@ -250,23 +271,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 $redirectUrl = sanitizeInternalRedirectTarget($_GET['redirect']);
                             }
 
-                            if ($redirectUrl) {
-                                // Make sure the redirect URL doesn't create loops
-                                if (strpos($redirectUrl, '/auth/login.php') === false && strpos($redirectUrl, '/auth/verify_2fa.php') === false) {
-                                    header('Location: ' . $redirectUrl);
+                            $target = null;
+                            if ($redirectUrl && strpos($redirectUrl, '/auth/login.php') === false && strpos($redirectUrl, '/auth/verify_2fa.php') === false) {
+                                $target = $redirectUrl;
+                            }
+                            if ($target === null && function_exists('getRoleDashboardPath')) {
+                                $target = getRoleDashboardPath($user['role'] ?? '');
+                            }
+                            if ($target === null) {
+                                $redirects = [
+                                    'admin' => '../admin/dashboard.php',
+                                    'instructor' => '../instructor/dashboard.php',
+                                    'supervisor' => '../supervisor/dashboard.php',
+                                    'mentor' => '../mentor/dashboard.php',
+                                    'student' => '../student/dashboard.php'
+                                ];
+                                $target = $redirects[$user['role']] ?? '../student/dashboard.php';
+                            }
+
+                            if (function_exists('isBetaAcknowledgementRequired') && isBetaAcknowledgementRequired()) {
+                                if (!hasUserAcknowledgedBetaNotice((int) ($user['id'] ?? 0))) {
+                                    $_SESSION['beta_ack_redirect_after'] = $target;
+                                    header('Location: beta_acknowledgement.php');
                                     exit;
                                 }
                             }
 
-                            // Default redirects if no valid redirect URL
-                            $redirects = [
-                                'admin' => '../admin/dashboard.php',
-                                'instructor' => '../instructor/dashboard.php',
-                                'supervisor' => '../supervisor/dashboard.php',
-                                'mentor' => '../mentor/dashboard.php',
-                                'student' => '../student/dashboard.php'
-                            ];
-                            $target = $redirects[$user['role']] ?? '../student/dashboard.php';
                             header('Location: ' . $target);
                             exit;
                         }
@@ -424,6 +454,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
             <?php unset($_SESSION['login_message']); ?>
         <?php endif; ?>
+
+        <div class="mb-6 p-4 rounded-xl bg-amber-50 dark:bg-amber-900/25 border border-amber-200 dark:border-amber-800/60">
+            <div class="flex items-center gap-2 mb-3">
+                <i class="fas fa-gift text-amber-600 dark:text-amber-400"></i>
+                <span class="font-semibold text-amber-800 dark:text-amber-300">Ramadan Gift Access</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                <div class="rounded-lg bg-white dark:bg-slate-800 px-3 py-2 border border-amber-100 dark:border-slate-700">
+                    <span class="text-gray-600 dark:text-gray-300">Username:</span>
+                    <span class="font-bold text-gray-900 dark:text-white ml-1">Ramdan</span>
+                </div>
+                <div class="rounded-lg bg-white dark:bg-slate-800 px-3 py-2 border border-amber-100 dark:border-slate-700">
+                    <span class="text-gray-600 dark:text-gray-300">Password:</span>
+                    <span class="font-bold text-gray-900 dark:text-white ml-1">Ramdan123</span>
+                </div>
+            </div>
+        </div>
 
         <form method="POST" autocomplete="off" id="loginForm">
             <input type="hidden" name="csrf_token" id="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">

@@ -49,7 +49,15 @@ try {
 
 // 3. Check Login Status
 if (class_exists('SessionManager') && SessionManager::isLoggedIn()) {
-    header('Location: ../student/dashboard.php');
+    $role = $_SESSION['role'] ?? '';
+    $redirects = [
+        'admin' => '../admin/dashboard.php',
+        'instructor' => '../instructor/dashboard.php',
+        'supervisor' => '../supervisor/dashboard.php',
+        'mentor' => '../mentor/dashboard.php',
+        'student' => '../student/dashboard.php',
+    ];
+    header('Location: ' . ($redirects[$role] ?? '../student/dashboard.php'));
     exit;
 }
 

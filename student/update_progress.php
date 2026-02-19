@@ -23,15 +23,18 @@ ob_clean();
 // Get user after includes (auth.php doesn't set $user automatically)
 $user = getCurrentUser();
 
-// Admin can access all student functions
-if (!$user || ($user['role'] !== 'student' && $user['role'] !== 'admin')) {
+requireFullActivation();
+$user = getCurrentUser();
+
+// Student-only endpoint
+if (!$user || ($user['role'] ?? '') !== 'student') {
     $redirects = [
-        'admin' => '../admin/dashboard.php',
         'instructor' => '../instructor/dashboard.php',
         'supervisor' => '../supervisor/dashboard.php',
-        'mentor' => '../mentor/dashboard.php'
+        'mentor' => '../mentor/dashboard.php',
+        'admin' => '../admin/dashboard.php'
     ];
-    $target = $redirects[$user['role'] ?? 'mentor'] ?? '../mentor/dashboard.php';
+    $target = $redirects[$user['role'] ?? ''] ?? '../auth/login.php';
 
     // For AJAX requests, return JSON error instead of redirecting
     if ($isAjaxRequest) {

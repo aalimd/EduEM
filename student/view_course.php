@@ -6,11 +6,23 @@
  */
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../includes/html_sanitizer.php';
 
 // Require full activation to view courses
 requireFullActivation();
 
 $user = getCurrentUser();
+if (!$user || ($user['role'] ?? '') !== 'student') {
+    $redirects = [
+        'admin' => '../admin/dashboard.php',
+        'instructor' => '../instructor/dashboard.php',
+        'supervisor' => '../supervisor/dashboard.php',
+        'mentor' => '../mentor/dashboard.php',
+    ];
+    $target = $redirects[$user['role'] ?? ''] ?? '../auth/login.php';
+    header('Location: ' . $target);
+    exit;
+}
 $db = getDB();
 
 // Get course ID from URL
@@ -35,6 +47,15 @@ try {
     if (!$course) {
         $_SESSION['error_message'] = 'Course not found or not available.';
         header('Location: courses.php');
+        exit;
+    }
+
+    $hasSubscriptionAccess = function_exists('hasAccessToCourse')
+        ? hasAccessToCourse((int) $user['id'], (int) $courseId)
+        : false;
+    if (!$hasSubscriptionAccess) {
+        $_SESSION['error_message'] = 'An active subscription is required to access this course.';
+        header('Location: subscription.php?error=subscription_required&course=' . urlencode((string) ($course['title'] ?? '')));
         exit;
     }
 
@@ -81,10 +102,8 @@ if (!empty($course['html_content'])) {
     }
 }
 
-// Sanitize content to prevent XSS (strip any PHP code if present)
-$htmlContent = preg_replace('/<\?php.*?\?>/s', '', $htmlContent);
-$htmlContent = preg_replace('/<\?=.*?\?>/s', '', $htmlContent);
-$htmlContent = preg_replace('/<\?.*?\?>/s', '', $htmlContent);
+// Sanitize content to prevent XSS.
+$htmlContent = sanitizeCourseHtmlContent($htmlContent);
 
 $pageTitle = htmlspecialchars($course['title']);
 ?>

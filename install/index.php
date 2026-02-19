@@ -542,12 +542,12 @@ foreach ($requirements as $req) {
 
                     <div class="alert alert-success" style="margin-bottom: 20px;">
                         <i class="fas fa-check-circle"></i>
-                            Database imported successfully!
+                        Database imported successfully!
                     </div>
 
                     <p style="color: #64748b; margin-bottom: 20px;">
-                            Configure SMTP to send verification and password reset emails.
-                            You can skip this step and set it up later.
+                        Configure SMTP to send verification and password reset emails.
+                        You can skip this step and set it up later.
                     </p>
 
                     <form id="form-email" onsubmit="event.preventDefault(); setupEmail();">
@@ -602,7 +602,7 @@ foreach ($requirements as $req) {
                                 </div>
                                 <div class="form-group">
                                     <label>From Email</label>
-                                    <input type="email" name="mail_from_address" value="noreply@aalimd.com"
+                                    <input type="email" name="mail_from_address" value="noreply@aamd.sa"
                                         placeholder="noreply@yourdomain.com">
                                 </div>
                             </div>
@@ -658,7 +658,8 @@ foreach ($requirements as $req) {
 
                         <div class="form-group">
                             <label>Password</label>
-                            <input type="password" name="password" required minlength="8" placeholder="At least 8 characters">
+                            <input type="password" name="password" required minlength="8"
+                                placeholder="At least 8 characters">
                             <small style="color: #64748b;">Must be at least 8 characters</small>
                         </div>
 
