@@ -22,6 +22,7 @@ requireFullActivation();
 $pageTitle = 'My Profile';
 
 $user = getCurrentUser();
+$canChangeTwoFactor = true;
 
 // Get CSRF token
 $csrf_token = generateCSRFToken();
@@ -32,6 +33,9 @@ try {
     $stmt = $db->prepare("SELECT id, username, email, first_name, last_name, role, two_factor_enabled FROM users WHERE id = ?");
     $stmt->execute([$_SESSION['user_id']]);
     $user = $stmt->fetch();
+    if ($user) {
+        $canChangeTwoFactor = TwoFactorAuth::canUserChangePreference($db, (int) $_SESSION['user_id']);
+    }
 } catch (PDOException $e) {
     $error = "Error loading profile information.";
 }
@@ -144,19 +148,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 case 'toggle_2fa':
                     try {
-                        $enable = isset($_POST['enable_2fa']) && $_POST['enable_2fa'] === '1';
-                        if (TwoFactorAuth::setEnabled($db, $user['id'], $enable)) {
-                            $status = $enable ? 'enabled' : 'disabled';
-                            $success = "Two-Factor Authentication has been {$status}.";
-
-                            // Refresh user data
-                            $stmt = $db->prepare("SELECT id, username, email, first_name, last_name, role, two_factor_enabled FROM users WHERE id = ?");
-                            $stmt->execute([$_SESSION['user_id']]);
-                            if ($updatedUser = $stmt->fetch()) {
-                                $user = $updatedUser;
-                            }
+                        if (!$canChangeTwoFactor) {
+                            $error = 'Two-Factor Authentication changes are locked by administrator.';
                         } else {
-                            $error = 'Failed to update 2FA settings.';
+                            $enable = isset($_POST['enable_2fa']) && $_POST['enable_2fa'] === '1';
+                            if (TwoFactorAuth::setEnabled($db, $user['id'], $enable)) {
+                                $status = $enable ? 'enabled' : 'disabled';
+                                $success = "Two-Factor Authentication has been {$status}.";
+
+                                // Refresh user data
+                                $stmt = $db->prepare("SELECT id, username, email, first_name, last_name, role, two_factor_enabled FROM users WHERE id = ?");
+                                $stmt->execute([$_SESSION['user_id']]);
+                                if ($updatedUser = $stmt->fetch()) {
+                                    $user = $updatedUser;
+                                }
+                            } else {
+                                $error = 'Failed to update 2FA settings.';
+                            }
                         }
                     } catch (Exception $e) {
                         error_log("Error toggling 2FA: " . $e->getMessage());
@@ -354,6 +362,7 @@ require_once '../includes/header.php';
                 <?php endif; ?>
             </div>
 
+            <?php if ($canChangeTwoFactor): ?>
             <form method="POST" class="ml-6 flex-shrink-0">
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
                 <input type="hidden" name="action" value="toggle_2fa">
@@ -371,6 +380,11 @@ require_once '../includes/header.php';
                     </button>
                 <?php endif; ?>
             </form>
+            <?php else: ?>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
+                <i class="fas fa-lock mr-1"></i>Locked by administrator
+            </span>
+            <?php endif; ?>
         </div>
     </div>
 </div>

@@ -283,6 +283,49 @@ class TwoFactorAuth
     }
 
     /**
+     * Check whether user is allowed to change their own 2FA preference.
+     * Falls back to allowed when legacy schema does not include can_change_2fa.
+     *
+     * @param PDO $db
+     * @param int $userId
+     * @return bool
+     */
+    public static function canUserChangePreference($db, $userId)
+    {
+        try {
+            $userId = (int) $userId;
+            if ($userId <= 0) {
+                return false;
+            }
+
+            $columnExists = false;
+            if (function_exists('usersCanChangeTwoFactorColumnExists')) {
+                $columnExists = usersCanChangeTwoFactorColumnExists($db);
+            } else {
+                $columnStmt = $db->query("SHOW COLUMNS FROM users LIKE 'can_change_2fa'");
+                $columnExists = (bool) $columnStmt->fetch(PDO::FETCH_ASSOC);
+            }
+
+            // Backward compatibility: if column doesn't exist yet, keep current behavior.
+            if (!$columnExists) {
+                return true;
+            }
+
+            $stmt = $db->prepare("SELECT can_change_2fa FROM users WHERE id = ? LIMIT 1");
+            $stmt->execute([$userId]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$row) {
+                return false;
+            }
+
+            return (int) ($row['can_change_2fa'] ?? 1) === 1;
+        } catch (Exception $e) {
+            error_log("TwoFactorAuth::canUserChangePreference failed: " . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
      * Toggle 2FA on or off for a user.
      *
      * @param PDO  $db

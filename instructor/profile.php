@@ -43,6 +43,7 @@ $csrf_token = generateCSRFToken();
 $db = getDB();
 $error = '';
 $success = '';
+$canChangeTwoFactor = true;
 
 // Get full user information
 try {
@@ -52,6 +53,7 @@ try {
 
     if ($fetchedUser) {
         $user = $fetchedUser;
+        $canChangeTwoFactor = TwoFactorAuth::canUserChangePreference($db, (int) $_SESSION['user_id']);
     } else {
         $error = "User profile not found.";
         $user = [
@@ -154,18 +156,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         } elseif ($_POST['action'] === 'toggle_2fa') {
             try {
-                $enable = isset($_POST['enable_2fa']) && $_POST['enable_2fa'] === '1';
-                if (TwoFactorAuth::setEnabled($db, $user['id'], $enable)) {
-                    $status = $enable ? 'enabled' : 'disabled';
-                    $success = "Two-Factor Authentication has been {$status}.";
-                    // Refresh user data
-                    $stmt = $db->prepare("SELECT id, username, email, first_name, last_name, role, password, created_at, two_factor_enabled FROM users WHERE id = ?");
-                    $stmt->execute([$_SESSION['user_id']]);
-                    if ($updatedUser = $stmt->fetch()) {
-                        $user = $updatedUser;
-                    }
+                if (!$canChangeTwoFactor) {
+                    $error = 'Two-Factor Authentication changes are locked by administrator.';
                 } else {
-                    $error = 'Failed to update 2FA settings.';
+                    $enable = isset($_POST['enable_2fa']) && $_POST['enable_2fa'] === '1';
+                    if (TwoFactorAuth::setEnabled($db, $user['id'], $enable)) {
+                        $status = $enable ? 'enabled' : 'disabled';
+                        $success = "Two-Factor Authentication has been {$status}.";
+                        // Refresh user data
+                        $stmt = $db->prepare("SELECT id, username, email, first_name, last_name, role, password, created_at, two_factor_enabled FROM users WHERE id = ?");
+                        $stmt->execute([$_SESSION['user_id']]);
+                        if ($updatedUser = $stmt->fetch()) {
+                            $user = $updatedUser;
+                        }
+                    } else {
+                        $error = 'Failed to update 2FA settings.';
+                    }
                 }
             } catch (Exception $e) {
                 error_log("Error toggling 2FA: " . $e->getMessage());
@@ -350,6 +356,7 @@ require_once '../includes/header.php';
                         </span>
                     </div>
 
+                    <?php if ($canChangeTwoFactor): ?>
                     <form method="POST">
                         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
                         <input type="hidden" name="action" value="toggle_2fa">
@@ -367,6 +374,11 @@ require_once '../includes/header.php';
                             </button>
                         <?php endif; ?>
                     </form>
+                    <?php else: ?>
+                    <span class="text-xs font-medium text-orange-700 bg-orange-100 px-2 py-1 rounded">
+                        <i class="fas fa-lock mr-1"></i>Locked by administrator
+                    </span>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>

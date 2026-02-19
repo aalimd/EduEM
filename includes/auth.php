@@ -280,6 +280,48 @@ if (!function_exists('isSharedAccountUser')) {
     }
 }
 
+if (!function_exists('usersCanChangeTwoFactorColumnExists')) {
+    function usersCanChangeTwoFactorColumnExists($db, $forceRefresh = false)
+    {
+        static $cached = null;
+        if (!$forceRefresh && $cached !== null) {
+            return $cached;
+        }
+        if (!$db) {
+            return false;
+        }
+
+        try {
+            $stmt = $db->query("SHOW COLUMNS FROM users LIKE 'can_change_2fa'");
+            $cached = (bool) $stmt->fetch(PDO::FETCH_ASSOC);
+            return $cached;
+        } catch (Exception $e) {
+            error_log('Error checking can_change_2fa column: ' . $e->getMessage());
+            return false;
+        }
+    }
+}
+
+if (!function_exists('ensureUsersCanChangeTwoFactorColumn')) {
+    function ensureUsersCanChangeTwoFactorColumn($db)
+    {
+        if (usersCanChangeTwoFactorColumnExists($db)) {
+            return true;
+        }
+        if (!$db) {
+            return false;
+        }
+
+        try {
+            $db->exec("ALTER TABLE users ADD COLUMN can_change_2fa TINYINT(1) NOT NULL DEFAULT 1");
+            return usersCanChangeTwoFactorColumnExists($db, true);
+        } catch (Exception $e) {
+            error_log('Failed to ensure can_change_2fa column: ' . $e->getMessage());
+            return usersCanChangeTwoFactorColumnExists($db, true);
+        }
+    }
+}
+
 if (!function_exists('hasUserAcknowledgedBetaNotice')) {
     function hasUserAcknowledgedBetaNotice($userId)
     {

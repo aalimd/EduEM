@@ -8,12 +8,13 @@ $pageTitle = 'My Profile';
 require_once '../includes/header.php';
 
 $user = getCurrentUser();
+$twoFactorEnabled = false;
+$canChangeTwoFactor = true;
 
 // Get full user information
 try {
     $db = getDB();
     $stmt = $db->prepare("SELECT id, username, email, first_name, last_name, role, two_factor_enabled FROM users WHERE id = ?");
-    $twoFactorEnabled = false;
     $stmt->execute([$_SESSION['user_id']]);
     $fetchedUser = $stmt->fetch();
 
@@ -21,6 +22,7 @@ try {
     if ($fetchedUser) {
         $user = $fetchedUser;
         $twoFactorEnabled = (int) ($user['two_factor_enabled'] ?? 0) === 1;
+        $canChangeTwoFactor = TwoFactorAuth::canUserChangePreference($db, (int) $_SESSION['user_id']);
         // Auto-repair session if email is missing
         if (!isset($_SESSION['email']) && !empty($user['email'])) {
             $_SESSION['email'] = $user['email'];
@@ -140,6 +142,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 case 'toggle_2fa':
                     if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
                         $error = 'Security check failed. Please try again.';
+                    } elseif (!$canChangeTwoFactor) {
+                        $error = 'Two-Factor Authentication changes are locked by administrator.';
                     } else {
                         $enable = isset($_POST['two_factor_enabled']) && $_POST['two_factor_enabled'] === '1';
                         if (TwoFactorAuth::setEnabled($db, $_SESSION['user_id'], $enable)) {
@@ -309,6 +313,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </p>
                 </div>
             </div>
+            <?php if ($canChangeTwoFactor): ?>
             <form method="POST" class="ml-4 flex-shrink-0">
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCSRFToken()); ?>">
                 <input type="hidden" name="action" value="toggle_2fa">
@@ -320,6 +325,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <?php echo $twoFactorEnabled ? 'Disable 2FA' : 'Enable 2FA'; ?>
                 </button>
             </form>
+            <?php else: ?>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
+                <i class="fas fa-lock mr-1"></i>Locked by administrator
+            </span>
+            <?php endif; ?>
         </div>
     </div>
 </div>

@@ -12,6 +12,7 @@ $user = getCurrentUser();
 $db = getDB();
 $csrfToken = generateCSRFToken();
 $twoFactorColumnAvailable = false;
+$canChangeTwoFactorColumnAvailable = false;
 if ($db) {
     try {
         $columnStmt = $db->query("SHOW COLUMNS FROM users LIKE 'two_factor_enabled'");
@@ -19,6 +20,18 @@ if ($db) {
     } catch (Exception $e) {
         error_log('Edit user: failed to detect two_factor_enabled column - ' . $e->getMessage());
         $twoFactorColumnAvailable = false;
+    }
+
+    try {
+        if (function_exists('ensureUsersCanChangeTwoFactorColumn')) {
+            $canChangeTwoFactorColumnAvailable = ensureUsersCanChangeTwoFactorColumn($db);
+        } else {
+            $columnStmt = $db->query("SHOW COLUMNS FROM users LIKE 'can_change_2fa'");
+            $canChangeTwoFactorColumnAvailable = (bool) $columnStmt->fetch(PDO::FETCH_ASSOC);
+        }
+    } catch (Exception $e) {
+        error_log('Edit user: failed to detect can_change_2fa column - ' . $e->getMessage());
+        $canChangeTwoFactorColumnAvailable = false;
     }
 }
 
@@ -59,6 +72,7 @@ if (!$userData) {
                     $twoFactorEnabled = isset($_POST['two_factor_enabled']) ? 1 : 0;
                     $canChangeEmail = isset($_POST['can_change_email']) ? 1 : 0;
                     $canChangePassword = isset($_POST['can_change_password']) ? 1 : 0;
+                    $canChangeTwoFactor = isset($_POST['can_change_2fa']) ? 1 : 0;
 
                     // Validate input
                     if (empty($username) || empty($email)) {
@@ -107,6 +121,11 @@ if (!$userData) {
                     if ($twoFactorColumnAvailable) {
                         $updateSql .= ", two_factor_enabled = ?";
                         $updateParams[] = $twoFactorEnabled;
+                    }
+
+                    if ($canChangeTwoFactorColumnAvailable) {
+                        $updateSql .= ", can_change_2fa = ?";
+                        $updateParams[] = $canChangeTwoFactor;
                     }
 
                     $updateSql .= ", is_active = ?, email_verified = ?, admin_approved = ?, can_change_email = ?, can_change_password = ?, updated_at = NOW() WHERE id = ?";
@@ -331,6 +350,18 @@ require_once '../includes/header.php';
                             <span class="text-gray-500 text-xs block">User can change their password</span>
                         </label>
                     </div>
+
+                    <?php if ($canChangeTwoFactorColumnAvailable): ?>
+                    <div class="flex items-center">
+                        <input type="checkbox" name="can_change_2fa" id="can_change_2fa" value="1"
+                               <?php echo ($userData['can_change_2fa'] ?? 1) ? 'checked' : ''; ?>
+                               class="h-4 w-4 text-green-600 focus:ring-green-500 border-gray-300 rounded">
+                        <label for="can_change_2fa" class="ml-2 block text-sm text-gray-900">
+                            <span class="font-medium">Allow 2FA Change</span>
+                            <span class="text-gray-500 text-xs block">User can enable or disable two-factor authentication</span>
+                        </label>
+                    </div>
+                    <?php endif; ?>
                 </div>
             </div>
 
