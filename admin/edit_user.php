@@ -11,6 +11,16 @@ require_once '../includes/audit_log.php';
 $user = getCurrentUser();
 $db = getDB();
 $csrfToken = generateCSRFToken();
+$twoFactorColumnAvailable = false;
+if ($db) {
+    try {
+        $columnStmt = $db->query("SHOW COLUMNS FROM users LIKE 'two_factor_enabled'");
+        $twoFactorColumnAvailable = (bool) $columnStmt->fetch(PDO::FETCH_ASSOC);
+    } catch (Exception $e) {
+        error_log('Edit user: failed to detect two_factor_enabled column - ' . $e->getMessage());
+        $twoFactorColumnAvailable = false;
+    }
+}
 
 // Get user ID from URL
 $userId = (int)($_GET['id'] ?? 0);
@@ -46,6 +56,7 @@ if (!$userData) {
                     $isActive = isset($_POST['is_active']) ? 1 : 0;
                     $emailVerified = isset($_POST['email_verified']) ? 1 : 0;
                     $adminApproved = isset($_POST['admin_approved']) ? 1 : 0;
+                    $twoFactorEnabled = isset($_POST['two_factor_enabled']) ? 1 : 0;
                     $canChangeEmail = isset($_POST['can_change_email']) ? 1 : 0;
                     $canChangePassword = isset($_POST['can_change_password']) ? 1 : 0;
 
@@ -81,23 +92,33 @@ if (!$userData) {
                     if (!$sharedColumnAvailable && $isSharedAccount === 1) {
                         throw new Exception('Shared account type is unavailable until database migration is applied.');
                     }
+
+                    $updateSql = "
+                        UPDATE users
+                        SET username = ?, email = ?, first_name = ?, last_name = ?, role = ?
+                    ";
+                    $updateParams = [$username, $email, $firstName, $lastName, $role];
+
                     if ($sharedColumnAvailable) {
-                        $stmt = $db->prepare("
-                            UPDATE users
-                            SET username = ?, email = ?, first_name = ?, last_name = ?, role = ?, is_shared_account = ?, is_active = ?, email_verified = ?, admin_approved = ?,
-                                can_change_email = ?, can_change_password = ?, updated_at = NOW()
-                            WHERE id = ?
-                        ");
-                        $stmt->execute([$username, $email, $firstName, $lastName, $role, $isSharedAccount, $isActive, $emailVerified, $adminApproved, $canChangeEmail, $canChangePassword, $userId]);
-                    } else {
-                        $stmt = $db->prepare("
-                            UPDATE users
-                            SET username = ?, email = ?, first_name = ?, last_name = ?, role = ?, is_active = ?, email_verified = ?, admin_approved = ?,
-                                can_change_email = ?, can_change_password = ?, updated_at = NOW()
-                            WHERE id = ?
-                        ");
-                        $stmt->execute([$username, $email, $firstName, $lastName, $role, $isActive, $emailVerified, $adminApproved, $canChangeEmail, $canChangePassword, $userId]);
+                        $updateSql .= ", is_shared_account = ?";
+                        $updateParams[] = $isSharedAccount;
                     }
+
+                    if ($twoFactorColumnAvailable) {
+                        $updateSql .= ", two_factor_enabled = ?";
+                        $updateParams[] = $twoFactorEnabled;
+                    }
+
+                    $updateSql .= ", is_active = ?, email_verified = ?, admin_approved = ?, can_change_email = ?, can_change_password = ?, updated_at = NOW() WHERE id = ?";
+                    $updateParams[] = $isActive;
+                    $updateParams[] = $emailVerified;
+                    $updateParams[] = $adminApproved;
+                    $updateParams[] = $canChangeEmail;
+                    $updateParams[] = $canChangePassword;
+                    $updateParams[] = $userId;
+
+                    $stmt = $db->prepare($updateSql);
+                    $stmt->execute($updateParams);
 
                     // Log the action
                     require_once '../includes/audit_log.php';
@@ -271,6 +292,16 @@ require_once '../includes/header.php';
                         Admin Approved
                     </label>
                 </div>
+
+                <?php if ($twoFactorColumnAvailable): ?>
+                <div class="flex items-center">
+                    <input type="checkbox" name="two_factor_enabled" id="two_factor_enabled" value="1" <?php echo !empty($userData['two_factor_enabled']) ? 'checked' : ''; ?>
+                        class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                    <label for="two_factor_enabled" class="ml-2 block text-sm text-gray-900">
+                        Two-Factor Enabled
+                    </label>
+                </div>
+                <?php endif; ?>
             </div>
 
             <!-- Profile Lock Settings -->
