@@ -66,6 +66,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         } elseif (!$user['is_active']) {
                             $error = 'Account is deactivated. Please contact administrator.';
                         } else {
+                            require_once __DIR__ . '/../includes/two_factor.php';
+                            if (TwoFactorAuth::isRequiredForUser($db, (int) $user['id'])) {
+                                $codeSent = false;
+                                $code = TwoFactorAuth::generateAndStoreCode($db, $user['id']);
+                                if ($code) {
+                                    try {
+                                        $codeSent = TwoFactorAuth::sendCode($user['email'], $user['first_name'], $code);
+                                    } catch (Exception $e) {
+                                        error_log("2FA email send failed during simple login: " . $e->getMessage());
+                                    }
+                                }
+
+                                $_SESSION['2fa_pending_user_id'] = $user['id'];
+                                $_SESSION['2fa_email_sent'] = $codeSent;
+                                $_SESSION['2fa_pending_time'] = time();
+
+                                session_write_close();
+                                header('Location: verify_2fa.php');
+                                exit;
+                            }
+
                             // Use SessionManager for secure login
                             SessionManager::login($user);
 

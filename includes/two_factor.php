@@ -18,6 +18,111 @@ class TwoFactorAuth
     /** Lockout duration in seconds after max attempts */
     const LOCKOUT_DURATION = 900; // 15 minutes
 
+    /** Global 2FA modes */
+    const MODE_PER_USER = 'per_user';
+    const MODE_ALL_ON = 'all_on';
+    const MODE_ALL_OFF = 'all_off';
+
+    /**
+     * Normalize 2FA mode into a supported value.
+     */
+    private static function normalizeMode($mode)
+    {
+        $mode = strtolower(trim((string) $mode));
+        $allowed = [self::MODE_PER_USER, self::MODE_ALL_ON, self::MODE_ALL_OFF];
+        return in_array($mode, $allowed, true) ? $mode : self::MODE_PER_USER;
+    }
+
+    /**
+     * Read global 2FA mode.
+     *
+     * @return string One of: per_user, all_on, all_off
+     */
+    public static function getGlobalMode()
+    {
+        if (class_exists('EnvLoader')) {
+            $envMode = EnvLoader::get('TWO_FACTOR_MODE', null);
+            if ($envMode !== null && $envMode !== '') {
+                return self::normalizeMode($envMode);
+            }
+        }
+
+        if (function_exists('getSystemSetting')) {
+            return self::normalizeMode(getSystemSetting('two_factor_mode', self::MODE_PER_USER));
+        }
+        return self::MODE_PER_USER;
+    }
+
+    /**
+     * Update global 2FA mode.
+     *
+     * @param string $mode
+     * @return bool
+     */
+    public static function setGlobalMode($mode)
+    {
+        $mode = self::normalizeMode($mode);
+
+        // Preferred path via shared helper.
+        if (function_exists('updateSystemSetting')) {
+            $ok = updateSystemSetting(
+                'two_factor_mode',
+                $mode,
+                'Global two-factor authentication mode (per_user|all_on|all_off)'
+            );
+            if ($ok && function_exists('clearSystemSettingsCache')) {
+                clearSystemSettingsCache();
+            }
+            return (bool) $ok;
+        }
+
+        // Fallback direct DB path.
+        try {
+            if (!function_exists('getDB')) {
+                return false;
+            }
+            $db = getDB();
+            if (!$db) {
+                return false;
+            }
+            $stmt = $db->prepare("
+                INSERT INTO system_settings (setting_key, setting_value, setting_description, updated_at)
+                VALUES ('two_factor_mode', ?, 'Global two-factor authentication mode (per_user|all_on|all_off)', NOW())
+                ON DUPLICATE KEY UPDATE
+                    setting_value = VALUES(setting_value),
+                    setting_description = VALUES(setting_description),
+                    updated_at = NOW()
+            ");
+            $ok = $stmt->execute([$mode]);
+            if ($ok && function_exists('clearSystemSettingsCache')) {
+                clearSystemSettingsCache();
+            }
+            return (bool) $ok;
+        } catch (Exception $e) {
+            error_log("TwoFactorAuth::setGlobalMode failed: " . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Determine if 2FA is required for a specific user (global mode + user preference).
+     *
+     * @param PDO $db
+     * @param int $userId
+     * @return bool
+     */
+    public static function isRequiredForUser($db, $userId)
+    {
+        $mode = self::getGlobalMode();
+        if ($mode === self::MODE_ALL_OFF) {
+            return false;
+        }
+        if ($mode === self::MODE_ALL_ON) {
+            return true;
+        }
+        return self::isEnabled($db, $userId);
+    }
+
     /**
      * Generate a 6-digit OTP and store it in the database for the given user.
      *
@@ -191,18 +296,6 @@ class TwoFactorAuth
             $value = $enabled ? 1 : 0;
             $stmt = $db->prepare("UPDATE users SET two_factor_enabled = ? WHERE id = ?");
             $stmt->execute([$value, $userId]);
-
-            // Log the change
-            if (class_exists('AuditLog')) {
-                require_once __DIR__ . '/audit_log.php';
-                AuditLog::log(
-                    $enabled ? 'two_factor_enabled' : 'two_factor_disabled',
-                    $userId,
-                    'user',
-                    $userId,
-                    ['action' => $enabled ? 'enabled' : 'disabled']
-                );
-            }
 
             return true;
         } catch (Exception $e) {

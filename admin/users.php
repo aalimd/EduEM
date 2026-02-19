@@ -8,12 +8,14 @@ require_once '../bootstrap.php';
 checkRole('admin');
 
 require_once '../includes/audit_log.php';
+require_once '../includes/two_factor.php';
 
 $pageTitle = 'User Management';
 require_once '../includes/header.php';
 
 $user = getCurrentUser();
 $db = getDB();
+$twoFactorMode = TwoFactorAuth::getGlobalMode();
 $normalizeUserIds = static function ($values) {
     $ids = array_map('intval', is_array($values) ? $values : []);
     $ids = array_values(array_filter(array_unique($ids), static function ($id) {
@@ -295,6 +297,55 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     }
                     break;
 
+                case 'set_two_factor_mode':
+                    $requestedMode = strtolower(trim((string) ($_POST['two_factor_mode'] ?? TwoFactorAuth::MODE_PER_USER)));
+                    $allowedModes = [TwoFactorAuth::MODE_PER_USER, TwoFactorAuth::MODE_ALL_ON, TwoFactorAuth::MODE_ALL_OFF];
+                    if (!in_array($requestedMode, $allowedModes, true)) {
+                        throw new Exception('Invalid 2FA mode selected.');
+                    }
+
+                    if (!TwoFactorAuth::setGlobalMode($requestedMode)) {
+                        throw new Exception('Unable to update global 2FA mode.');
+                    }
+
+                    $twoFactorMode = $requestedMode;
+                    AuditLog::logSystemAction('two_factor_mode_updated', $user['id'], [
+                        'mode' => $requestedMode
+                    ]);
+                    $success_message = 'Global 2FA mode updated successfully.';
+                    break;
+
+                case 'set_user_2fa':
+                    $targetUserId = (int) ($_POST['user_id'] ?? 0);
+                    $targetValue = (string) ($_POST['two_factor_enabled'] ?? '');
+                    if ($targetUserId <= 0 || !in_array($targetValue, ['0', '1'], true)) {
+                        throw new Exception('Invalid user or 2FA value.');
+                    }
+
+                    $stmt = $db->prepare("SELECT id, username FROM users WHERE id = ? LIMIT 1");
+                    $stmt->execute([$targetUserId]);
+                    $targetUser = $stmt->fetch(PDO::FETCH_ASSOC);
+                    if (!$targetUser) {
+                        throw new Exception('User not found.');
+                    }
+
+                    $enableTwoFactor = $targetValue === '1';
+                    if (!TwoFactorAuth::setEnabled($db, $targetUserId, $enableTwoFactor)) {
+                        throw new Exception('Unable to update user 2FA setting.');
+                    }
+
+                    AuditLog::logUserAction(
+                        $enableTwoFactor ? 'user_two_factor_enabled' : 'user_two_factor_disabled',
+                        $targetUserId,
+                        [
+                            'target_username' => $targetUser['username'],
+                            'updated_by' => $user['id']
+                        ]
+                    );
+
+                    $success_message = '2FA ' . ($enableTwoFactor ? 'enabled' : 'disabled') . ' for user ' . $targetUser['username'] . '.';
+                    break;
+
                 case 'reset_enrollment':
                     require_once '../includes/progress_service.php';
                     $progressService = new ProgressService($db);
@@ -352,6 +403,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         }
     }
 }
+
+$twoFactorMode = TwoFactorAuth::getGlobalMode();
 
 // Get filter parameters
 $search = $_GET['search'] ?? '';
@@ -432,6 +485,37 @@ $stats = $stmt->fetch(PDO::FETCH_ASSOC);
             <?php echo htmlspecialchars($error_message); ?>
         </div>
     <?php endif; ?>
+
+    <div class="bg-white rounded-lg shadow mb-6">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h2 class="text-lg font-medium text-gray-900">Two-Factor Authentication Control</h2>
+            <p class="text-sm text-gray-500 mt-1">Set global 2FA behavior for all logins, then use per-user toggles when mode is set to per-user.</p>
+        </div>
+        <div class="px-6 py-4">
+            <form method="POST" class="flex flex-wrap items-end gap-3">
+                <input type="hidden" name="action" value="set_two_factor_mode">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCSRFToken()); ?>">
+                <div>
+                    <label for="two_factor_mode" class="block text-sm font-medium text-gray-700 mb-1">Global 2FA Mode</label>
+                    <select id="two_factor_mode" name="two_factor_mode"
+                        class="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="<?php echo TwoFactorAuth::MODE_PER_USER; ?>" <?php echo $twoFactorMode === TwoFactorAuth::MODE_PER_USER ? 'selected' : ''; ?>>Per-user control</option>
+                        <option value="<?php echo TwoFactorAuth::MODE_ALL_ON; ?>" <?php echo $twoFactorMode === TwoFactorAuth::MODE_ALL_ON ? 'selected' : ''; ?>>Force ON for all users</option>
+                        <option value="<?php echo TwoFactorAuth::MODE_ALL_OFF; ?>" <?php echo $twoFactorMode === TwoFactorAuth::MODE_ALL_OFF ? 'selected' : ''; ?>>Force OFF for all users</option>
+                    </select>
+                </div>
+                <button type="submit"
+                    class="px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700">
+                    Save 2FA Mode
+                </button>
+            </form>
+            <?php if ($twoFactorMode !== TwoFactorAuth::MODE_PER_USER): ?>
+                <p class="mt-3 text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-3 py-2">
+                    Global override is active. Per-user 2FA toggles are stored but currently overridden by global mode.
+                </p>
+            <?php endif; ?>
+        </div>
+    </div>
 
     <!-- Statistics Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
@@ -592,6 +676,8 @@ $stats = $stmt->fetch(PDO::FETCH_ASSOC);
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Status</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            2FA</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Joined</th>
                         <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Actions</th>
@@ -647,6 +733,14 @@ $stats = $stmt->fetch(PDO::FETCH_ASSOC);
                                     <?php echo $userData['is_active'] ? 'Active' : 'Inactive'; ?>
                                 </span>
                             </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <?php $user2faEnabled = !empty($userData['two_factor_enabled']); ?>
+                                <span
+                                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium <?php echo $user2faEnabled ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-700'; ?>">
+                                    <i class="fas fa-shield-alt mr-1"></i>
+                                    <?php echo $user2faEnabled ? 'Enabled' : 'Disabled'; ?>
+                                </span>
+                            </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                 <?php echo date('M j, Y', strtotime($userData['created_at'])); ?>
                             </td>
@@ -661,6 +755,17 @@ $stats = $stmt->fetch(PDO::FETCH_ASSOC);
                                         class="text-purple-600 hover:text-purple-900" title="Change Password">
                                         <i class="fas fa-key"></i>
                                     </button>
+                                    <form method="POST" class="inline">
+                                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCSRFToken()); ?>">
+                                        <input type="hidden" name="action" value="set_user_2fa">
+                                        <input type="hidden" name="user_id" value="<?php echo (int) $userData['id']; ?>">
+                                        <input type="hidden" name="two_factor_enabled" value="<?php echo !empty($userData['two_factor_enabled']) ? '0' : '1'; ?>">
+                                        <button type="submit"
+                                            class="<?php echo !empty($userData['two_factor_enabled']) ? 'text-orange-600 hover:text-orange-900' : 'text-emerald-600 hover:text-emerald-900'; ?>"
+                                            title="<?php echo !empty($userData['two_factor_enabled']) ? 'Disable 2FA' : 'Enable 2FA'; ?>">
+                                            <i class="fas fa-shield-alt"></i>
+                                        </button>
+                                    </form>
                                     <?php if ($userData['id'] !== $user['id']): ?>
                                         <button
                                             onclick="deleteUser(<?php echo $userData['id']; ?>, '<?php echo htmlspecialchars($userData['username']); ?>')"

@@ -231,7 +231,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                             // ── Two-Factor Authentication Check ──
                             require_once __DIR__ . '/../includes/two_factor.php';
-                            if (TwoFactorAuth::isEnabled($db, $user['id'])) {
+                            if (TwoFactorAuth::isRequiredForUser($db, (int) $user['id'])) {
                                 // Generate and send 2FA code (non-blocking: failures are caught)
                                 $codeSent = false;
                                 $code = TwoFactorAuth::generateAndStoreCode($db, $user['id']);
