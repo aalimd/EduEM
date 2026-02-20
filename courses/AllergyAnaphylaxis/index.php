@@ -1117,392 +1117,427 @@ $courseYear = '2025';
                         </div>
                     </div>
                 </div>
-                <div class="nav-buttons mt-4"><button class="btn btn-secondary"
-                        data-on-click="prevSlide()">Back</button><button class="btn" data-on-click="startQuiz()">Start
-                        Quiz <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-    <!-- Quiz Section -->
-    <div class="slide" id="slide21">
-        <div class="container">
-            <div class="header">
-                <h1>Question 1</h1>
-            </div>
-            <div class="content">
-                <h3 class="text-xl font-bold mb-6" id="q1_text">What is the FIRST-LINE medication for Anaphylaxis?</h3>
-                <div class="space-y-3" id="q1_options"></div>
-                <div id="q1_explanation"
-                    class="hidden mt-6 p-4 bg-blue-50 rounded-lg text-sm border-l-4 border-blue-500"></div>
-                <div class="mt-8 flex justify-end">
-                    <button id="q1_next" class="btn hidden">Next</button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="slide" id="slide22">
-        <div class="container">
-            <div class="header">
-                <h1>Question 2</h1>
-            </div>
-            <div class="content">
-                <h3 class="text-xl font-bold mb-6" id="q2_text">Which symptom involves the cutoff for Respiratory system
-                    compromise?</h3>
-                <div class="space-y-3" id="q2_options"></div>
-                <div id="q2_explanation"
-                    class="hidden mt-6 p-4 bg-blue-50 rounded-lg text-sm border-l-4 border-blue-500"></div>
-                <div class="mt-8 flex justify-end">
-                    <button id="q2_next" class="btn hidden">Next</button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="slide" id="slide23">
-        <div class="container">
-            <div class="header">
-                <h1>Question 3</h1>
-            </div>
-            <div class="content">
-                <h3 class="text-xl font-bold mb-6" id="q3_text">What is the correct IM Epinephrine dose for an adult?
-                </h3>
-                <div class="space-y-3" id="q3_options"></div>
-                <div id="q3_explanation"
-                    class="hidden mt-6 p-4 bg-blue-50 rounded-lg text-sm border-l-4 border-blue-500"></div>
-                <div class="mt-8 flex justify-end">
-                    <button id="q3_next" class="btn hidden">Next</button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="slide" id="slide24">
-        <div class="container">
-            <div class="header">
-                <h1>Question 4</h1>
-            </div>
-            <div class="content">
-                <h3 class="text-xl font-bold mb-6" id="q4_text">Why should an anaphylactic patient NOT sit or stand up
-                    suddenly?</h3>
-                <div class="space-y-3" id="q4_options"></div>
-                <div id="q4_explanation"
-                    class="hidden mt-6 p-4 bg-blue-50 rounded-lg text-sm border-l-4 border-blue-500"></div>
-                <div class="mt-8 flex justify-end">
-                    <button id="q4_next" class="btn hidden">Next</button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="slide" id="slide25">
-        <div class="container">
-            <div class="header">
-                <h1>Question 5</h1>
-            </div>
-            <div class="content">
-                <h3 class="text-xl font-bold mb-6" id="q5_text">How often can you repeat Epinephrine dosing?</h3>
-                <div class="space-y-3" id="q5_options"></div>
-                <div id="q5_explanation"
-                    class="hidden mt-6 p-4 bg-blue-50 rounded-lg text-sm border-l-4 border-blue-500"></div>
-                <div class="mt-8 flex justify-end">
-                    <button id="q5_next" class="btn hidden">Next</button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="slide" id="slide26">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-trophy icon-bounce" style="margin-right: 12px; color: #f59e0b;"></i>Results</h1>
-                <p>Quiz Summary 🎯</p>
-            </div>
-            <div class="content text-center">
-                <h2 class="section-title">Your Score</h2>
-                <!-- Animated Score Circle -->
-                <div style="position: relative; width: 150px; height: 150px; margin: 0 auto 20px;">
-                    <svg class="progress-ring" viewBox="0 0 100 100"
-                        style="width: 100%; height: 100%; transform: rotate(-90deg);">
-                        <circle class="bg" cx="50" cy="50" r="45" style="fill: none; stroke: #e5e7eb; stroke-width: 8;">
-                        </circle>
-                        <circle id="score-circle" cx="50" cy="50" r="45"
-                            style="fill: none; stroke: var(--primary); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 283; stroke-dashoffset: 283; transition: stroke-dashoffset 1.5s ease;">
-                        </circle>
-                    </svg>
-                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
-                        <div class="text-4xl font-bold" style="color: var(--primary);" id="final-score">0%</div>
+                <!-- SLIDE 21: References -->
+                <div class="slide" id="slide21">
+                    <div class="container">
+                        <div class="header">
+                            <h1>Clinical Evidence</h1>
+                            <p>References and Guidelines</p>
+                        </div>
+                        <div class="content">
+                            <h2 class="section-title">Evidence-Based Practice</h2>
+                            <div class="grid grid-cols-1 gap-6">
+                                <div class="p-6 bg-slate-50 border border-slate-200 rounded-2xl">
+                                    <h3 class="font-bold text-lg text-primary mb-2"><i
+                                            class="fas fa-book-medical mr-2"></i>Primary Guidelines</h3>
+                                    <ul class="space-y-4 text-gray-700">
+                                        <li><strong>World Allergy Organization (WAO):</strong> Anaphylaxis Guidelines:
+                                            Position Paper (2020 Update).</li>
+                                        <li><strong>American Academy of Allergy, Asthma & Immunology (AAAAI):</strong>
+                                            Anaphylaxis—a 2020 practice parameter update, systematic review, and GRADE
+                                            analysis.</li>
+                                        <li><strong>Resuscitation Council UK:</strong> Emergency treatment of
+                                            anaphylaxis Guidelines for healthcare providers.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="nav-buttons mt-6">
+                                <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
+                                <button class="btn" data-on-click="nextSlide()">Start Quiz <i
+                                        class="fas fa-arrow-right"></i></button>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="text-lg mb-6" id="result-message" style="font-size: 1.25rem;">Complete the quiz to see your
-                    results.</div>
-                <div
-                    style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 300px; margin: 0 auto 24px;">
-                    <div class="gradient-card"
-                        style="background: linear-gradient(135deg, #10b981 0%, #34d399 100%); padding: 16px;">
-                        <i class="fas fa-check fa-2x" style="margin-bottom: 8px;"></i>
-                        <div class="font-bold">Correct</div>
-                        <div style="font-size: 2rem;" id="correct-count">0</div>
-                    </div>
-                    <div class="gradient-card"
-                        style="background: linear-gradient(135deg, #ef4444 0%, #f87171 100%); padding: 16px;">
-                        <i class="fas fa-times fa-2x" style="margin-bottom: 8px;"></i>
-                        <div class="font-bold">Incorrect</div>
-                        <div style="font-size: 2rem;" id="incorrect-count">0</div>
+                <!-- Quiz Section -->
+                <div class="slide" id="slide22">
+                    <div class="container">
+                        <div class="header">
+                            <h1>Question 1</h1>
+                        </div>
+                        <div class="content">
+                            <h3 class="text-xl font-bold mb-6" id="q1_text">What is the FIRST-LINE medication for
+                                Anaphylaxis?</h3>
+                            <div class="space-y-3" id="q1_options"></div>
+                            <div id="q1_explanation"
+                                class="hidden mt-6 p-4 bg-blue-50 rounded-lg text-sm border-l-4 border-blue-500"></div>
+                            <div class="mt-8 flex justify-end">
+                                <button id="q1_next" class="btn hidden">Next</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <button class="btn btn-secondary mr-4" data-on-click="restartQuiz()"><i
-                        class="fas fa-rotate-left mr-2"></i> Retry Quiz</button>
-                <button id="finish-btn" class="btn hidden" data-on-click="handleCourseCompletion()"><i
-                        class="fas fa-check-circle mr-2"></i> Complete Course</button>
-            </div>
-        </div>
-    </div>
-    <!-- Confetti Container -->
-    <div id="confetti-container" class="confetti-container"></div>
-    <script nonce="<?php echo $cspNonce; ?>">
-        let currentSlide = 1;
-        const totalSlides = 26;
-        function showSlide(n) {
-            const currentObj = document.getElementById(`slide${currentSlide}`);
-            if (currentObj) currentObj.classList.remove('active');
-            currentSlide = n;
-            const nextObj = document.getElementById(`slide${currentSlide}`);
-            if (nextObj) nextObj.classList.add('active');
-            document.querySelector('.progress-fill').style.width = `${(currentSlide / totalSlides) * 100}%`;
-            window.scrollTo(0, 0);
+                <div class="slide" id="slide23">
+                    <div class="container">
+                        <div class="header">
+                            <h1>Question 2</h1>
+                        </div>
+                        <div class="content">
+                            <h3 class="text-xl font-bold mb-6" id="q2_text">Which symptom involves the cutoff for
+                                Respiratory system
+                                compromise?</h3>
+                            <div class="space-y-3" id="q2_options"></div>
+                            <div id="q2_explanation"
+                                class="hidden mt-6 p-4 bg-blue-50 rounded-lg text-sm border-l-4 border-blue-500"></div>
+                            <div class="mt-8 flex justify-end">
+                                <button id="q2_next" class="btn hidden">Next</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="slide" id="slide24">
+                    <div class="container">
+                        <div class="header">
+                            <h1>Question 3</h1>
+                        </div>
+                        <div class="content">
+                            <h3 class="text-xl font-bold mb-6" id="q3_text">What is the correct IM Epinephrine dose for
+                                an adult?
+                            </h3>
+                            <div class="space-y-3" id="q3_options"></div>
+                            <div id="q3_explanation"
+                                class="hidden mt-6 p-4 bg-blue-50 rounded-lg text-sm border-l-4 border-blue-500"></div>
+                            <div class="mt-8 flex justify-end">
+                                <button id="q3_next" class="btn hidden">Next</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="slide" id="slide25">
+                    <div class="container">
+                        <div class="header">
+                            <h1>Question 4</h1>
+                        </div>
+                        <div class="content">
+                            <h3 class="text-xl font-bold mb-6" id="q4_text">Why should an anaphylactic patient NOT sit
+                                or stand up
+                                suddenly?</h3>
+                            <div class="space-y-3" id="q4_options"></div>
+                            <div id="q4_explanation"
+                                class="hidden mt-6 p-4 bg-blue-50 rounded-lg text-sm border-l-4 border-blue-500"></div>
+                            <div class="mt-8 flex justify-end">
+                                <button id="q4_next" class="btn hidden">Next</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="slide" id="slide26">
+                    <div class="container">
+                        <div class="header">
+                            <h1>Question 5</h1>
+                        </div>
+                        <div class="content">
+                            <h3 class="text-xl font-bold mb-6" id="q5_text">How often can you repeat Epinephrine dosing?
+                            </h3>
+                            <div class="space-y-3" id="q5_options"></div>
+                            <div id="q5_explanation"
+                                class="hidden mt-6 p-4 bg-blue-50 rounded-lg text-sm border-l-4 border-blue-500"></div>
+                            <div class="mt-8 flex justify-end">
+                                <button id="q5_next" class="btn hidden">Next</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="slide" id="slide27">
+                    <div class="container">
+                        <div class="header">
+                            <h1><i class="fas fa-trophy icon-bounce"
+                                    style="margin-right: 12px; color: #f59e0b;"></i>Results</h1>
+                            <p>Quiz Summary 🎯</p>
+                        </div>
+                        <div class="content text-center">
+                            <h2 class="section-title">Your Score</h2>
+                            <!-- Animated Score Circle -->
+                            <div style="position: relative; width: 150px; height: 150px; margin: 0 auto 20px;">
+                                <svg class="progress-ring" viewBox="0 0 100 100"
+                                    style="width: 100%; height: 100%; transform: rotate(-90deg);">
+                                    <circle class="bg" cx="50" cy="50" r="45"
+                                        style="fill: none; stroke: #e5e7eb; stroke-width: 8;">
+                                    </circle>
+                                    <circle id="score-circle" cx="50" cy="50" r="45"
+                                        style="fill: none; stroke: var(--primary); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 283; stroke-dashoffset: 283; transition: stroke-dashoffset 1.5s ease;">
+                                    </circle>
+                                </svg>
+                                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                                    <div class="text-4xl font-bold" style="color: var(--primary);" id="final-score">0%
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-lg mb-6" id="result-message" style="font-size: 1.25rem;">Complete the quiz
+                                to see your
+                                results.</div>
+                            <div
+                                style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 300px; margin: 0 auto 24px;">
+                                <div class="gradient-card"
+                                    style="background: linear-gradient(135deg, #10b981 0%, #34d399 100%); padding: 16px;">
+                                    <i class="fas fa-check fa-2x" style="margin-bottom: 8px;"></i>
+                                    <div class="font-bold">Correct</div>
+                                    <div style="font-size: 2rem;" id="correct-count">0</div>
+                                </div>
+                                <div class="gradient-card"
+                                    style="background: linear-gradient(135deg, #ef4444 0%, #f87171 100%); padding: 16px;">
+                                    <i class="fas fa-times fa-2x" style="margin-bottom: 8px;"></i>
+                                    <div class="font-bold">Incorrect</div>
+                                    <div style="font-size: 2rem;" id="incorrect-count">0</div>
+                                </div>
+                            </div>
+                            <button class="btn btn-secondary mr-4" data-on-click="restartQuiz()"><i
+                                    class="fas fa-rotate-left mr-2"></i> Retry Quiz</button>
+                            <button id="finish-btn" class="btn hidden" data-on-click="handleCourseCompletion()"><i
+                                    class="fas fa-check-circle mr-2"></i> Complete Course</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Confetti Container -->
+                <div id="confetti-container" class="confetti-container"></div>
+                <script nonce="<?php echo $cspNonce; ?>">
+                    let currentSlide = 1;
+                    const totalSlides = 27;
+                    function showSlide(n) {
+                        const currentObj = document.getElementById(`slide${currentSlide}`);
+                        if (currentObj) currentObj.classList.remove('active');
+                        currentSlide = n;
+                        const nextObj = document.getElementById(`slide${currentSlide}`);
+                        if (nextObj) nextObj.classList.add('active');
+                        document.querySelector('.progress-fill').style.width = `${(currentSlide / totalSlides) * 100}%`;
+                        window.scrollTo(0, 0);
 
-            // Trigger Quiz Logic based on slide number
-            if (currentSlide >= 21 && currentSlide <= 25) {
-                loadQuestion(currentSlide - 21);
-            } else if (currentSlide === 26) {
-                showResults();
-            }
-        }
-        function nextSlide() { if (currentSlide < totalSlides) showSlide(currentSlide + 1); }
-        function prevSlide() { if (currentSlide > 1) showSlide(currentSlide - 1); }
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowRight') nextSlide();
-            if (e.key === 'ArrowLeft') prevSlide();
-        });
-        let score = 0;
-        const passingScore = 4;
-        const questions = [
-            { text: "What is the FIRST-LINE medication for Anaphylaxis?", options: ["Benadryl (Diphenhydramine)", "Solu-Medrol (Steroids)", "Epinephrine", "Albuterol"], correct: 2, explanation: "Epinephrine is the ONLY medication that reverses shock and airway edema. Antihistamines and Steroids are adjuncts and do not treat life-threatening symptoms." },
-            { text: "Which symptom involves the cutoff for Respiratory system compromise?", options: ["Runny nose", "Sneezing", "Stridor / Wheezing", "Itchy throat"], correct: 2, explanation: "Stridor and Wheezing indicate airway obstruction or bronchoconstriction, hallmarks of severe anaphylaxis." },
-            { text: "What is the correct IM Epinephrine dose for an adult?", options: ["0.1 mg", "0.3 - 0.5 mg", "1 mg", "0.01 mg/kg"], correct: 1, explanation: "The standard adult dose is 0.3 to 0.5 mg of 1:1,000 concentration IM." },
-            { text: "Why should an anaphylactic patient NOT sit or stand up suddenly?", options: ["Risk of dizziness", "Risk of Empty Ventricle Syndrome (Cardiac Arrest)", "It increases heart rate too much", "It causes nausea"], correct: 1, explanation: "Upright posture can lead to fatal 'Empty Ventricle Syndrome' due to profound vasodilation and lack of venous return." },
-            { text: "How often can you repeat Epinephrine dosing?", options: ["Every 5-15 minutes", "Every hour", "Only once", "Every 2 minutes"], correct: 0, explanation: "Epinephrine can be repeated every 5-15 minutes if symptoms persist or recur." }
-        ];
-        function startQuiz() {
-            score = 0;
-            showSlide(21);
-            loadQuestion(0);
-        }
-        function loadQuestion(index) {
-            const q = questions[index];
-            const qText = document.getElementById(`q${index + 1}_text`);
-            const qOptions = document.getElementById(`q${index + 1}_options`);
-            const qExplanation = document.getElementById(`q${index + 1}_explanation`);
-            const qNext = document.getElementById(`q${index + 1}_next`);
-            if (qText) qText.innerText = q.text;
-            if (qExplanation) {
-                qExplanation.classList.add('hidden');
-                qExplanation.innerHTML = '';
-            }
-            if (qNext) {
-                qNext.classList.add('hidden');
-                qNext.onclick = nextSlide;
-            }
-            if (qOptions) {
-                qOptions.innerHTML = '';
-                q.options.forEach((opt, i) => {
-                    const btn = document.createElement('div');
-                    btn.className = 'quiz-option';
-                    btn.innerHTML = `<span class="option-letter">${String.fromCharCode(65 + i)}</span> <span>${opt}</span>`;
-                    btn.onclick = () => selectAnswer(index, i);
-                    qOptions.appendChild(btn);
-                });
-            }
-        }
-        function selectAnswer(qIndex, optIndex) {
-            const q = questions[qIndex];
-            const qOptions = document.getElementById(`q${qIndex + 1}_options`);
-            const qExplanation = document.getElementById(`q${qIndex + 1}_explanation`);
-            const qNext = document.getElementById(`q${qIndex + 1}_next`);
-            const options = qOptions.children;
-            const isCorrect = optIndex === q.correct;
-
-            for (let i = 0; i < options.length; i++) {
-                options[i].onclick = null;
-                options[i].classList.add('disabled');
-                if (i === q.correct) {
-                    options[i].classList.add('correct');
-                    options[i].classList.add('selected');
-                } else if (i === optIndex && !isCorrect) {
-                    options[i].classList.add('incorrect');
-                    options[i].classList.add('selected');
-                    options[i].classList.add('shake');
-                }
-            }
-
-            if (isCorrect) {
-                score++;
-                triggerConfetti();
-            }
-
-            if (qExplanation) {
-                const icon = isCorrect ? '✅' : '❌';
-                const bgColor = isCorrect ? 'linear-gradient(135deg, #d1fae5, #ecfdf5)' : 'linear-gradient(135deg, #fee2e2, #fef2f2)';
-                const borderColor = isCorrect ? '#10b981' : '#ef4444';
-                qExplanation.innerHTML = `<div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;"><span style="font-size: 1.5rem;">${icon}</span><strong style="font-size: 1.1rem;">${isCorrect ? 'Correct!' : 'Incorrect'}</strong></div><p>${q.explanation}</p>`;
-                qExplanation.style.background = bgColor;
-                qExplanation.style.borderLeftColor = borderColor;
-                qExplanation.classList.remove('hidden');
-                qExplanation.style.display = 'block';
-            }
-
-            if (qNext) {
-                qNext.classList.remove('hidden');
-                if (qIndex === 4) {
-                    qNext.innerHTML = 'View Results <i class="fas fa-trophy ml-2"></i>';
-                    qNext.onclick = showResults;
-                } else {
-                    qNext.innerHTML = 'Next Question <i class="fas fa-arrow-right ml-2"></i>';
-                    qNext.onclick = () => {
-                        nextSlide();
-                        loadQuestion(qIndex + 1);
-                    };
-                }
-            }
-        }
-
-        // Confetti Animation Function
-        function triggerConfetti() {
-            const container = document.getElementById('confetti-container');
-            if (!container) return;
-            const colors = ['#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ef4444', '#ec4899'];
-            for (let i = 0; i < 50; i++) {
-                const confetti = document.createElement('div');
-                confetti.className = 'confetti';
-                confetti.style.left = Math.random() * 100 + '%';
-                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
-                confetti.style.animationDelay = Math.random() * 0.5 + 's';
-                confetti.style.animationDuration = (Math.random() * 1 + 2) + 's';
-                container.appendChild(confetti);
-                setTimeout(() => confetti.remove(), 3500);
-            }
-        }
-        function showResults() {
-            const finalScorePercent = Math.round((score / 5) * 100);
-            const scoreDisplay = document.getElementById('final-score');
-            const correctDisplay = document.getElementById('correct-count');
-            const incorrectDisplay = document.getElementById('incorrect-count');
-            const msgDisplay = document.getElementById('result-message');
-            const finishBtn = document.getElementById('finish-btn');
-            const scoreCircle = document.getElementById('score-circle');
-
-            showSlide(26);
-
-            // Animate the score circle
-            if (scoreCircle) {
-                const circumference = 283; // 2 * π * 45
-                const offset = circumference - (circumference * finalScorePercent / 100);
-                setTimeout(() => {
-                    scoreCircle.style.strokeDashoffset = offset;
-                    // Change color based on score
-                    if (score >= passingScore) {
-                        scoreCircle.style.stroke = '#10b981';
-                    } else {
-                        scoreCircle.style.stroke = '#ef4444';
+                        // Trigger Quiz Logic based on slide number
+                        if (currentSlide >= 22 && currentSlide <= 26) {
+                            loadQuestion(currentSlide - 22);
+                        } else if (currentSlide === 27) {
+                            showResults();
+                        }
                     }
-                }, 300);
-            }
-
-            // Animate score count up
-            if (scoreDisplay) {
-                let current = 0;
-                const increment = finalScorePercent / 30;
-                const timer = setInterval(() => {
-                    current += increment;
-                    if (current >= finalScorePercent) {
-                        current = finalScorePercent;
-                        clearInterval(timer);
+                    function nextSlide() { if (currentSlide < totalSlides) showSlide(currentSlide + 1); }
+                    function prevSlide() { if (currentSlide > 1) showSlide(currentSlide - 1); }
+                    document.addEventListener('keydown', (e) => {
+                        if (e.key === 'ArrowRight') nextSlide();
+                        if (e.key === 'ArrowLeft') prevSlide();
+                    });
+                    let score = 0;
+                    const passingScore = 4;
+                    const questions = [
+                        { text: "What is the FIRST-LINE medication for Anaphylaxis?", options: ["Benadryl (Diphenhydramine)", "Solu-Medrol (Steroids)", "Epinephrine", "Albuterol"], correct: 2, explanation: "Epinephrine is the ONLY medication that reverses shock and airway edema. Antihistamines and Steroids are adjuncts and do not treat life-threatening symptoms." },
+                        { text: "Which symptom involves the cutoff for Respiratory system compromise?", options: ["Runny nose", "Sneezing", "Stridor / Wheezing", "Itchy throat"], correct: 2, explanation: "Stridor and Wheezing indicate airway obstruction or bronchoconstriction, hallmarks of severe anaphylaxis." },
+                        { text: "What is the correct IM Epinephrine dose for an adult?", options: ["0.1 mg", "0.3 - 0.5 mg", "1 mg", "0.01 mg/kg"], correct: 1, explanation: "The standard adult dose is 0.3 to 0.5 mg of 1:1,000 concentration IM." },
+                        { text: "Why should an anaphylactic patient NOT sit or stand up suddenly?", options: ["Risk of dizziness", "Risk of Empty Ventricle Syndrome (Cardiac Arrest)", "It increases heart rate too much", "It causes nausea"], correct: 1, explanation: "Upright posture can lead to fatal 'Empty Ventricle Syndrome' due to profound vasodilation and lack of venous return." },
+                        { text: "How often can you repeat Epinephrine dosing?", options: ["Every 5-15 minutes", "Every hour", "Only once", "Every 2 minutes"], correct: 0, explanation: "Epinephrine can be repeated every 5-15 minutes if symptoms persist or recur." }
+                    ];
+                    function startQuiz() {
+                        score = 0;
+                        showSlide(22);
+                        loadQuestion(0);
                     }
-                    scoreDisplay.innerText = `${Math.round(current)}%`;
-                }, 30);
-            }
-
-            if (correctDisplay) correctDisplay.innerText = score;
-            if (incorrectDisplay) incorrectDisplay.innerText = 5 - score;
-
-            if (msgDisplay) {
-                if (score >= passingScore) {
-                    msgDisplay.innerHTML = '🎉 <strong>Mastery Achieved!</strong> You can now complete the course.';
-                    msgDisplay.style.color = '#10b981';
-                    // Trigger celebration confetti
-                    setTimeout(() => {
-                        triggerConfetti();
-                        setTimeout(triggerConfetti, 500);
-                    }, 800);
-                    if (finishBtn) {
-                        finishBtn.classList.remove('hidden');
-                        finishBtn.style.display = 'inline-flex';
+                    function loadQuestion(index) {
+                        const q = questions[index];
+                        const qText = document.getElementById(`q${index + 1}_text`);
+                        const qOptions = document.getElementById(`q${index + 1}_options`);
+                        const qExplanation = document.getElementById(`q${index + 1}_explanation`);
+                        const qNext = document.getElementById(`q${index + 1}_next`);
+                        if (qText) qText.innerText = q.text;
+                        if (qExplanation) {
+                            qExplanation.classList.add('hidden');
+                            qExplanation.innerHTML = '';
+                        }
+                        if (qNext) {
+                            qNext.classList.add('hidden');
+                            qNext.onclick = nextSlide;
+                        }
+                        if (qOptions) {
+                            qOptions.innerHTML = '';
+                            q.options.forEach((opt, i) => {
+                                const btn = document.createElement('div');
+                                btn.className = 'quiz-option';
+                                btn.innerHTML = `<span class="option-letter">${String.fromCharCode(65 + i)}</span> <span>${opt}</span>`;
+                                btn.onclick = () => selectAnswer(index, i);
+                                qOptions.appendChild(btn);
+                            });
+                        }
                     }
-                } else {
-                    msgDisplay.innerHTML = '📚 Below passing score (80%). <strong>Review and try again!</strong>';
-                    msgDisplay.style.color = '#ef4444';
-                    if (finishBtn) finishBtn.classList.add('hidden');
-                }
-            }
-        }
-        function restartQuiz() { startQuiz(); }
-        function handleCourseCompletion() {
-            if (typeof markCourseAsCompleted === 'function') {
-                markCourseAsCompleted();
-            } else {
-                alert('Completion function not found. Please contact support.');
-            }
-        }
-        // Interactive Case Study function
-        function showCaseAnswer(choice) {
-            const answerDiv = document.getElementById('case1-answer');
-            if (!answerDiv) return;
-            answerDiv.classList.remove('hidden');
-            if (choice === 2) {
-                answerDiv.innerHTML = '<b class="text-green-600">Correct!</b> Epinephrine IM is always the FIRST action in anaphylaxis. While positioning and airway assessment are important, epinephrine should not be delayed.';
-                answerDiv.className = 'mt-4 p-4 bg-green-50 rounded-lg border-l-4 border-green-500';
-            } else {
-                answerDiv.innerHTML = '<b class="text-red-600">Not quite.</b> While that is important, the FIRST action should always be giving Epinephrine IM. Every minute of delay increases mortality.';
-                answerDiv.className = 'mt-4 p-4 bg-red-50 rounded-lg border-l-4 border-red-500';
-            }
-        }
-        // Priority ordering interactive
-        let priorityOrder = [];
-        function selectPriority(elem) {
-            if (elem.classList.contains('selected')) return;
-            elem.classList.add('selected', 'bg-blue-100');
-            priorityOrder.push(parseInt(elem.dataset.order));
-            const selectedDiv = document.getElementById('priority-selected');
-            if (selectedDiv) {
-                const items = document.querySelectorAll('.priority-item.selected');
-                selectedDiv.innerHTML = Array.from(items).map((el, i) => `<span class="inline-block bg-blue-500 text-white px-2 py-1 rounded mr-1 text- s m">${i + 1}. ${el.innerText}</span>`).join('');
-            }
-            if (priorityOrder.length === 4) {
-                checkPriorityOrder();
-            }
-        }
-        function checkPriorityOrder() {
-            const correct = [1, 2, 3, 4];
-            const isCorrect = JSON.stringify(priorityOrder) === JSON.stringify(correct);
-            const resultDiv = document.getElementById('priority-result');
-            if (resultDiv) {
-                resultDiv.classList.remove('hidden');
-                if (isCorrect) {
-                    resultDiv.innerHTML = '<b class="text-green-600">Perfect!</b> Correct order: 1) Epinephrine, 2) Position, 3) Oxygen, 4) Antihistamine';
-                    resultDiv.className = 'mt-4 p-4 bg-green-50 rounded-lg border-l-4 border-green-500';
-                } else {
-                    resultDiv.innerHTML = '<b class="text-red-600">Try again!</b> Correct order: 1) Epinephrine, 2) Position, 3) Oxygen, 4) Antihistamine. Refresh to retry.';
-                    resultDiv.className = 'mt-4 p-4 bg-red-50 rounded-lg border-l-4 border-red-500';
-                }
-            }
-        }
-    </script>
+                    function selectAnswer(qIndex, optIndex) {
+                        const q = questions[qIndex];
+                        const qOptions = document.getElementById(`q${qIndex + 1}_options`);
+                        const qExplanation = document.getElementById(`q${qIndex + 1}_explanation`);
+                        const qNext = document.getElementById(`q${qIndex + 1}_next`);
+                        const options = qOptions.children;
+                        const isCorrect = optIndex === q.correct;
+
+                        for (let i = 0; i < options.length; i++) {
+                            options[i].onclick = null;
+                            options[i].classList.add('disabled');
+                            if (i === q.correct) {
+                                options[i].classList.add('correct');
+                                options[i].classList.add('selected');
+                            } else if (i === optIndex && !isCorrect) {
+                                options[i].classList.add('incorrect');
+                                options[i].classList.add('selected');
+                                options[i].classList.add('shake');
+                            }
+                        }
+
+                        if (isCorrect) {
+                            score++;
+                            triggerConfetti();
+                        }
+
+                        if (qExplanation) {
+                            const icon = isCorrect ? '✅' : '❌';
+                            const bgColor = isCorrect ? 'linear-gradient(135deg, #d1fae5, #ecfdf5)' : 'linear-gradient(135deg, #fee2e2, #fef2f2)';
+                            const borderColor = isCorrect ? '#10b981' : '#ef4444';
+                            qExplanation.innerHTML = `<div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;"><span style="font-size: 1.5rem;">${icon}</span><strong style="font-size: 1.1rem;">${isCorrect ? 'Correct!' : 'Incorrect'}</strong></div><p>${q.explanation}</p>`;
+                            qExplanation.style.background = bgColor;
+                            qExplanation.style.borderLeftColor = borderColor;
+                            qExplanation.classList.remove('hidden');
+                            qExplanation.style.display = 'block';
+                        }
+
+                        if (qNext) {
+                            qNext.classList.remove('hidden');
+                            if (qIndex === 4) {
+                                qNext.innerHTML = 'View Results <i class="fas fa-trophy ml-2"></i>';
+                                qNext.onclick = showResults;
+                            } else {
+                                qNext.innerHTML = 'Next Question <i class="fas fa-arrow-right ml-2"></i>';
+                                qNext.onclick = () => {
+                                    nextSlide();
+                                    loadQuestion(qIndex + 1);
+                                };
+                            }
+                        }
+                    }
+
+                    // Confetti Animation Function
+                    function triggerConfetti() {
+                        const container = document.getElementById('confetti-container');
+                        if (!container) return;
+                        const colors = ['#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ef4444', '#ec4899'];
+                        for (let i = 0; i < 50; i++) {
+                            const confetti = document.createElement('div');
+                            confetti.className = 'confetti';
+                            confetti.style.left = Math.random() * 100 + '%';
+                            confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                            confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                            confetti.style.animationDuration = (Math.random() * 1 + 2) + 's';
+                            container.appendChild(confetti);
+                            setTimeout(() => confetti.remove(), 3500);
+                        }
+                    }
+                    function showResults() {
+                        const finalScorePercent = Math.round((score / 5) * 100);
+                        const scoreDisplay = document.getElementById('final-score');
+                        const correctDisplay = document.getElementById('correct-count');
+                        const incorrectDisplay = document.getElementById('incorrect-count');
+                        const msgDisplay = document.getElementById('result-message');
+                        const finishBtn = document.getElementById('finish-btn');
+                        const scoreCircle = document.getElementById('score-circle');
+
+                        showSlide(26);
+
+                        // Animate the score circle
+                        if (scoreCircle) {
+                            const circumference = 283; // 2 * π * 45
+                            const offset = circumference - (circumference * finalScorePercent / 100);
+                            setTimeout(() => {
+                                scoreCircle.style.strokeDashoffset = offset;
+                                // Change color based on score
+                                if (score >= passingScore) {
+                                    scoreCircle.style.stroke = '#10b981';
+                                } else {
+                                    scoreCircle.style.stroke = '#ef4444';
+                                }
+                            }, 300);
+                        }
+
+                        // Animate score count up
+                        if (scoreDisplay) {
+                            let current = 0;
+                            const increment = finalScorePercent / 30;
+                            const timer = setInterval(() => {
+                                current += increment;
+                                if (current >= finalScorePercent) {
+                                    current = finalScorePercent;
+                                    clearInterval(timer);
+                                }
+                                scoreDisplay.innerText = `${Math.round(current)}%`;
+                            }, 30);
+                        }
+
+                        if (correctDisplay) correctDisplay.innerText = score;
+                        if (incorrectDisplay) incorrectDisplay.innerText = 5 - score;
+
+                        if (msgDisplay) {
+                            if (score >= passingScore) {
+                                msgDisplay.innerHTML = '🎉 <strong>Mastery Achieved!</strong> You can now complete the course.';
+                                msgDisplay.style.color = '#10b981';
+                                // Trigger celebration confetti
+                                setTimeout(() => {
+                                    triggerConfetti();
+                                    setTimeout(triggerConfetti, 500);
+                                }, 800);
+                                if (finishBtn) {
+                                    finishBtn.classList.remove('hidden');
+                                    finishBtn.style.display = 'inline-flex';
+                                }
+                            } else {
+                                msgDisplay.innerHTML = '📚 Below passing score (80%). <strong>Review and try again!</strong>';
+                                msgDisplay.style.color = '#ef4444';
+                                if (finishBtn) finishBtn.classList.add('hidden');
+                            }
+                        }
+                    }
+                    function restartQuiz() { startQuiz(); }
+                    function handleCourseCompletion() {
+                        if (typeof markCourseAsCompleted === 'function') {
+                            markCourseAsCompleted();
+                        } else {
+                            alert('Completion function not found. Please contact support.');
+                        }
+                    }
+                    // Interactive Case Study function
+                    function showCaseAnswer(choice) {
+                        const answerDiv = document.getElementById('case1-answer');
+                        if (!answerDiv) return;
+                        answerDiv.classList.remove('hidden');
+                        if (choice === 2) {
+                            answerDiv.innerHTML = '<b class="text-green-600">Correct!</b> Epinephrine IM is always the FIRST action in anaphylaxis. While positioning and airway assessment are important, epinephrine should not be delayed.';
+                            answerDiv.className = 'mt-4 p-4 bg-green-50 rounded-lg border-l-4 border-green-500';
+                        } else {
+                            answerDiv.innerHTML = '<b class="text-red-600">Not quite.</b> While that is important, the FIRST action should always be giving Epinephrine IM. Every minute of delay increases mortality.';
+                            answerDiv.className = 'mt-4 p-4 bg-red-50 rounded-lg border-l-4 border-red-500';
+                        }
+                    }
+                    // Priority ordering interactive
+                    let priorityOrder = [];
+                    function selectPriority(elem) {
+                        if (elem.classList.contains('selected')) return;
+                        elem.classList.add('selected', 'bg-blue-100');
+                        priorityOrder.push(parseInt(elem.dataset.order));
+                        const selectedDiv = document.getElementById('priority-selected');
+                        if (selectedDiv) {
+                            const items = document.querySelectorAll('.priority-item.selected');
+                            selectedDiv.innerHTML = Array.from(items).map((el, i) => `<span class="inline-block bg-blue-500 text-white px-2 py-1 rounded mr-1 text- s m">${i + 1}. ${el.innerText}</span>`).join('');
+                        }
+                        if (priorityOrder.length === 4) {
+                            checkPriorityOrder();
+                        }
+                    }
+                    function checkPriorityOrder() {
+                        const correct = [1, 2, 3, 4];
+                        const isCorrect = JSON.stringify(priorityOrder) === JSON.stringify(correct);
+                        const resultDiv = document.getElementById('priority-result');
+                        if (resultDiv) {
+                            resultDiv.classList.remove('hidden');
+                            if (isCorrect) {
+                                resultDiv.innerHTML = '<b class="text-green-600">Perfect!</b> Correct order: 1) Epinephrine, 2) Position, 3) Oxygen, 4) Antihistamine';
+                                resultDiv.className = 'mt-4 p-4 bg-green-50 rounded-lg border-l-4 border-green-500';
+                            } else {
+                                resultDiv.innerHTML = '<b class="text-red-600">Try again!</b> Correct order: 1) Epinephrine, 2) Position, 3) Oxygen, 4) Antihistamine. Refresh to retry.';
+                                resultDiv.className = 'mt-4 p-4 bg-red-50 rounded-lg border-l-4 border-red-500';
+                            }
+                        }
+                    }
+                </script>
 </body>
 
 </html>
