@@ -632,6 +632,13 @@ $stats = $stmt->fetch(PDO::FETCH_ASSOC);
                         <i class="fas fa-download mr-1"></i>Export
                     </button>
 
+                    <!-- Assign Instructors Button -->
+                    <a href="assign_instructors.php"
+                        class="px-4 py-2 bg-teal-600 text-white rounded-md text-sm font-medium hover:bg-teal-700"
+                        title="Bulk assign instructors to courses">
+                        <i class="fas fa-user-edit mr-1"></i>Assign Instructors
+                    </a>
+
                     <!-- Sync Courses Button -->
                     <a href="sync_courses.php"
                         class="px-4 py-2 bg-indigo-600 text-white rounded-md text-sm font-medium hover:bg-indigo-700"
