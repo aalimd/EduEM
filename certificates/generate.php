@@ -83,6 +83,64 @@ if ($cert_id > 0) {
     die('Invalid certificate request');
 }
 
+// Backfill missing snapshot data for certificates created before the fix
+if (
+    empty($certificate['student_name']) || empty($certificate['course_title']) ||
+    empty($certificate['completion_date']) || $certificate['completion_date'] === '0000-00-00'
+) {
+
+    // Fetch student name if missing
+    if (empty($certificate['student_name'])) {
+        $stmt = $db->prepare("SELECT first_name, last_name FROM users WHERE id = ?");
+        $stmt->execute([$certificate['user_id']]);
+        $studentRow = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($studentRow) {
+            $certificate['student_name'] = trim(($studentRow['first_name'] ?? '') . ' ' . ($studentRow['last_name'] ?? ''));
+        }
+    }
+
+    // Fetch course details if missing
+    if (empty($certificate['course_title'])) {
+        $stmt = $db->prepare("SELECT title, category FROM courses WHERE id = ?");
+        $stmt->execute([$certificate['course_id']]);
+        $courseRow = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($courseRow) {
+            $certificate['course_title'] = $courseRow['title'];
+            if (empty($certificate['course_category'])) {
+                $certificate['course_category'] = $courseRow['category'] ?? null;
+            }
+        }
+    }
+
+    // Fetch completion date if missing or invalid
+    if (empty($certificate['completion_date']) || $certificate['completion_date'] === '0000-00-00') {
+        $stmt = $db->prepare("SELECT completion_date FROM enrollments WHERE student_id = ? AND course_id = ?");
+        $stmt->execute([$certificate['user_id'], $certificate['course_id']]);
+        $enrollRow = $stmt->fetch(PDO::FETCH_ASSOC);
+        $certificate['completion_date'] = ($enrollRow && $enrollRow['completion_date'])
+            ? $enrollRow['completion_date']
+            : date('Y-m-d');
+    }
+
+    // Update the certificate record so this backfill only happens once
+    try {
+        $stmt = $db->prepare("
+            UPDATE certificates_issued 
+            SET student_name = ?, course_title = ?, course_category = ?, completion_date = ?
+            WHERE id = ?
+        ");
+        $stmt->execute([
+            $certificate['student_name'],
+            $certificate['course_title'],
+            $certificate['course_category'] ?? null,
+            $certificate['completion_date'],
+            $certificate['id']
+        ]);
+    } catch (Exception $e) {
+        error_log("Certificate backfill update failed: " . $e->getMessage());
+    }
+}
+
 // Get certificate settings and signatures
 $settings = getCertificateSettings();
 $signatures = getCertificateSignatures();
