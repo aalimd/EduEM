@@ -1173,7 +1173,7 @@ window.showCompletionMessage = function () {
     completionSlide.className = 'slide active';
     completionSlide.id = 'completionSlide';
     completionSlide.innerHTML = `
-        < div class="container" >
+        <div class="container">
             <div class="header">
                 <h1>Course Completed!</h1>
                 <p>Congratulations on finishing this course</p>
@@ -1185,7 +1185,7 @@ window.showCompletionMessage = function () {
                 <p class="mb-8">Your progress has been saved to your dashboard.</p>
                 <a href="${coursesPath}" class="btn">Back to Courses</a>
             </div>
-        </div >
+        </div>
         `;
     document.body.appendChild(completionSlide);
 };
