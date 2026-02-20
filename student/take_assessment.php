@@ -124,8 +124,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_assessment']))
     try {
         $db->beginTransaction();
 
+        // Determine column name
+        $attemptUserColumn = 'student_id';
+        try {
+            $colStmt = $this->db->query("SHOW COLUMNS FROM student_assessment_attempts LIKE 'user_id'");
+            if ($colStmt && $colStmt->fetch()) {
+                $attemptUserColumn = 'user_id';
+            }
+        } catch (Exception $e) {
+        }
+
         // Create Attempt Record
-        $stmt = $db->prepare("INSERT INTO student_assessment_attempts (user_id, assessment_id, start_time, end_time, status) VALUES (?, ?, NOW(), NOW(), 'completed')");
+        $stmt = $db->prepare("INSERT INTO student_assessment_attempts ($attemptUserColumn, assessment_id, start_time, end_time, status) VALUES (?, ?, NOW(), NOW(), 'completed')");
         $stmt->execute([$user['id'], $assessmentId]);
         $attemptId = $db->lastInsertId();
 

@@ -24,6 +24,16 @@ $db = getDB();
 
 // Fetch Attempt Details
 try {
+    // Determine column name
+    $attemptUserColumn = 'student_id';
+    try {
+        $colStmt = $db->query("SHOW COLUMNS FROM student_assessment_attempts LIKE 'user_id'");
+        if ($colStmt && $colStmt->fetch()) {
+            $attemptUserColumn = 'user_id';
+        }
+    } catch (Exception $e) {
+    }
+
     $stmt = $db->prepare("
         SELECT 
             att.*, 
@@ -35,7 +45,7 @@ try {
         FROM student_assessment_attempts att
         JOIN assessments a ON att.assessment_id = a.id
         JOIN courses c ON a.course_id = c.id
-        WHERE att.id = ? AND att.user_id = ?
+        WHERE att.id = ? AND att.$attemptUserColumn = ?
     ");
     $stmt->execute([$attemptId, $user['id']]);
     $attempt = $stmt->fetch(PDO::FETCH_ASSOC);
