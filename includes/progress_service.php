@@ -250,14 +250,57 @@ class ProgressService
         try {
             // Check if certificate already exists
             $stmt = $this->db->prepare("
-                SELECT id FROM certificates_issued 
-                WHERE user_id = ? AND course_id = ?
-            ");
+            SELECT id FROM certificates_issued 
+            WHERE user_id = ? AND course_id = ?
+        ");
             $stmt->execute([$userId, $courseId]);
 
             if ($stmt->fetch()) {
                 // Certificate already exists
                 return true;
+            }
+
+            // Fetch student name
+            $stmt = $this->db->prepare("SELECT first_name, last_name FROM users WHERE id = ?");
+            $stmt->execute([$userId]);
+            $student = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$student) {
+                error_log("generateCertificate: User $userId not found");
+                return false;
+            }
+            $studentName = trim(($student['first_name'] ?? '') . ' ' . ($student['last_name'] ?? ''));
+            if ($studentName === '') {
+                $studentName = 'Student';
+            }
+
+            // Fetch course details
+            $stmt = $this->db->prepare("SELECT title, category FROM courses WHERE id = ?");
+            $stmt->execute([$courseId]);
+            $course = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$course) {
+                error_log("generateCertificate: Course $courseId not found");
+                return false;
+            }
+
+            // Fetch completion date from enrollment
+            $stmt = $this->db->prepare("SELECT completion_date FROM enrollments WHERE id = ?");
+            $stmt->execute([$enrollmentId]);
+            $enrollment = $stmt->fetch(PDO::FETCH_ASSOC);
+            $completionDate = $enrollment['completion_date'] ?? date('Y-m-d');
+
+            // Try to get course level if column exists
+            $courseLevel = null;
+            try {
+                $stmt = $this->db->prepare("SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'courses' AND COLUMN_NAME = 'level'");
+                $stmt->execute();
+                if ($stmt->fetch()) {
+                    $stmt2 = $this->db->prepare("SELECT level FROM courses WHERE id = ?");
+                    $stmt2->execute([$courseId]);
+                    $row = $stmt2->fetch(PDO::FETCH_ASSOC);
+                    $courseLevel = $row['level'] ?? null;
+                }
+            } catch (Exception $e) {
+                // level column doesn't exist, that's fine
             }
 
             // Generate unique certificate number
@@ -266,19 +309,26 @@ class ProgressService
             // Generate verification code
             $verificationCode = $this->generateVerificationCode();
 
-            // Insert certificate
+            // Insert certificate with all required fields
             $stmt = $this->db->prepare("
-                INSERT INTO certificates_issued 
-                (user_id, course_id, enrollment_id, certificate_number, verification_code, issue_date, is_valid)
-                VALUES (?, ?, ?, ?, ?, NOW(), 1)
-            ");
+            INSERT INTO certificates_issued 
+            (user_id, course_id, enrollment_id, certificate_number, verification_code, 
+             student_name, course_title, course_category, course_level, completion_date,
+             issue_date, is_valid)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), 1)
+        ");
 
             return $stmt->execute([
                 $userId,
                 $courseId,
                 $enrollmentId,
                 $certificateNumber,
-                $verificationCode
+                $verificationCode,
+                $studentName,
+                $course['title'],
+                $course['category'] ?? null,
+                $courseLevel,
+                $completionDate
             ]);
 
         } catch (PDOException $e) {
