@@ -197,8 +197,6 @@ $showDetails = $settings['show_course_details'] ?? 1;
         href="https://fonts.googleapis.com/css2?family=<?php echo urlencode($titleFont); ?>:wght@400;600;700&family=<?php echo urlencode($bodyFont); ?>:wght@300;400;500;600&family=Great+Vibes&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <!-- QR Code library -->
-    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <!-- PDF generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -848,6 +846,8 @@ $showDetails = $settings['show_course_details'] ?? 1;
                 </div>
                 <?php if ($showQR): ?>
                     <div class="qr-container" id="qrContainer">
+                        <img src="https://chart.googleapis.com/chart?chs=150x150&cht=qr&chl=<?php echo urlencode($verifyUrl); ?>&choe=UTF-8"
+                            alt="Scan to Verify" />
                         <div class="qr-label">Scan to verify</div>
                     </div>
                 <?php endif; ?>
@@ -856,26 +856,6 @@ $showDetails = $settings['show_course_details'] ?? 1;
     </div>
 
     <script>
-        // ====== QR Code Generation ======
-        <?php if ($showQR): ?>
-                (function () {
-                    try {
-                        var qr = qrcode(0, 'M');
-                        qr.addData(<?php echo json_encode($verifyUrl); ?>);
-                        qr.make();
-                        var container = document.getElementById('qrContainer');
-                        if (container) {
-                            var img = document.createElement('img');
-                            img.src = qr.createDataURL(4, 0);
-                            img.alt = 'QR Verification Code';
-                            container.insertBefore(img, container.firstChild);
-                        }
-                    } catch (e) {
-                        console.warn('QR generation skipped:', e);
-                    }
-                })();
-        <?php endif; ?>
-
         // ====== PDF Download ======
         function downloadPDF() {
             var btn = document.getElementById('downloadBtn');
