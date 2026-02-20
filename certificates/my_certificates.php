@@ -6,6 +6,9 @@
 
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../includes/certificate_functions.php';
+require_once __DIR__ . '/../includes/csrf.php';
+
+$csrfToken = generateCSRFToken();
 
 $pageTitle = 'My Certificates';
 $user = getCurrentUser();
@@ -177,8 +180,61 @@ require_once __DIR__ . '/../includes/header.php';
     .cert-actions {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 0.75rem;
+        gap: 0.5rem;
         margin-top: 1rem;
+    }
+
+    .btn-download {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.625rem;
+        background: linear-gradient(135deg, #10B981, #059669);
+        color: white;
+        border-radius: 0.75rem;
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-download:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+        color: white;
+    }
+
+    .btn-email {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.625rem;
+        background: linear-gradient(135deg, #3B82F6, #1D4ED8);
+        color: white;
+        border-radius: 0.75rem;
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-email:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+        color: white;
+    }
+
+    .btn-email:disabled,
+    .btn-download:disabled {
+        opacity: 0.6;
+        cursor: wait;
+        transform: none;
     }
 
     .btn-view {
@@ -399,6 +455,13 @@ require_once __DIR__ . '/../includes/header.php';
                                 class="btn-print">
                                 <i class="fas fa-print mr-1"></i>Print
                             </a>
+                            <a href="../certificates/generate.php?cert_id=<?php echo $cert['id']; ?>" target="_blank"
+                                class="btn-download">
+                                <i class="fas fa-file-pdf mr-1"></i>PDF
+                            </a>
+                            <button onclick="emailCertificate(<?php echo $cert['id']; ?>, this)" class="btn-email">
+                                <i class="fas fa-envelope mr-1"></i>Email
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -406,5 +469,38 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
     <?php endif; ?>
 </div>
+
+<script>
+    function emailCertificate(certId, btn) {
+        if (!confirm('Send this certificate to your email?')) return;
+        var originalText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>Sending...';
+
+        var formData = new FormData();
+        formData.append('cert_id', certId);
+        formData.append('csrf_token', '<?php echo $csrfToken; ?>');
+
+        fetch('../certificates/email_certificate.php', {
+            method: 'POST',
+            body: formData
+        })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+                if (data.success) {
+                    alert('Certificate sent to your email!');
+                } else {
+                    alert(data.error || 'Failed to send email.');
+                }
+            })
+            .catch(function () {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+                alert('Network error. Please try again.');
+            });
+    }
+</script>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

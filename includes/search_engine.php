@@ -54,8 +54,8 @@ class SearchEngine
     private function tableHasColumn($table, $column)
     {
         try {
-            $stmt = $this->db->prepare("SHOW COLUMNS FROM `$table` LIKE ?");
-            $stmt->execute([$column]);
+            $stmt = $this->db->prepare("SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?");
+            $stmt->execute([$table, $column]);
             return $stmt->fetch(PDO::FETCH_ASSOC) !== false;
         } catch (Exception $e) {
             return false;
