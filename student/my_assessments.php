@@ -85,6 +85,8 @@ try {
     error_log("Error fetching student assessments: " . $e->getMessage());
     $assessments = [];
     $error_message = "Unable to load assessments. Please try again later.";
+    // Temporary debug info - REMOVE after fixing
+    $debug_error = $e->getMessage();
 }
 
 require_once __DIR__ . '/../includes/header.php';
@@ -467,6 +469,13 @@ require_once __DIR__ . '/../includes/header.php';
         <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-lg mb-6">
             <i class="fas fa-exclamation-circle mr-2"></i><?php echo htmlspecialchars($error_message); ?>
         </div>
+        <?php if (isset($debug_error)): ?>
+            <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-4 rounded-lg mb-6"
+                style="font-family:monospace;font-size:0.85rem;">
+                <strong>DEBUG (remove after fix):</strong><br>
+                <?php echo htmlspecialchars($debug_error); ?>
+            </div>
+        <?php endif; ?>
     <?php endif; ?>
 
     <!-- Stats Overview -->
