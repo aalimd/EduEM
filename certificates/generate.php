@@ -846,8 +846,8 @@ $showDetails = $settings['show_course_details'] ?? 1;
                 </div>
                 <?php if ($showQR): ?>
                     <div class="qr-container" id="qrContainer">
-                        <img src="https://chart.googleapis.com/chart?chs=150x150&cht=qr&chl=<?php echo urlencode($verifyUrl); ?>&choe=UTF-8"
-                            alt="Scan to Verify" />
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=<?php echo urlencode($verifyUrl); ?>"
+                            alt="Scan to Verify" crossorigin="anonymous" />
                         <div class="qr-label">Scan to verify</div>
                     </div>
                 <?php endif; ?>
