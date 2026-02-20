@@ -132,7 +132,7 @@ $filterCategory = trim($_GET['category'] ?? '');
 $filterUnassigned = isset($_GET['unassigned']);
 
 // Get all instructors
-$stmt = $db->query("SELECT id, first_name, last_name, username FROM users WHERE role = 'instructor' ORDER BY first_name, last_name");
+$stmt = $db->query("SELECT id, first_name, last_name, username, role FROM users WHERE role IN ('instructor', 'admin') ORDER BY role, first_name, last_name");
 $instructors = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Get categories

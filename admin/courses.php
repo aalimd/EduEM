@@ -438,7 +438,7 @@ $totalCourses = (int) ($stmt->fetch(PDO::FETCH_ASSOC)['total'] ?? 0);
 $totalPages = $totalCourses > 0 ? ceil($totalCourses / $limit) : 1;
 
 // Get instructors for dropdown
-$stmt = $db->query("SELECT id, first_name, last_name, username FROM users WHERE role = 'instructor' ORDER BY first_name, last_name");
+$stmt = $db->query("SELECT id, first_name, last_name, username, role FROM users WHERE role IN ('instructor', 'admin') ORDER BY role, first_name, last_name");
 $instructors = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Get course statistics
