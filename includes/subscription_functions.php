@@ -27,7 +27,8 @@ if (file_exists($authFile)) {
 
 function getAllowedCourseLevels()
 {
-    return ['beginner', 'intermediate', 'advanced'];
+    $setting = getSystemSetting('allowed_course_levels', 'beginner, intermediate, advanced');
+    return array_map('trim', explode(',', $setting));
 }
 
 /**

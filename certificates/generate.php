@@ -794,9 +794,6 @@ $showDetails = $settings['show_course_details'] ?? 1;
                             <?php if ($certificate['course_category']): ?>
                                 <?php echo htmlspecialchars($certificate['course_category']); ?>
                             <?php endif; ?>
-                            <?php if ($certificate['course_level']): ?>
-                                &bull; <?php echo htmlspecialchars(ucfirst($certificate['course_level'])); ?>
-                            <?php endif; ?>
                             <?php if ($showDate && $certificate['completion_date']): ?>
                                 &bull; Completed <?php echo date('F j, Y', strtotime($certificate['completion_date'])); ?>
                             <?php endif; ?>

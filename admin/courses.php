@@ -264,6 +264,28 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action'])) {
                     $success_message = 'Course ' . ($newStatus ? 'activated' : 'deactivated') . ' successfully';
                     break;
 
+                case 'update_level':
+                    $courseId = (int) $_POST['course_id'];
+                    $newLevel = trim($_POST['level'] ?? '');
+                    $allowedLevels = function_exists('getAllowedCourseLevels') ? getAllowedCourseLevels() : ['beginner', 'intermediate', 'advanced'];
+                    if (!in_array($newLevel, $allowedLevels, true)) {
+                        throw new Exception('Invalid course level');
+                    }
+                    $stmt = $db->prepare("SELECT title, level FROM courses WHERE id = ?");
+                    $stmt->execute([$courseId]);
+                    $courseData = $stmt->fetch(PDO::FETCH_ASSOC);
+                    if (!$courseData) {
+                        throw new Exception('Course not found');
+                    }
+                    $stmt = $db->prepare("UPDATE courses SET level = ?, updated_at = NOW() WHERE id = ?");
+                    $stmt->execute([$newLevel, $courseId]);
+                    AuditLog::logCourseAction('course_level_changed', $courseId, $user['id'], [
+                        'old_level' => $courseData['level'],
+                        'new_level' => $newLevel
+                    ]);
+                    $success_message = 'Course level updated to ' . ucwords($newLevel) . ' successfully';
+                    break;
+
                 case 'bulk_activate':
                     $courseIds = array_values(array_filter(array_map('intval', (array) ($_POST['course_ids'] ?? [])), static function ($id) {
                         return $id > 0;
@@ -738,6 +760,8 @@ $stats = $stmt->fetch(PDO::FETCH_ASSOC);
                             </a>
                         </th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Level</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Instructor</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                             Directory</th>
@@ -774,7 +798,7 @@ $stats = $stmt->fetch(PDO::FETCH_ASSOC);
                 <tbody class="bg-white divide-y divide-gray-200">
                     <?php if (empty($courses)): ?>
                         <tr>
-                            <td colspan="8" class="px-6 py-8 text-center text-gray-500">
+                            <td colspan="9" class="px-6 py-8 text-center text-gray-500">
                                 <div class="flex flex-col items-center">
                                     <i class="fas fa-inbox text-4xl text-gray-300 mb-2"></i>
                                     <p class="text-lg font-medium">No courses found</p>
@@ -806,6 +830,18 @@ $stats = $stmt->fetch(PDO::FETCH_ASSOC);
                                             </div>
                                         </div>
                                     </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <select onchange="updateLevel(<?php echo $course['id']; ?>, this.value)"
+                                        class="text-xs border border-gray-300 rounded px-2 py-1 focus:ring-blue-500 focus:border-blue-500 bg-white">
+                                        <?php
+                                        $allowedLevels = function_exists('getAllowedCourseLevels') ? getAllowedCourseLevels() : ['beginner', 'intermediate', 'advanced'];
+                                        foreach ($allowedLevels as $lvl): ?>
+                                            <option value="<?php echo htmlspecialchars($lvl); ?>" <?php echo ($course['level'] ?? '') === $lvl ? 'selected' : ''; ?>>
+                                                <?php echo htmlspecialchars(ucwords(str_replace('_', ' ', $lvl))); ?>
+                                            </option>
+                                        <?php endforeach; ?>
+                                    </select>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <div class="text-sm text-gray-900">
@@ -1203,6 +1239,39 @@ $stats = $stmt->fetch(PDO::FETCH_ASSOC);
             document.body.appendChild(form);
             form.submit();
         }
+    }
+
+    // Update course level inline
+    function updateLevel(courseId, newLevel) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+
+        const csrfInput = document.createElement('input');
+        csrfInput.type = 'hidden';
+        csrfInput.name = 'csrf_token';
+        csrfInput.value = '<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>';
+        form.appendChild(csrfInput);
+
+        const actionInput = document.createElement('input');
+        actionInput.type = 'hidden';
+        actionInput.name = 'action';
+        actionInput.value = 'update_level';
+        form.appendChild(actionInput);
+
+        const courseIdInput = document.createElement('input');
+        courseIdInput.type = 'hidden';
+        courseIdInput.name = 'course_id';
+        courseIdInput.value = courseId;
+        form.appendChild(courseIdInput);
+
+        const levelInput = document.createElement('input');
+        levelInput.type = 'hidden';
+        levelInput.name = 'level';
+        levelInput.value = newLevel;
+        form.appendChild(levelInput);
+
+        document.body.appendChild(form);
+        form.submit();
     }
 
     // Tab management functions

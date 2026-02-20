@@ -52,7 +52,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                         'auto_activation_enabled' => isset($_POST['auto_activation_enabled']) ? 1 : 0,
                         'default_course_access' => $_POST['default_course_access'],
                         'backup_frequency' => $_POST['backup_frequency'],
-                        'log_retention_days' => (int) $_POST['log_retention_days']
+                        'log_retention_days' => (int) $_POST['log_retention_days'],
+                        'allowed_course_levels' => trim($_POST['allowed_course_levels'] ?? 'beginner, intermediate, advanced')
                     ];
 
                     // Handle subscription settings
@@ -192,7 +193,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                         'auto_activation_enabled' => 0,
                         'default_course_access' => 'enrolled',
                         'backup_frequency' => 'daily',
-                        'log_retention_days' => 90
+                        'log_retention_days' => 90,
+                        'allowed_course_levels' => 'beginner, intermediate, advanced'
                     ];
 
                     // Reset all settings to defaults in database
@@ -267,7 +269,8 @@ $currentSettings = [
     'auto_activation_enabled' => getSystemSetting('auto_activation_enabled', '0') === '1',
     'default_course_access' => getSystemSetting('default_course_access', 'enrolled'),
     'backup_frequency' => getSystemSetting('backup_frequency', 'daily'),
-    'log_retention_days' => (int) getSystemSetting('log_retention_days', '90')
+    'log_retention_days' => (int) getSystemSetting('log_retention_days', '90'),
+    'allowed_course_levels' => getSystemSetting('allowed_course_levels', 'beginner, intermediate, advanced')
 ];
 
 // Load subscription settings from database
@@ -431,6 +434,14 @@ if ($db) {
                                     Enrolled (must be enrolled)</option>
                                 <option value="private" <?php echo $currentSettings['default_course_access'] === 'private' ? 'selected' : ''; ?>>Private (admin approval required)</option>
                             </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Allowed Course Levels (Comma-separated)</label>
+                            <input type="text" name="allowed_course_levels"
+                                value="<?php echo htmlspecialchars($currentSettings['allowed_course_levels']); ?>" required
+                                class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                            <p class="mt-1 text-xs text-gray-500">Enter levels separated by commas (e.g., beginner, intermediate, advanced)</p>
                         </div>
                     </div>
 

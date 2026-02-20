@@ -68,7 +68,11 @@ $orgName = $settings['organization_name'] ?? 'Edu EM Platform';
         .shield-icon {
             width: 80px;
             height: 80px;
-            background: linear-gradient(135deg, <?php echo $primaryColor; ?>, <?php echo $accentColor; ?>);
+            background: linear-gradient(135deg,
+                    <?php echo $primaryColor; ?>
+                    ,
+                    <?php echo $accentColor; ?>
+                );
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -144,8 +148,12 @@ $orgName = $settings['organization_name'] ?? 'Edu EM Platform';
         }
 
         .input-group input:focus {
-            border-color: <?php echo $accentColor; ?>;
-            box-shadow: 0 0 0 3px <?php echo $accentColor; ?>33;
+            border-color:
+                <?php echo $accentColor; ?>
+            ;
+            box-shadow: 0 0 0 3px
+                <?php echo $accentColor; ?>
+                33;
         }
 
         .input-group input::placeholder {
@@ -154,7 +162,11 @@ $orgName = $settings['organization_name'] ?? 'Edu EM Platform';
 
         .input-group button {
             padding: 14px 24px;
-            background: linear-gradient(135deg, <?php echo $primaryColor; ?>, <?php echo $accentColor; ?>);
+            background: linear-gradient(135deg,
+                    <?php echo $primaryColor; ?>
+                    ,
+                    <?php echo $accentColor; ?>
+                );
             border: none;
             border-radius: 10px;
             color: white;
@@ -288,7 +300,9 @@ $orgName = $settings['organization_name'] ?? 'Edu EM Platform';
         }
 
         .verify-footer a {
-            color: <?php echo $accentColor; ?>;
+            color:
+                <?php echo $accentColor; ?>
+            ;
             text-decoration: none;
         }
 
@@ -379,14 +393,6 @@ $orgName = $settings['organization_name'] ?? 'Edu EM Platform';
                                 <span class="detail-label">Category</span>
                                 <span class="detail-value">
                                     <?php echo htmlspecialchars($result['course_category']); ?>
-                                </span>
-                            </div>
-                        <?php endif; ?>
-                        <?php if ($result['course_level']): ?>
-                            <div class="detail-row">
-                                <span class="detail-label">Level</span>
-                                <span class="detail-value">
-                                    <?php echo htmlspecialchars(ucfirst($result['course_level'])); ?>
                                 </span>
                             </div>
                         <?php endif; ?>
