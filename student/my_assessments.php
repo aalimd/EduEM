@@ -17,27 +17,43 @@ $totalAssessments = 0;
 $passedCount = 0;
 $pendingCount = 0;
 
+// Safe schema detector for hosting/local compatibility.
+$tableHasColumn = static function ($db, $table, $column) {
+    if (!preg_match('/^[a-zA-Z0-9_]+$/', (string) $table) || !preg_match('/^[a-zA-Z0-9_]+$/', (string) $column)) {
+        return false;
+    }
+    $stmt = $db->prepare("SHOW COLUMNS FROM `{$table}` LIKE ?");
+    $stmt->execute([$column]);
+    return (bool) $stmt->fetch(PDO::FETCH_ASSOC);
+};
+
 // Fetch assessments for enrolled courses
 try {
+    $attemptUserColumn = $tableHasColumn($db, 'student_assessment_attempts', 'user_id') ? 'user_id' : 'student_id';
+    $enrollmentUserColumn = $tableHasColumn($db, 'enrollments', 'student_id') ? 'student_id' : 'user_id';
+    $courseDirectorySelect = $tableHasColumn($db, 'courses', 'directory_name')
+        ? 'c.directory_name as course_directory'
+        : 'NULL as course_directory';
+
     $query = "
         SELECT 
             a.*, 
             c.title as course_title,
-            c.directory_name as course_directory,
+            {$courseDirectorySelect},
             (
                 SELECT MAX(score) 
                 FROM student_assessment_attempts saa 
-                WHERE saa.assessment_id = a.id AND saa.user_id = ?
+                WHERE saa.assessment_id = a.id AND saa.{$attemptUserColumn} = ?
             ) as best_score,
             (
                 SELECT COUNT(*) 
                 FROM student_assessment_attempts saa 
-                WHERE saa.assessment_id = a.id AND saa.user_id = ?
+                WHERE saa.assessment_id = a.id AND saa.{$attemptUserColumn} = ?
             ) as attempt_count,
             (
                 SELECT id 
                 FROM student_assessment_attempts saa 
-                WHERE saa.assessment_id = a.id AND saa.user_id = ? 
+                WHERE saa.assessment_id = a.id AND saa.{$attemptUserColumn} = ? 
                 ORDER BY score DESC LIMIT 1
             ) as attempt_id
         FROM assessments a
@@ -46,7 +62,7 @@ try {
         AND EXISTS (
             SELECT 1
             FROM enrollments e
-            WHERE e.course_id = c.id AND e.student_id = ?
+            WHERE e.course_id = c.id AND e.{$enrollmentUserColumn} = ?
         )
         ORDER BY c.title ASC, a.created_at DESC
     ";
