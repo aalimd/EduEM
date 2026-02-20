@@ -559,8 +559,8 @@ class ProgressService
 
         } catch (PDOException $e) {
             $this->db->rollBack();
-            error_log("ProgressService::resetEnrollment error: " . $e->getMessage());
-            return ['success' => false, 'message' => 'Database error during reset'];
+            error_log("ProgressService::resetEnrollment error: " . $e->getMessage() . " Code: " . $e->getCode());
+            return ['success' => false, 'message' => 'Database error during reset: ' . $e->getMessage()];
         }
     }
 }
