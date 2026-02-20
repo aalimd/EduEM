@@ -125,10 +125,20 @@ function issueCertificate($userId, $courseId, $enrollmentId)
 {
     $db = getDB();
 
+    // Determine column name
+    $certUserColumn = 'student_id';
+    try {
+        $colStmt = $db->query("SHOW COLUMNS FROM certificates_issued LIKE 'user_id'");
+        if ($colStmt && $colStmt->fetch()) {
+            $certUserColumn = 'user_id';
+        }
+    } catch (Exception $e) {
+    }
+
     // Check if already issued
     $stmt = $db->prepare("
         SELECT id FROM certificates_issued 
-        WHERE user_id = ? AND course_id = ? AND enrollment_id = ?
+        WHERE $certUserColumn = ? AND course_id = ? AND enrollment_id = ?
     ");
     $stmt->execute([$userId, $courseId, $enrollmentId]);
 
@@ -160,7 +170,7 @@ function issueCertificate($userId, $courseId, $enrollmentId)
 
     $stmt = $db->prepare("
         INSERT INTO certificates_issued 
-        (certificate_number, user_id, course_id, enrollment_id, 
+        (certificate_number, $certUserColumn, course_id, enrollment_id, 
          student_name, course_title, course_category, course_level,
          completion_date, verification_code)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -192,6 +202,16 @@ function getUserCertificates($userId)
 {
     try {
         $db = getDB();
+        // Determine column name
+        $certUserColumn = 'student_id';
+        try {
+            $colStmt = $db->query("SHOW COLUMNS FROM certificates_issued LIKE 'user_id'");
+            if ($colStmt && $colStmt->fetch()) {
+                $certUserColumn = 'user_id';
+            }
+        } catch (Exception $e) {
+        }
+
         $stmt = $db->prepare("
             SELECT 
                 ci.*,
@@ -199,7 +219,7 @@ function getUserCertificates($userId)
                 c.category
             FROM certificates_issued ci
             JOIN courses c ON ci.course_id = c.id
-            WHERE ci.user_id = ? AND ci.is_valid = 1
+            WHERE ci.$certUserColumn = ? AND ci.is_valid = 1
             ORDER BY ci.issue_date DESC
         ");
         $stmt->execute([$userId]);
@@ -336,9 +356,20 @@ function getCertificateForUserCourse($userId, $courseId)
 {
     try {
         $db = getDB();
+
+        // Determine column name
+        $certUserColumn = 'student_id';
+        try {
+            $colStmt = $db->query("SHOW COLUMNS FROM certificates_issued LIKE 'user_id'");
+            if ($colStmt && $colStmt->fetch()) {
+                $certUserColumn = 'user_id';
+            }
+        } catch (Exception $e) {
+        }
+
         $stmt = $db->prepare("
             SELECT * FROM certificates_issued 
-            WHERE user_id = ? AND course_id = ? AND is_valid = 1
+            WHERE $certUserColumn = ? AND course_id = ? AND is_valid = 1
             ORDER BY issue_date DESC
             LIMIT 1
         ");
