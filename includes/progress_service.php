@@ -442,16 +442,27 @@ class ProgressService
                 return ['passed' => true, 'message' => 'No assessments required'];
             }
 
+            // Determine column name
+            $attemptUserColumn = 'student_id';
+            try {
+                $colStmt = $this->db->query("SHOW COLUMNS FROM student_assessment_attempts LIKE 'user_id'");
+                if ($colStmt->fetch()) {
+                    $attemptUserColumn = 'user_id';
+                }
+            } catch (Exception $e) {
+            }
+
             // 2. Check each assessment
             foreach ($assessments as $assessment) {
                 // Check for a passed attempt
-                $attemptStmt = $this->db->prepare("
+                $attemptQuery = "
                     SELECT score 
                     FROM student_assessment_attempts 
-                    WHERE user_id = ? AND assessment_id = ? 
+                    WHERE $attemptUserColumn = ? AND assessment_id = ? 
                     ORDER BY score DESC 
                     LIMIT 1
-                ");
+                ";
+                $attemptStmt = $this->db->prepare($attemptQuery);
                 $attemptStmt->execute([$userId, $assessment['id']]);
                 $bestAttempt = $attemptStmt->fetch(PDO::FETCH_ASSOC);
 
@@ -509,10 +520,20 @@ class ProgressService
             $stmt->execute([$userId, $courseId]);
 
             // 2. Delete Assessment Attempts & Answers
+            // Determine column name
+            $attemptUserColumn = 'student_id';
+            try {
+                $colStmt = $this->db->query("SHOW COLUMNS FROM student_assessment_attempts LIKE 'user_id'");
+                if ($colStmt->fetch()) {
+                    $attemptUserColumn = 'user_id';
+                }
+            } catch (Exception $e) {
+            }
+
             // First get attempt IDs to delete answers
             $stmt = $this->db->prepare("
                 SELECT id FROM student_assessment_attempts 
-                WHERE user_id = ? AND assessment_id IN (SELECT id FROM assessments WHERE course_id = ?)
+                WHERE $attemptUserColumn = ? AND assessment_id IN (SELECT id FROM assessments WHERE course_id = ?)
             ");
             $stmt->execute([$userId, $courseId]);
             $attemptIds = $stmt->fetchAll(PDO::FETCH_COLUMN);
