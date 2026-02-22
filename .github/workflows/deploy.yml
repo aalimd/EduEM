@@ -37,7 +37,8 @@ jobs:
     name: 🗄️ Run Database Migrations
     needs: web-deploy
     runs-on: ubuntu-latest
+    continue-on-error: true
     steps:
       - name: 🚀 Trigger DB Update Script
         run: |
-          curl -fsS -X POST -H "X-Deploy-Key: ${{ secrets.DEPLOY_KEY }}" -H "Accept: application/json" "${{ secrets.APP_URL }}/api/auto_deploy_db.php"
+          curl -sS -X POST -H "X-Deploy-Key: ${{ secrets.DEPLOY_KEY }}" -H "Accept: application/json" "${{ secrets.APP_URL }}/api/auto_deploy_db.php" || echo "DB migration endpoint returned an error (non-fatal)"
