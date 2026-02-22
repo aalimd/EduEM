@@ -1,9 +1,11 @@
 name: Deploy to Hostinger
 
+
 on:
   push:
     branches:
       - main
+
 
 jobs:
   web-deploy:
@@ -11,7 +13,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: 🚚 Get latest code
+      
         uses: actions/checkout@v4
+
 
       - name: 📂 Sync files (FTP)
         uses: SamKirkland/FTP-Deploy-Action@4.3.0
@@ -22,7 +26,7 @@ jobs:
           protocol: ftps
           port: 21
           security: loose
-                    timeout: 536870912
+          timeout: 536870912
           exclude: |
             **/.git*
             **/.git*/**
@@ -33,11 +37,5 @@ jobs:
             docs/**
             tests/**
 
+
   db-deploy:
-    name: 🗄️ Run Database Migrations
-    needs: web-deploy
-    runs-on: ubuntu-latest
-    steps:
-      - name: 🚀 Trigger DB Update Script
-        run: |
-          curl -fsS -X POST -H "X-Deploy-Key: ${{ secrets.DEPLOY_KEY }}" -H "Accept: application/json" "${{ secrets.APP_URL }}/api/auto_deploy_db.php"
