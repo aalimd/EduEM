@@ -44,7 +44,7 @@ $courseYear = '2025';
         /* =====================================================
            THEME CONFIGURATION - CHANGE COLORS HERE
            ===================================================== */
-        
+
         :root {
             /* Light Mode (Default) */
             --primary: #2563eb;
@@ -67,7 +67,7 @@ $courseYear = '2025';
             --gray-600: #4b5563;
             --gray-700: #374151;
             --gray-800: #1f2937;
-            
+
             /* Component Colors */
             --card-bg: #ffffff;
             --card-border: var(--gray-200);
@@ -98,7 +98,7 @@ $courseYear = '2025';
             --gray-600: #94a3b8;
             --gray-700: #cbd5e1;
             --gray-800: #f1f5f9;
-            
+
             /* Dark Mode Component Colors */
             --card-bg: #1e293b;
             --card-border: #334155;
@@ -106,9 +106,9 @@ $courseYear = '2025';
             --text-muted: #cbd5e1;
             --slide-bg: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
         }
-        
+
         /* Dark Mode Specific Styles */
-        .dark-mode .card, 
+        .dark-mode .card,
         .dark-mode .icon-card {
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
             border-color: var(--card-border);
@@ -121,52 +121,53 @@ $courseYear = '2025';
         .dark-mode .section-title {
             color: var(--primary);
         }
+
         /* Dark Mode: Highlight Box Overrides */
         .dark-mode .highlight-box {
             background: rgba(30, 58, 138, 0.3);
             color: var(--text-main);
         }
-        
+
         .dark-mode .highlight-box.success {
             background: rgba(16, 185, 129, 0.2);
         }
-        
+
         .dark-mode .highlight-box.danger {
             background: rgba(239, 68, 68, 0.2);
         }
-        
+
         .dark-mode .highlight-box.warning {
             background: rgba(245, 158, 11, 0.2);
         }
-        
+
         /* Dark Mode: Text Color Overrides */
         .dark-mode .text-gray-600,
         .dark-mode .text-gray-700 {
             color: var(--text-muted) !important;
         }
-        
+
         .dark-mode .text-gray-800,
         .dark-mode .text-gray-900 {
             color: var(--text-main) !important;
         }
-        
+
         .dark-mode .card h3,
         .dark-mode .card h4,
         .dark-mode .icon-card h3 {
             color: var(--text-main);
         }
-        
+
         .dark-mode .quiz-option {
             background: var(--card-bg);
             border-color: var(--card-border);
             color: var(--text-main);
         }
-        
+
         .dark-mode .quiz-option .option-letter {
             background: rgba(96, 165, 250, 0.2);
             color: var(--primary);
         }
-        
+
         .dark-mode .quiz-explanation {
             background: rgba(30, 58, 138, 0.2);
             color: var(--text-main);
@@ -191,7 +192,7 @@ $courseYear = '2025';
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
             transition: all 0.3s ease;
             color: var(--gray-700);
         }
@@ -212,7 +213,7 @@ $courseYear = '2025';
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
             transition: all 0.3s ease;
             color: var(--gray-700);
         }
@@ -399,7 +400,7 @@ $courseYear = '2025';
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
             overflow: hidden;
             border: 1px solid var(--card-border);
-}
+        }
 
         .header {
             background: linear-gradient(135deg, var(--primary), var(--secondary));
@@ -668,7 +669,7 @@ $courseYear = '2025';
     <script nonce="<?php echo $cspNonce; ?>">
         const CURRENT_COURSE_ID = <?php echo $courseId; ?>;
         // Instant theme application
-        (function() {
+        (function () {
             const savedTheme = localStorage.getItem('theme');
             if (savedTheme === 'dark') {
                 document.documentElement.classList.add('dark-mode');
@@ -680,105 +681,92 @@ $courseYear = '2025';
         <div class="progress-fill"></div>
     </div>
 
-    <!-- Slide 1: Title Slide -->
-    
-    <!-- Theme Toggle -->
 
+
+    <!-- Slide 1: Title Page -->
     <div class="slide active" id="slide1">
         <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-graduation-cap pulse"></i> <?php echo htmlspecialchars($courseTitle); ?></h1>
-                <p><?php echo htmlspecialchars($courseSubtitle); ?></p>
+            <div class="header" style="background: linear-gradient(135deg, #1e3a8a, #0e7490);">
+                <h1><i class="fas fa-heartbeat pulse"></i> Comprehensive Resuscitation</h1>
+                <p>Advanced Multidisciplinary Critical Care & ACLS/ATLS mastery</p>
             </div>
             <div class="content">
-                <h2 class="section-title">Educational Objectives</h2>
-                <p class="text-lg text-gray-600 mb-6">This comprehensive course covers resuscitation across all critical
-                    care systems and scenarios. By the end of this course, you will master multi-system resuscitation
-                    principles and adapt them to diverse clinical contexts.</p>
+                <h2 class="section-title">Evidence-Based Resuscitation</h2>
+                <p class="text-lg text-gray-700 mb-6">This curriculum is aligned with the latest <strong>AHA/ERC
+                        Guidelines (2025)</strong>, the <strong>Surviving Sepsis Campaign</strong>, and <strong>ATLS
+                        (11th Ed)</strong> principles. Prepare for high-acuity resuscitation scenarios.</p>
                 <div class="icon-container">
                     <div class="icon-card">
-                        <i class="fas fa-heartbeat text-blue-500"></i>
-                        <h3 class="font-bold text-xl mb-2">Multi-System Approach</h3>
-                        <p>Integrated resuscitation across cardiovascular, respiratory, neurological, and trauma systems
-                        </p>
+                        <i class="fas fa-project-diagram text-blue-600"></i>
+                        <h3 class="font-bold text-xl mb-2">Systems Pathway</h3>
+                        <p>Cardiovascular, Respiratory, Neuro, Metabolic & Trauma stabilization.</p>
                     </div>
                     <div class="icon-card">
-                        <i class="fas fa-stethoscope text-green-500"></i>
-                        <h3 class="font-bold text-xl mb-2">Context-Specific Strategies</h3>
-                        <p>Adapt resuscitation principles to trauma, sepsis, anaphylaxis, and other critical scenarios
-                        </p>
+                        <i class="fas fa-pills text-red-500"></i>
+                        <h3 class="font-bold text-xl mb-2">Vasopressors & Pharmacology</h3>
+                        <p>Advanced hemodynamics, push-dose pressors, and RSI induction algorithms.</p>
                     </div>
                     <div class="icon-card">
-                        <i class="fas fa-syringe text-purple-500"></i>
-                        <h3 class="font-bold text-xl mb-2">Advanced Critical Care</h3>
-                        <p>Comprehensive management of multi-organ dysfunction and complex resuscitation cases</p>
+                        <i class="fas fa-stopwatch text-green-600"></i>
+                        <h3 class="font-bold text-xl mb-2">Time-Critical Bundles</h3>
+                        <p>Hour-1 Sepsis bundle, MTP initiation, and Target Temperature Management.</p>
                     </div>
                 </div>
                 <div class="nav-buttons">
                     <div></div>
-                    <button class="btn" data-on-click="nextSlide()">Begin Course <i class="fas fa-arrow-right"></i></button>
+                    <button class="btn" data-on-click="nextSlide()">Begin Course <i
+                            class="fas fa-arrow-right"></i></button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Slide 2: Resuscitation Framework -->
+
+    <!-- Slide 2: ACLS Algorithm -->
     <div class="slide" id="slide2">
         <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-sitemap"></i> Resuscitation Framework</h1>
-                <p>Systematic Multi-System Approach</p>
+            <div class="header" style="background: linear-gradient(135deg, #7f1d1d, #b91c1c);">
+                <h1><i class="fas fa-file-medical-alt"></i> ACLS Cardiac Arrest Algorithm</h1>
+                <p>Systematic Approach to Adult Cardiac Arrest</p>
             </div>
             <div class="content">
-                <h2 class="section-title">ABCDE + Systems Integration</h2>
-                <div class="grid-2">
-                    <div class="icon-card">
-                        <i class="fas fa-a text-blue-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Airway & Environment</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• Secure airway in all contexts</li>
-                            <li>• Environmental safety assessment</li>
-                            <li>• Team coordination setup</li>
+                <h2 class="section-title">Shockable vs Non-Shockable Rhythms</h2>
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div class="bg-red-50 p-4 rounded-lg border-l-4 border-red-600">
+                        <h3 class="font-bold text-red-800 text-lg mb-2">VF / pVT (Shockable)</h3>
+                        <ul class="space-y-2 text-sm text-gray-800">
+                            <li><i class="fas fa-bolt text-red-500"></i> <strong>Shock 1:</strong> 120-200J Biphasic
+                            </li>
+                            <li><i class="fas fa-hands text-blue-500"></i> <strong>CPR 2 min:</strong> High-quality,
+                                minimize interruptions</li>
+                            <li><i class="fas fa-bolt text-red-500"></i> <strong>Shock 2</strong></li>
+                            <li><i class="fas fa-syringe text-purple-500"></i> <strong>Epinephrine:</strong> 1mg IV/IO
+                                q3-5 min</li>
+                            <li><i class="fas fa-bolt text-red-500"></i> <strong>Shock 3</strong></li>
+                            <li><i class="fas fa-syringe text-purple-500"></i> <strong>Amiodarone:</strong> 300mg IV/IO
+                                (first dose), 150mg (second dose) OR <strong>Lidocaine:</strong> 1-1.5mg/kg</li>
                         </ul>
                     </div>
-                    <div class="icon-card">
-                        <i class="fas fa-b text-red-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Breathing & Circulation</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• Respiratory support strategies</li>
-                            <li>• Hemodynamic stabilization</li>
-                            <li>• Multi-system perfusion</li>
+                    <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-600">
+                        <h3 class="font-bold text-blue-800 text-lg mb-2">PEA / Asystole (Non-Shockable)</h3>
+                        <ul class="space-y-2 text-sm text-gray-800">
+                            <li><i class="fas fa-hands text-blue-500"></i> <strong>Immediate CPR:</strong> 2 minutes
+                                continuous</li>
+                            <li><i class="fas fa-syringe text-purple-500"></i> <strong>Epinephrine ASAP:</strong> 1mg
+                                IV/IO q3-5 min</li>
+                            <li><i class="fas fa-search text-orange-500"></i> <strong>Identify Reversible Causes (H's &
+                                    T's):</strong>
+                                <br>- Hypovolemia, Hypoxia, Hydrogen ion (acidosis)
+                                <br>- Hypo/Hyperkalemia, Hypothermia
+                                <br>- Tension pneumothorax, Tamponade, Toxins
+                                <br>- Thrombosis (pulmonary or coronary)
+                            </li>
                         </ul>
                     </div>
                 </div>
-                <div class="grid-3">
-                    <div class="icon-card">
-                        <i class="fas fa-brain text-green-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Neurological</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• GCS assessment</li>
-                            <li>• Pain management</li>
-                            <li>• Sedation needs</li>
-                        </ul>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-user-injured text-orange-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Trauma</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• Bleeding control</li>
-                            <li>• Fracture stabilization</li>
-                            <li>• Triage priorities</li>
-                        </ul>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-thermometer-half text-purple-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Metabolic</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• Temperature regulation</li>
-                            <li>• Electrolyte balance</li>
-                            <li>• Acid-base status</li>
-                        </ul>
-                    </div>
+                <div class="bg-gray-100 p-4 rounded text-sm text-center">
+                    <i class="fas fa-exclamation-triangle text-warning"></i> <strong>HQ-CPR Metrics:</strong> Rate
+                    100-120/min, Depth 2-2.4", full recoil, PETCO2 > 10mmHg
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -789,42 +777,45 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 3: Trauma Resuscitation -->
+
+    <!-- Slide 3: Sepsis -->
     <div class="slide" id="slide3">
         <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-user-injured"></i> Trauma Resuscitation</h1>
-                <p>Advanced Trauma Life Support (ATLS)</p>
+            <div class="header" style="background: linear-gradient(135deg, #064e3b, #047857);">
+                <h1><i class="fas fa-bacteria"></i> Severe Sepsis & Septic Shock</h1>
+                <p>Hour-1 Bundle & Advanced Hemodynamics</p>
             </div>
             <div class="content">
-                <h2 class="section-title">Primary Survey & Resuscitation</h2>
-                <div class="grid-2">
-                    <div class="icon-card">
-                        <i class="fas fa-search text-red-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Immediate Threats to Life</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• Airway with cervical spine control</li>
-                            <li>• Breathing: Tension pneumothorax</li>
-                            <li>• Circulation: Uncontrolled hemorrhage</li>
-                            <li>• Disability: Expanding intracranial hematoma</li>
-                        </ul>
+                <h2 class="section-title">Surviving Sepsis Campaign (SSC)</h2>
+                <div class="grid grid-cols-2 gap-6">
+                    <div>
+                        <div class="icon-card mb-4 border-t-4 border-green-500">
+                            <h3 class="font-bold text-lg text-green-800"><i class="fas fa-stopwatch"></i> The Hour-1
+                                Bundle</h3>
+                            <ol class="list-decimal pl-5 text-sm text-left space-y-2 mt-2">
+                                <li>Measure lactate (remeasure if initial >2 mmol/L).</li>
+                                <li>Obtain blood cultures <strong>prior</strong> to antibiotics.</li>
+                                <li>Administer broad-spectrum antibiotics (e.g., Vanco + Cefepime).</li>
+                                <li>Administer 30 mL/kg crystalloid for hypotension or lactate ≥4.</li>
+                                <li>Apply vasopressors if hypotensive during/after fluid to maintain MAP ≥ 65.</li>
+                            </ol>
+                        </div>
                     </div>
-                    <div class="icon-card">
-                        <i class="fas fa-stethoscope text-blue-500"></i>
-                        <h3 class="font-bold text-lg mb-3">ATLS Sequence</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• Preparation: Pre-arrival notification</li>
-                            <li>• Triage: Rapid assessment</li>
-                            <li>• Primary Survey: ABCDE</li>
-                            <li>• Resuscitation: Simultaneous interventions</li>
-                        </ul>
+                    <div>
+                        <div class="icon-card border-t-4 border-purple-500">
+                            <h3 class="font-bold text-lg text-purple-800"><i class="fas fa-tint"></i> Vasopressor
+                                Strategy</h3>
+                            <ul class="text-sm text-left space-y-2 mt-2">
+                                <li><strong>1st Line:</strong> Norepinephrine (Levophed) 0.01-3.0 mcg/kg/min.</li>
+                                <li><strong>2nd Line:</strong> Add Vasopressin 0.03-0.04 U/min (do not titrate) if
+                                    refractory.</li>
+                                <li><strong>3rd Line:</strong> Epinephrine infusion.</li>
+                                <li><em>Adjuncts:</em> Consider IV Hydrocortisone 200mg/day if MAP unresponsive.</li>
+                                <li><em>ScvO2 Target:</em> >70%; Transfuse if Hb < 7g/dL; Dobutamine if cardiac
+                                        dysfunction.</li>
+                            </ul>
+                        </div>
                     </div>
-                </div>
-                <div class="icon-card">
-                    <i class="fas fa-clock text-orange-500"></i>
-                    <h3 class="font-bold text-lg mb-3">The "Golden Hour" Concept</h3>
-                    <p>Time-sensitive interventions within the first 60 minutes post-injury that significantly impact
-                        mortality and morbidity.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -835,43 +826,52 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 4: Sepsis Resuscitation -->
+
+    <!-- Slide 4: Hemorrhagic Shock -->
     <div class="slide" id="slide4">
         <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-bacteria"></i> Sepsis Resuscitation</h1>
-                <p>Early Goal-Directed Therapy</p>
+            <div class="header" style="background: linear-gradient(135deg, #7c2d12, #c2410c);">
+                <h1><i class="fas fa-tint"></i> Hemorrhagic Shock & ATLS</h1>
+                <p>Massive Transfusion & Damage Control</p>
             </div>
             <div class="content">
-                <h2 class="section-title">Surviving Sepsis Campaign Guidelines</h2>
-                <div class="grid-2">
-                    <div class="icon-card">
-                        <i class="fas fa-clock text-red-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Hour-1 Bundle</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• Measure lactate level</li>
-                            <li>• Obtain blood cultures</li>
-                            <li>• Administer broad-spectrum antibiotics</li>
-                            <li>• Start IV fluid resuscitation</li>
-                        </ul>
+                <h2 class="section-title">Damage Control Resuscitation (DCR)</h2>
+
+                <div class="grid grid-cols-3 gap-4 mb-6">
+                    <div class="bg-white border rounded p-3 text-center shadow-sm">
+                        <i class="fas fa-vial text-red-600 text-3xl mb-2"></i>
+                        <h4 class="font-bold text-sm">Permissive Hypotension</h4>
+                        <p class="text-xs text-gray-600 mt-1">Target SBP 80-90 mmHg (or palpable radial) to prevent clot
+                            disruption. Contraindicated in TBI (Target MAP >80).</p>
                     </div>
-                    <div class="icon-card">
-                        <i class="fas fa-syringe text-blue-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Fluid Resuscitation</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• 30mL/kg crystalloid for hypotension</li>
-                            <li>• Assess fluid responsiveness</li>
-                            <li>• Monitor for fluid overload</li>
-                            <li>• Consider vasopressors if needed</li>
-                        </ul>
+                    <div class="bg-white border rounded p-3 text-center shadow-sm">
+                        <i class="fas fa-layer-group text-blue-600 text-3xl mb-2"></i>
+                        <h4 class="font-bold text-sm">Balanced MTP (1:1:1)</h4>
+                        <p class="text-xs text-gray-600 mt-1">1 PRBC : 1 FFP : 1 Platelet pack. Prevents dilutional
+                            coagulopathy compared to crystalloid-heavy regimens.</p>
+                    </div>
+                    <div class="bg-white border rounded p-3 text-center shadow-sm">
+                        <i class="fas fa-capsules text-purple-600 text-3xl mb-2"></i>
+                        <h4 class="font-bold text-sm">TXA (Tranexamic Acid)</h4>
+                        <p class="text-xs text-gray-600 mt-1">Administer within 3 hours. 1g IV over 10 min, then 1g IV
+                            infused over 8 hours (CRASH-2/MATTERs trials).</p>
                     </div>
                 </div>
-                <div class="icon-card">
-                    <i class="fas fa-heartbeat text-green-500"></i>
-                    <h3 class="font-bold text-lg mb-3">Septic Shock Criteria</h3>
-                    <p>Persistent hypotension requiring vasopressors to maintain MAP ≥65 mmHg despite adequate fluid
-                        resuscitation.</p>
+
+                <div class="bg-red-50 p-4 rounded-lg">
+                    <h3 class="font-bold text-red-800">Lethal Triad of Trauma</h3>
+                    <div class="flex justify-between mt-2">
+                        <div class="text-center w-1/3"><strong>Hypothermia</strong><br><span
+                                class="text-xs text-gray-600">Loss of coagulation enzyme function at < 34°C</span>
+                        </div>
+                        <div class="text-center w-1/3"><strong>Acidosis</strong><br><span
+                                class="text-xs text-gray-600">Poor perfusion generates lactate. Reduces clot
+                                strength.</span></div>
+                        <div class="text-center w-1/3"><strong>Coagulopathy</strong><br><span
+                                class="text-xs text-gray-600">Factor consumption and fibrinolysis.</span></div>
+                    </div>
                 </div>
+
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                         Previous</button>
@@ -881,46 +881,70 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 5: Anaphylaxis Resuscitation -->
+
+    <!-- Slide 5: RSI Pharmacology -->
     <div class="slide" id="slide5">
         <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-exclamation-triangle"></i> Anaphylaxis Resuscitation</h1>
-                <p>Immediate Allergic Emergency Response</p>
+            <div class="header" style="background: linear-gradient(135deg, #1e40af, #4338ca);">
+                <h1><i class="fas fa-lungs"></i> Airway Management & RSI</h1>
+                <p>Rapid Sequence Intubation Pharmacology</p>
             </div>
             <div class="content">
-                <h2 class="section-title">ABCDE Approach to Anaphylactic Shock</h2>
-                <div class="grid-2">
-                    <div class="icon-card">
-                        <i class="fas fa-syringe text-red-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Immediate Management</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• Epinephrine IM (1:1000) 0.3-0.5mg</li>
-                            <li>• Repeat every 5-15 minutes as needed</li>
-                            <li>• IV epinephrine for severe cases</li>
-                            <li>• Remove allergen if possible</li>
-                        </ul>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-wind text-blue-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Supportive Care</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• Supplemental oxygen</li>
-                            <li>• Airway management if needed</li>
-                            <li>• IV fluids for hypotension</li>
-                            <li>• Antihistamines (H1 ± H2)</li>
-                        </ul>
-                    </div>
+                <h2 class="section-title">Induction & Paralytic Agents</h2>
+                <div class="overflow-x-auto mb-6">
+                    <table class="min-w-full text-sm border-collapse border border-gray-300">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="border p-2">Agent Category</th>
+                                <th class="border p-2">Drug</th>
+                                <th class="border p-2">Dose (IV)</th>
+                                <th class="border p-2">Pros / Considerations</th>
+                                <th class="border p-2">Contraindications</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="border p-2 font-bold bg-blue-50" rowspan="3">Induction</td>
+                                <td class="border p-2"><strong>Ketamine</strong></td>
+                                <td class="border p-2">1-2 mg/kg</td>
+                                <td class="border p-2">Preserves airway reflexes, Bronchodilator, Hemodynamically stable
+                                    (sympathomimetic)</td>
+                                <td class="border p-2">Severe HTN, known schizophrenia</td>
+                            </tr>
+                            <tr>
+                                <td class="border p-2"><strong>Etomidate</strong></td>
+                                <td class="border p-2">0.3 mg/kg</td>
+                                <td class="border p-2">Cardiostable, decreases ICP</td>
+                                <td class="border p-2">Septic shock (adrenal suppression risk)</td>
+                            </tr>
+                            <tr>
+                                <td class="border p-2"><strong>Propofol</strong></td>
+                                <td class="border p-2">1-2.5 mg/kg</td>
+                                <td class="border p-2">Rapid onset, neuroprotective, anticonvulsant</td>
+                                <td class="border p-2">Hemodynamic instability (causes hypotension), soy/egg allergy
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="border p-2 font-bold bg-red-50" rowspan="2">Paralytics</td>
+                                <td class="border p-2"><strong>Rocuronium</strong></td>
+                                <td class="border p-2">1.0-1.2 mg/kg</td>
+                                <td class="border p-2">No hyperkalemia risk, sustained duration (45-60m)</td>
+                                <td class="border p-2">Allergy (reversal requires Sugammadex)</td>
+                            </tr>
+                            <tr>
+                                <td class="border p-2"><strong>Succinylcholine</strong></td>
+                                <td class="border p-2">1.5-2.0 mg/kg</td>
+                                <td class="border p-2">Depolarizing, rapid offset (5-10m)</td>
+                                <td class="border p-2">Hyperkalemia, crush injury, burns > 72hr, neurogenic myopathy
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
-                <div class="icon-card">
-                    <i class="fas fa-list text-orange-500"></i>
-                    <h3 class="font-bold text-lg mb-3">Severity Grading</h3>
-                    <ul class="text-sm space-y-1">
-                        <li><strong>Grade 1:</strong> Skin symptoms only</li>
-                        <li><strong>Grade 2:</strong> Moderate multisystem involvement</li>
-                        <li><strong>Grade 3:</strong> Hypotension, airway involvement</li>
-                        <li><strong>Grade 4:</strong> Cardiac arrest</li>
-                    </ul>
+                <div class="bg-gray-50 border-l-4 border-gray-400 p-3 text-sm">
+                    <strong>Pretreatment considerations (LOAD):</strong> Lidocaine (for reactive airways/TBI), Opioids
+                    (Fentanyl 3mcg/kg for sympathetic blunting), Atropine (pediatrics to prevent reflex bradycardia),
+                    Defasciculating dose.
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -931,42 +955,44 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 6: Respiratory Failure -->
+
+    <!-- Slide 6: Post-Cardiac Arrest -->
     <div class="slide" id="slide6">
         <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-lungs"></i> Respiratory Failure Resuscitation</h1>
-                <p>Acute Respiratory Distress Management</p>
+            <div class="header" style="background: linear-gradient(135deg, #1e293b, #334155);">
+                <h1><i class="fas fa-snowflake"></i> Post-Cardiac Arrest Care</h1>
+                <p>Targeted Temperature Management & Neuroprognostication</p>
             </div>
             <div class="content">
-                <h2 class="section-title">Hypoxemic vs Hypercapnic Respiratory Failure</h2>
-                <div class="grid-2">
-                    <div class="icon-card">
-                        <i class="fas fa-wind text-blue-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Hypoxemic Failure (Type 1)</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• PaO2 < 60 mmHg on room air</li>
-                            <li>• Causes: Pneumonia, ARDS, PE</li>
-                            <li>• Treatment: Oxygen, ventilation</li>
-                            <li>• Monitor for respiratory fatigue</li>
+                <h2 class="section-title">ROSC Management Pathway</h2>
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <h3 class="font-bold text-blue-800 mb-2"><i class="fas fa-thermometer-half"></i> TTM (Targeted
+                            Temperature Management)</h3>
+                        <p class="text-sm">For all comatose adult patients post-ROSC (shockable and non-shockable).</p>
+                        <ul class="list-disc pl-5 mt-2 text-sm text-gray-700">
+                            <li>Target fixed temperature between <strong>32°C and 36°C</strong> for at least 24 hours.
+                            </li>
+                            <li>Prevent subsequent fever for minimum 72 hours.</li>
+                            <li><strong>Shivering control:</strong> Acetaminophen, buspirone, magnesium,
+                                dexmedetomidine, or neuromuscular blockade.</li>
+                            <li>ECG: Monitor for Osborne (J) waves, bradycardia, prolonged QT.</li>
                         </ul>
                     </div>
-                    <div class="icon-card">
-                        <i class="fas fa-cloud text-green-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Hypercapnic Failure (Type 2)</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• PaCO2 > 45 mmHg with acidosis</li>
-                            <li>• Causes: COPD, neuromuscular disease</li>
-                            <li>• Treatment: Non-invasive ventilation</li>
-                            <li>• Avoid over-oxygenation</li>
+                    <div class="bg-green-50 p-4 rounded-lg">
+                        <h3 class="font-bold text-green-800 mb-2"><i class="fas fa-brain"></i> Neuroprognostication</h3>
+                        <p class="text-sm">Must be delayed rigorously to avoid premature withdrawal of life-sustaining
+                            therapies.</p>
+                        <ul class="list-disc pl-5 mt-2 text-sm text-gray-700">
+                            <li><strong>Timing:</strong> Perform at least <strong>72 hours</strong> after return to
+                                normothermia.</li>
+                            <li><strong>Clinical:</strong> Bilateral absence of pupillary light/corneal reflexes.</li>
+                            <li><strong>SSEP:</strong> Bilateral absence of N20 cortical response to median nerve
+                                stimulation.</li>
+                            <li><strong>EEG:</strong> Status epilepticus or highly malignant burst suppression patterns.
+                            </li>
                         </ul>
                     </div>
-                </div>
-                <div class="icon-card">
-                    <i class="fas fa-procedures text-red-500"></i>
-                    <h3 class="font-bold text-lg mb-3">Intubation Criteria</h3>
-                    <p>Airway protection, inability to maintain oxygenation/ventilation, altered mental status,
-                        hemodynamic instability.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -977,42 +1003,55 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 7: Neurological Resuscitation -->
+
+    <!-- Slide 7: Anaphylaxis -->
     <div class="slide" id="slide7">
         <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-brain"></i> Neurological Resuscitation</h1>
-                <p>Acute Brain Injury Management</p>
+            <div class="header" style="background: linear-gradient(135deg, #d97706, #b45309);">
+                <h1><i class="fas fa-allergies"></i> Anaphylaxis & Allergy Resuscitation</h1>
+                <p>Rapid Diagnosis and Multi-System Intervention</p>
             </div>
             <div class="content">
-                <h2 class="section-title">Neuroprotection Strategies</h2>
-                <div class="grid-2">
-                    <div class="icon-card">
-                        <i class="fas fa-thermometer-half text-blue-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Temperature Management</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• Target temperature 35-37°C</li>
-                            <li>• Prevent hyperthermia</li>
-                            <li>• Monitor for shivering</li>
-                            <li>• Consider therapeutic hypothermia</li>
-                        </ul>
+                <h2 class="section-title">Epinephrine is First-Line</h2>
+                <div class="grid grid-cols-2 gap-6">
+                    <div>
+                        <div class="bg-red-50 p-4 rounded border-l-4 border-red-500 mb-4">
+                            <h3 class="font-bold text-red-800"><i class="fas fa-syringe"></i> Epinephrine Administration
+                            </h3>
+                            <p class="text-sm mt-2 text-gray-800">
+                                <strong>Dose (Adult):</strong> 0.3 - 0.5 mg IM (1:1,000 / 1mg/mL solution)<br>
+                                <strong>Site:</strong> Anterolateral thigh (vastus lateralis) for fastest
+                                absorption.<br>
+                                <strong>Repeat:</strong> Every 5-15 minutes if no response.
+                            </p>
+                        </div>
+                        <div class="bg-blue-50 p-4 rounded border-l-4 border-blue-500">
+                            <h3 class="font-bold text-blue-800">Refractory Anaphylaxis</h3>
+                            <ul class="text-sm mt-2 space-y-2 text-gray-800 list-disc pl-4">
+                                <li><strong>IV Epinephrine Drip:</strong> 1-10 mcg/min titrated to effect.</li>
+                                <li><strong>Glucagon:</strong> For beta-blocked patients unresponsive to epi. Dose:
+                                    1-5mg IV over 5 min, followed by 5-15mcg/min infusion.</li>
+                                <li><strong>Fluids:</strong> Large volume (1-2L initially) due to profound
+                                    vasodilation/third-spacing.</li>
+                            </ul>
+                        </div>
                     </div>
-                    <div class="icon-card">
-                        <i class="fas fa-tachometer-alt text-red-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Blood Pressure Control</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• Maintain CPP >60 mmHg</li>
-                            <li>• Avoid hypotension</li>
-                            <li>• Treat hypertension carefully</li>
-                            <li>• Individualized targets</li>
-                        </ul>
+                    <div>
+                        <div class="icon-card border-t-4 border-green-500 h-full">
+                            <h3 class="font-bold text-green-800"><i class="fas fa-pills"></i> Adjunctive Therapies</h3>
+                            <span class="text-xs text-gray-500 italic mb-2 block">These do NOT replace
+                                epinephrine.</span>
+                            <ul class="text-sm mt-3 space-y-3 text-left">
+                                <li><strong>Steroids:</strong> Methylprednisolone 125mg IV. Prevents biphasic reaction
+                                    (onset hours later).</li>
+                                <li><strong>H1 Antagonist:</strong> Diphenhydramine 25-50mg IV for pruritus/urticaria.
+                                </li>
+                                <li><strong>H2 Antagonist:</strong> Famotidine 20mg IV. Combined with H1 blockers is
+                                    superior.</li>
+                                <li><strong>Albuterol:</strong> 2.5-5mg neb for bronchospasm resistant to epi.</li>
+                            </ul>
+                        </div>
                     </div>
-                </div>
-                <div class="icon-card">
-                    <i class="fas fa-pills text-green-500"></i>
-                    <h3 class="font-bold text-lg mb-3">Neuroprotective Medications</h3>
-                    <p>Hypertonic saline, mannitol for ICP control; prophylactic anticonvulsants; avoid corticosteroids
-                        in TBI.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1023,42 +1062,74 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 8: Metabolic Resuscitation -->
+
+    <!-- Slide 8: ATLS Primary Survey -->
     <div class="slide" id="slide8">
         <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-flask"></i> Metabolic Resuscitation</h1>
-                <p>Acid-Base & Electrolyte Emergencies</p>
+            <div class="header" style="background: linear-gradient(135deg, #1f2937, #111827);">
+                <h1><i class="fas fa-user-shield"></i> ATLS Primary Survey</h1>
+                <p>The Alphabet of Resuscitation: ABCDE</p>
             </div>
             <div class="content">
-                <h2 class="section-title">Critical Metabolic Derangements</h2>
-                <div class="grid-2">
-                    <div class="icon-card">
-                        <i class="fas fa-arrow-down text-blue-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Acidosis Management</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• pH <7.2 requires intervention</li>
-                            <li>• Treat underlying cause first</li>
-                            <li>• Sodium bicarbonate for severe acidosis</li>
-                            <li>• Mechanical ventilation support</li>
-                        </ul>
+                <h2 class="section-title">Sequential Lifesaving Approach</h2>
+                <div class="space-y-3">
+                    <div class="p-3 bg-white border border-gray-200 rounded shadow-sm flex items-start gap-4">
+                        <div
+                            class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold text-xl shrink-0">
+                            A</div>
+                        <div>
+                            <h4 class="font-bold">Airway & C-Spine</h4>
+                            <p class="text-sm text-gray-700">Assess patency (vocalization, stridor). Clear obstruction.
+                                Secure with definitive airway (ETT/surgical) if GCS < 8 or unable to protect. <span
+                                    class="bg-blue-50 px-1 py-0.5 rounded border border-blue-200 text-blue-800">
+                                    C-collar</span> simultaneously.</p>
+                        </div>
                     </div>
-                    <div class="icon-card">
-                        <i class="fas fa-arrow-up text-red-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Electrolyte Emergencies</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• Hyperkalemia: Calcium, insulin/glucose</li>
-                            <li>• Hypokalemia: Replace cautiously</li>
-                            <li>• Hypermagnesemia: Calcium gluconate</li>
-                            <li>• Hypocalcemia: Calcium replacement</li>
-                        </ul>
+                    <div class="p-3 bg-white border border-gray-200 rounded shadow-sm flex items-start gap-4">
+                        <div
+                            class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center text-green-700 font-bold text-xl shrink-0">
+                            B</div>
+                        <div>
+                            <h4 class="font-bold">Breathing & Ventilation</h4>
+                            <p class="text-sm text-gray-700">Inspect/auscultate. Identify <span
+                                    class="text-red-600 font-bold">tension pneumothorax</span> (needs needle
+                                decompression or finger thoracostomy), massive hemothorax, or flail chest. Apply
+                                high-flow O2.</p>
+                        </div>
                     </div>
-                </div>
-                <div class="icon-card">
-                    <i class="fas fa-balance-scale text-green-500"></i>
-                    <h3 class="font-bold text-lg mb-3">Fluid & Buffer Therapy</h3>
-                    <p>Normal saline vs lactated Ringer's; D5W vs D10W; consider TRIS-hydroxymethyl aminomethane for
-                        metabolic acidosis.</p>
+                    <div class="p-3 bg-white border border-gray-200 rounded shadow-sm flex items-start gap-4">
+                        <div
+                            class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center text-red-700 font-bold text-xl shrink-0">
+                            C</div>
+                        <div>
+                            <h4 class="font-bold">Circulation & Hemorrhage Control</h4>
+                            <p class="text-sm text-gray-700">Stop bleeding (tourniquets, pelvic binders, direct
+                                pressure). 2 large-bore IVs / IO. FAST exam. Initiate MTP if indicated. Assess perfusion
+                                (cap refill, HR, BP).</p>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-white border border-gray-200 rounded shadow-sm flex items-start gap-4">
+                        <div
+                            class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center text-purple-700 font-bold text-xl shrink-0">
+                            D</div>
+                        <div>
+                            <h4 class="font-bold">Disability (Neuro)</h4>
+                            <p class="text-sm text-gray-700">Rapid neuro exam: GCS (Eye, Motor, Verbal). Pupillary light
+                                response. Lateralizing signs indicating herniation (prepare mannitol/hypertonic saline).
+                            </p>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-white border border-gray-200 rounded shadow-sm flex items-start gap-4">
+                        <div
+                            class="w-12 h-12 rounded-full bg-orange-100 flex items-center justify-center text-orange-700 font-bold text-xl shrink-0">
+                            E</div>
+                        <div>
+                            <h4 class="font-bold">Exposure & Environment</h4>
+                            <p class="text-sm text-gray-700">Completely undress the patient. Log-roll to examine the
+                                back (maintain spine precautions). Prevent hypothermia (warm blankets, warmed
+                                fluids/blood rooms).</p>
+                        </div>
+                    </div>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1069,42 +1140,59 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 9: Pediatric Resuscitation -->
+
+    <!-- Slide 9: ATLS Secondary Survey -->
     <div class="slide" id="slide9">
         <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-child"></i> Pediatric Resuscitation</h1>
-                <p>Age-Specific Considerations</p>
+            <div class="header" style="background: linear-gradient(135deg, #1f2937, #111827);">
+                <h1><i class="fas fa-search-plus"></i> ATLS Secondary Survey</h1>
+                <p>Head-to-Toe Evaluation</p>
             </div>
             <div class="content">
-                <h2 class="section-title">PALS Guidelines & Modifications</h2>
-                <div class="grid-2">
-                    <div class="icon-card">
-                        <i class="fas fa-compress text-blue-500"></i>
-                        <h3 class="font-bold text-lg mb-3">CPR Modifications</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• Compression depth: 1/3 chest AP diameter</li>
-                            <li>• 2 rescuer: 15:2 compression:ventilation</li>
-                            <li>• 1 rescuer: 30:2 ratio</li>
-                            <li>• Use Broselow tape for medications</li>
+                <h2 class="section-title">The "Tubes and Fingers in Every Orifice" Phase</h2>
+                <div class="mb-4 bg-yellow-50 p-4 border-l-4 border-yellow-500 text-sm">
+                    <strong>Rule:</strong> Only proceeds AFTER primary survey is complete, ABCDEs reassessed, and
+                    resuscitation initiated. If patient destabilizes, RETURN TO PRIMARY SURVEY!
+                </div>
+
+                <div class="grid grid-cols-2 gap-6">
+                    <div>
+                        <ul class="space-y-4">
+                            <li class="bg-gray-50 border p-3 rounded shadow-sm">
+                                <h4 class="font-bold text-blue-800 border-b pb-1 mb-2">History (AMPLE)</h4>
+                                <ul class="text-sm text-gray-700 list-disc pl-5">
+                                    <li><strong>A</strong>llergies</li>
+                                    <li><strong>M</strong>edications (blood thinners!)</li>
+                                    <li><strong>P</strong>ast Medical/Surgical Hx</li>
+                                    <li><strong>L</strong>ast meal</li>
+                                    <li><strong>E</strong>vents/Environment of injury</li>
+                                </ul>
+                            </li>
+                            <li class="bg-gray-50 border p-3 rounded shadow-sm">
+                                <h4 class="font-bold text-blue-800 border-b pb-1 mb-2">Head/Maxillofacial</h4>
+                                <p class="text-sm text-gray-700">Examine scalp for lacerations. Palpate facial bones.
+                                    Assess for basilar skull fracture signs (Raccoon eyes, Battle's sign, CSF leak,
+                                    hemotympanum).</p>
+                            </li>
                         </ul>
                     </div>
-                    <div class="icon-card">
-                        <i class="fas fa-thermometer-half text-red-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Common Pediatric Arrest Causes</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• Respiratory failure (primary)</li>
-                            <li>• Sepsis/shock</li>
-                            <li>• Trauma</li>
-                            <li>• Congenital heart disease</li>
+                    <div>
+                        <ul class="space-y-4">
+                            <li class="bg-gray-50 border p-3 rounded shadow-sm">
+                                <h4 class="font-bold text-blue-800 border-b pb-1 mb-2">Chest & Abdomen</h4>
+                                <p class="text-sm text-gray-700">Palpate sternum and clavicles. CXR, Pelvic X-Ray.
+                                    Abdomen: Distention, rigidity, guarding. Seatbelt sign.</p>
+                            </li>
+                            <li class="bg-gray-50 border p-3 rounded shadow-sm">
+                                <h4 class="font-bold text-blue-800 border-b pb-1 mb-2">Pelvis/Perineum/Extremities</h4>
+                                <p class="text-sm text-gray-700">Assess pelvic stability (spring only ONCE!).
+                                    Genitourinary exam (blood at meatus? high-riding prostate?). Full MSK and
+                                    neuromuscular evaluation (pulses, compartments).</p>
+                            </li>
                         </ul>
                     </div>
                 </div>
-                <div class="icon-card">
-                    <i class="fas fa-syringe text-green-500"></i>
-                    <h3 class="font-bold text-lg mb-3">Medication Dosing</h3>
-                    <p>Epinephrine 0.01mg/kg IV/IO; defibrillation 2-4J/kg; adenosine 0.1-0.2mg/kg rapid IV push.</p>
-                </div>
+
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                         Previous</button>
@@ -1114,43 +1202,71 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 10: Mass Casualty Resuscitation -->
+
+    <!-- Slide 10: ARDS & Respiratory -->
     <div class="slide" id="slide10">
         <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-users"></i> Mass Casualty Resuscitation</h1>
-                <p>Disaster & Multi-Victim Scenarios</p>
+            <div class="header" style="background: linear-gradient(135deg, #0369a1, #0c4a6e);">
+                <h1><i class="fas fa-lungs-virus"></i> ARDS & Respiratory Resuscitation</h1>
+                <p>Lung Protective Ventilation Strategies</p>
             </div>
             <div class="content">
-                <h2 class="section-title">START Triage & Resource Allocation</h2>
-                <div class="grid-2">
-                    <div class="icon-card">
-                        <i class="fas fa-sort-amount-down text-red-500"></i>
-                        <h3 class="font-bold text-lg mb-3">START Triage System</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• Red: Immediate (life-threatening)</li>
-                            <li>• Yellow: Delayed (serious but stable)</li>
-                            <li>• Green: Walking wounded</li>
-                            <li>• Black: Deceased/expectant</li>
-                        </ul>
+                <h2 class="section-title">ARDSnet Protocol Essentials</h2>
+
+                <div class="bg-white border rounded-lg overflow-hidden shadow mb-6">
+                    <table class="w-full text-sm">
+                        <thead class="bg-blue-900 text-white">
+                            <tr>
+                                <th class="py-3 px-4 text-left font-semibold">Parameter</th>
+                                <th class="py-3 px-4 text-left font-semibold">ARDSnet Target</th>
+                                <th class="py-3 px-4 text-left font-semibold">Rationale</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            <tr class="bg-blue-50">
+                                <td class="py-3 px-4 font-bold">Tidal Volume (Vt)</td>
+                                <td class="py-3 px-4">4 - 6 mL/kg <strong>Predicted Body Weight (PBW)</strong></td>
+                                <td class="py-3 px-4">Prevents volutrauma and alveolar overdistension. (Calculate PBW
+                                    based on height, not actual weight).</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 font-bold">Plateau Pressure (Pplat)</td>
+                                <td class="py-3 px-4">
+                                    < 30 cm H<sub>2</sub>O
+                                </td>
+                                <td class="py-3 px-4">Prevents barotrauma. Measured via end-inspiratory hold. Decrease
+                                    Vt by 1mL/kg if >30.</td>
+                            </tr>
+                            <tr class="bg-blue-50">
+                                <td class="py-3 px-4 font-bold">Oxygenation (PaO2/SpO2)</td>
+                                <td class="py-3 px-4">PaO2: 55-80 mmHg<br>SpO2: 88-95%</td>
+                                <td class="py-3 px-4">Minimizes oxygen toxicity while ensuring adequate end-organ
+                                    perfusion.</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 font-bold">PEEP & FiO2</td>
+                                <td class="py-3 px-4">Follow ARDSnet PEEP/FiO2 Ladder</td>
+                                <td class="py-3 px-4">High PEEP recruits alveoli, improves compliance, prevents
+                                    atelectrauma (cyclic opening/closing).</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-gray-50 border p-3 rounded border-l-4 border-gray-400">
+                        <h4 class="font-bold">Permissive Hypercapnia</h4>
+                        <p class="text-xs text-gray-600">Accepting high PaCO2 to achieve low Vt/Pplat. Target pH > 7.20.
+                            Administer bicarb infusion if pH drops dangerously low, or increase Respiratory Rate (max
+                            35) as long as no auto-PEEP.</p>
                     </div>
-                    <div class="icon-card">
-                        <i class="fas fa-clock text-blue-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Resource Allocation</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• Greatest good for greatest number</li>
-                            <li>• Triage based on likelihood of survival</li>
-                            <li>• Limited resources consideration</li>
-                            <li>• Ethical decision-making</li>
-                        </ul>
+                    <div class="bg-gray-50 border p-3 rounded border-l-4 border-gray-400">
+                        <h4 class="font-bold">Prone Positioning / Paralytics</h4>
+                        <p class="text-xs text-gray-600">Severe ARDS (P/F ratio < 150): Early continuous neuromuscular
+                                blockade (48h) and proning (16h/day) shown to improve mortality (PROSEVA trial).</p>
                     </div>
                 </div>
-                <div class="icon-card">
-                    <i class="fas fa-handshake text-green-500"></i>
-                    <h3 class="font-bold text-lg mb-3">Interfacility Coordination</h3>
-                    <p>Regional trauma systems, hospital diversion, mutual aid agreements, and communication protocols.
-                    </p>
-                </div>
+
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                         Previous</button>
@@ -1160,37 +1276,55 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 11: Advanced Airway Management -->
+
+    <!-- Slide 11: Neuro Resuscitation -->
     <div class="slide" id="slide11">
         <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-lungs"></i> Advanced Airway Management</h1>
-                <p>Endotracheal Intubation & Alternatives</p>
+            <div class="header" style="background: linear-gradient(135deg, #1d4ed8, #1e3a8a);">
+                <h1><i class="fas fa-brain"></i> Neuro Resuscitation</h1>
+                <p>Elevated Intracranial Pressure (ICP) Management</p>
             </div>
             <div class="content">
-                <h2 class="section-title">ACLS Airway Techniques</h2>
-                <div class="grid-2">
-                    <div class="icon-card">
-                        <i class="fas fa-microphone text-blue-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Endotracheal Intubation</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• Confirm tube placement (5 methods)</li>
-                            <li>• Secure tube and monitor position</li>
-                            <li>• Ventilate at 8-10 breaths/min</li>
-                            <li>• Minimize interruptions in CPR</li>
+                <h2 class="section-title">Brain Trauma Foundation Guidelines</h2>
+
+                <div class="grid grid-cols-3 gap-4 mb-6">
+                    <div class="bg-blue-50 border border-blue-200 rounded p-4 text-center">
+                        <i class="fas fa-bed text-blue-600 text-3xl mb-2"></i>
+                        <h4 class="font-bold text-sm">Tier 1 (Basics)</h4>
+                        <ul class="text-xs text-left mt-2 space-y-1 text-gray-700">
+                            <li>• Head elevated 30 degrees</li>
+                            <li>• Head midline (jugular drainage)</li>
+                            <li>• Sedation / Analgesia</li>
+                            <li>• Normocarbia (PaCO2 35-40)</li>
+                            <li>• Normoxia (SpO2 > 95%)</li>
                         </ul>
                     </div>
-                    <div class="icon-card">
-                        <i class="fas fa-mask-ventilator text-green-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Supraglottic Airways</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• LMA, iGel, Combitube</li>
-                            <li>• Easier to place than ETT</li>
-                            <li>• Better than bag-mask for providers</li>
-                            <li>• Confirm placement and ventilation</li>
+                    <div class="bg-yellow-50 border border-yellow-200 rounded p-4 text-center">
+                        <i class="fas fa-vial text-yellow-600 text-3xl mb-2"></i>
+                        <h4 class="font-bold text-sm">Tier 2 (Osmotherapy)</h4>
+                        <ul class="text-xs text-left mt-2 space-y-1 text-gray-700">
+                            <li>• Hypertonic Saline (3% or 23.4%) OR</li>
+                            <li>• Mannitol (0.25-1g/kg) via central line</li>
+                            <li>• CSF drainage (EVD)</li>
+                            <li>• Mild hyperventilation (temporary)</li>
+                        </ul>
+                    </div>
+                    <div class="bg-red-50 border border-red-200 rounded p-4 text-center">
+                        <i class="fas fa-procedures text-red-600 text-3xl mb-2"></i>
+                        <h4 class="font-bold text-sm">Tier 3 (Refractory)</h4>
+                        <ul class="text-xs text-left mt-2 space-y-1 text-gray-700">
+                            <li>• Barbiturate coma (Pentobarbital)</li>
+                            <li>• Decompressive Craniectomy</li>
+                            <li>• Deep hypothermia</li>
                         </ul>
                     </div>
                 </div>
+
+                <div class="bg-gray-100 p-4 border-l-4 border-purple-500 mb-4 text-sm text-gray-800">
+                    <strong>Cerebral Perfusion Pressure (CPP):</strong> MAP - ICP. In traumatic brain injury, target CPP
+                    > 60 mmHg. Thus, <strong>hypotension must be aggressively avoided</strong> (Target SBP > 100-110).
+                </div>
+
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                         Previous</button>
@@ -1200,37 +1334,58 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 12: Post-Cardiac Arrest Care -->
+
+    <!-- Slide 12: Metabolic Emergencies -->
     <div class="slide" id="slide12">
         <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-hospital"></i> Post-Cardiac Arrest Care</h1>
-                <p>Targeted Temperature Management</p>
+            <div class="header" style="background: linear-gradient(135deg, #059669, #065f46);">
+                <h1><i class="fas fa-vial"></i> Metabolic Emergencies</h1>
+                <p>Severe Hyperkalemia & Acid-Base Disorders</p>
             </div>
             <div class="content">
-                <h2 class="section-title">Comprehensive Critical Care</h2>
-                <div class="grid-2">
-                    <div class="icon-card">
-                        <i class="fas fa-thermometer-half text-blue-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Therapeutic Hypothermia</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• Target temperature 32-36°C</li>
-                            <li>• Duration 12-24 hours</li>
-                            <li>• Passive or active cooling</li>
-                            <li>• Prevent shivering</li>
-                        </ul>
+                <h2 class="section-title">Severe Hyperkalemia Management</h2>
+
+                <div class="flex flex-col space-y-4 mb-6">
+                    <div class="flex items-start bg-red-50 border border-red-200 rounded p-4 shadow-sm w-full">
+                        <div class="w-1/4 text-red-700 font-bold text-lg"><i class="fas fa-heartbeat"></i> 1. Stabilize
+                            Myocardium</div>
+                        <div class="w-3/4 pl-4 border-l border-red-200 text-sm">
+                            <p><strong>Immediate action if ECG changes</strong> (peaked T waves, QRS widening, sine
+                                wave, bradycardia).<br>
+                                <strong>Drug:</strong> Calcium Gluconate (10% 10-20mL) OR Calcium Chloride (10% 10mL via
+                                central line). Stabilizes resting membrane potential. Lasts 30-60 min.
+                            </p>
+                        </div>
                     </div>
-                    <div class="icon-card">
-                        <i class="fas fa-brain text-red-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Neurological Management</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• Sedation and analgesia</li>
-                            <li>• EEG monitoring for seizures</li>
-                            <li>• Optimize cerebral perfusion</li>
-                            <li>• Avoid hyperthermia</li>
-                        </ul>
+
+                    <div class="flex items-start bg-blue-50 border border-blue-200 rounded p-4 shadow-sm w-full">
+                        <div class="w-1/4 text-blue-700 font-bold text-lg"><i class="fas fa-exchange-alt"></i> 2. Shift
+                            Potassium (Intracellular)</div>
+                        <div class="w-3/4 pl-4 border-l border-blue-200 text-sm">
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li><strong>Insulin & Glucose:</strong> Regular Insulin 10 units IV + D50W (1 amp /
+                                    25g). Drives K+ into cells. Monitor glucose!</li>
+                                <li><strong>Beta-Agonists:</strong> Albuterol 10-20mg nebulized. High doses required.
+                                </li>
+                                <li><strong>Sodium Bicarbonate:</strong> 1 amp IV push. Efficacy debated; best if
+                                    patient is severely acidotic.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start bg-green-50 border border-green-200 rounded p-4 shadow-sm w-full">
+                        <div class="w-1/4 text-green-700 font-bold text-lg"><i class="fas fa-trash-alt"></i> 3. Excrete
+                            Potassium</div>
+                        <div class="w-3/4 pl-4 border-l border-green-200 text-sm">
+                            <p><strong>Loop Diuretics:</strong> Furosemide (if renal function intact).<br>
+                                <strong>GI Binders:</strong> Patiromer, Lokelma, SPS (Kayexalate - controversial).<br>
+                                <strong>Hemodialysis:</strong> Definitive treatment for severe/refractory cases,
+                                especially in end-stage renal disease (ESRD).
+                            </p>
+                        </div>
                     </div>
                 </div>
+
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                         Previous</button>
@@ -1240,38 +1395,76 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 13: Special Situations -->
+
+    <!-- Slide 13: Toxicology -->
     <div class="slide" id="slide13">
         <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-exclamation-circle"></i> Special Resuscitation Situations</h1>
-                <p>Unique Challenges</p>
+            <div class="header" style="background: linear-gradient(135deg, #4c1d95, #3b0764);">
+                <h1><i class="fas fa-skull-crossbones"></i> Toxicology Resuscitation</h1>
+                <p>Crucial Toxidromes & Specific Antidotes</p>
             </div>
             <div class="content">
-                <h2 class="section-title">Pregnancy & Other Special Cases</h2>
-                <div class="grid-2">
-                    <div class="icon-card">
-                        <i class="fas fa-baby text-blue-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Pregnancy</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• Manual left uterine displacement</li>
-                            <li>• Early intubation to protect airway</li>
-                            <li>• Emergency cesarean if >20 weeks</li>
-                            <li>• Standard ACLS algorithms apply</li>
-                        </ul>
+                <h2 class="section-title">Critical Overdose Pathways</h2>
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div class="bg-gray-100 p-3 rounded">
+                        <h4 class="font-bold text-gray-800"><i class="fas fa-eye"></i> Opiate Toxidrome</h4>
+                        <p class="text-xs mt-1"><strong>Signs:</strong> Miosis (pinpoint), respiratory depression, CNS
+                            depression.<br>
+                            <strong>Resuscitation:</strong> Naloxone (0.4-2mg IV/IM/IN). Support airway first if
+                            hypoxemic.
+                        </p>
                     </div>
-                    <div class="icon-card">
-                        <i class="fas fa-pills text-red-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Toxicology</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• Specific antidotes when available</li>
-                            <li>• Enhanced elimination techniques</li>
-                            <li>• Modified ACLS for specific toxins</li>
-                            <li>• Consult poison control</li>
-                        </ul>
+                    <div class="bg-gray-100 p-3 rounded">
+                        <h4 class="font-bold text-gray-800"><i class="fas fa-eye-slash"></i> Sympathomimetic vs
+                            Anticholinergic</h4>
+                        <p class="text-xs mt-1"><strong>Sympathomimetic (Cocaine/Meth):</strong> Diaphoretic,
+                            tachycardia, HTN, mydriasis. Treat: Benzodiazepines.<br>
+                            <strong>Anticholinergic (TCAs/Diphenhydramine):</strong> "Dry as a bone, red as a beet". Dry
+                            skin, decreased bowel sounds. Treat: Physostigmine (carefully!).
+                        </p>
                     </div>
                 </div>
-                <div class="nav-buttons">
+
+                <div class="overflow-x-auto border rounded-lg shadow-sm">
+                    <table class="min-w-full text-sm">
+                        <thead class="bg-purple-900 text-white">
+                            <tr>
+                                <th class="py-2 px-3 text-left">Toxin</th>
+                                <th class="py-2 px-3 text-left">Specific Antidote / Treatment</th>
+                                <th class="py-2 px-3 text-left">Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y">
+                            <tr>
+                                <td class="py-2 px-3 font-bold bg-purple-50">Tricyclic Antidepressants (TCA)</td>
+                                <td class="py-2 px-3">Sodium Bicarbonate</td>
+                                <td class="py-2 px-3">Given for QRS widening > 100ms or ventricular arrhythmias to
+                                    overcome Na channel blockade.</td>
+                            </tr>
+                            <tr>
+                                <td class="py-2 px-3 font-bold bg-purple-50">Beta-Blockers / CCBs</td>
+                                <td class="py-2 px-3">High-Dose Insulin Euglycemia, Glucagon, Calcium</td>
+                                <td class="py-2 px-3">Refractory shock requires pacing and vasopressors. Lipid emulsion
+                                    for lipid-soluble agents.</td>
+                            </tr>
+                            <tr>
+                                <td class="py-2 px-3 font-bold bg-purple-50">Acetaminophen (APAP)</td>
+                                <td class="py-2 px-3">N-Acetylcysteine (NAC)</td>
+                                <td class="py-2 px-3">Plot level on Rumack-Matthew nomogram at 4 hours post-ingestion.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-2 px-3 font-bold bg-purple-50">Local Anesthetic Systemic Toxicity (LAST)
+                                </td>
+                                <td class="py-2 px-3">20% Intravenous Lipid Emulsion (Intralipid)</td>
+                                <td class="py-2 px-3">1.5 mL/kg bolus, then 0.25 mL/kg/min infusion. Common after
+                                    epidural/blocks.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="nav-buttons mt-4">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                         Previous</button>
                     <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
@@ -1280,38 +1473,70 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 14: Team Dynamics -->
+
+    <!-- Slide 14: Mass Casualty/START -->
     <div class="slide" id="slide14">
         <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-users"></i> Team Dynamics & Communication</h1>
-                <p>Effective Resuscitation Teams</p>
+            <div class="header" style="background: linear-gradient(135deg, #be185d, #9d174d);">
+                <h1><i class="fas fa-ambulance"></i> Mass Casualty & Disaster</h1>
+                <p>START Adult Triage Algorithm</p>
             </div>
             <div class="content">
-                <h2 class="section-title">Closed-Loop Communication</h2>
-                <div class="grid-2">
-                    <div class="icon-card">
-                        <i class="fas fa-bullhorn text-blue-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Clear Communication</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• Use clear, concise language</li>
-                            <li>• Confirm understanding</li>
-                            <li>• Avoid ambiguous terms</li>
-                            <li>• Use team member names</li>
+                <h2 class="section-title">Simple Triage and Rapid Treatment (START)</h2>
+
+                <div class="bg-gray-100 p-4 rounded-lg shadow-inner mb-6 relative">
+                    <div class="text-center font-bold text-lg mb-2">Can the patient walk?</div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="border-r border-gray-300 pr-4">
+                            <div
+                                class="bg-green-100 text-green-800 p-2 font-bold text-center rounded border border-green-500">
+                                YES -> MINOR (Green)</div>
+                            <p class="text-xs text-center mt-1">Direct to secondary staging area.</p>
+                        </div>
+                        <div class="pl-4">
+                            <div class="bg-gray-200 text-gray-800 p-2 font-bold text-center rounded">NO -> Assess
+                                Respiration</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="bg-white border rounded p-2 text-center text-sm shadow">
+                        <h4 class="font-bold border-b pb-1 mb-1">Respirations (RPM)</h4>
+                        <ul class="text-xs text-left list-disc pl-4 space-y-1">
+                            <li><strong>None:</strong> Open airway. Still none? -> <span
+                                    class="bg-black text-white px-1">EXPECTANT</span></li>
+                            <li><strong>> 30/min:</strong> -> <span class="bg-red-500 text-white px-1">IMMEDIATE</span>
+                            </li>
+                            <li><strong>
+                                    < 30/min:</strong> Check circulation.</li>
                         </ul>
                     </div>
-                    <div class="icon-card">
-                        <i class="fas fa-user-cog text-green-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Role Assignment</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• Team leader coordinates</li>
-                            <li>• Dedicated roles for each task</li>
-                            <li>• Clear handoff of responsibilities</li>
-                            <li>• Regular team debriefing</li>
+                    <div class="bg-white border rounded p-2 text-center text-sm shadow">
+                        <h4 class="font-bold border-b pb-1 mb-1">Perfusion (RPM)</h4>
+                        <ul class="text-xs text-left list-disc pl-4 space-y-1">
+                            <li><strong>Cap refill > 2s OR No radial:</strong> Stop bleeding! -> <span
+                                    class="bg-red-500 text-white px-1">IMMEDIATE</span></li>
+                            <li><strong>Cap refill < 2s OR Radial present:</strong> Check mental status.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white border rounded p-2 text-center text-sm shadow">
+                        <h4 class="font-bold border-b pb-1 mb-1">Mental Status (RPM)</h4>
+                        <ul class="text-xs text-left list-disc pl-4 space-y-1">
+                            <li><strong>Cannot follow simple commands:</strong> -> <span
+                                    class="bg-red-500 text-white px-1">IMMEDIATE</span></li>
+                            <li><strong>Can follow commands:</strong> -> <span
+                                    class="bg-yellow-400 text-black px-1 font-bold">DELAYED</span></li>
                         </ul>
                     </div>
                 </div>
-                <div class="nav-buttons">
+
+                <div class="mt-4 text-center bg-gray-50 p-2 text-sm rounded border-dashed border-2 border-gray-300">
+                    <strong>Rule of 30-2-Can Do:</strong> RR > <strong>30</strong>, Cap Refill > <strong>2</strong>,
+                    <strong>Can Do</strong> (Follows commands). If ANY are abnormal -> IMMEDIATE (Red).
+                </div>
+
+                <div class="nav-buttons mt-4">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                         Previous</button>
                     <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
@@ -1320,47 +1545,57 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 15: Case Study 1 -->
+
+    <!-- Slide 15: Team Dynamics -->
     <div class="slide" id="slide15">
         <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-file-medical"></i> Case Study 1</h1>
-                <p>VF Cardiac Arrest</p>
+            <div class="header" style="background: linear-gradient(135deg, #0f766e, #0f172a);">
+                <h1><i class="fas fa-users"></i> Team Dynamics in Resuscitation</h1>
+                <p>Crisis Resource Management (CRM)</p>
             </div>
             <div class="content">
-                <h2 class="section-title">Patient Presentation</h2>
-                <div class="bg-red-50 p-4 rounded-lg mb-6 border-l-4 border-red-500">
-                    <p class="font-semibold">55-year-old male collapses in ED waiting room:</p>
-                    <ul class="text-sm space-y-1 mt-2">
-                        <li>• Witnessed collapse, initially responsive</li>
-                        <li>• No pulse, agonal respirations</li>
-                        <li>• VF rhythm on monitor</li>
-                        <li>• CPR initiated immediately</li>
-                    </ul>
-                </div>
-                <div class="grid-2">
-                    <div class="icon-card">
-                        <i class="fas fa-check text-green-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Correct Management</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• Defibrillate immediately (200J)</li>
-                            <li>• Resume CPR for 2 minutes</li>
-                            <li>• Epinephrine 1mg IV</li>
-                            <li>• Amiodarone 300mg IV for refractory VF</li>
-                        </ul>
+                <h2 class="section-title">High-Performance Team Roles</h2>
+
+                <div class="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-indigo-50 border-t-4 border-indigo-600 rounded p-3 shadow-sm">
+                        <h4 class="font-bold text-indigo-900"><i class="fas fa-user-md"></i> Team Leader</h4>
+                        <p class="text-xs mt-1 text-gray-700">Stands at the foot of bed. Oversees the entire
+                            resuscitation. Avoids doing physical tasks to maintain situational awareness. Gives clear,
+                            closed-loop communications.</p>
                     </div>
-                    <div class="icon-card">
-                        <i class="fas fa-info-circle text-blue-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Key Points</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• VF is shockable rhythm</li>
-                            <li>• Minimize CPR interruptions</li>
-                            <li>• Antiarrhythmics after 3 shocks</li>
-                            <li>• Consider H's and T's</li>
-                        </ul>
+                    <div class="bg-blue-50 border-t-4 border-blue-600 rounded p-3 shadow-sm">
+                        <h4 class="font-bold text-blue-900"><i class="fas fa-lungs"></i> Airway</h4>
+                        <p class="text-xs mt-1 text-gray-700">Positioned at the head. Manages BVM, intubation,
+                            oxygenation, and capnography monitoring.</p>
+                    </div>
+                    <div class="bg-red-50 border-t-4 border-red-600 rounded p-3 shadow-sm">
+                        <h4 class="font-bold text-red-900"><i class="fas fa-heartbeat"></i> Compressor</h4>
+                        <p class="text-xs mt-1 text-gray-700">Performs high-quality CPR (100-120/min). Rotates every 2
+                            minutes or when fatigued to maintain depth and rate.</p>
+                    </div>
+                    <div class="bg-yellow-50 border-t-4 border-yellow-600 rounded p-3 shadow-sm">
+                        <h4 class="font-bold text-yellow-900"><i class="fas fa-bolt"></i> Monitor / Defib</h4>
+                        <p class="text-xs mt-1 text-gray-700">Operates the defibrillator. Charges immediately when
+                            rhythm check approaches. Clears patient before discharging shock.</p>
+                    </div>
+                    <div class="bg-purple-50 border-t-4 border-purple-600 rounded p-3 shadow-sm">
+                        <h4 class="font-bold text-purple-900"><i class="fas fa-syringe"></i> IV / Meds</h4>
+                        <p class="text-xs mt-1 text-gray-700">Establishes IV/IO access safely. Prepares and administers
+                            medications exactly as requested. Re-announces when given (closed-loop).</p>
+                    </div>
+                    <div class="bg-green-50 border-t-4 border-green-600 rounded p-3 shadow-sm">
+                        <h4 class="font-bold text-green-900"><i class="fas fa-clipboard-list"></i> Recorder/Timer</h4>
+                        <p class="text-xs mt-1 text-gray-700">Logs interventions, times CPR cycles, announces upcoming
+                            rhythm checks (e.g., "30 seconds to next rhythm check!"), records medications given.</p>
                     </div>
                 </div>
-                <div class="nav-buttons">
+
+                <div class="bg-gray-100 p-3 text-center text-sm border-l-4 border-gray-600 font-medium">
+                    "Closed-Loop Communication": Leader: "Give 1mg Epi IV." -> Meds: "Preparing 1mg Epi." -> Meds: "1mg
+                    Epi IV given and flushed."
+                </div>
+
+                <div class="nav-buttons mt-4">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                         Previous</button>
                     <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
@@ -1369,47 +1604,57 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 16: Case Study 2 -->
+
+    <!-- Slide 16: Case Study 1 -->
     <div class="slide" id="slide16">
         <div class="container">
             <div class="header">
-                <h1><i class="fas fa-file-medical"></i> Case Study 2</h1>
-                <p>Asystolic Arrest</p>
+                <h1><i class="fas fa-laptop-medical"></i> Case Study 1</h1>
+                <p>Interactive Clinical Scenario: Out-Of-Hospital Cardiac Arrest</p>
             </div>
             <div class="content">
-                <h2 class="section-title">Patient Presentation</h2>
-                <div class="bg-gray-50 p-4 rounded-lg mb-6 border-l-4 border-gray-500">
-                    <p class="font-semibold">78-year-old female found unresponsive:</p>
-                    <ul class="text-sm space-y-1 mt-2">
-                        <li>• No pulse, no respirations</li>
-                        <li>• Asystole on monitor</li>
-                        <li>• CPR in progress for 10 minutes</li>
-                        <li>• No response to initial treatments</li>
-                    </ul>
-                </div>
-                <div class="grid-2">
-                    <div class="icon-card">
-                        <i class="fas fa-syringe text-blue-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Management Approach</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• Continue high-quality CPR</li>
-                            <li>• Epinephrine 1mg IV q3-5min</li>
-                            <li>• Search for reversible causes</li>
-                            <li>• Consider termination if no response</li>
-                        </ul>
+                <div
+                    class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-white p-6 rounded-lg shadow-md border-t-4 border-blue-600">
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">Patient Presentation</h2>
+                        <p class="mb-4 text-justify text-sm">
+                            A 68-year-old male with a history of anterior MI collapses at the airport. Bystanders
+                            initiate CPR, and EMS arrives 6 minutes later. Initial rhythm shows coarse Ventricular
+                            Fibrillation (VF). He is shocked once by an AED prior to EMS arrival, without ROSC. Now in
+                            the ED, EMS hands off the patient still intubated and receiving CPR.
+                        </p>
+
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <h3 class="font-bold text-blue-800 mb-2">Current Vitals:</h3>
+                            <ul class="list-disc pl-5 space-y-1 text-sm">
+                                <li>Pulse: Pulseless</li>
+                                <li>BP: Unobtainable</li>
+                                <li>Capnography (PETCO2): 18 mmHg</li>
+                                <li>Rhythm Check: VF continues.</li>
+                            </ul>
+                        </div>
                     </div>
-                    <div class="icon-card">
-                        <i class="fas fa-search text-red-500"></i>
-                        <h3 class="font-bold text-lg mb-3">H's and T's Assessment</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• Hypovolemia, hypoxia, hydrogen ion</li>
-                            <li>• Hyper/hypokalemia, hypothermia</li>
-                            <li>• Toxins, tamponade, thrombosis</li>
-                            <li>• Tension pneumothorax</li>
-                        </ul>
+                    <div class="flex flex-col justify-center">
+                        <div class="bg-gray-100 p-5 rounded-lg">
+                            <h3 class="font-bold text-gray-800 mb-3 text-center">Immediate Action Plan</h3>
+                            <ul class="text-sm space-y-3">
+                                <li class="flex items-center"><i class="fas fa-bolt text-yellow-500 mr-2"></i>
+                                    <strong>Shock Immediately:</strong> Provide a second unsynchronized biphasic shock
+                                    (120-200J) and instantly resume CPR for 2 minutes.
+                                </li>
+                                <li class="flex items-center"><i class="fas fa-syringe text-purple-500 mr-2"></i>
+                                    <strong>Medication:</strong> Give Epinephrine 1mg IV/IO. If VF persists after the
+                                    next cycle and shock, administer Amiodarone 300mg IV/IO push.
+                                </li>
+                                <li class="flex items-center"><i class="fas fa-lungs text-blue-500 mr-2"></i>
+                                    <strong>Monitoring:</strong> Track PETCO2. A sudden spike to >35-40 mmHg is a strong
+                                    indicator of ROSC.
+                                </li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
-                <div class="nav-buttons">
+                <div class="nav-buttons mt-6">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                         Previous</button>
                     <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
@@ -1418,38 +1663,58 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 17: Key Takeaways -->
+
+    <!-- Slide 17: Case Study 2 -->
     <div class="slide" id="slide17">
         <div class="container">
             <div class="header">
-                <h1><i class="fas fa-lightbulb"></i> Key Takeaways</h1>
-                <p>Essential Resuscitation Principles</p>
+                <h1><i class="fas fa-laptop-medical"></i> Case Study 2</h1>
+                <p>Interactive Clinical Scenario: Massive Hemorrhage</p>
             </div>
             <div class="content">
-                <h2 class="section-title">Mastering ACLS & Resuscitation</h2>
-                <div class="grid-2">
-                    <div class="icon-card">
-                        <i class="fas fa-brain text-blue-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Systematic Approach</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• ABCDE assessment framework</li>
-                            <li>• Algorithm-based decision making</li>
-                            <li>• High-quality CPR fundamentals</li>
-                            <li>• Minimize interruptions</li>
-                        </ul>
+                <div
+                    class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-white p-6 rounded-lg shadow-md border-t-4 border-red-600">
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">Patient Presentation</h2>
+                        <p class="mb-4 text-justify text-sm">
+                            A 24-year-old male is brought in by EMS after a high-speed MVC. He has a mangled right lower
+                            extremity with a makeshift tourniquet applied. The patient is pale, diaphoretic, and
+                            confused. The pelvis is unstable to gentle palpation.
+                        </p>
+
+                        <div class="bg-red-50 p-4 rounded-lg">
+                            <h3 class="font-bold text-red-800 mb-2">Initial Vitals (Primary Survey):</h3>
+                            <ul class="list-disc pl-5 space-y-1 text-sm">
+                                <li>HR: 145 bpm (thready)</li>
+                                <li>BP: 72/40 mmHg</li>
+                                <li>RR: 28/min</li>
+                                <li>SpO2: 92% on Room Air</li>
+                                <li>GCS: 12 (E3, V4, M5)</li>
+                            </ul>
+                        </div>
                     </div>
-                    <div class="icon-card">
-                        <i class="fas fa-users text-green-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Team Coordination</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• Clear communication protocols</li>
-                            <li>• Role assignment and delegation</li>
-                            <li>• Closed-loop communication</li>
-                            <li>• Regular team debriefing</li>
-                        </ul>
+                    <div class="flex flex-col justify-center">
+                        <div class="bg-gray-100 p-5 rounded-lg">
+                            <h3 class="font-bold text-gray-800 mb-3 text-center">Hemostatic Resuscitation Plan</h3>
+                            <ul class="text-sm space-y-3">
+                                <li class="flex items-center"><i
+                                        class="fas fa-compress-arrows-alt text-red-500 mr-2"></i> <strong>Pelvic
+                                        Binder:</strong> Apply immediately at the level of the greater trochanters (not
+                                    iliac crests) to reduce pelvic volume.</li>
+                                <li class="flex items-center"><i class="fas fa-tint text-blue-500 mr-2"></i>
+                                    <strong>Activate MTP:</strong> 2 large-bore IVs. Initiate 1:1:1 transfusion (PRBCs,
+                                    FFP, Platelets) immediately. Avoid large-volume crystalloid to prevent dilutional
+                                    coagulopathy.
+                                </li>
+                                <li class="flex items-center"><i class="fas fa-capsules text-purple-500 mr-2"></i>
+                                    <strong>Tranexamic Acid:</strong> Administer 1g IV over 10 minutes NOW, as injury is
+                                    less than 3 hours old.
+                                </li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
-                <div class="nav-buttons">
+                <div class="nav-buttons mt-6">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                         Previous</button>
                     <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
@@ -1457,682 +1722,463 @@ $courseYear = '2025';
             </div>
         </div>
     </div>
+
 
     <!-- Slide 18: Summary -->
     <div class="slide" id="slide18">
         <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-clipboard-check"></i> Course Summary</h1>
-                <p>Comprehensive Multi-System Resuscitation</p>
+            <div class="header" style="background: linear-gradient(135deg, #0284c7, #0369a1);">
+                <h1><i class="fas fa-chart-line"></i> Course Summary</h1>
+                <p>Key Resuscitation Principles</p>
             </div>
             <div class="content">
-                <h2 class="section-title">Mastering Comprehensive Resuscitation</h2>
-                <div class="icon-container">
-                    <div class="icon-card">
-                        <i class="fas fa-sitemap text-blue-500"></i>
-                        <h3 class="font-bold text-xl mb-2">Multi-System Approach</h3>
-                        <p>Integrated resuscitation across trauma, sepsis, anaphylaxis, and respiratory failure</p>
+                <h2 class="section-title">Critical Takeaways</h2>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                    <div class="bg-blue-50 p-4 border rounded border-blue-200 shadow-sm flex flex-col items-center">
+                        <i class="fas fa-heartbeat text-3xl text-blue-600 mb-2"></i>
+                        <h4 class="font-bold mb-1">HQ-CPR is King</h4>
+                        <p class="text-xs">Continuous chest compressions > medications. Maximize coronary perfusion
+                            pressure.</p>
                     </div>
-                    <div class="icon-card">
-                        <i class="fas fa-users text-green-500"></i>
-                        <h3 class="font-bold text-xl mb-2">Context-Specific Care</h3>
-                        <p>Adaptation of principles to pediatric, neurological, and mass casualty scenarios</p>
+                    <div class="bg-red-50 p-4 border rounded border-red-200 shadow-sm flex flex-col items-center">
+                        <i class="fas fa-tint text-3xl text-red-600 mb-2"></i>
+                        <h4 class="font-bold mb-1">Balanced Blood</h4>
+                        <p class="text-xs">Trauma survival dictates 1:1:1 MTP and fast TXA rather than normal saline
+                            flooding.</p>
                     </div>
-                    <div class="icon-card">
-                        <i class="fas fa-brain text-red-500"></i>
-                        <h3 class="font-bold text-xl mb-2">Advanced Critical Care</h3>
-                        <p>Complex resuscitation strategies and resource allocation in disaster settings</p>
+                    <div class="bg-green-50 p-4 border rounded border-green-200 shadow-sm flex flex-col items-center">
+                        <i class="fas fa-stopwatch text-3xl text-green-600 mb-2"></i>
+                        <h4 class="font-bold mb-1">Time Bundles</h4>
+                        <p class="text-xs">Hour-1 Sepsis: Lactate, BCx, Abx, Fluids. Early aggressive intervention saves
+                            lives.</p>
+                    </div>
+                    <div class="bg-yellow-50 p-4 border rounded border-yellow-200 shadow-sm flex flex-col items-center">
+                        <i class="fas fa-users text-3xl text-yellow-600 mb-2"></i>
+                        <h4 class="font-bold mb-1">Team Dynamics</h4>
+                        <p class="text-xs">Closed-loop communication. Designated roles. A flat hierarchy prevents
+                            medical errors.</p>
                     </div>
                 </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Start Quiz <i class="fas fa-question-circle"></i></button>
+
+                <div class="mt-8 text-center">
+                    <p class="text-lg font-bold text-gray-800 mb-4">You have completed the core didactic material.</p>
+                    <button class="btn btn-primary btn-lg" data-on-click="nextSlide()"><i
+                            class="fas fa-graduation-cap"></i>
+                        Start the Final Assessment</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Slide 19: MCQ 1 -->
+
+
+    <!-- Quiz Section -->
     <div class="slide" id="slide19">
         <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-question-circle"></i> Quiz Question 1</h1>
-                <p>Test Your Knowledge</p>
+            <div class="header" style="background: linear-gradient(135deg, #0284c7, #0369a1);">
+                <h1><i class="fas fa-question-circle"></i> Question 1</h1>
+                <p>Knowledge Assessment</p>
             </div>
             <div class="content">
-                <h2 class="section-title">What is the first priority in the ABCDE systematic assessment framework?</h2>
-                <div class="quiz-options">
-                    <button class="quiz-option" data-on-click="selectOption(1, 'A', this)">A. Airway management</button>
-                    <button class="quiz-option" data-on-click="selectOption(1, 'B', this)">B. Breathing assessment</button>
-                    <button class="quiz-option" data-on-click="selectOption(1, 'C', this)">C. Circulation check</button>
-                    <button class="quiz-option" data-on-click="selectOption(1, 'D', this)">D. Environment control</button>
+                <h3 class="text-xl font-bold mb-6" id="q1_text">Which intervention is critical in the first hour of
+                    Severe
+                    Sepsis management according to the SSC?</h3>
+                <div class="space-y-3" id="q1_options"></div>
+                <div id="q1_explanation"
+                    class="hidden mt-6 p-4 bg-blue-50 rounded-lg text-sm border-l-4 border-blue-500">
                 </div>
-                <div id="feedback-1" class="feedback hidden">
-                    <p id="answer-text-1"></p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
+                <div class="mt-8 flex justify-end">
+                    <button id="q1_next" class="btn hidden">Next</button>
                 </div>
             </div>
         </div>
     </div>
-
-    <!-- Slide 20: MCQ 2 -->
     <div class="slide" id="slide20">
         <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-question-circle"></i> Quiz Question 2</h1>
-                <p>Test Your Knowledge</p>
+            <div class="header" style="background: linear-gradient(135deg, #0284c7, #0369a1);">
+                <h1><i class="fas fa-question-circle"></i> Question 2</h1>
+                <p>Knowledge Assessment</p>
             </div>
             <div class="content">
-                <h2 class="section-title">What is the immediate treatment for anaphylactic shock?</h2>
-                <div class="quiz-options">
-                    <button class="quiz-option" data-on-click="selectOption(2, 'A', this)">A. Intravenous
-                        corticosteroids</button>
-                    <button class="quiz-option" data-on-click="selectOption(2, 'B', this)">B. Intramuscular
-                        epinephrine</button>
-                    <button class="quiz-option" data-on-click="selectOption(2, 'C', this)">C. Oral antihistamines</button>
-                    <button class="quiz-option" data-on-click="selectOption(2, 'D', this)">D. Subcutaneous fluids</button>
+                <h3 class="text-xl font-bold mb-6" id="q2_text">In a Massive Transfusion Protocol for hemorrhagic shock,
+                    what is the best ratio of blood products designed to prevent coagulopathy?</h3>
+                <div class="space-y-3" id="q2_options"></div>
+                <div id="q2_explanation"
+                    class="hidden mt-6 p-4 bg-blue-50 rounded-lg text-sm border-l-4 border-blue-500">
                 </div>
-                <div id="feedback-2" class="feedback hidden">
-                    <p id="answer-text-2"></p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
+                <div class="mt-8 flex justify-end">
+                    <button id="q2_next" class="btn hidden">Next</button>
                 </div>
             </div>
         </div>
     </div>
-
-    <!-- Slide 21: MCQ 3 -->
     <div class="slide" id="slide21">
         <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-question-circle"></i> Quiz Question 3</h1>
-                <p>Test Your Knowledge</p>
+            <div class="header" style="background: linear-gradient(135deg, #0284c7, #0369a1);">
+                <h1><i class="fas fa-question-circle"></i> Question 3</h1>
+                <p>Knowledge Assessment</p>
             </div>
             <div class="content">
-                <h2 class="section-title">What is included in the sepsis Hour-1 Bundle?</h2>
-                <div class="quiz-options">
-                    <button class="quiz-option" data-on-click="selectOption(3, 'A', this)">A. Lactate measurement and
-                        antibiotics</button>
-                    <button class="quiz-option" data-on-click="selectOption(3, 'B', this)">B. Blood cultures and
-                        imaging</button>
-                    <button class="quiz-option" data-on-click="selectOption(3, 'C', this)">C. Vasopressors and mechanical
-                        ventilation</button>
-                    <button class="quiz-option" data-on-click="selectOption(3, 'D', this)">D. Central line placement</button>
+                <h3 class="text-xl font-bold mb-6" id="q3_text">For a patient in Cardiac Arrest with Ventricular
+                    Fibrillation (VF), what is the first-line medication administered after the second shock?</h3>
+                <div class="space-y-3" id="q3_options"></div>
+                <div id="q3_explanation"
+                    class="hidden mt-6 p-4 bg-blue-50 rounded-lg text-sm border-l-4 border-blue-500">
                 </div>
-                <div id="feedback-3" class="feedback hidden">
-                    <p id="answer-text-3"></p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
+                <div class="mt-8 flex justify-end">
+                    <button id="q3_next" class="btn hidden">Next</button>
                 </div>
             </div>
         </div>
     </div>
-
-    <!-- Slide 22: MCQ 4 -->
     <div class="slide" id="slide22">
         <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-question-circle"></i> Quiz Question 4</h1>
-                <p>Test Your Knowledge</p>
+            <div class="header" style="background: linear-gradient(135deg, #0284c7, #0369a1);">
+                <h1><i class="fas fa-question-circle"></i> Question 4</h1>
+                <p>Knowledge Assessment</p>
             </div>
             <div class="content">
-                <h2 class="section-title">What distinguishes Type 1 from Type 2 respiratory failure?</h2>
-                <div class="quiz-options">
-                    <button class="quiz-option" data-on-click="selectOption(4, 'A', this)">A. Type 1 has high PaO2, Type 2 has
-                        low PaO2</button>
-                    <button class="quiz-option" data-on-click="selectOption(4, 'B', this)">B. Type 1 has low PaO2, Type 2 has
-                        high PaCO2</button>
-                    <button class="quiz-option" data-on-click="selectOption(4, 'C', this)">C. Type 1 affects adults, Type 2
-                        affects children</button>
-                    <button class="quiz-option" data-on-click="selectOption(4, 'D', this)">D. Type 1 is acute, Type 2 is
-                        chronic</button>
+                <h3 class="text-xl font-bold mb-6" id="q4_text">Which finding on the ECG necessitates the immediate
+                    administration of IV Calcium Gluconate?</h3>
+                <div class="space-y-3" id="q4_options"></div>
+                <div id="q4_explanation"
+                    class="hidden mt-6 p-4 bg-blue-50 rounded-lg text-sm border-l-4 border-blue-500">
                 </div>
-                <div id="feedback-4" class="feedback hidden">
-                    <p id="answer-text-4"></p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
+                <div class="mt-8 flex justify-end">
+                    <button id="q4_next" class="btn hidden">Next</button>
                 </div>
             </div>
         </div>
     </div>
-
-    <!-- Slide 23: MCQ 5 -->
     <div class="slide" id="slide23">
         <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-question-circle"></i> Quiz Question 5</h1>
-                <p>Test Your Knowledge</p>
+            <div class="header" style="background: linear-gradient(135deg, #0284c7, #0369a1);">
+                <h1><i class="fas fa-question-circle"></i> Question 5</h1>
+                <p>Knowledge Assessment</p>
             </div>
             <div class="content">
-                <h2 class="section-title">What does the START triage system categorize patients by?</h2>
-                <div class="quiz-options">
-                    <button class="quiz-option" data-on-click="selectOption(5, 'A', this)">A. Age and gender</button>
-                    <button class="quiz-option" data-on-click="selectOption(5, 'B', this)">B. Color-coded priority
-                        levels</button>
-                    <button class="quiz-option" data-on-click="selectOption(5, 'C', this)">C. Time of arrival</button>
-                    <button class="quiz-option" data-on-click="selectOption(5, 'D', this)">D. Chief complaint</button>
+                <h3 class="text-xl font-bold mb-6" id="q5_text">During a Mass Casualty Incident (START Triage), a
+                    patient is
+                    found breathing at 35 breaths/min. What is the immediate action?</h3>
+                <div class="space-y-3" id="q5_options"></div>
+                <div id="q5_explanation"
+                    class="hidden mt-6 p-4 bg-blue-50 rounded-lg text-sm border-l-4 border-blue-500">
                 </div>
-                <div id="feedback-5" class="feedback hidden">
-                    <p id="answer-text-5"></p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Complete Course <i class="fas fa-trophy"></i></button>
+                <div class="mt-8 flex justify-end">
+                    <button id="q5_next" class="btn hidden">Next</button>
                 </div>
             </div>
         </div>
     </div>
-
-    <!-- Slide 24: Completion -->
     <div class="slide" id="slide24">
         <div class="container">
-            <div class="header">
-                <h1>Course Completed!</h1>
-                <p>Resuscitation - References & Final Assessment</p>
+            <div class="header" style="background: linear-gradient(135deg, #0284c7, #0369a1);">
+                <h1><i class="fas fa-trophy icon-bounce" style="margin-right: 12px; color: #f59e0b;"></i>Results</h1>
+                <p>Quiz Summary 🎯</p>
             </div>
-            <div class="content">
-                <h2 class="section-title">Key Guidelines and Studies</h2>
-                <div class="grid grid-cols-2 gap-6 mb-8">
-                    <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-blue-800">Resuscitation Guidelines (AHA/ERC)</h4>
-                        <ul class="space-y-1 text-sm">
-                            <li>• ACLS Algorithms (2025)</li>
-                            <li>• Post-Arrest Care Bundle</li>
-                            <li>• High-Quality CPR Metrics</li>
-                        </ul>
-                    </div>
-                    <div class="bg-green-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-green-800">Critical Care Updates</h4>
-                        <ul class="space-y-1 text-sm">
-                            <li>• ECPR Considerations</li>
-                            <li>• Neuroprognostication</li>
-                            <li>• Targeted Temperature Management</li>
-                        </ul>
+            <div class="content text-center">
+                <h2 class="section-title">Your Score</h2>
+                <!-- Animated Score Circle -->
+                <div style="position: relative; width: 150px; height: 150px; margin: 0 auto 20px;">
+                    <svg class="progress-ring" viewBox="0 0 100 100"
+                        style="width: 100%; height: 100%; transform: rotate(-90deg);">
+                        <circle class="bg" cx="50" cy="50" r="45" style="fill: none; stroke: #e5e7eb; stroke-width: 8;">
+                        </circle>
+                        <circle id="score-circle" cx="50" cy="50" r="45"
+                            style="fill: none; stroke: var(--primary); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 283; stroke-dashoffset: 283; transition: stroke-dashoffset 1.5s ease;">
+                        </circle>
+                    </svg>
+                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                        <div class="text-4xl font-bold" style="color: var(--primary);" id="final-score">0%</div>
                     </div>
                 </div>
-
-                <div class="icon-container mb-8">
-                    <div class="icon-card">
-                        <i class="fas fa-sitemap text-red-500"></i>
-                        <h3 class="font-bold text-xl mb-2">Multi-System Mastery</h3>
-                        <p>Comprehensive approach to trauma, sepsis, anaphylaxis, and respiratory resuscitation</p>
+                <div class="text-lg mb-6" id="result-message" style="font-size: 1.25rem;">Complete the quiz to see your
+                    results.</div>
+                <div
+                    style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 300px; margin: 0 auto 24px;">
+                    <div class="gradient-card"
+                        style="background: linear-gradient(135deg, #10b981 0%, #34d399 100%); padding: 16px; color: white;">
+                        <i class="fas fa-check fa-2x" style="margin-bottom: 8px;"></i>
+                        <div class="font-bold">Correct</div>
+                        <div style="font-size: 2rem;" id="correct-count">0</div>
                     </div>
-                    <div class="icon-card">
-                        <i class="fas fa-users text-green-500"></i>
-                        <h3 class="font-bold text-xl mb-2">Adaptive Leadership</h3>
-                        <p>Enhanced ability to coordinate teams across diverse critical care scenarios</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-award text-blue-500"></i>
-                        <h3 class="font-bold text-xl mb-2">Professional Excellence</h3>
-                        <p>Contributed to improved patient outcomes in multi-system critical care</p>
+                    <div class="gradient-card"
+                        style="background: linear-gradient(135deg, #ef4444 0%, #f87171 100%); padding: 16px; color: white;">
+                        <i class="fas fa-times fa-2x" style="margin-bottom: 8px;"></i>
+                        <div class="font-bold">Incorrect</div>
+                        <div style="font-size: 2rem;" id="incorrect-count">0</div>
                     </div>
                 </div>
-
-                <div class="text-center">
-                    <div class="bg-green-50 p-8 rounded-lg mb-6">
-                        <i class="fas fa-trophy text-6xl text-green-600 mb-4"></i>
-                        <h2 class="text-2xl font-bold text-green-800 mb-2">Congratulations!</h2>
-                        <p class="text-lg text-green-700">You have successfully completed the Resuscitation course.</p>
-                    </div>
-                    <button class="btn js-complete-btn" data-on-click="handleCourseCompletion()">Complete Course</button>
-                </div>
-                <div class="text-center mt-8 text-sm text-gray-500">
-                    <p>This course is based on current evidence-based guidelines and best practices in emergency
-                        medicine.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="showSlide(1)">Restart Course <i class="fas fa-redo"></i></button>
-                </div>
+                <button class="btn btn-secondary mr-4" data-on-click="restartQuiz()"><i
+                        class="fas fa-rotate-left mr-2"></i>
+                    Retry Quiz</button>
+                <button id="finish-btn" class="btn hidden" data-on-click="handleCourseCompletion()"><i
+                        class="fas fa-check-circle mr-2"></i> Complete Course</button>
             </div>
         </div>
     </div>
 
-
-
-    <script nonce="<?php echo $cspNonce; ?>">
-        function closeAuthorBox() {
-            document.getElementById('author-box').style.display = 'none';
-        }
-
-        function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
-        }
-    </script>
-
+    <!-- Confetti Container -->
+    <div id="confetti-container" class="confetti-container"></div>
     <script nonce="<?php echo $cspNonce; ?>">
         let currentSlide = 1;
-        let slides;
         let totalSlides = 24;
 
-        // Quiz answers for individual MCQ slides
-        function selectOption(questionNumber, selectedAnswer, element) {
-            // Remove previous selections
-            const options = element.parentElement.querySelectorAll('.quiz-option');
-            options.forEach(opt => opt.classList.remove('selected', 'correct', 'incorrect'));
+        function showSlide(n) {
+            const currentObj = document.getElementById(`slide${currentSlide}`);
+            if (currentObj) currentObj.classList.remove('active');
 
-            // Mark selected option
-            element.classList.add('selected');
+            currentSlide = n;
 
-            // Define correct answers
-            const correctAnswers = {
-                1: 'A', // Airway management first in ABCDE
-                2: 'B', // Intramuscular epinephrine for anaphylaxis
-                3: 'A', // Lactate measurement and antibiotics in sepsis bundle
-                4: 'B', // Type 1 has low PaO2, Type 2 has high PaCO2
-                5: 'B'  // Color-coded priority levels in START triage
-            };
+            const nextObj = document.getElementById(`slide${currentSlide}`);
+            if (nextObj) nextObj.classList.add('active');
 
-            const isCorrect = selectedAnswer === correctAnswers[questionNumber];
-
-            // Show feedback
-            const feedbackDiv = document.getElementById(`feedback-${questionNumber}`);
-            const answerText = document.getElementById(`answer-text-${questionNumber}`);
-
-            if (isCorrect) {
-                element.classList.add('correct');
-                answerText.innerHTML = '<span style="color: #22c55e; font-weight: bold;">✓ Correct!</span> ' +
-                    getFeedbackText(questionNumber, true);
-            } else {
-                element.classList.add('incorrect');
-                answerText.innerHTML = '<span style="color: #ef4444; font-weight: bold;">✗ Incorrect.</span> ' +
-                    getFeedbackText(questionNumber, false);
-
-                // Highlight correct answer
-                options.forEach(opt => {
-                    if (opt.onclick.toString().includes(`'${correctAnswers[questionNumber]}'`)) {
-                        opt.classList.add('correct');
-                    }
-                });
+            // Progress Bar Update
+            const progressFill = document.querySelector('.progress-fill');
+            if (progressFill) {
+                progressFill.style.width = `${(currentSlide / totalSlides) * 100}%`;
             }
 
-            if (feedbackDiv) feedbackDiv.style.display = 'block';
-        }
+            window.scrollTo(0, 0);
 
-        function getFeedbackText(questionNumber, isCorrect) {
-            const feedback = {
-                1: {
-                    correct: "ABCDE prioritizes Airway first, then Breathing, Circulation, Disability, and Exposure in systematic assessment.",
-                    incorrect: "Airway management is always the first priority in the ABCDE approach to ensure oxygenation."
-                },
-                2: {
-                    correct: "Epinephrine IM 0.3-0.5mg is the immediate treatment for anaphylaxis, followed by supportive care.",
-                    incorrect: "Epinephrine is the first-line treatment for anaphylaxis. IM administration is preferred over IV."
-                },
-                3: {
-                    correct: "The Surviving Sepsis Campaign recommends the Hour-1 Bundle including fluids, antibiotics, and lactate measurement.",
-                    incorrect: "Early goal-directed therapy in sepsis includes rapid fluid resuscitation and antibiotic administration."
-                },
-                4: {
-                    correct: "Hypoxemic respiratory failure (Type 1) has low PaO2, while Type 2 involves CO2 retention and acidosis.",
-                    incorrect: "Type 1 (hypoxemic) has low PaO2, Type 2 (hypercapnic) has high PaCO2 with respiratory acidosis."
-                },
-                5: {
-                    correct: "START triage categorizes patients as Immediate (red), Delayed (yellow), Walking (green), or Expectant (black).",
-                    incorrect: "In mass casualty incidents, START triage prioritizes patients based on immediate life threats."
-                }
-            };
-            return feedback[questionNumber][isCorrect ? 'correct' : 'incorrect'];
-        }
-
-        function updateProgress() {
-            const progressFill = document.querySelector('.progress-fill');
-            const percentage = ((currentSlide - 1) / (totalSlides - 1)) * 100;
-            progressFill.style.width = `${percentage}%`;
-        }
-
-        function showSlide(slideNumber) {
-            document.querySelectorAll('.slide').forEach(slide => slide.classList.remove('active'));
-            const newSlide = document.getElementById(`slide${slideNumber}`);
-            if (newSlide) {
-                newSlide.classList.add('active');
-                currentSlide = slideNumber;
-                updateProgress();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+            // Trigger Quiz logic if approaching slides 19 to 23
+            if (currentSlide >= 19 && currentSlide <= 23) {
+                loadQuestion(currentSlide - 19);
+            } else if (currentSlide === 24) {
+                showResults();
             }
         }
 
         function nextSlide() {
-            try {
-                if (currentSlide < totalSlides) {
-                    showSlide(currentSlide + 1);
-                }
-            } catch (error) {
-                console.error('Error in nextSlide:', error);
-                alert('Navigation error. Please refresh the page.');
+            if (currentSlide < totalSlides) {
+                showSlide(currentSlide + 1);
             }
         }
 
         function prevSlide() {
-            if (currentSlide > 1) showSlide(currentSlide - 1);
+            if (currentSlide > 1) {
+                showSlide(currentSlide - 1);
+            }
         }
 
-        // Enhanced content protection
-        document.addEventListener('keydown', function (e) {
-            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) {
-                return;
-            }
-
-            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-                e.preventDefault();
-                nextSlide();
-                return;
-            }
-            if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-                e.preventDefault();
-                prevSlide();
-                return;
-            }
-            if (e.key === 'Home') {
-                e.preventDefault();
-                showSlide(1);
-                return;
-            }
-            if (e.key === 'End') {
-                e.preventDefault();
-                showSlide(totalSlides);
-                return;
-            }
-
-            // Enhanced copy protection
-            if (e.ctrlKey || e.metaKey) {
-                switch (e.key) {
-                    case 'c': case 'C':
-                    case 'x': case 'X':
-                    case 'v': case 'V':
-                    case 'a': case 'A':
-                    case 's': case 'S':
-                    case 'p': case 'P':
-                    case 'u': case 'U':
-                    case 'i': case 'I':
-                    case 'j': case 'J':
-                    case 'k': case 'K':
-                        e.preventDefault();
-                        alert('Copying content is disabled.');
-                        break;
-                }
-            }
-
-            // Additional protections
-            if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key === 'I') ||
-                (e.ctrlKey && e.shiftKey && e.key === 'J') ||
-                (e.ctrlKey && e.shiftKey && e.key === 'C')) {
-                e.preventDefault();
-                alert('Developer tools access is disabled.');
-            }
+        // Keyboard Navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
         });
 
-        // Quiz functions (assuming 'questions' array is defined elsewhere or dynamically loaded)
-        function loadQuestion() {
-            // Placeholder for quiz questions array
-            const questions = [
-                {
-                    question: "Which of the following is the first priority in the ABCDE approach to a critically ill patient?",
-                    options: ["Airway management", "Breathing assessment", "Circulation support", "Disability evaluation"],
-                    correct: 0,
-                    explanation: "Airway management is always the first priority to ensure patency and protect against aspiration."
-                },
-                {
-                    question: "What is the primary treatment for anaphylaxis?",
-                    options: ["Antihistamines", "Intramuscular epinephrine", "Corticosteroids", "IV fluids"],
-                    correct: 1,
-                    explanation: "Intramuscular epinephrine is the first-line treatment for anaphylaxis, administered without delay."
-                },
-                {
-                    question: "Which component is part of the 'Hour-1 Bundle' for sepsis management?",
-                    options: ["Lactate measurement and antibiotics", "Vasopressors for hypotension", "Blood cultures after antibiotics", "CT scan of the abdomen"],
-                    correct: 0,
-                    explanation: "The Hour-1 Bundle includes measuring lactate, obtaining blood cultures, administering broad-spectrum antibiotics, and rapid administration of IV fluids for hypotension or lactate ≥4 mmol/L."
-                },
-                {
-                    question: "How is Type 1 (hypoxemic) respiratory failure primarily characterized?",
-                    options: ["High PaCO2 and normal PaO2", "Low PaO2 and normal or low PaCO2", "Normal PaO2 and normal PaCO2", "High PaCO2 and low pH"],
-                    correct: 1,
-                    explanation: "Type 1 respiratory failure is characterized by low PaO2 (hypoxemia) with normal or low PaCO2."
-                },
-                {
-                    question: "In START triage, what color tag is assigned to a patient who is breathing, has a radial pulse, and can follow commands?",
-                    options: ["Red (Immediate)", "Yellow (Delayed)", "Green (Minor)", "Black (Expectant)"],
-                    correct: 1,
-                    explanation: "A patient who is breathing, has a radial pulse, and can follow commands is classified as Yellow (Delayed) in START triage."
-                }
-            ];
+        // ---- NEW QUIZ LOGIC ----
 
-            const q = questions[currentQuestion];
-            document.getElementById('quizQuestionTitle').textContent = `Question ${currentQuestion + 1} of ${questions.length}`;
-            document.getElementById('quizQuestion').textContent = q.question;
-            const optionsDiv = document.getElementById('quizOptions');
-            optionsDiv.innerHTML = '';
-            q.options.forEach((opt, index) => {
-                const div = document.createElement('div');
-                div.className = 'quiz-option';
-                div.innerHTML = `<span class="font-bold mr-3">${String.fromCharCode(65 + index)}.</span> <div>${opt}</div>`;
-                div.onclick = () => selectAnswer(div, index, q.correct, q.explanation, questions);
-                optionsDiv.appendChild(div);
-            });
-            document.getElementById('quizExplanation').style.display = 'none';
-            document.getElementById('nextBtn').style.display = 'none';
-        }
+        let score = 0;
+        const passingScore = 4;
 
-        function selectAnswer(element, index, correctIndex, explanation, questions) {
-            const isCorrect = index === correctIndex;
-            const options = document.querySelectorAll('.quiz-option');
-            const explanationDiv = document.getElementById('quizExplanation');
-
-            // Disable all options first
-            options.forEach(opt => {
-                opt.classList.add('disabled');
-                opt.onclick = null;
-            });
-
-            element.classList.add('selected');
-
-            // Create feedback message
-            let feedbackHtml = '';
-            if (isCorrect) {
-                element.classList.add('correct');
-                feedbackHtml = `<div class="mb-3 p-3 rounded-lg bg-green-100 border-l-4 border-green-500">
-                    <h4 class="font-bold text-green-700 flex items-center gap-2">
-                        <i class="fas fa-check-circle"></i> Correct!
-                    </h4>
-                    <p class="text-green-600 mt-1">Well done! You selected the right answer.</p>
-                </div>`;
-            } else {
-                element.classList.add('incorrect');
-                // Highlight the correct answer
-                options[correctIndex].classList.add('correct');
-                feedbackHtml = `<div class="mb-3 p-3 rounded-lg bg-red-100 border-l-4 border-red-500">
-                    <h4 class="font-bold text-red-700 flex items-center gap-2">
-                        <i class="fas fa-times-circle"></i> Incorrect
-                    </h4>
-                    <p class="text-red-600 mt-1">The correct answer is highlighted in green.</p>
-                </div>`;
-            }
-
-            // Show feedback + explanation
-            explanationDiv.innerHTML = feedbackHtml + `<div class="p-3 bg-blue-50 rounded-lg border-l-4 border-blue-500">
-                <h4 class="font-bold text-blue-700">Explanation</h4>
-                <p class="text-gray-700 mt-1">${explanation}</p>
-            </div>`;
-            explanationDiv.style.display = 'block';
-
-            // Show next button
-            document.getElementById('nextBtn').style.display = 'inline-flex';
-            if (currentQuestion >= questions.length - 1) {
-                document.getElementById('nextBtn').textContent = 'Finish Quiz';
-            }
-        }
-
-        function nextQuizQuestion() {
-            // Placeholder for quiz questions array
-            const questions = [
-                {
-                    question: "Which of the following is the first priority in the ABCDE approach to a critically ill patient?",
-                    options: ["Airway management", "Breathing assessment", "Circulation support", "Disability evaluation"],
-                    correct: 0,
-                    explanation: "Airway management is always the first priority to ensure patency and protect against aspiration."
-                },
-                {
-                    question: "What is the primary treatment for anaphylaxis?",
-                    options: ["Antihistamines", "Intramuscular epinephrine", "Corticosteroids", "IV fluids"],
-                    correct: 1,
-                    explanation: "Intramuscular epinephrine is the first-line treatment for anaphylaxis, administered without delay."
-                },
-                {
-                    question: "Which component is part of the 'Hour-1 Bundle' for sepsis management?",
-                    options: ["Lactate measurement and antibiotics", "Vasopressors for hypotension", "Blood cultures after antibiotics", "CT scan of the abdomen"],
-                    correct: 0,
-                    explanation: "The Hour-1 Bundle includes measuring lactate, obtaining blood cultures, administering broad-spectrum antibiotics, and rapid administration of IV fluids for hypotension or lactate ≥4 mmol/L."
-                },
-                {
-                    question: "How is Type 1 (hypoxemic) respiratory failure primarily characterized?",
-                    options: ["High PaCO2 and normal PaO2", "Low PaO2 and normal or low PaCO2", "Normal PaO2 and normal PaCO2", "High PaCO2 and low pH"],
-                    correct: 1,
-                    explanation: "Type 1 respiratory failure is characterized by low PaO2 (hypoxemia) with normal or low PaCO2."
-                },
-                {
-                    question: "In START triage, what color tag is assigned to a patient who is breathing, has a radial pulse, and can follow commands?",
-                    options: ["Red (Immediate)", "Yellow (Delayed)", "Green (Minor)", "Black (Expectant)"],
-                    correct: 1,
-                    explanation: "A patient who is breathing, has a radial pulse, and can follow commands is classified as Yellow (Delayed) in START triage."
-                }
-            ];
-
-            currentQuestion++;
-            if (currentQuestion < questions.length) {
-                loadQuestion();
-            } else {
-                // Quiz completed, go to references slide (slide 4)
-                showSlide(4);
-            }
-        }
+        const questions = [
+            { question: "Which intervention is critical in the first hour of Severe Sepsis management according to the SSC?", options: ["Administer broad-spectrum antibiotics and measure lactate", "Delay fluid resuscitation until central access is obtained", "Immediate intubation for airway protection", "Start a low-dose Dopamine infusion"], correct: 0, explanation: "The Hour-1 bundle emphasizes rapid lactate measurement, blood cultures, broad-spectrum antibiotics, and fluid resuscitation for hypotension." },
+            { question: "In a Massive Transfusion Protocol for hemorrhagic shock, what is the best ratio of blood products designed to prevent coagulopathy?", options: ["3 PRBC : 1 FFP : 0 Platelets", "1 PRBC : 1 FFP : 1 Platelets", "Large volume crystalloids and 1 PRBC", "Whole blood only, given 2 hours post-injury"], correct: 1, explanation: "A 1:1:1 ratio is recommended in damage control resuscitation to prevent early trauma-induced coagulopathy." },
+            { question: "For a patient in Cardiac Arrest with Ventricular Fibrillation (VF), what is the first-line medication administered after the second shock?", options: ["Amiodarone 300mg IV", "Atropine 1mg IV", "Epinephrine 1mg IV", "Lidocaine 100mg IV"], correct: 2, explanation: "Epinephrine 1mg is given after the 2nd shock during CPR. Antiarrhythmics (Amiodarone/Lidocaine) are considered after the 3rd shock." },
+            { question: "Which finding on the ECG necessitates the immediate administration of IV Calcium Gluconate?", options: ["Flattened T-waves and U-waves (Hypokalemia)", "Peaked T-waves and widened QRS (Severe Hyperkalemia)", "Prolonged QT interval", "J-waves (Osborn waves)"], correct: 1, explanation: "Severe hyperkalemia with ECG changes requires immediate membrane stabilization with IV Calcium." },
+            { question: "During a Mass Casualty Incident (START Triage), a patient is found breathing at 35 breaths/min. What is the immediate action?", options: ["Tag IMMEDIATE (Red) and move to next patient", "Tag DELAYED (Yellow) because they are breathing", "Check capillary refill time before deciding", "Provide aggressive BVM ventilation for 2 minutes"], correct: 0, explanation: "Under the 30-2-Can Do rule, respiratory rate > 30 instantly categorizes the patient as IMMEDIATE (Red)." }
+        ];
 
         function startQuiz() {
-            currentQuestion = 0;
-            loadQuestion();
-            showSlide(3);
+            score = 0;
+            showSlide(19);
+            loadQuestion(0);
         }
 
-        function closeAuthorBox() {
-            document.getElementById('author-box').style.display = 'none';
+        function loadQuestion(index) {
+            const q = questions[index];
+            const qText = document.getElementById(`q${index + 1}_text`);
+            const qOptions = document.getElementById(`q${index + 1}_options`);
+            const qExplanation = document.getElementById(`q${index + 1}_explanation`);
+            const qNext = document.getElementById(`q${index + 1}_next`);
+
+            if (qText) qText.innerText = q.question;
+
+            if (qExplanation) {
+                qExplanation.classList.add('hidden');
+                qExplanation.innerHTML = '';
+            }
+
+            if (qNext) {
+                qNext.classList.add('hidden');
+                qNext.setAttribute('data-on-click', 'nextSlide()');
+            }
+
+            if (qOptions) {
+                qOptions.innerHTML = '';
+                q.options.forEach((opt, i) => {
+                    const btn = document.createElement('div');
+                    btn.className = 'quiz-option';
+                    btn.innerHTML = `<span class="option-letter">${String.fromCharCode(65 + i)}</span> <span>${opt}</span>`;
+                    btn.onclick = () => selectAnswer(index, i);
+                    qOptions.appendChild(btn);
+                });
+            }
         }
 
-        function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+        function selectAnswer(qIndex, optIndex) {
+            const q = questions[qIndex];
+            const qOptions = document.getElementById(`q${qIndex + 1}_options`);
+            const qExplanation = document.getElementById(`q${qIndex + 1}_explanation`);
+            const qNext = document.getElementById(`q${qIndex + 1}_next`);
+
+            if (!qOptions) return;
+            const options = qOptions.children;
+            const isCorrect = optIndex === q.correct;
+
+            for (let i = 0; i < options.length; i++) {
+                options[i].onclick = null; // Disable further clicks
+                options[i].classList.add('disabled');
+
+                if (i === q.correct) {
+                    options[i].classList.add('correct');
+                    options[i].classList.add('selected');
+                } else if (i === optIndex && !isCorrect) {
+                    options[i].classList.add('incorrect');
+                    options[i].classList.add('selected');
+                    options[i].classList.add('shake');
+                }
+            }
+
+            if (isCorrect) {
+                score++;
+                triggerConfetti();
+            }
+
+            if (qExplanation) {
+                const icon = isCorrect ? '✅' : '❌';
+                const bgColor = isCorrect ? 'linear-gradient(135deg, #d1fae5, #ecfdf5)' : 'linear-gradient(135deg, #fee2e2, #fef2f2)';
+                const borderColor = isCorrect ? '#10b981' : '#ef4444';
+
+                qExplanation.innerHTML = `<div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;"><span style="font-size: 1.5rem;">${icon}</span><strong style="font-size: 1.1rem;">${isCorrect ? 'Correct!' : 'Incorrect'}</strong></div><p>${q.explanation}</p>`;
+                qExplanation.style.background = bgColor;
+                qExplanation.style.borderLeftColor = borderColor;
+                qExplanation.classList.remove('hidden');
+                qExplanation.style.display = 'block';
+            }
+
+            if (qNext) {
+                qNext.classList.remove('hidden');
+                if (qIndex === 4) {
+                    qNext.innerHTML = 'View Results <i class="fas fa-trophy ml-2"></i>';
+                    qNext.onclick = showResults;
+                } else {
+                    qNext.innerHTML = 'Next Question <i class="fas fa-arrow-right ml-2"></i>';
+                    qNext.onclick = () => {
+                        nextSlide();
+                        loadQuestion(qIndex + 1);
+                    };
+                }
+            }
         }
 
-        function resetPresentation() {
-            document.querySelectorAll('[id$="-details"]').forEach(container => container.innerHTML = '');
-            const authorBox = document.getElementById('author-box');
-            if (authorBox) authorBox.style.display = 'flex';
-            showSlide(1);
+        // Confetti Animation Function
+        function triggerConfetti() {
+            const container = document.getElementById('confetti-container');
+            if (!container) return;
+
+            const colors = ['#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ef4444', '#ec4899'];
+
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                confetti.style.animationDuration = (Math.random() * 1 + 2) + 's';
+
+                container.appendChild(confetti);
+
+                setTimeout(() => {
+                    confetti.remove();
+                }, 3500);
+            }
+        }
+
+        function showResults() {
+            const finalScorePercent = Math.round((score / 5) * 100);
+            const scoreDisplay = document.getElementById('final-score');
+            const correctDisplay = document.getElementById('correct-count');
+            const incorrectDisplay = document.getElementById('incorrect-count');
+            const msgDisplay = document.getElementById('result-message');
+            const finishBtn = document.getElementById('finish-btn');
+            const scoreCircle = document.getElementById('score-circle');
+
+            showSlide(24);
+
+            // Animate the score circle
+            if (scoreCircle) {
+                const circumference = 283; // 2 * π * 45
+                const offset = circumference - (circumference * finalScorePercent / 100);
+
+                setTimeout(() => {
+                    scoreCircle.style.strokeDashoffset = offset;
+                    // Change color based on score
+                    if (score >= passingScore) {
+                        scoreCircle.style.stroke = '#10b981';
+                    } else {
+                        scoreCircle.style.stroke = '#ef4444';
+                    }
+                }, 300);
+            }
+
+            // Animate score count up
+            if (scoreDisplay) {
+                let current = 0;
+                const increment = finalScorePercent / 30; // 30 steps
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= finalScorePercent) {
+                        current = finalScorePercent;
+                        clearInterval(timer);
+                    }
+                    scoreDisplay.innerText = `${Math.round(current)}%`;
+                }, 30);
+            }
+
+            if (correctDisplay) correctDisplay.innerText = score;
+            if (incorrectDisplay) incorrectDisplay.innerText = 5 - score;
+
+            if (msgDisplay) {
+                if (score >= passingScore) {
+                    msgDisplay.innerHTML = '🎉 <strong>Mastery Achieved!</strong> You can now complete the course.';
+                    msgDisplay.style.color = '#10b981';
+
+                    // Trigger celebration confetti
+                    setTimeout(() => {
+                        triggerConfetti();
+                        setTimeout(triggerConfetti, 500);
+                    }, 800);
+
+                    if (finishBtn) {
+                        finishBtn.classList.remove('hidden');
+                        finishBtn.style.display = 'inline-flex';
+                    }
+                } else {
+                    msgDisplay.innerHTML = '📚 Below passing score (80%). <strong>Review and try again!</strong>';
+                    msgDisplay.style.color = '#ef4444';
+
+                    if (finishBtn) {
+                        finishBtn.classList.add('hidden');
+                    }
+                }
+            }
+        }
+
+        function restartQuiz() {
+            startQuiz();
         }
 
         function handleCourseCompletion() {
-            // Get course ID from PHP variable
-            let courseId = <?php echo (int) ($course_id ?? 0); ?>;
-            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
-                '<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES); ?>';
-
-            // Validate course ID
-            if (!courseId) {
-                alert('Course ID not found. Please refresh the page and try again.');
-                return;
-            }
-
-            // Validate CSRF token
-            if (!csrfToken) {
-                alert('Security token not found. Please refresh the page and try again.');
-                return;
-            }
-
-            // Use the standardized completion function from script.js
-            window.markCourseAsCompleted(courseId, csrfToken);
-        }
-
-
-
-        function showSuccessMessage(message) {
-            alert("🎉 " + message + " \n\nYou can now view your progress in the dashboard!");
-            setTimeout(() => {
-                window.location.href = "../../student/courses.php";
-            }, 2000);
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            slides = document.querySelectorAll('.slide');
-            totalSlides = slides.length;
-            showSlide(1);
-        });
-    
-
-</script>
-    <style>
-        /* Responsive styles for mobile devices */
-        @media (max-width: 768px) {
-            .author-box {
-            position: fixed;
-            bottom: 20px;
-            left: 20px;
-            top: auto;
-            right: auto;
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 12px;
-            padding: 0.75rem 1rem;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            z-index: 1001;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.875rem;
-            color: #374151;
-        }
-
-            .copyright-btn,
-            .forum-btn,
-            .home-btn {
-                width: 45px !important;
-                height: 45px !important;
-                font-size: 1rem !important;
-            }
-
-            .copyright-btn {
-                bottom: 120px !important;
-            }
-
-            .forum-btn {
-                bottom: 65px !important;
-            }
-
-            .home-btn {
-                bottom: 10px !important;
-            }
-
-            .complete-btn {
-                width: 140px !important;
-                height: 40px !important;
-                font-size: 0.7rem !important;
-                bottom: 10px !important;
+            if (typeof markCourseAsCompleted === 'function') {
+                markCourseAsCompleted();
+            } else {
+                alert('Completion function not found. Please contact support.');
             }
         }
-    </style>
+    </script>
 </body>
 
 </html>
