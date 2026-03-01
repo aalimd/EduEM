@@ -1598,15 +1598,248 @@ $courseYear = '2025';
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                         Previous</button>
-                    <button class="btn btn-primary" data-on-click="showSlide(15)">Take Quiz <i
+                    <button class="btn btn-primary" data-on-click="nextSlide()">Continue <i class="fas fa-arrow-right"></i></button>
                             class="fas fa-question-circle"></i></button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Slide 15: Quiz Question 1 -->
+        <!-- Slide 14.1: SOFA Score Deep Dive -->
     <div class="slide" id="slide15">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-list-ol"></i> SOFA Score</h1>
+                <p>Sequential Organ Failure Assessment</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Comprehensive Organ Assessment</h2>
+                <div class="card mb-6 border-l-4 border-blue-500">
+                    <p class="text-gray-700">The SOFA score evaluates 6 organ systems. An acute change of ≥2 points indicates organ dysfunction.</p>
+                </div>
+                <div class="grid-3">
+                    <div class="card bg-gray-50">
+                        <h4 class="font-bold text-blue-700">Respiration</h4>
+                        <p class="text-sm text-gray-600">PaO2/FiO2 ratio<br>(with or without respiratory support)</p>
+                    </div>
+                    <div class="card bg-gray-50">
+                        <h4 class="font-bold text-red-700">Coagulation</h4>
+                        <p class="text-sm text-gray-600">Platelet count decline</p>
+                    </div>
+                    <div class="card bg-gray-50">
+                        <h4 class="font-bold text-yellow-700">Liver</h4>
+                        <p class="text-sm text-gray-600">Bilirubin elevation</p>
+                    </div>
+                    <div class="card bg-gray-50">
+                        <h4 class="font-bold text-purple-700">Cardiovascular</h4>
+                        <p class="text-sm text-gray-600">Hypotension / Vasopressor requirement</p>
+                    </div>
+                    <div class="card bg-gray-50">
+                        <h4 class="font-bold text-green-700">CNS</h4>
+                        <p class="text-sm text-gray-600">Glasgow Coma Scale (GCS) deterioration</p>
+                    </div>
+                    <div class="card bg-gray-50">
+                        <h4 class="font-bold text-indigo-700">Renal</h4>
+                        <p class="text-sm text-gray-600">Creatinine level & Urine output</p>
+                    </div>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn btn-primary" data-on-click="nextSlide()">Continue <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 14.2: Resuscitation Goals -->
+    <div class="slide" id="slide16">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-bullseye"></i> Resuscitation Goals</h1>
+                <p>Targets for Therapy</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Hemodynamic Optimization</h2>
+                <div class="highlight-box success mb-6">
+                    <p><strong>Primary Goal:</strong> Restore tissue perfusion and normalize cellular metabolism.</p>
+                </div>
+                <div class="grid-2">
+                    <div class="card border-l-4 border-green-500">
+                        <h3 class="font-bold text-green-700 mb-2">Macro-hemodynamics</h3>
+                        <ul class="space-y-2 text-gray-700 text-sm">
+                            <li>• MAP ≥ 65 mmHg</li>
+                            <li>• CVP 8-12 mmHg (if monitoring)</li>
+                            <li>• Urine Output ≥ 0.5 mL/kg/hr</li>
+                            <li>• Normalization of Heart Rate</li>
+                        </ul>
+                    </div>
+                    <div class="card border-l-4 border-blue-500">
+                        <h3 class="font-bold text-blue-700 mb-2">Micro-hemodynamics & Perfusion</h3>
+                        <ul class="space-y-2 text-gray-700 text-sm">
+                            <li>• Lactate normalization (< 2 mmol/L)</li>
+                            <li>• ScvO2 ≥ 70% or SvO2 ≥ 65%</li>
+                            <li>• Capillary refill time ≤ 3 seconds</li>
+                            <li>• Normalization of base deficit</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn btn-primary" data-on-click="nextSlide()">Continue <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 14.3: Adjunctive Therapies: Corticosteroids -->
+    <div class="slide" id="slide17">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-capsules"></i> Corticosteroids</h1>
+                <p>Role in Septic Shock</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Hydrocortisone in Sepsis</h2>
+                <div class="highlight-box warning mb-6">
+                    <p><strong>Indication:</strong> Only for adult patients with septic shock requiring ongoing vasopressor therapy to maintain MAP ≥ 65 mmHg despite adequate fluid resuscitation.</p>
+                </div>
+                <div class="card">
+                    <h3 class="font-bold text-gray-800 mb-2">Dosing & Administration</h3>
+                    <ul class="space-y-2 text-gray-700 text-sm">
+                        <li>• <strong>Drug:</strong> Hydrocortisone (Provides both glucocorticoid and mineralocorticoid effects)</li>
+                        <li>• <strong>Dose:</strong> 200 mg per day</li>
+                        <li>• <strong>Regimen:</strong> 50 mg IV every 6 hours OR as a continuous infusion</li>
+                        <li>• <strong>Duration:</strong> Taper when vasopressors are discontinued</li>
+                    </ul>
+                </div>
+                <div class="card bg-gray-50 border-l-4 border-purple-500 mt-4">
+                    <p class="text-sm text-gray-700"><strong>Clinical Note:</strong> Steroids do NOT consistently improve overall mortality, but they lead to faster resolution of shock and earlier weaning off vasopressors.</p>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn btn-primary" data-on-click="nextSlide()">Continue <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 14.4: Blood Products and Glycemic Control -->
+    <div class="slide" id="slide18">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-tint"></i> Blood & Glucose</h1>
+                <p>Systemic Support Interventions</p>
+            </div>
+            <div class="content">
+                <div class="grid-2">
+                    <div class="card border-l-4 border-red-500">
+                        <h3 class="font-bold text-red-700 mb-2"><i class="fas fa-vial"></i> Blood Product Transfusion</h3>
+                        <ul class="space-y-2 text-gray-700 text-sm">
+                            <li>• <strong>PRBCs:</strong> Transfuse when Hemoglobin < 7.0 g/dL</li>
+                            <li>• Target Hb 7-9 g/dL in absence of myocardial ischemia or acute hemorrhage</li>
+                            <li>• <strong>Platelets:</strong> Transfuse prophylactic if PLT < 10,000/mm³</li>
+                            <li>• Transfuse if PLT < 20,000/mm³ with bleeding risk</li>
+                            <li>• FFP: Only for concurrent bleeding or planned procedures</li>
+                        </ul>
+                    </div>
+                    <div class="card border-l-4 border-yellow-500">
+                        <h3 class="font-bold text-yellow-700 mb-2"><i class="fas fa-cubes"></i> Glycemic Control</h3>
+                        <ul class="space-y-2 text-gray-700 text-sm">
+                            <li>• Target Glucose: <strong>144 - 180 mg/dL</strong> (8-10 mmol/L)</li>
+                            <li>• Avoid strict control (target 80-110 mg/dL) as it increases risk of severe hypoglycemia and mortality</li>
+                            <li>• Initiate insulin protocol when 2 consecutive readings are > 180 mg/dL</li>
+                            <li>• Monitor glucose every 1-2 hours initially</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn btn-primary" data-on-click="nextSlide()">Continue <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 14.5: Antibiotic Stewardship -->
+    <div class="slide" id="slide19">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-shield-virus"></i> Stewardship</h1>
+                <p>Antibiotic Optimization</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">De-escalation Strategies</h2>
+                <div class="card mb-6 border-l-4 border-green-500">
+                    <p class="text-gray-700">Broad-spectrum antibiotics save lives initially, but prolonged use leads to resistance, C. difficile, and toxicity.</p>
+                </div>
+                <div class="grid-2">
+                    <div class="card">
+                        <h4 class="font-bold text-gray-800 mb-2">Daily Review</h4>
+                        <ul class="space-y-1 text-sm text-gray-600">
+                            <li>• Review cultures daily</li>
+                            <li>• Narrow spectrum once pathogen & sensitivities are known</li>
+                            <li>• Discontinue double gram-negative coverage once sensitivities allow</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h4 class="font-bold text-gray-800 mb-2">Procalcitonin (PCT)</h4>
+                        <ul class="space-y-1 text-sm text-gray-600">
+                            <li>• Use PCT to guide <strong>duration</strong> (not initiation)</li>
+                            <li>• Can help stop antibiotics early in ICU patients</li>
+                            <li>• Typical duration: 7-10 days for most serious infections</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn btn-primary" data-on-click="nextSlide()">Continue <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 14.6: Review of Special Populations: Pregnancy -->
+    <div class="slide" id="slide20">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-baby"></i> Maternal Sepsis</h1>
+                <p>Sepsis in Pregnancy</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Obstetric Considerations</h2>
+                <div class="highlight-box danger mb-6">
+                    <p><strong>Warning:</strong> Normal physiologic changes of pregnancy (elevated HR, lower BP, increased WBC) can mask early signs of sepsis.</p>
+                </div>
+                <div class="grid-2">
+                    <div class="card border-l-4 border-pink-500">
+                        <h3 class="font-bold text-pink-700 mb-2">Maternal Factors</h3>
+                        <ul class="space-y-2 text-gray-700 text-sm">
+                            <li>• Increased fluid requirements (monitor for pulmonary edema)</li>
+                            <li>• Left lateral decubitus positioning to avoid IVC compression</li>
+                            <li>• Consider unique sources: Chorioamnionitis, Endometritis, Pyelonephritis</li>
+                        </ul>
+                    </div>
+                    <div class="card border-l-4 border-teal-500">
+                        <h3 class="font-bold text-teal-700 mb-2">Fetal Monitoring</h3>
+                        <ul class="space-y-2 text-gray-700 text-sm">
+                            <li>• Continuous CTG monitoring if viable</li>
+                            <li>• Fetal tachycardia often precedes maternal clinical signs</li>
+                            <li>• Optimize maternal oxygenation (aim SpO2 > 94%) to ensure placental perfusion</li>
+                            <li>• Prompt delivery may be required for definitive source control</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <!-- NEXT button points to Quiz (was Slide 15, will be Slide 21) -->
+                    <button class="btn btn-primary" data-on-click="showSlide(21)">Take Quiz <i class="fas fa-question-circle"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 21: Quiz Question 1 -->
+    <div class="slide" id="slide21">
         <div class="container">
             <div class="header">
                 <h1>Question 1 of 5</h1>
@@ -1643,8 +1876,8 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 16: Quiz Question 2 -->
-    <div class="slide" id="slide16">
+    <!-- Slide 22: Quiz Question 2 -->
+    <div class="slide" id="slide22">
         <div class="container">
             <div class="header">
                 <h1>Question 2 of 5</h1>
@@ -1682,8 +1915,8 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 17: Quiz Question 3 -->
-    <div class="slide" id="slide17">
+    <!-- Slide 23: Quiz Question 3 -->
+    <div class="slide" id="slide23">
         <div class="container">
             <div class="header">
                 <h1>Question 3 of 5</h1>
@@ -1721,8 +1954,8 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 18: Quiz Question 4 -->
-    <div class="slide" id="slide18">
+    <!-- Slide 24: Quiz Question 4 -->
+    <div class="slide" id="slide24">
         <div class="container">
             <div class="header">
                 <h1>Question 4 of 5</h1>
@@ -1760,8 +1993,8 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 19: Quiz Question 5 -->
-    <div class="slide" id="slide19">
+    <!-- Slide 25: Quiz Question 5 -->
+    <div class="slide" id="slide25">
         <div class="container">
             <div class="header">
                 <h1>Question 5 of 5</h1>
@@ -1792,15 +2025,15 @@ $courseYear = '2025';
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                         Previous</button>
-                    <button class="btn" id="nextBtn5" data-on-click="showSlide(20)" style="display: none;">Complete Course <i
+                    <button class="btn" id="nextBtn5" data-on-click="showSlide(26)" style="display: none;">Complete Course <i
                             class="fas fa-trophy"></i></button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Slide 20: Completion -->
-    <div class="slide" id="slide20">
+    <!-- Slide 26: Completion -->
+    <div class="slide" id="slide26">
         <div class="container">
             <div class="header">
                 <h1>Course Completed!</h1>
@@ -1853,7 +2086,7 @@ $courseYear = '2025';
 
     <script nonce="<?php echo $cspNonce; ?>">
         let currentSlide = 1;
-        const totalSlides = 20;
+        const totalSlides = 26;
 
         function selectQuizAnswer(element, selectedIndex, questionNumber) {
             const options = element.parentNode.querySelectorAll('.quiz-option');

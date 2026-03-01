@@ -1491,8 +1491,269 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 15: Summary -->
+    
+    <!-- Slide 15: Anatomy - Chemoreceptor Trigger Zone (CTZ) -->
     <div class="slide" id="slide15">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-brain"></i> Pathophysiology</h1>
+                <p>The Emetic Centers</p>
+            </div>
+            <div class="content">
+                <h2 class="nv-section-title">Chemoreceptor Trigger Zone (CTZ)</h2>
+                <div class="grid-2">
+                    <div class="nv-icon-card">
+                        <i class="fas fa-map-marker-alt text-blue-500"></i>
+                        <h3 class="font-bold text-xl mb-3">Location</h3>
+                        <p class="text-lg">Located in the <strong>Area Postrema</strong> at the floor of the 4th ventricle. Importantly, it lies <em>outside</em> the Blood-Brain Barrier (BBB).</p>
+                    </div>
+                    <div class="nv-icon-card">
+                        <i class="fas fa-satellite-dish text-purple-500"></i>
+                        <h3 class="font-bold text-xl mb-3">Function</h3>
+                        <p class="text-lg">Samples systemic blood and cerebrospinal fluid for circulating toxins (drugs, uremia, ketones) and relays signals to the Vomiting Center in the medulla.</p>
+                    </div>
+                </div>
+                <div class="highlight-box">
+                    <strong>Receptor Profile:</strong> The CTZ is rich in Dopamine (D2) and Serotonin (5-HT3) receptors, making it a key primary target for antiemetics like Metoclopramide and Ondansetron.
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 16: Antiemetic Pharmacology: Receptors -->
+    <div class="slide" id="slide16">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-vials"></i> Pharmacology</h1>
+                <p>Receptor Targets & Mechanisms</p>
+            </div>
+            <div class="content">
+                <h2 class="nv-section-title">Receptor Mechanisms</h2>
+                <div class="grid-3">
+                    <div class="nv-card">
+                        <h3 class="font-bold text-xl mb-2 text-primary">5-HT3 Antagonists</h3>
+                        <p class="text-lg mb-2"><strong>Drug:</strong> Ondansetron<br><strong>Site:</strong> CTZ & GI Vagal afferents.<br><strong>Use:</strong> Broad-spectrum, highly effective for CINV, PONV, and vague ED presentations.</p>
+                    </div>
+                    <div class="nv-card">
+                        <h3 class="font-bold text-xl mb-2 text-primary">D2 Antagonists</h3>
+                        <p class="text-lg mb-2"><strong>Drugs:</strong> Metoclopramide, Prochlorperazine<br><strong>Site:</strong> CTZ.<br><strong>Use:</strong> Migraine, gastroparesis. <strong>Risk:</strong> EPS / Akathisia.</p>
+                    </div>
+                    <div class="nv-card">
+                        <h3 class="font-bold text-xl mb-2 text-primary">Antihistamines (H1)</h3>
+                        <p class="text-lg mb-2"><strong>Drugs:</strong> Promethazine, Meclizine<br><strong>Site:</strong> Vestibular system.<br><strong>Use:</strong> Motion sickness, vertigo. <strong>Risk:</strong> Sedation.</p>
+                    </div>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 17: Cyclic Vomiting Syndrome -->
+    <div class="slide" id="slide17">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-redo-alt"></i> Chronic Syndromes</h1>
+                <p>Cyclic Vomiting Syndrome (CVS)</p>
+            </div>
+            <div class="content">
+                <h2 class="nv-section-title">Cyclic Vomiting Syndrome</h2>
+                <p class="text-lg mb-4">A chronic disorder characterized by recurrent, predictable episodes of severe nausea and vomiting mixed with symptom-free periods. Highly associated with migraines.</p>
+                <div class="grid-2">
+                    <div class="nv-card">
+                        <h3 class="font-bold text-xl mb-3">Diagnostic Criteria</h3>
+                        <ul class="list-disc pl-5 text-lg space-y-2">
+                            <li>Stereotypical episodes regarding onset and duration.</li>
+                            <li>&ge; 3 episodes in the past year, &ge; 2 in the past 6 months.</li>
+                            <li>Complete absence of symptoms between attacks.</li>
+                        </ul>
+                    </div>
+                    <div class="nv-card">
+                        <h3 class="font-bold text-xl mb-3">ED Management</h3>
+                        <ul class="list-disc pl-5 text-lg space-y-2">
+                            <li>Fluid resuscitation (NS or LR).</li>
+                            <li>Abortive therapy: Triptans (if taken early) or antiemetics combined with Benzodiazepines (Lorazepam) for sedation.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 18: Cannabinoid Hyperemesis Syndrome -->
+    <div class="slide" id="slide18">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-cannabis"></i> Cannabinoid Hyperemesis</h1>
+                <p>CHS: The Modern Epidemic</p>
+            </div>
+            <div class="content">
+                <h2 class="nv-section-title">Cannabinoid Hyperemesis Syndrome (CHS)</h2>
+                <div class="grid-2">
+                    <div class="nv-icon-card">
+                        <i class="fas fa-user-md text-red-500"></i>
+                        <h3 class="font-bold text-xl mb-3">Presentation</h3>
+                        <p class="text-lg">Chronic, heavy cannabis use leading to cyclical bouts of profound vomiting and diffuse abdominal pain. Often unresponsive to standard antiemetics like Zofran.</p>
+                    </div>
+                    <div class="nv-icon-card">
+                        <i class="fas fa-hot-tub text-orange-500"></i>
+                        <h3 class="font-bold text-xl mb-3">Classic Behavior</h3>
+                        <p class="text-lg">Patients often demonstrate compulsive, prolonged hot showers or baths, which provides temporary relief by altering cutaneous thermoreceptor signaling.</p>
+                    </div>
+                </div>
+                <div class="highlight-box warning">
+                    <strong>Treatment Approach:</strong> Standard antiemetics usually fail. Consider Topicals (Capsaicin cream to the abdomen) or D2-antagonists / typical antipsychotics (Haloperidol, Droperidol) in the ED. Definitive cure is cannabis cessation.
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 19: Pregnancy-Related N/V -->
+    <div class="slide" id="slide19">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-baby"></i> Pregnancy & NVP</h1>
+                <p>Nausea and Vomiting of Pregnancy</p>
+            </div>
+            <div class="content">
+                <h2 class="nv-section-title">Hyperemesis Gravidarum</h2>
+                <p class="text-lg mb-4">Differentiating routine Morning Sickness from <strong>Hyperemesis Gravidarum</strong> is an essential ED skill.</p>
+                <div class="grid-2">
+                    <div class="nv-card border-l-4 border-l-blue-500">
+                        <h3 class="font-bold text-xl mb-2">Hyperemesis Criteria</h3>
+                        <ul class="list-disc pl-5 text-lg">
+                            <li>Weight loss > 5% of pre-pregnancy weight.</li>
+                            <li>Ketonuria and electrolyte abnormalities (hypokalemia).</li>
+                            <li>Dehydration requiring IV fluids.</li>
+                        </ul>
+                    </div>
+                    <div class="nv-card border-l-4 border-l-green-500">
+                        <h3 class="font-bold text-xl mb-2">ED Rx Pathway</h3>
+                        <ul class="list-disc pl-5 text-lg">
+                            <li>1st Line: Vitamin B6 (Pyridoxine) +/- Doxylamine.</li>
+                            <li>2nd Line: Diphenhydramine, Meclizine, Promethazine.</li>
+                            <li>3rd Line: Ondansetron (weigh small potential cleft palate risk if < 10 weeks) or Metoclopramide.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 20: PONV -->
+    <div class="slide" id="slide20">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-procedures"></i> PONV</h1>
+                <p>Post-Operative Nausea and Vomiting</p>
+            </div>
+            <div class="content">
+                <h2 class="nv-section-title">Risk Stratification (Apfel Score)</h2>
+                <div class="grid-2 mb-4">
+                    <div class="nv-card">
+                        <h3 class="font-bold text-xl mb-3 text-secondary">4 Key Risk Factors</h3>
+                        <ol class="list-decimal pl-5 text-lg space-y-1">
+                            <li>Female gender.</li>
+                            <li>History of PONV or motion sickness.</li>
+                            <li>Non-smoker status.</li>
+                            <li>Post-operative use of opioids.</li>
+                        </ol>
+                    </div>
+                    <div class="nv-card">
+                        <h3 class="font-bold text-xl mb-3 text-secondary">Prophylaxis</h3>
+                        <p class="text-lg">Patients presenting with severe PONV post-discharge may need rescue therapy. If they failed prophylactic Zofran, switch entirely to a new class (e.g., Promethazine or Prochlorperazine) rather than redosing 5-HT3 antagonists.</p>
+                    </div>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 21: Metabolic Causes Workup -->
+    <div class="slide" id="slide21">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-flask"></i> Metabolic Causes</h1>
+                <p>Beyond the GI Tract</p>
+            </div>
+            <div class="content">
+                <h2 class="nv-section-title">Endocrine and Toxin Workup</h2>
+                <div class="grid-2">
+                    <div class="nv-icon-card border-l-4 border-l-red-500">
+                        <i class="fas fa-tint text-red-500"></i>
+                        <h3 class="font-bold text-xl mb-2">DKA & AKA</h3>
+                        <p class="text-lg">Ketosis alone directly triggers the CTZ. Nausea and vomiting may be the primary complaint in early Diabetic Ketoacidosis or Alcoholic Ketoacidosis. Always check a point-of-care glucose.</p>
+                    </div>
+                    <div class="nv-icon-card border-l-4 border-l-yellow-600">
+                        <i class="fas fa-kidneys text-yellow-600"></i>
+                        <h3 class="font-bold text-xl mb-2">Uremia</h3>
+                        <p class="text-lg">Progressive renal failure leads to accumulation of urea turning into ammonia. This circulating toxin intensely stimulates vagal pathways and the CTZ, presenting as intractable vomiting.</p>
+                    </div>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 22: Fluid / Electrolyte Correction -->
+    <div class="slide" id="slide22">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-hand-holding-water"></i> Fluid Correction</h1>
+                <p>Volume and Electrolytes</p>
+            </div>
+            <div class="content">
+                <h2 class="nv-section-title">The "Triple Threat" of Emesis</h2>
+                <div class="highlight-box text-lg font-medium mb-4">
+                    Persistent vomiting universally creates a <span class="text-red-600 font-bold">Hypokalemic, Hypochloremic, Metabolic Alkalosis.</span>
+                </div>
+                <div class="grid-3">
+                    <div class="nv-card">
+                        <h3 class="font-bold text-xl mb-2">Hypochloremia</h3>
+                        <p class="text-lg">Loss of gastric HCl drives primary chloride depletion. Resuscitation requires Normal Saline (0.9% NaCl) to replete the chloride ion.</p>
+                    </div>
+                    <div class="nv-card">
+                        <h3 class="font-bold text-xl mb-2">Hypokalemia</h3>
+                        <p class="text-lg">Lost in emesis, but also massively lost via kidneys as aldosterone secretion from hypovolemia wastes potassium to save sodium.</p>
+                    </div>
+                    <div class="nv-card">
+                        <h3 class="font-bold text-xl mb-2">Alkalosis</h3>
+                        <p class="text-lg">Driven by 'contraction alkalosis' and net acid loss. Correct the volume deficit and chloride depletion, and the kidneys will correct the alkalosis.</p>
+                    </div>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+<!-- Slide 23: Summary -->
+    <div class="slide" id="slide23">
         <div class="container">
             <div class="header">
                 <h1><i class="fas fa-clipboard-check"></i> Summary</h1>
@@ -1536,8 +1797,8 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 16: References -->
-    <div class="slide" id="slide16">
+    <!-- Slide 24: References -->
+    <div class="slide" id="slide24">
         <div class="container">
             <div class="header">
                 <h1><i class="fas fa-book-medical"></i> References</h1>
@@ -1567,8 +1828,8 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 17: Quiz 1 -->
-    <div class="slide" id="slide17">
+    <!-- Slide 25: Quiz 1 -->
+    <div class="slide" id="slide25">
         <div class="container">
             <div class="header">
                 <h1><i class="fas fa-question-circle"></i> Quiz Question 1</h1>
@@ -1596,8 +1857,8 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 18: Quiz 2 -->
-    <div class="slide" id="slide18">
+    <!-- Slide 26: Quiz 2 -->
+    <div class="slide" id="slide26">
         <div class="container">
             <div class="header">
                 <h1><i class="fas fa-question-circle"></i> Quiz Question 2</h1>
@@ -1627,8 +1888,8 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 19: Quiz 3 -->
-    <div class="slide" id="slide19">
+    <!-- Slide 27: Quiz 3 -->
+    <div class="slide" id="slide27">
         <div class="container">
             <div class="header">
                 <h1><i class="fas fa-question-circle"></i> Quiz Question 3</h1>
@@ -1657,8 +1918,8 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 20: Quiz 4 -->
-    <div class="slide" id="slide20">
+    <!-- Slide 28: Quiz 4 -->
+    <div class="slide" id="slide28">
         <div class="container">
             <div class="header">
                 <h1><i class="fas fa-question-circle"></i> Quiz Question 4</h1>
@@ -1686,8 +1947,8 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 21: Quiz 5 -->
-    <div class="slide" id="slide21">
+    <!-- Slide 29: Quiz 5 -->
+    <div class="slide" id="slide29">
         <div class="container">
             <div class="header">
                 <h1><i class="fas fa-question-circle"></i> Quiz Question 5</h1>
@@ -1716,8 +1977,8 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 22: Completion -->
-    <div class="slide" id="slide22">
+    <!-- Slide 30: Completion -->
+    <div class="slide" id="slide30">
         <div class="container">
             <div class="header">
                 <h1>Course Completed!</h1>

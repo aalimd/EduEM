@@ -1598,8 +1598,7 @@ $courseYear = '2025';
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                         Previous</button>
-                    <button class="btn" data-on-click="showSlide(15)">Take the Quiz <i
-                            class="fas fa-question-circle"></i></button>
+                    <button class="btn" data-on-click="nextSlide()">Next: Complications & Monitoring <i class="fas fa-arrow-right"></i></button>
                 </div>
             </div>
         </div>
@@ -2053,9 +2052,268 @@ $courseYear = '2025';
             </div>
         </div>
     </div>
-
-    <!-- Slide 19: MCQ Question 1 -->
+    <!-- Slide 19: DKA in Insulin Pump Users -->
     <div class="slide" id="slide19">
+        <div class="container">
+            <div class="header">
+                <h1>DKA in Insulin Pump Users</h1>
+                <p>Continuous Subcutaneous Insulin Infusion (CSII) Failures</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Rapid Onset DKA</h2>
+                <div class="bg-red-50 p-6 rounded-lg mb-6 border-l-4 border-red-500">
+                    <h3 class="font-bold text-xl text-red-800 mb-2"><i class="fas fa-exclamation-circle mr-2"></i>Pump Failure = No Background Insulin</h3>
+                    <p class="text-red-700">Pump users only use rapid-acting insulin. If the pump fails (kinked cannula, empty reservoir, site issue), they lose all insulin delivery. DKA can develop in just a few hours because there is no long-acting basal insulin depot.</p>
+                </div>
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                        <h4 class="font-bold text-teal-800 mb-2"><i class="fas fa-cog mr-2"></i>Common Causes</h4>
+                        <ul class="text-sm list-disc pl-5">
+                            <li>Cannula occlusion or dislodgement</li>
+                            <li>Pump battery failure or system error</li>
+                            <li>Infusion site infection</li>
+                            <li>User programming error</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                        <h4 class="font-bold text-teal-800 mb-2"><i class="fas fa-user-md mr-2"></i>Management Shift</h4>
+                        <ul class="text-sm list-disc pl-5">
+                            <li><strong>Disconnect the pump</strong> upon ED arrival.</li>
+                            <li>Treat with standard IV fluid and insulin drip.</li>
+                            <li>When resolving, restart the pump safely.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn" data-on-click="nextSlide()">Next: Mixed Presentations <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 20: Mixed DKA and HHS -->
+    <div class="slide" id="slide20">
+        <div class="container">
+            <div class="header">
+                <h1>Mixed Presentation</h1>
+                <p>When DKA and HHS Overlap</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">The Overlap Syndrome</h2>
+                <p class="mb-4 text-lg text-gray-700">Approximately 30% of patients present with features of both DKA and HHS. These patients exhibit severe acidosis alongside profound hyperosmolarity and dehydration.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-purple-50 p-6 rounded-lg border border-purple-200">
+                        <h3 class="font-bold text-purple-800 mb-3"><i class="fas fa-chart-pie mr-2"></i>Diagnostic Criteria</h3>
+                        <ul class="icon-list space-y-2 text-purple-900">
+                            <li><i class="fas fa-vial text-purple-500"></i> Glucose > 600 mg/dL</li>
+                            <li><i class="fas fa-flask text-purple-500"></i> pH < 7.3 & Anion Gap > 12</li>
+                            <li><i class="fas fa-water text-purple-500"></i> Osmolality > 320 mOsm/kg</li>
+                            <li><i class="fas fa-plus-circle text-purple-500"></i> Significant ketonemia</li>
+                        </ul>
+                    </div>
+                    <div class="bg-blue-50 p-6 rounded-lg border border-blue-200">
+                        <h3 class="font-bold text-blue-800 mb-3"><i class="fas fa-hospital mr-2"></i>Management Approach</h3>
+                        <ul class="icon-list space-y-2 text-sm text-blue-900">
+                            <li><i class="fas fa-tint text-blue-500"></i> <strong>Fluids:</strong> Prioritize massive volume resuscitation.</li>
+                            <li><i class="fas fa-syringe text-blue-500"></i> <strong>Insulin:</strong> Continue until BOTH gap closes AND osmolality normalizes.</li>
+                            <li><i class="fas fa-heartbeat text-blue-500"></i> <strong>Thrombosis:</strong> Higher risk. Consider DVT prophylaxis.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn" data-on-click="nextSlide()">Next: Discharge Planning <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 21: Discharge Planning -->
+    <div class="slide" id="slide21">
+        <div class="container">
+            <div class="header">
+                <h1>Discharge Planning & Education</h1>
+                <p>Preventing Recurrence</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Setting the Patient Up for Success</h2>
+                <p class="mb-6 text-lg text-gray-700">DKA is largely preventable with proper education and resources. Discharge planning should focus on identifying the precipitating factor and empowering the patient.</p>
+                
+                <div class="grid grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white p-5 rounded-lg shadow-md border-t-4 border-green-500">
+                        <h4 class="font-bold text-green-800 mb-3"><i class="fas fa-book-medical mr-2"></i>Sick Day Rules</h4>
+                        <p class="text-sm text-gray-600">Never stop insulin completely when sick. Check glucose every 4 hours. Check ketones if glucose > 250. Drink fluids constantly.</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-lg shadow-md border-t-4 border-blue-500">
+                        <h4 class="font-bold text-blue-800 mb-3"><i class="fas fa-prescription mr-2"></i>Insulin Supply</h4>
+                        <p class="text-sm text-gray-600">Ensure the patient has affordable access to insulin and testing supplies. Insulin rationing is a leading cause of DKA.</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-lg shadow-md border-t-4 border-purple-500">
+                        <h4 class="font-bold text-purple-800 mb-3"><i class="fas fa-calendar-check mr-2"></i>Follow-up</h4>
+                        <p class="text-sm text-gray-600">Arrange a follow-up appointment with primary care or endocrinology within 1-2 weeks. Provide educator contact info.</p>
+                    </div>
+                </div>
+                
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn" data-on-click="nextSlide()">Next: Assessment <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    
+    <!-- Slide 22: Euglycemic DKA -->
+    <div class="slide" id="slide22">
+        <div class="p-8 max-w-4xl mx-auto bg-white rounded-xl shadow-lg border border-gray-200">
+            <h1 class="text-3xl font-bold text-gray-800 mb-6 border-b pb-4 text-center"><i class="fas fa-pills text-blue-600 mr-3"></i> Advanced Concept: Euglycemic DKA</h1>
+            
+            <div class="mb-6 bg-red-50 border-l-4 border-red-500 p-4">
+                <p class="text-xl font-semibold text-red-800"><i class="fas fa-exclamation-circle"></i> SGLT2 Inhibitors (-flozins)</p>
+                <p class="text-gray-700 mt-2 text-lg">Sodium-Glucose Cotransporter-2 inhibitors increase renal glucose excretion. In stressed states, they cause profound ketosis and metabolic acidosis but maintain blood glucose < 250 mg/dL (13.9 mmol/L).</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                <div class="bg-gray-50 p-5 rounded-lg border border-gray-200">
+                    <h3 class="font-bold text-xl text-gray-800 mb-3"><i class="fas fa-search"></i> Diagnosis Pitfalls</h3>
+                    <ul class="list-disc pl-5 text-gray-700 space-y-2 text-lg">
+                        <li>Easily missed if only screening with blood glucose!</li>
+                        <li>High anion gap metabolic acidosis is present.</li>
+                        <li>Serum beta-hydroxybutyrate is elevated.</li>
+                    </ul>
+                </div>
+                <div class="bg-blue-50 p-5 rounded-lg border border-blue-200">
+                    <h3 class="font-bold text-xl text-blue-800 mb-3"><i class="fas fa-syringe"></i> Management Alteration</h3>
+                    <ul class="list-disc pl-5 text-blue-900 space-y-2 text-lg">
+                        <li>Dextrose (D5 or D10) must be started IMMEDIATELY alongside the insulin infusion.</li>
+                        <li>Do NOT delay insulin just because glucose is normal.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-8 flex justify-between items-center border-t pt-4">
+                <button class="px-6 py-2 bg-gray-200 text-gray-700 font-semibold rounded hover:bg-gray-300 transition-colors" data-prev-slide><i class="fas fa-arrow-left mr-2"></i> Previous</button>
+                <button class="px-6 py-2 bg-blue-600 text-white font-semibold rounded hover:bg-blue-700 transition-colors shadow-md" data-next-slide>Next <i class="fas fa-arrow-right ml-2"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 23: Two-Bag System -->
+    <div class="slide" id="slide23">
+        <div class="p-8 max-w-4xl mx-auto bg-white rounded-xl shadow-lg border border-gray-200">
+            <h1 class="text-3xl font-bold text-gray-800 mb-6 border-b pb-4 text-center"><i class="fas fa-balance-scale text-blue-600 mr-3"></i> Advanced Technique: The Two-Bag System</h1>
+            
+            <p class="text-lg text-gray-700 mb-6">A method to rapidly titrate dextrose delivery while maintaining a constant fluid and electrolyte rate, primarily used in pediatric or complex adult DKA.</p>
+
+            <div class="bg-gray-50 p-6 rounded-lg mb-6 border border-gray-200">
+                <h3 class="font-bold text-xl text-gray-800 mb-4 text-center">Setup</h3>
+                <div class="flex flex-col md:flex-row gap-4 items-center justify-center">
+                    <div class="flex-1 bg-white p-4 rounded border-2 border-blue-300 text-center shadow-sm">
+                        <div class="font-bold text-lg text-blue-800 mb-2">Bag 1</div>
+                        <p class="text-gray-700">0.45% or 0.9% NaCl + Potassium</p>
+                    </div>
+                    <div class="text-2xl font-bold text-gray-400">+</div>
+                    <div class="flex-1 bg-white p-4 rounded border-2 border-green-300 text-center shadow-sm">
+                        <div class="font-bold text-lg text-green-800 mb-2">Bag 2</div>
+                        <p class="text-gray-700">D10W + 0.45% NaCl + Potassium</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-blue-50 border-l-4 border-blue-500 p-4 text-lg">
+                <h3 class="font-bold text-blue-800 mb-2">How it works:</h3>
+                <ul class="list-disc pl-5 text-gray-700 space-y-2">
+                    <li>The two bags reflect identical Base Solutions (aside from Dextrose).</li>
+                    <li>Always run them simultaneously. Total rate = 100% of required fluid.</li>
+                    <li>If BGL > 250: Run Bag 1 at 100%, Bag 2 at 0%.</li>
+                    <li>If BGL < 250: Run Bag 1 at 50%, Bag 2 at 50% (yields D5).</li>
+                    <li>If BGL dropping fast: Run Bag 1 at 0%, Bag 2 at 100% (yields D10).</li>
+                </ul>
+            </div>
+
+            <div class="mt-8 flex justify-between items-center border-t pt-4">
+                <button class="px-6 py-2 bg-gray-200 text-gray-700 font-semibold rounded hover:bg-gray-300 transition-colors" data-prev-slide><i class="fas fa-arrow-left mr-2"></i> Previous</button>
+                <button class="px-6 py-2 bg-blue-600 text-white font-semibold rounded hover:bg-blue-700 transition-colors shadow-md" data-next-slide>Next <i class="fas fa-arrow-right ml-2"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 24: Cerebral Edema deep dive -->
+    <div class="slide" id="slide24">
+        <div class="p-8 max-w-4xl mx-auto bg-white rounded-xl shadow-lg border border-gray-200">
+            <h1 class="text-3xl font-bold text-gray-800 mb-6 border-b pb-4 text-center"><i class="fas fa-brain text-purple-600 mr-3"></i> Deep Dive: Cerebral Edema</h1>
+            
+            <p class="text-lg text-gray-700 mb-6">The most feared complication of DKA, occurring primarily in children/adolescents. Usually happens 4-12 hours into treatment, rarely before.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div class="bg-red-50 p-5 rounded-lg border border-red-200">
+                    <h3 class="font-bold text-xl text-red-800 mb-3"><i class="fas fa-eye"></i> Warning Signs</h3>
+                    <ul class="list-disc pl-5 text-gray-800 space-y-2">
+                        <li>Headache (severe/worsening).</li>
+                        <li>Inappropriate bradycardia for the degree of volume depletion.</li>
+                        <li>Vomiting re-emerging after initial cessation.</li>
+                        <li>Neurologic: incontinence, lethargy, pupillary changes.</li>
+                        <li>Cushing's Triad (late sign).</li>
+                    </ul>
+                </div>
+                <div class="bg-green-50 p-5 rounded-lg border border-green-200">
+                    <h3 class="font-bold text-xl text-green-800 mb-3"><i class="fas fa-ambulance"></i> Emergency Action</h3>
+                    <ul class="list-disc pl-5 text-gray-800 space-y-2">
+                        <li><strong>Mannitol:</strong> 0.5 - 1.0 g/kg IV over 20 mins.</li>
+                        <li><strong>OR 3% Hypertonic Saline:</strong> 5-10 mL/kg over 30 mins.</li>
+                        <li>Elevate Head of Bed (HOB).</li>
+                        <li>Reduce fluid rates aggressively (often by 1/3 to 1/2).</li>
+                        <li>CT Head AFTER treatment initiates; do not delay treatment for imaging.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-8 flex justify-between items-center border-t pt-4">
+                <button class="px-6 py-2 bg-gray-200 text-gray-700 font-semibold rounded hover:bg-gray-300 transition-colors" data-prev-slide><i class="fas fa-arrow-left mr-2"></i> Previous</button>
+                <button class="px-6 py-2 bg-blue-600 text-white font-semibold rounded hover:bg-blue-700 transition-colors shadow-md" data-next-slide>Next <i class="fas fa-arrow-right ml-2"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 25: Hyperchloremic Acidosis -->
+    <div class="slide" id="slide25">
+        <div class="p-8 max-w-4xl mx-auto bg-white rounded-xl shadow-lg border border-gray-200">
+            <h1 class="text-3xl font-bold text-gray-800 mb-6 border-b pb-4 text-center"><i class="fas fa-chart-line text-blue-600 mr-3"></i> Hyperchloremic Metabolic Acidosis</h1>
+            
+            <div class="bg-yellow-50 p-6 rounded-lg mb-6 border border-yellow-200">
+                <p class="text-lg text-gray-800">During successful DKA therapy, the Anion Gap closes, but patients often develop a <strong>non-anion gap metabolic acidosis (NAGMA)</strong>.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h3 class="font-bold text-xl text-gray-800 mb-3">Why does this happen?</h3>
+                    <ul class="list-disc pl-5 text-gray-700 space-y-3 text-lg">
+                        <li><strong>Chloride Load:</strong> Massive volume resuscitation with 0.9% Normal Saline delivers a huge unphysiological chloride load.</li>
+                        <li><strong>Ketone Loss:</strong> Beta-hydroxybutyrate is lost in the urine. When lost, it takes a potential bicarbonate equivalent with it.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-bold text-xl text-gray-800 mb-3">Clinical Implication</h3>
+                    <ul class="list-disc pl-5 text-gray-700 space-y-3 text-lg">
+                        <li>Do NOT confuse this with treatment failure.</li>
+                        <li>Verify that the <strong>Anion Gap is closed</strong> (< 12).</li>
+                        <li>If the gap is closed, the remaining acidosis is hyperchloremic. You can transition to SubQ insulin; the NAGMA will resolve over 24-48 hours via renal chloride excretion.</li>
+                        <li>Consider using Balanced Crystalloids (Lactated Ringer's or Plasmalyte) earlier in resuscitation to minimize this effect.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-8 flex justify-between items-center border-t pt-4">
+                <button class="px-6 py-2 bg-gray-200 text-gray-700 font-semibold rounded hover:bg-gray-300 transition-colors" data-prev-slide><i class="fas fa-arrow-left mr-2"></i> Previous</button>
+                <button class="px-6 py-2 bg-blue-600 text-white font-semibold rounded hover:bg-blue-700 transition-colors shadow-md" data-next-slide>Next <i class="fas fa-arrow-right ml-2"></i></button>
+            </div>
+        </div>
+    </div>
+<!-- Slide 26: MCQ Question 1 -->
+    <div class="slide" id="slide26">
         <div class="container">
             <div class="header">
                 <h1>Knowledge Assessment</h1>
@@ -2099,7 +2357,7 @@ $courseYear = '2025';
                     <div class="nav-buttons">
                         <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                             Previous</button>
-                        <button id="nextBtn1" class="btn" data-on-click="showSlide(20)" style="display: none;">Next Question
+                        <button id="nextBtn1" class="btn" data-on-click="showSlide(23)" style="display: none;">Next Question
                             <i class="fas fa-arrow-right"></i></button>
                     </div>
                 </div>
@@ -2107,8 +2365,8 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 20: MCQ Question 2 -->
-    <div class="slide" id="slide20">
+    <!-- Slide 27: MCQ Question 2 -->
+    <div class="slide" id="slide27">
         <div class="container">
             <div class="header">
                 <h1>Knowledge Assessment</h1>
@@ -2152,7 +2410,7 @@ $courseYear = '2025';
                     <div class="nav-buttons">
                         <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                             Previous</button>
-                        <button id="nextBtn2" class="btn" data-on-click="showSlide(21)" style="display: none;">Next Question
+                        <button id="nextBtn2" class="btn" data-on-click="showSlide(24)" style="display: none;">Next Question
                             <i class="fas fa-arrow-right"></i></button>
                     </div>
                 </div>
@@ -2160,8 +2418,8 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 21: MCQ Question 3 -->
-    <div class="slide" id="slide21">
+    <!-- Slide 28: MCQ Question 3 -->
+    <div class="slide" id="slide28">
         <div class="container">
             <div class="header">
                 <h1>Knowledge Assessment</h1>
@@ -2205,7 +2463,7 @@ $courseYear = '2025';
                     <div class="nav-buttons">
                         <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                             Previous</button>
-                        <button id="nextBtn3" class="btn" data-on-click="showSlide(22)" style="display: none;">Next Question
+                        <button id="nextBtn3" class="btn" data-on-click="showSlide(25)" style="display: none;">Next Question
                             <i class="fas fa-arrow-right"></i></button>
                     </div>
                 </div>
@@ -2213,8 +2471,8 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 22: MCQ Question 4 -->
-    <div class="slide" id="slide22">
+    <!-- Slide 29: MCQ Question 4 -->
+    <div class="slide" id="slide29">
         <div class="container">
             <div class="header">
                 <h1>Knowledge Assessment</h1>
@@ -2258,7 +2516,7 @@ $courseYear = '2025';
                     <div class="nav-buttons">
                         <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                             Previous</button>
-                        <button id="nextBtn4" class="btn" data-on-click="showSlide(23)" style="display: none;">Next Question
+                        <button id="nextBtn4" class="btn" data-on-click="showSlide(26)" style="display: none;">Next Question
                             <i class="fas fa-arrow-right"></i></button>
                     </div>
                 </div>
@@ -2266,8 +2524,8 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 23: MCQ Question 5 -->
-    <div class="slide" id="slide23">
+    <!-- Slide 30: MCQ Question 5 -->
+    <div class="slide" id="slide30">
         <div class="container">
             <div class="header">
                 <h1>Knowledge Assessment</h1>
@@ -2311,7 +2569,7 @@ $courseYear = '2025';
                     <div class="nav-buttons">
                         <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                             Previous</button>
-                        <button id="nextBtn5" class="btn" data-on-click="showSlide(24)" style="display: none;">Complete
+                        <button id="nextBtn5" class="btn" data-on-click="showSlide(27)" style="display: none;">Complete
                             Assessment <i class="fas fa-arrow-right"></i></button>
                     </div>
                 </div>
@@ -2319,9 +2577,9 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 24: Course Completion -->
-    <!-- Slide 24: Completion -->
-    <div class="slide" id="slide24">
+    <!-- Slide 31: Course Completion -->
+    <!-- Slide 31: Completion -->
+    <div class="slide" id="slide31">
         <div class="container">
             <div class="header">
                 <h1>Course Completed!</h1>
@@ -2371,7 +2629,7 @@ $courseYear = '2025';
     </div>
 
     <script nonce="<?php echo $cspNonce; ?>">let currentSlide = 1;
-        const totalSlides = 24;
+        const totalSlides = 27;
 
         function selectQuizAnswer(element, selectedIndex, questionNumber) {
             const correctAnswers = [2, 2, 1, 1, 2]; // Correct answers (0-indexed): C, C, B, B, C

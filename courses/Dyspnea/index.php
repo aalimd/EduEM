@@ -714,59 +714,58 @@ $courseYear = '2025';
             color: #a78bfa !important;
             /* violet-400 */
         }
-    
+
         /* Dark Mode: Highlight Box Overrides */
         .dark-mode .highlight-box {
             background: rgba(30, 58, 138, 0.3);
             color: var(--text-main);
         }
-        
+
         .dark-mode .highlight-box.success {
             background: rgba(16, 185, 129, 0.2);
         }
-        
+
         .dark-mode .highlight-box.danger {
             background: rgba(239, 68, 68, 0.2);
         }
-        
+
         .dark-mode .highlight-box.warning {
             background: rgba(245, 158, 11, 0.2);
         }
-        
+
         /* Dark Mode: Text Color Overrides */
         .dark-mode .text-gray-600,
         .dark-mode .text-gray-700 {
             color: var(--text-muted) !important;
         }
-        
+
         .dark-mode .text-gray-800,
         .dark-mode .text-gray-900 {
             color: var(--text-main) !important;
         }
-        
+
         .dark-mode .card h3,
         .dark-mode .card h4,
         .dark-mode .icon-card h3 {
             color: var(--text-main);
         }
-        
+
         .dark-mode .quiz-option {
             background: var(--card-bg);
             border-color: var(--card-border);
             color: var(--text-main);
         }
-        
+
         .dark-mode .quiz-option .option-letter {
             background: rgba(96, 165, 250, 0.2);
             color: var(--primary);
         }
-        
+
         .dark-mode .quiz-explanation {
             background: rgba(30, 58, 138, 0.2);
             color: var(--text-main);
         }
-
-</style>
+    </style>
     <link rel="stylesheet" href="../../css/style.css">
     <link rel="stylesheet" href="../../css/course_style.css">
 
@@ -2037,8 +2036,6 @@ $courseYear = '2025';
             </div>
         </div>
 
-        <!-- Slides 12-20: Additional content slides (Pneumothorax, Anaphylaxis, Metabolic Acidosis, etc.) -->
-        <!-- For completeness, I'll add placeholders for the remaining slides -->
 
         <!-- Slide 12: Pneumothorax -->
         <div class="slide" id="slide12">
@@ -2330,8 +2327,10 @@ $courseYear = '2025';
                         most likely diagnosis?</p>
                     <div class="quiz-options opacity-100 transition-opacity duration-300">
                         <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 1)">A) COPD exacerbation</div>
-                        <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 1)">B) Acute heart failure</div>
-                        <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 1)">C) Pulmonary embolism</div>
+                        <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 1)">B) Acute heart failure
+                        </div>
+                        <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 1)">C) Pulmonary embolism
+                        </div>
                         <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 1)">D) Pneumonia</div>
                     </div>
                     <div id="quizExplanation1" class="quiz-explanation mt-6" style="display: none;">
@@ -2342,8 +2341,8 @@ $courseYear = '2025';
                     <div class="nav-buttons">
                         <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                             Previous</button>
-                        <button class="btn" data-on-click="nextSlide()" id="nextBtn1" style="display: none;">Next Question <i
-                                class="fas fa-arrow-right"></i></button>
+                        <button class="btn" data-on-click="nextSlide()" id="nextBtn1" style="display: none;">Next
+                            Question <i class="fas fa-arrow-right"></i></button>
                     </div>
                 </div>
             </div>
@@ -2362,7 +2361,8 @@ $courseYear = '2025';
                         dyspnea. She has tachycardia and hypoxemia. Wells score is 6. What is the most appropriate next
                         step?</p>
                     <div class="quiz-options opacity-100 transition-opacity duration-300">
-                        <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 2)">A) CT pulmonary angiogram</div>
+                        <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 2)">A) CT pulmonary angiogram
+                        </div>
                         <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 2)">B) D-dimer testing</div>
                         <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 2)">C) Echocardiogram</div>
                         <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 2)">D) Bronchoscopy</div>
@@ -2375,8 +2375,8 @@ $courseYear = '2025';
                     <div class="nav-buttons">
                         <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                             Previous</button>
-                        <button class="btn" data-on-click="nextSlide()" id="nextBtn2" style="display: none;">Next Question <i
-                                class="fas fa-arrow-right"></i></button>
+                        <button class="btn" data-on-click="nextSlide()" id="nextBtn2" style="display: none;">Next
+                            Question <i class="fas fa-arrow-right"></i></button>
                     </div>
                 </div>
             </div>
@@ -2394,12 +2394,15 @@ $courseYear = '2025';
                     <p class="text-lg mb-6">A 72-year-old male with known COPD presents with increased dyspnea, cough,
                         and green sputum. ABG shows pH 7.28, PaCO2 55 mmHg. What is the most appropriate management?</p>
                     <div class="quiz-options opacity-100 transition-opacity duration-300">
-                        <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 3)">A) Oral antibiotics only</div>
-                        <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 3)">B) Inhaled bronchodilators only
+                        <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 3)">A) Oral antibiotics only
+                        </div>
+                        <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 3)">B) Inhaled bronchodilators
+                            only
                         </div>
                         <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 3)">C) Systemic steroids +
                             antibiotics + bronchodilators</div>
-                        <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 3)">D) Immediate intubation</div>
+                        <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 3)">D) Immediate intubation
+                        </div>
                     </div>
                     <div id="quizExplanation3" class="quiz-explanation mt-6" style="display: none;">
                         <h4>Correct! Systemic steroids + antibiotics + bronchodilators</h4>
@@ -2410,8 +2413,8 @@ $courseYear = '2025';
                     <div class="nav-buttons">
                         <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                             Previous</button>
-                        <button class="btn" data-on-click="nextSlide()" id="nextBtn3" style="display: none;">Next Question <i
-                                class="fas fa-arrow-right"></i></button>
+                        <button class="btn" data-on-click="nextSlide()" id="nextBtn3" style="display: none;">Next
+                            Question <i class="fas fa-arrow-right"></i></button>
                     </div>
                 </div>
             </div>
@@ -2429,10 +2432,13 @@ $courseYear = '2025';
                     <p class="text-lg mb-6">A 35-year-old female presents with acute dyspnea after a long airplane
                         flight. She has unilateral leg swelling and tachycardia. What is the most likely diagnosis?</p>
                     <div class="quiz-options opacity-100 transition-opacity duration-300">
-                        <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 4)">A) Acute heart failure</div>
-                        <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 4)">B) Pulmonary embolism</div>
+                        <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 4)">A) Acute heart failure
+                        </div>
+                        <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 4)">B) Pulmonary embolism
+                        </div>
                         <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 4)">C) Pneumonia</div>
-                        <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 4)">D) Asthma exacerbation</div>
+                        <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 4)">D) Asthma exacerbation
+                        </div>
                     </div>
                     <div id="quizExplanation4" class="quiz-explanation mt-6" style="display: none;">
                         <h4>Correct! Pulmonary embolism</h4>
@@ -2442,8 +2448,8 @@ $courseYear = '2025';
                     <div class="nav-buttons">
                         <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                             Previous</button>
-                        <button class="btn" data-on-click="nextSlide()" id="nextBtn4" style="display: none;">Next Question <i
-                                class="fas fa-arrow-right"></i></button>
+                        <button class="btn" data-on-click="nextSlide()" id="nextBtn4" style="display: none;">Next
+                            Question <i class="fas fa-arrow-right"></i></button>
                     </div>
                 </div>
             </div>
@@ -2461,9 +2467,11 @@ $courseYear = '2025';
                     <p class="text-lg mb-6">A 25-year-old male presents with sudden chest pain and dyspnea after SCUBA
                         diving. He has decreased breath sounds on the right. What is the most likely diagnosis?</p>
                     <div class="quiz-options opacity-100 transition-opacity duration-300">
-                        <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 5)">A) Myocardial infarction</div>
+                        <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 5)">A) Myocardial infarction
+                        </div>
                         <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 5)">B) Pneumothorax</div>
-                        <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 5)">C) Pulmonary embolism</div>
+                        <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 5)">C) Pulmonary embolism
+                        </div>
                         <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 5)">D) Aortic dissection</div>
                     </div>
                     <div id="quizExplanation5" class="quiz-explanation mt-6" style="display: none;">
@@ -2474,7 +2482,8 @@ $courseYear = '2025';
                     <div class="nav-buttons">
                         <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                             Previous</button>
-                        <button class="btn" data-on-click="nextSlide()" id="nextBtn5" style="display: none;">Complete Course
+                        <button class="btn" data-on-click="nextSlide()" id="nextBtn5" style="display: none;">Complete
+                            Course
                             <i class="fas fa-trophy"></i></button>
                     </div>
                 </div>

@@ -1373,9 +1373,252 @@ $courseYear = '2025';
             </div>
         </div>
     </div>
-
-    <!-- Slide 15: MCQ 1 -->
+    <!-- Slide 15: Brainstem Reflexes -->
     <div class="slide" id="slide15">
+        <div class="container">
+            <div class="header">
+                <h1>Neurological Exam Pearls</h1>
+                <p>Testing Brainstem Reflexes in the Comatose Patient</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Localizing the Lesion</h2>
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="bg-blue-50 p-6 rounded-lg">
+                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-eye mr-2"></i>Pupillary Response</h3>
+                        <ul class="space-y-2 text-sm text-gray-700">
+                            <li><strong>• Pinpoint:</strong> Opiates, pontine lesion</li>
+                            <li><strong>• Dilated & Fixed:</strong> Severe anoxia, anticholinergics</li>
+                            <li><strong>• Unilateral Fixed Dilated:</strong> Uncal herniation (CN III compression)</li>
+                            <li><strong>• Mid-position Fixed:</strong> Midbrain lesion</li>
+                        </ul>
+                    </div>
+                    <div class="bg-green-50 p-6 rounded-lg">
+                        <h3 class="font-bold text-xl mb-3 text-green-800"><i class="fas fa-sync mr-2"></i>Oculocephalic Reflex</h3>
+                        <p class="text-sm mb-2 text-gray-700">The "Doll's Eyes" maneuver. Only perform after clearing C-spine!</p>
+                        <ul class="space-y-2 text-sm text-gray-700">
+                            <li><strong>• Intact (Normal):</strong> Eyes move opposite to head turn. Brainstem is intact.</li>
+                            <li><strong>• Absent:</strong> Eyes move with the head (fixed). Brainstem injury or deep metabolic coma.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 16: Herniation Syndromes -->
+    <div class="slide" id="slide16">
+        <div class="container">
+            <div class="header">
+                <h1>Herniation Syndromes</h1>
+                <p>Recognizing Impending Collapse</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Signs of Increased ICP</h2>
+                <p class="mb-4 text-gray-700">Herniation is a life-threatening emergency caused by increased intracranial pressure forcing brain tissue through rigid intracranial compartments.</p>
+                <div class="grid grid-cols-2 gap-6 mb-6">
+                    <div class="bg-red-50 p-5 rounded-lg border border-red-200">
+                        <h3 class="font-bold text-red-800 mb-2">Uncal Herniation</h3>
+                        <p class="text-sm text-gray-700 mb-2">Medial temporal lobe pushes against tentorium.</p>
+                        <ul class="text-sm text-red-900 list-disc pl-4">
+                            <li>Ipsilateral "blown" pupil (CN III)</li>
+                            <li>Contralateral hemiparesis</li>
+                            <li>Progressive coma</li>
+                        </ul>
+                    </div>
+                    <div class="bg-purple-50 p-5 rounded-lg border border-purple-200">
+                        <h3 class="font-bold text-purple-800 mb-2">Central Herniation</h3>
+                        <p class="text-sm text-gray-700 mb-2">Downward displacement of diencephalon.</p>
+                        <ul class="text-sm text-purple-900 list-disc pl-4">
+                            <li>Progressive altered state (drowsy to coma)</li>
+                            <li>Small, reactive pupils initially</li>
+                            <li>Decorticate to decerebrate posturing</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="bg-yellow-50 p-4 rounded-lg border-l-4 border-yellow-500">
+                    <h4 class="font-bold text-yellow-800">Cushing's Triad</h4>
+                    <p class="text-sm text-yellow-900">Hypertension, Bradycardia, Irregular Respirations. A late and concerning sign of impending death from herniation.</p>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 17: Toxicological Causes -->
+    <div class="slide" id="slide17">
+        <div class="container">
+            <div class="header">
+                <h1>Toxicological Causes of Coma</h1>
+                <p>Common Toxidromes</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">The Poisoned Patient</h2>
+                <div class="grid grid-cols-3 gap-4 mb-6">
+                    <div class="bg-white p-4 shadow rounded-lg border-t-4 border-blue-500">
+                        <h3 class="font-bold text-blue-800"><i class="fas fa-pills mr-2"></i>Opioids</h3>
+                        <ul class="text-sm mt-2 text-gray-600">
+                            <li>Pinpoint pupils</li>
+                            <li>Respiratory depression</li>
+                            <li>Decreased bowel sounds</li>
+                            <li><strong>Antidote:</strong> Naloxone</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-4 shadow rounded-lg border-t-4 border-green-500">
+                        <h3 class="font-bold text-green-800"><i class="fas fa-wine-bottle mr-2"></i>Sedative-Hypnotics</h3>
+                        <ul class="text-sm mt-2 text-gray-600">
+                            <li>Normal pupils/sluggish</li>
+                            <li>Respiratory depression</li>
+                            <li>Hypotension</li>
+                            <li>Benozos/Barbiturates</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-4 shadow rounded-lg border-t-4 border-red-500">
+                        <h3 class="font-bold text-red-800"><i class="fas fa-skull-crossbones mr-2"></i>Cholinergics</h3>
+                        <ul class="text-sm mt-2 text-gray-600">
+                            <li>Seizures/Coma</li>
+                            <li>SLUDGE syndrome</li>
+                            <li>Organophosphates</li>
+                            <li><strong>Antidote:</strong> Atropine</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 18: Environmental Causes -->
+    <div class="slide" id="slide18">
+        <div class="container">
+            <div class="header">
+                <h1>Environmental Causes</h1>
+                <p>Temperature Extremes & Hypoxia</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Thermal & Asphyxial Coma</h2>
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="bg-blue-50 border-l-4 border-blue-500 p-5 rounded-lg">
+                        <h3 class="font-bold text-blue-800 mb-2"><i class="fas fa-snowflake mr-2"></i>Severe Hypothermia</h3>
+                        <p class="text-sm text-gray-700">Core temp &lt; 28°C.</p>
+                        <ul class="list-disc pl-5 mt-2 text-sm text-gray-700">
+                            <li>Loss of pupillary, corneal, and gag reflexes</li>
+                            <li>Patient appears clinically dead</li>
+                            <li>"No one is dead until they are warm and dead"</li>
+                            <li>Active internal core rewarming required</li>
+                        </ul>
+                    </div>
+                    <div class="bg-red-50 border-l-4 border-red-500 p-5 rounded-lg">
+                        <h3 class="font-bold text-red-800 mb-2"><i class="fas fa-fire mr-2"></i>Heat Stroke</h3>
+                        <p class="text-sm text-gray-700">Core temp &gt; 40°C with CNS dysfunction.</p>
+                        <ul class="list-disc pl-5 mt-2 text-sm text-gray-700">
+                            <li>Delirium, seizures, or coma</li>
+                            <li>Stop cooling once temp reaches 39°C to prevent overshoot</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 19: Structural vs Non-Structural -->
+    <div class="slide" id="slide19">
+        <div class="container">
+            <div class="header">
+                <h1>Structural vs Non-Structural</h1>
+                <p>Differentiating the Cause of Coma</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Clinical Differentiation</h2>
+                <div class="overflow-x-auto mb-6">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-100">
+                                <th class="p-3 border">Feature</th>
+                                <th class="p-3 border">Structural (Toxic/Metabolic)</th>
+                                <th class="p-3 border">Non-Structural</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="p-3 border font-bold">Onset</td>
+                                <td class="p-3 border">Gradual (usually)</td>
+                                <td class="p-3 border">Sudden</td>
+                            </tr>
+                            <tr class="bg-gray-50">
+                                <td class="p-3 border font-bold">Motor Signs</td>
+                                <td class="p-3 border">Symmetric</td>
+                                <td class="p-3 border">Asymmetric (Focal)</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 border font-bold">Pupils</td>
+                                <td class="p-3 border">Reactive, Symmetric</td>
+                                <td class="p-3 border">Assymetric, Unreactive</td>
+                            </tr>
+                            <tr class="bg-gray-50">
+                                <td class="p-3 border font-bold">Respiration</td>
+                                <td class="p-3 border">Hypo/Hyperventilation</td>
+                                <td class="p-3 border">Cheyne-Stokes or Ataxic</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 20: Post-Resuscitation Coma -->
+    <div class="slide" id="slide20">
+        <div class="container">
+            <div class="header">
+                <h1>Post-Resuscitation Coma</h1>
+                <p>Targeted Temperature Management</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">After Cardiac Arrest</h2>
+                <div class="bg-blue-50 p-6 rounded-lg mb-6">
+                    <h3 class="font-bold text-blue-800 mb-2"><i class="fas fa-heartbeat mr-2"></i>Return of Spontaneous Circulation (ROSC)</h3>
+                    <p class="mb-4">Most patients who achieve ROSC after out-of-hospital cardiac arrest remain comatose due to global cerebral ischemia.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-white p-4 rounded border border-blue-200">
+                            <h4 class="font-bold text-blue-600">Targeted Temperature Management</h4>
+                            <p class="text-sm mt-1">Maintain core temp between 32°C and 36°C for 24 hours to reduce ischemic brain injury.</p>
+                        </div>
+                        <div class="bg-white p-4 rounded border border-blue-200">
+                            <h4 class="font-bold text-blue-600">Prognostication</h4>
+                            <p class="text-sm mt-1">Delayed until at least 72 hours post-arrest and after rewarming from TTM. Do not act prematurely!</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn" data-on-click="nextSlide()">Take the Quiz <i class="fas fa-question-circle"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Slide 21: MCQ 1 -->
+    <div class="slide" id="slide21">
         <div class="container">
             <div class="header">
                 <h1>Quiz Question 1</h1>
@@ -1413,8 +1656,8 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 16: MCQ 2 -->
-    <div class="slide" id="slide16">
+    <!-- Slide 22: MCQ 2 -->
+    <div class="slide" id="slide22">
         <div class="container">
             <div class="header">
                 <h1>Quiz Question 2</h1>
@@ -1452,8 +1695,8 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 17: MCQ 3 -->
-    <div class="slide" id="slide17">
+    <!-- Slide 23: MCQ 3 -->
+    <div class="slide" id="slide23">
         <div class="container">
             <div class="header">
                 <h1>Quiz Question 3</h1>
@@ -1492,8 +1735,8 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 18: MCQ 4 -->
-    <div class="slide" id="slide18">
+    <!-- Slide 24: MCQ 4 -->
+    <div class="slide" id="slide24">
         <div class="container">
             <div class="header">
                 <h1>Quiz Question 4</h1>
@@ -1529,8 +1772,8 @@ $courseYear = '2025';
                     </div>
                 </div>
 
-                <!-- Slide 19: MCQ 5 -->
-                <div class="slide" id="slide19">
+                <!-- Slide 25: MCQ 5 -->
+                <div class="slide" id="slide25">
                     <div class="container">
                         <div class="header">
                             <h1>Quiz Question 5</h1>
@@ -1568,9 +1811,9 @@ $courseYear = '2025';
                     </div>
                 </div>
 
-                <!-- Slide 20: References & Completion -->
-                <!-- Slide 20: Completion -->
-                <div class="slide" id="slide20">
+                <!-- Slide 26: References & Completion -->
+                <!-- Slide 26: Completion -->
+                <div class="slide" id="slide26">
                     <div class="container">
                         <div class="header">
                             <h1>Course Completed!</h1>
@@ -1623,7 +1866,7 @@ $courseYear = '2025';
                 </div>
 
                 <script nonce="<?php echo $cspNonce; ?>">let currentSlide = 1;
-                    const totalSlides = 20;
+                    const totalSlides = 26;
                     // Individual MCQ Answer Function
                     function selectQuizAnswer(element, selectedIndex, questionNumber) {
                         // Correct answers for questions 1-5 (0-indexed: C, B, C, B, C)

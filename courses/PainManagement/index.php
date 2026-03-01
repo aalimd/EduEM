@@ -1612,8 +1612,217 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 15: Quiz Start -->
+    
+    <!-- Slide 15: Pain Mechanisms -->
     <div class="slide" id="slide15">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-project-diagram"></i> Pain Pathophysiology</h1>
+                <p>Nociceptive vs Neuropathic Mechanisms</p>
+            </div>
+            <div class="content">
+                <h2 class="nv-section-title">Understanding the Pain Type</h2>
+                <div class="grid-2">
+                    <div class="nv-icon-card border-l-4 border-l-red-500">
+                        <i class="fas fa-fire text-red-500"></i>
+                        <h3 class="font-bold text-xl mb-3">Nociceptive Pain</h3>
+                        <p class="text-lg">Arises from actual or threatened damage to non-neural tissue. Characterized as somatic (aching, sharp, localized) or visceral (cramping, dull, poorly localized).</p>
+                        <p class="text-sm text-gray-600 mt-2">Best treated with: NSAIDs, Acetaminophen, Opioids.</p>
+                    </div>
+                    <div class="nv-icon-card border-l-4 border-l-purple-500">
+                        <i class="fas fa-bolt text-purple-500"></i>
+                        <h3 class="font-bold text-xl mb-3">Neuropathic Pain</h3>
+                        <p class="text-lg">Caused by a lesion or disease of the somatosensory nervous system. Characterized by burning, shooting, or electrical sensations.</p>
+                        <p class="text-sm text-gray-600 mt-2">Best treated with: SNRIs, TCAs, Gabapentinoids, Ketamine.</p>
+                    </div>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 16: NSAIDs vs Acetaminophen -->
+    <div class="slide" id="slide16">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-pills"></i> Foundation Analgesics</h1>
+                <p>NSAIDs vs Acetaminophen</p>
+            </div>
+            <div class="content">
+                <h2 class="nv-section-title">Synergistic Mechanism of Action</h2>
+                <p class="text-lg mb-4">Combining an NSAID with Acetaminophen provides analgesia equivalent to weak opioids (like codeine or tramadol) without the side effects.</p>
+                <div class="grid-2">
+                    <div class="nv-card">
+                        <h3 class="font-bold text-xl mb-3 text-primary">NSAIDs (e.g., Ibuprofen, Toradol)</h3>
+                        <ul class="list-disc pl-5 text-lg space-y-2">
+                            <li><strong>Mechanism:</strong> Inhibits peripheral COX enzymes, reducing prostaglandin synthesis at the injury site.</li>
+                            <li><strong>Benefit:</strong> Anti-inflammatory and analgesic.</li>
+                            <li><strong>Risk:</strong> GI bleeding, renal impairment (reduces afferent arteriolar blood flow).</li>
+                        </ul>
+                    </div>
+                    <div class="nv-card">
+                        <h3 class="font-bold text-xl mb-3 text-primary">Acetaminophen (Paracetamol)</h3>
+                        <ul class="list-disc pl-5 text-lg space-y-2">
+                            <li><strong>Mechanism:</strong> Primarily central COX inhibition. Minimal peripheral anti-inflammatory effect.</li>
+                            <li><strong>Benefit:</strong> Very safe GI and renal profile. Excellent antipyretic.</li>
+                            <li><strong>Risk:</strong> Hepatotoxicity in overdose (max 4g/day, lower in severe liver disease).</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 17: Equianalgesic Dosing -->
+    <div class="slide" id="slide17">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-exchange-alt"></i> Opioid Conversion</h1>
+                <p>Equianalgesic Dosing Principles</p>
+            </div>
+            <div class="content">
+                <h2 class="nv-section-title">Understanding Morphine Milligram Equivalents (MME)</h2>
+                <div class="bg-gray-50 p-6 rounded-lg mb-6 border border-gray-200">
+                    <h3 class="font-bold text-lg text-gray-800 mb-2">Standard Parenteral (IV) Equivalents:</h3>
+                    <table class="w-full text-left text-lg">
+                        <tr class="border-b border-gray-300">
+                            <th class="py-2">Opioid</th>
+                            <th class="py-2">IV Dose Equivalent</th>
+                            <th class="py-2">PO Dose Equivalent</th>
+                        </tr>
+                        <tr class="border-b border-gray-200">
+                            <td class="py-2">Morphine</td>
+                            <td class="py-2">10 mg</td>
+                            <td class="py-2">30 mg</td>
+                        </tr>
+                        <tr class="border-b border-gray-200">
+                            <td class="py-2">Hydromorphone (Dilaudid)</td>
+                            <td class="py-2">1.5 mg</td>
+                            <td class="py-2">7.5 mg</td>
+                        </tr>
+                        <tr>
+                            <td class="py-2">Fentanyl</td>
+                            <td class="py-2">100 mcg (0.1 mg)</td>
+                            <td class="py-2">N/A (Use patch)</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="highlight-box warning">
+                    <strong>Clinical Pearl:</strong> Hydromorphone is ~7 times stronger than Morphine IV. Giving 2 mg of IV Dilaudid is roughly equivalent to giving 15 mg of IV Morphine. Adjust doses carefully!
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 18: Sub-dissociative Ketamine -->
+    <div class="slide" id="slide18">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-vial"></i> Ketamine</h1>
+                <p>Sub-Dissociative Dosing (SDK)</p>
+            </div>
+            <div class="content">
+                <h2 class="nv-section-title">NMDA Receptor Antagonism</h2>
+                <div class="grid-2 mb-4">
+                    <div class="nv-card">
+                        <h3 class="font-bold text-xl mb-3 text-secondary">SDK Protocol</h3>
+                        <p class="text-lg"><strong>Dose:</strong> 0.1 - 0.3 mg/kg IV.</p>
+                        <p class="text-lg mt-2">Given ideally as a short infusion over 15 minutes to minimize dysphoria. At this dose, it provides profound analgesia without loss of consciousness or airway reflexes.</p>
+                    </div>
+                    <div class="nv-card border-l-4 border-l-red-500">
+                        <h3 class="font-bold text-xl mb-3 text-red-500">Side Effects</h3>
+                        <ul class="list-disc pl-5 text-lg space-y-1 text-gray-700">
+                            <li>Dysphoria or "Emergence phenomenon".</li>
+                            <li>Tachycardia and Hypertension (sympathomimetic).</li>
+                            <li>Nystagmus and dizziness.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="highlight-box">
+                    <strong>Synergy:</strong> SDK is excellent for opioid-tolerant patients or undifferentiated severe pain. It prevents opiate-induced hyperalgesia by blocking the NMDA wind-up phenomenon.
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 19: Regional Anesthesia -->
+    <div class="slide" id="slide19">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-wave-square"></i> Regional Blocks</h1>
+                <p>Ultrasound Guided Nerve Blocks</p>
+            </div>
+            <div class="content">
+                <h2 class="nv-section-title">Targeted Non-Systemic Pain Relief</h2>
+                <div class="grid-2 mb-6">
+                    <div class="nv-icon-card">
+                        <i class="fas fa-image text-blue-500"></i>
+                        <h3 class="font-bold text-xl mb-3">Fascia Iliaca Block</h3>
+                        <p class="text-lg">Gold standard for hip fractures. Injects large volume of local anesthetic beneath the fascia iliaca to block the femoral, obturator, and lateral femoral cutaneous nerves.</p>
+                    </div>
+                    <div class="nv-icon-card">
+                        <i class="fas fa-shield-virus text-green-500"></i>
+                        <h3 class="font-bold text-xl mb-3">LAST Toxicity</h3>
+                        <p class="text-lg"><strong>Local Anesthetic Systemic Toxicity:</strong> A rare but fatal complication if injected into a blood vessel. Presents with perioral numbness, tinnitus, seizures, and cardiovascular collapse.</p>
+                    </div>
+                </div>
+                <div class="highlight-box warning">
+                    <strong>Intralipid 20%:</strong> The antidote for LAST. It acts as a lipid sink, binding circulating local anesthetic (like Bupivacaine) and restoring cardiac function.
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 20: Geriatric Considerations -->
+    <div class="slide" id="slide20">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-blind"></i> Geriatric Analgesia</h1>
+                <p>Start Low, Go Slow</p>
+            </div>
+            <div class="content">
+                <h2 class="nv-section-title">Renal and Hepatic Clearance</h2>
+                <div class="grid-2">
+                    <div>
+                        <ul class="list-disc pl-5 text-lg space-y-3 text-gray-700">
+                            <li><strong>Morphine Avoidance:</strong> Morphine breaks down into active metabolites (M3G and M6G) which are renally cleared. In elderly patients with AKI or CKD, these accumulate and cause prolonged respiratory depression.</li>
+                            <li><strong>NSAID Caution:</strong> High risk of GI bleeds and precipitating renal failure. Avoid systemic NSAIDs if possible.</li>
+                            <li><strong>Preferred Opiates:</strong> Fentanyl or Hydromorphone (smaller doses) are preferred as their clearance is primarily hepatic and lacks active renally-cleared metabolites.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-blue-50 p-6 rounded-lg border border-blue-200 flex flex-col justify-center">
+                        <h3 class="font-bold text-blue-800 text-xl mb-2 text-center">Summary Rule</h3>
+                        <p class="text-lg text-blue-900 text-center italic">"For elderly patients, reduce initial opioid doses by 50%, increase the interval between doses, and maximize non-opioid multimodal therapies (especially Tylenol and local blocks)."</p>
+                    </div>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+<!-- Slide 21: Quiz Start -->
+    <div class="slide" id="slide21">
         <div class="container">
             <div class="header">
                 <h1><i class="fas fa-question-circle"></i> Knowledge Assessment</h1>
@@ -1640,8 +1849,8 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 16: Quiz Question 1 -->
-    <div class="slide" id="slide16">
+    <!-- Slide 22: Quiz Question 1 -->
+    <div class="slide" id="slide22">
         <div class="container">
             <div class="header">
                 <h1><i class="fas fa-question-circle"></i> Question 1</h1>
@@ -1687,8 +1896,8 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 17: Quiz Question 2 -->
-    <div class="slide" id="slide17">
+    <!-- Slide 23: Quiz Question 2 -->
+    <div class="slide" id="slide23">
         <div class="container">
             <div class="header">
                 <h1><i class="fas fa-question-circle"></i> Question 2</h1>
@@ -1734,8 +1943,8 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 18: Quiz Question 3 -->
-    <div class="slide" id="slide18">
+    <!-- Slide 24: Quiz Question 3 -->
+    <div class="slide" id="slide24">
         <div class="container">
             <div class="header">
                 <h1><i class="fas fa-question-circle"></i> Question 3</h1>
@@ -1781,8 +1990,8 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 19: Quiz Question 4 -->
-    <div class="slide" id="slide19">
+    <!-- Slide 25: Quiz Question 4 -->
+    <div class="slide" id="slide25">
         <div class="container">
             <div class="header">
                 <h1><i class="fas fa-question-circle"></i> Question 4</h1>
@@ -1829,8 +2038,8 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 20: Quiz Question 5 -->
-    <div class="slide" id="slide20">
+    <!-- Slide 26: Quiz Question 5 -->
+    <div class="slide" id="slide26">
         <div class="container">
             <div class="header">
                 <h1><i class="fas fa-question-circle"></i> Question 5</h1>
@@ -1877,8 +2086,8 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 21: Course Completion -->
-    <div class="slide" id="slide21">
+    <!-- Slide 27: Course Completion -->
+    <div class="slide" id="slide27">
         <div class="container">
             <div class="header">
                 <h1><i class="fas fa-trophy"></i> Course Completed!</h1>

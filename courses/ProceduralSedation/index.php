@@ -34,7 +34,6 @@ $courseYear = '2025';
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../../css/tailwind.min.css">
-    <link rel="stylesheet" href="../../assets/css/course-core-v2.css">
     <script nonce="<?php echo $cspNonce; ?>" src="../../assets/script.js?v=2.4"></script>
     <style>
         :root {
@@ -563,7 +562,8 @@ $courseYear = '2025';
                 </div>
                 <div class="nav-buttons mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Risk Strat <i class="fas fa-arrow-right"></i></button>
+                    <button class="btn" data-on-click="nextSlide()">Risk Strat <i
+                            class="fas fa-arrow-right"></i></button>
                 </div>
             </div>
         </div>
@@ -670,7 +670,8 @@ $courseYear = '2025';
                 </div>
                 <div class="nav-buttons mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Preparation <i class="fas fa-arrow-right"></i></button>
+                    <button class="btn" data-on-click="nextSlide()">Preparation <i
+                            class="fas fa-arrow-right"></i></button>
                 </div>
             </div>
         </div>
@@ -705,7 +706,8 @@ $courseYear = '2025';
                 </div>
                 <div class="nav-buttons mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Drug Selection <i class="fas fa-arrow-right"></i></button>
+                    <button class="btn" data-on-click="nextSlide()">Drug Selection <i
+                            class="fas fa-arrow-right"></i></button>
                 </div>
             </div>
         </div>
@@ -813,7 +815,8 @@ $courseYear = '2025';
                 </div>
                 <div class="nav-buttons mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Etomidate <i class="fas fa-arrow-right"></i></button>
+                    <button class="btn" data-on-click="nextSlide()">Etomidate <i
+                            class="fas fa-arrow-right"></i></button>
                 </div>
             </div>
         </div>
@@ -851,7 +854,8 @@ $courseYear = '2025';
                 </div>
                 <div class="nav-buttons mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Balanced Trio <i class="fas fa-arrow-right"></i></button>
+                    <button class="btn" data-on-click="nextSlide()">Balanced Trio <i
+                            class="fas fa-arrow-right"></i></button>
                 </div>
             </div>
         </div>
@@ -918,7 +922,8 @@ $courseYear = '2025';
                 </div>
                 <div class="nav-buttons mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Monitoring <i class="fas fa-arrow-right"></i></button>
+                    <button class="btn" data-on-click="nextSlide()">Monitoring <i
+                            class="fas fa-arrow-right"></i></button>
                 </div>
             </div>
         </div>
@@ -951,7 +956,8 @@ $courseYear = '2025';
                 </div>
                 <div class="nav-buttons mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Capnography <i class="fas fa-arrow-right"></i></button>
+                    <button class="btn" data-on-click="nextSlide()">Capnography <i
+                            class="fas fa-arrow-right"></i></button>
                 </div>
             </div>
         </div>
@@ -984,7 +990,8 @@ $courseYear = '2025';
                 </div>
                 <div class="nav-buttons mt-4">
                     <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Complications <i class="fas fa-arrow-right"></i></button>
+                    <button class="btn" data-on-click="nextSlide()">Complications <i
+                            class="fas fa-arrow-right"></i></button>
                 </div>
             </div>
         </div>
@@ -1023,7 +1030,8 @@ $courseYear = '2025';
                 </div>
                 <div class="nav-buttons mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Laryngospasm <i class="fas fa-arrow-right"></i></button>
+                    <button class="btn" data-on-click="nextSlide()">Laryngospasm <i
+                            class="fas fa-arrow-right"></i></button>
                 </div>
             </div>
         </div>
@@ -1058,7 +1066,8 @@ $courseYear = '2025';
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Discharge <i class="fas fa-arrow-right"></i></button>
+                    <button class="btn" data-on-click="nextSlide()">Discharge <i
+                            class="fas fa-arrow-right"></i></button>
                 </div>
             </div>
         </div>
@@ -1127,7 +1136,8 @@ $courseYear = '2025';
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Final Quiz <i class="fas fa-arrow-right"></i></button>
+                    <button class="btn" data-on-click="nextSlide()">Final Quiz <i
+                            class="fas fa-arrow-right"></i></button>
                 </div>
             </div>
         </div>
