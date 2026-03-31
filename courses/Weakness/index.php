@@ -23,7 +23,7 @@ $courseTitle = 'Weakness Evaluation';
 $courseSubtitle = 'Clinical Assessment & Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -1097,7 +1097,7 @@ $courseYear = '2025';
                                     <li>• Assess gag reflex (bulbar involvement)</li>
                                     <li>• Check negative inspiratory force (NIF)</li>
                                     <li>• Monitor respiratory rate and pattern</li>
-                                    <li>• Early intubation if VC < 15-20 mL/kg</li>
+                                    <li>• Early intubation if VC &lt; 15-20 mL/kg</li>
                                 </ul>
                             </div>
                             <div class="card">
@@ -1524,7 +1524,9 @@ $courseYear = '2025';
                                 Disease-Specific Treatments</h4>
                             <ul class="text-sm space-y-2" style="list-style: none; padding: 0;">
                                 <li>• <strong>GBS:</strong> IVIG 0.4g/kg/day × 5 days OR plasma exchange</li>
-                                <li>• <strong>Myasthenic crisis:</strong> Pyridostigmine + IVIG/PEX + supportive care
+                                <li>• <strong>Myasthenic crisis:</strong> ICU-level respiratory support plus IVIG or
+                                    plasma exchange; adjust cholinesterase inhibitors based on airway secretions and
+                                    ventilation status
                                 </li>
                                 <li>• <strong>Botulism:</strong> Equine antitoxin + supportive care</li>
                                 <li>• <strong>Tick paralysis:</strong> Tick removal (often curative)</li>
@@ -1702,7 +1704,7 @@ $courseYear = '2025';
                             <div class="icon-card">
                                 <i class="fas fa-lungs"></i>
                                 <h3 class="font-bold mb-2">Ventilatory Support</h3>
-                                <p class="text-sm">NIV, intubation when FVC <15-20 mL/kg</p>
+                                <p class="text-sm">NIV, intubation when FVC &lt;15-20 mL/kg</p>
                             </div>
                             <div class="icon-card">
                                 <i class="fas fa-heartbeat"></i>
@@ -2497,7 +2499,7 @@ $courseYear = '2025';
         }
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         function resetPresentation() {

@@ -23,7 +23,7 @@ $courseTitle = 'Sore Throat Management';
 $courseSubtitle = 'Evaluation & Treatment in Emergency Medicine';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -903,7 +903,7 @@ $courseYear = '2025';
                         <i class="fas fa-clock text-blue-500"></i>
                         <h3 class="font-bold text-lg mb-3">Onset & Duration</h3>
                         <ul class="text-sm space-y-1">
-                            <li>• Acute (< 1 week) vs chronic</li>
+                            <li>• Acute (&lt; 1 week) vs chronic</li>
                             <li>• Associated URI symptoms</li>
                             <li>• Fever pattern</li>
                             <li>• Voice changes</li>
@@ -977,11 +977,11 @@ $courseYear = '2025';
                 <p>Appropriate Use of Laboratory Tests</p>
             </div>
             <div class="content">
-                <h2 class="section-title">Centor Criteria for Strep Testing</h2>
+                <h2 class="section-title">Modified Centor/McIsaac for Strep Testing</h2>
                 <div class="grid-2">
                     <div class="icon-card">
                         <i class="fas fa-check-circle text-green-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Test if ≥2 Criteria Present</h3>
+                        <h3 class="font-bold text-lg mb-3">Use Score to Guide Testing</h3>
                         <ul class="text-sm space-y-1">
                             <li>• Tonsillar exudate</li>
                             <li>• Tender anterior cervical nodes</li>
@@ -1061,20 +1061,21 @@ $courseYear = '2025';
                 <div class="grid-2">
                     <div class="icon-card">
                         <i class="fas fa-search text-blue-500"></i>
-                        <h3 class="font-bold text-lg mb-3">Clinical Diagnosis</h3>
+                        <h3 class="font-bold text-lg mb-3">Clinical Features Raising Suspicion</h3>
                         <ul class="text-sm space-y-1">
                             <li>• Sudden onset sore throat</li>
                             <li>• Fever >101°F</li>
                             <li>• Tender anterior cervical nodes</li>
                             <li>• Tonsillar exudate/petechiae</li>
+                            <li>• Confirm with RADT/culture unless clear viral features predominate</li>
                         </ul>
                     </div>
                     <div class="icon-card">
                         <i class="fas fa-syringe text-green-500"></i>
                         <h3 class="font-bold text-lg mb-3">Treatment</h3>
                         <ul class="text-sm space-y-1">
-                            <li>• Penicillin V 500mg PO q8h ×10 days</li>
-                            <li>• Amoxicillin 500mg PO q8h ×10 days</li>
+                            <li>• Penicillin V 500mg PO BID-TID ×10 days</li>
+                            <li>• Amoxicillin 500mg PO BID ×10 days (or 1000mg once daily)</li>
                             <li>• Azithromycin if penicillin allergic</li>
                             <li>• Complete full course</li>
                         </ul>
@@ -1747,8 +1748,8 @@ $courseYear = '2025';
                     <div class="bg-blue-50 p-4 rounded-lg">
                         <h4 class="font-bold text-blue-800">Sore Throat Guidelines</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• Centor Criteria for Strep Pharyngitis</li>
-                            <li>• IDSA Pharyngitis Guidelines (2012)</li>
+                            <li>• Modified Centor/McIsaac approach for testing</li>
+                            <li>• CDC Group A Strep clinical guidance</li>
                             <li>• Antibiotic Stewardship Principles</li>
                         </ul>
                     </div>
@@ -1974,7 +1975,7 @@ $courseYear = '2025';
         }
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         function resetPresentation() {

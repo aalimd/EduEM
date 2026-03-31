@@ -23,7 +23,7 @@ $courseTitle = 'Patient Monitoring';
 $courseSubtitle = 'Essential Parameters & Clinical Applications';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -1411,7 +1411,7 @@ $courseYear = '2025';
                         <ul class="space-y-3" style="list-style: none; padding: 0;">
                             <li>✓ Perform accurate vital sign assessment</li>
                             <li>✓ Interpret cardiac monitor waveforms</li>
-                            <li>✓ Manage central venous pressure monitoring</li>
+                            <li>✓ Interpret invasive hemodynamics and alarm burden safely</li>
                             <li>✓ Apply capnography in clinical decision-making</li>
                         </ul>
                     </div>
@@ -1440,7 +1440,7 @@ $courseYear = '2025';
                         <ul class="space-y-3" style="list-style: none; padding: 0;">
                             <li>• <strong>Normal:</strong>36.5-37.5°C (97.7-99.5°F)</li>
                             <li>• <strong>Hypothermia:</strong>
-                                < 36°C</li>
+                                &lt; 36°C</li>
                             <li>• <strong>Fever:</strong>>38°C</li>
                             <li>• <strong>Monitoring:</strong>Continuous in critical patients</li>
                         </ul>
@@ -1451,10 +1451,10 @@ $courseYear = '2025';
                         </h3>
                         <ul class="space-y-3" style="list-style: none; padding: 0;">
                             <li>• <strong>Normal:</strong>
-                                < 120/80 mmHg</li>
+                                &lt; 120/80 mmHg</li>
                             <li>• <strong>Hypertension:</strong>>140/90 mmHg</li>
                             <li>• <strong>Hypotension:</strong>
-                                < 90/60 mmHg</li>
+                                &lt; 90/60 mmHg</li>
                             <li>• <strong>Mean Arterial Pressure:</strong>>65 mmHg</li>
                         </ul>
                     </div>
@@ -1663,9 +1663,9 @@ $courseYear = '2025';
                             <li>• <strong>Adult:</strong>0.5-1.0 mL/kg/hour</li>
                             <li>• <strong>Minimum:</strong>30 mL/hour</li>
                             <li>• <strong>Oliguria:</strong>
-                                < 0.5 mL/kg/hour</li>
+                                &lt; 0.5 mL/kg/hour</li>
                             <li>• <strong>Anuria:</strong>
-                                < 100 mL/24 hours</li>
+                                &lt; 100 mL/24 hours</li>
                         </ul>
                     </div>
                     <div class="card">
@@ -1706,7 +1706,7 @@ $courseYear = '2025';
             <div class="header">
                 <h1><i class="fas fa-heartbeat"></i>Central Venous
                     Pressure Monitoring</h1>
-                <p>CVP Assessment & Interpretation</p>
+                <p>CVP in Context</p>
             </div>
             <div class="content">
                 <h2 class="section-title">CVP Measurement & Clinical Use
@@ -1718,16 +1718,10 @@ $courseYear = '2025';
                             Values & Ranges
                         </h3>
                         <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Normal CVP:</strong>2-6 mmHg
-                            </li>
-                            <li>• <strong>Low CVP (< 2 mmHg):</strong>
-                                        Hypovolemia</li>
-                            <li>• <strong>High CVP (> 10
-                                    mmHg):</strong>Fluid overload,
-                                cardiac failure</li>
-                            <li>• <strong>Waveforms:</strong>A,
-                                C,
-                                V waves assessment</li>
+                            <li>• <strong>Typical CVP:</strong> 2-6 mmHg in a spontaneously breathing adult</li>
+                            <li>• <strong>Low or high values are nonspecific:</strong> Ventilation, PEEP, RV function, intra-abdominal pressure, and catheter leveling all matter</li>
+                            <li>• <strong>Waveforms:</strong> A, C, and V waves plus respiratory variation</li>
+                            <li>• <strong>Trend quality:</strong> Check waveform fidelity before trusting the number</li>
                         </ul>
                     </div>
                     <div class="card">
@@ -1736,17 +1730,10 @@ $courseYear = '2025';
                             Applications
                         </h3>
                         <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Fluid status:</strong>Guide
-                                fluid resuscitation</li>
-                            <li>• <strong>Cardiac
-                                    function:</strong>Assess right heart
-                                preload</li>
-                            <li>• <strong>Pericardial
-                                    effusion:</strong>Detect tamponade
-                            </li>
-                            <li>• <strong>Trend
-                                    monitoring:</strong>Serial
-                                measurements</li>
+                            <li>• <strong>Trend monitoring:</strong> Follow right-sided filling pressure over time, not as a single snapshot</li>
+                            <li>• <strong>Shock assessment:</strong> One data point only; not a stand-alone fluid responsiveness test</li>
+                            <li>• <strong>RV/tamponade clues:</strong> Integrate with exam, echo, and ventilator settings</li>
+                            <li>• <strong>Multimodal monitoring:</strong> Pair with urine output, lactate, capillary refill, and bedside ultrasound</li>
                         </ul>
                     </div>
                 </div>
@@ -1755,11 +1742,9 @@ $courseYear = '2025';
                         <i class="fas fa-star" style="color: var(--warning);"></i>Clinical
                         Pearl
                     </h4>
-                    <p style="margin: 0;">CVP is a measure of right
-                        atrial pressure and reflects right ventricular
-                        preload. Always correlate with other clinical
-                        findings - a single CVP value is less useful
-                        than trends and overall clinical assessment.</p>
+                    <p style="margin: 0;">CVP estimates right atrial pressure, but static numbers alone do not predict
+                        fluid responsiveness well. Avoid giving or withholding fluid based on a single CVP value; dynamic
+                        measures and overall clinical context are safer.</p>
                 </div>
                 <div class="nav-buttons"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
                             class="fas fa-arrow-left"></i>Previous
@@ -1809,7 +1794,7 @@ $courseYear = '2025';
                         </h3>
                         <ul class="space-y-3" style="list-style: none; padding: 0;">
                             <li>• <strong>Hypoxemia:</strong>
-                                < 94% requires intervention</li>
+                                &lt; 94% requires intervention</li>
                             <li>• <strong>Supplemental
                                     oxygen:</strong>Titrate to
                                 maintain>94%</li>
@@ -1941,7 +1926,7 @@ $courseYear = '2025';
                         <ul class="space-y-3" style="list-style: none; padding: 0;">
                             <li>• <strong>Normal
                                     ICP:</strong>
-                                < 15 mmHg</li>
+                                &lt; 15 mmHg</li>
                             <li>• <strong>Elevated
                                     ICP:</strong>20-30 mmHg
                             </li>
@@ -1983,7 +1968,7 @@ $courseYear = '2025';
                     <p style="margin: 0;">ICP monitoring is
                         indicated in severe TBI with
                         abnormal CT scans. The goal is to
-                        maintain ICP < 20-25 mmHg and CPP>60
+                        maintain ICP &lt; 20-25 mmHg and CPP>60
                             mmHg. Always treat the cause
                             while managing ICP.</p>
                 </div>
@@ -2027,7 +2012,7 @@ $courseYear = '2025';
                                 anesthesia
                             </li>
                             <li>• <strong>
-                                    < 40:</strong>Deep
+                                    &lt; 40:</strong>Deep
                                         hypnosis/burst
                                         suppression</li>
                         </ul>
@@ -2202,7 +2187,7 @@ $courseYear = '2025';
                                 mmHg</li>
                             <li>• <strong>Low
                                     values:</strong>
-                                < 40 mmHg concerning</li>
+                                &lt; 40 mmHg concerning</li>
                             <li>•
                                 <strong>Applications:</strong>Neonatal
                                 care,
@@ -2504,7 +2489,7 @@ $courseYear = '2025';
                                 <strong>Silence
                                     time
                                     limits:</strong>
-                                < 2 minutes for critical</li>
+                                &lt; 2 minutes for critical</li>
                         </ul>
                     </div>
                     <div class="card">

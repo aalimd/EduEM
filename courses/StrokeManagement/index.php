@@ -23,7 +23,7 @@ $courseTitle = 'Acute Stroke Management';
 $courseSubtitle = 'Clinical Assessment & Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -761,7 +761,7 @@ $courseYear = '2025';
                     <div class="icon-card" data-on-click="showSlide(9)">
                         <i class="fas fa-syringe text-green-500"></i>
                         <h3 class="font-bold text-lg mb-1">Reperfusion</h3>
-                        <p class="text-sm text-gray-600">IV tPA/TNK, EVT criteria</p>
+                        <p class="text-sm text-gray-600">IV alteplase/tenecteplase, EVT criteria</p>
                     </div>
                     <div class="icon-card" data-on-click="showSlide(13)">
                         <i class="fas fa-heartbeat text-red-500"></i>
@@ -867,7 +867,7 @@ $courseYear = '2025';
             </div>
             <div class="content">
                 <div class="highlight-box warning">
-                    <p><strong>Definition:</strong> Neurological deficit lasting < 24h (typically < 1h) with <strong>
+                    <p><strong>Definition:</strong> Neurological deficit lasting &lt; 24h (typically &lt; 1h) with <strong>
                             NO</strong> acute infarction on imaging.</p>
                 </div>
                 <div class="grid-2">
@@ -1095,16 +1095,16 @@ $courseYear = '2025';
         <div class="container">
             <div class="header">
                 <h1><i class="fas fa-syringe"></i> IV Thrombolysis</h1>
-                <p>tPA / Tenecteplase</p>
+                <p>Alteplase or Tenecteplase</p>
             </div>
             <div class="content">
                 <div class="grid-2">
                     <div class="card border-l-4 border-green-500">
                         <h3 class="font-bold text-green-700 mb-2"><i class="fas fa-check mr-2"></i> Inclusion</h3>
                         <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• Ischemic stroke, LKW ≤ 4.5h</li>
-                            <li>• CT: no hemorrhage, no large core</li>
-                            <li>• BP < 185/110 before bolus</li>
+                            <li>• Disabling ischemic stroke, LKW ≤ 4.5h</li>
+                            <li>• NCCT excludes hemorrhage; advanced imaging not required for standard 4.5h disabling stroke</li>
+                            <li>• BP &lt; 185/110 before bolus</li>
                         </ul>
                     </div>
                     <div class="card border-l-4 border-red-500">
@@ -1112,14 +1112,15 @@ $courseYear = '2025';
                         </h3>
                         <ul class="text-sm space-y-1 text-gray-700">
                             <li>• ICH, SAH, recent intracranial surgery</li>
-                            <li>• Platelets <100k, INR>1.7, DOAC within 48h (unless reversed)</li>
-                            <li>• Glucose <50 mg/dL (treat first)</li>
+                            <li>• Platelets &lt;100k, INR &gt; 1.7, recent DOAC exposure without reassuring labs or confirmed reversal</li>
+                            <li>• Glucose &lt;50 mg/dL (treat first)</li>
+                            <li>• Non-disabling deficits often favor dual antiplatelet therapy instead of IV thrombolysis</li>
                         </ul>
                     </div>
                 </div>
                 <div class="highlight-box">
                     <p><strong>Dosing:</strong> Alteplase 0.9 mg/kg (max 90 mg, 10% bolus), Tenecteplase 0.25 mg/kg (max
-                        25 mg) IV bolus (where guideline-supported).</p>
+                        25 mg) IV bolus. Select unknown-onset or 4.5-9h patients may still qualify with advanced imaging.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1143,18 +1144,19 @@ $courseYear = '2025';
                     <div class="card border-l-4 border-blue-500">
                         <h3 class="font-bold text-blue-700 mb-2"><i class="fas fa-route mr-2"></i> Core Criteria</h3>
                         <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• LVO (ICA/M1) on CTA/MRA</li>
-                            <li>• NIHSS ≥ 6 (typical), disabling deficit</li>
-                            <li>• LKW ≤ 6h; up to 24h with perfusion/mismatch (DAWN/DEFUSE 3)</li>
+                            <li>• Anterior-circulation LVO remains the classic CTA/MRA target</li>
+                            <li>• Disabling deficit; NIHSS helps but is not the only gatekeeper</li>
+                            <li>• LKW ≤ 6h standard; up to 24h with mismatch imaging</li>
+                            <li>• Newer evidence also supports selected large-core and basilar-occlusion patients</li>
                         </ul>
                     </div>
                     <div class="card border-l-4 border-green-500">
                         <h3 class="font-bold text-green-700 mb-2"><i class="fas fa-hand-holding-heart mr-2"></i>
                             Workflow</h3>
                         <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• Parallel IV tPA if eligible</li>
-                            <li>• Transfer to thrombectomy-capable center if needed</li>
-                            <li>• Anesthesia: conscious sedation vs GA per team</li>
+                            <li>• Offer IV thrombolysis first if eligible, but do not delay thrombectomy</li>
+                            <li>• Direct or rapid transfer to an EVT-capable center based on the local stroke system</li>
+                            <li>• Anesthesia: conscious sedation vs GA per team; avoid hypotension</li>
                         </ul>
                     </div>
                 </div>
@@ -1178,25 +1180,25 @@ $courseYear = '2025';
             <div class="content">
                 <div class="grid-2">
                     <div class="card border-l-4 border-blue-500">
-                        <h3 class="font-bold text-blue-700 mb-2"><i class="fas fa-syringe mr-2"></i> If tPA/TNK planned
+                        <h3 class="font-bold text-blue-700 mb-2"><i class="fas fa-syringe mr-2"></i> If IV thrombolysis planned
                         </h3>
                         <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• Lower BP < 185/110 before bolus</li>
-                            <li>• Maintain < 180/105 for 24h</li>
+                            <li>• Lower BP &lt; 185/110 before bolus</li>
+                            <li>• Maintain BP &lt; 180/105 for 24h</li>
                             <li>• IV labetalol, nicardipine, clevidipine</li>
                         </ul>
                     </div>
                     <div class="card border-l-4 border-emerald-500">
-                        <h3 class="font-bold text-emerald-700 mb-2"><i class="fas fa-arrows-alt-v mr-2"></i> No
-                            reperfusion</h3>
+                        <h3 class="font-bold text-emerald-700 mb-2"><i class="fas fa-arrows-alt-v mr-2"></i> No IVT / ICH
+                        </h3>
                         <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• Permissive HTN up to 220/120 (ischemic)</li>
-                            <li>• Hemorrhagic: target SBP 140-160 (individualize)</li>
+                            <li>• Ischemic without reperfusion: permissive HTN up to 220/120 if no other indication to lower</li>
+                            <li>• Mild-moderate spontaneous ICH with SBP 150-220: target ~140, maintain 130-150, avoid &lt;130</li>
                         </ul>
                     </div>
                 </div>
                 <div class="highlight-box warning">
-                    <p><strong>Monitor closely:</strong> Neuro checks and BP q15-30 min during/after thrombolysis.</p>
+                    <p><strong>Monitor closely:</strong> Neuro checks and BP q15-30 min during/after thrombolysis. After EVT or complete reperfusion, intensive SBP lowering to &lt;140 has not improved outcomes and may be harmful.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1220,24 +1222,24 @@ $courseYear = '2025';
                     <div class="card border-l-4 border-red-500">
                         <h3 class="font-bold text-red-700 mb-2">Key Interventions</h3>
                         <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• <strong>BP Control:</strong> Aggressive! Target SBP 140 mmHg (INTERACT-2).</li>
+                            <li>• <strong>BP Control:</strong> For mild-moderate spontaneous ICH with SBP 150-220, early target ~140 and maintain 130-150.</li>
                             <li>• <strong>Head Elevate:</strong> 30 degrees to lower ICP.</li>
-                            <li>• <strong>Neurosurgery:</strong> Consult for evacuation vs EVD.</li>
+                            <li>• <strong>Neurosurgery:</strong> Consult early for evacuation vs EVD and neurocritical care.</li>
+                            <li>• <strong>VTE Prevention:</strong> IPC early; low-dose heparin/LMWH is usually delayed until repeat imaging shows stability.</li>
                         </ul>
                     </div>
                     <div class="card border-l-4 border-orange-500">
                         <h3 class="font-bold text-orange-700 mb-2">Reversal of Anticoagulation</h3>
                         <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• <strong>Warfarin:</strong> PCC (Kcentra) + Vitamin K.</li>
+                            <li>• <strong>Warfarin:</strong> 4-factor PCC + IV Vitamin K.</li>
                             <li>• <strong>Heparin:</strong> Protamine Sulfate.</li>
                             <li>• <strong>Dabigatran:</strong> Idarucizumab.</li>
-                            <li>• <strong>Xivaroban/Apixaban:</strong> Andexanet Alfa.</li>
+                            <li>• <strong>Rivaroxaban/Apixaban:</strong> Andexanet alfa is reasonable; 4-factor PCC may also be considered per local protocol.</li>
                         </ul>
                     </div>
                 </div>
                 <div class="highlight-box danger">
-                    <p><strong>Do NOT give antiplatelets</strong> or DVT prophylaxis (heparin) until imaging shows
-                        stability (usually 24-48h).</p>
+                    <p><strong>Do NOT start antiplatelets or chemoprophylaxis reflexively</strong> in acute ICH. Reversal, repeat imaging, and specialist-guided timing come first.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1262,9 +1264,9 @@ $courseYear = '2025';
                         <h3 class="font-bold text-purple-700 mb-2"><i class="fas fa-tablets mr-2"></i> Antiplatelets
                         </h3>
                         <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• No tPA: ASA 160-325 mg within 24h</li>
+                            <li>• No IV thrombolysis: ASA 160-325 mg within 24-48h</li>
                             <li>• Minor stroke/TIA: dual (ASA+clopidogrel) x21 days</li>
-                            <li>• After tPA: start antiplatelets ≥24h post-CT clear</li>
+                            <li>• After IV thrombolysis: start antiplatelets ≥24h after follow-up imaging excludes bleed</li>
                         </ul>
                     </div>
                     <div class="card border-l-4 border-indigo-500">
@@ -1525,7 +1527,7 @@ $courseYear = '2025';
                         <li><i class="fas fa-check-circle text-green-500"></i> Antithrombotic Rx (Antiplatelet or
                             Anticoag)</li>
                         <li><i class="fas fa-check-circle text-green-500"></i> Statin (High intensity)</li>
-                        <li><i class="fas fa-check-circle text-green-500"></i> BP Meds (Goal < 130/80)</li>
+                            <li><i class="fas fa-check-circle text-green-500"></i> BP Meds (Goal &lt; 130/80)</li>
                         <li><i class="fas fa-check-circle text-green-500"></i> Smoking Cessation plan</li>
                         <li><i class="fas fa-check-circle text-green-500"></i> Rehab appointment made</li>
                     </ul>
@@ -1560,7 +1562,7 @@ $courseYear = '2025';
                     </div>
                     <div class="card bg-gradient-to-r from-amber-50 to-orange-50 border-l-4 border-amber-400">
                         <h3 class="font-bold text-amber-800 mb-2">3. Treat Wisely</h3>
-                        <p class="text-sm text-amber-700">tPA/TNK within window; EVT for LVO; manage BP.</p>
+                        <p class="text-sm text-amber-700">Alteplase/tenecteplase within window; EVT for LVO; manage BP without over-lowering.</p>
                     </div>
                     <div class="card bg-gradient-to-r from-purple-50 to-violet-50 border-l-4 border-purple-400">
                         <h3 class="font-bold text-purple-800 mb-2">4. Prevent Next</h3>
@@ -1631,7 +1633,7 @@ $courseYear = '2025';
                 <div class="card mb-6 border-l-4 border-red-500">
                     <h3 class="font-bold text-lg mb-2"><i class="fas fa-tachometer-alt mr-2"></i> Question</h3>
                     <p class="text-gray-700">What is the absolute blood pressure target required BEFORE administering IV
-                        tPA or Tenecteplase?</p>
+                        alteplase or tenecteplase?</p>
                 </div>
                 <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 2)">
                     <span class="font-bold mr-3">A.</span> &lt; 220/120 mmHg
@@ -1649,7 +1651,7 @@ $courseYear = '2025';
                 <div id="quizExplanation2" class="quiz-explanation" style="display: none;">
                     <h4 class="font-bold text-green-700 mb-2"><i class="fas fa-check-circle"></i> Correct!</h4>
                     <p>BP must be <strong>&lt; 185/110 mmHg</strong> before starting the bolus to reduce the risk of
-                        hemorrhagic transformation. After treatment, it must be maintained &lt; 180/105 mmHg for 24
+                        hemorrhagic transformation. After treatment, it should be maintained &lt; 180/105 mmHg for 24
                         hours.</p>
                 </div>
                 <div class="nav-buttons">
@@ -1756,7 +1758,7 @@ $courseYear = '2025';
                 <div class="card mb-6 border-l-4 border-green-500">
                     <h3 class="font-bold text-lg mb-2"><i class="fas fa-pills mr-2"></i> Question</h3>
                     <p class="text-gray-700">When should antiplatelet or anticoagulant therapy be started after
-                        administering IV tPA?</p>
+                        administering IV thrombolysis?</p>
                 </div>
                 <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 5)">
                     <span class="font-bold mr-3">A.</span> Immediately after the infusion finishes
@@ -1801,17 +1803,17 @@ $courseYear = '2025';
                     <div class="bg-blue-50 p-4 rounded-lg">
                         <h4 class="font-bold text-blue-800">Stroke Guidelines</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• AHA/ASA Acute Ischemic Stroke (2019)</li>
-                            <li>• ACEP Clinical Policy</li>
-                            <li>• ESC/ESO Guidelines</li>
+                            <li>• AHA/ASA Acute Ischemic Stroke Guideline (2026)</li>
+                            <li>• ACEP Thrombolytics for Acute Ischemic Stroke Policy (2024)</li>
+                            <li>• AHA/ASA Spontaneous ICH Guideline (2022)</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg">
                         <h4 class="font-bold text-green-800">Critical Protocols</h4>
                         <ul class="space-y-1 text-sm">
                             <li>• BE-FAST Rapid Assessment</li>
-                            <li>• tPA/TNK Window (<4.5h)< /li>
-                            <li>• Endovascular Thrombectomy Criteria</li>
+                            <li>• Alteplase/Tenecteplase Window (&lt;4.5h)</li>
+                            <li>• EVT pathways, including select 24h and basilar cases</li>
                         </ul>
                     </div>
                 </div>
@@ -1819,18 +1821,18 @@ $courseYear = '2025';
                 <div class="icon-container mb-8">
                     <div class="icon-card">
                         <i class="fas fa-book-medical text-blue-500"></i>
-                        <h3 class="font-bold text-xl mb-2">AHA/ASA Guidelines</h3>
-                        <p>2019 Acute Ischemic Stroke Management</p>
+                        <h3 class="font-bold text-xl mb-2">AHA/ASA 2026 AIS Guideline</h3>
+                        <p>Early management, reperfusion, BP, and EVT updates</p>
                     </div>
                     <div class="icon-card">
                         <i class="fas fa-stethoscope text-green-500"></i>
-                        <h3 class="font-bold text-xl mb-2">ACEP Clinical Policy</h3>
-                        <p>Suspected Acute Ischemic Stroke</p>
+                        <h3 class="font-bold text-xl mb-2">ACEP 2024 Policy</h3>
+                        <p>ED thrombolysis decisions and bridge-to-thrombectomy care</p>
                     </div>
                     <div class="icon-card">
-                        <i class="fas fa-microscope text-purple-500"></i>
-                        <h3 class="font-bold text-xl mb-2">UpToDate</h3>
-                        <p>Initial assessment and management of acute stroke</p>
+                        <i class="fas fa-brain text-purple-500"></i>
+                        <h3 class="font-bold text-xl mb-2">AHA/ASA 2022 ICH Guideline</h3>
+                        <p>Hemorrhage BP targets, reversal, and early supportive care</p>
                     </div>
                 </div>
 
@@ -1844,8 +1846,7 @@ $courseYear = '2025';
                     <button class="btn js-complete-btn" data-on-click="handleCourseCompletion()">Complete Course</button>
                 </div>
                 <div class="text-center mt-8 text-sm text-gray-500">
-                    <p>This course is based on current evidence-based guidelines and best practices in emergency
-                        medicine.</p>
+                        <p>This course is based on current evidence-based stroke guidelines and emergency medicine best practices current as of 2026.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1922,7 +1923,7 @@ $courseYear = '2025';
         }
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         function handleCourseCompletion() {

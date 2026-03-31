@@ -23,7 +23,7 @@ $courseTitle = 'Pediatric Advanced Life Support';
 $courseSubtitle = 'PALS for Infants, Children & Adolescents';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -829,7 +829,7 @@ $courseYear = '2025';
                 <div class="icon-card">
                     <i class="fas fa-stethoscope text-purple-500"></i>
                     <h3 class="font-bold text-xl mb-3">Endotracheal Intubation</h3>
-                    <p>Use uncuffed tubes for children <8 years. Size=(age/4) + 4. Confirm placement with 5-point
+                    <p>Use uncuffed tubes for children &lt;8 years. Size=(age/4) + 4. Confirm placement with 5-point
                             auscultation and capnography.</p>
                 </div>
                 <div class="nav-buttons">
@@ -993,8 +993,8 @@ $courseYear = '2025';
                         <i class="fas fa-search text-blue-500"></i>
                         <h3 class="font-bold text-xl mb-3">Assessment</h3>
                         <ul class="text-lg space-y-1">
-                            <li>• Heart rate <60 /min (infants)</li>
-                            <li>• Heart rate <70 /min + poor perfusion</li>
+                            <li>• Persistent heart rate &lt;60 /min with poor perfusion despite oxygenation and ventilation</li>
+                            <li>• Signs of shock, hypotension, or altered mental status</li>
                             <li>• Signs of shock or heart failure</li>
                             <li>• Hypoxemia or acidosis</li>
                         </ul>
@@ -1003,10 +1003,10 @@ $courseYear = '2025';
                         <i class="fas fa-syringe text-red-500"></i>
                         <h3 class="font-bold text-xl mb-3">Interventions</h3>
                         <ul class="text-lg space-y-1">
-                            <li>• Support ABCs (airway/oxygen)</li>
-                            <li>• CPR if no pulse</li>
-                            <li>• Epinephrine 0.01 mg/kg IV</li>
-                            <li>• Atropine 0.02 mg/kg IV</li>
+                            <li>• Support ABCs and correct oxygenation/ventilation first</li>
+                            <li>• Start CPR if HR remains &lt;60/min with poor perfusion</li>
+                            <li>• Epinephrine 0.01 mg/kg IV/IO q3-5 min</li>
+                            <li>• Atropine 0.02 mg/kg IV/IO for increased vagal tone or primary AV block</li>
                         </ul>
                     </div>
                 </div>
@@ -1181,8 +1181,8 @@ $courseYear = '2025';
                         <i class="fas fa-syringe text-blue-500"></i>
                         <h3 class="font-bold text-xl mb-3">Initial Bolus</h3>
                         <ul class="text-lg space-y-1">
-                            <li>• 20 mL/kg normal saline or lactated Ringer's</li>
-                            <li>• Repeat up to 3 times</li>
+                            <li>• 10-20 mL/kg isotonic crystalloid aliquots</li>
+                            <li>• Reassess after every bolus rather than repeating blindly</li>
                             <li>• Assess response after each bolus</li>
                             <li>• Monitor for fluid overload</li>
                         </ul>
@@ -1192,7 +1192,7 @@ $courseYear = '2025';
                         <h3 class="font-bold text-xl mb-3">Maintenance Fluids</h3>
                         <ul class="text-lg space-y-1">
                             <li>• 4-2-1 rule for calculation</li>
-                            <li>• D5 1/2 NS or D5 1/4 NS + KCl</li>
+                            <li>• Use isotonic maintenance fluids with dextrose/KCl when indicated</li>
                             <li>• Adjust for age and conditions</li>
                             <li>• Daily monitoring of electrolytes</li>
                         </ul>
@@ -1201,8 +1201,9 @@ $courseYear = '2025';
                 <div class="icon-card">
                     <i class="fas fa-balance-scale text-green-500"></i>
                     <h3 class="font-bold text-xl mb-3">Special Considerations</h3>
-                    <p>Dextrose-containing fluids for infants. Avoid hypotonic solutions in DKA. Consider blood products
-                        for hemorrhagic shock.</p>
+                    <p>Dextrose-containing fluids may be needed in infants, but routine hypotonic maintenance solutions
+                        should be avoided in most acutely ill children. Use blood products early for hemorrhagic shock and
+                        smaller/reassessed aliquots when cardiogenic or septic shock physiology is a concern.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1485,7 +1486,7 @@ $courseYear = '2025';
                             <li>• Epinephrine 0.01 mg/kg IV/IO</li>
                             <li>• Adenosine 0.1 mg/kg IV push</li>
                             <li>• Defibrillation 2-4 J/kg</li>
-                            <li>• Fluid boluses 20 mL/kg</li>
+                            <li>• Fluid boluses 10-20 mL/kg with reassessment after each aliquot</li>
                         </ul>
                     </div>
                     <div class="icon-card">
@@ -1556,12 +1557,12 @@ $courseYear = '2025';
                 <h2 class="section-title">Key Guidelines and Studies</h2>
                 <div class="space-y-4">
                     <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-blue-800">Medical Guidelines (2024)</h4>
-                        <p>Current evidence-based recommendations for pediatric resuscitation management.</p>
+                        <h4 class="font-bold text-blue-800">AHA Pediatric Resuscitation (2025)</h4>
+                        <p>PALS and pediatric shock recommendations from the 2025 AHA Guidelines for CPR & ECC.</p>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-green-800">Clinical Practice Updates</h4>
-                        <p>Latest research and clinical practice guidelines.</p>
+                        <h4 class="font-bold text-green-800">AAP Maintenance Fluids</h4>
+                        <p>Use isotonic maintenance IV fluids in most acutely ill children to reduce hyponatremia risk.</p>
                     </div>
                 </div>
                 <div class="text-center mt-8 text-lg text-gray-500">
@@ -1907,7 +1908,7 @@ $courseYear = '2025';
         }
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         // Initialize

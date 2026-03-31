@@ -23,7 +23,7 @@ $courseTitle = 'Approach to Altered Mental Status';
 $courseSubtitle = 'Clinical Assessment & Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?><!DOCTYPE html>
 <html lang="en">
 
@@ -776,7 +776,7 @@ $courseYear = '2025';
             <div class="header">
                 <h1><i class="fas fa-brain pulse"></i> <?php echo htmlspecialchars($courseTitle); ?></h1>
                 <p><?php echo htmlspecialchars($courseSubtitle); ?> | <?php echo $courseYear; ?> Edition</p>
-                <p>A Core Concepts Guide for Emergency Medicine | 2025 Update</p>
+                <p>A Core Concepts Guide for Emergency Medicine | 2026 Update</p>
             </div>
             <div class="content">
                 <h2 class="section-title">The Ultimate Diagnostic Challenge</h2>
@@ -1286,8 +1286,8 @@ $courseYear = '2025';
                                 class="fas fa-balance-scale mr-2"></i>Electrolyte Abnormalities</h3>
                         <div class="space-y-4">
                             <div class="bg-gray-50 p-4 rounded">
-                                <h4 class="font-bold text-purple-700">Hyponatremia (<135 mEq/L)</h4>
-                                        <p class="text-sm">Confusion, lethargy, seizures. Correct slowly (<10 mEq/L/day)
+                                <h4 class="font-bold text-purple-700">Hyponatremia (&lt;135 mEq/L)</h4>
+                                        <p class="text-sm">Confusion, lethargy, seizures. Correct slowly (&lt;10 mEq/L/day)
                                                 to prevent central pontine myelinolysis.</p>
                             </div>
                             <div class="bg-gray-50 p-4 rounded">
@@ -1308,7 +1308,7 @@ $courseYear = '2025';
                         <div class="space-y-4">
                             <div class="bg-gray-50 p-4 rounded">
                                 <h4 class="font-bold text-green-700">Diabetic Ketoacidosis (DKA)</h4>
-                                <p class="text-sm">Sweet breath odor, dehydration, AMS. pH <7.3, glucose>250, ketones
+                                <p class="text-sm">Sweet breath odor, dehydration, AMS. pH &lt;7.3, glucose>250, ketones
                                         present.</p>
                             </div>
                             <div class="bg-gray-50 p-4 rounded">
@@ -1474,7 +1474,7 @@ $courseYear = '2025';
                         <h3 class="font-bold text-xl mb-3 text-orange-800"><i
                                 class="fas fa-brain mr-2"></i>Moderate/Severe TBI</h3>
                         <ul class="space-y-2 text-orange-700">
-                            <li><strong>GCS <13:< /strong> Urgent CT, neurosurgery consult</li>
+                            <li><strong>GCS &lt;13:</strong> Urgent CT, neurosurgery consult</li>
                             <li><strong>ICP management:</strong> Head of bed 30°, normotension</li>
                             <li><strong>Hypoxia/hypercarbia:</strong> Intubate if needed</li>
                             <li><strong>Seizure prophylaxis:</strong> Phenytoin if indicated</li>
@@ -1509,11 +1509,13 @@ $courseYear = '2025';
                             Stroke</h3>
                         <ul class="space-y-2">
                             <li><strong>Time window:</strong>
-                                <4.5 hours for tPA, <6 hours for thrombectomy</li>
+                                IV thrombolysis typically within 4.5 hours; thrombectomy can extend to 24 hours in
+                                selected large-vessel occlusions with imaging support</li>
                             <li><strong>Imaging:</strong> Non-contrast CT, CTA, CTP if available</li>
-                            <li><strong>Thrombolytics:</strong> tPA 0.9mg/kg (10% bolus, 90% infusion)</li>
+                            <li><strong>Thrombolytics:</strong> Alteplase or tenecteplase may be used in eligible
+                                patients, depending on protocol</li>
                             <li><strong>Blood pressure:</strong>
-                                <185 /110 before tPA</li>
+                                &lt;185 /110 before IV thrombolysis</li>
                         </ul>
                     </div>
                     <div class="bg-red-50 p-6 rounded-lg">
@@ -1523,7 +1525,7 @@ $courseYear = '2025';
                             <li><strong>Risk factors:</strong> Hypertension, anticoagulation, AVMs</li>
                             <li><strong>Imaging:</strong> CT shows hyperdense blood</li>
                             <li><strong>Blood pressure:</strong>
-                                <140 /90 (INTERACT-2 trial)</li>
+                                &lt;140 /90 (INTERACT-2 trial)</li>
                             <li><strong>Reversal:</strong> PCC for warfarin, andexanet for DOACs</li>
                         </ul>
                     </div>
@@ -1709,7 +1711,7 @@ $courseYear = '2025';
                             <li><strong>• No focal findings:</strong> Normal neurological exam</li>
                             <li><strong>• Social support:</strong> Reliable caregiver available</li>
                             <li><strong>• Follow-up arranged:</strong> Primary care or neurology</li>
-                            <li><strong>• No high-risk features:</strong> Age <65, no comorbidities</li>
+                            <li><strong>• No high-risk features:</strong> Age &lt;65, no comorbidities</li>
                         </ul>
                     </div>
                     <div class="bg-red-50 p-6 rounded-lg">
@@ -1962,7 +1964,7 @@ $courseYear = '2025';
                 <p>Test Your Knowledge</p>
             </div>
             <div class="content">
-                <h2 class="section-title">What is the maximum time window for alteplase (tPA) administration in acute
+                <h2 class="section-title">What is the standard time window for routine IV alteplase administration in acute
                     ischemic stroke?</h2>
                 <div class="space-y-3 mt-6">
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 4)">
@@ -1984,9 +1986,9 @@ $courseYear = '2025';
                 </div>
                 <div id="quizExplanation4" class="quiz-explanation mt-6" style="display: none;">
                     <h4>Correct! 4.5 hours</h4>
-                    <p>Correct. The time window for IV tPA in acute ischemic stroke is 4.5 hours from last known well
-                        time. Mechanical thrombectomy can be performed up to 6 hours (and sometimes beyond with advanced
-                        imaging).</p>
+                    <p>Correct. The standard IV alteplase window is 4.5 hours from last known well in eligible
+                        patients. Selected patients may still qualify for imaging-guided extended thrombolysis or
+                        thrombectomy up to 24 hours.</p>
                 </div>
                 <div class="flex justify-between mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -2195,7 +2197,7 @@ $courseYear = '2025';
         }
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         function selectQuizAnswer(element, selectedIndex, questionNumber) {

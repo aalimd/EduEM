@@ -201,7 +201,7 @@ try {
     }
 
     // Find course in database by directory name
-    $stmt = $db->prepare("SELECT * FROM courses WHERE directory_name = ? AND is_active = 1");
+    $stmt = $db->prepare("SELECT * FROM courses WHERE directory_name = ? AND is_active = 1 ORDER BY updated_at DESC, id DESC LIMIT 1");
     $stmt->execute([$current_directory]);
     $course = $stmt->fetch();
 

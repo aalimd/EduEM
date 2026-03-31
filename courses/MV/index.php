@@ -23,7 +23,7 @@ $courseTitle = 'Mechanical Ventilation';
 $courseSubtitle = 'Principles & Clinical Applications';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?><!DOCTYPE html>
 <html lang="en">
 
@@ -1105,7 +1105,7 @@ $courseYear = '2025';
         }
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         function handleCourseCompletion() {
@@ -1302,7 +1302,7 @@ $courseYear = '2025';
                             Failure
                         </h3>
                         <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Hypoxemic Respiratory Failure:</strong> PaO2 < 60 mmHg on high FiO2</li>
+                            <li>• <strong>Hypoxemic Respiratory Failure:</strong> PaO2 &lt; 60 mmHg on high FiO2</li>
                             <li>• <strong>Hypercapnic Respiratory Failure:</strong> PaCO2 > 45 mmHg with acidosis</li>
                             <li>• <strong>Acute Respiratory Distress Syndrome (ARDS)</strong></li>
                             <li>• <strong>Pneumonia with respiratory failure</strong></li>
@@ -1362,7 +1362,7 @@ $courseYear = '2025';
                         <ul class="space-y-3" style="list-style: none; padding: 0;">
                             <li>• <strong>VCV:</strong> Delivers preset tidal volume</li>
                             <li>• <strong>Pressure varies</strong> based on lung compliance</li>
-                            <li>• <strong>Guaranteed minute ventilation</strong></li>
+                            <li>• <strong>Guaranteed tidal volume delivery</strong></li>
                             <li>• <strong>Used for:</strong> ARDS, stable patients</li>
                         </ul>
                     </div>
@@ -1439,7 +1439,7 @@ $courseYear = '2025';
                         </h3>
                         <ul class="space-y-3" style="list-style: none; padding: 0;">
                             <li>• <strong>FiO2:</strong> Start at 100%, titrate down</li>
-                            <li>• <strong>Tidal Volume:</strong> 6-8 mL/kg ideal body weight</li>
+                            <li>• <strong>Tidal Volume:</strong> 6-8 mL/kg predicted body weight</li>
                             <li>• <strong>Respiratory Rate:</strong> 12-16 breaths/min</li>
                             <li>• <strong>PEEP:</strong> 5 cmH2O baseline</li>
                         </ul>
@@ -1575,7 +1575,7 @@ $courseYear = '2025';
                             <i class="fas fa-search" style="color: var(--secondary);"></i> Acid-Base Disorders
                         </h3>
                         <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Acidosis:</strong> pH < 7.35</li>
+                            <li>• <strong>Acidosis:</strong> pH &lt; 7.35</li>
                             <li>• <strong>Alkalosis:</strong> pH > 7.45</li>
                             <li>• <strong>Respiratory:</strong> PaCO2 abnormal</li>
                             <li>• <strong>Metabolic:</strong> HCO3 abnormal</li>
@@ -1759,7 +1759,7 @@ $courseYear = '2025';
                         </h3>
                         <ul class="space-y-3" style="list-style: none; padding: 0;">
                             <li>• <strong>Reversible cause</strong> of respiratory failure resolved</li>
-                            <li>• <strong>Hemodynamic stability</strong> off vasopressors</li>
+                            <li>• <strong>Hemodynamic stability</strong> with no or only low-dose vasopressor support</li>
                             <li>• <strong>Oxygenation:</strong> PaO2/FiO2 > 200, PEEP ≤ 8</li>
                             <li>• <strong>No sedation</strong> or minimal requirements</li>
                         </ul>
@@ -1769,7 +1769,7 @@ $courseYear = '2025';
                             <i class="fas fa-stethoscope" style="color: var(--secondary);"></i> Weaning Parameters
                         </h3>
                         <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>RSBI:</strong> f/Vt < 105 breaths/min/L</li>
+                            <li>• <strong>RSBI:</strong> f/Vt &lt; 105 breaths/min/L</li>
                             <li>• <strong>Negative inspiratory force:</strong> > -20 cmH2O</li>
                             <li>• <strong>Vital capacity:</strong> > 10-15 mL/kg</li>
                             <li>• <strong>Maximal inspiratory pressure:</strong> > -30 cmH2O</li>
@@ -1782,7 +1782,7 @@ $courseYear = '2025';
                         <i class="fas fa-star" style="color: var(--warning);"></i> Spontaneous Breathing Trial (SBT)
                     </h4>
                     <p style="margin: 0;">30-120 minute trial of unassisted breathing. Extubation if patient tolerates
-                        SBT without meeting failure criteria: respiratory rate > 35, SpO2 < 90%, heart rate> 140, BP
+                        SBT without meeting failure criteria: respiratory rate > 35, SpO2 &lt; 90%, heart rate> 140, BP
                             changes > 20%, or signs of distress.</p>
                 </div>
 
@@ -1830,7 +1830,7 @@ $courseYear = '2025';
                         <ul class="space-y-3" style="list-style: none; padding: 0;">
                             <li>• <strong>Cardiac arrest</strong></li>
                             <li>• <strong>Respiratory arrest</strong></li>
-                            <li>• <strong>Hemodynamic instability</strong></li>
+                            <li>• <strong>Severe hemodynamic instability</strong></li>
                             <li>• <strong>Unable to protect airway</strong></li>
                             <li>• <strong>Facial trauma/surgery</strong></li>
                         </ul>
@@ -1841,7 +1841,7 @@ $courseYear = '2025';
                     <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
                         <i class="fas fa-exclamation-triangle" style="color: var(--warning);"></i> NIV Failure Criteria
                     </h4>
-                    <p style="margin: 0;">Intubate if: pH remains < 7.25 after 1-2 hours, PaCO2 increases> 20 mmHg,
+                    <p style="margin: 0;">Intubate if: pH remains &lt; 7.25 after 1-2 hours, PaCO2 increases> 20 mmHg,
                             respiratory rate > 35, or patient becomes obtunded. Don't delay intubation when indicated.
                     </p>
                 </div>
@@ -1993,7 +1993,7 @@ $courseYear = '2025';
                         <ul class="space-y-3" style="list-style: none; padding: 0;">
                             <li>• <strong>Tidal volume:</strong> 5-8 mL/kg (not ideal body weight)</li>
                             <li>• <strong>Rate:</strong> Higher (20-30/min for infants)</li>
-                            <li>• <strong>ET tube:</strong> Uncuffed tubes for < 8 years</li>
+                            <li>• <strong>ET tube:</strong> Uncuffed tubes for &lt; 8 years</li>
                             <li>• <strong>PEEP:</strong> Start at 3-5 cmH2O</li>
                         </ul>
                     </div>
@@ -2379,7 +2379,7 @@ $courseYear = '2025';
                             </div>
                             <div class="quiz-option" data-on-click="selectOption(<?php echo $q; ?>, 'D', this)" data-answer="D">
                                 <span class="option-letter">D</span>
-                                <span>6-8 mL/kg ideal body weight</span>
+                                <span>8-10 mL/kg predicted body weight</span>
                             </div>
                         </div>
 
@@ -2521,7 +2521,7 @@ $courseYear = '2025';
                         <h4 class="font-bold text-blue-800">ARDSNet Protocol</h4>
                         <ul class="space-y-1 text-sm">
                             <li>• Low Tidal Volume (6mL/kg PBW)</li>
-                            <li>• Plateau Pressure < 30 cmH2O</li>
+                            <li>• Plateau Pressure &lt; 30 cmH2O</li>
                             <li>• Permissive Hypercapnia</li>
                         </ul>
                     </div>
@@ -2529,7 +2529,7 @@ $courseYear = '2025';
                         <h4 class="font-bold text-green-800">Weaning Guidelines</h4>
                         <ul class="space-y-1 text-sm">
                             <li>• Spontaneous Breathing Trial (SBT)</li>
-                            <li>• RSBI < 105</li>
+                            <li>• RSBI &lt; 105</li>
                             <li>• Cough Strength & Secretions</li>
                         </ul>
                     </div>

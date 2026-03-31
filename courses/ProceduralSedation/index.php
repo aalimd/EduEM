@@ -21,7 +21,7 @@ $courseTitle = 'Procedural Sedation & Analgesia';
 $courseSubtitle = 'Clinical Excellence in Emergency Practice';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -725,7 +725,7 @@ $courseYear = '2025';
                 <div class="icon-grid">
                     <div class="icon-card"><i class="fas fa-bolt"></i>
                         <h4 class="font-bold">Onset</h4>
-                        <p class="text-xs">Rapid (< 60s)</p>
+                        <p class="text-xs">Rapid (&lt; 60s)</p>
                     </div>
                     <div class="icon-card"><i class="fas fa-hourglass-start"></i>
                         <h4 class="font-bold">Duration</h4>
@@ -1468,7 +1468,7 @@ $courseYear = '2025';
             { text: "According to ACEP clinical policy, is current NPO status a contraindication to emergency PSA?", category: "Guidelines", options: ["Yes, mandatory 8-hour wait", "No, but risk must be stratified", "Only for ASA Class III patients", "Only if using Propofol"], correct: 1, explanation: "ACEP states that while fasting should be considered, it is not a prerequisite and should not delay urgent procedures." },
             { text: "A patient develops stridor and paradoxical chest movement during PSA. What is the suspected condition?", category: "Emergency Management", options: ["Aspiration", "Laryngospasm", "Deep Sedation", "Opioid Toxicity"], correct: 1, explanation: "These are textbook signs of laryngospasm (closure of the vocal cords)." },
             { text: "Which sedation level is defined by purposeful response to painful stimulation only?", category: "Definitions", options: ["Minimal", "Moderate", "Deep", "General Anesthesia"], correct: 2, explanation: "Deep sedation is characterized by purposeful response following repeated or painful stimulation." },
-            { text: "In the SOAP ME mnemonic, what does the 'S' stand for?", category: "Preparation", options: ["Sedation", "Staffing", "Suction", "Site Preparation"], correct: 2, explanation: "S stands for Suction - ensuring functional suction is immediately available under the pillow." },
+            { text: "In the SOAP ME mnemonic, what does the 'S' stand for?", category: "Preparation", options: ["Sedation", "Staffing", "Suction", "Site Preparation"], correct: 2, explanation: "S stands for Suction - ensuring functional suction is immediately available at the bedside." },
             { text: "What is a primary benefit of combining Ketamine and Propofol (Ketofol)?", category: "Synergy", options: ["Prolonged sedation", "Profound vomiting", "Hemodynamic stability synergy", "Reduced need for oxygen"], correct: 2, explanation: "Ketamine's sympathomimetic effect offsets Propofol's vasodilatory hypotension." },
             { text: "An ASA III patient is defined as having:", category: "Risk Assessment", options: ["Mild systemic disease", "Normal health", "Severe systemic disease", "Near-death status"], correct: 2, explanation: "ASA III indicates a patient with severe systemic disease that may be limiting but not life-threatening." },
             { text: "To be safely discharged, a patient's mental status must be:", category: "Discharge", options: ["Fully alert for 4 hours", "Better than arrival", "At or near their pre-sedation baseline", "Asleep but arousable"], correct: 2, explanation: "Patients must return to their baseline mentation and have stable vitals before discharge." }

@@ -23,7 +23,7 @@ $courseTitle = 'Jaundice';
 $courseSubtitle = 'Clinical Assessment & Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 
 // Initialize CSRF token if needed
 if (empty($_SESSION['csrf_token'])) {
@@ -1456,7 +1456,7 @@ if (empty($_SESSION['csrf_token'])) {
                         <p class="text-sm text-gray-700 mb-2"><strong>Assess GB function & biliary obstruction</strong>
                         </p>
                         <ul class="text-xs space-y-1 text-gray-600">
-                            <li>• GB ejection fraction (<35%=dysfunction)< /li>
+                            <li>• GB ejection fraction (&lt;35%=dysfunction)</li>
                             <li>• Biliary obstruction: no liver uptake</li>
                             <li>• Acute cholecystitis: GB not visualized</li>
                             <li>• Sphincter of Oddi dysfunction</li>
@@ -1938,9 +1938,9 @@ if (empty($_SESSION['csrf_token'])) {
                         <h3 class="font-bold text-purple-700 mb-2"><i class="fas fa-syringe mr-2"></i>Antibiotic Therapy
                         </h3>
                         <ul class="text-sm space-y-1">
-                            <li>• Prophylactic: Ceftriaxone for cholangitis</li>
-                            <li>• Empiric: Piperacillin-tazobactam + metronidazole</li>
-                            <li>• Duration: 7-14 days for complicated cases</li>
+                            <li>• Early empiric IV antibiotics for suspected cholangitis</li>
+                            <li>• Empiric options: Piperacillin-tazobactam alone, or ceftriaxone plus metronidazole</li>
+                            <li>• Duration: Tailor to source control, cultures, and clinical severity</li>
                             <li>• De-escalate based on cultures</li>
                         </ul>
                     </div>
@@ -2047,7 +2047,7 @@ if (empty($_SESSION['csrf_token'])) {
                         <h3 class="font-bold text-green-700 mb-2">Physiologic Jaundice</h3>
                         <ul class="text-sm space-y-1 text-gray-700">
                             <li>• Appears day 2-3, peaks day 4-5</li>
-                            <li>• Unconjugated, < 15 mg/dL</li>
+                            <li>• Unconjugated, &lt; 15 mg/dL</li>
                             <li>• Resolves by 1-2 weeks</li>
                             <li>• <strong>Rx:</strong> Observation, frequent feeding</li>
                         </ul>
@@ -2055,7 +2055,7 @@ if (empty($_SESSION['csrf_token'])) {
                     <div class="card border-l-4 border-red-500">
                         <h3 class="font-bold text-red-700 mb-2">Pathologic Jaundice</h3>
                         <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• Appears < 24 hours (Always pathologic!)</li>
+                            <li>• Appears &lt; 24 hours (Always pathologic!)</li>
                             <li>• Rising > 5 mg/dL/day</li>
                             <li>• > 15 mg/dL term, > 10 preterm</li>
                             <li>• <strong>Rx:</strong> Phototherapy, exchange transfusion</li>
@@ -2087,7 +2087,7 @@ if (empty($_SESSION['csrf_token'])) {
                         <li>• <strong>Classic Sign:</strong> Prolonged jaundice (>2 weeks) + <strong>Pale/Clay-colored
                                 stools</strong>.</li>
                         <li>• <strong>Labs:</strong> Conjugated (Direct) Hyperbilirubinemia.</li>
-                        <li>• <strong>Rx:</strong> Kasai procedure (Hepatoportoenterostomy) best if < 60 days.</li>
+                        <li>• <strong>Rx:</strong> Kasai procedure (Hepatoportoenterostomy) best if &lt; 60 days.</li>
                     </ul>
                 </div>
                 <div class="card border-l-4 border-orange-500">
@@ -2437,7 +2437,7 @@ if (empty($_SESSION['csrf_token'])) {
                     <div class="explanation-content">
                         <h4><i class="fas fa-check-circle"></i> Correct Answer: C</h4>
                         <p><strong>Biliary atresia</strong> presents with conjugated hyperbilirubinemia and pale/acholic
-                            stools. It is a surgical emergency requiring Kasai portoenterostomy (best outcomes if < 60
+                            stools. It is a surgical emergency requiring Kasai portoenterostomy (best outcomes if &lt; 60
                                 days).</p>
                     </div>
                 </div>
@@ -2590,7 +2590,7 @@ if (empty($_SESSION['csrf_token'])) {
         }
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         function handleCourseCompletion() {

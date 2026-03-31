@@ -26,9 +26,9 @@ grep -r "u857148016_edu\|Az@99668" config/db.php
 ```
 
 #### Test 1.2: Database Schema Import
-- [ ] Import `config/setup_database.sql` successfully
-- [ ] Import `config/subscription_schema.sql` without errors
-- [ ] Import `config/user_activation_schema.sql` without errors
+- [ ] Import `install/fresh_structure.sql` successfully
+- [ ] Import `config/schema_alignment.sql` successfully
+- [ ] Import `install/course_buttons_schema.sql` successfully
 - [ ] Verify all tables created correctly
 - [ ] Run `config/add_performance_indexes.sql` to add indexes
 
@@ -201,9 +201,9 @@ Try registering with:
 
 **How to Test:**
 1. Import schemas in order:
-   - `setup_database.sql`
-   - `subscription_schema.sql`
-   - `user_activation_schema.sql`
+   - `install/fresh_structure.sql`
+   - `config/schema_alignment.sql`
+   - `install/course_buttons_schema.sql`
    - `add_performance_indexes.sql`
 2. Check for errors
 3. Verify tables: `SHOW TABLES;`

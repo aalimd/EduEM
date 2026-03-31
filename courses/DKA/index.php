@@ -23,7 +23,7 @@ $courseTitle = 'Emergency DKA Management';
 $courseSubtitle = 'Clinical Assessment & Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -1050,11 +1050,11 @@ $courseYear = '2025';
                                 Laboratory Findings
                             </h4>
                             <ul class="text-red-600 text-sm list-none p-0">
-                                <li class="mb-1">• Glucose: >250 mg/dL (usually 300-800)</li>
-                                <li class="mb-1">• Ketones: Large (urine/serum)</li>
-                                <li class="mb-1">• Anion Gap: >12 (metabolic acidosis)</li>
-                                <li class="mb-1">• Bicarbonate: <18 mEq/L</li>
-                                <li>• pH: <7.3 (severe <7.0)</li>
+                                <li class="mb-1">• Glucose: ≥200 mg/dL (often 300-800)</li>
+                                <li class="mb-1">• Ketones: Elevated β-hydroxybutyrate preferred; serum/urine ketones if needed</li>
+                                <li class="mb-1">• Anion Gap: Often >12 (supports high-gap acidosis; not the sole criterion)</li>
+                                <li class="mb-1">• Bicarbonate: &lt;18 mEq/L</li>
+                                <li>• pH: &lt;7.3 (severe &lt;7.0)</li>
                             </ul>
                         </div>
                     </div>
@@ -1144,7 +1144,7 @@ $courseYear = '2025';
             <div class="content">
                 <h2 class="section-title">Don't Be Fooled By a Normal Glucose!</h2>
                 <p class="text-lg text-gray-600 mb-4">Euglycemic DKA (euDKA) is a life-threatening diagnosis
-                    characterized by significant metabolic acidosis and ketosis, but with a blood glucose < 250 mg/dL.
+                    characterized by significant metabolic acidosis and ketosis, but with a blood glucose &lt; 200 mg/dL.
                         It's a classic can't-miss diagnosis.</p>
                         <div class="grid grid-cols-2 gap-6">
                             <div class="bg-yellow-50 p-6 rounded-lg">
@@ -1312,7 +1312,7 @@ $courseYear = '2025';
                     high. Insulin will shift potassium into the cells, causing a dangerous drop in serum levels.</p>
                 <div class="grid grid-cols-3 gap-4">
                     <div class="bg-red-50 p-4 rounded-lg border-l-4 border-red-500">
-                        <h3 class="font-bold text-xl text-red-700">If K+ is < 3.3</h3>
+                        <h3 class="font-bold text-xl text-red-700">If K+ is &lt; 3.3</h3>
                                 <p>HOLD INSULIN. Aggressively replete K+ first (20-40 mEq/hr). Do not start insulin
                                     until K+ is >3.3.</p>
                     </div>
@@ -1352,17 +1352,18 @@ $courseYear = '2025';
                     </div>
                     <div class="icon-card"><i class="fas fa-bullseye text-green-500"></i>
                         <h3 class="font-bold text-xl">Glucose Goal</h3>
-                        <p>Once serum glucose reaches <strong>~200 mg/dL</strong>, add dextrose (D5) to the IV fluids
+                        <p>Once serum glucose falls below <strong>250 mg/dL</strong>, add dextrose (D5) to the IV fluids
                             and decrease the insulin drip to 0.05 units/kg/hr.</p>
                     </div>
                 </div>
                 <div class="highlight-box mt-6 bg-red-100 border-l-4 border-red-500">
                     <h3 class="font-bold text-lg text-red-800"><i class="fas fa-exclamation-triangle"></i> CRITICAL
                         PEARL: Don't Stop The Drip!</h3>
-                    <p class="text-red-700">The goal of insulin therapy is to stop ketogenesis and close the anion gap,
-                        NOT just to normalize the blood sugar. <strong>DO NOT STOP THE INSULIN DRIP UNTIL THE ANION GAP
-                            IS CLOSED</strong> (typically <12), even if the patient becomes hypoglycemic. Treat
-                            hypoglycemia with more dextrose, not by stopping the insulin.</p>
+                    <p class="text-red-700">The goal of insulin therapy is to stop ketogenesis and resolve the acidosis,
+                        NOT just to normalize the blood sugar. <strong>DO NOT STOP THE INSULIN DRIP UNTIL THE
+                            KETOACIDOSIS HAS RESOLVED</strong> (ideally β-hydroxybutyrate &lt;0.6 mmol/L with venous pH
+                        ≥7.3 or bicarbonate ≥18), even if the patient becomes hypoglycemic. Treat hypoglycemia with
+                        more dextrose, not by stopping the insulin.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1394,7 +1395,7 @@ $courseYear = '2025';
                                 <li><i class="fas fa-heart-broken text-red-500"></i> Hemodynamic instability refractory
                                     to fluids.</li>
                                 <li><i class="fas fa-biohazard text-red-500"></i> Life-threatening hyperkalemia.</li>
-                                <li><i class="fas fa-water text-red-500"></i> Profound Acidosis (pH < 6.9).</li>
+                                <li><i class="fas fa-water text-red-500"></i> Profound Acidosis (pH &lt; 6.9).</li>
                             </ul>
                         </div>
                     </div>
@@ -1405,7 +1406,7 @@ $courseYear = '2025';
                         <p class="mb-4">Like potassium, total body phosphate is depleted, but routine repletion is not
                             supported by evidence.</p>
                         <div class="bg-white p-4 rounded-lg border border-blue-200">
-                            <h3 class="font-bold text-blue-800">Consider if severe (< 1.0 mg/dL) AND:</h3>
+                            <h3 class="font-bold text-blue-800">Consider if severe (&lt; 1.0 mg/dL) AND:</h3>
                                     <ul class="icon-list mt-2">
                                         <li><i class="fas fa-lungs-virus text-blue-500"></i> Respiratory muscle
                                             weakness.</li>
@@ -1439,9 +1440,9 @@ $courseYear = '2025';
                         <h2 class="text-2xl font-bold text-green-700 mb-4 flex items-center"><i
                                 class="fas fa-check-double mr-3"></i>Resolution Criteria</h2>
                         <ul class="icon-list space-y-3">
-                            <li><i class="fas fa-vial text-green-600"></i> Anion Gap < 12</li>
-                            <li><i class="fas fa-tint text-green-600"></i> Glucose < 200 mg/dL</li>
-                            <li><i class="fas fa-sort-amount-up text-green-600"></i> Serum Bicarb > 18 mEq/L</li>
+                            <li><i class="fas fa-vial text-green-600"></i> β-hydroxybutyrate &lt;0.6 mmol/L if available</li>
+                            <li><i class="fas fa-tint text-green-600"></i> Glucose ideally &lt;200 mg/dL</li>
+                            <li><i class="fas fa-sort-amount-up text-green-600"></i> Venous pH ≥7.3 or serum bicarb ≥18 mEq/L</li>
                             <li><i class="fas fa-utensils text-green-600"></i> Patient is able to tolerate eating.</li>
                         </ul>
                     </div>
@@ -1499,16 +1500,17 @@ $courseYear = '2025';
                     <div class="bg-blue-50 p-4 rounded-lg flex items-start"><i
                             class="fas fa-vial text-2xl text-blue-600 mr-4"></i>
                         <div>
-                            <h3 class="font-bold text-blue-800">Hourly Labs</h3>
-                            <p>Check a fingerstick glucose, VBG, and electrolytes (especially K+) every hour initially.
-                            </p>
+                            <h3 class="font-bold text-blue-800">Frequent Labs</h3>
+                            <p>Check bedside glucose every 1-2 hours; repeat electrolytes, ketones/anion gap, and acid-base
+                                status about every 2-4 hours depending on severity.</p>
                         </div>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg flex items-start"><i
                             class="fas fa-calculator text-2xl text-green-600 mr-4"></i>
                         <div>
-                            <h3 class="font-bold text-green-800">Anion Gap</h3>
-                            <p>Calculate the anion gap with every set of labs. The goal is to close the gap to <12.< /p>
+                            <h3 class="font-bold text-green-800">Ketosis & Gap Trends</h3>
+                            <p>Trend β-hydroxybutyrate when available. The anion gap is useful for following high-gap
+                                acidosis, but it should not be used alone to define resolution.</p>
                         </div>
                     </div>
                     <div class="bg-yellow-50 p-4 rounded-lg flex items-start"><i
@@ -1578,9 +1580,9 @@ $courseYear = '2025';
                             Principles</h3>
                         <ul class="list-disc pl-5 space-y-2">
                             <li><strong>Fluids First:</strong> Aggressive hydration is the initial priority.</li>
-                            <li><strong>Check K+ Before Insulin:</strong> Do not start insulin if K+ is <3.3.< /li>
-                            <li><strong>Close the Gap:</strong> Don't stop the insulin drip until the anion gap
-                                normalizes.</li>
+                            <li><strong>Check K+ Before Insulin:</strong> Do not start insulin if K+ is &lt;3.3.</li>
+                            <li><strong>Resolve Ketoacidosis:</strong> Don't stop IV insulin until ketones and acidosis
+                                resolve.</li>
                             <li><strong>Find the Trigger:</strong> Treat the underlying cause (e.g., infection).</li>
                         </ul>
                     </div>
@@ -1629,7 +1631,7 @@ $courseYear = '2025';
                             <li style="margin-bottom: 0.25rem;">• Occurs during treatment (bicarb use, rapid fluid
                                 shifts)</li>
                             <li style="margin-bottom: 0.25rem;">• Symptoms: Headache, confusion, bradycardia</li>
-                            <li>• Treatment: Mannitol, hyperventilation</li>
+                            <li>• Treatment: Mannitol, urgent ICU care, airway support if deteriorating</li>
                         </ul>
                     </div>
 
@@ -1659,8 +1661,8 @@ $courseYear = '2025';
 
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
                         <div class="dka-card-white">
-                            <h5 class="font-bold text-teal-700 text-sm">Every 1-2 hours</h5>
-                            <p class="text-teal-600 text-xs m-0">Glucose, electrolytes, anion gap, pH</p>
+                            <h5 class="font-bold text-teal-700 text-sm">Glucose q1-2h</h5>
+                            <p class="text-teal-600 text-xs m-0">Bedside glucose with frequent chemistry/acid-base reassessment</p>
                         </div>
                         <div class="dka-card-white">
                             <h5 class="font-bold text-teal-700 text-sm">Continuous</h5>
@@ -1668,7 +1670,7 @@ $courseYear = '2025';
                         </div>
                         <div class="dka-card-white">
                             <h5 class="font-bold text-teal-700 text-sm">Resolution</h5>
-                            <p class="text-teal-600 text-xs m-0">Glucose <200, anion gap <12, bicarb>18</p>
+                            <p class="text-teal-600 text-xs m-0">β-hydroxybutyrate &lt;0.6 or pH/bicarb normalized; glucose ideally &lt;200</p>
                         </div>
                         <div class="dka-card-white">
                             <h5 class="font-bold text-teal-700 text-sm">Transition</h5>
@@ -1717,9 +1719,9 @@ $courseYear = '2025';
                                     class="fas fa-exclamation-triangle mr-2"></i> Higher Risk Factors</h4>
                             <ul style="list-style: none; padding: 0; opacity: 0.9;">
                                 <li>• Cerebral edema (0.5-1% incidence)</li>
-                                <li>• Younger age (<5 years)</li>
+                                <li>• Younger age (&lt;5 years)</li>
                                 <li>• New onset diabetes</li>
-                                <li>• Severe acidosis (pH <7.1)< /li>
+                                <li>• Severe acidosis (pH &lt;7.1)</li>
                             </ul>
                         </div>
                         <div class="dka-card-white">
@@ -1830,7 +1832,7 @@ $courseYear = '2025';
                             Euglycemic DKA
                         </h4>
                         <ul style="color: #0f766e; font-size: 0.875rem; list-style: none; padding: 0;">
-                            <li style="margin-bottom: 0.25rem;">• Normal glucose (<200 mg/dL)</li>
+                            <li style="margin-bottom: 0.25rem;">• Normal glucose (&lt;200 mg/dL)</li>
                             <li style="margin-bottom: 0.25rem;">• SGLT2 inhibitor use</li>
                             <li style="margin-bottom: 0.25rem;">• Pregnancy or starvation</li>
                             <li>• High suspicion required</li>
@@ -2016,7 +2018,7 @@ $courseYear = '2025';
                                 Insulin Last
                             </h4>
                             <p class="text-sm m-0 text-teal-700">Start 0.1 U/kg/hr after
-                                fluids/potassium. Continue until anion gap closes.</p>
+                                fluids/potassium. Continue until ketoacidosis resolves.</p>
                         </div>
 
                         <div class="dka-card-white">
@@ -2025,8 +2027,8 @@ $courseYear = '2025';
                                 <i class="fas fa-chart-line mr-2 text-blue-500"></i>
                                 Monitor Closely
                             </h4>
-                            <p class="text-sm m-0 text-teal-700">Glucose, electrolytes, anion gap
-                                every 1-2 hours. Watch for complications.</p>
+                            <p class="text-sm m-0 text-teal-700">Glucose every 1-2 hours; electrolytes, ketones/anion gap,
+                                and acid-base status at frequent intervals. Watch for complications.</p>
                         </div>
                     </div>
                 </div>
@@ -2107,7 +2109,7 @@ $courseYear = '2025';
                         <h3 class="font-bold text-purple-800 mb-3"><i class="fas fa-chart-pie mr-2"></i>Diagnostic Criteria</h3>
                         <ul class="icon-list space-y-2 text-purple-900">
                             <li><i class="fas fa-vial text-purple-500"></i> Glucose > 600 mg/dL</li>
-                            <li><i class="fas fa-flask text-purple-500"></i> pH < 7.3 & Anion Gap > 12</li>
+                            <li><i class="fas fa-flask text-purple-500"></i> pH &lt; 7.3 & Anion Gap > 12</li>
                             <li><i class="fas fa-water text-purple-500"></i> Osmolality > 320 mOsm/kg</li>
                             <li><i class="fas fa-plus-circle text-purple-500"></i> Significant ketonemia</li>
                         </ul>
@@ -2173,7 +2175,7 @@ $courseYear = '2025';
             
             <div class="mb-6 bg-red-50 border-l-4 border-red-500 p-4">
                 <p class="text-xl font-semibold text-red-800"><i class="fas fa-exclamation-circle"></i> SGLT2 Inhibitors (-flozins)</p>
-                <p class="text-gray-700 mt-2 text-lg">Sodium-Glucose Cotransporter-2 inhibitors increase renal glucose excretion. In stressed states, they cause profound ketosis and metabolic acidosis but maintain blood glucose < 250 mg/dL (13.9 mmol/L).</p>
+                <p class="text-gray-700 mt-2 text-lg">Sodium-Glucose Cotransporter-2 inhibitors increase renal glucose excretion. In stressed states, they cause profound ketosis and metabolic acidosis while blood glucose may remain &lt; 200 mg/dL (11.1 mmol/L).</p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
@@ -2229,7 +2231,7 @@ $courseYear = '2025';
                     <li>The two bags reflect identical Base Solutions (aside from Dextrose).</li>
                     <li>Always run them simultaneously. Total rate = 100% of required fluid.</li>
                     <li>If BGL > 250: Run Bag 1 at 100%, Bag 2 at 0%.</li>
-                    <li>If BGL < 250: Run Bag 1 at 50%, Bag 2 at 50% (yields D5).</li>
+                    <li>If BGL &lt; 250: Run Bag 1 at 50%, Bag 2 at 50% (yields D5).</li>
                     <li>If BGL dropping fast: Run Bag 1 at 0%, Bag 2 at 100% (yields D10).</li>
                 </ul>
             </div>
@@ -2284,7 +2286,7 @@ $courseYear = '2025';
             <h1 class="text-3xl font-bold text-gray-800 mb-6 border-b pb-4 text-center"><i class="fas fa-chart-line text-blue-600 mr-3"></i> Hyperchloremic Metabolic Acidosis</h1>
             
             <div class="bg-yellow-50 p-6 rounded-lg mb-6 border border-yellow-200">
-                <p class="text-lg text-gray-800">During successful DKA therapy, the Anion Gap closes, but patients often develop a <strong>non-anion gap metabolic acidosis (NAGMA)</strong>.</p>
+                <p class="text-lg text-gray-800">During successful DKA therapy, the ketosis resolves and the anion gap often closes, but patients may develop a <strong>non-anion gap metabolic acidosis (NAGMA)</strong>.</p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -2299,7 +2301,7 @@ $courseYear = '2025';
                     <h3 class="font-bold text-xl text-gray-800 mb-3">Clinical Implication</h3>
                     <ul class="list-disc pl-5 text-gray-700 space-y-3 text-lg">
                         <li>Do NOT confuse this with treatment failure.</li>
-                        <li>Verify that the <strong>Anion Gap is closed</strong> (< 12).</li>
+                        <li>Verify that the <strong>Anion Gap is closed</strong> (&lt; 12).</li>
                         <li>If the gap is closed, the remaining acidosis is hyperchloremic. You can transition to SubQ insulin; the NAGMA will resolve over 24-48 hours via renal chloride excretion.</li>
                         <li>Consider using Balanced Crystalloids (Lactated Ringer's or Plasmalyte) earlier in resuscitation to minimize this effect.</li>
                     </ul>
@@ -2326,7 +2328,7 @@ $courseYear = '2025';
                         <div class="quiz-icon">
                             <i class="fas fa-brain"></i>
                         </div>
-                        <h3>Which laboratory finding is MOST diagnostic of DKA?</h3>
+                        <h3>Which laboratory finding best confirms DKA when direct ketone testing is available?</h3>
                     </div>
                     <div class="quiz-options">
                         <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 1)">
@@ -2335,11 +2337,11 @@ $courseYear = '2025';
                         </div>
                         <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 1)">
                             <div class="option-letter">B</div>
-                            <div class="option-text">Metabolic alkalosis</div>
+                            <div class="option-text">Urine ketones alone</div>
                         </div>
                         <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 1)">
                             <div class="option-letter">C</div>
-                            <div class="option-text">Anion gap > 12</div>
+                            <div class="option-text">Elevated β-hydroxybutyrate with metabolic acidosis</div>
                         </div>
                         <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 1)">
                             <div class="option-letter">D</div>
@@ -2349,9 +2351,10 @@ $courseYear = '2025';
                     <div id="quizExplanation1" class="quiz-explanation" style="display: none;">
                         <div class="explanation-content">
                             <h4><i class="fas fa-check-circle"></i> Correct Answer: C</h4>
-                            <p>The anion gap metabolic acidosis is the hallmark of DKA. Hyperglycemia alone can occur in
-                                other conditions, alkalosis is not typical of DKA, and high osmolality is more
-                                characteristic of HHS.</p>
+                            <p>Direct β-hydroxybutyrate is the preferred ketone measurement. DKA is confirmed by
+                                clinically significant ketosis plus metabolic acidosis; hyperglycemia alone is not enough,
+                                urine ketones lag behind serum ketones, and marked hyperosmolality is more typical of
+                                HHS.</p>
                         </div>
                     </div>
                     <div class="nav-buttons">
@@ -2432,32 +2435,32 @@ $courseYear = '2025';
                         <div class="quiz-icon">
                             <i class="fas fa-heartbeat"></i>
                         </div>
-                        <h3>When should potassium be replaced in DKA treatment?</h3>
+                        <h3>When should IV insulin be held during DKA treatment?</h3>
                     </div>
                     <div class="quiz-options">
                         <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 3)">
                             <div class="option-letter">A</div>
-                            <div class="option-text">After insulin infusion is started</div>
+                            <div class="option-text">If potassium is &lt;3.5 mmol/L, until potassium is corrected</div>
                         </div>
                         <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 3)">
                             <div class="option-letter">B</div>
-                            <div class="option-text">Before insulin infusion is started</div>
+                            <div class="option-text">Whenever potassium is below 5.0 mmol/L</div>
                         </div>
                         <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 3)">
                             <div class="option-letter">C</div>
-                            <div class="option-text">Only if serum potassium is low</div>
+                            <div class="option-text">Only if serum potassium is low and the ECG is abnormal</div>
                         </div>
                         <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 3)">
                             <div class="option-letter">D</div>
-                            <div class="option-text">After anion gap has closed</div>
+                            <div class="option-text">After the anion gap has closed</div>
                         </div>
                     </div>
                     <div id="quizExplanation3" class="quiz-explanation" style="display: none;">
                         <div class="explanation-content">
-                            <h4><i class="fas fa-check-circle"></i> Correct Answer: B</h4>
-                            <p>Potassium must be replaced BEFORE starting insulin. Despite apparent hyperkalemia, there
-                                is total body potassium depletion. Insulin drives potassium intracellularly and can
-                                cause life-threatening hypokalemia if potassium is not replaced first.</p>
+                            <h4><i class="fas fa-check-circle"></i> Correct Answer: A</h4>
+                            <p>Insulin should be held if potassium is &lt;3.5 mmol/L because insulin will push potassium
+                                intracellularly and can precipitate life-threatening hypokalemia. If potassium is
+                                3.5-5.0 mmol/L, replace potassium while insulin continues.</p>
                         </div>
                     </div>
                     <div class="nav-buttons">
@@ -2509,7 +2512,7 @@ $courseYear = '2025';
                         <div class="explanation-content">
                             <h4><i class="fas fa-check-circle"></i> Correct Answer: B</h4>
                             <p>Pediatric patients with new-onset Type 1 DM are at highest risk for cerebral edema. Risk
-                                factors include young age, new-onset diabetes, severe acidosis (pH <7.1), and
+                                factors include young age, new-onset diabetes, severe acidosis (pH &lt;7.1), and
                                     bicarbonate administration. Cerebral edema is rare in adults and HHS.</p>
                         </div>
                     </div>
@@ -2561,9 +2564,9 @@ $courseYear = '2025';
                     <div id="quizExplanation5" class="quiz-explanation" style="display: none;">
                         <div class="explanation-content">
                             <h4><i class="fas fa-check-circle"></i> Correct Answer: C</h4>
-                            <p>DKA is characterized by metabolic acidosis with anion gap >12, while HHS has normal anion
-                                gap. Both can have hyperglycemia, ketosis can be minimal in HHS, and patient age is not
-                                diagnostic (though HHS is more common in older patients).</p>
+                            <p>DKA is defined by clinically significant ketosis with metabolic acidosis, whereas HHS is
+                                dominated by severe hyperosmolality with little or no acidosis. The anion gap may support
+                                the diagnosis, but it is not the defining criterion.</p>
                         </div>
                     </div>
                     <div class="nav-buttons">
@@ -2589,7 +2592,7 @@ $courseYear = '2025';
                 <h2 class="section-title">Key Guidelines and Studies</h2>
                 <div class="grid grid-cols-2 gap-6 mb-8">
                     <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-blue-800">ADA Guidelines (2024)</h4>
+                        <h4 class="font-bold text-blue-800">2024 Multisociety Hyperglycemic Crises Consensus</h4>
                         <ul class="space-y-1 text-sm">
                             <li>• Diagnostic Criteria for DKA/HHS</li>
                             <li>• Insulin Infusion Protocols</li>
@@ -2632,7 +2635,7 @@ $courseYear = '2025';
         const totalSlides = 27;
 
         function selectQuizAnswer(element, selectedIndex, questionNumber) {
-            const correctAnswers = [2, 2, 1, 1, 2]; // Correct answers (0-indexed): C, C, B, B, C
+            const correctAnswers = [2, 2, 0, 1, 2]; // Correct answers (0-indexed): C, C, A, B, C
             const correctIndex = correctAnswers[questionNumber - 1];
             const options = element.parentNode.querySelectorAll('.quiz-option');
             const explanationDiv = document.getElementById(`quizExplanation${questionNumber}`);
@@ -2750,7 +2753,7 @@ $courseYear = '2025';
         }
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         function handleCourseCompletion() {

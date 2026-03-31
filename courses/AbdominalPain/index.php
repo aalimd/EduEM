@@ -23,7 +23,7 @@ $courseTitle = 'Essential Abdominal Pain Evaluation';
 $courseSubtitle = 'Clinical Assessment & Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?><!DOCTYPE html>
 <html lang="en">
 
@@ -837,7 +837,7 @@ $courseYear = '2025';
 
         // Wrapper function to handle course completion
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         function handleCourseCompletion() {
@@ -896,7 +896,7 @@ $courseYear = '2025';
             <div class="header">
                 <h1><i class="fas fa-diagnoses pulse"></i> <?php echo htmlspecialchars($courseTitle); ?></h1>
                 <p><?php echo htmlspecialchars($courseSubtitle); ?> | <?php echo $courseYear; ?> Edition</p>
-                <p>A Core Concepts Guide for Emergency Medicine | 2025 Update</p>
+                <p>A Core Concepts Guide for Emergency Medicine | 2026 Update</p>
             </div>
             <div class="content">
                 <h2 class="section-title">The Undifferentiated Abdomen</h2>
@@ -1133,8 +1133,8 @@ $courseYear = '2025';
                         <li class="flex items-start"><i class="fas fa-burn text-xl text-orange-500 mr-4 mt-1"></i>
                             <div>
                                 <h3 class="font-bold">Lactate (VBG)</h3>
-                                <p>Crucial screening tool for mesenteric ischemia. An elevated lactate is a major red
-                                    flag.</p>
+                                <p>Helpful when elevated, but not reliable enough to exclude early mesenteric ischemia.
+                                    An elevated lactate is a major red flag, while a normal value does not rule it out.</p>
                             </div>
                         </li>
                     </ul>
@@ -1213,9 +1213,9 @@ $courseYear = '2025';
                         <div>
                             <h3 class="font-bold text-red-800">CT Scan</h3>
                             <p><strong>The workhorse for undifferentiated pain.</strong> Excellent for appendicitis
-                                (RLQ), diverticulitis (LLQ), abscesses, bowel obstruction, and vascular causes. Use
-                                contrast to evaluate infection, inflammation, and vasculature. A non-contrast CT is best
-                                for kidney stones.</p>
+                                (RLQ), diverticulitis (LLQ), abscesses, and bowel obstruction. Use IV contrast when
+                                evaluating infection or inflammation, and use CTA when mesenteric ischemia or another
+                                vascular cause is suspected. A non-contrast CT is best for kidney stones.</p>
                         </div>
                     </div>
                     <div class="bg-purple-50 p-4 rounded-lg flex items-start"><i
@@ -2565,10 +2565,10 @@ $courseYear = '2025';
             let content = '';
             switch (type) {
                 case 'aaa':
-                    content = `<div class="p-4 bg-red-100 rounded-lg border-l-4 border-red-500"><h3 class="font-bold text-xl text-red-700 mb-2">Abdominal Aortic Aneurysm (AAA)</h3><p>Sudden pain, hypotension, pulsatile mass. Diagnose with bedside US; >5cm needs emergent surgery.</p></div>`;
+                    content = `<div class="p-4 bg-red-100 rounded-lg border-l-4 border-red-500"><h3 class="font-bold text-xl text-red-700 mb-2">Abdominal Aortic Aneurysm (AAA)</h3><p>Sudden pain, hypotension, pulsatile mass. Diagnose rapidly with bedside US; symptomatic or unstable AAA requires emergent vascular surgery evaluation.</p></div>`;
                     break;
                 case 'ischemia':
-                    content = `<div class="p-4 bg-red-100 rounded-lg border-l-4 border-red-500"><h3 class="font-bold text-xl text-red-700 mb-2">Mesenteric Ischemia</h3><p>"Pain out of proportion to exam," often with history of afib or vascular disease. Check lactate; CTA for diagnosis.</p></div>`;
+                    content = `<div class="p-4 bg-red-100 rounded-lg border-l-4 border-red-500"><h3 class="font-bold text-xl text-red-700 mb-2">Mesenteric Ischemia</h3><p>"Pain out of proportion to exam," often with history of afib or vascular disease. A normal lactate does not exclude it; CTA is the diagnostic test of choice.</p></div>`;
                     break;
                 case 'ectopic':
                     content = `<div class="p-4 bg-red-100 rounded-lg border-l-4 border-red-500"><h3 class="font-bold text-xl text-red-700 mb-2">Ectopic Pregnancy</h3><p>Any pregnant female with abdominal pain or bleeding. US to confirm; rupture is life-threatening.</p></div>`;

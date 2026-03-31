@@ -23,7 +23,7 @@ $courseTitle = 'Syncope';
 $courseSubtitle = 'Evaluation & Management in Emergency Medicine';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -1019,9 +1019,9 @@ $courseYear = '2025';
                     <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
                         <i class="fas fa-star" style="color: var(--warning);"></i> Clinical Decision Rules
                     </h4>
-                    <p style="margin: 0;">San Francisco Syncope Rule (SFSR) identifies patients at risk for serious
-                        outcomes. Risk factors include abnormal ECG, shortness of breath, hematocrit <30%, and systolic
-                            BP <90 mmHg.</p>
+                    <p style="margin: 0;">Risk scores are adjuncts, not replacements for clinical judgment. The Canadian
+                        Syncope Risk Score is better validated than older rules such as SFSR, but disposition should still
+                        be driven by history, standing vitals, ECG, and whether a serious cause is suspected or found.</p>
                 </div>
 
                 <div class="nav-buttons">
@@ -1051,11 +1051,11 @@ $courseYear = '2025';
                             <i class="fas fa-hospital" style="color: var(--primary);"></i> Hospital Admission
                         </h3>
                         <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>High-risk features</strong></li>
-                            <li>• <strong>Diagnostic uncertainty</strong></li>
-                            <li>• <strong>Social issues</strong></li>
-                            <li>• <strong>Recurrent syncope</strong></li>
-                            <li>• <strong>Age >60 years</strong></li>
+                            <li>• <strong>Suspected cardiac/arrhythmic syncope</strong></li>
+                            <li>• <strong>Abnormal ECG or persistent abnormal vitals</strong></li>
+                            <li>• <strong>Exertional or supine syncope</strong></li>
+                            <li>• <strong>Serious cause found or significant trauma/bleeding/anemia</strong></li>
+                            <li>• <strong>Need for monitored testing or unsafe outpatient follow-up</strong></li>
                         </ul>
                     </div>
                     <div class="card">
@@ -1064,10 +1064,10 @@ $courseYear = '2025';
                         </h3>
                         <ul class="space-y-3" style="list-style: none; padding: 0;">
                             <li>• <strong>Low-risk patients</strong></li>
-                            <li>• <strong>Clear vasovagal etiology</strong></li>
-                            <li>• <strong>Normal evaluation</strong></li>
+                            <li>• <strong>Clear vasovagal or orthostatic etiology</strong></li>
+                            <li>• <strong>Reassuring ECG, exam, and standing vitals</strong></li>
                             <li>• <strong>Follow-up within 1-2 weeks</strong></li>
-                            <li>• <strong>Driving restrictions</strong></li>
+                            <li>• <strong>Return precautions and tailored driving advice</strong></li>
                         </ul>
                     </div>
                 </div>
@@ -1076,8 +1076,10 @@ $courseYear = '2025';
                     <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
                         <i class="fas fa-star" style="color: var(--warning);"></i> Driving Restrictions
                     </h4>
-                    <p style="margin: 0;">Patients should refrain from driving for 1-3 months after syncope, depending
-                        on local regulations. Commercial drivers and pilots have stricter restrictions.</p>
+                    <p style="margin: 0;">There is no single universal 1-3 month rule. Driving advice depends on etiology,
+                        recurrence risk, whether the event occurred while driving, and local private-versus-commercial
+                        licensing regulations. Unexplained or cardiac syncope generally requires restriction until the
+                        cause is treated or specialist clearance is obtained.</p>
                 </div>
 
                 <div class="nav-buttons">
@@ -1748,11 +1750,11 @@ $courseYear = '2025';
                             <i class="fas fa-times-circle" style="color: var(--danger);"></i> Restrictions Required
                         </h3>
                         <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Cardiac syncope</strong> until treated</li>
-                            <li>• <strong>Seizure-related syncope</strong></li>
-                            <li>• <strong>Frequent vasovagal syncope</strong></li>
-                            <li>• <strong>Commercial drivers</strong></li>
-                            <li>• <strong>Until asymptomatic</strong></li>
+                            <li>• <strong>Cardiac or arrhythmic syncope</strong> until treated and cleared</li>
+                            <li>• <strong>Unexplained syncope with high recurrence risk</strong></li>
+                            <li>• <strong>Syncope occurring while driving</strong></li>
+                            <li>• <strong>Commercial drivers</strong> pending occupational guidance</li>
+                            <li>• <strong>Recurrent syncope without reliable prodrome</strong></li>
                         </ul>
                     </div>
                     <div class="card">
@@ -1760,11 +1762,11 @@ $courseYear = '2025';
                             <i class="fas fa-check-circle" style="color: var(--success);"></i> May Resume Driving
                         </h3>
                         <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Single vasovagal episode</strong></li>
-                            <li>• <strong>After pacemaker placement</strong></li>
-                            <li>• <strong>Treated orthostatic hypotension</strong></li>
-                            <li>• <strong>3-6 months seizure-free</strong></li>
-                            <li>• <strong>Medical clearance obtained</strong></li>
+                            <li>• <strong>Single vasovagal episode</strong> with reliable prodrome and no event while driving</li>
+                            <li>• <strong>Treated orthostatic hypotension</strong> with symptom control</li>
+                            <li>• <strong>Corrected arrhythmic cause</strong> after specialist clearance</li>
+                            <li>• <strong>Private-driver rules satisfied</strong> in the local jurisdiction</li>
+                            <li>• <strong>Documented medical clearance</strong></li>
                         </ul>
                     </div>
                 </div>
@@ -1773,8 +1775,8 @@ $courseYear = '2025';
                     <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
                         <i class="fas fa-star" style="color: var(--warning);"></i> Reporting Requirements
                     </h4>
-                    <p style="margin: 0;">Physicians may need to report patients with syncope to DMV in some
-                        jurisdictions. Document driving discussions and recommendations clearly in medical records.</p>
+                    <p style="margin: 0;">Physician reporting laws vary widely. Document the counseling, the presumed
+                        etiology, recurrence risk, and the specific advice given for private versus commercial driving.</p>
                 </div>
 
                 <div class="nav-buttons">
@@ -2148,7 +2150,7 @@ $courseYear = '2025';
                             <li>• <strong>ECG first:</strong> Essential initial test</li>
                             <li>• <strong>Cardiac syncope:</strong> Highest mortality risk</li>
                             <li>• <strong>Counterpressure maneuvers:</strong> Effective prevention</li>
-                            <li>• <strong>Driving restrictions:</strong> Important consideration</li>
+                            <li>• <strong>Driving advice:</strong> Individualize by etiology, recurrence risk, and jurisdiction</li>
                         </ul>
                     </div>
                     <div class="card">
@@ -2156,11 +2158,11 @@ $courseYear = '2025';
                             <i class="fas fa-book" style="color: var(--secondary);"></i> Evidence-Based Guidelines
                         </h3>
                         <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>ESC Guidelines 2018:</strong> European Society of Cardiology</li>
-                            <li>• <strong>ACC/AHA 2017:</strong> Syncope evaluation</li>
-                            <li>• <strong>SAN FRANCISCO Syncope Rule:</strong> Risk stratification</li>
-                            <li>• <strong>CHADS2 Score:</strong> For atrial fibrillation</li>
-                            <li>• <strong>Canadian Syncope Risk Score:</strong> Emergency department use</li>
+                            <li>• <strong>ESC Guidelines 2018:</strong> Diagnosis and management of syncope</li>
+                            <li>• <strong>ACC/AHA/HRS 2017:</strong> Syncope evaluation and disposition</li>
+                            <li>• <strong>Canadian Syncope Risk Score:</strong> Better-validated ED risk support tool</li>
+                            <li>• <strong>Standing BP + ECG:</strong> Core bedside evaluation</li>
+                            <li>• <strong>Clinical judgment:</strong> Still central to safe disposition</li>
                         </ul>
                     </div>
                 </div>
@@ -2174,10 +2176,10 @@ $courseYear = '2025';
                         J. 2018<br>
                         2. Shen WK, et al. 2017 ACC/AHA/HRS Guideline for the Evaluation and Management of Patients With
                         Syncope. Circulation. 2017<br>
-                        3. Quinn JV, et al. Derivation of the San Francisco Syncope Rule to predict patients with
-                        short-term serious outcomes. Ann Emerg Med. 2004<br>
-                        4. Thiruganasambandamoorthy V, et al. Development of the Canadian Syncope Risk Score to predict
-                        serious adverse events after emergency department assessment of syncope. CMAJ. 2016
+                        3. Thiruganasambandamoorthy V, et al. Multicenter Emergency Department Validation of the Canadian
+                        Syncope Risk Score. JAMA Intern Med. 2020<br>
+                        4. Zimmermann T, et al. International Validation of the Canadian Syncope Risk Score. Ann Intern
+                        Med. 2022
                     </p>
                 </div>
 
@@ -2185,305 +2187,6 @@ $courseYear = '2025';
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                         Previous</button>
                     <button class="btn" data-on-click="nextSlide()">Complete Course <i class="fas fa-check"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- =====================================================
-         SLIDE 22: QUIZ QUESTION 1
-         ===================================================== -->
-    <div class="slide" id="slide22">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-question-circle"></i> Quiz Question 1</h1>
-                <p>Test Your Knowledge</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Question 1 of 5</h2>
-                <p class="text-xl mb-4">What is the most common cause of syncope in adults?</p>
-                <div class="quiz-options">
-                    <div class="quiz-option" data-on-click="selectOption(1, 'A', this)" data-answer="A">
-                        <span class="option-letter">A</span>
-                        <span>Cardiac arrhythmias</span>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectOption(1, 'B', this)" data-answer="B">
-                        <span class="option-letter">B</span>
-                        <span>Vasovagal syncope</span>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectOption(1, 'C', this)" data-answer="C">
-                        <span class="option-letter">C</span>
-                        <span>Orthostatic hypotension</span>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectOption(1, 'D', this)" data-answer="D">
-                        <span class="option-letter">D</span>
-                        <span>Seizures</span>
-                    </div>
-                </div>
-                <div id="quizFeedback1" class="quiz-feedback mt-4 mb-4" style="display: none;"></div>
-                <div id="quiz1-explanation" class="quiz-explanation" style="display: none;">
-                    <h4><i class="fas fa-info-circle"></i> Explanation</h4>
-                    <p>Vasovagal syncope accounts for approximately 50% of all syncope cases and is the most common
-                        etiology across all age groups.</p>
-                </div>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next Question <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- =====================================================
-         SLIDE 23: QUIZ QUESTION 2
-         ===================================================== -->
-    <div class="slide" id="slide23">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-question-circle"></i> Quiz Question 2</h1>
-                <p>Test Your Knowledge</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Question 2 of 5</h2>
-                <p class="text-xl mb-4">Which finding suggests cardiac syncope?</p>
-                <div class="quiz-options">
-                    <div class="quiz-option" data-on-click="selectOption(2, 'A', this)" data-answer="A">
-                        <span class="option-letter">A</span>
-                        <span>Syncope during prolonged standing</span>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectOption(2, 'B', this)" data-answer="B">
-                        <span class="option-letter">B</span>
-                        <span>Syncope during exercise</span>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectOption(2, 'C', this)" data-answer="C">
-                        <span class="option-letter">C</span>
-                        <span>Syncope after eating</span>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectOption(2, 'D', this)" data-answer="D">
-                        <span class="option-letter">D</span>
-                        <span>Syncope during defecation</span>
-                    </div>
-                </div>
-                <div id="quizFeedback2" class="quiz-feedback mt-4 mb-4" style="display: none;"></div>
-                <div id="quiz2-explanation" class="quiz-explanation" style="display: none;">
-                    <h4><i class="fas fa-info-circle"></i> Explanation</h4>
-                    <p>Exertional syncope strongly suggests cardiac etiology, particularly arrhythmias or structural
-                        heart disease. This requires urgent evaluation.</p>
-                </div>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next Question <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- =====================================================
-         SLIDE 24: QUIZ QUESTION 3
-         ===================================================== -->
-    <div class="slide" id="slide24">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-question-circle"></i> Quiz Question 3</h1>
-                <p>Test Your Knowledge</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Question 3 of 5</h2>
-                <p class="text-xl mb-4">What is the first diagnostic test in syncope evaluation?</p>
-                <div class="quiz-options">
-                    <div class="quiz-option" data-on-click="selectOption(3, 'A', this)" data-answer="A">
-                        <span class="option-letter">A</span>
-                        <span>Echocardiogram</span>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectOption(3, 'B', this)" data-answer="B">
-                        <span class="option-letter">B</span>
-                        <span>Tilt table testing</span>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectOption(3, 'C', this)" data-answer="C">
-                        <span class="option-letter">C</span>
-                        <span>Electrocardiogram</span>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectOption(3, 'D', this)" data-answer="D">
-                        <span class="option-letter">D</span>
-                        <span>Holter monitoring</span>
-                    </div>
-                </div>
-                <div id="quizFeedback3" class="quiz-feedback mt-4 mb-4" style="display: none;"></div>
-                <div id="quiz3-explanation" class="quiz-explanation" style="display: none;">
-                    <h4><i class="fas fa-info-circle"></i> Explanation</h4>
-                    <p>The ECG is the single most important initial diagnostic test in syncope evaluation and should be
-                        performed in all patients.</p>
-                </div>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next Question <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- =====================================================
-         SLIDE 25: QUIZ QUESTION 4
-         ===================================================== -->
-    <div class="slide" id="slide25">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-question-circle"></i> Quiz Question 4</h1>
-                <p>Test Your Knowledge</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Question 4 of 5</h2>
-                <p class="text-xl mb-4">Which medication commonly causes orthostatic hypotension?</p>
-                <div class="quiz-options">
-                    <div class="quiz-option" data-on-click="selectOption(4, 'A', this)" data-answer="A">
-                        <span class="option-letter">A</span>
-                        <span>Aspirin</span>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectOption(4, 'B', this)" data-answer="B">
-                        <span class="option-letter">B</span>
-                        <span>β-blockers</span>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectOption(4, 'C', this)" data-answer="C">
-                        <span class="option-letter">C</span>
-                        <span>Diuretics</span>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectOption(4, 'D', this)" data-answer="D">
-                        <span class="option-letter">D</span>
-                        <span>Statins</span>
-                    </div>
-                </div>
-                <div id="quizFeedback4" class="quiz-feedback mt-4 mb-4" style="display: none;"></div>
-                <div id="quiz4-explanation" class="quiz-explanation" style="display: none;">
-                    <h4><i class="fas fa-info-circle"></i> Explanation</h4>
-                    <p>Diuretics are a common cause of orthostatic hypotension by causing volume depletion. Other
-                        antihypertensives like α-blockers also contribute.</p>
-                </div>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next Question <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- =====================================================
-         SLIDE 26: QUIZ QUESTION 5
-         ===================================================== -->
-    <div class="slide" id="slide26">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-question-circle"></i> Final Question</h1>
-                <p>Test Your Knowledge</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Question 5 of 5</h2>
-                <p class="text-xl mb-4">What is a physical counterpressure maneuver for vasovagal syncope?</p>
-                <div class="quiz-options">
-                    <div class="quiz-option" data-on-click="selectOption(5, 'A', this)" data-answer="A">
-                        <span class="option-letter">A</span>
-                        <span>Deep breathing exercises</span>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectOption(5, 'B', this)" data-answer="B">
-                        <span class="option-letter">B</span>
-                        <span>Leg crossing and muscle tensing</span>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectOption(5, 'C', this)" data-answer="C">
-                        <span class="option-letter">C</span>
-                        <span>Lying flat immediately</span>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectOption(5, 'D', this)" data-answer="D">
-                        <span class="option-letter">D</span>
-                        <span>Cold water application</span>
-                    </div>
-                </div>
-                <div id="quizFeedback5" class="quiz-feedback mt-4 mb-4" style="display: none;"></div>
-                <div id="quiz5-explanation" class="quiz-explanation" style="display: none;">
-                    <h4><i class="fas fa-info-circle"></i> Explanation</h4>
-                    <p>Physical counterpressure maneuvers include leg crossing, tensing thigh muscles, and contracting
-                        abdominal muscles to increase venous return and prevent syncope.</p>
-                </div>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Finish Quiz <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 27: References Slide -->
-    <!-- Slide 27: Completion -->
-    <div class="slide" id="slide27">
-        <div class="container">
-            <div class="header">
-                <h1>Course Completed!</h1>
-                <p>Syncope Management - References & Final Assessment</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Key Guidelines and Studies</h2>
-                <div class="grid grid-cols-2 gap-6 mb-8">
-                    <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-blue-800">Syncope Guidelines</h4>
-                        <ul class="space-y-1 text-sm">
-                            <li>• ESC Guidelines (2018)</li>
-                            <li>• ACC/AHA/HRS Guidelines</li>
-                            <li>• ACEP Clinical Policy</li>
-                        </ul>
-                    </div>
-                    <div class="bg-green-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-green-800">Risk Stratification</h4>
-                        <ul class="space-y-1 text-sm">
-                            <li>• San Francisco Syncope Rule</li>
-                            <li>• High-risk ECG Criteria</li>
-                            <li>• Canadian Syncope Risk Score</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="icon-container mb-8">
-                    <div class="icon-card">
-                        <i class="fas fa-book-medical text-blue-500"></i>
-                        <h3 class="font-bold text-xl mb-2">ESC Guidelines</h3>
-                        <p>2018 Guidelines for the Diagnosis and Management of Syncope</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-stethoscope text-green-500"></i>
-                        <h3 class="font-bold text-xl mb-2">ACEP Policy</h3>
-                        <p>Clinical Policy: Critical Issues in the Evaluation of Adult Patients</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-microscope text-purple-500"></i>
-                        <h3 class="font-bold text-xl mb-2">UpToDate</h3>
-                        <p>Evaluation of syncope in adults</p>
-                    </div>
-                </div>
-
-                <div class="text-center">
-                    <div class="bg-green-50 p-8 rounded-lg mb-6">
-                        <i class="fas fa-trophy text-6xl text-green-600 mb-4"></i>
-                        <h2 class="text-2xl font-bold text-green-800 mb-2">Congratulations!</h2>
-                        <p class="text-lg text-green-700">You have successfully completed the Syncope Management course.
-                        </p>
-                    </div>
-                    <button class="btn js-complete-btn" data-on-click="handleCourseCompletion()">Complete Course</button>
-                </div>
-                <div class="text-center mt-8 text-sm text-gray-500">
-                    <p>This course is based on current evidence-based guidelines and best practices in emergency
-                        medicine.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="showSlide(1)">Restart Course <i class="fas fa-redo"></i></button>
                 </div>
             </div>
         </div>

@@ -12,7 +12,7 @@ $courseTitle = 'Allergy & Anaphylaxis';
 $courseSubtitle = 'Recognition and Immediate Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?><!DOCTYPE html>
 <html lang="en">
 
@@ -413,8 +413,9 @@ $courseYear = '2025';
                     <!-- Steroids -->
                     <div class="card hover-lift" style="border-top: 4px solid #f59e0b;">
                         <h4 class="font-bold text-warning mb-2"><i class="fas fa-vial mr-2"></i>Steroids</h4>
-                        <p class="text-sm text-gray-600">Methylprednisolone/Prednisone. May reduce biphasic reactions
-                            but has <strong>delayed onset</strong> (4-6 hrs).</p>
+                        <p class="text-sm text-gray-600">Methylprednisolone/Prednisone has <strong>delayed onset</strong>
+                            and is <strong>not recommended routinely</strong> to prevent biphasic reactions. Consider it
+                            mainly for refractory reactions, ongoing asthma, or specialist-directed care.</p>
                     </div>
                     <!-- Bronchodilators -->
                     <div class="card hover-lift" style="border-top: 4px solid #10b981;">
@@ -953,7 +954,7 @@ $courseYear = '2025';
                         <ul class="text-sm list-disc pl-5 text-gray-700 font-medium">
                             <li>Epinephrine auto-injector <strong>x2</strong></li>
                             <li>Oral antihistamine PRN</li>
-                            <li>Short steroid course (optional)</li>
+                            <li>Consider steroids only for refractory symptoms, asthma, or specialist-directed care</li>
                         </ul>
                     </div>
                     <div class="highlight-box warning"
@@ -963,15 +964,16 @@ $courseYear = '2025';
                         <ul class="text-sm list-disc pl-5 text-gray-700 font-medium">
                             <li>Return if symptoms recur</li>
                             <li>Watch for biphasic reaction</li>
-                            <li>Seek care within 4-6 hours</li>
+                            <li>Observation is risk-stratified: many need at least 4-6h, longer if severe or recurrent</li>
                         </ul>
                     </div>
                 </div>
                 <div class="glass-card mt-6" style="border-left: 6px solid #8b5cf6;">
                     <h4 class="font-bold text-purple-600 mb-2"><i class="fas fa-graduation-cap mr-2"></i>Patient
                         Education</h4>
-                    <p class="text-sm text-gray-700">Teach signs of anaphylaxis, proper auto-injector technique, and
-                        importance of <strong>calling 911</strong> even after self-administration of epinephrine.</p>
+                    <p class="text-sm text-gray-700">Teach signs of anaphylaxis, proper auto-injector technique, and when
+                        to seek emergency care after self-administration of epinephrine, especially if symptoms persist,
+                        recur, are severe, or a second dose is needed.</p>
                 </div>
                 <div class="nav-buttons mt-6">
                     <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
@@ -1008,15 +1010,15 @@ $courseYear = '2025';
                     </div>
                     <div class="glass-card hover-lift flex items-center gap-3">
                         <i class="fas fa-check-circle text-success text-2xl"></i>
-                        <p class="font-bold text-gray-800">Antihistamines & steroids are ADJUNCTS only.</p>
+                        <p class="font-bold text-gray-800">Antihistamines are adjuncts, and steroids are not routine rescue therapy.</p>
                     </div>
                     <div class="glass-card hover-lift flex items-center gap-3">
                         <i class="fas fa-check-circle text-success text-2xl"></i>
-                        <p class="font-bold text-gray-800">Observe 4-6 hours for biphasic reaction.</p>
+                        <p class="font-bold text-gray-800">Observation should be risk-stratified: many need at least 4-6 hours, with longer monitoring for severe, refractory, or recurrent reactions.</p>
                     </div>
                     <div class="glass-card hover-lift flex items-center gap-3">
                         <i class="fas fa-check-circle text-success text-2xl"></i>
-                        <p class="font-bold text-gray-800">Discharge with 2 auto-injectors calling 911 instruction.</p>
+                        <p class="font-bold text-gray-800">Discharge with 2 auto-injectors and clear emergency-care instructions if symptoms persist, recur, or a second dose is needed.</p>
                     </div>
                 </div>
                 <div class="nav-buttons mt-6">
@@ -1131,13 +1133,12 @@ $courseYear = '2025';
                                     <h3 class="font-bold text-lg text-primary mb-2"><i
                                             class="fas fa-book-medical mr-2"></i>Primary Guidelines</h3>
                                     <ul class="space-y-4 text-gray-700">
-                                        <li><strong>World Allergy Organization (WAO):</strong> Anaphylaxis Guidelines:
-                                            Position Paper (2020 Update).</li>
+                                        <li><strong>World Allergy Organization (WAO):</strong> World Allergy
+                                            Organization anaphylaxis guidance 2020.</li>
                                         <li><strong>American Academy of Allergy, Asthma & Immunology (AAAAI):</strong>
-                                            Anaphylaxis—a 2020 practice parameter update, systematic review, and GRADE
-                                            analysis.</li>
+                                            Anaphylaxis: a 2023 practice parameter update.</li>
                                         <li><strong>Resuscitation Council UK:</strong> Emergency treatment of
-                                            anaphylaxis Guidelines for healthcare providers.</li>
+                                            anaphylaxis guidelines for healthcare providers (2021 update).</li>
                                     </ul>
                                 </div>
                             </div>

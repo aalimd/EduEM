@@ -23,7 +23,7 @@ $courseTitle = 'Hypertension';
 $courseSubtitle = 'The Silent Killer: Diagnosis & Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -1023,10 +1023,10 @@ $courseYear = '2025';
                                     pharmacotherapy.</span></li>
                             <li class="flex items-center gap-3"><i
                                     class="fas fa-exclamation-triangle text-green-500"></i><span>Differentiate
-                                    Hypertensive Urgency from Emergency.</span></li>
+                                    asymptomatic markedly elevated BP from hypertensive emergency.</span></li>
                             <li class="flex items-center gap-3"><i
                                     class="fas fa-hospital text-green-500"></i><span>Manage hypertensive emergencies and
-                                    end-organ damage.</span></li>
+                                    acute target-organ injury.</span></li>
                         </ul>
                     </div>
                 </div>
@@ -1040,12 +1040,12 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 3: Definition (ACC/AHA 2017) -->
+    <!-- Slide 3: Definition (ACC/AHA 2017 office categories) -->
     <div class="slide" id="slide3">
         <div class="container">
             <div class="header">
                 <h1><i class="fas fa-ruler"></i> Definition & Staging</h1>
-                <p>Based on ACC/AHA 2017 Guidelines</p>
+                <p>Office BP Categories: ACC/AHA 2017 Framework</p>
             </div>
             <div class="content">
                 <div class="card mb-6">
@@ -1061,13 +1061,13 @@ $courseYear = '2025';
                             <tr style="border-bottom: 1px solid var(--gray-200);">
                                 <td style="padding: 12px; color: var(--success);"><strong>Normal</strong></td>
                                 <td style="padding: 12px;">
-                                    < 120</td>
-                                <td style="padding: 12px;">and < 80</td>
+                                    &lt; 120</td>
+                                <td style="padding: 12px;">and &lt; 80</td>
                             </tr>
                             <tr style="border-bottom: 1px solid var(--gray-200);">
                                 <td style="padding: 12px; color: var(--warning);"><strong>Elevated</strong></td>
                                 <td style="padding: 12px;">120 - 129</td>
-                                <td style="padding: 12px;">and < 80</td>
+                                <td style="padding: 12px;">and &lt; 80</td>
                             </tr>
                             <tr style="border-bottom: 1px solid var(--gray-200);">
                                 <td style="padding: 12px; color: var(--primary);"><strong>Stage 1 HTN</strong></td>
@@ -1189,7 +1189,7 @@ $courseYear = '2025';
                                 <div>
                                     <span class="font-semibold block mb-1">Suspect if:</span>
                                     <ul class="space-y-1 ml-1 text-sm text-gray-600">
-                                        <li><i class="fas fa-clock text-xs text-gray-400 mr-1"></i> Onset < 30 or> 50
+                                        <li><i class="fas fa-clock text-xs text-gray-400 mr-1"></i> Onset &lt; 30 or> 50
                                                 years.</li>
                                         <li><i class="fas fa-capsules text-xs text-gray-400 mr-1"></i> Resistant HTN (3+
                                             drugs).</li>
@@ -1707,7 +1707,7 @@ $courseYear = '2025';
                             </div>
                         </div>
                         <p class="text-sm text-gray-700">
-                            < 2.4g Sodium/day (Ideal < 1.5g)</p>
+                            &lt; 2.4g Sodium/day (Ideal &lt; 1.5g)</p>
                     </div>
                     <div class="card border-l-4 border-orange-500 bg-gradient-to-br from-orange-50 to-amber-50">
                         <div class="flex items-center gap-3 mb-3">
@@ -2006,32 +2006,35 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 19: Urgency vs Emergency -->
+    <!-- Slide 19: Acute Severe BP Elevation -->
     <div class="slide" id="slide19">
         <div class="container">
             <div class="header">
-                <h1><i class="fas fa-ambulance"></i> Crises: Urgency vs Emergency</h1>
-                <p>BP ≥ 180/120 mmHg</p>
+                <h1><i class="fas fa-ambulance"></i> Acute Severe BP Elevation</h1>
+                <p>Assess injury, not just the number</p>
             </div>
             <div class="content">
                 <div class="grid-2">
                     <div class="card border-l-4 border-yellow-500 bg-yellow-50">
                         <div class="flex items-center gap-3 mb-2">
                             <i class="fas fa-exclamation-circle text-yellow-600 text-2xl"></i>
-                            <h3 class="font-bold text-gray-900">Hypertensive Urgency</h3>
+                            <h3 class="font-bold text-gray-900">Asymptomatic Markedly Elevated BP</h3>
                         </div>
-                        <p class="mb-2 text-yellow-900">BP ≥ 180/120 <strong>WITHOUT</strong> acute target organ damage.
-                        </p>
+                        <p class="mb-2 text-yellow-900">Severely elevated BP <strong>WITHOUT</strong> new or worsening
+                            acute target-organ injury. The older term <strong>"hypertensive urgency"</strong> is still
+                            seen, but the key issue is the absence of acute injury.</p>
                         <p class="text-sm font-bold text-gray-800 mt-3">Management:</p>
                         <ul class="space-y-1 text-sm mt-1 text-gray-700">
-                            <li><i class="fas fa-clock mr-1 text-yellow-600"></i> Decrease BP gradually over 24-48
-                                hours.</li>
-                            <li><i class="fas fa-pills mr-1 text-yellow-600"></i> Oral meds (reinstitute or increase
-                                dose).</li>
-                            <li><i class="fas fa-home mr-1 text-yellow-600"></i> Outpatient follow-up usually
-                                sufficient.</li>
-                            <li><i class="fas fa-ban mr-1 text-red-500"></i> <strong>Do not lower rapidly!</strong> Risk
-                                of ischemia.</li>
+                            <li><i class="fas fa-repeat mr-1 text-yellow-600"></i> Recheck BP with proper technique and
+                                appropriate cuff size.</li>
+                            <li><i class="fas fa-search mr-1 text-yellow-600"></i> Look for pain, anxiety, withdrawal,
+                                medication nonadherence, or secondary causes.</li>
+                            <li><i class="fas fa-pills mr-1 text-yellow-600"></i> Resume or adjust oral therapy when
+                                appropriate.</li>
+                            <li><i class="fas fa-home mr-1 text-yellow-600"></i> Arrange close outpatient follow-up and
+                                home BP monitoring.</li>
+                            <li><i class="fas fa-ban mr-1 text-red-500"></i> <strong>Avoid rapid IV lowering</strong>
+                                when there is no acute target-organ injury.</li>
                         </ul>
                     </div>
                     <div class="card border-l-4 border-red-500 bg-red-50">
@@ -2039,18 +2042,27 @@ $courseYear = '2025';
                             <i class="fas fa-ambulance text-red-600 text-2xl"></i>
                             <h3 class="font-bold text-gray-900">Hypertensive Emergency</h3>
                         </div>
-                        <p class="mb-2 text-red-900">BP ≥ 180/120 <strong>WITH</strong> acute target organ damage
-                            (Stroke, MI, HF, Renal Failure, Papilledema).</p>
+                        <p class="mb-2 text-red-900">Severe BP elevation <strong>WITH</strong> new or worsening acute
+                            target-organ injury (for example stroke, acute coronary syndrome, acute heart failure,
+                            encephalopathy, AKI, retinal injury, or aortic syndromes).</p>
                         <p class="text-sm font-bold text-gray-800 mt-3">Management:</p>
                         <ul class="space-y-1 text-sm mt-1 text-gray-700">
-                            <li><i class="fas fa-hospital-alt mr-1 text-red-600"></i> <strong>ICU Admission.</strong>
-                            </li>
-                            <li><i class="fas fa-syringe mr-1 text-red-600"></i> IV Medications (Labetalol,
-                                Nicardipine).</li>
-                            <li><i class="fas fa-bullseye mr-1 text-red-600"></i> <strong>Goal:</strong> Reduce MAP by
-                                max 25% in 1st hour. Then to 160/100 over 2-6 hours.</li>
+                            <li><i class="fas fa-hospital-alt mr-1 text-red-600"></i> Treat in a closely monitored
+                                setting, often ICU-level.</li>
+                            <li><i class="fas fa-syringe mr-1 text-red-600"></i> Use IV titratable agents such as
+                                labetalol or nicardipine when appropriate.</li>
+                            <li><i class="fas fa-bullseye mr-1 text-red-600"></i> For most emergencies, lower MAP by no
+                                more than about 20-25% in the first hour, then toward ~160/100-110 over the next 2-6
+                                hours.</li>
+                            <li><i class="fas fa-star-of-life mr-1 text-red-600"></i> Some syndromes have different
+                                targets and timelines.</li>
                         </ul>
                     </div>
+                </div>
+                <div class="highlight-box warning mt-6">
+                    <p><strong>Acute-care principle:</strong> Elevated BP alone does not define an emergency. Symptoms,
+                        exam, repeat measurements, and evidence of acute target-organ injury determine the disposition
+                        and treatment intensity.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -2080,10 +2092,10 @@ $courseYear = '2025';
                             prevent
                             rupture.</p>
                         <ul class="space-y-1 text-sm text-gray-600">
-                            <li><i class="fas fa-bullseye text-red-500"></i> <strong>Goal:</strong> SBP < 120 mmHg
+                            <li><i class="fas fa-bullseye text-red-500"></i> <strong>Goal:</strong> SBP &lt; 120 mmHg
                                     within 20 mins.</li>
-                            <li><i class="fas fa-syringe text-red-500"></i> <strong>Meds:</strong> Esmolol +
-                                Nitroprusside.</li>
+                            <li><i class="fas fa-syringe text-red-500"></i> <strong>Meds:</strong> IV beta-blocker
+                                first (esmolol or labetalol), then add vasodilator if needed.</li>
                         </ul>
                     </div>
                     <div class="card border-gray-200">
@@ -2093,16 +2105,16 @@ $courseYear = '2025';
                         </div>
                         <p class="text-sm mb-2 text-gray-700">Permissive Hypertension allowed to maintain perfusion.</p>
                         <ul class="space-y-1 text-sm text-gray-600">
-                            <li><i class="fas fa-check text-green-500"></i> <strong>If TPA candidate:</strong> Treat if
-                                > 185/110.</li>
-                            <li><i class="fas fa-times text-red-500"></i> <strong>If No TPA:</strong> Treat only if >
-                                220/120.</li>
+                            <li><i class="fas fa-check text-green-500"></i> <strong>If thrombolysis candidate:</strong>
+                                Treat if &gt; 185/110.</li>
+                            <li><i class="fas fa-times text-red-500"></i> <strong>If no reperfusion therapy:</strong>
+                                Treat only if &gt; 220/120 in most cases.</li>
                         </ul>
                     </div>
                 </div>
                 <div class="highlight-box success">
-                    <p><strong>Summary:</strong> Treat the patient, not just the number. Assess for end-organ damage
-                        immediately.</p>
+                    <p><strong>Summary:</strong> Treat the patient, not just the number. Confirm acute target-organ
+                        injury first, then choose syndrome-specific BP goals.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -2140,7 +2152,7 @@ $courseYear = '2025';
                             <li class="flex items-start gap-2"><i class="fas fa-tint text-red-500 mt-1"></i> Pulmonary
                                 Edema</li>
                             <li class="flex items-start gap-2"><i class="fas fa-vial text-red-500 mt-1"></i> Low
-                                Platelets (<100k) or Elevated LFTs</li>
+                                Platelets (&lt;100k) or Elevated LFTs</li>
                         </ul>
                     </div>
                     <div class="card border-l-4 border-green-500">
@@ -2192,10 +2204,11 @@ $courseYear = '2025';
                         <p class="text-sm italic">CKD pts: ACEi or ARB first.</p>
                     </div>
                     <div class="card bg-yellow-50 border-yellow-200">
-                        <h3 class="font-bold text-yellow-800 mb-2">Urgency vs Emergency</h3>
-                        <p class="text-sm"><strong>Urgency:</strong> Oral meds, gradual reduction (24-48h).</p>
-                        <p class="text-sm"><strong>Emergency:</strong> End-organ damage present. IV meds, ICU, reduce
-                            MAP max 25% in 1st hour.</p>
+                        <h3 class="font-bold text-yellow-800 mb-2">Acute Severe BP</h3>
+                        <p class="text-sm"><strong>No acute injury:</strong> Recheck, treat contributors, adjust oral
+                            therapy, and arrange close follow-up.</p>
+                        <p class="text-sm"><strong>Emergency:</strong> Acute target-organ injury present. IV titratable
+                            therapy and syndrome-specific BP reduction.</p>
                     </div>
                     <div class="card bg-purple-50 border-purple-200">
                         <h3 class="font-bold text-purple-800 mb-2">Lifestyle</h3>
@@ -2368,7 +2381,7 @@ $courseYear = '2025';
             <div class="content">
                 <div class="question-box">
                     <p class="text-lg font-bold mb-2">In a hypertensive emergency, what is the recommended BP reduction
-                        goal in the first hour?</p>
+                        goal in the first hour for most syndromes?</p>
                 </div>
                 <div class="quiz-options" id="quiz4-options">
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 4)">
@@ -2391,8 +2404,9 @@ $courseYear = '2025';
                 <div id="quizExplanation4" class="quiz-explanation" style="display: none;">
                     <div class="explanation-content">
                         <h4><i class="fas fa-check-circle"></i> Correct Answer: B</h4>
-                        <p>In hypertensive emergencies, the goal is gradual reduction: Reduce MAP by ≤25% in the first
-                            hour to prevent ischemia.</p>
+                        <p>For most hypertensive emergencies, the goal is gradual reduction: lower MAP by no more than
+                            about 20-25% in the first hour to reduce injury while avoiding hypoperfusion. Important
+                            exceptions include aortic dissection and selected neurologic emergencies.</p>
                     </div>
                 </div>
                 <div class="nav-buttons">
@@ -2463,11 +2477,11 @@ $courseYear = '2025';
                 <h2 class="section-title">Key Guidelines and Studies</h2>
                 <div class="grid grid-cols-2 gap-6 mb-8">
                     <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-blue-800">JNC 8 / ACC Guidelines</h4>
+                        <h4 class="font-bold text-blue-800">ACC/AHA & AHA Acute-Care Guidance</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• Hypertensive Emergency vs Urgency</li>
-                            <li>• Target BP Goals</li>
-                            <li>• Medication Selection Rules</li>
+                            <li>• Office BP staging and chronic treatment framework</li>
+                            <li>• Acute severe BP management in the ED/inpatient setting</li>
+                            <li>• Syndrome-specific BP targets and medication choices</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg">
@@ -2475,7 +2489,7 @@ $courseYear = '2025';
                         <ul class="space-y-1 text-sm">
                             <li>• Preeclampsia Criteria</li>
                             <li>• Aortic Dissection Management</li>
-                            <li>• Ischemic Stroke Permissive HTN</li>
+                            <li>• Acute ischemic stroke BP thresholds</li>
                         </ul>
                     </div>
                 </div>
@@ -2604,7 +2618,7 @@ $courseYear = '2025';
         function closeAuthorBox() { document.getElementById('author-box').style.display = 'none'; }
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and acute-care guidance are current as of March 30, 2026.');
         }
 
         function handleCourseCompletion() {

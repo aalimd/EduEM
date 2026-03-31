@@ -5,6 +5,7 @@
  */
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../includes/course_publication.php';
 
 $pageTitle = 'My Courses';
 $user = getCurrentUser();
@@ -121,6 +122,7 @@ try {
     $stmt = $db->prepare("
         SELECT 
             c.id, c.title, c.description, c.directory_name, c.category,
+            CASE WHEN c.html_content IS NULL OR c.html_content = '' THEN '' ELSE '1' END AS has_html_content,
             e.enrollment_date, e.completion_status as enrollment_status,
             e.progress_percentage as progress,
             u.first_name as instructor_first, u.last_name as instructor_last
@@ -138,6 +140,10 @@ try {
             return hasAccessToCourse((int) $user['id'], (int) ($course['id'] ?? 0));
         }));
     }
+
+    $enrolledCourses = array_values(array_filter($enrolledCourses, function ($course) {
+        return isCourseStudentLaunchable((string) ($course['directory_name'] ?? ''), (string) ($course['has_html_content'] ?? ''));
+    }));
 
     $enrolledStats['total'] = count($enrolledCourses);
     foreach ($enrolledCourses as $c) {
@@ -189,6 +195,7 @@ try {
 
     $stmt = $db->prepare("
         SELECT c.id, c.title, c.description, c.directory_name, c.category,
+            CASE WHEN c.html_content IS NULL OR c.html_content = '' THEN '' ELSE '1' END AS has_html_content,
             COUNT(e.id) as enrollment_count,
             u.first_name as instructor_first, u.last_name as instructor_last
         FROM courses c
@@ -206,6 +213,10 @@ try {
             return hasAccessToCourse($user['id'], $course['id']);
         }));
     }
+
+    $availableCourses = array_values(array_filter($availableCourses, function ($course) {
+        return isCourseStudentLaunchable((string) ($course['directory_name'] ?? ''), (string) ($course['has_html_content'] ?? ''));
+    }));
 
     $totalCourses = count($availableCourses);
     $totalPages = max(1, (int) ceil($totalCourses / $limit));

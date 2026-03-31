@@ -13,6 +13,18 @@ $courseSubtitle = 'Assessment & Fluid Resuscitation';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
 $courseYear = '2026';
+$courseContentLoader = __DIR__ . '/content_loader.php';
+if (is_file($courseContentLoader)) {
+    require_once $courseContentLoader;
+}
+
+if (!function_exists('injectCourseScriptNonce')) {
+    function injectCourseScriptNonce(string $html, string $nonce): string
+    {
+        $replacement = '<script nonce="' . htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8') . '"$1>';
+        return preg_replace('/<script(?![^>]*\bnonce=)([^>]*)>/i', $replacement, $html) ?? $html;
+    }
+}
 ?><!DOCTYPE html>
 <html lang="en">
 
@@ -54,21 +66,30 @@ $courseYear = '2026';
     <?php
     require_once '../../config/db.php';
     $db = getDB();
-    // Fetch Burn Management Course by title
-    $stmt = $db->prepare("SELECT id, html_content FROM courses WHERE title = ?");
-    $stmt->execute([$courseTitle]);
-    $course = $stmt->fetch();
+    $course = null;
+    $htmlContent = '';
+
+    try {
+        $stmt = $db->prepare("SELECT id, html_content FROM courses WHERE directory_name = ? AND is_active = 1 ORDER BY updated_at DESC, id DESC LIMIT 1");
+        $stmt->execute(['BurnManagement']);
+        $course = $stmt->fetch();
+    } catch (Exception $e) {
+        error_log('Burn Management course lookup failed: ' . $e->getMessage());
+    }
 
     if ($course) {
         $courseId = (int) $course['id'];
+        $htmlContent = (string) ($course['html_content'] ?? '');
     }
 
-    if ($course && !empty($course['html_content'])) {
-        $htmlContent = $course['html_content'];
-        // Inject CSP Nonce into any inline scripts from the DB
-        $htmlContent = str_replace('<script>', '<script nonce="' . $cspNonce . '">', $htmlContent);
-        echo $htmlContent;
+    if ($htmlContent === '' && function_exists('loadBurnManagementFallbackHtml')) {
+        $htmlContent = loadBurnManagementFallbackHtml();
+    }
+
+    if ($htmlContent !== '') {
+        echo injectCourseScriptNonce($htmlContent, $cspNonce);
     } else {
+        error_log('Burn Management course content unavailable from both DB and version-controlled fallback.');
         echo '<div class="container"><div class="highlight-box danger">Course content not found. Please contact administrator.</div></div>';
     }
     ?>

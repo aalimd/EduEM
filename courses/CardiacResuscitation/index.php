@@ -23,7 +23,7 @@ $courseTitle = 'Cardiac Resuscitation Essentials';
 $courseSubtitle = 'Clinical Assessment & Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -1003,7 +1003,7 @@ $courseYear = '2025';
                             <li><strong>• Depth:</strong> 2-2.4 inches (5-6 cm) in adults</li>
                             <li><strong>• Chest recoil:</strong> Complete chest wall recoil</li>
                             <li><strong>• Minimize interruptions:</strong>
-                                <10 seconds total per cycle</li>
+                                &lt;10 seconds total per cycle</li>
                             <li><strong>• Compression fraction:</strong> >80% of resuscitation time</li>
                         </ul>
                     </div>
@@ -1142,8 +1142,8 @@ $courseYear = '2025';
                         <h3 class="font-bold text-xl mb-3 text-red-800"><i
                                 class="fas fa-exclamation-circle mr-2"></i>Indications for Intervention</h3>
                         <ul class="space-y-2">
-                            <li><strong>• Heart rate <60 /min:</strong> With symptoms or unstable</li>
-                            <li><strong>• Hypotension:</strong> SBP <90 mmHg</li>
+                            <li><strong>• Heart rate &lt;60 /min:</strong> With symptoms or unstable</li>
+                            <li><strong>• Hypotension:</strong> SBP &lt;90 mmHg</li>
                             <li><strong>• Altered mental status:</strong> Confusion, lethargy</li>
                             <li><strong>• Signs of shock:</strong> Chest pain, dyspnea</li>
                             <li><strong>• Escape rhythms:</strong> Ventricular rhythms</li>
@@ -1248,7 +1248,7 @@ $courseYear = '2025';
                                 class="fas fa-check-circle mr-2"></i>Technique</h3>
                         <ul class="space-y-2">
                             <li><strong>• Minimize interruptions:</strong>
-                                <10 seconds for intubation</li>
+                                &lt;10 seconds for intubation</li>
                             <li><strong>• Confirm placement:</strong> Waveform capnography</li>
                             <li><strong>• Secure tube:</strong> Immediately after confirmation</li>
                             <li><strong>• Ventilation rate:</strong> 8-10 breaths/minute</li>
@@ -1334,7 +1334,7 @@ $courseYear = '2025';
                             <li><strong>• Confirm ROSC:</strong> Pulse, BP, ETCO2 >10 mmHg</li>
                             <li><strong>• Maintain perfusion:</strong> MAP 65-100 mmHg</li>
                             <li><strong>• Optimize oxygenation:</strong> SpO2 94-98%</li>
-                            <li><strong>• Temperature management:</strong> Consider TTM</li>
+                            <li><strong>• Temperature management:</strong> Use active temperature control and prevent fever in comatose survivors</li>
                             <li><strong>• Identify etiology:</strong> ECG, echocardiography</li>
                         </ul>
                     </div>
@@ -1351,10 +1351,11 @@ $courseYear = '2025';
                     </div>
                 </div>
                 <div class="highlight-box mt-6">
-                    <h3 class="font-bold text-lg"><i class="fas fa-thermometer-half"></i> Targeted Temperature
-                        Management</h3>
-                    <p>TTM at 32-36°C for comatose survivors of cardiac arrest improves neurologic outcomes. Start
-                        within 6 hours of ROSC and maintain for 24 hours.</p>
+                    <h3 class="font-bold text-lg"><i class="fas fa-thermometer-half"></i> Post-Arrest Temperature
+                        Control</h3>
+                    <p>Comatose survivors of cardiac arrest need active temperature control with strict fever prevention.
+                        Routine deep hypothermia is not clearly superior for all patients, so follow a consistent local
+                        post-arrest protocol.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1524,7 +1525,7 @@ $courseYear = '2025';
                             <li><strong>• No shocks delivered:</strong> Asystole from onset</li>
                             <li><strong>• Known pre-existing conditions:</strong> DNI/DNR orders</li>
                             <li><strong>• Witnessed arrest:</strong> No bystander CPR</li>
-                            <li><strong>• ETCO2 <10 mmHg:</strong> Persistent after 20 minutes</li>
+                            <li><strong>• ETCO2 &lt;10 mmHg:</strong> Persistent after 20 minutes</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 p-6 rounded-lg">
@@ -1569,7 +1570,7 @@ $courseYear = '2025';
                         <ul class="space-y-2">
                             <li><strong>• CPR quality:</strong> Depth, rate, recoil, interruptions</li>
                             <li><strong>• Response time:</strong>
-                                <3 minutes for defibrillation</li>
+                                &lt;3 minutes for defibrillation</li>
                             <li><strong>• ROSC rate:</strong> Sustained return of circulation</li>
                             <li><strong>• Survival to discharge:</strong> With good neurologic outcome</li>
                             <li><strong>• Process compliance:</strong> Algorithm adherence</li>
@@ -1889,7 +1890,7 @@ $courseYear = '2025';
                     appropriate immediate post-arrest care?</h2>
                 <div class="space-y-3 mt-6">
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 4)">
-                        <span class="font-bold mr-3">A.</span> Initiate targeted temperature management at 32-36°C
+                        <span class="font-bold mr-3">A.</span> Initiate active temperature control and fever prevention
                     </div>
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 4)">
                         <span class="font-bold mr-3">B.</span> Perform immediate coronary angiography
@@ -1903,9 +1904,10 @@ $courseYear = '2025';
                 </div>
                 <div id="quizFeedback4" class="quiz-feedback mt-4 mb-4" style="display: none;"></div>
                 <div id="quizExplanation4" class="quiz-explanation mt-6" style="display: none;">
-                    <h4>Correct! Initiate targeted temperature management at 32-36°C</h4>
-                    <p>Correct. TTM should be initiated within 6 hours of ROSC in comatose survivors of cardiac arrest.
-                        Maintain MAP 65-100 mmHg, optimize oxygenation (SpO2 94-98%), and identify etiology. Coronary
+                    <h4>Correct! Initiate active temperature control and fever prevention</h4>
+                    <p>Correct. Comatose survivors of cardiac arrest need structured post-arrest temperature control with
+                        aggressive fever prevention, along with hemodynamic support, oxygenation control, and evaluation
+                        of the arrest etiology. Coronary
                         angiography should be considered based on clinical presentation.</p>
                 </div>
                 <div class="flex justify-between mt-8">
@@ -2057,7 +2059,7 @@ $courseYear = '2025';
         }
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         function updateProgress() {

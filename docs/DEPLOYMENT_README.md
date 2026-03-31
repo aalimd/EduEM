@@ -13,10 +13,11 @@ Your application has been configured for both local XAMPP development and Hostin
 ### Database Setup
 1. Open phpMyAdmin: `http://localhost/phpmyadmin`
 2. Create database: `edu_platform_local`
-3. Import the setup script: `config/setup_database.sql`
-4. Or import individual schemas:
-   - `config/subscription_schema.sql`
-   - `config/user_activation_schema.sql`
+3. Import these files in order:
+   - `install/fresh_structure.sql`
+   - `config/schema_alignment.sql`
+   - `install/course_buttons_schema.sql`
+4. Or use MySQL CLI with `config/setup_database.sql`
 
 ### Testing Local Setup
 1. Visit: `http://localhost/Edu/index_simple.php`
@@ -39,7 +40,7 @@ Your application has been configured for both local XAMPP development and Hostin
 2. Open the installer wizard in the browser:
    - `https://yourdomain.com/install/`
 3. Enter DB credentials and complete the wizard
-   - The installer imports `install/fresh_structure.sql` and `install/course_buttons_schema.sql`
+   - The installer imports `install/fresh_structure.sql`, `config/schema_alignment.sql`, and `install/course_buttons_schema.sql`
    - It creates `.env` automatically and locks installation with `install/.installed`
 
 ### Step 3: Environment Configuration
@@ -65,7 +66,8 @@ Your application has been configured for both local XAMPP development and Hostin
 
 ### Production Environment
 - ✅ `config/production_env_template.txt` - Template for Hostinger
-- ✅ `config/setup_database.sql` - Database initialization script
+- ✅ `config/setup_database.sql` - CLI database initialization script
+- ✅ `config/schema_alignment.sql` - Post-base schema alignment updates
 
 ---
 

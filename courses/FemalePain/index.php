@@ -23,7 +23,7 @@ $courseTitle = 'Female Pelvic Pain';
 $courseSubtitle = 'Clinical Assessment & Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -974,7 +974,7 @@ $courseYear = '2025';
                 <div class="section-title">Course Overview</div>
                 <p>This comprehensive course covers the emergency assessment and management of female pelvic pain, with
                     a focus on rapid identification of life-threatening conditions and evidence-based treatment
-                    following 2024-2025 guidelines.</p>
+                    following current guideline-based emergency practice.</p>
 
                 <div class="icon-container">
                     <div class="icon-card">
@@ -1152,9 +1152,11 @@ $courseYear = '2025';
                 </ul>
 
                 <div class="section-title">Diagnostic Workup</div>
-                <p><strong>Quantitative B-hCG:</strong> >1500 mIU/mL should show IUP<br>
-                    <strong>Transvaginal ultrasound:</strong> Most sensitive test<br>
-                    <strong>Culdocentesis:</strong> Non-hemorrhagic fluid = ectopic
+                <p><strong>Quantitative B-hCG:</strong> Absence of an IUP above the discriminatory zone raises concern
+                    but is not diagnostic by itself<br>
+                    <strong>Transvaginal ultrasound:</strong> First-line imaging test<br>
+                    <strong>Culdocentesis:</strong> Largely replaced by sonography; if used, hemoperitoneum raises concern
+                    for rupture
                 </p>
 
                 <div class="nav-buttons">
@@ -1176,7 +1178,7 @@ $courseYear = '2025';
             <div class="content">
                 <div class="section-title">Stable Patients: Medical Management</div>
                 <p><strong>Methotrexate protocol:</strong><br>
-                    - B-hCG <5000 mIU/mL<br>
+                    - B-hCG &lt;5000 mIU/mL<br>
                         - Hemodynamically stable<br>
                         - No fetal cardiac activity<br>
                         - Patient compliance ensured</p>
@@ -1266,7 +1268,7 @@ $courseYear = '2025';
                 </p>
 
                 <div class="section-title">Tubo-Ovarian Abscess</div>
-                <p><strong>Size <7cm:< /strong> IV antibiotics alone<br>
+                <p><strong>Size &lt;7cm:</strong> IV antibiotics alone<br>
                             <strong>Size 7-9cm:</strong> Percutaneous drainage + antibiotics<br>
                             <strong>Size >9cm or rupture:</strong> Surgical intervention</p>
 
@@ -1952,8 +1954,8 @@ $courseYear = '2025';
 
                 <div id="quizExplanation4" class="quiz-explanation" style="display: none;">
                     <h4>Correct! IV ceftriaxone plus oral doxycycline</h4>
-                    <p>Correct. Per CDC 2021 guidelines for inpatient treatment of PID, IV ceftriaxone 500mg IM/IV daily
-                        plus oral doxycycline 100mg BID for 14 days is the recommended regimen.</p>
+                    <p>Correct. This is the closest option. Current inpatient PID therapy uses ceftriaxone 1 g IV every
+                        24 hours plus doxycycline, with metronidazole commonly added for broader anaerobic coverage.</p>
                 </div>
 
                 <div class="nav-buttons">
@@ -2121,7 +2123,7 @@ $courseYear = '2025';
         // Note: Course completion is handled by handleCourseCompletion() which calls window.markCourseAsCompleted()
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         function handleCourseCompletion() {

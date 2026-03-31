@@ -23,7 +23,7 @@ $courseTitle = 'Emergency Dyspnea Management';
 $courseSubtitle = 'Clinical Assessment & Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -867,7 +867,7 @@ $courseYear = '2025';
                             style="width: 6rem; height: 6rem; background: linear-gradient(135deg, #ef4444, #dc2626); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto; box-shadow: 0 10px 25px rgba(239, 68, 68, 0.3); border: 4px solid white;">
                             <i class="fas fa-heartbeat" style="color: white; font-size: 2.5rem;"></i>
                         </div>
-                        <h3 class="font-bold text-2xl text-red-700 mb-2">Complete Assessment in < 5 Minutes</h3>
+                        <h3 class="font-bold text-2xl text-red-700 mb-2">Complete Assessment in &lt; 5 Minutes</h3>
                                 <p class="text-red-700 text-lg">Systematic approach prevents missed diagnoses</p>
                     </div>
 
@@ -1462,7 +1462,8 @@ $courseYear = '2025';
                                 <h4 style="font-weight: bold; color: #16a34a; margin-bottom: 0.5rem;">Based on Suspicion
                                 </h4>
                                 <ul style="color: #16a34a; font-size: 0.875rem; list-style: none; padding: 0;">
-                                    <li style="margin-bottom: 0.25rem;">• CT pulmonary angiogram for PE</li>
+                                    <li style="margin-bottom: 0.25rem;">• CT pulmonary angiogram when PE probability is
+                                        moderate/high or D-dimer is positive</li>
                                     <li style="margin-bottom: 0.25rem;">• Echocardiogram for cardiac causes</li>
                                     <li>• Bronchoscopy if indicated</li>
                                 </ul>
@@ -1531,7 +1532,7 @@ $courseYear = '2025';
                         </h3>
                         <div
                             style="background: var(--light); padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem;">
-                            <h4 style="font-weight: bold; color: #dc2626; font-size: 0.875rem;">EF < 40%</h4>
+                            <h4 style="font-weight: bold; color: #dc2626; font-size: 0.875rem;">EF &lt; 40%</h4>
                                     <p style="color: #dc2626; font-size: 0.75rem; margin: 0;">Dilated ventricle,
                                         contractile dysfunction</p>
                         </div>
@@ -1605,9 +1606,9 @@ $courseYear = '2025';
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
                         <div
                             style="background: var(--light); padding: 1rem; border-radius: 0.5rem; border: 2px solid #fed7aa;">
-                            <h4 style="font-weight: bold; color: #d97706; font-size: 0.875rem;">BNP > 100 pg/mL</h4>
-                            <p style="color: #d97706; font-size: 0.75rem; margin: 0;">Supports diagnosis, higher values
-                                = worse prognosis</p>
+                            <h4 style="font-weight: bold; color: #d97706; font-size: 0.875rem;">BNP / NT-proBNP</h4>
+                            <p style="color: #d97706; font-size: 0.75rem; margin: 0;">Can support acute heart failure,
+                                but interpret in clinical context with age, renal function, obesity, and imaging</p>
                         </div>
                         <div
                             style="background: var(--light); padding: 1rem; border-radius: 0.5rem; border: 2px solid #fed7aa;">
@@ -1752,7 +1753,7 @@ $courseYear = '2025';
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
                         <div
                             style="background: var(--light); padding: 1rem; border-radius: 0.5rem; border: 2px solid #fecaca;">
-                            <h4 style="font-weight: bold; color: #dc2626; font-size: 0.875rem;">pH < 7.35</h4>
+                            <h4 style="font-weight: bold; color: #dc2626; font-size: 0.875rem;">pH &lt; 7.35</h4>
                                     <p style="color: #dc2626; font-size: 0.75rem; margin: 0;">Acute respiratory acidosis
                                     </p>
                         </div>
@@ -1817,7 +1818,7 @@ $courseYear = '2025';
                         </h3>
                         <ul style="color: #dc2626; list-style: none; padding: 0; font-size: 0.9rem;">
                             <li style="margin-bottom: 0.25rem;">• Silent chest, cyanosis</li>
-                            <li style="margin-bottom: 0.25rem;">• PEF < 33% predicted</li>
+                            <li style="margin-bottom: 0.25rem;">• PEF &lt; 33% predicted</li>
                             <li>• Exhaustion, confusion</li>
                         </ul>
                     </div>
@@ -1864,8 +1865,7 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slides 10-20: Continue with Pneumonia, PE, Pneumothorax, etc. -->
-    <!-- For brevity, I'll create a condensed version of the remaining slides -->
+    <!-- Slides 10-20: Focused diagnostic and management scenarios -->
 
     <!-- Slide 10: Pneumonia -->
     <div class="slide" id="slide10">
@@ -1899,7 +1899,7 @@ $courseYear = '2025';
                         <div
                             style="background: var(--light); padding: 0.75rem; border-radius: 0.5rem; text-align: center;">
                             <div style="font-weight: bold; color: #16a34a;">B</div>
-                            <div style="font-size: 0.75rem; color: #16a34a;">BP <90 /60 (1)</div>
+                            <div style="font-size: 0.75rem; color: #16a34a;">BP &lt;90 /60 (1)</div>
                             </div>
                             <div
                                 style="background: var(--light); padding: 0.75rem; border-radius: 0.5rem; text-align: center;">
@@ -1965,8 +1965,8 @@ $courseYear = '2025';
                             style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
                             <div
                                 style="background: var(--light); padding: 1.5rem; border-radius: 0.75rem; border: 2px solid #fecaca;">
-                                <h4 style="font-weight: bold; color: #dc2626; margin-bottom: 0.5rem;">Wells Score ≥4:
-                                    High Probability</h4>
+                                <h4 style="font-weight: bold; color: #dc2626; margin-bottom: 0.5rem;">Wells Score &gt;4:
+                                    PE Likely</h4>
                                 <ul style="color: #dc2626; font-size: 0.875rem; list-style: none; padding: 0;">
                                     <li>• CTA pulmonary angiogram</li>
                                     <li>• Anticoagulation while awaiting</li>
@@ -1976,20 +1976,21 @@ $courseYear = '2025';
                             <div
                                 style="background: var(--light); padding: 1.5rem; border-radius: 0.75rem; border: 2px solid #fed7aa;">
                                 <h4 style="font-weight: bold; color: #ea580c; margin-bottom: 0.5rem;">Wells Score 2-4:
-                                    Intermediate</h4>
+                                    Low/Intermediate Probability</h4>
                                 <ul style="color: #ea580c; font-size: 0.875rem; list-style: none; padding: 0;">
-                                    <li>• D-dimer if low pre-test probability</li>
-                                    <li>• CTA if positive or high suspicion</li>
+                                    <li>• Use D-dimer in low/intermediate probability patients</li>
+                                    <li>• CTA if D-dimer is positive or suspicion remains high</li>
                                     <li>• Consider V/Q scan if contraindications</li>
                                 </ul>
                             </div>
                             <div
                                 style="background: var(--light); padding: 1.5rem; border-radius: 0.75rem; border: 2px solid #dcfce7;">
-                                <h4 style="font-weight: bold; color: #16a34a; margin-bottom: 0.5rem;">Wells Score <2:
+                                <h4 style="font-weight: bold; color: #16a34a; margin-bottom: 0.5rem;">Wells Score &lt;2:
                                         Low Probability</h4>
                                         <ul style="color: #16a34a; font-size: 0.875rem; list-style: none; padding: 0;">
-                                            <li>• Age-adjusted D-dimer</li>
-                                            <li>• Negative D-dimer: rule out PE</li>
+                                            <li>• PERC first if truly very low risk</li>
+                                            <li>• Age-adjusted D-dimer if testing is still indicated</li>
+                                            <li>• Negative D-dimer: supports ruling out PE</li>
                                             <li>• Consider other diagnoses</li>
                                         </ul>
                             </div>
@@ -2063,7 +2064,7 @@ $courseYear = '2025';
                             <h3 style="font-weight: bold; color: #d97706; margin-bottom: 0.75rem;">Simple Pneumothorax
                             </h3>
                             <ul style="color: #d97706; list-style: none; padding: 0;">
-                                <li style="margin-bottom: 0.25rem;">• <2cm rim: observation</li>
+                                <li style="margin-bottom: 0.25rem;">• &lt;2cm rim: observation</li>
                                 <li style="margin-bottom: 0.25rem;">• >2cm rim: aspiration vs tube</li>
                                 <li>• Spontaneous: higher recurrence risk</li>
                             </ul>
@@ -2641,7 +2642,7 @@ $courseYear = '2025';
         }
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         async function trackProgress(courseName, lessonId) {

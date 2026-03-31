@@ -40,8 +40,16 @@ if (!$certificate) {
     exit;
 }
 
-// Only the owner or admin/supervisor can email
-if ($user['role'] !== 'admin' && $user['role'] !== 'supervisor' && $certificate['user_id'] !== $user['id']) {
+// Only the owner, admin/supervisor, or the course instructor can email.
+$certificateUserId = (int) ($certificate['user_id'] ?? $certificate['student_id'] ?? 0);
+$canAccess = in_array($user['role'] ?? '', ['admin', 'supervisor'], true) || $certificateUserId === (int) ($user['id'] ?? 0);
+if (!$canAccess && ($user['role'] ?? '') === 'instructor') {
+    $db = getDB();
+    $stmt = $db->prepare("SELECT id FROM courses WHERE id = ? AND instructor_id = ?");
+    $stmt->execute([$certificate['course_id'], $user['id']]);
+    $canAccess = (bool) $stmt->fetch();
+}
+if (!$canAccess) {
     http_response_code(403);
     echo json_encode(['error' => 'Access denied']);
     exit;

@@ -96,11 +96,16 @@ function enrollUser($userId, $courseId)
         $db->beginTransaction();
 
         // Serialize enrollment writes per user to prevent race-condition limit bypass.
-        $stmt = $db->prepare("SELECT id FROM users WHERE id = ? LIMIT 1 FOR UPDATE");
+        $stmt = $db->prepare("SELECT id, role FROM users WHERE id = ? LIMIT 1 FOR UPDATE");
         $stmt->execute([$userId]);
-        if (!$stmt->fetchColumn()) {
+        $userRow = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$userRow) {
             $db->rollBack();
             return ['success' => false, 'message' => 'User not found'];
+        }
+        if (strtolower((string) ($userRow['role'] ?? '')) !== 'student') {
+            $db->rollBack();
+            return ['success' => false, 'message' => 'Only student accounts can enroll in courses'];
         }
 
         // Lock this enrollment pair to avoid duplicate rows from rapid double-submits.

@@ -23,7 +23,7 @@ $courseTitle = 'Neuroresuscitation in Critical Care';
 $courseSubtitle = 'Evidence-Based Management of Post-Cardiac Arrest Brain Injury';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -1154,25 +1154,25 @@ $courseYear = '2025';
         <div class="container">
             <div class="header">
                 <h1><i class="fas fa-thermometer-half"></i> Targeted Temperature Management</h1>
-                <p>TTM: Evidence-Based Cooling Strategies</p>
+                <p>Temperature Control After Cardiac Arrest</p>
             </div>
             <div class="content">
-                <h2 class="section-title">TTM Protocols (2021 AHA Guidelines)</h2>
+                <h2 class="section-title">Current Temperature-Control Guidance</h2>
                 <div class="grid-2">
                     <div class="card" style="border-left: 4px solid var(--primary);">
                         <h4 class="font-bold mb-2" style="color: var(--primary);">Indications</h4>
                         <ul class="text-sm space-y-2" style="list-style: none; padding: 0;">
                             <li>• Comatose adult survivors of cardiac arrest</li>
-                            <li>• Out-of-hospital VF/pVT arrest</li>
-                            <li>• Shockable rhythms with ROSC</li>
+                            <li>• Shockable or nonshockable arrest with persistent coma</li>
+                            <li>• Post-ROSC patients needing active fever prevention</li>
                             <li>• No meaningful response to verbal commands</li>
                         </ul>
                     </div>
                     <div class="card" style="border-left: 4px solid var(--secondary);">
                         <h4 class="font-bold mb-2" style="color: var(--secondary);">Implementation</h4>
                         <ul class="text-sm space-y-2" style="list-style: none; padding: 0;">
-                            <li>• Target temperature: 32-36°C (no preference)</li>
-                            <li>• Duration: 24 hours minimum</li>
+                            <li>• Target temperature: Use a deliberate protocol; no single low target is clearly superior</li>
+                            <li>• Duration: At least 24 hours of active temperature control if a protocol is selected</li>
                             <li>• Controlled rewarming: ≤0.5°C/hour</li>
                             <li>• Avoid fever (>37.5°C) for 72 hours</li>
                         </ul>
@@ -1180,8 +1180,8 @@ $courseYear = '2025';
                 </div>
                 <div class="highlight-box success">
                     <h4 class="font-bold"><i class="fas fa-check-circle"></i> Key Evidence</h4>
-                    <p class="text-sm">TTM trials (TTM2, HYPERION) show no difference between 33°C vs. 37°C targets.
-                        Focus on preventing fever rather than specific temperature targets.</p>
+                    <p class="text-sm">Recent trials support deliberate temperature control with aggressive fever
+                        prevention rather than routine deep hypothermia for every patient.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1453,7 +1453,7 @@ $courseYear = '2025';
                 </div>
                 <div class="highlight-box warning">
                     <h4 class="font-bold"><i class="fas fa-exclamation-triangle"></i> Timing Matters</h4>
-                    <p class="text-sm">Avoid early prognostication (<72 hours). Use multimodal approach combining
+                    <p class="text-sm">Avoid early prognostication (&lt;72 hours). Use multimodal approach combining
                             clinical exam, neurophysiology, and biomarkers. False predictions can occur.</p>
                 </div>
                 <div class="nav-buttons">
@@ -1747,7 +1747,7 @@ $courseYear = '2025';
         <div class="container">
             <div class="header">
                 <h1><i class="fas fa-book-medical"></i> Current Guidelines</h1>
-                <p>AHA/ILCOR 2020 & Beyond</p>
+                <p>AHA/ILCOR 2024 & Beyond</p>
             </div>
             <div class="content">
                 <h2 class="section-title">Evidence-Based Recommendations</h2>
@@ -1755,7 +1755,7 @@ $courseYear = '2025';
                     <div class="card" style="border-left: 4px solid var(--primary);">
                         <h4 class="font-bold mb-2" style="color: var(--primary);">TTM Updates</h4>
                         <ul class="text-sm space-y-2" style="list-style: none; padding: 0;">
-                            <li>• No preference for 33°C vs 36°C targets</li>
+                            <li>• No single target such as 33°C or 36°C is clearly superior for all patients</li>
                             <li>• Prevent fever for at least 72 hours</li>
                             <li>• Individualize based on patient factors</li>
                             <li>• Consider prehospital cooling initiation</li>
@@ -1823,8 +1823,8 @@ $courseYear = '2025';
             </div>
             <div class="content">
                 <div class="question-box">
-                    <p class="text-lg font-bold mb-4">According to 2021 AHA guidelines, what is the recommended duration
-                        for targeted temperature management after cardiac arrest?</p>
+                    <p class="text-lg font-bold mb-4">According to current post-cardiac arrest temperature-control guidance,
+                        what is the minimum duration commonly used when a protocol is selected?</p>
                 </div>
                 <div class="quiz-options">
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 1)">
@@ -1847,8 +1847,8 @@ $courseYear = '2025';
                 <div id="quizExplanation1" class="quiz-explanation" style="display: none;">
                     <div class="explanation-content">
                         <h4><i class="fas fa-check-circle"></i> Correct Answer: B</h4>
-                        <p>AHA 2021 guidelines recommend at least 24 hours of TTM, followed by controlled rewarming and
-                            fever prevention for an additional 48 hours (total 72 hours of temperature control).</p>
+                    <p>Current guidance supports at least 24 hours of active temperature control when a protocol is used,
+                            followed by continued fever prevention during the early post-arrest period.</p>
                     </div>
                 </div>
                 <div class="nav-buttons">
@@ -2075,7 +2075,7 @@ $courseYear = '2025';
                         <h4 class="font-bold mb-3" style="color: var(--primary);"><i class="fas fa-book-medical"></i>
                             Current Guidelines</h4>
                         <ul class="text-sm space-y-2" style="list-style: none; padding: 0;">
-                            <li>• AHA/ILCOR 2021 TTM updates</li>
+                            <li>• AHA/ILCOR temperature-control updates</li>
                             <li>• Continuous EEG monitoring</li>
                             <li>• Avoid early prognostication</li>
                             <li>• Individualized CPP targets</li>
@@ -2120,10 +2120,10 @@ $courseYear = '2025';
 
         const questions = [
             {
-                question: "According to 2021 AHA guidelines, what is the recommended duration for targeted temperature management after cardiac arrest?",
+                question: "According to current post-cardiac arrest temperature-control guidance, what is the minimum duration commonly used when a protocol is selected?",
                 options: ["12 hours minimum", "24 hours minimum", "48 hours minimum", "72 hours minimum"],
                 correct: 1,
-                explanation: "AHA 2021 guidelines recommend at least 24 hours of TTM, followed by controlled rewarming and fever prevention for an additional 48 hours (total 72 hours of temperature control)."
+                explanation: "Current guidance commonly uses at least 24 hours of active temperature control when a protocol is selected, followed by ongoing fever prevention during the early post-arrest period."
             },
             {
                 question: "What percentage of comatose post-cardiac arrest patients have electrographic seizures detectable only by EEG?",
@@ -2271,7 +2271,7 @@ $courseYear = '2025';
         }
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         function resetPresentation() {

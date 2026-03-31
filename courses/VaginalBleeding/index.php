@@ -23,7 +23,7 @@ $courseTitle = 'Vaginal Bleeding';
 $courseSubtitle = 'Assessment & Management in Emergency Medicine';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -1078,9 +1078,10 @@ $courseYear = '2025';
                     <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
                         <i class="fas fa-star" style="color: var(--warning);"></i> Critical Diagnosis
                     </h4>
-                    <p style="margin: 0;">Ectopic pregnancy should be suspected in any woman of childbearing age with
-                        abdominal pain and vaginal bleeding. β-hCG >1500-2000 mIU/mL without intrauterine pregnancy is
-                        concerning. This is a true surgical emergency.</p>
+                    <p style="margin: 0;">Ectopic pregnancy should be suspected in any pregnant patient with pain or
+                        bleeding. Absence of an intrauterine pregnancy above the discriminatory zone is concerning but
+                        not diagnostic by itself; combine the ultrasound, serial β-hCG, symptoms, and stability. Rupture
+                        is a true surgical emergency.</p>
                 </div>
 
                 <div class="nav-buttons">
@@ -1413,7 +1414,7 @@ $courseYear = '2025';
                             <i class="fas fa-pills" style="color: var(--primary);"></i> Thrombocytopenia
                         </h3>
                         <ul class="space-y-2" style="list-style: none; padding: 0;">
-                            <li>• <strong>Platelets <100K< /strong>
+                            <li>• <strong>Platelets &lt;100K</strong>
                             </li>
                             <li>• <strong>Mucosal bleeding</strong></li>
                             <li>• <strong>Easy bruising</strong></li>
@@ -2331,7 +2332,7 @@ $courseYear = '2025';
         }
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         function resetPresentation() {

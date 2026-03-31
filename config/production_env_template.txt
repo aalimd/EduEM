@@ -12,6 +12,11 @@ APP_URL="https://apps.aamd.sa/Demo/db/Edu"
 HOSTINGER_MODE=true
 APP_TIMEZONE="Asia/Riyadh"
 
+# Reverse proxy trust
+# Enable only if the app is behind a trusted proxy and set the exact proxy IPs.
+TRUST_PROXY_HEADERS=false
+TRUSTED_PROXY_IPS=""
+
 # Database Configuration - HOSTINGER PRODUCTION
 # ⚠️ IMPORTANT: Replace these with your actual Hostinger database credentials
 # ⚠️ IMPORTANT: Replace these with your actual Hostinger database credentials

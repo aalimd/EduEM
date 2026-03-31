@@ -23,7 +23,7 @@ $courseTitle = 'Emergency Dizziness & Vertigo Evaluation';
 $courseSubtitle = 'Clinical Assessment & Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -811,7 +811,7 @@ $courseYear = '2025';
 
         // Wrapper function to handle course completion
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         function handleCourseCompletion() {
@@ -848,7 +848,7 @@ $courseYear = '2025';
             <div class="header">
                 <h1><i class="fas fa-brain pulse"></i> <?php echo htmlspecialchars($courseTitle); ?></h1>
                 <p><?php echo htmlspecialchars($courseSubtitle); ?> | <?php echo $courseYear; ?> Edition</p>
-                <p>A Core Concepts Guide for Emergency Medicine | 2025 Update</p>
+                <p>A Core Concepts Guide for Emergency Medicine | 2026 Update</p>
             </div>
             <div class="content">
                 <h2 class="section-title">The Dizzy Patient: A Diagnostic Challenge</h2>
@@ -967,7 +967,7 @@ $courseYear = '2025';
         <div class="container">
             <div class="header">
                 <h1>The HINTS Exam</h1>
-                <p>More Sensitive Than MRI for Stroke</p>
+                <p>A Targeted Bedside Exam for Acute Vestibular Syndrome</p>
             </div>
             <div class="content">
                 <h2 class="section-title">Head Impulse - Nystagmus - Test of Skew</h2>
@@ -1001,8 +1001,9 @@ $courseYear = '2025';
                 <div class="highlight-box mt-4 bg-yellow-50 border-yellow-500">
                     <h3 class="font-bold text-lg text-yellow-800"><i class="fas fa-exclamation-circle"></i> BIG PEARL
                     </h3>
-                    <p class="text-yellow-700">HINTS exam is 98% sensitive for stroke in acute vestibular syndrome -
-                        more sensitive than early MRI/DWI!</p>
+                    <p class="text-yellow-700">Use HINTS/HINTS+ only in the correct patient: acute vestibular syndrome
+                        with spontaneous nystagmus, performed by a trained clinician. Outside that setting, the exam can
+                        mislead.</p>
                 </div>
                 <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
                             class="fas fa-arrow-left"></i> Previous</button><button class="btn"
@@ -1025,7 +1026,7 @@ $courseYear = '2025';
                         <h3 class="font-bold text-xl mb-3 text-purple-800"><i
                                 class="fas fa-stethoscope mr-2"></i>Clinical Features</h3>
                         <ul class="list-disc pl-5 space-y-2">
-                            <li><strong>Brief episodes:</strong> Vertigo lasts <60 seconds, typically 10-30 seconds</li>
+                            <li><strong>Brief episodes:</strong> Vertigo lasts &lt;60 seconds, typically 10-30 seconds</li>
                             <li><strong>Position-triggered:</strong> Rolling over in bed, looking up, bending forward
                             </li>
                             <li><strong>No hearing loss:</strong> Unlike Meniere's or labyrinthitis</li>
@@ -1048,7 +1049,7 @@ $courseYear = '2025';
                     <h3 class="font-bold text-lg text-purple-800"><i class="fas fa-check-circle"></i> Dix-Hallpike Test
                     </h3>
                     <p>Patient sits on bed. Turn head 45° to one side. Rapidly lay patient back with head hanging 20°
-                        off bed edge. Positive = delayed (2-5 sec) torsional nystagmus lasting <60 sec that fatigues
+                        off bed edge. Positive = delayed (2-5 sec) torsional nystagmus lasting &lt;60 sec that fatigues
                             with repetition.</p>
                 </div>
                 <div class="highlight-box mt-4 bg-yellow-50 border-yellow-500">
@@ -1223,9 +1224,9 @@ $courseYear = '2025';
                     <div class="bg-red-50 p-6 rounded-lg border-l-4 border-red-500">
                         <h3 class="font-bold text-xl mb-3 text-red-800"><i
                                 class="fas fa-exclamation-triangle mr-2"></i>Trusting a Negative CT</h3>
-                        <p class="text-red-700">CT misses 80% of posterior strokes in the first 24 hours. A negative CT
-                            does NOT rule out cerebellar or brainstem stroke. Order MRI/DWI if clinical suspicion is
-                            high.</p>
+                        <p class="text-red-700">A negative non-contrast CT does NOT rule out cerebellar or brainstem
+                            stroke early. Posterior fossa ischemia has poor CT sensitivity, so persistent concern should
+                            trigger MRI/MRA or specialist-guided evaluation.</p>
                     </div>
                     <div class="bg-orange-50 p-6 rounded-lg border-l-4 border-orange-500">
                         <h3 class="font-bold text-xl mb-3 text-orange-800"><i class="fas fa-brain mr-2"></i>Labeling
@@ -1237,8 +1238,9 @@ $courseYear = '2025';
                     <div class="bg-yellow-50 p-6 rounded-lg border-l-4 border-yellow-500">
                         <h3 class="font-bold text-xl mb-3 text-yellow-800"><i class="fas fa-eye mr-2"></i>Not Performing
                             HINTS</h3>
-                        <p class="text-yellow-700">The HINTS exam is more accurate than MRI in the first 24-48 hours for
-                            detecting posterior stroke. It takes 5 minutes and could save a life.</p>
+                        <p class="text-yellow-700">Skipping a structured bedside eye exam in the correct AVS patient is a
+                            mistake. Use HINTS/HINTS+ when continuous AVS with spontaneous nystagmus is present and the
+                            examiner is trained; otherwise escalate to imaging and specialist review.</p>
                     </div>
                 </div>
                 <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
@@ -1267,8 +1269,8 @@ $courseYear = '2025';
                             or MRI.</p>
                         <p class="text-red-700"><strong>Outcome:</strong> Returned next day with new ataxia. MRI showed
                             lateral medullary (Wallenberg) stroke.</p>
-                        <p class="text-blue-700 font-semibold">Lesson: Perform HINTS on all acute vestibular syndrome.
-                            CT doesn't rule out posterior stroke.</p>
+                        <p class="text-blue-700 font-semibold">Lesson: Use HINTS/HINTS+ in the correct AVS patient, and
+                            do not let a negative CT falsely reassure you if central signs or risk factors are present.</p>
                     </div>
                     <div class="bg-green-50 p-6 rounded-lg">
                         <h3 class="font-bold text-xl mb-3 text-green-800"><i class="fas fa-check-circle mr-2"></i>Case
@@ -1304,7 +1306,8 @@ $courseYear = '2025';
                         <h3 class="font-bold text-xl mb-3 text-purple-800"><i class="fas fa-user-clock mr-2"></i>Elderly
                             Patients</h3>
                         <ul class="space-y-2">
-                            <li><strong>Higher Stroke Risk:</strong> Age >60 with vertigo needs HINTS exam</li>
+                            <li><strong>Higher Stroke Risk:</strong> Older/high-risk patients need careful central-cause
+                                assessment; use HINTS only in the correct AVS context</li>
                             <li><strong>Multifactorial:</strong> Often medications, orthostasis, neuropathy combined
                             </li>
                             <li><strong>Fall Risk:</strong> Dizziness is major cause of falls and hip fractures</li>
@@ -1390,7 +1393,8 @@ $courseYear = '2025';
                                 follow-up</p>
                             <p><strong>ANY 1 CENTRAL:</strong> → Stroke until proven otherwise → MRI, Neuro consult,
                                 admit</p>
-                            <p><strong>Remember:</strong> CT misses 80% of posterior strokes in first 24 hours!</p>
+                            <p><strong>Remember:</strong> A negative CT does not safely exclude early posterior fossa
+                                stroke.</p>
                         </div>
                     </div>
                 </div>
@@ -1586,9 +1590,10 @@ $courseYear = '2025';
                 <div class="highlight-box mt-6 bg-yellow-50 border-yellow-500">
                     <h3 class="font-bold text-lg text-yellow-800"><i class="fas fa-exclamation-triangle"></i> ED
                         Approach</h3>
-                    <p class="text-yellow-700">This is a diagnosis of EXCLUSION in the ED. First rule out central causes
-                        with HINTS exam if acute. Treat acutely with antiemetics + migraine abortives (triptans if no
-                        contraindications). Refer for outpatient migraine prophylaxis.</p>
+                        <p class="text-yellow-700">This is a diagnosis of exclusion in the ED. First rule out central
+                        causes with a targeted AVS bedside exam when the syndrome fits and the examiner is trained.
+                        Treat acutely with antiemetics + migraine abortives (triptans if no contraindications). Refer
+                        for outpatient migraine prophylaxis.</p>
                 </div>
                 <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
                             class="fas fa-arrow-left"></i> Previous</button><button class="btn"
@@ -1838,9 +1843,9 @@ $courseYear = '2025';
                 <div class="highlight-box bg-red-50 border-red-500">
                     <h3 class="font-bold text-lg text-red-800"><i class="fas fa-exclamation-triangle mr-2"></i>Remember:
                         Any ONE Central Finding = Stroke Until Proven Otherwise</h3>
-                    <p class="text-red-700">HINTS is 98% sensitive for stroke in AVS - more sensitive than early CT or
-                        even early MRI! Trust your exam, get emergent MRI, and consult neurology if any central
-                        findings.</p>
+                    <p class="text-red-700">If any HINTS component is central or equivocal in the correct AVS patient,
+                        treat it as stroke until proven otherwise. Get emergent MRI/MRA and consult neurology; do not use
+                        HINTS outside the appropriate syndrome.</p>
                 </div>
                 <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
                             class="fas fa-arrow-left"></i> Previous</button><button class="btn"
@@ -1866,8 +1871,8 @@ $courseYear = '2025';
                     </div>
                     <div class="bg-blue-50 p-4 rounded-lg text-center">
                         <i class="fas fa-eye text-3xl text-blue-600 mb-2"></i>
-                        <h3 class="font-bold text-blue-800">Master the HINTS</h3>
-                        <p class="text-sm text-blue-700">98% sensitive for stroke</p>
+                        <h3 class="font-bold text-blue-800">Use HINTS Correctly</h3>
+                        <p class="text-sm text-blue-700">Only in the right AVS patient</p>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg text-center">
                         <i class="fas fa-sync-alt text-3xl text-green-600 mb-2"></i>
@@ -1881,7 +1886,7 @@ $courseYear = '2025';
                     <div class="grid grid-cols-2 gap-4 text-sm">
                         <ul class="space-y-1">
                             <li><i class="fas fa-check text-green-600 mr-2"></i>Classify dizziness type</li>
-                            <li><i class="fas fa-check text-green-600 mr-2"></i>Perform HINTS on AVS</li>
+                            <li><i class="fas fa-check text-green-600 mr-2"></i>Use HINTS/HINTS+ in the correct AVS patient</li>
                             <li><i class="fas fa-check text-green-600 mr-2"></i>Recognize central red flags</li>
                             <li><i class="fas fa-check text-green-600 mr-2"></i>Diagnose and treat BPPV</li>
                         </ul>
@@ -1996,31 +2001,31 @@ $courseYear = '2025';
                 <p>Test Your Knowledge</p>
             </div>
             <div class="content">
-                <h2 class="section-title">What percentage of posterior circulation strokes are missed by CT scan in the
-                    first 24 hours?</h2>
+                <h2 class="section-title">Why does a negative non-contrast head CT not safely exclude posterior circulation
+                    stroke early in acute vestibular syndrome?</h2>
                 <div class="space-y-3 mt-6">
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 3)">
                         <span class="font-bold mr-3">A.</span>
-                        <div>10%</div>
+                        <div>CT cannot visualize the cerebellum</div>
                     </div>
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 3)">
                         <span class="font-bold mr-3">B.</span>
-                        <div>80%</div>
+                        <div>Early posterior fossa ischemia may be missed on CT</div>
                     </div>
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 3)">
                         <span class="font-bold mr-3">C.</span>
-                        <div>25%</div>
+                        <div>CT is only useful after 7 days</div>
                     </div>
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 3)">
                         <span class="font-bold mr-3">D.</span>
-                        <div>50%</div>
+                        <div>CT is contraindicated in dizzy patients</div>
                     </div>
                 </div>
                 <div id="quizExplanation3" class="quiz-explanation mt-6" style="display: none;">
-                    <h4>Correct! 80%</h4>
-                    <p>CT scan misses approximately 80% of posterior circulation strokes in the first 24 hours. This is
-                        why the HINTS exam is so critical - it is more sensitive than early CT for detecting posterior
-                        stroke. MRI with DWI is the gold standard if central cause is suspected.</p>
+                    <h4>Correct! Early posterior fossa ischemia may be missed on CT</h4>
+                    <p>Non-contrast CT has poor early sensitivity for posterior circulation ischemia. If HINTS is central
+                        or equivocal, or if concern remains high, obtain MRI/MRA and involve neurology rather than relying
+                        on a negative CT.</p>
                 </div>
                 <div class="flex justify-between mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -2137,15 +2142,15 @@ $courseYear = '2025';
                         <ul class="space-y-1 text-sm">
                             <li>• Acute Vestibular Syndrome (AVS)</li>
                             <li>• Episodic Vestibular Syndrome (EVS)</li>
-                            <li>• HINTS Exam implementation</li>
+                            <li>• Timing-and-triggers classification of dizziness syndromes</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-green-800">GRACE-3 Guidelines (2023)</h4>
+                        <h4 class="font-bold text-green-800">GRACE-3 Guideline (2023)</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• Acute Dizziness Management</li>
-                            <li>• Stroke vs. Peripheral Causes</li>
-                            <li>• Dix-Hallpike & Epley Maneuvers</li>
+                            <li>• Trained bedside eye examination in AVS</li>
+                            <li>• When to avoid routine CT / use MRI selectively</li>
+                            <li>• Dix-Hallpike & Epley maneuvers</li>
                         </ul>
                     </div>
                 </div>
@@ -2175,40 +2180,6 @@ $courseYear = '2025';
     <script nonce="<?php echo $cspNonce; ?>">
         let currentSlide = 1;
         const totalSlides = 28;
-        let currentQuestion = 0;
-
-        const questions = [
-            {
-                question: "An elderly patient with atrial fibrillation presents with severe abdominal pain, but their physical exam is relatively benign. What diagnosis must be considered?",
-                options: ["Diverticulitis", "Mesenteric Ischemia", "Appendicitis", "Gastritis"],
-                correct: 1,
-                explanation: "Correct. 'Pain out of proportion to the exam' is the classic presentation for acute mesenteric ischemia. Atrial fibrillation is a major risk factor due to the potential for emboli to the mesenteric arteries."
-            },
-            {
-                question: "What is the most appropriate initial imaging modality for a 28-year-old female with RLQ pain and a positive pregnancy test?",
-                options: ["CT Abdomen/Pelvis with contrast", "Abdominal X-ray", "Transvaginal Ultrasound", "MRI Abdomen"],
-                correct: 2,
-                explanation: "Correct. In a pregnant patient with abdominal pain, the primary goal is to rule out a life-threatening ectopic pregnancy. A transvaginal ultrasound is the test of choice as it can visualize an intrauterine pregnancy and identify potential adnexal masses or free fluid, without using ionizing radiation."
-            },
-            {
-                question: "A patient presents with RUQ pain, fever, and jaundice. Which lab finding would be most expected?",
-                options: ["Lipase > 3x ULN", "Elevated Alk Phos & Bilirubin", "Large blood on urinalysis", "Normal WBC count"],
-                correct: 1,
-                explanation: "Correct. This presentation (Charcot's triad) is classic for acute cholangitis, an infection of the biliary tree. This causes a cholestatic pattern of liver injury, leading to a significant elevation in alkaline phosphatase and total bilirubin."
-            },
-            {
-                question: "Which of the following is the primary role of a plain abdominal X-ray in the workup of abdominal pain?",
-                options: ["Diagnosing appendicitis", "Diagnosing cholecystitis", "Detecting free air or bowel obstruction", "Detecting kidney stones"],
-                correct: 2,
-                explanation: "Correct. Plain films have very limited utility in the modern ED. Their main roles are to look for signs of a perforated viscus (free intraperitoneal air) or significant bowel dilation concerning for a high-grade obstruction."
-            },
-            {
-                question: "In a stable patient with suspected renal colic, which analgesic is a good opioid-sparing option?",
-                options: ["Meperidine", "Ketorolac", "Acetaminophen", "Ondansetron"],
-                correct: 1,
-                explanation: "Correct. Ketorolac (Toradol) is an effective NSAID for renal colic, providing pain relief comparable to opioids while reducing the need for narcotics. It's supported by multiple studies as a first-line agent in appropriate patients without contraindications."
-            }
-        ];
 
         function updateProgress() {
             const progressFill = document.querySelector('.progress-fill');
@@ -2337,7 +2308,7 @@ $courseYear = '2025';
             let content = '';
             switch (type) {
                 case 'stroke':
-                    content = `<div class="p-4 bg-red-100 rounded-lg border-l-4 border-red-500"><h3 class="font-bold text-xl text-red-700 mb-2">Posterior Circulation Stroke</h3><p>Up to 25% present with isolated vertigo. HINTS exam is 98% sensitive. If any HINTS component is "central," get urgent MRI (CT misses 80% of posterior strokes in first 24 hours).</p></div>`;
+                    content = `<div class="p-4 bg-red-100 rounded-lg border-l-4 border-red-500"><h3 class="font-bold text-xl text-red-700 mb-2">Posterior Circulation Stroke</h3><p>Some posterior circulation strokes present with isolated vertigo. If HINTS is central or equivocal in the correct AVS patient, obtain urgent MRI/MRA and do not let a negative CT falsely reassure you.</p></div>`;
                     break;
                 case 'hemorrhage':
                     content = `<div class="p-4 bg-red-100 rounded-lg border-l-4 border-red-500"><h3 class="font-bold text-xl text-red-700 mb-2">Cerebellar Hemorrhage</h3><p>Severe vertigo, headache, vomiting, ataxia. Can deteriorate rapidly due to brainstem compression. CT head will show hemorrhage. May need emergent neurosurgery.</p></div>`;

@@ -23,7 +23,7 @@ $courseTitle = 'Seizures';
 $courseSubtitle = 'Emergency Medicine Evaluation';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -978,9 +978,9 @@ $courseYear = '2025';
                         <h3 class="font-bold text-xl mb-3 text-green-800"><i class="fas fa-pills mr-2"></i>Second-Line
                             Treatment</h3>
                         <ul class="list-disc pl-5 space-y-2">
-                            <li><strong>Fosphenytoin:</strong> 20 mg/kg IV/PO (phenytoin equivalent)</li>
-                            <li><strong>Levetiracetam:</strong> 40-60 mg/kg IV</li>
-                            <li><strong>Valproic acid:</strong> 20-40 mg/kg IV</li>
+                            <li><strong>Fosphenytoin:</strong> 20 mg PE/kg IV</li>
+                            <li><strong>Levetiracetam:</strong> 60 mg/kg IV (commonly used max 4500 mg)</li>
+                            <li><strong>Valproic acid:</strong> 40 mg/kg IV (commonly used max 3000 mg)</li>
                             <li><strong>Lacosamide:</strong> 400 mg IV</li>
                         </ul>
                     </div>
@@ -1012,7 +1012,8 @@ $courseYear = '2025';
                     <h3 class="font-bold text-lg"><i class="fas fa-exclamation-triangle"></i> Treatment Algorithm</h3>
                     <ul class="list-disc pl-5 mt-2">
                         <li><strong>Step 1:</strong> ABCs and benzodiazepines (within 5 minutes)</li>
-                        <li><strong>Step 2:</strong> If no response, add second-line AED (within 20 minutes)</li>
+                            <li><strong>Step 2:</strong> If no response, add second-line therapy promptly; levetiracetam,
+                                fosphenytoin, and valproate are all reasonable options</li>
                         <li><strong>Step 3:</strong> Refractory status requires ICU admission</li>
                         <li><strong>Step 4:</strong> Identify and treat underlying cause</li>
                     </ul>
@@ -1247,7 +1248,7 @@ $courseYear = '2025';
                         <h3 class="font-bold text-blue-700 mb-2">Fosphenytoin</h3>
                         <p class="text-sm text-gray-600 mb-2">20 mg PE/kg IV (max 150 mg PE/min)</p>
                         <ul class="text-xs text-gray-600">
-                            <li>• Gold standard for decades</li>
+                            <li>• Longstanding second-line option</li>
                             <li>• Requires cardiac monitoring</li>
                             <li>• Avoid in heart block</li>
                         </ul>
@@ -1418,7 +1419,7 @@ $courseYear = '2025';
                         <ul class="space-y-2 text-gray-700 text-sm">
                             <li>• Age 6 months to 5 years</li>
                             <li>• Temperature >38°C</li>
-                            <li>• Simple: <15 min, generalized, single</li>
+                            <li>• Simple: &lt;15 min, generalized, single</li>
                             <li>• Complex: >15 min, focal, or multiple</li>
                             <li>• Usually benign prognosis</li>
                         </ul>
@@ -1678,8 +1679,9 @@ $courseYear = '2025';
 
                 <div id="quizExplanation1" class="quiz-explanation" style="display: none;">
                     <h4>Correct! Lorazepam 0.1 mg/kg IV</h4>
-                    <p>Correct. Lorazepam is the first-line benzodiazepine for status epilepticus due to its rapid onset
-                        and longer duration of action compared to diazepam.</p>
+                    <p>Correct. A benzodiazepine is first-line treatment for convulsive status epilepticus. Lorazepam is
+                        a common IV choice, while diazepam or IM/IN midazolam are also acceptable depending on access
+                        and setting.</p>
                 </div>
 
                 <div class="nav-buttons">
@@ -2036,7 +2038,7 @@ $courseYear = '2025';
         }
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         document.addEventListener('DOMContentLoaded', () => {

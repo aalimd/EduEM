@@ -23,7 +23,7 @@ $courseTitle = 'Brain Resuscitation Strategies';
 $courseSubtitle = 'Clinical Assessment & Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -1061,7 +1061,7 @@ $courseYear = '2025';
                             <li><strong>• ICP (Intracranial Pressure):</strong> Pressure within skull</li>
                             <li><strong>• Normal CPP:</strong> 60-80 mmHg</li>
                             <li><strong>• Critical threshold:</strong>
-                                <50 mmHg=ischemia</li>
+                                &lt;50 mmHg = ischemia</li>
                             <li><strong>• Optimal range:</strong> 70-90 mmHg in brain injury</li>
                         </ul>
                     </div>
@@ -1103,20 +1103,20 @@ $courseYear = '2025';
                 <div class="grid grid-cols-2 gap-6">
                     <div class="bg-blue-50 p-6 rounded-lg">
                         <h3 class="font-bold text-xl mb-3 text-blue-800"><i
-                                class="fas fa-thermometer-half mr-2"></i>Indications for TTM</h3>
+                                class="fas fa-thermometer-half mr-2"></i>Temperature Control After ROSC</h3>
                         <ul class="space-y-2">
-                            <li><strong>• Post-cardiac arrest:</strong> Comatose survivors</li>
+                            <li><strong>• Post-cardiac arrest:</strong> Comatose survivors needing active temperature control</li>
                             <li><strong>• Severe TBI:</strong> Controversial, not standard</li>
                             <li><strong>• Refractory status epilepticus:</strong> Prolonged seizures</li>
-                            <li><strong>• Target temperature:</strong> 32-36°C (89.6-96.8°F)</li>
-                            <li><strong>• Duration:</strong> 12-24 hours typically</li>
+                            <li><strong>• Target temperature:</strong> Use a deliberate protocol with active fever prevention; no single low target is clearly superior</li>
+                            <li><strong>• Duration:</strong> At least 24 hours of active temperature control if a protocol is used</li>
                         </ul>
                     </div>
                     <div class="bg-red-50 p-6 rounded-lg border-l-4 border-red-500">
                         <h3 class="font-bold text-xl mb-3 text-red-800"><i
-                                class="fas fa-exclamation-circle mr-2"></i>TTM Protocol</h3>
+                                class="fas fa-exclamation-circle mr-2"></i>Temperature-Control Protocol</h3>
                         <ul class="space-y-2">
-                            <li><strong>• Induction:</strong> Cold saline + surface cooling</li>
+                            <li><strong>• Induction:</strong> Avoid routine cold saline loading; use device-based temperature control when needed</li>
                             <li><strong>• Maintenance:</strong> Automated feedback systems</li>
                             <li><strong>• Rewarming:</strong> Slow (0.25°C/hour)</li>
                             <li><strong>• Shivering control:</strong> Sedation ± neuromuscular blockade</li>
@@ -1126,8 +1126,8 @@ $courseYear = '2025';
                 </div>
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-lightbulb"></i> Evidence Update</h3>
-                    <p>TTM at 32-36°C improves neurologic outcomes in post-cardiac arrest patients. Target 36°C for some
-                        populations. Avoid fever aggressively in all brain-injured patients.</p>
+                    <p>Recent evidence favors strict fever prevention and deliberate temperature control over routine deep
+                        hypothermia for all patients. Avoid fever aggressively in post-arrest brain injury.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1153,7 +1153,7 @@ $courseYear = '2025';
                             Thresholds & Monitoring</h3>
                         <ul class="space-y-2">
                             <li><strong>• Normal ICP:</strong>
-                                <15 mmHg</li>
+                                &lt;15 mmHg</li>
                             <li><strong>• Elevated ICP:</strong> >20-25 mmHg</li>
                             <li><strong>• Critical ICP:</strong> >40 mmHg</li>
                             <li><strong>• Monitoring:</strong> Intraventricular catheter (gold standard)</li>
@@ -1201,7 +1201,7 @@ $courseYear = '2025';
                             Priorities</h3>
                         <ul class="space-y-2">
                             <li><strong>• Optimize hemodynamics:</strong> MAP 65-100 mmHg</li>
-                            <li><strong>• Initiate TTM:</strong> Within 4-6 hours</li>
+                            <li><strong>• Temperature control:</strong> Start active fever prevention early after ROSC</li>
                             <li><strong>• Control seizures:</strong> EEG monitoring</li>
                             <li><strong>• Identify etiology:</strong> Coronary angiogram if indicated</li>
                             <li><strong>• Avoid hyperoxia:</strong> Target SpO2 94-98%</li>
@@ -1221,8 +1221,9 @@ $courseYear = '2025';
                 </div>
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-clock"></i> Time-Sensitive Interventions</h3>
-                    <p>TTM should be initiated within 6 hours of ROSC. Early coronary angiography improves survival in
-                        appropriate patients. Comprehensive care reduces secondary brain injury.</p>
+                    <p>Early post-arrest temperature control should emphasize fever prevention and a consistent protocol.
+                        Early coronary angiography improves survival in appropriate patients. Comprehensive care reduces
+                        secondary brain injury.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1291,8 +1292,8 @@ $courseYear = '2025';
                 <h2 class="section-title">Reperfusion Therapy</h2>
                 <div class="grid grid-cols-2 gap-6">
                     <div class="bg-blue-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-clock mr-2"></i>tPA
-                            Administration</h3>
+                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-clock mr-2"></i>IV
+                            Thrombolysis</h3>
                         <ul class="space-y-2">
                             <li><strong>• Time window:</strong> Within 4.5 hours</li>
                             <li><strong>• Inclusion criteria:</strong> NIHSS score, imaging</li>
@@ -1309,14 +1310,14 @@ $courseYear = '2025';
                             <li><strong>• Time window:</strong> Up to 24 hours with imaging selection</li>
                             <li><strong>• ASPECTS score:</strong> >6 for consideration</li>
                             <li><strong>• Anesthesia:</strong> Conscious sedation preferred</li>
-                            <li><strong>• Blood pressure:</strong> SBP <140 mmHg initially</li>
+                            <li><strong>• Blood pressure:</strong> SBP &lt;140 mmHg initially</li>
                         </ul>
                     </div>
                 </div>
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-stopwatch"></i> Time is Brain</h3>
-                    <p>Every minute of delay reduces the chance of good outcome by 1.9%. Door-to-needle time <60 minutes
-                            is the goal for tPA. Comprehensive stroke centers improve outcomes.</p>
+                    <p>Every minute of delay reduces the chance of good outcome by 1.9%. Door-to-needle time &lt;60 minutes
+                            remains the goal for IV thrombolysis. Comprehensive stroke centers improve outcomes.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1632,12 +1633,12 @@ $courseYear = '2025';
                         </ul>
                     </div>
                     <div class="bg-blue-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-thermometer-half mr-2"></i>TTM
+                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-thermometer-half mr-2"></i>Temperature
                             in Pediatrics</h3>
                         <ul class="space-y-2">
-                            <li><strong>• Post-cardiac arrest:</strong> 32-34°C for 48 hours</li>
+                            <li><strong>• Post-cardiac arrest:</strong> Use a specialist pediatric temperature-control protocol</li>
                             <li><strong>• Traumatic brain injury:</strong> Controversial</li>
-                            <li><strong>• Seizures:</strong> 36°C target temperature</li>
+                            <li><strong>• Seizures:</strong> Avoid fever and follow subspecialty guidance</li>
                             <li><strong>• Rewarming rate:</strong> 0.5°C every 2 hours</li>
                             <li><strong>• Shivering prevention:</strong> Chloral hydrate, opioids</li>
                         </ul>
@@ -1766,9 +1767,9 @@ $courseYear = '2025';
                         <h3 class="font-bold text-xl mb-3 text-purple-800"><i
                                 class="fas fa-clipboard-check mr-2"></i>Performance Measures</h3>
                         <ul class="space-y-2">
-                            <li><strong>• TTM initiation:</strong> Within 6 hours of ROSC</li>
+                            <li><strong>• Temperature control:</strong> Early fever prevention after ROSC</li>
                             <li><strong>• CPP maintenance:</strong> >60 mmHg</li>
-                            <li><strong>• Fever prevention:</strong> Temperature <37.5°C< /li>
+                            <li><strong>• Fever prevention:</strong> Temperature &lt;37.5°C</li>
                             <li><strong>• Seizure recognition:</strong> Continuous EEG</li>
                             <li><strong>• Door-to-intervention time:</strong> For stroke/TBI</li>
                         </ul>
@@ -1907,7 +1908,7 @@ $courseYear = '2025';
                         <span class="font-bold mr-3">A.</span> Immediate mechanical thrombectomy
                     </div>
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 2)">
-                        <span class="font-bold mr-3">B.</span> IV tPA administration
+                        <span class="font-bold mr-3">B.</span> IV thrombolysis administration
                     </div>
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 2)">
                         <span class="font-bold mr-3">C.</span> Conservative management with antiplatelets
@@ -1918,9 +1919,10 @@ $courseYear = '2025';
                 </div>
                 <div id="quizFeedback2" class="quiz-feedback mt-4 mb-4" style="display: none;"></div>
                 <div id="quizExplanation2" class="quiz-explanation mt-6" style="display: none;">
-                    <h4>Correct! IV tPA administration</h4>
-                    <p>Correct. Within the 4.5-hour window and without contraindications, IV tPA is the first-line
-                        treatment for eligible patients with acute ischemic stroke. Time from symptom onset is critical.
+                    <h4>Correct! IV thrombolysis administration</h4>
+                    <p>Correct. Within the 4.5-hour window and without contraindications, IV thrombolysis remains a
+                        first-line reperfusion option for eligible patients with acute ischemic stroke. Time from symptom
+                        onset is critical.
                     </p>
                 </div>
                 <div class="flex justify-between mt-8">
@@ -2313,7 +2315,7 @@ $courseYear = '2025';
         });
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         function closeAuthorBox() {

@@ -34,7 +34,7 @@ try {
         }
 
         if ($existing) {
-            $message = "Course already exists (ID {$existing['id']}, {$existing['title']}).";
+            $message = "Template record already exists (ID {$existing['id']}, {$existing['title']}). It should remain inactive and hidden from student listings.";
         } else {
             if (!$category || !isset($category['id'])) {
                 throw new Exception('No active category found. Please create a category first.');
@@ -49,8 +49,8 @@ try {
                 )
             ");
             $insert->execute([
-                'Standard Lesson Template',
-                'Baseline standardized lesson template for all future courses.',
+                'Standard Lesson Template (Internal)',
+                'Internal standardized lesson template for future course authors. Not for student publication.',
                 'StandardTemplate',
                 $category['name'],
                 (int) $category['id'],
@@ -58,10 +58,10 @@ try {
                 'beginner',
                 1,
                 'all',
-                1
+                0
             ]);
             $newId = $db->lastInsertId();
-            $message = "Course created successfully (ID {$newId}).";
+            $message = "Internal template record created successfully (ID {$newId}) as inactive.";
         }
     }
 } catch (Exception $e) {
@@ -76,7 +76,7 @@ require_once '../includes/header.php';
 
 <div class="bg-white shadow rounded-lg p-6 max-w-3xl mx-auto">
     <h1 class="text-2xl font-bold text-gray-900 mb-2">Register Standard Template Course</h1>
-    <p class="text-gray-600 mb-4">This registers the folder <code>courses/StandardTemplate</code> into the database so it appears in the app/course listings.</p>
+    <p class="text-gray-600 mb-4">This registers the folder <code>courses/StandardTemplate</code> as an internal inactive template record. It should not appear in student-facing course listings.</p>
 
     <?php if ($message): ?>
         <div class="mb-4 p-4 rounded bg-green-50 text-green-700 border border-green-200"><?php echo htmlspecialchars($message); ?></div>
@@ -95,7 +95,7 @@ require_once '../includes/header.php';
 
     <div class="mt-4 text-sm text-gray-600">
         <p>If the course already exists, this will show a confirmation message.</p>
-        <p>Category: Templates, Level: beginner, Duration: 1 hour, Active: yes.</p>
+        <p>Category: Templates, Level: beginner, Duration: 1 hour, Active: no.</p>
     </div>
 </div>
 

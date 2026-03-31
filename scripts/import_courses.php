@@ -37,13 +37,13 @@ try {
 (4, 'Chest Pain Evaluation', 'Systematic approach to chest pain evaluation in emergency department', 1, 'Emergency Medicine', 'intermediate', 10, 0.00, 'USD', 'ChestPain', 'all', 0, 0, 1, '2025-09-23 21:58:32', '2025-12-06 13:31:49'),
 (5, 'DKA Management', 'Diabetic ketoacidosis diagnosis and treatment protocols', 1, 'Emergency Medicine', 'advanced', 8, 0.00, 'USD', 'DKA', 'all', 0, 0, 1, '2025-09-23 21:58:32', '2025-12-06 13:31:49'),
 (6, 'Female Pelvic Pain', 'Gynecological emergencies and pelvic pain management', 1, 'Emergency Medicine', 'intermediate', 6, 0.00, 'USD', 'FemalePain', 'all', 1, 0, 1, '2025-09-23 21:58:32', '2025-12-06 13:31:49'),
-(7, 'Fever in Adults', 'Fever evaluation and management in adult patients', 1, 'Emergency Medicine', 'beginner', 4, 0.00, 'USD', 'feverinadult', 'all', 1, 0, 1, '2025-09-23 21:58:32', '2025-12-06 13:31:49'),
+(7, 'Fever in Adults', 'Fever evaluation and management in adult patients', 1, 'Emergency Medicine', 'beginner', 4, 0.00, 'USD', 'feverinadult', 'all', 1, 0, 0, '2025-09-23 21:58:32', '2025-12-06 13:31:49'),
 (8, 'Headache Assessment', 'Primary and secondary headache evaluation in emergency settings', 1, 'Emergency Medicine', 'intermediate', 5, 0.00, 'USD', 'Headache', 'all', 1, 0, 1, '2025-09-23 21:58:32', '2025-12-06 13:31:49'),
 (9, 'Medical Ventilatory Management', 'Mechanical ventilation principles and management', 1, 'Emergency Medicine', 'advanced', 15, 0.00, 'USD', 'MV', 'all', 1, 0, 1, '2025-09-23 21:58:32', '2025-12-06 13:31:49'),
 (10, 'Neuroresuscitation', 'Neurological emergencies and resuscitation protocols', 1, 'Emergency Medicine', 'advanced', 20, 0.00, 'USD', 'Neuroresuscitation', 'all', 1, 0, 1, '2025-09-23 21:58:32', '2025-12-06 13:31:49'),
 (11, 'Pain Management', 'Acute pain management strategies in emergency medicine', 1, 'Emergency Medicine', 'intermediate', 7, 0.00, 'USD', 'PainManagement', 'all', 1, 0, 1, '2025-09-23 21:58:32', '2025-12-06 13:31:49'),
 (12, 'Comprehensive Resuscitation', 'Comprehensive Resuscitation for different scenarios', 1, 'Emergency Medicine', 'advanced', 8, 0.00, 'USD', 'Resuscitation', 'all', 1, 0, 1, '2025-09-23 21:58:32', '2025-12-12 21:12:47'),
-(13, 'Seizure Management', 'Seizure assessment and treatment in emergency department', 1, 'Emergency Medicine', 'intermediate', 6, 0.00, 'USD', 'Seizure', 'all', 1, 0, 1, '2025-09-23 21:58:32', '2025-12-06 13:31:49'),
+(13, 'Seizure Management', 'Seizure assessment and treatment in emergency department', 1, 'Emergency Medicine', 'intermediate', 6, 0.00, 'USD', 'Seizure', 'all', 1, 0, 0, '2025-09-23 21:58:32', '2025-12-06 13:31:49'),
 (14, 'Sepsis Recognition', 'Early sepsis identification and management', 1, 'Emergency Medicine', 'advanced', 10, 0.00, 'USD', 'Sepsis', 'all', 1, 0, 1, '2025-09-23 21:58:32', '2025-12-06 13:31:49'),
 (15, 'Shock Management', 'Different types of shock and their management', 1, 'Emergency Medicine', 'advanced', 12, 0.00, 'USD', 'Shock', 'all', 1, 0, 1, '2025-09-23 21:58:32', '2025-12-06 13:31:49'),
 (16, 'Shortness of Breath', 'Acute dyspnea assessment and treatment', 1, 'Emergency Medicine', 'intermediate', 8, 0.00, 'USD', 'ShortnessOfBreath', 'all', 1, 0, 1, '2025-09-23 21:58:32', '2025-12-06 13:31:49'),
@@ -74,18 +74,21 @@ try {
 (41, 'Syncope Evaluation', 'Risk stratification and ED management of patients presenting with syncope', 1, 'Emergency Medicine', 'intermediate', 8, 0.00, 'USD', 'Syncope', 'all', 1, 0, 1, '2025-11-10 20:09:00', '2025-12-06 23:06:45'),
 (42, 'Trauma Assessment', 'Primary and secondary survey techniques for injured patients in the ED', 1, 'Emergency Medicine', 'intermediate', 8, 0.00, 'USD', 'TraumaAssessment', 'all', 1, 0, 1, '2025-11-10 20:09:00', '2025-12-06 23:06:45'),
 (43, 'Weakness Evaluation', 'Diagnostic approach to generalized weakness and neurologic deficits in emergency care', 1, 'Emergency Medicine', 'intermediate', 8, 0.00, 'USD', 'Weakness', 'all', 1, 0, 1, '2025-11-10 20:09:00', '2025-12-06 23:06:45'),
-(44, 'Back Pain Management', 'Course content for Back Pain Management', 1, 'Emergency Medicine', 'intermediate', 8, 0.00, 'USD', 'mybackhurts', 'all', 1, 0, 1, '2025-11-10 20:09:00', '2025-12-06 13:31:49'),
-(45, 'Respiratory Rate & Rhythm', 'Course content for Respiratory Rate & Rhythm', 1, 'Emergency Medicine', 'intermediate', 8, 0.00, 'USD', 'rrr', 'all', 1, 0, 1, '2025-11-10 20:09:00', '2025-12-06 13:31:49'),
-(46, 'Medical Education Course', 'Course content for Medical Education Course', 1, 'Emergency Medicine', 'intermediate', 8, 0.00, 'USD', 'testnewname', 'all', 1, 0, 1, '2025-11-10 20:09:00', '2025-12-06 13:31:49'),
-(47, 'Standard Lesson Template', 'Baseline standardized lesson template for all future courses.', 1, 'Templates', 'beginner', 1, 0.00, 'USD', 'StandardTemplate', 'all', 0, 0, 1, '2025-12-05 03:30:34', '2025-12-06 13:31:49'),
-(48, 'Hypertension Management', 'The \"Silent Killer\": Comprehensive guide to diagnosis and management of hypertension (ACC/AHA Guidelines).', 1, NULL, 'beginner', NULL, 0.00, 'USD', 'Hypertension', 'all', 1, 0, 1, '2025-12-07 13:59:11', '2025-12-07 13:59:11');";
+(44, 'Back Pain Management', 'Course content for Back Pain Management', 1, 'Emergency Medicine', 'intermediate', 8, 0.00, 'USD', 'mybackhurts', 'all', 1, 0, 0, '2025-11-10 20:09:00', '2025-12-06 13:31:49'),
+(45, 'Respiratory Rate & Rhythm', 'Course content for Respiratory Rate & Rhythm', 1, 'Emergency Medicine', 'intermediate', 8, 0.00, 'USD', 'rrr', 'all', 1, 0, 0, '2025-11-10 20:09:00', '2025-12-06 13:31:49'),
+(46, 'Medical Education Course', 'Course content for Medical Education Course', 1, 'Emergency Medicine', 'intermediate', 8, 0.00, 'USD', 'testnewname', 'all', 1, 0, 0, '2025-11-10 20:09:00', '2025-12-06 13:31:49'),
+(47, 'Standard Lesson Template', 'Baseline standardized lesson template for all future courses.', 1, 'Templates', 'beginner', 1, 0.00, 'USD', 'StandardTemplate', 'all', 0, 0, 0, '2025-12-05 03:30:34', '2025-12-06 13:31:49'),
+(48, 'Hypertension Management', 'The \"Silent Killer\": Comprehensive guide to diagnosis and management of hypertension (ACC/AHA Guidelines).', 1, NULL, 'beginner', NULL, 0.00, 'USD', 'Hypertension', 'all', 1, 0, 1, '2025-12-07 13:59:11', '2025-12-07 13:59:11'),
+(49, 'Allergy and Anaphylaxis', 'Comprehensive guide to recognizing and managing Anaphylaxis, including Epinephrine administration.', 1, 'Emergency Medicine', 'beginner', 1, 0.00, 'USD', 'AllergyAnaphylaxis', 'free', 1, 0, 1, '2026-03-30 00:00:00', '2026-03-30 00:00:00'),
+(50, 'Burn Management', 'Comprehensive management of thermal, chemical, and electrical burns, including Parkland Formula and ABA referral criteria.', 1, 'Emergency Medicine', 'advanced', 3, 0.00, 'USD', 'BurnManagement', 'free', 1, 0, 1, '2026-03-30 00:00:00', '2026-03-30 00:00:00'),
+(51, 'Aortic Dissection', 'Critical assessment and rapid management of acute aortic dissection.', 1, 'Emergency Medicine', 'advanced', 2, 0.00, 'USD', 'AorticDissection', 'free', 1, 0, 1, '2026-03-30 00:00:00', '2026-03-30 00:00:00');";
 
         $db->exec($sql);
         echo '<p style="color: green;">✅ <strong>SUCCESS!</strong> Imported ' . $db->query("SELECT COUNT(*) FROM courses")->fetchColumn() . ' courses.</p>';
 
         // Fix Auto Increment
-        $db->exec("ALTER TABLE courses AUTO_INCREMENT = 49");
-        echo '<p>✅ AUTO_INCREMENT reset to 49.</p>';
+        $db->exec("ALTER TABLE courses AUTO_INCREMENT = 52");
+        echo '<p>✅ AUTO_INCREMENT reset to 52.</p>';
     }
 
     echo '<hr>';

@@ -23,7 +23,7 @@ $courseTitle = 'Adult Fever Evaluation';
 $courseSubtitle = 'Clinical Assessment & Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -1069,12 +1069,12 @@ $courseYear = '2025';
                     <div class="icon-card">
                         <i class="fas fa-clock text-orange-500"></i>
                         <h3 class="font-bold text-xl mb-2">Time-Critical Assessment</h3>
-                        <p>Complete evaluation within ACEP guidelines</p>
+                        <p>Complete a structured ED evaluation without delaying resuscitation</p>
                     </div>
                     <div class="icon-card">
                         <i class="fas fa-exclamation-triangle text-red-500"></i>
                         <h3 class="font-bold text-xl mb-2">Sepsis Recognition</h3>
-                        <p>qSOFA screening and 1-hour bundle</p>
+                        <p>Sepsis risk stratification and early treatment priorities</p>
                     </div>
                     <div class="icon-card">
                         <i class="fas fa-stethoscope text-blue-500"></i>
@@ -1264,8 +1264,10 @@ $courseYear = '2025';
                         </h3>
                         <ul class="list-disc pl-5 space-y-2">
                             <li><strong>CBC with Differential:</strong> Leukocytosis/leukopenia, left shift</li>
-                            <li><strong>Blood Cultures:</strong> Before antibiotics in sepsis</li>
-                            <li><strong>Urinalysis & Culture:</strong> All febrile patients</li>
+                            <li><strong>Blood Cultures:</strong> When bacteremia or sepsis is suspected, ideally before
+                                antibiotics if this does not cause a meaningful delay</li>
+                            <li><strong>Urinalysis & Culture:</strong> If urinary symptoms, unclear source, high-risk
+                                patient, or concern for urinary infection</li>
                             <li><strong>Chest X-ray:</strong> If respiratory symptoms or risk factors</li>
                             <li><strong>Lactate:</strong> Sepsis screening</li>
                         </ul>
@@ -1284,8 +1286,8 @@ $courseYear = '2025';
                 </div>
                 <div class="highlight-box mt-6 bg-blue-50 border-blue-500">
                     <h3 class="font-bold text-lg text-blue-800"><i class="fas fa-clock"></i> Timing is Critical</h3>
-                    <p class="text-blue-700">Blood cultures should be drawn before antibiotic administration. In
-                        suspected sepsis, antibiotics should be given within 1 hour of recognition.</p>
+                    <p class="text-blue-700">Draw blood cultures before antibiotics when feasible, but do not delay
+                        timely treatment in a patient with likely sepsis or septic shock.</p>
                 </div>
                 <div class="flex justify-between mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1360,7 +1362,7 @@ $courseYear = '2025';
                 <p>Early Identification Saves Lives</p>
             </div>
             <div class="content">
-                <h2 class="section-title">qSOFA Criteria</h2>
+                <h2 class="section-title">qSOFA and SIRS at Bedside</h2>
                 <div class="grid grid-cols-2 gap-6">
                     <div class="bg-red-50 p-6 rounded-lg border-l-4 border-red-500">
                         <h3 class="font-bold text-xl mb-3 text-red-800"><i class="fas fa-heartbeat mr-2"></i>qSOFA Score
@@ -1379,21 +1381,22 @@ $courseYear = '2025';
                             Criteria (Traditional)</h3>
                         <ul class="space-y-3 text-orange-700">
                             <li class="flex items-center"><span class="font-bold mr-3">•</span>Temperature >38°C or
-                                <36°C< /li>
+                                &lt;36°C</li>
                             <li class="flex items-center"><span class="font-bold mr-3">•</span>Heart rate >90/min</li>
                             <li class="flex items-center"><span class="font-bold mr-3">•</span>Respiratory rate >20/min
                             </li>
-                            <li class="flex items-center"><span class="font-bold mr-3">•</span>WBC >12K or <4K or>10%
-                                    bands</li>
+                            <li class="flex items-center"><span class="font-bold mr-3">•</span>WBC >12K or &lt;4K or
+                                    >10% bands</li>
                         </ul>
                     </div>
                 </div>
                 <div class="highlight-box mt-6 bg-red-50 border-red-500">
-                    <h3 class="font-bold text-lg text-red-800"><i class="fas fa-bolt"></i> Emergency Medicine Sepsis
-                        Bundle (ACEP/SSC 2021)</h3>
-                    <p class="text-red-700"><strong>Within 1 hour:</strong> Obtain blood cultures, lactate, CBC, CMP,
-                        urinalysis. Start IV fluids (30mL/kg crystalloid) and broad-spectrum antibiotics. Consider
-                        vasopressors if MAP <65mmHg despite fluids.</p>
+                    <h3 class="font-bold text-lg text-red-800"><i class="fas fa-bolt"></i> Early Sepsis Care Priorities
+                    </h3>
+                    <p class="text-red-700"><strong>Key point:</strong> qSOFA is a risk tool, not a stand-alone
+                        screening test. In likely sepsis, obtain key labs and cultures, give prompt antibiotics,
+                        provide crystalloid for sepsis-induced hypoperfusion, and start vasopressors if MAP remains
+                        &lt;65 mmHg despite resuscitation.</p>
                 </div>
                 <div class="flex justify-between mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1698,11 +1701,11 @@ $courseYear = '2025';
                 <h2 class="section-title">Children vs Adults</h2>
                 <div class="grid grid-cols-2 gap-6">
                     <div class="bg-green-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-green-800"><i class="fas fa-child mr-2"></i>Infants (<3
+                        <h3 class="font-bold text-xl mb-3 text-green-800"><i class="fas fa-child mr-2"></i>Infants (&lt;3
                                 months)</h3>
                                 <ul class="space-y-2">
                                     <li><strong>Highest Risk:</strong> Serious bacterial infection</li>
-                                    <li><strong>Full Sepsis Workup:</strong> LP, CXR, UA, blood cultures</li>
+                                    <li><strong>Full Sepsis Workup:</strong> Blood, urine, and CSF evaluation as clinically indicated</li>
                                     <li><strong>Hospital Admission:</strong> Usually required</li>
                                     <li><strong>Empiric Antibiotics:</strong> Ampicillin + gentamicin</li>
                                 </ul>
@@ -1930,24 +1933,24 @@ $courseYear = '2025';
                 <h2 class="section-title">Performance Indicators</h2>
                 <div class="space-y-6">
                     <div class="bg-blue-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-4 text-blue-800"><i class="fas fa-chart-line mr-2"></i>SEP-1
-                            Core Measures</h3>
+                        <h3 class="font-bold text-xl mb-4 text-blue-800"><i class="fas fa-chart-line mr-2"></i>Early
+                            Sepsis Care Measures</h3>
                         <ul class="space-y-3 text-blue-700">
-                            <li><strong>• 3-hour bundle:</strong> Blood cultures, lactate, antibiotics</li>
-                            <li><strong>• 6-hour bundle:</strong> IV fluids, vasopressors if needed</li>
+                            <li><strong>• Cultures and lactate:</strong> Obtain when sepsis is a real concern</li>
+                            <li><strong>• Early antimicrobials:</strong> Prioritize prompt therapy for likely sepsis or septic shock</li>
                             <li><strong>• Repeat lactate:</strong> If initial lactate elevated</li>
-                            <li><strong>• Appropriate antibiotics:</strong> Based on source</li>
+                            <li><strong>• Resuscitation:</strong> Use fluids, perfusion reassessment, and vasopressors when indicated</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 p-6 rounded-lg">
                         <h3 class="font-bold text-xl mb-4 text-green-800"><i class="fas fa-check-circle mr-2"></i>Other
                             Quality Metrics</h3>
                         <ul class="space-y-3 text-green-700">
-                            <li><strong>• Time to antibiotics:</strong> ≤1 hour for sepsis</li>
+                            <li><strong>• Time to antibiotics:</strong> Immediate for septic shock and without avoidable delay in likely sepsis</li>
                             <li><strong>• Blood culture contamination:</strong>
-                                <3%< /li>
+                                &lt;3%</li>
                             <li><strong>• Antibiotic de-escalation:</strong> Within 48-72 hours</li>
-                            <li><strong>• Appropriate discharge:</strong> Return visit rate <5%< /li>
+                            <li><strong>• Appropriate discharge:</strong> Return visit rate &lt;5%</li>
                         </ul>
                     </div>
                 </div>
@@ -2074,7 +2077,7 @@ $courseYear = '2025';
                         <h3 class="font-bold text-xl mb-3 text-indigo-800"><i
                                 class="fas fa-syringe mr-2"></i>Post-Procedural Fever</h3>
                         <ul class="space-y-2 text-indigo-700">
-                            <li><strong>Early (<48h):< /strong> Usually inflammatory response</li>
+                            <li><strong>Early (&lt;48h):</strong> Usually inflammatory response</li>
                             <li><strong>Late (>48h):</strong> Consider infection</li>
                             <li><strong>Sources:</strong> Surgical site, line infection, UTI</li>
                             <li><strong>Workup:</strong> Blood cultures, imaging, wound inspection</li>
@@ -2181,8 +2184,10 @@ $courseYear = '2025';
                 </div>
                 <div id="quizExplanation1" class="quiz-explanation mt-6" style="display: none;">
                     <h4>Correct! Start IV fluids and antibiotics immediately</h4>
-                    <p>Correct. This patient meets qSOFA criteria for sepsis (altered mental status + tachycardia).
-                        Immediate antibiotics, IV fluids, and lactate measurement are required within 1 hour.</p>
+                    <p>Correct. A febrile patient with altered mental status and hemodynamic concern should be treated as
+                        a possible serious infection or sepsis while the source is evaluated. Tachycardia alone is not a
+                        qSOFA criterion, but this presentation still warrants prompt IV fluids, labs, cultures as
+                        appropriate, and early antibiotics when infection is likely.</p>
                 </div>
                 <div class="flex justify-between mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -2549,7 +2554,7 @@ $courseYear = '2025';
         }
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         function resetPresentation() {

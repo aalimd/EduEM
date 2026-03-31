@@ -23,7 +23,7 @@ $courseTitle = 'Comprehensive Resuscitation';
 $courseSubtitle = 'Multi-System Approach to Critical Care';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -692,8 +692,8 @@ $courseYear = '2025';
             </div>
             <div class="content">
                 <h2 class="section-title">Evidence-Based Resuscitation</h2>
-                <p class="text-lg text-gray-700 mb-6">This curriculum is aligned with the latest <strong>AHA/ERC
-                        Guidelines (2025)</strong>, the <strong>Surviving Sepsis Campaign</strong>, and <strong>ATLS
+                <p class="text-lg text-gray-700 mb-6">This curriculum is aligned with the <strong>2025 AHA Guidelines
+                        for CPR & ECC</strong>, the <strong>Surviving Sepsis Campaign</strong>, and <strong>ATLS
                         (11th Ed)</strong> principles. Prepare for high-acuity resuscitation scenarios.</p>
                 <div class="icon-container">
                     <div class="icon-card">
@@ -782,8 +782,8 @@ $courseYear = '2025';
     <div class="slide" id="slide3">
         <div class="container">
             <div class="header" style="background: linear-gradient(135deg, #064e3b, #047857);">
-                <h1><i class="fas fa-bacteria"></i> Severe Sepsis & Septic Shock</h1>
-                <p>Hour-1 Bundle & Advanced Hemodynamics</p>
+                <h1><i class="fas fa-bacteria"></i> Sepsis & Septic Shock</h1>
+                <p>Hour-1 Priorities & Hemodynamic Reassessment</p>
             </div>
             <div class="content">
                 <h2 class="section-title">Surviving Sepsis Campaign (SSC)</h2>
@@ -811,8 +811,8 @@ $courseYear = '2025';
                                     refractory.</li>
                                 <li><strong>3rd Line:</strong> Epinephrine infusion.</li>
                                 <li><em>Adjuncts:</em> Consider IV Hydrocortisone 200mg/day if MAP unresponsive.</li>
-                                <li><em>ScvO2 Target:</em> >70%; Transfuse if Hb < 7g/dL; Dobutamine if cardiac
-                                        dysfunction.</li>
+                                <li><em>Reassess Dynamically:</em> Capillary refill, urine output, serial lactate, passive
+                                    leg raise, and bedside echo rather than routine static CVP/ScvO2 targets.</li>
                             </ul>
                         </div>
                     </div>
@@ -862,7 +862,7 @@ $courseYear = '2025';
                     <h3 class="font-bold text-red-800">Lethal Triad of Trauma</h3>
                     <div class="flex justify-between mt-2">
                         <div class="text-center w-1/3"><strong>Hypothermia</strong><br><span
-                                class="text-xs text-gray-600">Loss of coagulation enzyme function at < 34°C</span>
+                                class="text-xs text-gray-600">Loss of coagulation enzyme function at &lt; 34°C</span>
                         </div>
                         <div class="text-center w-1/3"><strong>Acidosis</strong><br><span
                                 class="text-xs text-gray-600">Poor perfusion generates lactate. Reduces clot
@@ -1080,7 +1080,7 @@ $courseYear = '2025';
                         <div>
                             <h4 class="font-bold">Airway & C-Spine</h4>
                             <p class="text-sm text-gray-700">Assess patency (vocalization, stridor). Clear obstruction.
-                                Secure with definitive airway (ETT/surgical) if GCS < 8 or unable to protect. <span
+                                Secure with definitive airway (ETT/surgical) if GCS &lt; 8 or unable to protect. <span
                                     class="bg-blue-50 px-1 py-0.5 rounded border border-blue-200 text-blue-800">
                                     C-collar</span> simultaneously.</p>
                         </div>
@@ -1232,7 +1232,7 @@ $courseYear = '2025';
                             <tr>
                                 <td class="py-3 px-4 font-bold">Plateau Pressure (Pplat)</td>
                                 <td class="py-3 px-4">
-                                    < 30 cm H<sub>2</sub>O
+                                    &lt; 30 cm H<sub>2</sub>O
                                 </td>
                                 <td class="py-3 px-4">Prevents barotrauma. Measured via end-inspiratory hold. Decrease
                                     Vt by 1mL/kg if >30.</td>
@@ -1262,7 +1262,7 @@ $courseYear = '2025';
                     </div>
                     <div class="bg-gray-50 border p-3 rounded border-l-4 border-gray-400">
                         <h4 class="font-bold">Prone Positioning / Paralytics</h4>
-                        <p class="text-xs text-gray-600">Severe ARDS (P/F ratio < 150): Early continuous neuromuscular
+                        <p class="text-xs text-gray-600">Severe ARDS (P/F ratio &lt; 150): Early continuous neuromuscular
                                 blockade (48h) and proning (16h/day) shown to improve mortality (PROSEVA trial).</p>
                     </div>
                 </div>
@@ -1509,7 +1509,7 @@ $courseYear = '2025';
                             <li><strong>> 30/min:</strong> -> <span class="bg-red-500 text-white px-1">IMMEDIATE</span>
                             </li>
                             <li><strong>
-                                    < 30/min:</strong> Check circulation.</li>
+                                    &lt; 30/min:</strong> Check circulation.</li>
                         </ul>
                     </div>
                     <div class="bg-white border rounded p-2 text-center text-sm shadow">
@@ -1517,7 +1517,7 @@ $courseYear = '2025';
                         <ul class="text-xs text-left list-disc pl-4 space-y-1">
                             <li><strong>Cap refill > 2s OR No radial:</strong> Stop bleeding! -> <span
                                     class="bg-red-500 text-white px-1">IMMEDIATE</span></li>
-                            <li><strong>Cap refill < 2s OR Radial present:</strong> Check mental status.</li>
+                            <li><strong>Cap refill &lt; 2s OR Radial present:</strong> Check mental status.</li>
                         </ul>
                     </div>
                     <div class="bg-white border rounded p-2 text-center text-sm shadow">
@@ -1750,8 +1750,8 @@ $courseYear = '2025';
                     <div class="bg-green-50 p-4 border rounded border-green-200 shadow-sm flex flex-col items-center">
                         <i class="fas fa-stopwatch text-3xl text-green-600 mb-2"></i>
                         <h4 class="font-bold mb-1">Time Bundles</h4>
-                        <p class="text-xs">Hour-1 Sepsis: Lactate, BCx, Abx, Fluids. Early aggressive intervention saves
-                            lives.</p>
+                        <p class="text-xs">Hour-1 Sepsis: lactate, cultures if no delay, antibiotics, balanced
+                            crystalloid, and dynamic reassessment.</p>
                     </div>
                     <div class="bg-yellow-50 p-4 border rounded border-yellow-200 shadow-sm flex flex-col items-center">
                         <i class="fas fa-users text-3xl text-yellow-600 mb-2"></i>
@@ -1974,7 +1974,7 @@ $courseYear = '2025';
         const passingScore = 4;
 
         const questions = [
-            { question: "Which intervention is critical in the first hour of Severe Sepsis management according to the SSC?", options: ["Administer broad-spectrum antibiotics and measure lactate", "Delay fluid resuscitation until central access is obtained", "Immediate intubation for airway protection", "Start a low-dose Dopamine infusion"], correct: 0, explanation: "The Hour-1 bundle emphasizes rapid lactate measurement, blood cultures, broad-spectrum antibiotics, and fluid resuscitation for hypotension." },
+            { question: "Which intervention is critical in the first hour of sepsis or septic shock management according to the SSC?", options: ["Administer broad-spectrum antibiotics and measure lactate", "Delay fluid resuscitation until central access is obtained", "Immediate intubation for airway protection", "Start a low-dose Dopamine infusion"], correct: 0, explanation: "The Hour-1 priorities emphasize rapid lactate measurement, cultures if this does not delay therapy, prompt broad-spectrum antibiotics, and fluid resuscitation for hypotension or marked hypoperfusion." },
             { question: "In a Massive Transfusion Protocol for hemorrhagic shock, what is the best ratio of blood products designed to prevent coagulopathy?", options: ["3 PRBC : 1 FFP : 0 Platelets", "1 PRBC : 1 FFP : 1 Platelets", "Large volume crystalloids and 1 PRBC", "Whole blood only, given 2 hours post-injury"], correct: 1, explanation: "A 1:1:1 ratio is recommended in damage control resuscitation to prevent early trauma-induced coagulopathy." },
             { question: "For a patient in Cardiac Arrest with Ventricular Fibrillation (VF), what is the first-line medication administered after the second shock?", options: ["Amiodarone 300mg IV", "Atropine 1mg IV", "Epinephrine 1mg IV", "Lidocaine 100mg IV"], correct: 2, explanation: "Epinephrine 1mg is given after the 2nd shock during CPR. Antiarrhythmics (Amiodarone/Lidocaine) are considered after the 3rd shock." },
             { question: "Which finding on the ECG necessitates the immediate administration of IV Calcium Gluconate?", options: ["Flattened T-waves and U-waves (Hypokalemia)", "Peaked T-waves and widened QRS (Severe Hyperkalemia)", "Prolonged QT interval", "J-waves (Osborn waves)"], correct: 1, explanation: "Severe hyperkalemia with ECG changes requires immediate membrane stabilization with IV Calcium." },

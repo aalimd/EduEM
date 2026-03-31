@@ -28,6 +28,12 @@ $courseSubtitle = 'Diagnosis & Management in Emergency Medicine';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
 $courseYear = '2025';
+$publishable = false;
+
+if ($publishable !== true) {
+    http_response_code(404);
+    exit('Course unavailable.');
+}
 ?><!DOCTYPE html>
 <html lang="en">
 

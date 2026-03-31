@@ -1,6 +1,7 @@
 -- Subscription System Database Schema
 -- Compatible with Hostinger shared hosting MySQL/MariaDB
 -- Updated to match finalized schema v2.0
+-- Import this only after the core application schema already exists.
 -- Create subscription_plans table
 CREATE TABLE IF NOT EXISTS `subscription_plans` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -21,7 +22,7 @@ CREATE TABLE IF NOT EXISTS `subscription_plans` (
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `is_active` (`is_active`),
-  KEY `sort_order` (`sort_order`) KEY `sort_order` (`sort_order`)
+  KEY `sort_order` (`sort_order`)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 -- Create system_settings table
 CREATE TABLE IF NOT EXISTS `system_settings` (

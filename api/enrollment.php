@@ -34,6 +34,7 @@ try {
     }
 
     $user = getCurrentUser();
+    $isStudentUser = $user && strtolower((string) ($user['role'] ?? '')) === 'student';
     $response = ['success' => false, 'message' => 'Invalid action'];
 
     switch ($action) {
@@ -41,6 +42,8 @@ try {
             // Enroll in a course
             if (!$user) {
                 $response = ['success' => false, 'message' => 'User not authenticated'];
+            } elseif (!$isStudentUser) {
+                $response = ['success' => false, 'message' => 'Only student accounts can enroll in courses'];
             } else {
                 $courseId = (int)($_POST['course_id'] ?? 0);
 
@@ -68,6 +71,8 @@ try {
             // Unenroll from a course
             if (!$user) {
                 $response = ['success' => false, 'message' => 'User not authenticated'];
+            } elseif (!$isStudentUser) {
+                $response = ['success' => false, 'message' => 'Only student accounts can unenroll from courses'];
             } else {
                 $courseId = (int)($_POST['course_id'] ?? 0);
 

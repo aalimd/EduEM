@@ -23,7 +23,7 @@ $courseTitle = 'Nausea & Vomiting';
 $courseSubtitle = 'Clinical Assessment & Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -1101,7 +1101,7 @@ $courseYear = '2025';
                     <div class="nv-icon-card">
                         <i class="fas fa-clock text-blue-500"></i>
                         <h3 class="font-bold text-xl mb-3">Timing & Duration</h3>
-                        <p class="text-lg">Acute (< 1 week) vs Chronic (> 1 month). Morning vomiting suggests pregnancy,
+                        <p class="text-lg">Acute (&lt; 1 week) vs Chronic (> 1 month). Morning vomiting suggests pregnancy,
                                 uremia, or increased ICP. Post-prandial often indicates obstruction or gastroparesis.
                         </p>
                     </div>
@@ -1356,8 +1356,8 @@ $courseYear = '2025';
                 </div>
                 <div class="highlight-box warning mt-4 p-4 bg-yellow-50 rounded border-l-4 border-yellow-500">
                     <h4 class="font-bold text-lg"><i class="fas fa-exclamation-triangle"></i> Clinical Pearl</h4>
-                    <p>Pre-treat with Diphenhydramine (Benadryl) to prevent EPS/dystonic reactions when using dopamine
-                        antagonists.</p>
+                    <p>Routine pretreatment is not required. Consider diphenhydramine if the patient has a history of
+                        dystonia/akathisia or use it to treat EPS if symptoms develop.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1464,7 +1464,7 @@ $courseYear = '2025';
                         <i class="fas fa-bolt text-red-500"></i>
                         <h3 class="font-bold text-xl mb-3">Acute</h3>
                         <p class="text-lg">
-                            < 24 hours. Mediated by Serotonin. <br><strong>Rx:</strong> 5-HT3 Antagonist +
+                            &lt; 24 hours. Mediated by Serotonin. <br><strong>Rx:</strong> 5-HT3 Antagonist +
                                 Dexamethasone.
                         </p>
                     </div>
@@ -1612,7 +1612,9 @@ $courseYear = '2025';
                     </div>
                 </div>
                 <div class="highlight-box warning">
-                    <strong>Treatment Approach:</strong> Standard antiemetics usually fail. Consider Topicals (Capsaicin cream to the abdomen) or D2-antagonists / typical antipsychotics (Haloperidol, Droperidol) in the ED. Definitive cure is cannabis cessation.
+                    <strong>Treatment Approach:</strong> Standard antiemetics are often less effective. Topical
+                    capsaicin is a reasonable adjunct, and haloperidol or droperidol may work better in the ED than
+                    repeated ondansetron alone. Definitive cure is cannabis cessation.
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
@@ -1646,7 +1648,7 @@ $courseYear = '2025';
                         <ul class="list-disc pl-5 text-lg">
                             <li>1st Line: Vitamin B6 (Pyridoxine) +/- Doxylamine.</li>
                             <li>2nd Line: Diphenhydramine, Meclizine, Promethazine.</li>
-                            <li>3rd Line: Ondansetron (weigh small potential cleft palate risk if < 10 weeks) or Metoclopramide.</li>
+                            <li>3rd Line: Ondansetron (weigh small potential cleft palate risk if &lt; 10 weeks) or Metoclopramide.</li>
                         </ul>
                     </div>
                 </div>
@@ -2168,7 +2170,7 @@ $courseYear = '2025';
         }
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         // Keyboard navigation

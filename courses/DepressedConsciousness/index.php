@@ -23,7 +23,7 @@ $courseTitle = 'Emergency Altered Mental Status';
 $courseSubtitle = 'Clinical Assessment & Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -613,7 +613,7 @@ $courseYear = '2025';
             <div class="header">
                 <h1><i class="fas fa-brain pulse"></i> <?php echo htmlspecialchars($courseTitle); ?></h1>
                 <p><?php echo htmlspecialchars($courseSubtitle); ?> | <?php echo $courseYear; ?> Edition</p>
-                <p>Depressed Consciousness & Coma | 2025 Update</p>
+                <p>Depressed Consciousness & Coma | 2026 Update</p>
             </div>
             <div class="content">
                 <h2 class="section-title">Mind Over Matter: The Unresponsive Patient</h2>
@@ -639,7 +639,7 @@ $courseYear = '2025';
                     <div class="icon-card">
                         <i class="fas fa-stethoscope text-blue-500"></i>
                         <h3 class="font-bold text-xl mb-2">GCS Assessment</h3>
-                        <p>15 = alert, <8=coma< /p>
+                        <p>15 = alert, &lt;8=coma</p>
                                 <ul class="text-sm text-gray-600 mt-2">
                                     <li>• Eyes (1-4 points)</li>
                                     <li>• Verbal (1-5 points)</li>
@@ -685,7 +685,7 @@ $courseYear = '2025';
                             <li><strong>• Arousal (RAS):</strong> Reticular activating system in brainstem</li>
                             <li><strong>• Awareness (cortex):</strong> Cerebral hemispheres processing information</li>
                             <li><strong>• Disruption:</strong> Can occur at any level of the neuraxis</li>
-                            <li><strong>• Coma:</strong> Eyes closed, no response to pain (GCS <8)< /li>
+                            <li><strong>• Coma:</strong> Eyes closed, no response to pain (GCS &lt;8)</li>
                         </ul>
                     </div>
                     <div class="bg-red-50 p-6 rounded-lg border-l-4 border-red-500">
@@ -753,7 +753,7 @@ $courseYear = '2025';
                                 class="fas fa-stethoscope mr-2"></i>Immediate Diagnostics</h3>
                         <ul class="space-y-2">
                             <li><strong>• Fingerstick glucose:</strong>
-                                <60 seconds from arrival</li>
+                                &lt;60 seconds from arrival</li>
                             <li><strong>• Pulse oximetry:</strong> Hypoxia common cause</li>
                             <li><strong>• ECG:</strong> Arrhythmias, ischemia</li>
                             <li><strong>• Temperature:</strong> Hypothermia/hyperthermia</li>
@@ -924,10 +924,10 @@ $courseYear = '2025';
                                 class="fas fa-balance-scale mr-2"></i>Electrolyte Abnormalities</h3>
                         <ul class="space-y-2">
                             <li><strong>• Hyponatremia:</strong>
-                                <125 mEq/L - seizures, coma</li>
+                                &lt;125 mEq/L - seizures, coma</li>
                             <li><strong>• Hypernatremia:</strong> >150 mEq/L - confusion, coma</li>
                             <li><strong>• Hypocalcemia:</strong>
-                                <7.5 mg/dL - tetany, seizures</li>
+                                &lt;7.5 mg/dL - tetany, seizures</li>
                             <li><strong>• Hypercalcemia:</strong> >12 mg/dL - lethargy, coma</li>
                             <li><strong>• Treatment:</strong> Correct underlying cause slowly</li>
                         </ul>
@@ -937,7 +937,7 @@ $courseYear = '2025';
                                 class="fas fa-thermometer-half mr-2"></i>Endocrine Emergencies</h3>
                         <ul class="space-y-2">
                             <li><strong>• Hypoglycemia:</strong>
-                                <50 mg/dL - immediate D50W</li>
+                                &lt;50 mg/dL - immediate D50W</li>
                             <li><strong>• DKA:</strong> Blood glucose >250, ketones present</li>
                             <li><strong>• Thyroid storm:</strong> Fever, tachycardia, AMS</li>
                             <li><strong>• Addisonian crisis:</strong> Hypotension, hyperkalemia</li>
@@ -977,8 +977,10 @@ $courseYear = '2025';
                             <li><strong>• Ischemic stroke:</strong> 80% of cases, focal deficits</li>
                             <li><strong>• Hemorrhagic stroke:</strong> Headache, vomiting, focal signs</li>
                             <li><strong>• Presentation:</strong> Sudden onset, focal weakness</li>
-                            <li><strong>• Management:</strong> CT brain, BP control, tPA if indicated</li>
-                            <li><strong>• Time window:</strong> tPA within 4.5 hours</li>
+                            <li><strong>• Management:</strong> CT brain, BP control, and stroke-team evaluation for
+                                thrombolysis or thrombectomy when eligible</li>
+                            <li><strong>• Time window:</strong> IV thrombolysis typically within 4.5 hours; thrombectomy
+                                may extend to 24 hours in selected patients</li>
                         </ul>
                     </div>
                     <div class="bg-blue-50 p-6 rounded-lg">
@@ -989,7 +991,8 @@ $courseYear = '2025';
                             <li><strong>• Subdural hematoma:</strong> Chronic alcoholism, anticoagulation</li>
                             <li><strong>• Subarachnoid hemorrhage:</strong> Thunderclap headache</li>
                             <li><strong>• Brain tumor:</strong> Gradual onset, focal signs</li>
-                            <li><strong>• Management:</strong> Mannitol, hyperventilation, surgery</li>
+                            <li><strong>• Management:</strong> Osmotherapy, urgent imaging/neurosurgery, and brief
+                                hyperventilation only as a temporizing measure for impending herniation</li>
                         </ul>
                     </div>
                 </div>
@@ -1303,7 +1306,7 @@ $courseYear = '2025';
                             Measures</h3>
                         <ul class="space-y-2">
                             <li><strong>• Time to diagnosis:</strong>
-                                <30 minutes for common causes</li>
+                                &lt;30 minutes for common causes</li>
                             <li><strong>• Reversal success:</strong> Naloxone, glucose, antidotes</li>
                             <li><strong>• Appropriate admission:</strong> Based on diagnosis</li>
                             <li><strong>• Mortality reduction:</strong> Early intervention</li>
@@ -1313,7 +1316,7 @@ $courseYear = '2025';
                 </div>
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-balance-scale"></i> Performance Standards</h3>
-                    <p>EDs should have protocols for AMS evaluation. Door-to-glucose time <60 seconds. Door-to-CT <30
+                    <p>EDs should have protocols for AMS evaluation. Door-to-glucose time &lt;60 seconds. Door-to-CT &lt;30
                             minutes for suspected stroke. Regular quality reviews ensure optimal patient outcomes.</p>
                 </div>
                 <div class="nav-buttons">
@@ -1341,7 +1344,7 @@ $courseYear = '2025';
                         <ul class="space-y-2">
                             <li><strong>• ABCDE assessment:</strong> Don't delay for extensive history</li>
                             <li><strong>• Glucose check:</strong>
-                                <60 seconds from arrival</li>
+                                &lt;60 seconds from arrival</li>
                             <li><strong>• AEIOU TIPS:</strong> Rule out life-threatening causes</li>
                             <li><strong>• Naloxone trial:</strong> If opioid overdose suspected</li>
                             <li><strong>• CT brain:</strong> If focal signs or trauma</li>
@@ -1643,7 +1646,7 @@ $courseYear = '2025';
                 </div>
                 <div id="quizExplanation1" class="quiz-explanation mt-6" style="display: none;">
                     <h4>Correct! IV dextrose 50%</h4>
-                    <p>Correct. Severe hypoglycemia (<50 mg/dL) requires immediate IV dextrose 50% (D50W). This is a
+                    <p>Correct. Severe hypoglycemia (&lt;50 mg/dL) requires immediate IV dextrose 50% (D50W). This is a
                             medical emergency that can cause permanent brain damage if not treated quickly.</p>
                 </div>
                 <div class="flex justify-between mt-8">
@@ -1746,19 +1749,19 @@ $courseYear = '2025';
                 <h2 class="section-title">What GCS score indicates coma?</h2>
                 <div class="space-y-3 mt-6">
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 4)">
-                        <span class="font-bold mr-3">A.</span> GCS < 12 </div>
+                        <span class="font-bold mr-3">A.</span> GCS &lt; 12 </div>
                             <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 4)">
-                                <span class="font-bold mr-3">B.</span> GCS < 8 </div>
+                                <span class="font-bold mr-3">B.</span> GCS &lt; 8 </div>
                                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 4)">
-                                        <span class="font-bold mr-3">C.</span> GCS < 5 </div>
+                                        <span class="font-bold mr-3">C.</span> GCS &lt; 5 </div>
                                             <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 4)">
                                                 <span class="font-bold mr-3">D.</span> GCS = 3
                                             </div>
                                     </div>
                                     <div id="quizExplanation4" class="quiz-explanation mt-6" style="display: none;">
-                                        <h4>Correct! GCS < 8</h4>
+                                        <h4>Correct! GCS &lt; 8</h4>
                                                 <p>Correct. A GCS score of 8 or less indicates coma. Patients with GCS
-                                                    <8 typically require airway protection with endotracheal
+                                                    &lt;8 typically require airway protection with endotracheal
                                                         intubation.</p>
                                     </div>
                                     <div class="flex justify-between mt-8">
@@ -1965,7 +1968,7 @@ $courseYear = '2025';
                     }
 
                     function showCopyrightInfo() {
-                        alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+                        alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
                     }
 
                     function resetPresentation() {

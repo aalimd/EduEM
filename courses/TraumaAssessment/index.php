@@ -23,7 +23,7 @@ $courseTitle = 'Trauma Assessment';
 $courseSubtitle = 'Primary & Secondary Survey in Emergency Medicine';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -655,13 +655,13 @@ $courseYear = '2025';
             </div>
             <div class="content">
                 <h2 class="section-title">Educational Objectives</h2>
-                <p class="text-lg text-gray-600 mb-6">This course covers essential medical knowledge for
-                    traumaassessment. By the end of this course, you will be able to:</p>
+                <p class="text-lg text-gray-600 mb-6">This course covers essential medical knowledge for trauma
+                    assessment. By the end of this course, you will be able to:</p>
                 <div class="icon-container">
                     <div class="icon-card">
                         <i class="fas fa-brain text-blue-500"></i>
                         <h3 class="font-bold text-xl mb-2">Understand Key Concepts</h3>
-                        <p>Master the fundamental principles of traumaassessment</p>
+                        <p>Master the fundamental principles of trauma assessment</p>
                     </div>
                     <div class="icon-card">
                         <i class="fas fa-stethoscope text-green-500"></i>
@@ -691,15 +691,16 @@ $courseYear = '2025';
             </div>
             <div class="content">
                 <h2 class="section-title">ATLS Principles & Initial Assessment</h2>
-                <p class="text-lg text-gray-600 mb-6">Trauma assessment follows Advanced Trauma Life Support (ATLS)
-                    guidelines with systematic evaluation to identify life-threatening injuries.</p>
+                <p class="text-lg text-gray-600 mb-6">Trauma assessment follows modern ATLS principles with hemorrhage
+                    control prioritized up front and a systematic xABCDE evaluation to identify life-threatening injuries.</p>
 
                 <div class="grid-2">
                     <div class="card">
                         <h3 style="font-weight: 700; color: var(--primary-dark); margin-bottom: 1rem;">
-                            <i class="fas fa-clock" style="color: var(--primary);"></i> Primary Survey (ABCDE)
+                            <i class="fas fa-clock" style="color: var(--primary);"></i> Primary Survey (xABCDE)
                         </h3>
                         <ul class="space-y-3" style="list-style: none; padding: 0;">
+                            <li>• <strong>x:</strong> Exsanguinating external hemorrhage first</li>
                             <li>• <strong>Airway:</strong> Maintain patency, C-spine control</li>
                             <li>• <strong>Breathing:</strong> Assess ventilation, treat pneumothorax</li>
                             <li>• <strong>Circulation:</strong> Control hemorrhage, IV access</li>
@@ -814,7 +815,7 @@ $courseYear = '2025';
                         </h3>
                         <ul class="space-y-3" style="list-style: none; padding: 0;">
                             <li>• <strong>Class I:</strong>
-                                <15% blood loss, minimal symptoms</li>
+                                &lt;15% blood loss, minimal symptoms</li>
                             <li>• <strong>Class II:</strong> 15-30% loss, tachycardia, anxiety</li>
                             <li>• <strong>Class III:</strong> 30-40% loss, hypotension, confusion</li>
                             <li>• <strong>Class IV:</strong> >40% loss, profound shock, near arrest</li>
@@ -895,7 +896,7 @@ $courseYear = '2025';
                         <i class="fas fa-star" style="color: var(--warning);"></i> Traumatic Brain Injury
                     </h4>
                     <p style="margin: 0;">TBI is a major cause of trauma mortality. Hyperventilation should be avoided
-                        in the absence of herniation signs. Maintain CPP 60-70 mmHg and ICP <20-25 mmHg.</p>
+                        in the absence of herniation signs. Maintain CPP 60-70 mmHg and ICP &lt;20-25 mmHg.</p>
                 </div>
 
                 <div class="nav-buttons">
@@ -959,9 +960,9 @@ $courseYear = '2025';
                     <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
                         <i class="fas fa-star" style="color: var(--warning);"></i> Tension Pneumothorax
                     </h4>
-                    <p style="margin: 0;">Classic signs: Hypotension, tracheal deviation, absent breath sounds,
-                        distended neck veins. Immediate needle decompression followed by tube thoracostomy is
-                        life-saving.</p>
+                    <p style="margin: 0;">Classic signs: Hypotension, absent breath sounds, severe respiratory distress,
+                        and obstructive shock. Immediate decompression is lifesaving; definitive chest drainage should
+                        follow without delay.</p>
                 </div>
 
                 <div class="nav-buttons">
@@ -1003,9 +1004,9 @@ $courseYear = '2025';
                             <i class="fas fa-ultrasound" style="color: var(--secondary);"></i> Diagnostic Imaging
                         </h3>
                         <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>FAST exam:</strong> Free fluid detection</li>
-                            <li>• <strong>CT abdomen/pelvis:</strong> Definitive imaging</li>
-                            <li>• <strong>DPL:</strong> Diagnostic peritoneal lavage</li>
+                            <li>• <strong>FAST/eFAST:</strong> Rapid free-fluid and thoracic screening</li>
+                            <li>• <strong>CT abdomen/pelvis:</strong> Definitive imaging in stable patients</li>
+                            <li>• <strong>DPL:</strong> Rare fallback when ultrasound/CT are unavailable or equivocal</li>
                             <li>• <strong>Serial exams:</strong> For equivocal cases</li>
                             <li>• <strong>Laboratory studies:</strong> Amylase, lactate</li>
                         </ul>
@@ -1188,7 +1189,7 @@ $courseYear = '2025';
                         <i class="fas fa-star" style="color: var(--warning);"></i> Definitive Airway
                     </h4>
                     <p style="margin: 0;">Indications for definitive airway: Inability to maintain airway, inadequate
-                        ventilation, severe head injury (GCS <8), shock, or anticipated deterioration.</p>
+                        ventilation, severe head injury (GCS &lt;8), shock, or anticipated deterioration.</p>
                 </div>
 
                 <div class="nav-buttons">
@@ -1300,9 +1301,10 @@ $courseYear = '2025';
                         </h3>
                         <ul class="space-y-3" style="list-style: none; padding: 0;">
                             <li>• <strong>Two large bore IVs</strong></li>
-                            <li>• <strong>Crystalloid solutions</strong></li>
-                            <li>• <strong>Blood products when indicated</strong></li>
-                            <li>• <strong>Permissive hypotension</strong></li>
+                            <li>• <strong>Activate MTP early</strong> when ongoing hemorrhage is suspected</li>
+                            <li>• <strong>Limit crystalloids</strong> and transition rapidly to blood products</li>
+                            <li>• <strong>Permissive hypotension</strong> unless TBI or another contraindication exists</li>
+                            <li>• <strong>Pelvic binder / tourniquet / hemostatic control</strong> as indicated</li>
                             <li>• <strong>Monitor response</strong></li>
                         </ul>
                     </div>
@@ -1494,9 +1496,9 @@ $courseYear = '2025';
                             <i class="fas fa-vial" style="color: var(--accent);"></i> Diagnostic Tools
                         </h3>
                         <ul class="space-y-2" style="list-style: none; padding: 0;">
-                            <li>• <strong>FAST examination</strong></li>
+                            <li>• <strong>FAST/eFAST examination</strong></li>
                             <li>• <strong>CT abdomen/pelvis</strong></li>
-                            <li>• <strong>DPL if indicated</strong></li>
+                            <li>• <strong>DPL only as a rare fallback</strong></li>
                             <li>• <strong>Serial abdominal exams</strong></li>
                             <li>• <strong>Laboratory studies</strong></li>
                         </ul>
@@ -1663,7 +1665,7 @@ $courseYear = '2025';
                             <i class="fas fa-snowflake" style="color: var(--primary);"></i> Hypothermia
                         </h3>
                         <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Core temperature <35°C< /strong>
+                            <li>• <strong>Core temperature &lt;35°C</strong>
                             </li>
                             <li>• <strong>Rewarming protocols</strong></li>
                             <li>• <strong>ECG monitoring</strong></li>
@@ -2128,17 +2130,17 @@ $courseYear = '2025';
                     <div class="bg-blue-50 p-4 rounded-lg">
                         <h4 class="font-bold text-blue-800">Trauma Guidelines</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• ATLS 10th Edition</li>
-                            <li>• ACS Trauma Resources</li>
-                            <li>• WHO Trauma Guidelines</li>
+                            <li>• ATLS 11th Edition</li>
+                            <li>• ACS trauma standards and best-practice resources</li>
+                            <li>• ACS TQIP massive transfusion guidance</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg">
                         <h4 class="font-bold text-green-800">Key Protocols</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• Primary Survey (ABCDE)</li>
+                            <li>• Primary Survey (xABCDE)</li>
                             <li>• Hemorrhage Control</li>
-                            <li>• Permissive Hypotension</li>
+                            <li>• Balanced Blood Resuscitation</li>
                         </ul>
                     </div>
                 </div>
@@ -2171,8 +2173,8 @@ $courseYear = '2025';
                     <button class="btn js-complete-btn" data-on-click="handleCourseCompletion()">Complete Course</button>
                 </div>
                 <div class="text-center mt-8 text-sm text-gray-500">
-                    <p>This course is based on current evidence-based guidelines and best practices in emergency
-                        medicine.</p>
+                    <p>This course is based on current evidence-based trauma guidelines and best practices in emergency
+                        medicine current as of 2026.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -2273,7 +2275,7 @@ $courseYear = '2025';
         }
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         function handleCourseCompletion() {

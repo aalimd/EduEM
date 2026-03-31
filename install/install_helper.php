@@ -24,6 +24,7 @@ set_time_limit(600); // 10 minutes for large imports
 define('ROOT_DIR', dirname(__DIR__));
 define('SQL_FILES', [
     __DIR__ . '/fresh_structure.sql',
+    ROOT_DIR . '/config/schema_alignment.sql',
     __DIR__ . '/course_buttons_schema.sql'
 ]);
 define('ENV_FILE', ROOT_DIR . '/.env');

@@ -23,7 +23,7 @@ $courseTitle = 'Acute Sepsis Management';
 $courseSubtitle = 'Emergency Medicine Critical Care';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -700,13 +700,13 @@ $courseYear = '2025';
             <div class="header">
                 <h1><i class="fas fa-exclamation-triangle"></i> <?php echo htmlspecialchars($courseTitle); ?></h1>
                 <p><?php echo htmlspecialchars($courseSubtitle); ?> | <?php echo $courseYear; ?> Edition</p>
-                <p>A Critical Guide for Emergency Medicine | 2025 Update</p>
+                <p>A Critical Guide for Emergency Medicine | 2026 Review</p>
             </div>
             <div class="content">
                 <div class="highlight-box danger mb-6">
                     <h3 class="font-bold text-red-800 mb-2"><i class="fas fa-clock"></i> TIME IS LIFE</h3>
-                    <p class="text-red-700">Every hour of delayed treatment increases mortality by 6-8%. Early
-                        recognition and intervention save lives.</p>
+                    <p class="text-red-700">Delay in recognition, antimicrobials, hemodynamic support, and source
+                        control worsens outcomes. Early decisive care saves lives.</p>
                 </div>
                 <h2 class="section-title">Learning Objectives</h2>
 
@@ -714,7 +714,8 @@ $courseYear = '2025';
                     <div class="icon-card">
                         <i class="fas fa-brain text-red-500"></i>
                         <h3 class="font-bold text-xl mb-2">Rapid Recognition</h3>
-                        <p>Identify sepsis within minutes using qSOFA/SIRS criteria</p>
+                        <p>Recognize sepsis rapidly using clinical suspicion, lactate, and bedside tools without
+                            relying on qSOFA alone</p>
                     </div>
                     <div class="icon-card">
                         <i class="fas fa-syringe text-blue-500"></i>
@@ -795,13 +796,14 @@ $courseYear = '2025';
         <div class="container">
             <div class="header">
                 <h1><i class="fas fa-eye"></i> Rapid Recognition</h1>
-                <p>qSOFA Score for Emergency Screening</p>
+                <p>qSOFA and NEWS2 at the Bedside</p>
             </div>
             <div class="content">
                 <div class="card mb-6 border-l-4 border-blue-500">
                     <h3 class="font-bold text-blue-700 mb-3"><i class="fas fa-calculator"></i> Quick SOFA (qSOFA) Score
                     </h3>
-                    <p class="text-gray-700 mb-4">Screen for sepsis in suspected infection. Score ≥2 = high risk.</p>
+                    <p class="text-gray-700 mb-4">qSOFA helps flag higher-risk patients with suspected infection, but
+                        it should not be used alone to diagnose, screen for, or exclude sepsis.</p>
 
                     <div class="space-y-3">
                         <div class="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
@@ -824,19 +826,60 @@ $courseYear = '2025';
                         <h4 class="font-bold text-green-800 mb-2">qSOFA ≥2</h4>
                         <ul class="text-green-700 space-y-1">
                             <li>• High risk for poor outcomes</li>
-                            <li>• Consider ICU admission</li>
-                            <li>• Start sepsis protocol</li>
-                            <li>• Serial lactate measurements</li>
+                            <li>• Escalate evaluation and monitoring</li>
+                            <li>• Check lactate and organ dysfunction</li>
+                            <li>• Start sepsis treatment when suspicion is high</li>
                         </ul>
                     </div>
                     <div class="highlight-box warning">
-                        <h4 class="font-bold text-amber-800 mb-2">qSOFA <2< /h4>
+                        <h4 class="font-bold text-amber-800 mb-2">qSOFA &lt;2</h4>
                                 <ul class="text-amber-700 space-y-1">
                                     <li>• Continue monitoring</li>
                                     <li>• May still have sepsis</li>
-                                    <li>• Consider full SOFA score</li>
-                                    <li>• Repeat assessment</li>
+                                    <li>• Use SIRS/NEWS, lactate, and clinical judgment</li>
+                                    <li>• Repeat bedside assessment</li>
                                 </ul>
+                    </div>
+                </div>
+
+                <div class="highlight-box warning mt-6">
+                    <p><strong>Current SSC message:</strong> Do not rely on qSOFA alone as the sole screening tool.
+                        Use it alongside clinical suspicion, lactate, and serial reassessment.</p>
+                </div>
+
+                <div class="card mt-6 border-l-4 border-purple-500">
+                    <h3 class="font-bold text-purple-700 mb-3"><i class="fas fa-notes-medical"></i> NEWS2 Screening Aid
+                    </h3>
+                    <p class="text-gray-700 mb-4">NEWS2 is a validated early-warning score for acute deterioration and
+                        can support sepsis screening workflows. It complements, but does not replace, clinical judgment
+                        and sepsis-specific evaluation.</p>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                        <div class="bg-purple-50 p-3 rounded-lg text-center">
+                            <div class="font-bold text-purple-800">Respiratory Rate</div>
+                        </div>
+                        <div class="bg-purple-50 p-3 rounded-lg text-center">
+                            <div class="font-bold text-purple-800">Oxygen Saturation</div>
+                        </div>
+                        <div class="bg-purple-50 p-3 rounded-lg text-center">
+                            <div class="font-bold text-purple-800">Supplemental Oxygen</div>
+                        </div>
+                        <div class="bg-purple-50 p-3 rounded-lg text-center">
+                            <div class="font-bold text-purple-800">Systolic BP</div>
+                        </div>
+                        <div class="bg-purple-50 p-3 rounded-lg text-center">
+                            <div class="font-bold text-purple-800">Pulse Rate</div>
+                        </div>
+                        <div class="bg-purple-50 p-3 rounded-lg text-center">
+                            <div class="font-bold text-purple-800">Temperature</div>
+                        </div>
+                        <div class="bg-purple-50 p-3 rounded-lg text-center md:col-span-3">
+                            <div class="font-bold text-purple-800">Alertness / New Confusion</div>
+                        </div>
+                    </div>
+                    <div class="highlight-box success mt-4">
+                        <p><strong>Practical use:</strong> Higher NEWS2 scores indicate greater risk of deterioration.
+                            Use NEWS2 to trigger escalation, then confirm sepsis severity with clinical assessment,
+                            lactate, organ dysfunction, and response to treatment.</p>
                     </div>
                 </div>
 
@@ -923,8 +966,10 @@ $courseYear = '2025';
             <div class="content">
                 <div class="highlight-box danger mb-6">
                     <h3 class="font-bold text-red-800 mb-2"><i class="fas fa-exclamation-triangle"></i> CRITICAL:
-                        Complete within 1 hour</h3>
-                    <p class="text-red-700">Evidence shows each hour of delay increases mortality by 4-8%.</p>
+                        Act immediately in shock or definite sepsis</h3>
+                    <p class="text-red-700">For septic shock or probable/definite sepsis, begin treatment immediately,
+                        ideally within 1 hour. If sepsis is only possible and shock is absent, perform a rapid focused
+                        evaluation and give antimicrobials within 3 hours if concern persists.</p>
                 </div>
 
                 <div class="space-y-4">
@@ -945,7 +990,8 @@ $courseYear = '2025';
                                 2</div>
                             <h3 class="font-bold text-green-700">Obtain Blood Cultures</h3>
                         </div>
-                        <p class="text-gray-700">Before administering antibiotics (at least 2 sets).</p>
+                        <p class="text-gray-700">Before administering antibiotics when this does not meaningfully delay
+                            treatment (at least 2 sets if feasible).</p>
                     </div>
 
                     <div class="card border-l-4 border-purple-500">
@@ -955,8 +1001,9 @@ $courseYear = '2025';
                                 3</div>
                             <h3 class="font-bold text-purple-700">Administer Broad-Spectrum Antibiotics</h3>
                         </div>
-                        <p class="text-gray-700">Within 1 hour of sepsis recognition. Choose based on suspected source.
-                        </p>
+                        <p class="text-gray-700">Immediately for septic shock or probable/definite sepsis. In possible
+                            sepsis without shock, complete rapid evaluation and treat within 3 hours if concern
+                            remains.</p>
                     </div>
 
                     <div class="card border-l-4 border-red-500">
@@ -966,7 +1013,9 @@ $courseYear = '2025';
                                 4</div>
                             <h3 class="font-bold text-red-700">Start IV Fluids</h3>
                         </div>
-                        <p class="text-gray-700">30 mL/kg crystalloid for hypotension or lactate ≥4 mmol/L.</p>
+                        <p class="text-gray-700">Give at least 30 mL/kg IV crystalloid in the first 3 hours for septic
+                            shock or sepsis-induced hypoperfusion, then reassess frequently and individualize further
+                            fluids.</p>
                     </div>
                 </div>
 
@@ -1052,19 +1101,19 @@ $courseYear = '2025';
                         <div class="bg-blue-50 p-4 rounded-lg">
                             <h4 class="font-bold text-blue-800 mb-2">Initial Bolus</h4>
                             <ul class="text-sm text-blue-700 space-y-1">
-                                <li>• 30 mL/kg crystalloid</li>
-                                <li>• Normal saline preferred</li>
-                                <li>• Lactated Ringer's acceptable</li>
-                                <li>• Avoid colloids initially</li>
+                                <li>• At least 30 mL/kg IV crystalloid initially</li>
+                                <li>• Balanced crystalloids preferred when available</li>
+                                <li>• Normal saline acceptable if needed</li>
+                                <li>• Avoid starches/colloids initially</li>
                             </ul>
                         </div>
                         <div class="bg-blue-50 p-4 rounded-lg">
                             <h4 class="font-bold text-blue-800 mb-2">Assessment</h4>
                             <ul class="text-sm text-blue-700 space-y-1">
-                                <li>• Repeat lactate</li>
-                                <li>• Monitor BP/HR</li>
-                                <li>• Assess perfusion</li>
-                                <li>• Consider vasopressors</li>
+                                <li>• Repeat lactate if initially elevated</li>
+                                <li>• Monitor MAP, HR, and urine output</li>
+                                <li>• Assess capillary refill and skin perfusion</li>
+                                <li>• Use dynamic reassessment when possible</li>
                             </ul>
                         </div>
                     </div>
@@ -1085,10 +1134,10 @@ $courseYear = '2025';
                         <h3 class="font-bold text-red-700 mb-2"><i class="fas fa-exclamation-triangle"></i> No Response
                         </h3>
                         <ul class="space-y-1 text-gray-700 text-sm">
-                            <li>• Start vasopressors</li>
-                            <li>• Consider central line</li>
-                            <li>• Monitor CVP/SCVO2</li>
-                            <li>• Consider inotropes</li>
+                            <li>• Start vasopressors promptly</li>
+                            <li>• Peripheral norepinephrine is acceptable initially</li>
+                            <li>• Reassess with PLR, bedside echo, or other dynamic measures</li>
+                            <li>• Consider inotropes if cardiac dysfunction is suspected</li>
                         </ul>
                     </div>
                 </div>
@@ -1118,7 +1167,8 @@ $courseYear = '2025';
             <div class="content">
                 <div class="highlight-box danger mb-6">
                     <h3 class="font-bold text-red-800 mb-2"><i class="fas fa-heartbeat"></i> Septic Shock Criteria</h3>
-                    <p class="text-red-700">MAP <65 mmHg despite adequate fluid resuscitation + lactate>2 mmol/L</p>
+                    <p class="text-red-700">Persistent hypotension requiring vasopressors to maintain MAP ≥65 mmHg and
+                        lactate &gt;2 mmol/L despite adequate fluid resuscitation</p>
                 </div>
 
                 <div class="space-y-4">
@@ -1216,15 +1266,15 @@ $courseYear = '2025';
                     <div class="grid grid-cols-3 gap-4 text-center">
                         <div class="bg-purple-50 p-3 rounded-lg">
                             <div class="text-2xl font-bold text-purple-600">ASAP</div>
-                            <div class="text-sm text-purple-700">Urgent cases</div>
+                            <div class="text-sm text-purple-700">Do not delay drainable or removable sources</div>
                         </div>
                         <div class="bg-purple-50 p-3 rounded-lg">
-                            <div class="text-2xl font-bold text-purple-600">24h</div>
-                            <div class="text-sm text-purple-700">Stable patients</div>
+                            <div class="text-2xl font-bold text-purple-600">Practical</div>
+                            <div class="text-sm text-purple-700">As soon as medically and logistically feasible</div>
                         </div>
                         <div class="bg-purple-50 p-3 rounded-lg">
-                            <div class="text-2xl font-bold text-purple-600">6h</div>
-                            <div class="text-sm text-purple-700">Abdominal sepsis</div>
+                            <div class="text-2xl font-bold text-purple-600">Early</div>
+                            <div class="text-sm text-purple-700">Prioritize abdominal, device, and obstructive sources</div>
                         </div>
                     </div>
                 </div>
@@ -1259,8 +1309,8 @@ $courseYear = '2025';
                         <h3 class="font-bold text-blue-700 mb-2"><i class="fas fa-heartbeat"></i> Vital Signs</h3>
                         <ul class="space-y-1 text-gray-700 text-sm">
                             <li>• MAP ≥65 mmHg</li>
-                            <li>• Heart rate <100 bpm</li>
-                            <li>• Respiratory rate <22 /min</li>
+                            <li>• Heart rate &lt;100 bpm</li>
+                            <li>• Respiratory rate &lt;22 /min</li>
                             <li>• Temperature normalization</li>
                         </ul>
                     </div>
@@ -1383,7 +1433,7 @@ $courseYear = '2025';
                     <div class="card border-l-4 border-red-500">
                         <h3 class="font-bold text-red-700 mb-2"><i class="fas fa-lungs"></i> ARDS</h3>
                         <ul class="space-y-1 text-gray-700 text-sm">
-                            <li>• PaO2/FiO2 <300< /li>
+                            <li>• PaO2/FiO2 &lt;300</li>
                             <li>• Bilateral infiltrates</li>
                             <li>• Low tidal volume ventilation</li>
                             <li>• Conservative fluids</li>
@@ -1393,7 +1443,7 @@ $courseYear = '2025';
                         <h3 class="font-bold text-blue-700 mb-2"><i class="fas fa-kidneys"></i> AKI</h3>
                         <ul class="space-y-1 text-gray-700 text-sm">
                             <li>• Creatinine rise</li>
-                            <li>• Oliguria <0.5 mL/kg/hr</li>
+                            <li>• Oliguria &lt;0.5 mL/kg/hr</li>
                             <li>• Avoid nephrotoxins</li>
                             <li>• Consider RRT early</li>
                         </ul>
@@ -1452,10 +1502,10 @@ $courseYear = '2025';
                         <h3 class="font-bold text-red-700 mb-3"><i class="fas fa-skull-crossbones"></i> Mortality Rates
                         </h3>
                         <ul class="space-y-2 text-gray-700">
-                            <li>• <strong>Sepsis:</strong> 10-20% mortality</li>
-                            <li>• <strong>Severe Sepsis:</strong> 20-35% mortality</li>
-                            <li>• <strong>Septic Shock:</strong> 40-60% mortality</li>
-                            <li>• Each hour of delayed antibiotics increases mortality by 7.6%</li>
+                            <li>• <strong>Sepsis with organ dysfunction:</strong> meaningful in-hospital mortality</li>
+                            <li>• <strong>Septic shock:</strong> highest mortality burden</li>
+                            <li>• More organ failures correlate with worse outcomes</li>
+                            <li>• Delays in recognition, antimicrobials, and source control worsen survival</li>
                         </ul>
                     </div>
                     <div class="card border-l-4 border-green-500">
@@ -1533,7 +1583,9 @@ $courseYear = '2025';
                             </div>
                             <div>
                                 <h4 class="font-bold text-red-800">Rapid Recognition</h4>
-                                <p class="text-sm text-red-700">Use qSOFA ≥2 for screening. Time is critical.</p>
+                                <p class="text-sm text-red-700">Use NEWS2 or similar screening workflows, and do not
+                                    rely on qSOFA alone; combine bedside scores with clinical suspicion, lactate, and
+                                    serial reassessment.</p>
                             </div>
                         </div>
                         <div class="w-full bg-red-200 rounded-full h-2">
@@ -1549,8 +1601,9 @@ $courseYear = '2025';
                             </div>
                             <div>
                                 <h4 class="font-bold text-blue-800">Hour-1 Bundle</h4>
-                                <p class="text-sm text-blue-700">Lactate, cultures, antibiotics, fluids within 1 hour.
-                                </p>
+                                <p class="text-sm text-blue-700">Treat shock or definite sepsis immediately; possible
+                                    sepsis without shock gets rapid evaluation and treatment within 3 hours if concern
+                                    persists.</p>
                             </div>
                         </div>
                         <div class="w-full bg-blue-200 rounded-full h-2">
@@ -1599,7 +1652,6 @@ $courseYear = '2025';
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                         Previous</button>
                     <button class="btn btn-primary" data-on-click="nextSlide()">Continue <i class="fas fa-arrow-right"></i></button>
-                            class="fas fa-question-circle"></i></button>
                 </div>
             </div>
         </div>
@@ -1668,18 +1720,19 @@ $courseYear = '2025';
                         <h3 class="font-bold text-green-700 mb-2">Macro-hemodynamics</h3>
                         <ul class="space-y-2 text-gray-700 text-sm">
                             <li>• MAP ≥ 65 mmHg</li>
-                            <li>• CVP 8-12 mmHg (if monitoring)</li>
                             <li>• Urine Output ≥ 0.5 mL/kg/hr</li>
-                            <li>• Normalization of Heart Rate</li>
+                            <li>• Improving mental status and perfusion</li>
+                            <li>• Vasopressor needs stabilizing or decreasing</li>
                         </ul>
                     </div>
                     <div class="card border-l-4 border-blue-500">
                         <h3 class="font-bold text-blue-700 mb-2">Micro-hemodynamics & Perfusion</h3>
                         <ul class="space-y-2 text-gray-700 text-sm">
-                            <li>• Lactate normalization (< 2 mmol/L)</li>
-                            <li>• ScvO2 ≥ 70% or SvO2 ≥ 65%</li>
+                            <li>• Down-trending lactate</li>
+                            <li>• Improving capillary refill and skin perfusion</li>
+                            <li>• Dynamic fluid responsiveness when reassessing volume</li>
                             <li>• Capillary refill time ≤ 3 seconds</li>
-                            <li>• Normalization of base deficit</li>
+                            <li>• Improving base deficit and acid-base status</li>
                         </ul>
                     </div>
                 </div>
@@ -1701,7 +1754,8 @@ $courseYear = '2025';
             <div class="content">
                 <h2 class="section-title">Hydrocortisone in Sepsis</h2>
                 <div class="highlight-box warning mb-6">
-                    <p><strong>Indication:</strong> Only for adult patients with septic shock requiring ongoing vasopressor therapy to maintain MAP ≥ 65 mmHg despite adequate fluid resuscitation.</p>
+                    <p><strong>Indication:</strong> Consider hydrocortisone in adult septic shock with persistent
+                        vasopressor dependence despite adequate fluids and ongoing vasopressor support.</p>
                 </div>
                 <div class="card">
                     <h3 class="font-bold text-gray-800 mb-2">Dosing & Administration</h3>
@@ -1713,7 +1767,9 @@ $courseYear = '2025';
                     </ul>
                 </div>
                 <div class="card bg-gray-50 border-l-4 border-purple-500 mt-4">
-                    <p class="text-sm text-gray-700"><strong>Clinical Note:</strong> Steroids do NOT consistently improve overall mortality, but they lead to faster resolution of shock and earlier weaning off vasopressors.</p>
+                    <p class="text-sm text-gray-700"><strong>Clinical Note:</strong> Steroids do not consistently
+                        improve overall mortality, but they can shorten time to shock reversal in patients with
+                        vasopressor-dependent septic shock.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
@@ -1735,10 +1791,10 @@ $courseYear = '2025';
                     <div class="card border-l-4 border-red-500">
                         <h3 class="font-bold text-red-700 mb-2"><i class="fas fa-vial"></i> Blood Product Transfusion</h3>
                         <ul class="space-y-2 text-gray-700 text-sm">
-                            <li>• <strong>PRBCs:</strong> Transfuse when Hemoglobin < 7.0 g/dL</li>
+                            <li>• <strong>PRBCs:</strong> Transfuse when Hemoglobin &lt; 7.0 g/dL</li>
                             <li>• Target Hb 7-9 g/dL in absence of myocardial ischemia or acute hemorrhage</li>
-                            <li>• <strong>Platelets:</strong> Transfuse prophylactic if PLT < 10,000/mm³</li>
-                            <li>• Transfuse if PLT < 20,000/mm³ with bleeding risk</li>
+                            <li>• <strong>Platelets:</strong> Transfuse prophylactic if PLT &lt; 10,000/mm³</li>
+                            <li>• Transfuse if PLT &lt; 20,000/mm³ with bleeding risk</li>
                             <li>• FFP: Only for concurrent bleeding or planned procedures</li>
                         </ul>
                     </div>
@@ -1785,8 +1841,8 @@ $courseYear = '2025';
                         <h4 class="font-bold text-gray-800 mb-2">Procalcitonin (PCT)</h4>
                         <ul class="space-y-1 text-sm text-gray-600">
                             <li>• Use PCT to guide <strong>duration</strong> (not initiation)</li>
-                            <li>• Can help stop antibiotics early in ICU patients</li>
-                            <li>• Typical duration: 7-10 days for most serious infections</li>
+                            <li>• Use alongside clinical evaluation and source control status</li>
+                            <li>• Can help support earlier discontinuation when recovery is clear</li>
                         </ul>
                     </div>
                 </div>
@@ -1902,7 +1958,8 @@ $courseYear = '2025';
                 <div id="quizExplanation2" class="quiz-explanation" style="display: none;">
                     <h4>Correct! 30 mL/kg</h4>
                     <p>Correct. The Surviving Sepsis Campaign guidelines recommend an initial fluid bolus of 30 mL/kg of
-                        IV crystalloid within the first 3 hours.</p>
+                        IV crystalloid within the first 3 hours for septic shock or sepsis-induced hypoperfusion.
+                        Balanced crystalloids are preferred when available.</p>
                 </div>
 
                 <div class="nav-buttons">
@@ -1962,8 +2019,8 @@ $courseYear = '2025';
                 <p>Management Timing</p>
             </div>
             <div class="content">
-                <h2 class="section-title">According to Surviving Sepsis Campaign guidelines, broad-spectrum antibiotics
-                    should be administered within how many minutes of sepsis recognition?</h2>
+                <h2 class="section-title">For a patient with probable or definite sepsis or septic shock, broad-spectrum
+                    antimicrobials should ideally be administered within how many minutes of recognition?</h2>
                 <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 4)">
                     <span class="font-bold mr-3">A.</span> 15 minutes
                 </div>
@@ -1979,8 +2036,9 @@ $courseYear = '2025';
 
                 <div id="quizExplanation4" class="quiz-explanation" style="display: none;">
                     <h4>Correct! 60 minutes</h4>
-                    <p>Correct. Antibiotics should be administered within 1 hour ("Hour-1 Bundle") to improve survival
-                        outcomes.</p>
+                    <p>Correct. For septic shock and probable or definite sepsis, antimicrobials should be started
+                        immediately, ideally within 1 hour. The 3-hour window applies to selected patients with only
+                        possible sepsis and no shock after rapid evaluation.</p>
                 </div>
 
                 <div class="nav-buttons">
@@ -2043,19 +2101,20 @@ $courseYear = '2025';
                 <h2 class="section-title">Key Guidelines and Studies</h2>
                 <div class="grid grid-cols-2 gap-6 mb-8">
                     <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-blue-800">Surviving Sepsis Campaign (2021)</h4>
+                        <h4 class="font-bold text-blue-800">Current SCCM Adult Recommendations</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• Hour-1 Bundle protocols</li>
-                            <li>• Fluid resuscitation guidelines</li>
-                            <li>• Vasopressor recommendations</li>
+                            <li>• Adult sepsis recommendations accessed March 30, 2026</li>
+                            <li>• Early antimicrobials, fluids, and vasopressor guidance</li>
+                            <li>• Current bedside reassessment and hemodynamic targets</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-green-800">qSOFA & SOFA Criteria</h4>
+                        <h4 class="font-bold text-green-800">Sepsis-3 / SOFA Framework</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• Rapid bedside screening</li>
                             <li>• Organ dysfunction assessment</li>
-                            <li>• Mortality prediction</li>
+                            <li>• qSOFA as risk stratification, not a sole screening tool</li>
+                            <li>• NEWS2 as an early-warning screening aid</li>
+                            <li>• 2021 guideline paper remains the current full adult reference text</li>
                         </ul>
                     </div>
                 </div>
@@ -2070,8 +2129,8 @@ $courseYear = '2025';
                     <button class="btn" data-on-click="handleCourseCompletion()">Complete Course</button>
                 </div>
                 <div class="text-center mt-8 text-sm text-gray-500">
-                    <p>This course is based on current evidence-based guidelines and best practices in emergency
-                        medicine.</p>
+                    <p>This course reflects current SCCM adult sepsis recommendations accessed on March 30, 2026, plus
+                        the 2021 adult guideline paper.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -2137,7 +2196,7 @@ $courseYear = '2025';
         }
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of March 30, 2026.');
         }
 
         function handleCourseCompletion() {

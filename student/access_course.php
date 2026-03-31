@@ -5,6 +5,7 @@
  */
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../includes/course_publication.php';
 require_once __DIR__ . '/../includes/course_url_resolver.php';
 requireFullActivation();
 
@@ -41,7 +42,7 @@ try {
     $db = getDB();
 
     // Find course in database by directory name
-    $stmt = $db->prepare("SELECT * FROM courses WHERE directory_name = ? AND is_active = 1");
+    $stmt = $db->prepare("SELECT * FROM courses WHERE directory_name = ? AND is_active = 1 ORDER BY updated_at DESC, id DESC LIMIT 1");
     $stmt->execute([$course_directory]);
     $course = $stmt->fetch();
 
@@ -70,7 +71,12 @@ try {
     // Log successful access
     error_log("Course access granted via redirect: User {$user['id']} accessing course {$course['id']} ({$course_directory})");
 
-    header('Location: ' . resolveStudentCourseUrl((int) $course['id'], $course_directory));
+    if (!isCourseStudentLaunchable((string) ($course['directory_name'] ?? ''), (string) ($course['html_content'] ?? ''))) {
+        header('Location: courses.php?error=course_not_found');
+        exit;
+    }
+
+    header('Location: ' . resolveStudentCourseUrl((int) $course['id'], $course_directory, (string) ($course['html_content'] ?? '')));
     exit;
 
 } catch (Exception $e) {

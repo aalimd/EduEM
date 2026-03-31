@@ -23,7 +23,7 @@ $courseTitle = 'Emergency Diplopia Evaluation';
 $courseSubtitle = 'Clinical Assessment & Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -648,7 +648,7 @@ $courseYear = '2025';
             <div class="header">
                 <h1><i class="fas fa-eye pulse"></i> <?php echo htmlspecialchars($courseTitle); ?></h1>
                 <p><?php echo htmlspecialchars($courseSubtitle); ?> | <?php echo $courseYear; ?> Edition</p>
-                <p>Double Vision in the ED | 2025 Update</p>
+                <p>Double Vision in the ED | 2026 Update</p>
             </div>
             <div class="content">
                 <h2 class="section-title">Seeing Double: The Diplopic Patient</h2>
@@ -890,7 +890,8 @@ $courseYear = '2025';
                             <li><strong>• CN VI palsy:</strong> False localizing sign</li>
                             <li><strong>• Bilateral CN VI:</strong> Highly specific for ↑ICP</li>
                             <li><strong>• Causes:</strong> Tumor, hemorrhage, hydrocephalus</li>
-                            <li><strong>• Management:</strong> Mannitol, hyperventilation, CT/MRI</li>
+                            <li><strong>• Management:</strong> CT/MRI, urgent specialty evaluation, osmotherapy when
+                                indicated, and brief hyperventilation only for impending herniation</li>
                             <li><strong>• Emergency:</strong> Papilledema suggests impending herniation</li>
                         </ul>
                     </div>
@@ -1454,8 +1455,10 @@ $courseYear = '2025';
                             Emergencies</h3>
                         <ul class="space-y-2">
                             <li><strong>• Vascular lesions:</strong> Immediate neurosurgery consultation</li>
-                            <li><strong>• Increased ICP:</strong> Mannitol 1g/kg, hyperventilation</li>
-                            <li><strong>• Stroke:</strong> tPA if indicated, BP management</li>
+                            <li><strong>• Increased ICP:</strong> Osmotherapy plus definitive management; use
+                                hyperventilation only briefly as a temporizing measure for impending herniation</li>
+                            <li><strong>• Stroke:</strong> Stroke-team activation, thrombolysis if eligible, and blood
+                                pressure management</li>
                             <li><strong>• Inflammation:</strong> High-dose steroids</li>
                             <li><strong>• Autoimmune:</strong> IVIG or plasmapheresis</li>
                         </ul>
@@ -1727,7 +1730,7 @@ $courseYear = '2025';
                     <h3
                         style="font-weight: bold; font-size: 1.25rem; margin-bottom: 1rem; display: flex; align-items: center;">
                         <i class="fas fa-clock" style="font-size: 1.5rem; margin-right: 0.75rem;"></i>
-                        URGENT FLAGS (< 24 hours) </h3>
+                        URGENT FLAGS (&lt; 24 hours) </h3>
                             <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem;">
                                 <div
                                     style="background: rgba(255, 255, 255, 0.2); padding: 1rem; border-radius: 0.5rem;">
@@ -1950,7 +1953,8 @@ $courseYear = '2025';
                                 </div>
                                 <div class="bg-white p-3 rounded-lg">
                                     <strong class="text-red-800">ICP:</strong>
-                                    <p class="text-sm text-red-700">Mannitol, hyperventilation, surgical decompression
+                                    <p class="text-sm text-red-700">Osmotherapy, urgent neurosurgical management, and
+                                        brief hyperventilation only if herniation is impending
                                     </p>
                                 </div>
                                 <div class="bg-white p-3 rounded-lg">
@@ -2432,7 +2436,7 @@ $courseYear = '2025';
 
         // Copyright Info Function
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         function resetPresentation() {

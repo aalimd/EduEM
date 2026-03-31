@@ -23,7 +23,7 @@ $courseTitle = 'Emergency Cyanosis Management';
 $courseSubtitle = 'Clinical Assessment & Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -679,7 +679,7 @@ $courseYear = '2025';
             <div class="header">
                 <h1><i class="fas fa-lungs pulse"></i> <?php echo htmlspecialchars($courseTitle); ?></h1>
                 <p><?php echo htmlspecialchars($courseSubtitle); ?> | <?php echo $courseYear; ?> Edition</p>
-                <p>A Critical Finding in Emergency Medicine | 2025 Update</p>
+                <p>A Critical Finding in Emergency Medicine | 2026 Update</p>
             </div>
             <div class="content">
                 <h2 class="section-title">Blue is Never Normal: The Cyanotic Patient</h2>
@@ -771,7 +771,7 @@ $courseYear = '2025';
                         <ul class="space-y-2">
                             <li><strong>• Normal SaO2:</strong> 97% arterial oxygen saturation</li>
                             <li><strong>• Cyanosis threshold:</strong> 5g/dL deoxygenated hemoglobin</li>
-                            <li><strong>• Critical anemia:</strong> Hb <5-6 g/dL overwhelms compensation</li>
+                            <li><strong>• Critical anemia:</strong> Hb &lt;5-6 g/dL overwhelms compensation</li>
                             <li><strong>• Clinical pearl:</strong> Anemic patients may not show cyanosis despite severe
                                 hypoxemia</li>
                         </ul>
@@ -1046,7 +1046,7 @@ $courseYear = '2025';
                         <ul class="space-y-2">
                             <li><strong>• Sudden onset dyspnea:</strong> Severe respiratory distress</li>
                             <li><strong>• Cyanosis:</strong> Central cyanosis from V/Q mismatch</li>
-                            <li><strong>• Hypotension:</strong> Systolic BP <90 mmHg</li>
+                            <li><strong>• Hypotension:</strong> Systolic BP &lt;90 mmHg</li>
                             <li><strong>• Tachycardia:</strong> Compensatory response</li>
                             <li><strong>• RV strain:</strong> JVD, P pulmonale on ECG</li>
                         </ul>
@@ -1262,7 +1262,7 @@ $courseYear = '2025';
                             <li><strong>• Causes:</strong> Bacterial infection, overwhelming immune response</li>
                             <li><strong>• Cyanosis:</strong> Both central (ARDS) and peripheral</li>
                             <li><strong>• Treatment:</strong> Antibiotics, fluids, vasopressors</li>
-                            <li><strong>• Monitoring:</strong> Lactate, ScvO2, urine output</li>
+                            <li><strong>• Monitoring:</strong> Lactate, perfusion, urine output, bedside reassessment</li>
                             <li><strong>• Complications:</strong> DIC, ARDS, AKI</li>
                         </ul>
                     </div>
@@ -1298,7 +1298,7 @@ $courseYear = '2025';
                             <li><strong>• Normal transition:</strong> Acrocyanosis in first 24 hours</li>
                             <li><strong>• Central cyanosis:</strong> Requires immediate evaluation</li>
                             <li><strong>• "Blue baby":</strong> Congenital heart disease, respiratory distress</li>
-                            <li><strong>• Apneic spells:</strong> ALTE, bradycardia, cyanosis</li>
+                            <li><strong>• Apneic/cyanotic spells:</strong> Use the BRUE framework when appropriate, but persistent cyanosis or bradycardia needs urgent evaluation</li>
                             <li><strong>• Hypothermia:</strong> Common cause in newborns</li>
                         </ul>
                     </div>
@@ -1342,23 +1342,22 @@ $courseYear = '2025';
                         <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-chart-line mr-2"></i>Process
                             Measures</h3>
                         <ul class="space-y-2">
-                            <li><strong>• Time to oxygen:</strong>
-                                <3 minutes from triage</li>
-                            <li><strong>• ABG timing:</strong> Within 15 minutes of cyanosis recognition</li>
-                            <li><strong>• Imaging completion:</strong> CXR within 30 minutes</li>
-                            <li><strong>• Specialist consultation:</strong> Cardiology/pulmonology within 1 hour</li>
-                            <li><strong>• Reassessment:</strong> Vital signs q15min initially</li>
+                            <li><strong>• Oxygen delivery:</strong> Prompt oxygen for hypoxemia, titrated to the appropriate target saturation</li>
+                            <li><strong>• Blood gas testing:</strong> ABG/VBG when clinically indicated, especially if ventilation or dyshemoglobinemia is a concern</li>
+                            <li><strong>• Imaging completion:</strong> CXR and targeted imaging based on the suspected cause</li>
+                            <li><strong>• Specialist consultation:</strong> Early escalation for congenital heart disease, toxicologic causes, or refractory hypoxemia</li>
+                            <li><strong>• Reassessment:</strong> Frequent vitals, work of breathing, perfusion, and response to therapy</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 p-6 rounded-lg">
                         <h3 class="font-bold text-xl mb-3 text-green-800"><i class="fas fa-trophy mr-2"></i>Outcome
                             Measures</h3>
                         <ul class="space-y-2">
-                            <li><strong>• Oxygenation improvement:</strong> SpO2 >94% within 30 minutes</li>
-                            <li><strong>• Intubation rate:</strong> Appropriate for severity</li>
-                            <li><strong>• ICU admission rate:</strong> Based on clinical criteria</li>
-                            <li><strong>• Length of stay:</strong> Appropriate for diagnosis</li>
-                            <li><strong>• Mortality:</strong> Condition-specific benchmarks</li>
+                            <li><strong>• Oxygenation improvement:</strong> Progress toward the patient's clinical target saturation rather than a one-size-fits-all number</li>
+                            <li><strong>• Escalation of support:</strong> Appropriate airway and ventilatory support for severity</li>
+                            <li><strong>• ICU admission rate:</strong> Based on physiology and underlying diagnosis</li>
+                            <li><strong>• Diagnostic accuracy:</strong> Timely identification of the underlying cause of cyanosis</li>
+                            <li><strong>• Mortality and complications:</strong> Tracked by diagnosis and severity</li>
                         </ul>
                     </div>
                 </div>
@@ -1448,7 +1447,7 @@ $courseYear = '2025';
                         <p class="text-sm text-gray-700">Administer 100% O2 for 10 minutes.</p>
                         <ul class="mt-2 text-sm text-gray-700 space-y-1">
                             <li>• <strong>PaO2 > 150 mmHg:</strong> Likely pulmonary cause</li>
-                            <li>• <strong>PaO2 < 150 mmHg:</strong> Highly suggestive of cyanotic heart disease (fixed intracardiac right-to-left shunt)</li>
+                            <li>• <strong>PaO2 &lt; 150 mmHg:</strong> Highly suggestive of cyanotic heart disease (fixed intracardiac right-to-left shunt)</li>
                         </ul>
                     </div>
                 </div>
@@ -1580,7 +1579,7 @@ $courseYear = '2025';
                         <li><strong>Step 1: ABCs & Oxygen.</strong> Apply 100% O2 via NRB. Assess airway and breathing.</li>
                         <li><strong>Step 2: Check ABG / Co-oximetry.</strong>
                             <ul class="list-disc pl-5 font-normal text-sm mt-1 space-y-1">
-                                <li>If PaO2 is low (<60 mmHg) -> True Hypoxemia (Respiratory/Cardiac)</li>
+                                <li>If PaO2 is low (&lt;60 mmHg) -> True Hypoxemia (Respiratory/Cardiac)</li>
                                 <li>If PaO2 is normal, but patient is cyanotic -> Think Methemoglobinemia or severe peripheral stasis</li>
                             </ul>
                         </li>
@@ -1603,186 +1602,6 @@ $courseYear = '2025';
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
                     <!-- This button leads to the Quiz which is now Slide 21 -->
                     <button class="btn btn-primary" data-on-click="showSlide(21)">Begin Quiz <i class="fas fa-question-circle"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-        <!-- Slide 16: Neonatal Cyanosis Deeper Dive -->
-    <div class="slide" id="slide16">
-        <div class="container">
-            <div class="header">
-                <h1>Congenital Causes</h1>
-                <p>Neonatal Cyanosis</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">The 5 T's of Cyanotic Heart Disease</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="bg-blue-50 p-6 rounded-lg shadow-sm border-l-4 border-blue-500">
-                        <ul class="space-y-3 font-medium text-blue-900">
-                            <li><strong>1. Truncus Arteriosus:</strong> Single great vessel</li>
-                            <li><strong>2. Transposition of Great Arteries (TGA):</strong> Most common cyanotic lesion in newborns</li>
-                            <li><strong>3. Tricuspid Atresia:</strong> Absence of tricuspid valve</li>
-                            <li><strong>4. Tetralogy of Fallot (TOF):</strong> Most common beyond infancy</li>
-                            <li><strong>5. Total Anomalous Pulmonary Venous Return (TAPVR):</strong> Pulmonary veins fail to connect to left atrium</li>
-                        </ul>
-                    </div>
-                    <div class="bg-red-50 p-6 rounded-lg shadow-sm">
-                        <h3 class="font-bold text-red-800 mb-2">Hyperoxia Test</h3>
-                        <p class="text-sm text-gray-700">Administer 100% O2 for 10 minutes.</p>
-                        <ul class="mt-2 text-sm text-gray-700 space-y-1">
-                            <li>• <strong>PaO2 > 150 mmHg:</strong> Likely pulmonary cause</li>
-                            <li>• <strong>PaO2 < 150 mmHg:</strong> Highly suggestive of cyanotic heart disease</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="nav-buttons mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 17: Tet Spells -->
-    <div class="slide" id="slide17">
-        <div class="container">
-            <div class="header">
-                <h1>"Tet Spells"</h1>
-                <p>Hypercyanotic Episodes</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Acute Management of Tetralogy of Fallot</h2>
-                <div class="bg-gray-50 p-6 rounded-lg shadow-sm border border-gray-200 mb-6">
-                    <p class="text-gray-700">Caused by transient increase in right-to-left shunting (e.g., from crying or feeding), leading to profound hypoxemia.</p>
-                </div>
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-blue-800 mb-2">Immediate Interventions</h4>
-                        <ol class="list-decimal pl-5 space-y-2 text-sm text-gray-700">
-                            <li><strong>Knee-to-chest position:</strong> Increases systemic vascular resistance.</li>
-                            <li><strong>100% Oxygen:</strong> Decreases pulmonary vascular resistance.</li>
-                            <li><strong>Morphine:</strong> Reduces distress and hyperpnea.</li>
-                        </ol>
-                    </div>
-                    <div class="bg-red-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-red-800 mb-2">Refractory Interventions</h4>
-                        <ul class="list-disc pl-5 space-y-2 text-sm text-gray-700">
-                            <li><strong>IV Fluids:</strong> Volume expansion.</li>
-                            <li><strong>Phenylephrine:</strong> Medically increases SVR.</li>
-                            <li><strong>Beta-blockers:</strong> Relieves RV outflow tract obstruction.</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="nav-buttons mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 18: Cyanosis in Toxicology -->
-    <div class="slide" id="slide18">
-        <div class="container">
-            <div class="header">
-                <h1>Cyanosis in Tox</h1>
-                <p>Poisonings Causing Discoloration</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Beyond Methemoglobinemia</h2>
-                <p class="text-gray-700 mb-4">Several toxins can cause cyanosis or pseudo-cyanosis.</p>
-                <div class="space-y-4">
-                    <div class="card border-l-4 border-yellow-500">
-                        <h3 class="font-bold text-yellow-700">Sulfhemoglobinemia</h3>
-                        <p class="text-sm text-gray-700">Similar to methemoglobinemia. Caused by hydrogen sulfide or prolonged sulfonamide abuse. Blood turns greenish-black. <strong>Crucial Difference:</strong> Does NOT respond to methylene blue.</p>
-                    </div>
-                    <div class="card border-l-4 border-gray-500">
-                        <h3 class="font-bold text-gray-700">Amiodarone Toxicity</h3>
-                        <p class="text-sm text-gray-700">Prolonged amiodarone use can cause a blue-gray discoloration of sun-exposed skin. This is a cosmetic "pseudo-cyanosis" without actual hypoxemia.</p>
-                    </div>
-                </div>
-                <div class="nav-buttons mt-6">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 19: Altitude and Environmental Context -->
-    <div class="slide" id="slide19">
-        <div class="container">
-            <div class="header">
-                <h1>Environmental Context</h1>
-                <p>Altitude and Extreme Environments</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">High Altitude Pulmonary Edema (HAPE)</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="bg-blue-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-blue-800 mb-2">Presentation</h3>
-                        <ul class="space-y-2 text-sm text-gray-700">
-                            <li>• Occurs 2-4 days after rapid ascent >2,500m.</li>
-                            <li>• Non-cardiogenic pulmonary edema.</li>
-                            <li>• Severe dyspnea at rest, cough, marked central cyanosis.</li>
-                        </ul>
-                    </div>
-                    <div class="bg-green-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-green-800 mb-2">Management</h3>
-                        <ul class="space-y-2 text-sm text-gray-700">
-                            <li>• <strong>Immediate Descent:</strong> The most critical intervention.</li>
-                            <li>• <strong>Supplemental Oxygen:</strong> If available.</li>
-                            <li>• <strong>Medications:</strong> Nifedipine or Sildenafil.</li>
-                            <li>• <strong>Hyperbaric Therapy:</strong> Portable Gamow bag.</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="nav-buttons mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 20: Putting it all together: The Algorithm -->
-    <div class="slide" id="slide20">
-        <div class="container">
-            <div class="header">
-                <h1>Cyanosis Algorithm</h1>
-                <p>A Structured Approach</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Emergency Flowchart</h2>
-                <div class="bg-gray-100 p-6 rounded-lg border-2 border-gray-300">
-                    <ol class="list-decimal pl-5 space-y-4 text-gray-800 font-medium">
-                        <li><strong>Step 1: ABCs & Oxygen.</strong> Apply 100% O2 via NRB.</li>
-                        <li><strong>Step 2: Check ABG / Co-oximetry.</strong>
-                            <ul class="list-disc pl-5 font-normal text-sm mt-1 space-y-1">
-                                <li>Low PaO2 -> True Hypoxemia</li>
-                                <li>Normal PaO2 + Cyanosis -> Suspect Methemoglobinemia</li>
-                            </ul>
-                        </li>
-                        <li><strong>Step 3: Central vs. Peripheral?</strong>
-                            <ul class="list-disc pl-5 font-normal text-sm mt-1 space-y-1">
-                                <li><strong>Central:</strong> Intracardiac shunt, severe pulmonary disease.</li>
-                                <li><strong>Peripheral:</strong> Shock, cold exposure.</li>
-                            </ul>
-                        </li>
-                        <li><strong>Step 4: Treat Reversible Causes:</strong>
-                            <ul class="list-disc pl-5 font-normal text-sm mt-1 space-y-1">
-                                <li>Tension PTX -> Decompression</li>
-                                <li>Tamponade -> Pericardiocentesis</li>
-                                <li>Methemoglobinemia -> Methylene Blue</li>
-                            </ul>
-                        </li>
-                    </ol>
-                </div>
-                <div class="nav-buttons mt-6">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
-                    <!-- This button leads to the Quiz which is now Slide 21 -->
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
                 </div>
             </div>
         </div>
@@ -2007,11 +1826,11 @@ $courseYear = '2025';
                         </ul>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-green-800">BTS/ATS Guidelines</h4>
+                        <h4 class="font-bold text-green-800">Acute Oxygen & Hypoxemia Guidance</h4>
                         <ul class="space-y-1 text-sm">
                             <li>• Oxygen therapy in acute illness</li>
-                            <li>• Evaluation of Hypoxemia</li>
-                            <li>• Methemoglobinemia Management</li>
+                            <li>• Evaluation of hypoxemia and dyshemoglobinemia</li>
+                            <li>• Patient-specific oxygen saturation targets</li>
                         </ul>
                     </div>
                 </div>
@@ -2040,22 +1859,6 @@ $courseYear = '2025';
 
     <script nonce="<?php echo $cspNonce; ?>">let currentSlide = 1;
         const totalSlides = 25;
-        let currentQuestion = 0;
-
-        const questions = [
-            {
-                question: "What is the primary goal of this cyanosis course?",
-                options: ["To provide comprehensive medical education", "To test your knowledge", "To complete the curriculum", "To earn certification"],
-                correct: 0,
-                explanation: "Correct. This course is designed to provide comprehensive education on cyanosis for medical professionals."
-            },
-            {
-                question: "Which of the following is essential for patient care?",
-                options: ["Evidence-based practice", "Following guidelines", "Both A and B", "Neither"],
-                correct: 2,
-                explanation: "Correct. Both evidence-based practice and following current guidelines are essential for quality patient care."
-            }
-        ];
 
         function updateProgress() {
             const progressFill = document.querySelector('.progress-fill');
@@ -2192,7 +1995,7 @@ $courseYear = '2025';
 
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         // Initialize course on page load

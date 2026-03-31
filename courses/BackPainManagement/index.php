@@ -23,7 +23,7 @@ $courseTitle = 'Back Pain Management Strategies';
 $courseSubtitle = 'Clinical Assessment & Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -1041,7 +1041,7 @@ $courseYear = '2025';
                         <ul class="space-y-2">
                             <li><strong>• Week 1–2:</strong> Core activation, flexibility</li>
                             <li><strong>• Week 3–4:</strong> Strengthening, balance</li>
-                            <li><strong>• Return to sport:</strong> If pain <3 /10</li>
+                            <li><strong>• Return to sport:</strong> If pain &lt;3 /10</li>
                             <li><strong>• Reassess:</strong> If persistent pain</li>
                             <li><strong>• Follow-up:</strong> Primary care or PT</li>
                         </ul>
@@ -1147,7 +1147,7 @@ $courseYear = '2025';
                                 class="fas fa-exclamation-triangle mr-2"></i>Acute Back Pain</h3>
                         <ul class="space-y-2">
                             <li><strong>• Duration:</strong>
-                                <6 weeks</li>
+                                &lt;6 weeks</li>
                             <li><strong>• Most common:</strong> 90% of cases</li>
                             <li><strong>• Usually mechanical:</strong> Muscle strain, ligament sprain</li>
                             <li><strong>• Self-limiting:</strong> Resolves with conservative care</li>
@@ -1289,8 +1289,8 @@ $courseYear = '2025';
                                 class="fas fa-exclamation-triangle mr-2"></i>Immediate Imaging Required</h3>
                         <ul class="space-y-2">
                             <li><strong>• Red flags present:</strong> MRI spine</li>
-                            <li><strong>• Neurological deficits:</strong> MRI within 24-48 hours</li>
-                            <li><strong>• Cauda equina syndrome:</strong> Urgent MRI/CT</li>
+                            <li><strong>• Progressive neurological deficits:</strong> Urgent MRI</li>
+                            <li><strong>• Cauda equina syndrome:</strong> Immediate MRI and spine consultation</li>
                             <li><strong>• Trauma with back pain:</strong> CT spine if unstable</li>
                             <li><strong>• Suspected infection:</strong> MRI spine</li>
                         </ul>
@@ -1383,7 +1383,7 @@ $courseYear = '2025';
                                 class="fas fa-exclamation-circle mr-2"></i>Appropriate Indications</h3>
                         <ul class="space-y-2">
                             <li><strong>• Severe acute pain:</strong> After NSAIDs fail</li>
-                            <li><strong>• Short duration:</strong> 3-7 days maximum</li>
+                            <li><strong>• Short duration:</strong> Brief, individualized course only when unavoidable</li>
                             <li><strong>• Clear endpoints:</strong> Functional improvement</li>
                             <li><strong>• Opioid-naive patients:</strong> Lowest dose first</li>
                             <li><strong>• Written agreement:</strong> Treatment plan</li>
@@ -1402,9 +1402,9 @@ $courseYear = '2025';
                     </div>
                 </div>
                 <div class="highlight-box mt-6">
-                    <h3 class="font-bold text-lg"><i class="fas fa-prescription"></i> CDC Guidelines (2022)</h3>
-                    <p>Avoid opioids for acute back pain when possible. If used, limit to 3-7 days at lowest effective
-                        dose. Naloxone co-prescription for high-risk patients.</p>
+                    <h3 class="font-bold text-lg"><i class="fas fa-prescription"></i> Opioid Stewardship</h3>
+                    <p>Avoid opioids for acute back pain when possible. If they are used, keep the course brief and
+                        individualized, use the lowest effective dose, and consider naloxone for high-risk patients.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1726,7 +1726,8 @@ $courseYear = '2025';
                             <li><strong>• NSAIDs + acetaminophen:</strong> First-line combination</li>
                             <li><strong>• Topical agents:</strong> Lidocaine, capsaicin patches</li>
                             <li><strong>• Antidepressants:</strong> SNRIs for neuropathic pain</li>
-                            <li><strong>• Anticonvulsants:</strong> Gabapentin for radiculopathy</li>
+                            <li><strong>• Anticonvulsants:</strong> Not routine; consider only selected neuropathic cases
+                                after weighing modest benefit and side effects</li>
                             <li><strong>• Physical therapy:</strong> Most effective long-term</li>
                         </ul>
                     </div>
@@ -1815,8 +1816,8 @@ $courseYear = '2025';
                             Cauda Equina Syndrome</h3>
                         <p><strong>Scenario:</strong> 65-year-old female, back pain + bilateral leg weakness + urinary
                             retention.</p>
-                        <p><strong>Management:</strong> Immediate MRI, emergent neurosurgery consultation, high-dose
-                            steroids.</p>
+                        <p><strong>Management:</strong> Immediate MRI, emergent neurosurgery consultation, bladder
+                            assessment if retention is present, and decompression without delay when confirmed.</p>
                     </div>
                     <div class="bg-green-50 p-6 rounded-lg">
                         <h3 class="font-bold text-lg mb-3 text-green-800"><i class="fas fa-procedures mr-2"></i> Case 3:
@@ -1898,8 +1899,9 @@ $courseYear = '2025';
                     <h4>Correct! Provide ibuprofen 600mg TID, acetaminophen 1000mg QID, and encourage staying active
                     </h4>
                     <p>Correct. This patient has acute mechanical low back pain without red flags. NSAIDs and
-                        acetaminophen are first-line therapy. Avoid opioids for acute pain when possible. No imaging
-                        needed for first 6 weeks per ACP guidelines. Activity is encouraged over bed rest.</p>
+                        acetaminophen are first-line therapy. Avoid opioids for acute pain when possible. No imaging is
+                        needed initially unless red flags or progressive neurologic findings develop. Activity is
+                        encouraged over bed rest.</p>
                 </div>
                 <div class="flex justify-between mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1943,7 +1945,8 @@ $courseYear = '2025';
                     <h4>Correct! Cauda equina syndrome requiring immediate MRI and surgical consultation</h4>
                     <p>Correct. This patient has multiple red flags: age >65, osteoporosis, fall mechanism, bilateral
                         leg weakness, and urinary retention. These strongly suggest cauda equina syndrome requiring
-                        emergent MRI and neurosurgical evaluation. CES has a surgical window of 24-48 hours.</p>
+                        emergent MRI and urgent neurosurgical evaluation. Decompression should not be delayed when CES is
+                        suspected.</p>
                 </div>
                 <div class="flex justify-between mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1988,8 +1991,8 @@ $courseYear = '2025';
                     <h4>Correct! NSAIDs (ibuprofen 600mg TID), acetaminophen, and education about staying active</h4>
                     <p>Correct. This patient has acute radiculopathy without red flags. NSAIDs are first-line (ibuprofen
                         600-800mg TID). Acetaminophen can be added. Educate patients to stay active rather than bed
-                        rest. No imaging needed in first 6 weeks per ACP guidelines. Avoid opioids as first-line due to
-                        dependency risk.</p>
+                        rest. No imaging is needed initially unless red flags or progressive neurologic findings develop.
+                        Avoid opioids as first-line due to dependency risk.</p>
                 </div>
                 <div class="flex justify-between mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -2291,7 +2294,7 @@ $courseYear = '2025';
 
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         // Initialize course on page load

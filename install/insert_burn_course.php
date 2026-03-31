@@ -1,13 +1,17 @@
 <?php
 // Insert "Burn Management" Course - V2 (Expanded & Polished)
-require_once __DIR__ . '/../config/env.php';
-require_once __DIR__ . '/../config/db.php';
+if (!function_exists('getBurnManagementCourseHtml')) {
+    function getBurnManagementCourseHtml()
+    {
+        $localFallback = __DIR__ . '/../courses/BurnManagement/content_fallback.html';
+        if (is_file($localFallback)) {
+            $html = (string) file_get_contents($localFallback);
+            if (trim($html) !== '') {
+                return $html;
+            }
+        }
 
-echo "Starting Burn Management course insertion...\n";
-
-// Content for the Database (Slide body only, no <html>/<body> tags)
-// Note: We use HEREDOC. Be careful with variable expansion.
-$htmlContent = <<<'HTML'
+        return <<<'HTML'
     <div class="progress-bar">
         <div class="progress-fill"></div>
     </div>
@@ -1084,6 +1088,19 @@ $htmlContent = <<<'HTML'
         }
     </script>
 HTML;
+    }
+}
+
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') !== __FILE__) {
+    return;
+}
+
+require_once __DIR__ . '/../config/env.php';
+require_once __DIR__ . '/../config/db.php';
+
+echo "Starting Burn Management course insertion...\n";
+
+$htmlContent = getBurnManagementCourseHtml();
 
 try {
     // Initialize DB connection
@@ -1143,5 +1160,3 @@ try {
 } catch (Exception $e) {
     echo "Error: " . $e->getMessage() . "\n";
 }
-
-

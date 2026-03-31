@@ -41,8 +41,10 @@ if ($cert_id > 0) {
         die('Certificate not found');
     }
 
+    $certificateUserId = (int) ($certificate['user_id'] ?? $certificate['student_id'] ?? 0);
+
     // Verify access
-    if ($user['role'] !== 'admin' && $user['role'] !== 'supervisor' && $certificate['user_id'] !== $user['id']) {
+    if ($user['role'] !== 'admin' && $user['role'] !== 'supervisor' && $certificateUserId !== (int) $user['id']) {
         if ($user['role'] === 'instructor') {
             $stmt = $db->prepare("SELECT id FROM courses WHERE id = ? AND instructor_id = ?");
             $stmt->execute([$certificate['course_id'], $user['id']]);
@@ -83,6 +85,8 @@ if ($cert_id > 0) {
     die('Invalid certificate request');
 }
 
+$certificateUserId = (int) ($certificate['user_id'] ?? $certificate['student_id'] ?? 0);
+
 // Backfill missing snapshot data for certificates created before the fix
 if (
     empty($certificate['student_name']) || empty($certificate['course_title']) ||
@@ -92,7 +96,7 @@ if (
     // Fetch student name if missing
     if (empty($certificate['student_name'])) {
         $stmt = $db->prepare("SELECT first_name, last_name FROM users WHERE id = ?");
-        $stmt->execute([$certificate['user_id']]);
+        $stmt->execute([$certificateUserId]);
         $studentRow = $stmt->fetch(PDO::FETCH_ASSOC);
         if ($studentRow) {
             $certificate['student_name'] = trim(($studentRow['first_name'] ?? '') . ' ' . ($studentRow['last_name'] ?? ''));
@@ -115,7 +119,7 @@ if (
     // Fetch completion date if missing or invalid
     if (empty($certificate['completion_date']) || $certificate['completion_date'] === '0000-00-00') {
         $stmt = $db->prepare("SELECT completion_date FROM enrollments WHERE student_id = ? AND course_id = ?");
-        $stmt->execute([$certificate['user_id'], $certificate['course_id']]);
+        $stmt->execute([$certificateUserId, $certificate['course_id']]);
         $enrollRow = $stmt->fetch(PDO::FETCH_ASSOC);
         $certificate['completion_date'] = ($enrollRow && $enrollRow['completion_date'])
             ? $enrollRow['completion_date']

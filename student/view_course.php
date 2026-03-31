@@ -7,6 +7,8 @@
 
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../includes/html_sanitizer.php';
+require_once __DIR__ . '/../includes/course_publication.php';
+require_once __DIR__ . '/../includes/course_url_resolver.php';
 
 // Require full activation to view courses
 requireFullActivation();
@@ -50,6 +52,12 @@ try {
         exit;
     }
 
+    if (!isCourseStudentLaunchable((string) ($course['directory_name'] ?? ''), (string) ($course['html_content'] ?? ''))) {
+        $_SESSION['error_message'] = 'Course content is not available right now.';
+        header('Location: courses.php');
+        exit;
+    }
+
     $hasSubscriptionAccess = function_exists('hasAccessToCourse')
         ? hasAccessToCourse((int) $user['id'], (int) $courseId)
         : false;
@@ -74,6 +82,14 @@ try {
     $stmt = $db->prepare("UPDATE enrollments SET last_accessed = NOW() WHERE id = ?");
     $stmt->execute([$enrollment['id']]);
 
+    if (empty($course['html_content']) && !empty($course['directory_name'])) {
+        $resolvedCourseUrl = resolveStudentCourseUrl((int) $courseId, (string) $course['directory_name'], (string) ($course['html_content'] ?? ''));
+        if (strpos($resolvedCourseUrl, '../courses/') === 0) {
+            header('Location: ' . $resolvedCourseUrl);
+            exit;
+        }
+    }
+
 } catch (Exception $e) {
     error_log("Error loading course: " . $e->getMessage());
     $_SESSION['error_message'] = 'Error loading course. Please try again.';
@@ -86,20 +102,12 @@ $htmlContent = '';
 if (!empty($course['html_content'])) {
     // Content stored in database (new secure method)
     $htmlContent = $course['html_content'];
-} elseif (!empty($course['directory_name'])) {
-    // Legacy: Read from static file (for backward compatibility)
-    $courseFilePath = __DIR__ . '/../courses/' . $course['directory_name'] . '/index.php';
-    if (file_exists($courseFilePath)) {
-        // Read file content but DO NOT execute PHP
-        $fileContent = file_get_contents($courseFilePath);
+}
 
-        // Extract only the HTML content between body tags
-        if (preg_match('/<div class="user-content">(.*?)<\/div>\s*<button class="complete-btn"/s', $fileContent, $matches)) {
-            $htmlContent = $matches[1];
-        } elseif (preg_match('/<div class="content-wrapper">(.*?)<\/div>\s*<button class="complete-btn"/s', $fileContent, $matches)) {
-            $htmlContent = $matches[1];
-        }
-    }
+if ($htmlContent === '') {
+    $_SESSION['error_message'] = 'Course content is not available right now.';
+    header('Location: courses.php');
+    exit;
 }
 
 // Sanitize content to prevent XSS.

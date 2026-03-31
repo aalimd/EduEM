@@ -23,7 +23,7 @@ $courseTitle = 'Essential Chest Pain Evaluation';
 $courseSubtitle = 'Clinical Assessment & Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -815,7 +815,7 @@ $courseYear = '2025';
             <div class="header">
                 <h1><i class="fas fa-heart-pulse pulse"></i> <?php echo htmlspecialchars($courseTitle); ?></h1>
                 <p><?php echo htmlspecialchars($courseSubtitle); ?> | <?php echo $courseYear; ?> Edition</p>
-                <p>A Core Concepts Guide for Emergency Medicine | 2025 Update</p>
+                <p>A Core Concepts Guide for Emergency Medicine | 2026 Update</p>
             </div>
             <div class="content">
                 <h2 class="section-title">The Highest Stakes Presentation</h2>
@@ -947,9 +947,9 @@ $courseYear = '2025';
                 </div>
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-exclamation-triangle"></i> Rosen's Insight</h3>
-                    <p>Classic "book" presentations are uncommon. Atypical symptoms (e.g., epigastric pain, dyspnea
-                        without chest pain) are common, especially in women, the elderly, and diabetics. Maintain a high
-                        index of suspicion.</p>
+                    <p>Classic "book" presentations are uncommon. Nonclassic symptom clusters (e.g., epigastric pain,
+                        dyspnea without chest pain) are common, especially in women, older adults, and patients with
+                        diabetes. Maintain a high index of suspicion.</p>
                 </div>
                 <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
                             class="fas fa-arrow-left"></i> Previous</button><button class="btn"
@@ -1029,8 +1029,9 @@ $courseYear = '2025';
                                     ACS.</div>
                             </li>
                             <li class="flex items-start"><i class="fas fa-not-equal text-green-500 text-xl mr-3"></i>
-                                <div><strong>D-dimer:</strong> Used to rule out PE in LOW-risk patients (e.g.,
-                                    PERC-negative). Highly sensitive but not specific.</div>
+                                <div><strong>D-dimer:</strong> Used after structured pretest assessment in low- or
+                                    intermediate-risk patients. PERC helps identify very-low-risk patients who may not
+                                    need D-dimer testing.</div>
                             </li>
                             <li class="flex items-start"><i class="fas fa-water text-blue-500 text-xl mr-3"></i>
                                 <div><strong>BNP & Pro-BNP:</strong> Can be elevated in ACS, PE, and heart failure.
@@ -1042,8 +1043,9 @@ $courseYear = '2025';
                         <h2 class="section-title">Key Imaging</h2>
                         <ul class="space-y-4">
                             <li class="flex items-start"><i class="fas fa-x-ray text-gray-600 text-xl mr-3 mt-1"></i>
-                                <div><strong>Chest X-Ray:</strong> Essential. Look for widened mediastinum,
-                                    pneumothorax, pneumonia, or signs of heart failure.</div>
+                                <div><strong>Chest X-Ray:</strong> Rapid screening for widened mediastinum,
+                                    pneumothorax, pneumonia, or signs of heart failure. A normal CXR does not exclude
+                                    aortic dissection.</div>
                             </li>
                             <li class="flex items-start"><i
                                     class="fas fa-stethoscope text-blue-600 text-xl mr-3 mt-1"></i>
@@ -1101,7 +1103,7 @@ $courseYear = '2025';
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-check-circle"></i> Disposition Based on Score</h3>
                     <ul class="list-disc pl-5 mt-2">
-                        <li><strong>Score 0-3 (Low Risk):</strong> Risk of Major Adverse Cardiac Event (MACE) is <2%.
+                        <li><strong>Score 0-3 (Low Risk):</strong> Risk of Major Adverse Cardiac Event (MACE) is &lt;2%.
                                 The HEART pathway meta-analysis supports safe discharge for these patients with
                                 follow-up.</li>
                         <li><strong>Score 4-6 (Moderate Risk):</strong> Risk of MACE is 12-17%. These patients require
@@ -1156,11 +1158,12 @@ $courseYear = '2025';
                                     class="fas fa-vial text-blue-600 mr-3 mt-1"></i><span><strong>Troponin:</strong>
                                     High-sensitivity at 0 and 1-3 hours</span></li>
                             <li class="flex items-start"><i
-                                    class="fas fa-lungs text-blue-600 mr-3 mt-1"></i><span><strong>CXR:</strong> Rule
-                                    out pneumothorax, dissection</span></li>
+                                    class="fas fa-lungs text-blue-600 mr-3 mt-1"></i><span><strong>CXR:</strong> Screen
+                                    for pneumothorax, pneumonia, edema, or mediastinal widening; a normal film does not
+                                    exclude dissection</span></li>
                             <li class="flex items-start"><i
                                     class="fas fa-calculator text-blue-600 mr-3 mt-1"></i><span><strong>Risk
-                                        Score:</strong> HEART, TIMI, or EDACS</span></li>
+                                        Score:</strong> HEART or EDACS with serial hs-troponin; TIMI is adjunctive</span></li>
                         </ul>
                     </div>
                 </div>
@@ -1208,14 +1211,15 @@ $courseYear = '2025';
                             <li><strong>• Supplemental oxygen:</strong> If hypoxemic or in respiratory distress</li>
                             <li><strong>• Cardiac monitor:</strong> Continuous ECG monitoring</li>
                             <li><strong>• IV access:</strong> Large bore if unstable</li>
-                            <li><strong>• Pain control:</strong> Nitroglycerin, morphine, or fentanyl</li>
+                            <li><strong>• Pain control:</strong> Nitroglycerin when appropriate; use opioid analgesia
+                                selectively rather than routinely</li>
                             <li><strong>• Antiplatelets:</strong> Aspirin 325mg if ACS suspected</li>
                         </ul>
                     </div>
                 </div>
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-clock"></i> Time is Myocardium</h3>
-                    <p>Door-to-balloon time <90 minutes for STEMI, door-to-needle <30 minutes for fibrinolytic therapy.
+                    <p>Door-to-balloon time &lt;90 minutes for STEMI, door-to-needle &lt;30 minutes for fibrinolytic therapy.
                             Every minute of delay increases mortality by 7.5% in the first hour.</p>
                 </div>
                 <div class="nav-buttons">
@@ -1264,8 +1268,9 @@ $courseYear = '2025';
                 </div>
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-brain"></i> Clinical Pearl</h3>
-                    <p>Women may present with atypical symptoms (nausea, shortness of breath, fatigue) rather than
-                        classic crushing chest pain. Elderly patients may have silent ischemia.</p>
+                    <p>Women may present with nausea, shortness of breath, fatigue, or other accompanying ischemic
+                        symptoms rather than classic crushing chest pain. Older adults may have less dramatic pain yet
+                        still have serious ischemia.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1338,7 +1343,8 @@ $courseYear = '2025';
                             Criteria</h3>
                         <ul class="space-y-2">
                             <li><strong>• ST elevation:</strong> ≥1mm in two contiguous leads</li>
-                            <li><strong>• New LBBB:</strong> With symptoms = STEMI equivalent</li>
+                            <li><strong>• LBBB:</strong> New LBBB alone is not diagnostic; look for concordant ischemic
+                                changes and the overall clinical picture</li>
                             <li><strong>• Posterior STEMI:</strong> ST depression V1-V4</li>
                             <li><strong>• Right ventricular:</strong> ST elevation V4R</li>
                             <li><strong>• Reciprocal changes:</strong> ST depression opposite elevation</li>
@@ -1385,18 +1391,20 @@ $courseYear = '2025';
                             Interpretation</h3>
                         <ul class="space-y-2">
                             <li><strong>• Normal range:</strong>
-                                <99th percentile URL</li>
+                                &lt;99th percentile URL</li>
                             <li><strong>• Rise and fall:</strong> Pattern more important than absolute value</li>
                             <li><strong>• High-sensitivity:</strong> Detects very low levels</li>
                             <li><strong>• Timing:</strong> Draw at presentation, repeat in 1-3 hours</li>
-                            <li><strong>• Serial testing:</strong> 3 samples over 6 hours for rule-out</li>
+                            <li><strong>• Serial testing:</strong> Use assay-specific 0/1h, 0/2h, or 0/3h pathways
+                                rather than routine 6-hour sets</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 p-6 rounded-lg">
                         <h3 class="font-bold text-xl mb-3 text-green-800"><i class="fas fa-clock mr-2"></i>Testing
                             Strategy</h3>
                         <ul class="space-y-2">
-                            <li><strong>• 0-hour strategy:</strong> Single high-sensitivity troponin</li>
+                            <li><strong>• 0-hour strategy:</strong> A single hs-troponin can support rule-out only in
+                                selected low-risk patients with adequate time from symptom onset</li>
                             <li><strong>• 1-hour protocol:</strong> Baseline + 1-hour repeat</li>
                             <li><strong>• 3-hour protocol:</strong> Traditional approach</li>
                             <li><strong>• Rapid rule-out:</strong> If low pretest probability</li>
@@ -1423,7 +1431,7 @@ $courseYear = '2025';
         <div class="container">
             <div class="header">
                 <h1>Risk Stratification</h1>
-                <p>HEART Score & TIMI</p>
+                <p>HEART / EDACS with hs-Troponin</p>
             </div>
             <div class="content">
                 <h2 class="section-title">Evidence-Based Decision Tools</h2>
@@ -1434,7 +1442,7 @@ $courseYear = '2025';
                         <ul class="space-y-2">
                             <li><strong>• History:</strong> Highly suspicious (2), moderately (1), low (0)</li>
                             <li><strong>• ECG:</strong> Significant ST changes (2), nonspecific (1), normal (0)</li>
-                            <li><strong>• Age:</strong> ≥65 years (2), 45-64 (1), <45 (0)</li>
+                            <li><strong>• Age:</strong> ≥65 years (2), 45-64 (1), &lt;45 (0)</li>
                             <li><strong>• Risk factors:</strong> ≥3 risk factors (2), 1-2 (1), none (0)</li>
                             <li><strong>• Troponin:</strong> ≥3x normal (2), 1-3x (1), normal (0)</li>
                         </ul>
@@ -1446,15 +1454,16 @@ $courseYear = '2025';
                             <li><strong>• 0-3:</strong> Low risk (1.7% MACE), early discharge</li>
                             <li><strong>• 4-6:</strong> Moderate risk (16.6% MACE), observation</li>
                             <li><strong>• 7-10:</strong> High risk (65.2% MACE), admit/cath</li>
-                            <li><strong>• TIMI score:</strong> Alternative 0-7 point system</li>
+                            <li><strong>• TIMI score:</strong> Useful as an adjunct, but less practical than HEART or
+                                EDACS for ED disposition</li>
                             <li><strong>• Clinical judgment:</strong> Always supersedes scores</li>
                         </ul>
                     </div>
                 </div>
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-balance-scale"></i> Validation</h3>
-                    <p>HEART score validated in multiple studies to safely reduce admissions while identifying high-risk
-                        patients. TIMI score also validated for ACS risk stratification.</p>
+                    <p>HEART and EDACS are the most practical ED tools when paired with serial hs-troponin and repeat
+                        ECG assessment. TIMI can add context, but it should not replace bedside judgment.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1480,7 +1489,7 @@ $courseYear = '2025';
                             Management</h3>
                         <ul class="space-y-2">
                             <li><strong>• Door-to-balloon:</strong>
-                                <90 minutes (ideal <60)</li>
+                                &lt;90 minutes (ideal &lt;60)</li>
                             <li><strong>• PCI preferred:</strong> Over fibrinolysis if available</li>
                             <li><strong>• Fibrinolysis:</strong> If PCI unavailable within 120 min</li>
                             <li><strong>• Antiplatelets:</strong> Aspirin + P2Y12 inhibitor</li>
@@ -1491,8 +1500,10 @@ $courseYear = '2025';
                         <h3 class="font-bold text-xl mb-3 text-orange-800"><i class="fas fa-pills mr-2"></i>NSTEMI/UA
                             Management</h3>
                         <ul class="space-y-2">
-                            <li><strong>• Risk stratification:</strong> TIMI/HEART scores</li>
-                            <li><strong>• Anti-ischemic:</strong> Beta-blockers, nitrates, morphine</li>
+                            <li><strong>• Risk stratification:</strong> HEART or EDACS with serial hs-troponin and repeat
+                                ECG review</li>
+                            <li><strong>• Anti-ischemic:</strong> Beta-blockers and nitrates when appropriate; reserve
+                                opioid analgesia for selected patients</li>
                             <li><strong>• Antiplatelets:</strong> Dual therapy (aspirin + P2Y12)</li>
                             <li><strong>• Anticoagulation:</strong> Based on invasive strategy</li>
                             <li><strong>• Early invasive:</strong> If high-risk features</li>
@@ -1539,7 +1550,7 @@ $courseYear = '2025';
                             (Descending)</h3>
                         <ul class="space-y-2">
                             <li><strong>• Distal to left subclavian:</strong> Medical management first</li>
-                            <li><strong>• BP control:</strong> Target SBP <120 mmHg</li>
+                            <li><strong>• BP control:</strong> Target SBP &lt;120 mmHg</li>
                             <li><strong>• Beta-blockers:</strong> First-line therapy</li>
                             <li><strong>• Surgery:</strong> If complications (rupture, ischemia)</li>
                             <li><strong>• Endovascular:</strong> Stent grafts for select cases</li>
@@ -1590,11 +1601,11 @@ $courseYear = '2025';
                             <li><strong>• Heart failure:</strong> 1 point</li>
                             <li><strong>• Chronic lung disease:</strong> 1 point</li>
                             <li><strong>• Pulse >110:</strong> 1 point</li>
-                            <li><strong>• SBP <100:< /strong> 1 point</li>
+                            <li><strong>• SBP &lt;100:</strong> 1 point</li>
                             <li><strong>• Respiratory rate >30:</strong> 2 points</li>
-                            <li><strong>• Temperature <36°C:< /strong> 1 point</li>
+                            <li><strong>• Temperature &lt;36°C:</strong> 1 point</li>
                             <li><strong>• Altered mental status:</strong> 1 point</li>
-                            <li><strong>• Arterial oxygen saturation <90%:< /strong> 2 points</li>
+                            <li><strong>• Arterial oxygen saturation &lt;90%:</strong> 2 points</li>
                         </ul>
                     </div>
                 </div>
@@ -1853,7 +1864,7 @@ $courseYear = '2025';
                 <p>Test Your Knowledge</p>
             </div>
             <div class="content">
-                <h2 class="section-title">A patient presents with atypical chest pain. ECG is normal, troponins are
+                <h2 class="section-title">A patient presents with low-risk chest pain. ECG is normal, troponins are
                     negative. HEART score is calculated as 2. What is the most appropriate disposition?</h2>
                 <div class="space-y-3 mt-6">
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 3)">
@@ -1876,10 +1887,9 @@ $courseYear = '2025';
                 <div id="quizFeedback3" class="quiz-feedback mt-4 mb-4" style="display: none;"></div>
                 <div id="quizExplanation3" class="quiz-explanation mt-6" style="display: none;">
                     <h4>Correct! Discharge home with follow-up</h4>
-                    <p>Correct. For patients with atypical chest pain, normal ECG, and negative troponins, HEART score
-                        of 0-3 indicates low risk (1.7% risk of major adverse cardiac events at 30 days). These patients
-                        can be safely discharged with close primary care follow-up. Patients with confirmed NSTEMI
-                        require CCU admission regardless of risk score.</p>
+                    <p>Correct. For patients with low-risk chest pain, normal ECG, and negative troponins, a HEART
+                        score of 0-3 supports low short-term risk when paired with clinical reassessment and follow-up.
+                        Patients with confirmed NSTEMI still require admission regardless of score.</p>
                 </div>
                 <div class="flex justify-between mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1967,7 +1977,7 @@ $courseYear = '2025';
                 <div id="quizExplanation5" class="quiz-explanation mt-6" style="display: none;">
                     <h4>Correct! Administer fibrinolytics immediately</h4>
                     <p>Correct. For STEMI when PCI is not available within 120 minutes, fibrinolytics should be
-                        administered immediately. Door-to-needle time should be <30 minutes. PCI is preferred when
+                        administered immediately. Door-to-needle time should be &lt;30 minutes. PCI is preferred when
                             available within 90-120 minutes.</p>
                 </div>
                 <div class="flex justify-between mt-8">
@@ -1991,19 +2001,19 @@ $courseYear = '2025';
                 <h2 class="section-title">Key Guidelines and Studies</h2>
                 <div class="grid grid-cols-2 gap-6 mb-8">
                     <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-blue-800">AHA/ACC Chest Pain Guidelines (2021)</h4>
+                        <h4 class="font-bold text-blue-800">AHA/ACC Chest Pain & ACS Guidance</h4>
                         <ul class="space-y-1 text-sm">
                             <li>• Risk stratification algorithms</li>
-                            <li>• Troponin testing protocols</li>
-                            <li>• Invasive strategy timing</li>
+                            <li>• hs-troponin testing pathways</li>
+                            <li>• Reperfusion and invasive strategy timing</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-green-800">HEART Pathway Study</h4>
+                        <h4 class="font-bold text-green-800">HEART / EDACS / PE Pretest Tools</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• Mahler et al. validation trial</li>
-                            <li>• Safe discharge protocols</li>
-                            <li>• Reduced length of stay</li>
+                            <li>• HEART Pathway validation</li>
+                            <li>• Safe discharge with serial hs-troponin</li>
+                            <li>• Wells/PERC-guided PE evaluation</li>
                         </ul>
                     </div>
                 </div>
@@ -2079,7 +2089,7 @@ $courseYear = '2025';
         }
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         // Function to update the progress bar
@@ -2128,7 +2138,7 @@ $courseYear = '2025';
                     content = `<div class="p-4 bg-red-50 rounded-lg border-l-4 border-red-500">
                                 <h3 class="font-bold text-xl text-red-700 mb-2">Acute Coronary Syndrome (ACS)</h3>
                                 <p><strong>Key Features:</strong> Substernal pressure, radiating to arm/jaw, dyspnea, diaphoresis. Worsened by exertion. Relieved by nitroglycerin (though this is non-specific).</p>
-                                <p><strong>ECG:</strong> ST elevation/depression, T-wave inversion, new LBBB.</p>
+                                <p><strong>ECG:</strong> ST elevation/depression, dynamic T-wave inversion, or other concordant ischemic changes. New LBBB alone is not diagnostic.</p>
                                 <p><strong>Diagnosis:</strong> ECG changes and/or positive troponin delta.</p></div>`;
                     break;
                 case 'tamponade':
@@ -2142,7 +2152,7 @@ $courseYear = '2025';
                     content = `<div class="p-4 bg-gray-50 rounded-lg border-l-4 border-gray-800">
                                 <h3 class="font-bold text-xl text-gray-700 mb-2">Aortic Dissection</h3>
                                 <p><strong>Key Features:</strong> Sudden, severe "tearing" or "ripping" pain radiating to the back. Pulse or BP differential between arms. Neurological deficits.</p>
-                                <p><strong>CXR:</strong> Widened mediastinum.</p>
+                                <p><strong>CXR:</strong> May show widened mediastinum, but a normal film does not exclude dissection.</p>
                                 <p><strong>Diagnosis:</strong> CTA Chest is the gold standard.</p></div>`;
                     break;
                 case 'pe':

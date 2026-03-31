@@ -17,10 +17,48 @@ function isSecureContext()
 }
 
 /**
+ * Check whether a string is a valid IP address.
+ */
+function isValidIpAddress($ip)
+{
+    return filter_var($ip, FILTER_VALIDATE_IP) !== false;
+}
+
+/**
+ * Determine whether proxy headers should be trusted for this request.
+ * By default we only trust REMOTE_ADDR unless operators explicitly opt in.
+ */
+function shouldTrustForwardedHeaders($remoteAddr)
+{
+    $flag = class_exists('EnvLoader') ? EnvLoader::get('TRUST_PROXY_HEADERS', 'false') : getenv('TRUST_PROXY_HEADERS');
+    $enabled = in_array(strtolower(trim((string) $flag)), ['1', 'true', 'yes', 'on'], true);
+    if (!$enabled || !isValidIpAddress($remoteAddr)) {
+        return false;
+    }
+
+    $trustedProxyIps = class_exists('EnvLoader') ? EnvLoader::get('TRUSTED_PROXY_IPS', '') : getenv('TRUSTED_PROXY_IPS');
+    $trustedProxyList = array_values(array_filter(array_map('trim', explode(',', (string) $trustedProxyIps))));
+
+    if (!empty($trustedProxyList)) {
+        return in_array($remoteAddr, $trustedProxyList, true);
+    }
+
+    // In local development we allow loopback/private proxies when explicitly enabled.
+    if (class_exists('EnvLoader') && EnvLoader::isLocal()) {
+        return !filter_var($remoteAddr, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE);
+    }
+
+    return false;
+}
+
+/**
  * Get client IP address securely
  */
 function getClientIP()
 {
+    $remoteAddr = trim((string) ($_SERVER['REMOTE_ADDR'] ?? ''));
+    $trustedProxyRequest = shouldTrustForwardedHeaders($remoteAddr);
+
     $ipHeaders = [
         'HTTP_CF_CONNECTING_IP',
         'HTTP_CLIENT_IP',
@@ -31,23 +69,24 @@ function getClientIP()
         'REMOTE_ADDR'
     ];
 
-    foreach ($ipHeaders as $header) {
-        if (!empty($_SERVER[$header])) {
-            $ip = $_SERVER[$header];
+    if ($trustedProxyRequest) {
+        foreach ($ipHeaders as $header) {
+            if ($header === 'REMOTE_ADDR' || empty($_SERVER[$header])) {
+                continue;
+            }
 
-            // Handle comma-separated IPs (X-Forwarded-For)
+            $ip = trim((string) $_SERVER[$header]);
             if (strpos($ip, ',') !== false) {
                 $ip = trim(explode(',', $ip)[0]);
             }
 
-            // Validate IP
-            if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+            if (isValidIpAddress($ip)) {
                 return $ip;
             }
         }
     }
 
-    return $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+    return isValidIpAddress($remoteAddr) ? $remoteAddr : '127.0.0.1';
 }
 
 /**

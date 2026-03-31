@@ -23,7 +23,7 @@ $courseTitle = 'Shortness of Breath Management';
 $courseSubtitle = 'Evaluation & Treatment of Dyspnea in Emergency Medicine';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -807,7 +807,7 @@ $courseYear = '2025';
                 <p>ABCDE Approach to Dyspnea</p>
             </div>
             <div class="content">
-                <h2 class="section-title">Rapid Evaluation in < 60 Seconds</h2>
+                <h2 class="section-title">Rapid Evaluation in &lt; 60 Seconds</h2>
                         <div class="grid-2">
                             <div class="icon-card">
                                 <i class="fas fa-exclamation-triangle text-red-500"></i>
@@ -824,7 +824,7 @@ $courseYear = '2025';
                                 <h3 class="font-bold text-lg mb-3">Vital Signs Assessment</h3>
                                 <ul class="text-sm space-y-1">
                                     <li>• Respiratory rate > 25/min</li>
-                                    <li>• Oxygen saturation < 94%</li>
+                                    <li>• Oxygen saturation &lt; 94%</li>
                                     <li>• Heart rate abnormalities</li>
                                     <li>• Blood pressure instability</li>
                                 </ul>
@@ -936,7 +936,7 @@ $courseYear = '2025';
                             <li>• Arterial blood gas (severe cases)</li>
                             <li>• CBC, electrolytes, renal function</li>
                             <li>• Cardiac enzymes (troponin)</li>
-                            <li>• D-dimer (PE suspicion)</li>
+                            <li>• D-dimer after structured low/intermediate-risk PE assessment</li>
                         </ul>
                     </div>
                     <div class="icon-card">
@@ -945,7 +945,7 @@ $courseYear = '2025';
                         <ul class="text-sm space-y-1">
                             <li>• Chest X-ray (all patients)</li>
                             <li>• ECG (cardiac concerns)</li>
-                            <li>• CT pulmonary angiogram (PE)</li>
+                            <li>• CT pulmonary angiogram when PE probability is moderate/high or D-dimer is positive</li>
                             <li>• Echocardiogram (cardiac function)</li>
                         </ul>
                     </div>
@@ -1173,7 +1173,7 @@ $courseYear = '2025';
                         <i class="fas fa-check-circle text-green-500"></i>
                         <h3 class="font-bold text-lg mb-3">Indications</h3>
                         <ul class="text-sm space-y-1">
-                            <li>• SpO2 < 94% on room air</li>
+                            <li>• SpO2 &lt; 94% on room air</li>
                             <li>• Respiratory distress</li>
                             <li>• Cardiac ischemia</li>
                             <li>• Shock states</li>
@@ -1451,7 +1451,7 @@ $courseYear = '2025';
                         <h3 class="font-bold text-lg mb-3">Risk Stratification</h3>
                         <ul class="text-sm space-y-1">
                             <li>• Wells criteria assessment</li>
-                            <li>• PERC rule for low risk</li>
+                            <li>• PERC only in very-low-risk patients before ordering D-dimer</li>
                             <li>• Massive vs submassive PE</li>
                             <li>• Thrombolytic consideration</li>
                         </ul>
@@ -1662,7 +1662,7 @@ $courseYear = '2025';
             <div class="content">
                 <h2 class="section-title">When should supplemental oxygen be initiated for a patient with dyspnea?</h2>
                 <div class="quiz-options">
-                    <button class="quiz-option" data-on-click="selectOption(5, 'A', this)">A. SpO2 < 94% on room air</button>
+                    <button class="quiz-option" data-on-click="selectOption(5, 'A', this)">A. SpO2 &lt; 94% on room air</button>
                             <button class="quiz-option" data-on-click="selectOption(5, 'B', this)">B. Patient reports feeling
                                 short of breath</button>
                             <button class="quiz-option" data-on-click="selectOption(5, 'C', this)">C. Respiratory rate >
@@ -1696,9 +1696,9 @@ $courseYear = '2025';
                     <div class="bg-blue-50 p-4 rounded-lg">
                         <h4 class="font-bold text-blue-800">Dyspnea Management Guidelines</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• BTS/SIGN Asthma Guidelines (2022)</li>
-                            <li>• GOLD COPD Strategy (2024)</li>
-                            <li>• ESC Heart Failure Guidelines</li>
+                            <li>• GINA asthma guidance</li>
+                            <li>• GOLD COPD strategy</li>
+                            <li>• Heart failure guideline-based acute care pathways</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg">
@@ -1924,7 +1924,7 @@ $courseYear = '2025';
         }
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         // Initialize on load

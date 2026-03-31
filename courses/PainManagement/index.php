@@ -23,7 +23,7 @@ $courseTitle = 'Emergency Pain Management';
 $courseSubtitle = 'Evidence-Based Strategies for Acute Pain Control';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -1033,8 +1033,8 @@ $courseYear = '2025';
                         <h4 class="font-bold mb-3" style="color: var(--primary);"><i class="fas fa-book-medical"></i>
                             Guidelines</h4>
                         <ul class="text-sm space-y-2" style="list-style: none; padding: 0;">
-                            <li>• Follow CDC opioid prescribing guidelines</li>
-                            <li>• Apply WHO pain ladder appropriately</li>
+                            <li>• Apply current opioid-prescribing principles for acute pain</li>
+                            <li>• Use syndrome-based multimodal analgesia rather than a rigid step ladder</li>
                             <li>• Use evidence-based protocols for acute pain</li>
                             <li>• Implement quality improvement measures</li>
                         </ul>
@@ -1064,7 +1064,7 @@ $courseYear = '2025';
                         <h4 class="font-bold mb-2" style="color: var(--primary);">Pain Characteristics</h4>
                         <ul class="text-sm space-y-2" style="list-style: none; padding: 0;">
                             <li>• Onset: sudden vs gradual</li>
-                            <li>• Duration: acute (<6 weeks) vs chronic</li>
+                            <li>• Duration: acute (&lt;6 weeks) vs chronic</li>
                             <li>• Location: focal vs diffuse</li>
                             <li>• Radiation pattern</li>
                             <li>• Quality: sharp, dull, burning, throbbing</li>
@@ -1142,37 +1142,42 @@ $courseYear = '2025';
         </div>
     </div>
 
-    <!-- Slide 5: WHO Pain Ladder -->
+    <!-- Slide 5: Acute Pain Framework -->
     <div class="slide" id="slide5">
         <div class="container">
             <div class="header">
-                <h1><i class="fas fa-layer-group"></i> WHO Pain Ladder</h1>
-                <p>Systematic Approach to Analgesia</p>
+                <h1><i class="fas fa-layer-group"></i> Acute Pain Framework</h1>
+                <p>Multimodal, Syndrome-Based Analgesia</p>
             </div>
             <div class="content">
-                <h2 class="section-title">Three-Step Ladder for Cancer Pain (Adapted for Acute Pain)</h2>
+                <h2 class="section-title">Historical WHO Ladder vs Modern Emergency Practice</h2>
                 <div class="grid-3">
                     <div class="icon-card">
                         <i class="fas fa-level-up-alt"></i>
-                        <h3 class="font-bold mb-2">Step 1: Mild Pain</h3>
-                        <p class="text-sm">Non-opioids ± adjuvants<br>NRS 1-3</p>
+                        <h3 class="font-bold mb-2">Mild Pain</h3>
+                        <p class="text-sm">Acetaminophen, NSAIDs, topical agents<br>NRS 1-3</p>
                     </div>
                     <div class="icon-card">
                         <i class="fas fa-level-up-alt"></i>
-                        <h3 class="font-bold mb-2">Step 2: Moderate Pain</h3>
-                        <p class="text-sm">Weak opioids ± non-opioids<br>NRS 4-6</p>
+                        <h3 class="font-bold mb-2">Moderate Pain</h3>
+                        <p class="text-sm">Multimodal therapy, consider regional techniques<br>NRS 4-6</p>
                     </div>
                     <div class="icon-card">
                         <i class="fas fa-level-up-alt"></i>
-                        <h3 class="font-bold mb-2">Step 3: Severe Pain</h3>
-                        <p class="text-sm">Strong opioids ± adjuvants<br>NRS 7-10</p>
+                        <h3 class="font-bold mb-2">Severe Pain</h3>
+                        <p class="text-sm">Targeted opioids, ketamine, regional blocks, and reassessment<br>NRS 7-10</p>
                     </div>
                 </div>
                 <div class="highlight-box">
                     <h4 class="font-bold"><i class="fas fa-lightbulb"></i> Modern Application</h4>
-                    <p class="text-sm">For acute pain, combine steps rather than sequential approach. Use multimodal
-                        analgesia with acetaminophen, NSAIDs, and opioids as indicated. Always consider
-                        contraindications.</p>
+                    <p class="text-sm">The WHO ladder was originally developed for cancer pain and is best viewed as a
+                        historical framework. In the ED, choose therapy by syndrome, severity, contraindications,
+                        opioid tolerance, and response to reassessment rather than following a rigid stepwise sequence.</p>
+                </div>
+                <div class="highlight-box success mt-4">
+                    <p class="text-sm"><strong>Emergency medicine approach:</strong> use multimodal analgesia early,
+                        treat the likely pain mechanism, escalate quickly when pain remains severe, and reassess after
+                        every intervention.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1243,7 +1248,7 @@ $courseYear = '2025';
                 <p>Safe & Effective Use in Acute Pain</p>
             </div>
             <div class="content">
-                <h2 class="section-title">CDC Guidelines for Opioid Prescribing (2022)</h2>
+                <h2 class="section-title">Current Principles for Acute Opioid Use</h2>
                 <div class="grid-2">
                     <div class="card" style="border-left: 4px solid var(--success);">
                         <h4 class="font-bold mb-2" style="color: var(--success);">Immediate Release Opioids</h4>
@@ -1259,7 +1264,7 @@ $courseYear = '2025';
                         <h4 class="font-bold mb-2" style="color: var(--warning);">Risk Mitigation</h4>
                         <ul class="text-sm space-y-2" style="list-style: none; padding: 0;">
                             <li>• Use lowest effective dose</li>
-                            <li>• Limit to 3-7 days supply</li>
+                            <li>• Prescribe only for the expected duration of severe pain</li>
                             <li>• Avoid concurrent benzodiazepines</li>
                             <li>• Assess for opioid use disorder</li>
                             <li>• Naloxone co-prescribing for high-risk</li>
@@ -1268,8 +1273,9 @@ $courseYear = '2025';
                 </div>
                 <div class="highlight-box warning">
                     <h4 class="font-bold"><i class="fas fa-exclamation-triangle"></i> Opioid Crisis Context</h4>
-                    <p class="text-sm">Over 100,000 opioid-related deaths annually in US. Emergency providers must
-                        balance effective pain control with opioid stewardship. Consider alternatives first.</p>
+                    <p class="text-sm">Use immediate-release opioids only when benefits outweigh risks and nonopioid
+                        options are insufficient. Duration should be individualized; many acute pain conditions require
+                        only a few days or less, but the CDC guideline does not create a rigid universal maximum.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1854,36 +1860,38 @@ $courseYear = '2025';
         <div class="container">
             <div class="header">
                 <h1><i class="fas fa-question-circle"></i> Question 1</h1>
-                <p>WHO Pain Ladder</p>
+                <p>Acute Pain Framework</p>
             </div>
             <div class="content">
                 <div class="question-box">
-                    <p class="text-lg font-bold mb-4">According to the WHO pain ladder, which step is appropriate for
-                        severe pain (NRS 7-10)?</p>
+                    <p class="text-lg font-bold mb-4">Which statement best reflects modern ED management of severe
+                        acute pain?</p>
                 </div>
                 <div class="quiz-options">
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 1)">
                         <div class="option-letter">A</div>
-                        <div class="option-text">Step 1: Non-opioids only</div>
+                        <div class="option-text">Follow the WHO ladder sequentially for every patient</div>
                     </div>
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 1)">
                         <div class="option-letter">B</div>
-                        <div class="option-text">Step 2: Weak opioids ± non-opioids</div>
+                        <div class="option-text">Avoid regional anesthesia in the emergency department</div>
                     </div>
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 1)">
                         <div class="option-letter">C</div>
-                        <div class="option-text">Step 3: Strong opioids ± adjuvants</div>
+                        <div class="option-text">Use syndrome-based multimodal analgesia with reassessment and opioids
+                            when indicated</div>
                     </div>
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 1)">
                         <div class="option-letter">D</div>
-                        <div class="option-text">Step 4: Interventional procedures</div>
+                        <div class="option-text">Reserve nonopioid analgesics only for discharge</div>
                     </div>
                 </div>
                 <div id="quizExplanation1" class="quiz-explanation" style="display: none;">
                     <div class="explanation-content">
                         <h4><i class="fas fa-check-circle"></i> Correct Answer: C</h4>
-                        <p>Step 3 of the WHO pain ladder is for severe pain and includes strong opioids (morphine,
-                            fentanyl, etc.) combined with non-opioids and adjuvants as needed.</p>
+                        <p>Modern ED pain care is mechanism-based and multimodal. Severe pain may require opioids, low-dose
+                            ketamine, regional anesthesia, nonopioid analgesics, and rapid reassessment rather than a
+                            rigid step-ladder sequence.</p>
                     </div>
                 </div>
                 <div class="nav-buttons">
@@ -1952,32 +1960,34 @@ $courseYear = '2025';
             </div>
             <div class="content">
                 <div class="question-box">
-                    <p class="text-lg font-bold mb-4">According to CDC guidelines, what is the maximum recommended
-                        duration for acute opioid prescriptions?</p>
+                    <p class="text-lg font-bold mb-4">Which statement best reflects current guidance for discharge
+                        opioid prescriptions for acute pain?</p>
                 </div>
                 <div class="quiz-options">
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 3)">
                         <div class="option-letter">A</div>
-                        <div class="option-text">1-2 days</div>
+                        <div class="option-text">Always prescribe exactly 3-7 days</div>
                     </div>
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 3)">
                         <div class="option-letter">B</div>
-                        <div class="option-text">3-7 days</div>
+                        <div class="option-text">Use extended-release opioids for convenience</div>
                     </div>
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 3)">
                         <div class="option-letter">C</div>
-                        <div class="option-text">7-14 days</div>
+                        <div class="option-text">Prescribe the lowest effective dose of an immediate-release opioid for
+                            no longer than needed for severe pain</div>
                     </div>
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 3)">
                         <div class="option-letter">D</div>
-                        <div class="option-text">No limit for acute pain</div>
+                        <div class="option-text">Avoid follow-up once pain improves</div>
                     </div>
                 </div>
                 <div id="quizExplanation3" class="quiz-explanation" style="display: none;">
                     <div class="explanation-content">
-                        <h4><i class="fas fa-check-circle"></i> Correct Answer: B</h4>
-                        <p>CDC 2022 guidelines recommend limiting acute opioid prescriptions to 3-7 days maximum to
-                            reduce the risk of long-term opioid use and opioid use disorder.</p>
+                        <h4><i class="fas fa-check-circle"></i> Correct Answer: C</h4>
+                        <p>Current CDC and ACEP guidance favors immediate-release opioids at the lowest effective dose
+                            for the shortest feasible duration based on the expected course of severe pain, not a rigid
+                            universal day limit.</p>
                     </div>
                 </div>
                 <div class="nav-buttons">
@@ -2112,7 +2122,7 @@ $courseYear = '2025';
                             Current Guidelines</h4>
                         <ul class="text-sm space-y-2" style="list-style: none; padding: 0;">
                             <li>• CDC opioid prescribing (2022)</li>
-                            <li>• WHO pain ladder adapted for acute pain</li>
+                            <li>• ED-focused multimodal analgesia principles</li>
                             <li>• Multimodal analgesia protocols</li>
                             <li>• Opioid stewardship programs</li>
                             <li>• Enhanced recovery pathways</li>
@@ -2133,9 +2143,10 @@ $courseYear = '2025';
                     <button class="btn" data-on-click="handleCourseCompletion()">Complete Course</button>
                 </div>
                 <div class="text-center mt-8 text-sm text-gray-500">
-                    <p>Based on CDC 2022 guidelines, WHO pain ladder, and current evidence in acute pain management.</p>
-                    <p class="mt-2"><strong>References:</strong> CDC 2022, WHO 1986 (adapted), ACEP pain management
-                        guidelines</p>
+                    <p>Based on CDC 2022 opioid guidance, ACEP emergency department opioid policy, and current
+                        multimodal acute pain practice.</p>
+                    <p class="mt-2"><strong>References:</strong> CDC 2022, ACEP opioid policy, and contemporary
+                        emergency pain management literature.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -2154,10 +2165,10 @@ $courseYear = '2025';
 
         const questions = [
             {
-                question: "According to the WHO pain ladder, which step is appropriate for severe pain (NRS 7-10)?",
-                options: ["Step 1: Non-opioids only", "Step 2: Weak opioids ± non-opioids", "Step 3: Strong opioids ± adjuvants", "Step 4: Interventional procedures"],
+                question: "Which statement best reflects modern ED management of severe acute pain?",
+                options: ["Follow the WHO ladder sequentially for every patient", "Avoid regional anesthesia in the emergency department", "Use syndrome-based multimodal analgesia with reassessment and opioids when indicated", "Reserve nonopioid analgesics only for discharge"],
                 correct: 2,
-                explanation: "Step 3 of the WHO pain ladder is for severe pain and includes strong opioids (morphine, fentanyl, etc.) combined with non-opioids and adjuvants as needed."
+                explanation: "Modern ED pain care is mechanism-based and multimodal. Severe pain may require opioids, low-dose ketamine, regional anesthesia, nonopioid analgesics, and rapid reassessment rather than a rigid step-ladder sequence."
             },
             {
                 question: "Which medication class provides synergistic analgesia when combined with opioids?",
@@ -2166,10 +2177,10 @@ $courseYear = '2025';
                 explanation: "Acetaminophen provides synergistic analgesia with opioids, allowing for opioid dose reduction while maintaining pain control. This is a cornerstone of multimodal analgesia."
             },
             {
-                question: "According to CDC guidelines, what is the maximum recommended duration for acute opioid prescriptions?",
-                options: ["1-2 days", "3-7 days", "7-14 days", "No limit for acute pain"],
-                correct: 1,
-                explanation: "CDC 2022 guidelines recommend limiting acute opioid prescriptions to 3-7 days maximum to reduce the risk of long-term opioid use and opioid use disorder."
+                question: "Which statement best reflects current guidance for discharge opioid prescriptions for acute pain?",
+                options: ["Always prescribe exactly 3-7 days", "Use extended-release opioids for convenience", "Prescribe the lowest effective dose of an immediate-release opioid for no longer than needed for severe pain", "Avoid follow-up once pain improves"],
+                correct: 2,
+                explanation: "Current CDC and ACEP guidance favors immediate-release opioids at the lowest effective dose for the shortest feasible duration based on the expected course of severe pain, not a rigid universal day limit."
             },
             {
                 question: "In elderly patients with acute pain, what is the preferred first-line analgesic approach?",
@@ -2305,7 +2316,7 @@ $courseYear = '2025';
         }
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of March 30, 2026.');
         }
 
         function resetPresentation() {

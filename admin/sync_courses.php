@@ -5,6 +5,7 @@
  */
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../includes/course_publication.php';
 checkRole('admin');
 requireFullActivation();
 
@@ -53,6 +54,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action']) && 
 
                 if (!$isValidDirectoryName($dirName)) {
                     $error_messages[] = "Skipped invalid directory name: {$dirName}";
+                    continue;
+                }
+
+                if (!isCourseDirectoryPublished($dirName)) {
+                    $success_messages[] = "Skipped internal/unpublished template: {$dirName}";
                     continue;
                 }
                 
@@ -150,6 +156,9 @@ foreach ($dirs as $dir) {
     $dirName = basename($dir);
     if (substr($dirName, 0, 1) !== '.') {
         if (!$isValidDirectoryName($dirName)) {
+            continue;
+        }
+        if (!isCourseDirectoryPublished($dirName)) {
             continue;
         }
         $totalDirectories++;

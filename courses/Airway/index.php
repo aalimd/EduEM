@@ -23,7 +23,7 @@ $courseTitle = 'Essential Airway Management';
 $courseSubtitle = 'Clinical Assessment & Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?><!DOCTYPE html>
 <html lang="en">
 
@@ -756,7 +756,7 @@ $courseYear = '2025';
             <div class="header">
                 <h1><i class="fas fa-lungs pulse"></i> <?php echo htmlspecialchars($courseTitle); ?></h1>
                 <p><?php echo htmlspecialchars($courseSubtitle); ?> | <?php echo $courseYear; ?> Edition</p>
-                <p>A Core Concepts Guide for Emergency Medicine | 2025 Update</p>
+                <p>A Core Concepts Guide for Emergency Medicine | 2026 Update</p>
             </div>
             <div class="content">
                 <h2 class="section-title">The Critical Skill</h2>
@@ -923,9 +923,9 @@ $courseYear = '2025';
                                     reliable.</span></li>
                             <li class="flex items-start"><i
                                     class="fas fa-stream text-green-600 mr-3 mt-1"></i><span><strong>Apneic
-                                        Oxygenation:</strong> During the procedure, apply O₂ via nasal cannula at 15
-                                    L/min to maintain a flow of oxygen into the lungs. (Evidence: PREOXI trial, 2023,
-                                    shows reduced hypoxia risk.)</span></li>
+                                        Oxygenation:</strong> During the procedure, nasal cannula oxygen can be used as
+                                    an adjunct. For hypoxemic patients, optimized preoxygenation with NIV/CPAP is better
+                                    supported than apneic oxygenation alone.</span></li>
                         </ul>
                     </div>
                     <div>
@@ -1201,7 +1201,8 @@ $courseYear = '2025';
                                         Success:</strong> Ear-to-sternal-notch is paramount.</span></li>
                             <li class="flex items-start"><i
                                     class="fas fa-lungs text-green-600 mr-3 mt-1"></i><span><strong>Oxygenate,
-                                        Oxygenate, Oxygenate:</strong> Preoxygenate and use apneic oxygenation.</span>
+                                        Oxygenate, Oxygenate:</strong> Preoxygenate well and consider apneic oxygenation
+                                        as an adjunct.</span>
                             </li>
                         </ul>
                     </div>
@@ -1420,8 +1421,8 @@ $courseYear = '2025';
                             </div>
                             <div class="bg-gray-50 p-4 rounded">
                                 <h4 class="font-bold text-blue-700">Ketamine (1-2 mg/kg)</h4>
-                                <p class="text-sm">Increases BP and HR, bronchodilator. Increases ICP and intraocular
-                                    pressure.</p>
+                                <p class="text-sm">Increases BP and HR, bronchodilator. Often useful in bronchospasm or
+                                    peri-intubation hypotension when chosen for the right physiology.</p>
                             </div>
                             <div class="bg-gray-50 p-4 rounded">
                                 <h4 class="font-bold text-blue-700">Propofol (1-2.5 mg/kg)</h4>
@@ -1453,9 +1454,9 @@ $courseYear = '2025';
                 </div>
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-balance-scale"></i> Drug Selection</h3>
-                    <p>Choose agents based on patient physiology. Etomidate + succinylcholine is traditional RSI.
-                        Consider ketamine in shock states. Always have reversal agents ready for non-depolarizing
-                        agents.</p>
+                    <p>Choose agents based on patient physiology. Etomidate, ketamine, succinylcholine, and
+                        high-dose rocuronium are all common ED RSI choices depending on hemodynamics, contraindications,
+                        and the post-intubation plan.</p>
                 </div>
                 <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
                             class="fas fa-arrow-left"></i> Previous</button><button class="btn"
@@ -1573,7 +1574,7 @@ $courseYear = '2025';
                             <li><strong>Cardiac arrest:</strong> Continued compressions during intubation</li>
                             <li><strong>Airway obstruction:</strong> Inability to maintain airway</li>
                             <li><strong>Severe respiratory failure:</strong> Hypoxia despite oxygen</li>
-                            <li><strong>Altered mental status:</strong> GCS <8 with respiratory compromise</li>
+                            <li><strong>Altered mental status:</strong> GCS &lt;8 with respiratory compromise</li>
                             <li><strong>Shock requiring sedation:</strong> For painful procedures</li>
                         </ul>
                     </div>
@@ -1618,21 +1619,21 @@ $courseYear = '2025';
                             <ul class="space-y-2">
                                 <li><strong>• First-pass success rate:</strong> >85% target</li>
                                 <li><strong>• Esophageal intubation rate:</strong>
-                                    <1%< /li>
+                                    &lt;1%</li>
                                 <li><strong>• Desaturation during RSI:</strong>
-                                    <5%< /li>
+                                    &lt;5%</li>
                                 <li><strong>• Surgical airway rate:</strong>
-                                    <1% of intubations</li>
+                                    &lt;1% of intubations</li>
                             </ul>
                             <ul class="space-y-2">
                                 <li><strong>• Time to intubation:</strong>
-                                    <30 seconds from induction</li>
+                                    &lt;30 seconds from induction</li>
                                 <li><strong>• Hypoxemia during procedure:</strong>
-                                    <10%< /li>
+                                    &lt;10%</li>
                                 <li><strong>• Post-intubation VAP:</strong>
-                                    <5%< /li>
+                                    &lt;5%</li>
                                 <li><strong>• Unplanned extubation:</strong>
-                                    <1%< /li>
+                                    &lt;1%</li>
                             </ul>
                         </div>
                     </div>
@@ -2034,8 +2035,8 @@ $courseYear = '2025';
                 <p>Test Your Knowledge</p>
             </div>
             <div class="content">
-                <h2 class="section-title">What is the recommended first-line neuromuscular blocker for RSI in most
-                    patients?</h2>
+                <h2 class="section-title">Which neuromuscular blocker is preferred when succinylcholine is
+                    contraindicated?</h2>
                 <div class="space-y-3 mt-6">
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 4)">
                         <span class="font-bold mr-3">A.</span>
@@ -2055,10 +2056,10 @@ $courseYear = '2025';
                     </div>
                 </div>
                 <div id="quizExplanation4" class="quiz-explanation mt-6" style="display: none;">
-                    <h4>Correct! Succinylcholine</h4>
-                    <p>Correct. Succinylcholine remains the first-line neuromuscular blocker for RSI due to its rapid
-                        onset and short duration. Rocuronium is a good alternative when succinylcholine is
-                        contraindicated.</p>
+                    <h4>Correct! Rocuronium</h4>
+                    <p>Correct. Rocuronium is the preferred alternative when succinylcholine is contraindicated. At RSI
+                        dosing it provides near-comparable onset, but its longer duration means a strong sedation and
+                        ventilator plan must already be in place.</p>
                 </div>
                 <div class="flex justify-between mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -2256,10 +2257,10 @@ $courseYear = '2025';
                     content = `<div class="p-4 bg-blue-50 rounded-lg border-l-4 border-blue-500"><h3 class="font-bold text-xl text-blue-700 mb-2">Preparation</h3><p>Use the SOAP ME mnemonic. Ensure all equipment (including backup airways and suction), monitors, and drugs are ready before you start.</p></div>`;
                     break;
                 case 'preoxygenation':
-                    content = `<div class="p-4 bg-green-50 rounded-lg border-l-4 border-green-500"><h3 class="font-bold text-xl text-green-700 mb-2">Preoxygenation</h3><p>The goal is to denitrogenate the lungs, extending safe apnea time. Use a non-rebreather at flush rate for 3-5 minutes. For hypoxic patients, use BiPAP/CPAP and apneic oxygenation (nasal cannula at 15L/min during the attempt).</p></div>`;
+                    content = `<div class="p-4 bg-green-50 rounded-lg border-l-4 border-green-500"><h3 class="font-bold text-xl text-green-700 mb-2">Preoxygenation</h3><p>The goal is to denitrogenate the lungs, extending safe apnea time. Use a non-rebreather at flush rate for 3-5 minutes. For hypoxemic patients, NIV/CPAP-supported preoxygenation is especially useful; apneic oxygenation by nasal cannula can be added as an adjunct during the attempt.</p></div>`;
                     break;
                 case 'pretreatment':
-                    content = `<div class="p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-500"><h3 class="font-bold text-xl text-yellow-700 mb-2">Pre-treatment</h3><p>Largely historical. The main modern use is giving Fentanyl 3 mcg/kg three minutes prior to intubation to blunt the sympathetic response in patients with elevated ICP, aortic dissection, or ischemic heart disease.</p></div>`;
+                    content = `<div class="p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-500"><h3 class="font-bold text-xl text-yellow-700 mb-2">Pre-treatment</h3><p>Selective rather than routine. Consider targeted pretreatment only when a specific physiologic issue matters, such as blunting a marked sympathetic surge in carefully chosen patients.</p></div>`;
                     break;
                 case 'paralysis':
                     content = `<div class="p-4 bg-purple-50 rounded-lg border-l-4 border-purple-500"><h3 class="font-bold text-xl text-purple-700 mb-2">Paralysis with Induction</h3><p>The core of RSI. Push the induction agent (e.g., Etomidate) followed immediately by the paralytic (e.g., Rocuronium). This provides rapid unconsciousness and optimal intubating conditions.</p></div>`;
@@ -2332,7 +2333,7 @@ $courseYear = '2025';
 
         function selectQuizAnswer(element, selectedIndex, questionNumber) {
             const options = element.parentNode.querySelectorAll('.quiz-option');
-            const correctAnswers = [2, 2, 1, 0, 1]; // Correct answers for questions 1-5 (0-indexed: C, C, B, A, B)
+            const correctAnswers = [2, 2, 1, 1, 1]; // Correct answers for questions 1-5 (0-indexed: C, C, B, B, B)
             const correctIndex = correctAnswers[questionNumber - 1];
             const explanationDiv = document.getElementById(`quizExplanation${questionNumber}`);
             const nextBtn = document.getElementById(`nextBtn${questionNumber}`);
@@ -2412,7 +2413,7 @@ $courseYear = '2025';
         }
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         function resetPresentation() {

@@ -23,7 +23,7 @@ $courseTitle = 'Hemoptysis in the Emergency Department';
 $courseSubtitle = 'Evidence-Based Evaluation and Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?><!DOCTYPE html>
 <html lang="en">
 
@@ -1095,7 +1095,7 @@ $courseYear = '2025';
                         <ul class="text-sm space-y-2" style="list-style: none; padding: 0;">
                             <li>• <strong>CXR</strong>: First-line, may localize bleeding</li>
                             <li>• <strong>CT Chest with contrast</strong>: Better localization</li>
-                            <li>• <strong>CT Angiography</strong>: If bronchial artery embolization planned</li>
+                            <li>• <strong>CT Angiography</strong>: Helpful when bronchial artery embolization is planned</li>
                             <li>• <strong>CT-PE protocol</strong>: If PE suspected</li>
                         </ul>
                     </div>
@@ -1148,8 +1148,9 @@ $courseYear = '2025';
                 </div>
                 <div class="highlight-box warning mt-4">
                     <h4 class="font-bold"><i class="fas fa-exclamation-triangle"></i> Timing</h4>
-                    <p class="text-sm">In massive hemoptysis, bronchoscopy is THERAPEUTIC (clot removal, isolation of
-                        bleeding lung). In non-massive, CT is often done first to guide bronchoscopy.</p>
+                    <p class="text-sm">In life-threatening hemoptysis, bronchoscopy can be therapeutic for suctioning,
+                        clot removal, and airway isolation. In non-massive hemoptysis, CT is often obtained first to
+                        guide bronchoscopy and intervention planning.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1171,7 +1172,7 @@ $courseYear = '2025';
             <div class="content">
                 <h2 class="section-title">Definition and Recognition</h2>
                 <div class="card mb-4" style="background: #fef2f2; border: 2px solid var(--danger);">
-                    <h4 class="font-bold" style="color: var(--danger);">Massive Hemoptysis Criteria</h4>
+                        <h4 class="font-bold" style="color: var(--danger);">Life-Threatening Hemoptysis Criteria</h4>
                     <p class="text-sm">Various definitions exist: >100-600 mL/24h, >100 mL/h, or any amount causing
                         hemodynamic instability or respiratory compromise.</p>
                     <p class="text-sm mt-2"><strong>Key point:</strong> Clinical instability matters more than volume.
@@ -1304,14 +1305,14 @@ $courseYear = '2025';
                     <ul class="text-sm space-y-2 mt-2" style="list-style: none; padding: 0;">
                         <li>• <strong>Success rate:</strong> 70-90% immediate control</li>
                         <li>• <strong>Recurrence:</strong> 10-30% over months to years</li>
-                        <li>• First-line for massive hemoptysis when stable enough</li>
+                        <li>• First-line definitive therapy for life-threatening or recurrent bleeding when stable enough</li>
                     </ul>
                 </div>
                 <div class="grid-2">
                     <div class="card" style="border-left: 4px solid var(--success);">
                         <h4 class="font-bold mb-2">Indications</h4>
                         <ul class="text-sm space-y-2" style="list-style: none; padding: 0;">
-                            <li>• Massive or recurrent hemoptysis</li>
+                            <li>• Life-threatening or recurrent hemoptysis</li>
                             <li>• Bronchiectasis, mycetoma</li>
                             <li>• Poor surgical candidate</li>
                         </ul>
@@ -1506,7 +1507,7 @@ $courseYear = '2025';
                             <li>• IV: 1g over 10 min, may repeat</li>
                             <li>• Nebulized: 500mg in 5mL NS</li>
                             <li>• Reduces bleeding volume</li>
-                            <li>• Limited evidence but increasingly used</li>
+                            <li>• Limited evidence; best viewed as an adjunct rather than definitive therapy</li>
                         </ul>
                     </div>
                     <div class="card">
@@ -1521,9 +1522,9 @@ $courseYear = '2025';
                 </div>
                 <div class="highlight-box mt-4">
                     <h4 class="font-bold"><i class="fas fa-info-circle"></i> Nebulized TXA</h4>
-                    <p class="text-sm">Emerging therapy. Delivers antifibrinolytic directly to airways. Case series show
-                        benefit. Dose: 500mg in 5mL NS nebulized q8h. Consider in patients not responding to supportive
-                        care.</p>
+                    <p class="text-sm">Emerging adjunctive therapy. Delivers antifibrinolytic directly to the airways and
+                        may reduce ongoing bleeding, especially in non-massive cases, but evidence remains limited and
+                        it does not replace airway control or definitive source management.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1598,7 +1599,7 @@ $courseYear = '2025';
                             <li>✓ 90% bleeds from bronchial arteries</li>
                             <li>✓ Position bleeding side DOWN</li>
                             <li>✓ Large ETT for bronchoscopy access</li>
-                            <li>✓ BAE is first-line for massive hemoptysis</li>
+                            <li>✓ BAE is first-line definitive therapy for many life-threatening bronchial-artery bleeds</li>
                         </ul>
                     </div>
                     <div class="card" style="border-left: 4px solid var(--primary);">
@@ -1995,7 +1996,7 @@ $courseYear = '2025';
         }
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         function handleCourseCompletion() {

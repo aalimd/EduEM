@@ -21,7 +21,7 @@ $courseTitle = 'Neonatal Resuscitation Program';
 $courseSubtitle = 'NRP 8th Edition - Premium Curriculum';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -407,7 +407,7 @@ $courseYear = '2025';
         <div class="container">
             <div class="header">
                 <h1 class="animate-bounce"><i class="fas fa-baby"></i> Neonatal Resuscitation</h1>
-                <p>NRP 8th Edition Specialist Course | 2025</p>
+                <p>NRP 8th Edition Specialist Course | 2026</p>
             </div>
             <div class="content">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
@@ -705,7 +705,7 @@ $courseYear = '2025';
                         <h2 class="section-title">Initiating PPV</h2>
                         <ul class="space-y-6 text-lg">
                             <li class="flex gap-4"><i class="fas fa-check-circle text-success"></i>
-                                <strong>Indications:</strong> Apnea, Gasping, or HR < 100 bpm.</li>
+                                <strong>Indications:</strong> Apnea, Gasping, or HR &lt; 100 bpm.</li>
                             <li class="flex gap-4"><i class="fas fa-check-circle text-success"></i> <strong>Initial
                                     PIP:</strong> 20-25 cm H2O.</li>
                             <li class="flex gap-4"><i class="fas fa-check-circle text-success"></i>
@@ -876,7 +876,7 @@ $courseYear = '2025';
         <div class="container">
             <div class="header">
                 <h1>Critical Support</h1>
-                <p>Chest Compressions (HR < 60)</p>
+                <p>Chest Compressions (HR &lt; 60)</p>
             </div>
             <div class="content">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
@@ -884,7 +884,7 @@ $courseYear = '2025';
                         <h2 class="section-title">The Call to Compress</h2>
                         <ul class="space-y-6">
                             <li class="p-4 bg-red-50 dark:bg-slate-800 rounded-xl border-l-4 border-red-600">
-                                <strong>Indication:</strong> Heart Rate < 60 bpm after at least 30 seconds of EFFECTIVE
+                                <strong>Indication:</strong> Heart Rate &lt; 60 bpm after at least 30 seconds of EFFECTIVE
                                     ventilation. </li>
                             <li class="p-4 bg-gray-50 dark:bg-slate-800 rounded-xl">
                                 <strong>Preparation:</strong> FiO2 should be increased to 100% immediately when
@@ -956,7 +956,7 @@ $courseYear = '2025';
             <div class="content">
                 <h2 class="section-title">The Power of Epinephrine</h2>
                 <div class="info-box border-red-600 bg-red-50">
-                    <p class="text-red-800"><strong>Indication:</strong> HR remains < 60 bpm after 60 seconds of
+                    <p class="text-red-800"><strong>Indication:</strong> HR remains &lt; 60 bpm after 60 seconds of
                             coordinated compressions and ventilation with 100% O2.</p>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -1395,7 +1395,7 @@ $courseYear = '2025';
                     html = '<h2 class="text-3xl font-black mb-6">Reposition Head</h2><p class="text-xl">Ensure the head is in the "sniffing" position. Placing a small towel under the shoulders can help maintain this position in newborns.</p>';
                     break;
                 case 'suction':
-                    html = '<h2 class="text-3xl font-black mb-6">Suction Airway</h2><p class="text-xl">Use a bulb syringe or suction catheter. Suction the mouth first, then the nose to prevent aspiration if the baby gasps.</p>';
+                    html = '<h2 class="text-3xl font-black mb-6">Suction Airway</h2><p class="text-xl">Suction only if secretions are obstructing the airway or interfering with ventilation. Routine mouth-and-nose suctioning is not required for a vigorous newborn.</p>';
                     break;
                 case 'open':
                     html = '<h2 class="text-3xl font-black mb-6">Open Mouth</h2><p class="text-xl">Gently open the baby\'s mouth and lift the jaw forward to ensure the airway is not obstructed by the tongue.</p>';

@@ -23,7 +23,7 @@ $courseTitle = 'Emergency Management of Delirium & Confusion';
 $courseSubtitle = 'Clinical Assessment & Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -1108,7 +1108,7 @@ $courseYear = '2025';
             <div class="header">
                 <h1><i class="fas fa-brain pulse"></i> <?php echo htmlspecialchars($courseTitle); ?></h1>
                 <p><?php echo htmlspecialchars($courseSubtitle); ?> | <?php echo $courseYear; ?> Edition</p>
-                <p>A Comprehensive Guide for Emergency Medicine | 2025 Update</p>
+                <p>A Comprehensive Guide for Emergency Medicine | 2026 Update</p>
             </div>
             <div class="content">
                 <h2 class="section-title">The Confused Patient: A Diagnostic Challenge</h2>
@@ -1145,7 +1145,7 @@ $courseYear = '2025';
                             <ul class="detail-list">
                                 <li><strong>Sepsis:</strong> Most common cause of delirium in hospitalized patients</li>
                                 <li><strong>Hypoxia:</strong> Respiratory failure, PE, pneumonia</li>
-                                <li><strong>Hypoglycemia:</strong> Blood glucose <50 mg/dL</li>
+                                <li><strong>Hypoglycemia:</strong> Blood glucose &lt;50 mg/dL</li>
                                 <li><strong>Stroke:</strong> Acute ischemic or hemorrhagic</li>
                                 <li><strong>Myocardial infarction:</strong> Especially right-sided</li>
                                 <li><strong>Status epilepticus:</strong> Non-convulsive seizures</li>
@@ -1361,7 +1361,8 @@ $courseYear = '2025';
                             <li><strong>• Airway:</strong> Patent, protect if agitated</li>
                             <li><strong>• Breathing:</strong> Hypoxia is common trigger</li>
                             <li><strong>• Circulation:</strong> Hypotension from dehydration/sepsis</li>
-                            <li><strong>• Disability:</strong> Assess mental status (CAM-ICU)</li>
+                            <li><strong>• Disability:</strong> Assess mental status with a validated delirium screen
+                                such as 4AT, bCAM, or CAM-ICU when appropriate</li>
                             <li><strong>• Exposure:</strong> Check for trauma, infection, drugs</li>
                         </ul>
                     </div>
@@ -1456,7 +1457,8 @@ $courseYear = '2025';
                             <li><strong>• BMP:</strong> Electrolytes, renal function, glucose</li>
                             <li><strong>• Liver function:</strong> Hepatic encephalopathy</li>
                             <li><strong>• TSH:</strong> Thyroid dysfunction</li>
-                            <li><strong>• Urinalysis:</strong> UTI in elderly</li>
+                            <li><strong>• Urinalysis:</strong> If urinary symptoms, fever, or no better source is found;
+                                do not assume delirium is from asymptomatic bacteriuria</li>
                             <li><strong>• Blood cultures:</strong> If febrile</li>
                             <li><strong>• Toxicology screen:</strong> Substance-induced</li>
                         </ul>
@@ -1476,8 +1478,9 @@ $courseYear = '2025';
                 </div>
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-brain"></i> Neurocognitive Testing</h3>
-                    <p>Use CAM-ICU or bCAM for ICU patients. For non-critically ill, consider MMSE or MoCA. Serial
-                        assessments are more valuable than single measurements.</p>
+                    <p>Use a delirium-specific tool such as 4AT, bCAM, CAM, or CAM-ICU depending on the setting.
+                        MMSE and MoCA can help with baseline cognition, but they are not primary delirium screens.
+                        Serial assessments are more valuable than single measurements.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1501,7 +1504,8 @@ $courseYear = '2025';
                     <div class="space-y-4">
                         <div class="bg-red-50 p-4 rounded-lg border-l-4 border-red-500">
                             <h4 class="font-bold text-red-800"><strong>I</strong> - Infection</h4>
-                            <p>Most common cause: UTI, pneumonia, sepsis, cellulitis</p>
+                            <p>Common infectious causes include pneumonia, sepsis, cellulitis, and urinary infection when
+                                urinary or systemic features are present.</p>
                         </div>
                         <div class="bg-blue-50 p-4 rounded-lg">
                             <h4 class="font-bold text-blue-800"><strong>W</strong> - Withdrawal</h4>
@@ -1667,7 +1671,8 @@ $courseYear = '2025';
                             <li><strong>• Parkinson's disease:</strong> Avoid antipsychotics (worsen symptoms)</li>
                             <li><strong>• QT prolongation:</strong> Use alternative agents</li>
                             <li><strong>• Liver disease:</strong> Reduce haloperidol dose</li>
-                            <li><strong>• Alcohol withdrawal:</strong> Benzodiazepines + haloperidol</li>
+                            <li><strong>• Alcohol withdrawal:</strong> Benzodiazepines are primary therapy; reserve
+                                haloperidol only as an adjunct for severe refractory agitation</li>
                             <li><strong>• Pain control:</strong> Opioids may worsen delirium</li>
                         </ul>
                     </div>
@@ -1713,8 +1718,9 @@ $courseYear = '2025';
                         <ul class="space-y-2">
                             <li><strong>• Incidence:</strong> 60-80% develop delirium</li>
                             <li><strong>• Risk factors:</strong> Mechanical ventilation, sedation</li>
-                            <li><strong>• ABCDE bundle:</strong> Awakening, Breathing, Coordination</li>
-                            <li><strong>• CAM-ICU:</strong> Daily screening tool</li>
+                            <li><strong>• ABCDEF bundle:</strong> Awakening, Breathing, Coordination, Delirium
+                                monitoring, Early mobility, Family engagement</li>
+                            <li><strong>• CAM-ICU / validated screen:</strong> Daily delirium assessment tool</li>
                             <li><strong>• Prevention:</strong> Minimize sedation, early mobilization</li>
                         </ul>
                     </div>
@@ -2050,7 +2056,7 @@ $courseYear = '2025';
                             Measures</h3>
                         <ul class="space-y-2">
                             <li><strong>• Screening:</strong> Daily delirium assessment for high-risk patients</li>
-                            <li><strong>• Documentation:</strong> CAM-ICU or similar tool scores</li>
+                            <li><strong>• Documentation:</strong> 4AT, bCAM, CAM, or CAM-ICU scores depending on setting</li>
                             <li><strong>• Prevention protocols:</strong> HELP program implementation</li>
                             <li><strong>• Family education:</strong> Involvement in care plan</li>
                             <li><strong>• Restraint minimization:</strong> Alternative safety measures</li>
@@ -2061,7 +2067,7 @@ $courseYear = '2025';
                             Measures</h3>
                         <ul class="space-y-2">
                             <li><strong>• Incidence reduction:</strong>
-                                <20% in hospitalized patients</li>
+                                &lt;20% in hospitalized patients</li>
                             <li><strong>• Duration:</strong> Average length of delirium episode</li>
                             <li><strong>• Complications:</strong> Falls, aspiration, self-extubation</li>
                             <li><strong>• Length of stay:</strong> Hospital and ICU days</li>
@@ -2071,8 +2077,8 @@ $courseYear = '2025';
                 </div>
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-balance-scale"></i> CMS Measures</h3>
-                    <p>Hospitals are now required to report delirium screening rates. Quality improvement initiatives
-                        have reduced delirium incidence by 30-50% in participating institutions.</p>
+                    <p>Many hospitals now track delirium screening and prevention as quality measures. Structured
+                        improvement programs can reduce missed delirium and shorten delirium duration.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -2482,7 +2488,7 @@ $courseYear = '2025';
         }
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
 

@@ -125,8 +125,8 @@ The following configuration files have been updated with Hostinger credentials:
 
 After configuring the database:
 
-1. ✅ Upload the unified SQL file (`config/hosting_full_schema.sql`) to Hostinger
-2. ✅ Import the database using phpMyAdmin
+1. ✅ Upload `install/fresh_structure.sql`, `config/schema_alignment.sql`, and `install/course_buttons_schema.sql` to Hostinger
+2. ✅ Import the database files in that order using phpMyAdmin
 3. ✅ Verify database connection using `test_environment.php`
 4. ✅ Test the application functionality
 5. ✅ Configure email settings (if needed)

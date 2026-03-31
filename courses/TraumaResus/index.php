@@ -23,7 +23,7 @@ $courseTitle = 'Trauma Resuscitation';
 $courseSubtitle = 'Advanced Trauma Life Support & Critical Care';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -767,7 +767,7 @@ $courseYear = '2025';
         <div class="container">
             <div class="header">
                 <h1><i class="fas fa-ambulance"></i> Trauma Resuscitation</h1>
-                <p>Essential Emergency Medicine Course | 2025 Update</p>
+                <p>Essential Emergency Medicine Course | 2026 Update</p>
             </div>
             <div class="content">
                 <h2 class="section-title">Course Overview</h2>
@@ -1097,7 +1097,7 @@ $courseYear = '2025';
                     <div class="bg-blue-50 p-4 rounded-lg">
                         <h3 class="font-bold text-blue-800 mb-2">Permissive Hypotension</h3>
                         <p class="text-blue-700 text-sm mb-2">Target systolic BP 80-90 mmHg until hemorrhage control
-                            achieved.</p>
+                            is achieved in hemorrhagic shock without traumatic brain injury.</p>
                         <p class="text-blue-700 text-sm"><strong>Rationale:</strong> Prevents dislodging clots and
                             diluting clotting factors.</p>
                     </div>
@@ -1107,7 +1107,7 @@ $courseYear = '2025';
                             <li>• Packed red blood cells (PRBC)</li>
                             <li>• Fresh frozen plasma (FFP)</li>
                             <li>• Platelets</li>
-                            <li>• Consider 1:1:1 ratio in massive transfusion</li>
+                            <li>• Activate balanced massive transfusion early, commonly using a 1:1:1 strategy</li>
                         </ul>
                     </div>
                 </div>
@@ -1297,8 +1297,8 @@ $courseYear = '2025';
                     <div class="bg-blue-50 p-4 rounded-lg">
                         <h3 class="font-bold text-blue-800 mb-2">Management Principles</h3>
                         <ul class="text-blue-700 space-y-1 text-sm">
-                            <li>• Maintain adequate oxygenation (SpO2 &gt;90%)</li>
-                            <li>• Avoid hypotension (SBP &lt;90)</li>
+                            <li>• Maintain adequate oxygenation (SpO2 &ge;94%)</li>
+                            <li>• Avoid hypotension; in significant TBI aim for SBP &ge;110 mmHg</li>
                             <li>• Prevent hypercapnia</li>
                             <li>• Control seizures</li>
                             <li>• Consider ICP monitoring in severe cases</li>
@@ -1346,8 +1346,9 @@ $courseYear = '2025';
                     </div>
                 </div>
                 <div class="info-box">
-                    <p class="text-blue-800"><strong>Key Point:</strong> Most thoracic injuries can be managed with
-                        chest tube placement. Surgical intervention is rarely needed immediately.</p>
+                    <p class="text-blue-800"><strong>Key Point:</strong> Many thoracic injuries can be temporized with
+                        decompression or tube thoracostomy, but do not delay operative or endovascular control when
+                        ongoing hemorrhage, major airway injury, or cardiac injury is suspected.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1753,8 +1754,9 @@ $courseYear = '2025';
                     </div>
                     <div class="bg-yellow-50 p-4 rounded-lg">
                         <h3 class="font-bold text-yellow-800 mb-2"><i class="fas fa-syringe"></i> Resuscitation</h3>
-                        <p class="text-yellow-700">Use permissive hypotension until hemorrhage control. Start blood
-                            products early. Activate massive transfusion protocol when indicated.</p>
+                        <p class="text-yellow-700">Use permissive hypotension only when there is hemorrhagic shock
+                            without TBI. Start blood products early and activate massive transfusion protocol when
+                            indicated.</p>
                     </div>
                     <div class="bg-purple-50 p-4 rounded-lg">
                         <h3 class="font-bold text-purple-800 mb-2"><i class="fas fa-users"></i> Team Approach</h3>
@@ -2015,9 +2017,9 @@ $courseYear = '2025';
                     <div class="bg-green-50 p-4 rounded-lg">
                         <h4 class="font-bold text-green-800">Key Protocols</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• Massive Transfusion (1:1:1)</li>
-                            <li>• Permissive Hypotension</li>
-                            <li>• TXA Administration</li>
+                            <li>• Balanced massive transfusion protocol</li>
+                            <li>• Permissive hypotension without TBI</li>
+                            <li>• Early TXA when indicated</li>
                         </ul>
                     </div>
                 </div>
@@ -2151,7 +2153,7 @@ $courseYear = '2025';
         }
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         function handleCourseCompletion() {

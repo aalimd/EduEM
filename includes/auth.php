@@ -170,37 +170,41 @@ if (!function_exists('isBetaAcknowledgementBypassPath')) {
     }
 }
 
-if (!function_exists('ensureUserAcknowledgementsTable')) {
-    function ensureUserAcknowledgementsTable($db)
+if (!function_exists('databaseTableExists')) {
+    function databaseTableExists($db, $tableName)
     {
-        static $initialized = false;
-        if ($initialized) {
-            return true;
-        }
-        if (!$db) {
+        if (!$db || $tableName === '') {
             return false;
         }
 
         try {
-            $db->exec("
-                CREATE TABLE IF NOT EXISTS user_acknowledgements (
-                    id INT AUTO_INCREMENT PRIMARY KEY,
-                    user_id INT NOT NULL,
-                    ack_key VARCHAR(100) NOT NULL,
-                    ack_version VARCHAR(50) NOT NULL,
-                    acknowledged_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                    ip_address VARCHAR(45) DEFAULT NULL,
-                    user_agent VARCHAR(255) DEFAULT NULL,
-                    UNIQUE KEY uniq_user_ack (user_id, ack_key, ack_version),
-                    KEY idx_ack_key (ack_key)
-                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+            $stmt = $db->prepare("
+                SELECT 1
+                FROM information_schema.tables
+                WHERE table_schema = DATABASE()
+                AND table_name = ?
+                LIMIT 1
             ");
-            $initialized = true;
-            return true;
+            $stmt->execute([$tableName]);
+            return (bool) $stmt->fetchColumn();
         } catch (Exception $e) {
-            error_log('Failed to ensure user_acknowledgements table: ' . $e->getMessage());
+            error_log('Error checking table existence for ' . $tableName . ': ' . $e->getMessage());
             return false;
         }
+    }
+}
+
+if (!function_exists('ensureUserAcknowledgementsTable')) {
+    function ensureUserAcknowledgementsTable($db)
+    {
+        static $loggedMissing = false;
+
+        $exists = databaseTableExists($db, 'user_acknowledgements');
+        if (!$exists && !$loggedMissing) {
+            error_log('Missing user_acknowledgements table. Apply config/schema_alignment.sql to enable beta acknowledgement persistence.');
+            $loggedMissing = true;
+        }
+        return $exists;
     }
 }
 
@@ -228,19 +232,14 @@ if (!function_exists('usersSharedAccountColumnExists')) {
 if (!function_exists('ensureUsersSharedAccountColumn')) {
     function ensureUsersSharedAccountColumn($db)
     {
-        if (usersSharedAccountColumnExists($db)) {
-            return true;
+        static $loggedMissing = false;
+
+        $exists = usersSharedAccountColumnExists($db, true);
+        if (!$exists && !$loggedMissing) {
+            error_log('Missing users.is_shared_account column. Apply config/schema_alignment.sql to enable shared-account support.');
+            $loggedMissing = true;
         }
-        if (!$db) {
-            return false;
-        }
-        try {
-            $db->exec("ALTER TABLE users ADD COLUMN is_shared_account TINYINT(1) NOT NULL DEFAULT 0 AFTER role");
-            return usersSharedAccountColumnExists($db, true);
-        } catch (Exception $e) {
-            error_log('Failed to ensure is_shared_account column: ' . $e->getMessage());
-            return usersSharedAccountColumnExists($db, true);
-        }
+        return $exists;
     }
 }
 
@@ -305,20 +304,14 @@ if (!function_exists('usersCanChangeTwoFactorColumnExists')) {
 if (!function_exists('ensureUsersCanChangeTwoFactorColumn')) {
     function ensureUsersCanChangeTwoFactorColumn($db)
     {
-        if (usersCanChangeTwoFactorColumnExists($db)) {
-            return true;
-        }
-        if (!$db) {
-            return false;
-        }
+        static $loggedMissing = false;
 
-        try {
-            $db->exec("ALTER TABLE users ADD COLUMN can_change_2fa TINYINT(1) NOT NULL DEFAULT 1");
-            return usersCanChangeTwoFactorColumnExists($db, true);
-        } catch (Exception $e) {
-            error_log('Failed to ensure can_change_2fa column: ' . $e->getMessage());
-            return usersCanChangeTwoFactorColumnExists($db, true);
+        $exists = usersCanChangeTwoFactorColumnExists($db, true);
+        if (!$exists && !$loggedMissing) {
+            error_log('Missing users.can_change_2fa column. Apply config/schema_alignment.sql to enable per-user 2FA preference controls.');
+            $loggedMissing = true;
         }
+        return $exists;
     }
 }
 
@@ -341,7 +334,7 @@ if (!function_exists('hasUserAcknowledgedBetaNotice')) {
         try {
             $db = getDB();
             if (!$db || !ensureUserAcknowledgementsTable($db)) {
-                return false;
+                return !empty($_SESSION['beta_ack_session_accepted']);
             }
 
             $stmt = $db->prepare("
@@ -377,7 +370,8 @@ if (!function_exists('recordUserBetaAcknowledgement')) {
         try {
             $db = getDB();
             if (!$db || !ensureUserAcknowledgementsTable($db)) {
-                return false;
+                $_SESSION['beta_ack_session_accepted'] = 1;
+                return true;
             }
 
             $stmt = $db->prepare("

@@ -117,7 +117,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
         $error = 'Security validation failed. Please try again.';
     } else {
         $email = trim($_POST['email'] ?? '');
-        $clientIP = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+        $clientIP = function_exists('getClientIP') ? getClientIP() : ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
 
         if (empty($email)) {
             $error = 'Please enter your email address.';
@@ -149,11 +149,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
                         // Generate reset token
                         $resetToken = bin2hex(random_bytes(32));
 
-                        // Store reset request
+                        // Invalidate any prior unused reset links before issuing a new one.
+                        $db->beginTransaction();
+                        $stmt = $db->prepare("UPDATE password_resets SET used = 1, used_at = NOW() WHERE user_id = ? AND used = 0");
+                        $stmt->execute([$user['id']]);
+
                         $stmt = $db->prepare("INSERT INTO password_resets (user_id, token, expires_at, created_at)
-                                             VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 1 HOUR), NOW())
-                                             ON DUPLICATE KEY UPDATE token = VALUES(token), expires_at = VALUES(expires_at), used = 0");
+                                             VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 1 HOUR), NOW())");
                         $stmt->execute([$user['id'], $resetToken]);
+                        $db->commit();
 
                         // Send reset email
                         if (function_exists('sendPasswordResetEmail') && sendPasswordResetEmail($user['email'], $user['first_name'], $resetToken)) {
@@ -171,6 +175,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
                 }
 
             } catch (Throwable $e) {
+                if (isset($db) && $db instanceof PDO && $db->inTransaction()) {
+                    $db->rollBack();
+                }
                 error_log("Password reset request error: " . $e->getMessage());
                 $error = 'An error occurred. Please try again.';
             }

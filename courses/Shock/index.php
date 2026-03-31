@@ -23,7 +23,7 @@ $courseTitle = 'Approach to Shock';
 $courseSubtitle = 'Clinical Assessment & Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -753,7 +753,7 @@ $courseYear = '2025';
         });
 
         function closeAuthorBox() { document.getElementById('author-box').style.display = 'none'; }
-        function showCopyrightInfo() { alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.'); }
+        function showCopyrightInfo() { alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.'); }
         function handleCourseCompletion() {
             let courseId = <?php echo (int) ($course_id ?? 0); ?>;
             const csrfToken = '<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES); ?>';
@@ -978,7 +978,7 @@ $courseYear = '2025';
                     <div class="bg-gray-50 p-6 rounded-lg">
                         <h3 class="font-bold text-lg mb-2 text-gray-800">Hemodynamics</h3>
                         <ul class="list-none space-y-2">
-                            <li><i class="fas fa-arrow-down text-red-500"></i> Preload (CVP/PCWP)</li>
+                            <li><i class="fas fa-arrow-down text-red-500"></i> Low filling pressures / low preload</li>
                             <li><i class="fas fa-arrow-down text-red-500"></i> Cardiac Output (CO)</li>
                             <li><i class="fas fa-arrow-up text-green-500"></i> Afterload (SVR) - Compensation</li>
                         </ul>
@@ -1022,9 +1022,9 @@ $courseYear = '2025';
                             <tr>
                                 <td class="p-2 font-bold">I</td>
                                 <td class="p-2">
-                                    < 15%</td>
+                                    &lt; 15%</td>
                                 <td class="p-2">
-                                    < 100</td>
+                                    &lt; 100</td>
                                 <td class="p-2">Normal</td>
                                 <td class="p-2">Anxious</td>
                             </tr>
@@ -1089,7 +1089,8 @@ $courseYear = '2025';
                     <div class="bg-gray-50 p-6 rounded-lg">
                         <h3 class="font-bold text-lg mb-2 text-gray-800">Hemodynamics</h3>
                         <ul class="list-none space-y-2">
-                            <li><i class="fas fa-arrow-up text-green-500"></i> Preload (CVP/PCWP) - Backed up</li>
+                            <li><i class="fas fa-arrow-up text-green-500"></i> Elevated filling pressures / venous
+                                congestion</li>
                             <li><i class="fas fa-arrow-down text-red-500"></i> Cardiac Output (CO)</li>
                             <li><i class="fas fa-arrow-up text-green-500"></i> Afterload (SVR)</li>
                         </ul>
@@ -1173,7 +1174,7 @@ $courseYear = '2025';
                     <div class="bg-gray-50 p-6 rounded-lg">
                         <h3 class="font-bold text-lg mb-2 text-gray-800">Hemodynamics</h3>
                         <ul class="list-none space-y-2">
-                            <li><i class="fas fa-arrow-down text-red-500"></i> Preload (CVP)</li>
+                            <li><i class="fas fa-arrow-down text-red-500"></i> Often low effective preload</li>
                             <li><i class="fas fa-arrow-up text-green-500"></i> Cardiac Output (CO) - Early stages</li>
                             <li><i class="fas fa-arrow-down text-red-500"></i> Afterload (SVR) - Massive vasodilation
                             </li>
@@ -1217,8 +1218,9 @@ $courseYear = '2025';
                             <strong>Administer Broad-Spectrum Antibiotics:</strong> Don't delay!
                         </li>
                         <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-3"></i>
-                            <strong>Begin Rapid Fluid Resuscitation:</strong> 30mL/kg crystalloid for hypotension or
-                            lactate ≥ 4.
+                            <strong>Begin Rapid Fluid Resuscitation:</strong> Start crystalloid early for sepsis-induced
+                            hypoperfusion or septic shock, often totaling about 30 mL/kg within the first 3 hours, with
+                            frequent dynamic reassessment.
                         </li>
                         <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-3"></i>
                             <strong>Apply Vasopressors:</strong> If hypotensive during or after fluid resuscitation to
@@ -1257,8 +1259,8 @@ $courseYear = '2025';
                         <ul class="list-disc pl-5 space-y-2">
                             <li><strong>Antihistamines:</strong> H1 (Diphenhydramine) + H2 (Famotidine). symptomatic
                                 relief mainly.</li>
-                            <li><strong>Steroids:</strong> Methylprednisolone 125mg IV. Prevents biphasic reaction
-                                (delayed effect).</li>
+                            <li><strong>Steroids:</strong> Methylprednisolone 125mg IV. Delayed adjunct with uncertain
+                                benefit for biphasic-reaction prevention.</li>
                             <li><strong>Bronchodilators:</strong> Albuterol for wheezing.</li>
                             <li><strong>Glucagon:</strong> For patients on Beta-blockers who don't respond to Epi.</li>
                         </ul>
@@ -1347,7 +1349,8 @@ $courseYear = '2025';
                     <div class="bg-gray-50 p-6 rounded-lg">
                         <h3 class="font-bold text-lg mb-2 text-gray-800">Hemodynamics</h3>
                         <ul class="list-none space-y-2">
-                            <li><i class="fas fa-arrow-up text-green-500"></i> Preload (CVP) - Backed up (JVD)</li>
+                            <li><i class="fas fa-arrow-up text-green-500"></i> Elevated right-sided filling pressure /
+                                JVD</li>
                             <li><i class="fas fa-arrow-down text-red-500"></i> Cardiac Output (CO)</li>
                             <li><i class="fas fa-arrow-up text-green-500"></i> Afterload (SVR)</li>
                         </ul>
@@ -1431,7 +1434,7 @@ $courseYear = '2025';
                             </li>
                             <li class="flex items-center"><i class="fas fa-tint text-yellow-500 mr-2"></i> <strong>Urine
                                     Output:</strong>
-                                < 0.5 mL/kg/hr (Oliguria).</li>
+                                &lt; 0.5 mL/kg/hr (Oliguria).</li>
                             <li class="flex items-center"><i class="fas fa-heartbeat text-red-500 mr-2"></i>
                                 <strong>Vitals:</strong> Tachycardia usually precedes hypotension.
                             </li>
@@ -1476,8 +1479,9 @@ $courseYear = '2025';
                     <div class="bg-blue-50 p-4 rounded-lg">
                         <h3 class="font-bold text-blue-800 text-center mb-2"><i
                                 class="fas fa-tint text-2xl"></i><br>Tank</h3>
-                        <p class="text-sm text-center">IVC View & FAST. IVC flat = empty. IVC fat = full/obstructive.
-                            Free fluid = hemorrhage.</p>
+                        <p class="text-sm text-center">IVC View & FAST. A small collapsible IVC can support low preload,
+                            while a plethoric IVC can suggest elevated right-sided pressures. Interpret in context;
+                            free fluid supports hemorrhage.</p>
                     </div>
                     <div class="bg-purple-50 p-4 rounded-lg">
                         <h3 class="font-bold text-purple-800 text-center mb-2"><i
@@ -1489,8 +1493,9 @@ $courseYear = '2025';
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-lightbulb"></i> Clinical Pearl</h3>
                     <p>The RUSH exam helps differentiate undifferentiated shock in minutes. A hyperdynamic heart with a
-                        flat IVC suggests hypovolemia/distributive. A poor squeeze with a fat IVC suggests cardiogenic.
-                    </p>
+                        small collapsible IVC can support hypovolemia or distributive shock, while poor squeeze with a
+                        plethoric IVC can support cardiogenic or obstructive physiology. Use these findings alongside
+                        the whole clinical picture.</p>
                 </div>
                 <div class="flex justify-between mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1575,7 +1580,7 @@ $courseYear = '2025';
                             worsen bleeding.</p>
                         <ul class="list-disc pl-5">
                             <li>Give pRBCs, FFP, and Platelets (1:1:1).</li>
-                            <li>Use O-negative for women < 50, O-positive for males.</li>
+                            <li>Use O-negative for women &lt; 50, O-positive for males.</li>
                         </ul>
                     </div>
                 </div>
@@ -2073,7 +2078,7 @@ $courseYear = '2025';
         }
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
     
 

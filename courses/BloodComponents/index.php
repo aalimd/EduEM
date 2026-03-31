@@ -23,7 +23,7 @@ $courseTitle = 'Blood Component Therapy';
 $courseSubtitle = 'Clinical Assessment & Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -1054,9 +1054,9 @@ $courseYear = '2025';
                 </div>
                 <div class="highlight-box mt-6">
                     <h3>Key Evidence: Storage Lesion</h3>
-                    <p>Prolonged storage causes cellular changes ("storage lesion") including membrane damage, cytokine
-                        accumulation, and reduced deformability. Fresh components are preferred for critically ill
-                        patients when possible (RECESS Trial, JAMA 2015).</p>
+                    <p>Prolonged storage causes measurable cellular changes ("storage lesion"), but randomized trials
+                        have not shown routine outcome benefit from using only fresher RBC units. Standard-issue blood is
+                        appropriate for most patients.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1085,9 +1085,10 @@ $courseYear = '2025';
                         <h3 class="font-bold text-xl mb-3 text-red-800"><i
                                 class="fas fa-heartbeat mr-2"></i>Hospitalized Patients</h3>
                         <ul class="space-y-2">
-                            <li><strong>Asymptomatic:</strong> Transfuse if Hgb <7 g/dL (GRADE 1A)</li>
+                            <li><strong>Asymptomatic:</strong> Transfuse if Hgb &lt;7 g/dL (GRADE 1A)</li>
                             <li><strong>Cardiac disease:</strong> Consider 8 g/dL threshold (GRADE 2B)</li>
-                            <li><strong>Acute coronary syndrome:</strong> Maintain Hgb >8 g/dL (GRADE 2C)</li>
+                            <li><strong>Acute coronary syndrome:</strong> Use individualized transfusion decisions; no
+                                single hemoglobin threshold is firmly established</li>
                             <li><strong>Upper GI bleeding:</strong> Restrictive strategy (7 g/dL) (GRADE 1A)</li>
                         </ul>
                     </div>
@@ -1095,17 +1096,17 @@ $courseYear = '2025';
                         <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-procedures mr-2"></i>Surgical
                             Patients</h3>
                         <ul class="space-y-2">
-                            <li><strong>Preoperative:</strong> Hgb <8 g/dL if symptomatic (GRADE 2C)</li>
+                            <li><strong>Preoperative:</strong> Hgb &lt;8 g/dL if symptomatic (GRADE 2C)</li>
                             <li><strong>Intraoperative:</strong> Individualized based on bleeding (GRADE 2B)</li>
-                            <li><strong>Postoperative:</strong> Hgb <7-8 g/dL with symptoms (GRADE 1B)</li>
+                            <li><strong>Postoperative:</strong> Hgb &lt;7-8 g/dL with symptoms (GRADE 1B)</li>
                             <li><strong>Cardiac surgery:</strong> Maintain Hgb >7-8 g/dL (GRADE 2B)</li>
                         </ul>
                     </div>
                 </div>
                 <div class="highlight-box mt-6">
                     <h3>Key Evidence: TRICS III Trial (NEJM 2019)</h3>
-                    <p>Among cardiac surgery patients, a restrictive transfusion strategy (Hgb <7.5 g/dL) was
-                            noninferior to a liberal strategy (Hgb <9.5 g/dL) for postoperative complications. This
+                    <p>Among cardiac surgery patients, a restrictive transfusion strategy (Hgb &lt;7.5 g/dL) was
+                            noninferior to a liberal strategy (Hgb &lt;9.5 g/dL) for postoperative complications. This
                             supports restrictive transfusion practices across most patient populations.</p>
                 </div>
                 <div class="nav-buttons">
@@ -1135,12 +1136,12 @@ $courseYear = '2025';
                                 class="fas fa-shield-alt mr-2"></i>Prophylactic Transfusion</h3>
                         <ul class="space-y-2">
                             <li><strong>Stable patients:</strong>
-                                <10,000 /μL (GRADE 1B)</li>
+                                &lt;10,000 /μL (GRADE 1B)</li>
                             <li><strong>Hematologic malignancy:</strong>
-                                <10,000 /μL (GRADE 1C)</li>
-                            <li><strong>Stem cell transplant:</strong> <10,000-20,000 /μL (GRADE 2B)</li>
+                                &lt;10,000 /μL (GRADE 1C)</li>
+                            <li><strong>Stem cell transplant:</strong> &lt;10,000-20,000 /μL (GRADE 2B)</li>
                             <li><strong>Central venous catheter:</strong>
-                                <20,000 /μL (GRADE 2C)</li>
+                                &lt;20,000 /μL (GRADE 2C)</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 p-6 rounded-lg">
@@ -1148,11 +1149,11 @@ $courseYear = '2025';
                                 class="fas fa-exclamation-triangle mr-2"></i>Therapeutic Transfusion</h3>
                         <ul class="space-y-2">
                             <li><strong>Active bleeding:</strong>
-                                <50,000 /μL (GRADE 1B)</li>
+                                &lt;50,000 /μL (GRADE 1B)</li>
                             <li><strong>Minor procedures:</strong>
-                                <50,000 /μL (GRADE 1C)</li>
+                                &lt;50,000 /μL (GRADE 1C)</li>
                             <li><strong>Major surgery:</strong>
-                                <50,000 /μL (GRADE 1C)</li>
+                                &lt;50,000 /μL (GRADE 1C)</li>
                             <li><strong>Neurosurgery:</strong> 80,000-100,000/μL (GRADE 2C)</li>
                         </ul>
                     </div>
@@ -1200,10 +1201,10 @@ $courseYear = '2025';
                                 class="fas fa-snowflake mr-2"></i>Cryoprecipitate</h3>
                         <ul class="space-y-2">
                             <li><strong>Hypofibrinogenemia:</strong>
-                                <100 mg/dL (GRADE 1C)</li>
-                            <li><strong>DIC with bleeding:</strong> Fibrinogen <150 mg/dL (GRADE 2C)</li>
+                                &lt;100 mg/dL (GRADE 1C)</li>
+                            <li><strong>DIC with bleeding:</strong> Fibrinogen &lt;150 mg/dL (GRADE 2C)</li>
                             <li><strong>Uremic bleeding:</strong> vWF deficiency (GRADE 2B)</li>
-                            <li><strong>Hemophilia A:</strong> Factor VIII <1% (GRADE 1A)</li>
+                            <li><strong>Hemophilia A:</strong> Factor VIII &lt;1% (GRADE 1A)</li>
                         </ul>
                     </div>
                 </div>
@@ -1394,7 +1395,7 @@ $courseYear = '2025';
                             Activation Criteria</h3>
                         <ul class="space-y-2">
                             <li><strong>Blood loss:</strong> >30-40% estimated blood volume</li>
-                            <li><strong>Transfusion:</strong> ≥6 PRBC units in <24 hours</li>
+                            <li><strong>Transfusion:</strong> ≥6 PRBC units in &lt;24 hours</li>
                             <li><strong>Hemodynamics:</strong> Ongoing bleeding despite resuscitation</li>
                             <li><strong>Trauma score:</strong> ISS >25 or penetrating torso injury</li>
                         </ul>
@@ -1503,7 +1504,7 @@ $courseYear = '2025';
                             Metrics</h3>
                         <ul class="space-y-2">
                             <li><strong>Error rates:</strong>
-                                <1:10,000 for wrong blood errors</li>
+                                &lt;1:10,000 for wrong blood errors</li>
                             <li><strong>Reaction reporting:</strong> Mandatory hemovigilance</li>
                             <li><strong>Audit compliance:</strong> >95% documentation accuracy</li>
                             <li><strong>Staff competency:</strong> Annual assessments</li>
@@ -1688,11 +1689,11 @@ $courseYear = '2025';
                         <ul class="space-y-3">
                             <li class="flex items-start"><i
                                     class="fas fa-shield-alt text-green-600 mr-3 mt-1"></i><span>RBC transfusion at Hgb
-                                    <7 g/dL for most patients</span>
+                                    &lt;7 g/dL for most patients</span>
                             </li>
                             <li class="flex items-start"><i
                                     class="fas fa-balance-scale text-green-600 mr-3 mt-1"></i><span>Platelet transfusion
-                                    at <10,000 /μL prophylactically</span>
+                                    at &lt;10,000 /μL prophylactically</span>
                             </li>
                             <li class="flex items-start"><i class="fas fa-clock text-green-600 mr-3 mt-1"></i><span>FFP
                                     only for documented coagulopathy</span></li>
@@ -1765,7 +1766,7 @@ $courseYear = '2025';
                 <div id="quizExplanation1" class="quiz-explanation mt-6" style="display: none;">
                     <h4>Correct! Transfusion only if symptoms develop</h4>
                     <p>Correct. According to AABB guidelines and the TRICS III trial, asymptomatic postoperative
-                        patients can be safely managed with a restrictive transfusion strategy (Hgb <7-8 g/dL). Patient
+                        patients can be safely managed with a restrictive transfusion strategy (Hgb &lt;7-8 g/dL). Patient
                             blood management with iron supplementation is preferred over immediate transfusion unless
                             symptomatic.</p>
                 </div>
@@ -1883,7 +1884,7 @@ $courseYear = '2025';
                         <span class="font-bold mr-3">B.</span> Vitamin K administration 24 hours prior
                     </div>
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 4)">
-                        <span class="font-bold mr-3">C.</span> No intervention needed for INR <3.0 </div>
+                        <span class="font-bold mr-3">C.</span> No intervention needed for INR &lt;3.0 </div>
                             <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 4)">
                                 <span class="font-bold mr-3">D.</span> Prothrombin complex concentrate
                             </div>
@@ -1891,7 +1892,7 @@ $courseYear = '2025';
                     <div id="quizFeedback4" class="quiz-feedback mt-4 mb-4" style="display: none;"></div>
                     <div id="quizExplanation4" class="quiz-explanation mt-6" style="display: none;">
                         <h4>Correct! Vitamin K administration 24 hours prior</h4>
-                        <p>Correct. For elective procedures in patients with cirrhosis and mild coagulopathy (INR <3.0),
+                        <p>Correct. For elective procedures in patients with cirrhosis and mild coagulopathy (INR &lt;3.0),
                                 vitamin K supplementation is preferred over prophylactic plasma transfusion. The PROXY
                                 trial showed no benefit of prophylactic FFP in reducing bleeding complications for
                                 procedures.</p>
@@ -2050,7 +2051,7 @@ $courseYear = '2025';
             }
 
             function showCopyrightInfo() {
-                alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+                alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
             }
 
             function updateProgress() {

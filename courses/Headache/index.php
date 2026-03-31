@@ -23,7 +23,7 @@ $courseTitle = 'Headache in the Emergency Department';
 $courseSubtitle = 'Evidence-Based Approach to Primary and Secondary Headaches';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?><!DOCTYPE html>
 <html lang="en">
 
@@ -921,7 +921,7 @@ $courseYear = '2025';
                     <div class="card">
                         <div style="color: var(--danger); font-weight: 800; font-size: 1.5rem;">O</div>
                         <h4 class="font-bold">Onset sudden (thunderclap)</h4>
-                        <p class="text-sm">Peak intensity in seconds to <1 minute=SAH until proven otherwise</p>
+                        <p class="text-sm">Peak intensity in seconds to &lt;1 minute = SAH until proven otherwise</p>
                     </div>
                     <div class="card">
                         <div style="color: var(--danger); font-weight: 800; font-size: 1.5rem;">O</div>
@@ -972,10 +972,11 @@ $courseYear = '2025';
                 <div class="highlight-box mt-4" style="background: #fef2f2; border-left-color: var(--danger);">
                     <h4 class="font-bold" style="color: var(--danger);"><i class="fas fa-bolt"></i> Thunderclap Headache
                     </h4>
-                    <p class="text-sm"><strong>Definition:</strong> Severe headache reaching maximum intensity in <60
+                    <p class="text-sm"><strong>Definition:</strong> Severe headache reaching maximum intensity in &lt;60
                             seconds</p>
-                            <p class="text-sm mt-2"><strong>Action:</strong> Assume SAH until proven otherwise. Requires
-                                CT head + LP if CT negative (<6 hours may use CTA instead of LP per 2019 guidelines)</p>
+                            <p class="text-sm mt-2"><strong>Action:</strong> Assume SAH until proven otherwise. Start
+                                with non-contrast CT, then use LP or CTA when CT is negative but risk remains, guided by
+                                timing, scanner quality, and shared decision-making.</p>
                 </div>
                 <div class="highlight-box warning">
                     <h4 class="font-bold"><i class="fas fa-user-clock"></i> "Worst Headache of My Life"</h4>
@@ -1129,7 +1130,9 @@ $courseYear = '2025';
                 <div class="grid-2">
                     <div class="card" style="border-left: 4px solid var(--primary);">
                         <h4 class="font-bold text-sm">Non-Contrast CT</h4>
-                        <p class="text-sm">First-line for SAH (<6h: 98-100% sensitive), trauma, acute bleed</p>
+                        <p class="text-sm">First-line for SAH, trauma, and acute hemorrhage. A modern CT done within 6
+                            hours in the right clinical setting is highly sensitive, but interpretation still depends on
+                            timing and context.</p>
                     </div>
                     <div class="card" style="border-left: 4px solid var(--secondary);">
                         <h4 class="font-bold text-sm">CT Angiography (CTA)</h4>
@@ -1138,8 +1141,8 @@ $courseYear = '2025';
                 </div>
                 <div class="highlight-box mt-4">
                     <h4 class="font-bold"><i class="fas fa-clock"></i> Timing Matters</h4>
-                    <p class="text-sm">CT sensitivity for SAH: 98-100% within 6 hours, drops to ~90% at 24 hours, ~50%
-                        at 1 week</p>
+                    <p class="text-sm">CT is most sensitive early after thunderclap headache. Sensitivity falls as time
+                        passes, so a negative later CT may still require LP or CTA if suspicion remains.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1181,10 +1184,11 @@ $courseYear = '2025';
                     </div>
                 </div>
                 <div class="highlight-box warning mt-4">
-                    <h4 class="font-bold"><i class="fas fa-exclamation-triangle"></i> 2019 Guideline Update</h4>
-                    <p class="text-sm">For thunderclap headache <6h from onset with negative non-contrast CT, CTA may be
-                            an acceptable alternative to LP for ruling out aneurysmal SAH in select patients. Discuss
-                            with neurosurgery.</p>
+                        <h4 class="font-bold"><i class="fas fa-exclamation-triangle"></i> ACEP Clinical Policy Pearls</h4>
+                        <p class="text-sm">For a neurologically intact patient with thunderclap headache, a normal
+                            non-contrast CT performed early on a modern scanner can be highly reassuring. If concern
+                            remains after a negative CT, LP or CTA are both reasonable next steps depending on timing,
+                            local expertise, and shared decision-making.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1207,7 +1211,7 @@ $courseYear = '2025';
                 <h2 class="section-title">SAH: Key Points</h2>
                 <div class="card mb-4" style="background: #fef2f2; border: 2px solid var(--danger);">
                     <h4 class="font-bold" style="color: var(--danger);">Classic Presentation</h4>
-                    <p class="text-sm">Sudden, severe "thunderclap" headache reaching maximum intensity in <1 minute.
+                    <p class="text-sm">Sudden, severe "thunderclap" headache reaching maximum intensity in &lt;1 minute.
                             Often described as "worst headache of my life" - but ask about SPEED of onset, not just
                             severity.</p>
                 </div>
@@ -1226,7 +1230,7 @@ $courseYear = '2025';
                         <h4 class="font-bold mb-2"><i class="fas fa-procedures"></i> Workup</h4>
                         <ul class="text-sm space-y-2" style="list-style: none; padding: 0;">
                             <li>• Non-contrast CT head STAT</li>
-                            <li>• If CT negative: LP (wait 6h) or CTA</li>
+                            <li>• If CT negative but suspicion remains: LP or CTA</li>
                             <li>• If SAH confirmed: CTA or angiogram</li>
                             <li>• Neurosurgery consult immediately</li>
                         </ul>
@@ -1635,7 +1639,7 @@ $courseYear = '2025';
                         <ul class="text-sm space-y-2" style="list-style: none; padding: 0;">
                             <li>✓ Use SNOOP4 to identify red flags</li>
                             <li>✓ Thunderclap = SAH until proven otherwise</li>
-                            <li>✓ CT sens 98-100% within 6h for SAH</li>
+                            <li>✓ Early CT is highly sensitive for SAH, but later presentations may still need LP or CTA</li>
                             <li>✓ Don't delay abx for meningitis workup</li>
                             <li>✓ Migraine cocktail is first-line treatment</li>
                         </ul>
@@ -1706,9 +1710,9 @@ $courseYear = '2025';
                     <div id="quizExplanation1" class="quiz-explanation" style="display: none;">
                         <div class="explanation-content">
                             <h4><i class="fas fa-check-circle"></i> Correct Answer: B</h4>
-                            <p>Thunderclap headache requires immediate non-contrast CT to rule out SAH. The sudden onset
-                                (reaching max intensity in seconds) is the key feature - not just severity. CT
-                                sensitivity is 98-100% within 6 hours. If CT is negative, LP or CTA should follow.</p>
+                            <p>Thunderclap headache requires immediate non-contrast CT to assess for SAH. The sudden
+                                onset is the key feature, not just the severity. If CT is negative but suspicion
+                                remains, LP or CTA should be considered based on timing and clinical context.</p>
                         </div>
                     </div>
                     <div class="nav-buttons">
@@ -2083,7 +2087,7 @@ $courseYear = '2025';
         }
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         function handleCourseCompletion() {

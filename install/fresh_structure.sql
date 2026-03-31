@@ -2490,7 +2490,7 @@ VALUES (
     'all',
     1,
     0,
-    1,
+    0,
     '2025-09-23 21:58:32',
     '2025-12-06 13:31:49'
   ),
@@ -2598,7 +2598,7 @@ VALUES (
     'all',
     1,
     0,
-    1,
+    0,
     '2025-09-23 21:58:32',
     '2025-12-06 13:31:49'
   ),
@@ -3156,7 +3156,7 @@ VALUES (
     'all',
     1,
     0,
-    1,
+    0,
     '2025-11-10 20:09:00',
     '2025-12-06 13:31:49'
   ),
@@ -3174,7 +3174,7 @@ VALUES (
     'all',
     1,
     0,
-    1,
+    0,
     '2025-11-10 20:09:00',
     '2025-12-06 13:31:49'
   ),
@@ -3192,7 +3192,7 @@ VALUES (
     'all',
     1,
     0,
-    1,
+    0,
     '2025-11-10 20:09:00',
     '2025-12-06 13:31:49'
   ),
@@ -3210,7 +3210,7 @@ VALUES (
     'all',
     0,
     0,
-    1,
+    0,
     '2025-12-05 03:30:34',
     '2025-12-06 13:31:49'
   ),
@@ -3231,6 +3231,60 @@ VALUES (
     1,
     '2025-12-07 13:59:11',
     '2025-12-07 13:59:11'
+  ),
+  (
+    49,
+    'Allergy and Anaphylaxis',
+    'Comprehensive guide to recognizing and managing Anaphylaxis, including Epinephrine administration.',
+    1,
+    'Emergency Medicine',
+    'beginner',
+    1,
+    0.00,
+    'USD',
+    'AllergyAnaphylaxis',
+    'free',
+    1,
+    0,
+    1,
+    '2026-03-30 00:00:00',
+    '2026-03-30 00:00:00'
+  ),
+  (
+    50,
+    'Burn Management',
+    'Comprehensive management of thermal, chemical, and electrical burns, including Parkland Formula and ABA referral criteria.',
+    1,
+    'Emergency Medicine',
+    'advanced',
+    3,
+    0.00,
+    'USD',
+    'BurnManagement',
+    'free',
+    1,
+    0,
+    1,
+    '2026-03-30 00:00:00',
+    '2026-03-30 00:00:00'
+  ),
+  (
+    51,
+    'Aortic Dissection',
+    'Critical assessment and rapid management of acute aortic dissection.',
+    1,
+    'Emergency Medicine',
+    'advanced',
+    2,
+    0.00,
+    'USD',
+    'AorticDissection',
+    'free',
+    1,
+    0,
+    1,
+    '2026-03-30 00:00:00',
+    '2026-03-30 00:00:00'
   );
 
 UPDATE `courses` SET `subscription_level` = 'free' WHERE `is_free` = 1;

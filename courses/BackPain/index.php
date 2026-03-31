@@ -23,7 +23,7 @@ $courseTitle = 'Back Pain Evaluation and Management';
 $courseSubtitle = 'Clinical Assessment & Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
-$courseYear = '2025';
+$courseYear = '2026';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -1043,7 +1043,7 @@ $courseYear = '2025';
                 <div class="space-y-4">
                     <div class="bg-blue-50 p-4 rounded-lg">
                         <h3 class="font-bold text-blue-800">Straight Leg Raise (SLR)</h3>
-                        <p>Positive if pain radiates below knee at <30°. Indicates nerve root compression.</p>
+                        <p>Positive if pain radiates below knee at &lt;30°. Indicates nerve root compression.</p>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg">
                         <h3 class="font-bold text-green-800">Crossed Straight Leg Raise</h3>
@@ -1104,7 +1104,7 @@ $courseYear = '2025';
 
                 <div class="mt-6 bg-yellow-50 p-4 rounded-lg border-l-4 border-yellow-500">
                     <h3 class="font-bold text-yellow-800 mb-2"><i class="fas fa-clock mr-2"></i>Timing Guidelines</h3>
-                    <p><strong>Acute Back Pain (<6 weeks):</strong> No imaging unless red flags present<br>
+                    <p><strong>Acute Back Pain (&lt;6 weeks):</strong> No imaging unless red flags present<br>
                                 <strong>Chronic Back Pain (>6 weeks):</strong> Consider imaging if symptoms persist
                                 despite conservative treatment</p>
                 </div>
@@ -1427,19 +1427,21 @@ $courseYear = '2025';
                 <h2 class="section-title">Key Guidelines Summary</h2>
                 <div class="space-y-4">
                     <div class="bg-blue-50 p-4 rounded-lg">
-                        <h3 class="font-bold text-blue-800">American College of Physicians (2017)</h3>
-                        <p>Recommends non-pharmacologic therapy first, then NSAIDs, then other medications. Opioids only
-                            for severe pain after other options exhausted.</p>
+                        <h3 class="font-bold text-blue-800">Current Conservative-Care Principles</h3>
+                        <p>Favor education, activity as tolerated, non-pharmacologic therapy, and NSAIDs or other
+                            nonopioid options first. Reserve opioids for carefully selected severe pain after other
+                            options have been weighed.</p>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg">
-                        <h3 class="font-bold text-green-800">American Pain Society (2009)</h3>
-                        <p>Emphasizes multimodal treatment approach including physical therapy, medications, and
-                            interventional procedures when appropriate.</p>
+                        <h3 class="font-bold text-green-800">Multimodal Management</h3>
+                        <p>Use a multimodal approach that can include physical therapy, medications, return-to-function
+                            planning, and selected interventional options when appropriate.</p>
                     </div>
                     <div class="bg-yellow-50 p-4 rounded-lg">
-                        <h3 class="font-bold text-yellow-800">American College of Radiology (2019)</h3>
-                        <p>Imaging not routinely recommended for acute low back pain. Consider MRI only if red flags
-                            present or symptoms persist beyond 6 weeks.</p>
+                        <h3 class="font-bold text-yellow-800">Imaging Guidance</h3>
+                        <p>Imaging is not routinely recommended for uncomplicated acute low back pain. Obtain MRI when
+                            red flags or progressive neurologic deficits are present, or after persistent symptoms despite
+                            appropriate conservative care.</p>
                     </div>
                 </div>
 
@@ -1540,12 +1542,12 @@ $courseYear = '2025';
                     <div class="bg-blue-50 p-4 rounded-lg text-center">
                         <i class="fas fa-chart-line text-3xl text-blue-600 mb-2"></i>
                         <h3 class="font-bold text-blue-800">Imaging Rate</h3>
-                        <p class="text-sm text-blue-700">Target: < 20% in first 6 weeks</p>
+                        <p class="text-sm text-blue-700">Target: &lt; 20% in first 6 weeks</p>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg text-center">
                         <i class="fas fa-pills text-3xl text-green-600 mb-2"></i>
                         <h3 class="font-bold text-green-800">Opioid Prescribing</h3>
-                        <p class="text-sm text-green-700">Target: < 10% for acute pain</p>
+                        <p class="text-sm text-green-700">Target: &lt; 10% for acute pain</p>
                     </div>
                     <div class="bg-purple-50 p-4 rounded-lg text-center">
                         <i class="fas fa-user-check text-3xl text-purple-600 mb-2"></i>
@@ -1709,8 +1711,8 @@ $courseYear = '2025';
                     <h4>Correct! Provide education, recommend NSAIDs, and arrange follow-up in 2 weeks</h4>
                     <p>Correct. This patient has mechanical low back pain without red flags. First-line treatment is
                         NSAIDs (ibuprofen 600-800mg TID) with acetaminophen as adjunct. Avoid opioids for acute pain.
-                        Education about staying active and gradual return to work is essential. Follow ACP guidelines
-                        (2017) - no imaging needed for first 6 weeks.</p>
+                        Education about staying active and gradual return to work is essential. No imaging is needed in
+                        the first 6 weeks unless red flags or progressive neurologic findings are present.</p>
                 </div>
                 <div class="flex justify-between mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1755,7 +1757,7 @@ $courseYear = '2025';
                     <h4>Correct! Cauda equina syndrome - immediate MRI and surgical consult</h4>
                     <p>Correct. This patient has multiple red flags: age >65, osteoporosis, fall mechanism, bilateral
                         leg weakness, and urinary retention. These strongly suggest cauda equina syndrome requiring
-                        emergent MRI and neurosurgical evaluation. CES has a surgical window of 24-48 hours. Saddle
+                        emergent MRI and urgent neurosurgical evaluation. Decompression should not be delayed when CES is suspected. Saddle
                         anesthesia, bowel/bladder dysfunction, and progressive neurology are classic CES findings.</p>
                 </div>
                 <div class="flex justify-between mt-8">
@@ -1801,8 +1803,9 @@ $courseYear = '2025';
                     <h4>Correct! NSAIDs (ibuprofen 600mg TID), acetaminophen, education about staying active</h4>
                     <p>Correct. This patient has acute radiculopathy without red flags. NSAIDs are first-line (ibuprofen
                         600-800mg TID). Acetaminophen can be added. Educate patients to stay active rather than bed
-                        rest. No imaging needed in first 6 weeks per ACP guidelines. Avoid opioids as first-line due to
-                        dependency risk. Muscle relaxants have limited benefit and more side effects than NSAIDs.</p>
+                        rest. No imaging is needed in the first 6 weeks unless red flags or progressive neurologic
+                        findings develop. Avoid opioids as first-line due to dependency risk. Muscle relaxants have
+                        limited benefit and more side effects than NSAIDs.</p>
                 </div>
                 <div class="flex justify-between mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -2045,7 +2048,7 @@ $courseYear = '2025';
         }
 
         function showCopyrightInfo() {
-            alert('© 2025 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2025.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         // Initialize course on page load

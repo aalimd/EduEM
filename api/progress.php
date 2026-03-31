@@ -34,6 +34,12 @@ try {
     }
 
     $user = getCurrentUser();
+    $studentOnlyActions = ['get_progress', 'update_progress', 'mark_completed', 'get_user_progress'];
+    if (in_array($action, $studentOnlyActions, true) && (!$user || strtolower((string) ($user['role'] ?? '')) !== 'student')) {
+        http_response_code($user ? 403 : 401);
+        echo json_encode(['success' => false, 'message' => 'Student access required']);
+        exit;
+    }
     $hasCourseAccess = static function ($userId, $courseId) {
         return function_exists('hasAccessToCourse') && hasAccessToCourse((int) $userId, (int) $courseId);
     };
@@ -105,11 +111,13 @@ try {
         case 'update_progress':
             // Update progress for a lesson
             $courseId = (int) ($_POST['course_id'] ?? 0);
-            $lessonId = $_POST['lesson_id'] ?? '';
-            $lessonTitle = $_POST['lesson_title'] ?? '';
+            $lessonId = trim((string) ($_POST['lesson_id'] ?? ''));
+            $lessonTitle = trim((string) ($_POST['lesson_title'] ?? ''));
 
             if ($courseId <= 0) {
                 $response = ['success' => false, 'message' => 'Invalid course ID'];
+            } elseif ($lessonId === '') {
+                $response = ['success' => false, 'message' => 'Invalid lesson ID'];
             } elseif (!$hasCourseAccess((int) ($user['id'] ?? 0), $courseId)) {
                 $response = ['success' => false, 'message' => 'Active subscription required for this course'];
             } else {
@@ -123,23 +131,64 @@ try {
                 if (!$enrollment) {
                     $response = ['success' => false, 'message' => 'Not enrolled in this course'];
                 } else {
-                    // Update or insert progress record
-                    $stmt = $db->prepare("
-                        INSERT INTO progress (enrollment_id, student_id, course_id, lesson_id, lesson_title, status, last_accessed)
-                        VALUES (?, ?, ?, ?, ?, 'in_progress', NOW())
-                        ON DUPLICATE KEY UPDATE
-                            last_accessed = NOW(),
-                            lesson_title = VALUES(lesson_title)
-                    ");
-                    $result = $stmt->execute([$enrollment['id'], $user['id'], $courseId, $lessonId, $lessonTitle]);
+                    try {
+                        $db->beginTransaction();
 
-                    if ($result) {
+                        $lockStmt = $db->prepare("
+                            SELECT id
+                            FROM enrollments
+                            WHERE id = ? AND student_id = ? AND course_id = ?
+                            LIMIT 1
+                            FOR UPDATE
+                        ");
+                        $lockStmt->execute([$enrollment['id'], $user['id'], $courseId]);
+                        if (!$lockStmt->fetchColumn()) {
+                            throw new Exception('Enrollment lock failed');
+                        }
+
+                        $stmt = $db->prepare("
+                            SELECT id
+                            FROM progress
+                            WHERE enrollment_id = ? AND lesson_id = ?
+                            ORDER BY id DESC
+                            LIMIT 1
+                            FOR UPDATE
+                        ");
+                        $stmt->execute([$enrollment['id'], $lessonId]);
+                        $existingProgress = $stmt->fetch(PDO::FETCH_ASSOC);
+
+                        if ($existingProgress) {
+                            $stmt = $db->prepare("
+                                UPDATE progress
+                                SET lesson_title = COALESCE(NULLIF(?, ''), lesson_title),
+                                    last_accessed = NOW(),
+                                    status = CASE WHEN status = 'completed' THEN status ELSE 'in_progress' END
+                                WHERE id = ?
+                            ");
+                            $result = $stmt->execute([$lessonTitle, $existingProgress['id']]);
+                        } else {
+                            $stmt = $db->prepare("
+                                INSERT INTO progress (enrollment_id, student_id, course_id, lesson_id, lesson_title, status, last_accessed)
+                                VALUES (?, ?, ?, ?, ?, 'in_progress', NOW())
+                            ");
+                            $result = $stmt->execute([$enrollment['id'], $user['id'], $courseId, $lessonId, $lessonTitle]);
+                        }
+
+                        if (!$result) {
+                            throw new Exception('Failed to persist progress row');
+                        }
+
+                        $db->commit();
                         $response = [
                             'success' => true,
                             'message' => 'Progress updated successfully',
                             'enrollment_id' => $enrollment['id']
                         ];
-                    } else {
+                    } catch (Exception $e) {
+                        if ($db->inTransaction()) {
+                            $db->rollBack();
+                        }
+                        error_log('Progress update failed: ' . $e->getMessage());
                         $response = ['success' => false, 'message' => 'Failed to update progress'];
                     }
                 }
