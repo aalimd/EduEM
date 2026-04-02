@@ -1046,7 +1046,7 @@ $courseYear = '2026';
                 document.documentElement.classList.add('dark-mode');
             }
         })();
-        let totalSlides = 25; // Will be updated when DOM loads
+        let totalSlides = 29; // Will be updated when DOM loads
         let slides; // Will be populated when DOM loads
 
         // Keyboard Navigation
@@ -2258,9 +2258,202 @@ $courseYear = '2026';
     </div>
 
     <!-- =====================================================
-         SLIDE 20: SUMMARY
+         SLIDE 20: DYSSYNCHRONY
          ===================================================== -->
     <div class="slide" id="slide20">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-link-slash"></i> Patient-Ventilator Dyssynchrony</h1>
+                <p>Recognizing the Mismatch Early</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">When the Machine and Patient Are Fighting</h2>
+
+                <p class="mb-6" style="font-size: 1.05rem; color: var(--gray-700); line-height: 1.8;">
+                    Dyssynchrony increases work of breathing, worsens agitation, and can impair oxygenation or ventilation.
+                    Common patterns include trigger delay, double triggering, flow starvation, and ineffective efforts.
+                    The bedside algorithm is simple: look at the patient, inspect the waveform, identify the pattern, then
+                    adjust trigger, inspiratory flow, tidal volume, or sedation based on the actual mechanism.
+                </p>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 style="font-weight: 700; color: var(--primary-dark); margin-bottom: 1rem;">
+                            <i class="fas fa-chart-line" style="color: var(--primary);"></i> Common Patterns
+                        </h3>
+                        <ul class="space-y-3" style="list-style: none; padding: 0;">
+                            <li>• Delayed triggering from weak effort or insensitive trigger</li>
+                            <li>• Double triggering from high drive and low delivered support</li>
+                            <li>• Flow starvation from inadequate inspiratory flow</li>
+                            <li>• Auto-PEEP causing ineffective efforts</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h3 style="font-weight: 700; color: var(--secondary-dark); margin-bottom: 1rem;">
+                            <i class="fas fa-diagram-project" style="color: var(--secondary);"></i> Response Algorithm
+                        </h3>
+                        <p style="margin-bottom: 0.75rem;">Patient distress -> inspect pressure/flow waveform -> identify
+                            mismatch -> adjust ventilator setting -> reassess comfort, gas exchange, and waveforms.</p>
+                        <p style="margin: 0;">The answer is not always "more sedation." Fix the ventilator problem when the
+                            ventilator is the problem.</p>
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
+                        <i class="fas fa-gem" style="color: var(--warning);"></i> Clinical Pearl
+                    </h4>
+                    <p style="margin: 0;">If the waveform and the patient look uncomfortable, believe both. Visual mismatch
+                        often appears before the blood gas worsens.</p>
+                </div>
+
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()">
+                        <i class="fas fa-arrow-left"></i> Previous
+                    </button>
+                    <button class="btn btn-primary" data-on-click="nextSlide()">
+                        Next <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================
+         SLIDE 21: RESCUE OXYGENATION
+         ===================================================== -->
+    <div class="slide" id="slide21">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-life-ring"></i> Rescue Oxygenation Strategies</h1>
+                <p>What to Do When Hypoxemia Persists</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Escalation Beyond Basic Settings</h2>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 style="font-weight: 700; color: var(--primary-dark); margin-bottom: 1rem;">
+                            <i class="fas fa-lungs" style="color: var(--primary);"></i> Rescue Options
+                        </h3>
+                        <ul class="space-y-3" style="list-style: none; padding: 0;">
+                            <li>• Recruit carefully with appropriate PEEP strategy</li>
+                            <li>• Prone positioning in moderate to severe ARDS</li>
+                            <li>• Neuromuscular blockade in selected severe dyssynchrony</li>
+                            <li>• Consider inhaled pulmonary vasodilators or ECMO consultation when needed</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h3 style="font-weight: 700; color: var(--secondary-dark); margin-bottom: 1rem;">
+                            <i class="fas fa-table" style="color: var(--secondary);"></i> Rescue Table
+                        </h3>
+                        <table style="width:100%; border-collapse: collapse;">
+                            <tbody>
+                                <tr>
+                                    <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;"><strong>Step 1</strong></td>
+                                    <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Check tube, circuit, secretions, pneumothorax</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;"><strong>Step 2</strong></td>
+                                    <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Optimize FiO2, PEEP, and lung-protective settings</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:0.75rem;"><strong>Step 3</strong></td>
+                                    <td style="padding:0.75rem;">Escalate to prone or rescue therapy if oxygenation remains critical</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="highlight-box success mt-6">
+                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
+                        <i class="fas fa-check-double" style="color: var(--success);"></i> Key Principle
+                    </h4>
+                    <p style="margin: 0;">Rescue oxygenation should be structured, not panicked. Diagnose the reason for
+                        hypoxemia before stacking interventions blindly.</p>
+                </div>
+
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()">
+                        <i class="fas fa-arrow-left"></i> Previous
+                    </button>
+                    <button class="btn btn-primary" data-on-click="nextSlide()">
+                        Next <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================
+         SLIDE 22: EXTUBATION FAILURE
+         ===================================================== -->
+    <div class="slide" id="slide22">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-door-open"></i> Extubation Failure Prevention</h1>
+                <p>Planning Beyond the Breathing Trial</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">A Successful SBT Is Not the Whole Story</h2>
+
+                <p class="mb-6" style="font-size: 1.05rem; color: var(--gray-700); line-height: 1.8;">
+                    Extubation readiness includes more than passing an SBT. The patient needs manageable secretions,
+                    adequate cough, stable hemodynamics, appropriate mental status, and a realistic plan for post-extubation
+                    support. High-risk patients may benefit from prophylactic NIV or high-flow nasal oxygen after tube
+                    removal.
+                </p>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 style="font-weight: 700; color: var(--primary-dark); margin-bottom: 1rem;">
+                            <i class="fas fa-clipboard-list" style="color: var(--primary);"></i> Readiness Checklist
+                        </h3>
+                        <ul class="space-y-3" style="list-style: none; padding: 0;">
+                            <li>• Awake enough to protect the airway</li>
+                            <li>• Effective cough and secretion clearance</li>
+                            <li>• Acceptable oxygenation on modest support</li>
+                            <li>• No major plan for immediate procedure or transport instability</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h3 style="font-weight: 700; color: var(--secondary-dark); margin-bottom: 1rem;">
+                            <i class="fas fa-triangle-exclamation" style="color: var(--secondary);"></i> Failure Risks
+                        </h3>
+                        <ul class="space-y-3" style="list-style: none; padding: 0;">
+                            <li>• Weak cough or copious secretions</li>
+                            <li>• Delirium or reduced airway protection</li>
+                            <li>• Cardiac failure or high work of breathing</li>
+                            <li>• No post-extubation support strategy</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
+                        <i class="fas fa-star" style="color: var(--warning);"></i> Clinical Pearl
+                    </h4>
+                    <p style="margin: 0;">Extubation is a planned transition, not merely tube removal. Think about the next
+                        six hours, not just the next six breaths.</p>
+                </div>
+
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()">
+                        <i class="fas fa-arrow-left"></i> Previous
+                    </button>
+                    <button class="btn btn-primary" data-on-click="nextSlide()">
+                        Next <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================
+         SLIDE 23: SUMMARY
+         ===================================================== -->
+    <div class="slide" id="slide23">
         <div class="container">
             <div class="header">
                 <h1><i class="fas fa-clipboard-list"></i> Course Summary</h1>
@@ -2318,7 +2511,7 @@ $courseYear = '2026';
     <?php
     $quizTitles = ['Question 1 of 5', 'Question 2 of 5', 'Question 3 of 5', 'Question 4 of 5', 'Final Question'];
     for ($q = 1; $q <= 5; $q++):
-        $slideNum = 20 + $q;
+        $slideNum = 23 + $q;
         ?>
         <div class="slide" id="slide<?php echo $slideNum; ?>">
             <div class="container">
@@ -2507,8 +2700,8 @@ $courseYear = '2026';
     <?php endfor; ?>
 
     <!-- Complete Button -->
-    <!-- Slide 26: Completion -->
-    <div class="slide" id="slide26">
+    <!-- Slide 29: Completion -->
+    <div class="slide" id="slide29">
         <div class="container">
             <div class="header">
                 <h1>Course Completed!</h1>
@@ -2566,7 +2759,14 @@ $courseYear = '2026';
         // currentSlide is initialized here, accessing global slides and totalSlides defined in the head
         let currentSlide = 1;
 
-        // Quiz Answers - CUSTOMIZE THESE
+        const quizData = [
+            { q: 1, answer: 'B' },
+            { q: 2, answer: 'A' },
+            { q: 3, answer: 'C' },
+            { q: 4, answer: 'B' },
+            { q: 5, answer: 'A' }
+        ];
+
         const quizAnswers = { 1: 'B', 2: 'A', 3: 'C', 4: 'B', 5: 'A' };
 
         function showSlide(n) {

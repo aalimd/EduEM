@@ -14,12 +14,16 @@ if ($isLocal) {
     define('DB_USER', EnvLoader::get('LOCAL_DB_USER', EnvLoader::get('DB_USER', 'root')));
     define('DB_PASS', EnvLoader::get('LOCAL_DB_PASS', EnvLoader::get('DB_PASS', '')));
     define('DB_NAME', EnvLoader::get('LOCAL_DB_NAME', EnvLoader::get('DB_NAME', 'edu_platform_local')));
+    define('DB_PORT', (string) EnvLoader::get('LOCAL_DB_PORT', EnvLoader::get('DB_PORT', '3306')));
+    define('DB_SOCKET', (string) EnvLoader::get('LOCAL_DB_SOCKET', EnvLoader::get('DB_SOCKET', '/Applications/XAMPP/xamppfiles/var/mysql/mysql.sock')));
 } else {
     // Production/Hostinger environment
     define('DB_HOST', EnvLoader::get('HOSTINGER_DB_HOST', EnvLoader::get('DB_HOST', 'localhost')));
     define('DB_USER', EnvLoader::get('HOSTINGER_DB_USER', EnvLoader::get('DB_USER')));
     define('DB_PASS', EnvLoader::get('HOSTINGER_DB_PASS', EnvLoader::get('DB_PASS', '')));
     define('DB_NAME', EnvLoader::get('HOSTINGER_DB_NAME', EnvLoader::get('DB_NAME')));
+    define('DB_PORT', (string) EnvLoader::get('HOSTINGER_DB_PORT', EnvLoader::get('DB_PORT', '3306')));
+    define('DB_SOCKET', (string) EnvLoader::get('HOSTINGER_DB_SOCKET', EnvLoader::get('DB_SOCKET', '')));
 
     // Validate that all required database credentials are set
     if (!DB_HOST || !DB_USER || DB_PASS === null || !DB_NAME) {
@@ -42,6 +46,7 @@ function getDB()
     static $pdo = null;
 
     if ($pdo === null) {
+        $isLocal = EnvLoader::isLocal();
         $isHostinger = EnvLoader::isHostinger();
 
         try {
@@ -69,8 +74,35 @@ function getDB()
             // Log the primary error
             error_log("Primary database connection failed: " . $e->getMessage());
 
-            // Try alternative hosts only on Hostinger
-            if ($isHostinger) {
+            // Local XAMPP often uses a socket outside the default PDO path.
+            if ($isLocal) {
+                $localAttempts = [];
+
+                if (DB_SOCKET !== '') {
+                    $localAttempts[] = "mysql:unix_socket=" . DB_SOCKET . ";dbname=" . DB_NAME . ";charset=utf8mb4";
+                }
+                $localAttempts[] = "mysql:host=127.0.0.1;port=" . DB_PORT . ";dbname=" . DB_NAME . ";charset=utf8mb4";
+                $localAttempts[] = "mysql:host=localhost;port=" . DB_PORT . ";dbname=" . DB_NAME . ";charset=utf8mb4";
+
+                foreach (array_unique($localAttempts) as $attemptDsn) {
+                    try {
+                        if (EnvLoader::isDebug()) {
+                            error_log("Trying local fallback DSN: {$attemptDsn}");
+                        }
+                        $pdo = new PDO($attemptDsn, DB_USER, DB_PASS, $options);
+                        error_log("Database connected using local fallback DSN");
+                        break;
+                    } catch (PDOException $e2) {
+                        if (EnvLoader::isDebug()) {
+                            error_log("Local fallback failed: " . $e2->getMessage());
+                        }
+                        continue;
+                    }
+                }
+            }
+
+            // Try alternative hosts on Hostinger
+            if ($pdo === null && $isHostinger) {
                 $alternativeHosts = ['127.0.0.1', 'mysql', DB_HOST . '.hostinger.com'];
 
                 foreach ($alternativeHosts as $altHost) {

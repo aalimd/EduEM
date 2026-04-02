@@ -7,7 +7,7 @@
     currentSlide: 1,
     totalSlides: 0,
     slides: [],
-    quizAnswers: { 1: 'A', 2: 'B', 3: 'C', 4: 'A', 5: 'B' },
+    fallbackQuizAnswers: { 1: 'A', 2: 'B', 3: 'C', 4: 'D', 5: 'A' },
   };
 
   function updateProgress() {
@@ -39,12 +39,18 @@
     showSlide(state.currentSlide - 1);
   }
 
+  function getCorrectAnswer(qNum) {
+    const container = document.getElementById(`quiz${qNum}-options`);
+    return container?.getAttribute('data-correct-answer') || state.fallbackQuizAnswers[qNum] || '';
+  }
+
   function selectOption(qNum, answer, el) {
     const container = document.getElementById(`quiz${qNum}-options`);
     const feedbackDiv = document.getElementById(`quizFeedback${qNum}`);
     const explanationDiv = document.getElementById(`quiz${qNum}-explanation`);
     if (!container) return;
 
+    const correctAnswer = getCorrectAnswer(qNum);
     const options = container.querySelectorAll('.quiz-option');
 
     options.forEach((opt) => {
@@ -53,15 +59,15 @@
 
     el.classList.add('selected');
 
-    const isCorrect = answer === state.quizAnswers[qNum];
+    const isCorrect = answer === correctAnswer;
 
     if (feedbackDiv) {
       if (isCorrect) {
         feedbackDiv.innerHTML =
-          '<div class="highlight-box success"><h4><i class="fas fa-check-circle"></i> Correct!</h4><p>Well done! Your answer is correct.</p></div>';
+          '<div class="highlight-box success"><h4><i class="fas fa-check-circle"></i> Correct!</h4><p>Good template behavior: correct answers should reinforce the highest-yield point, not random trivia.</p></div>';
       } else {
         feedbackDiv.innerHTML =
-          '<div class="highlight-box" style="background-color: #fee; border-left: 4px solid var(--danger);"><h4><i class="fas fa-times-circle"></i> Incorrect</h4><p>That\\\'s not the correct answer. The correct answer is highlighted below.</p></div>';
+          '<div class="highlight-box" style="background-color: #fee; border-left: 4px solid var(--danger);"><h4><i class="fas fa-times-circle"></i> Incorrect</h4><p>The correct answer is highlighted below. Make sure the explanation teaches the learner something clinically useful.</p></div>';
       }
       feedbackDiv.style.display = 'block';
     }
@@ -71,7 +77,7 @@
     } else {
       el.classList.add('incorrect');
       options.forEach((opt) => {
-        if (opt.getAttribute('data-answer') === state.quizAnswers[qNum]) {
+        if (opt.getAttribute('data-answer') === correctAnswer) {
           opt.classList.add('correct');
         }
       });
@@ -93,14 +99,14 @@
   function showCopyrightInfo() {
     const authorName = getMeta('course-author') || 'Emergency Medicine Education';
     const year = getMeta('course-year') || new Date().getFullYear();
-    alert(`© ${year} ${authorName}\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nReferences and guidelines cited are current as of ${year}.`);
+    alert(`© ${year} ${authorName}\n\nThis is an internal authoring scaffold.\n\nCopy it into a real course directory before publishing.`);
   }
 
   function handleCourseCompletion() {
     const courseId = parseInt(getMeta('course-id') || '0', 10);
     const csrfToken = getMeta('csrf-token');
     if (!courseId || !csrfToken) {
-      alert('Missing course info. Please refresh the page.');
+      alert('Template review finished. Publish from a copied real course directory, not from StandardTemplate.');
       return;
     }
     if (typeof window.markCourseAsCompleted === 'function') {
@@ -183,4 +189,3 @@
     init();
   }
 })();
-

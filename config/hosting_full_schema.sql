@@ -3277,6 +3277,24 @@ VALUES (
     1,
     '2026-03-30 00:00:00',
     '2026-03-30 00:00:00'
+  ),
+  (
+    52,
+    'Acute Coronary Syndrome',
+    'Recognition, risk stratification, and early emergency management of acute coronary syndrome.',
+    1,
+    'Emergency Medicine',
+    'advanced',
+    3,
+    0.00,
+    'USD',
+    'AcuteCoronarySyndrome',
+    'free',
+    1,
+    0,
+    1,
+    '2026-04-01 00:00:00',
+    '2026-04-01 00:00:00'
   );
 
 UPDATE `courses` SET `subscription_level` = 'free' WHERE `is_free` = 1;

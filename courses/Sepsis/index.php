@@ -2132,7 +2132,42 @@ $courseYear = '2026';
                     <p>This course reflects current SCCM adult sepsis recommendations accessed on March 30, 2026, plus
                         the 2021 adult guideline paper.</p>
                 </div>
-                <div class="nav-buttons">
+                                <div class="card mt-4">
+                    <h4 class="font-bold mb-3"><i class="fas fa-diagram-project"></i> Clinical algorithm table</h4>
+                    <table style="width:100%; border-collapse: collapse;">
+                        <tbody>
+                            <tr>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>Suspected sepsis with organ dysfunction</strong></td>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Obtain cultures promptly but do not delay antibiotics</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>Hypotension or lactate elevation</strong></td>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Start fluids and reassess for vasopressors early</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>Persistent instability</strong></td>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Search aggressively for source control and perfusion failure</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table style="width:100%; border-collapse: collapse; margin-top: 1rem;">
+                        <tbody>
+                            <tr>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>red flag criteria</strong></td>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Escalate imaging, consultation, or resuscitation when the bedside picture suggests immediate risk.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table style="width:100%; border-collapse: collapse; margin-top: 1rem;">
+                        <tbody>
+                            <tr>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>reassessment table</strong></td>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Repeat vitals, focused exam, and response to therapy before final disposition.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+<div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                         Previous</button>
                     <button class="btn" data-on-click="showSlide(1)">Restart Course <i class="fas fa-redo"></i></button>

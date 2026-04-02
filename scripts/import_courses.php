@@ -81,14 +81,15 @@ try {
 (48, 'Hypertension Management', 'The \"Silent Killer\": Comprehensive guide to diagnosis and management of hypertension (ACC/AHA Guidelines).', 1, NULL, 'beginner', NULL, 0.00, 'USD', 'Hypertension', 'all', 1, 0, 1, '2025-12-07 13:59:11', '2025-12-07 13:59:11'),
 (49, 'Allergy and Anaphylaxis', 'Comprehensive guide to recognizing and managing Anaphylaxis, including Epinephrine administration.', 1, 'Emergency Medicine', 'beginner', 1, 0.00, 'USD', 'AllergyAnaphylaxis', 'free', 1, 0, 1, '2026-03-30 00:00:00', '2026-03-30 00:00:00'),
 (50, 'Burn Management', 'Comprehensive management of thermal, chemical, and electrical burns, including Parkland Formula and ABA referral criteria.', 1, 'Emergency Medicine', 'advanced', 3, 0.00, 'USD', 'BurnManagement', 'free', 1, 0, 1, '2026-03-30 00:00:00', '2026-03-30 00:00:00'),
-(51, 'Aortic Dissection', 'Critical assessment and rapid management of acute aortic dissection.', 1, 'Emergency Medicine', 'advanced', 2, 0.00, 'USD', 'AorticDissection', 'free', 1, 0, 1, '2026-03-30 00:00:00', '2026-03-30 00:00:00');";
+(51, 'Aortic Dissection', 'Critical assessment and rapid management of acute aortic dissection.', 1, 'Emergency Medicine', 'advanced', 2, 0.00, 'USD', 'AorticDissection', 'free', 1, 0, 1, '2026-03-30 00:00:00', '2026-03-30 00:00:00'),
+(52, 'Acute Coronary Syndrome', 'Recognition, risk stratification, and early emergency management of acute coronary syndrome.', 1, 'Emergency Medicine', 'advanced', 3, 0.00, 'USD', 'AcuteCoronarySyndrome', 'free', 1, 0, 1, '2026-04-01 00:00:00', '2026-04-01 00:00:00');";
 
         $db->exec($sql);
         echo '<p style="color: green;">✅ <strong>SUCCESS!</strong> Imported ' . $db->query("SELECT COUNT(*) FROM courses")->fetchColumn() . ' courses.</p>';
 
         // Fix Auto Increment
-        $db->exec("ALTER TABLE courses AUTO_INCREMENT = 52");
-        echo '<p>✅ AUTO_INCREMENT reset to 52.</p>';
+        $db->exec("ALTER TABLE courses AUTO_INCREMENT = 53");
+        echo '<p>✅ AUTO_INCREMENT reset to 53.</p>';
     }
 
     echo '<hr>';

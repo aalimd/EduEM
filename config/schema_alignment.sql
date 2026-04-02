@@ -169,6 +169,33 @@ WHERE NOT EXISTS (
   SELECT 1 FROM `courses` WHERE `directory_name` = 'AorticDissection'
 );
 
+INSERT INTO `courses` (
+  `title`, `description`, `instructor_id`, `category`, `category_id`,
+  `level`, `duration_hours`, `price`, `currency`, `directory_name`,
+  `subscription_level`, `is_free`, `course_order`, `is_active`, `created_at`, `updated_at`
+)
+SELECT
+  'Acute Coronary Syndrome',
+  'Recognition, risk stratification, and early emergency management of acute coronary syndrome.',
+  1,
+  'Emergency Medicine',
+  COALESCE((SELECT `id` FROM `categories` WHERE `name` = 'Emergency Medicine' LIMIT 1), 1),
+  'advanced',
+  3,
+  0.00,
+  'USD',
+  'AcuteCoronarySyndrome',
+  'free',
+  1,
+  0,
+  1,
+  NOW(),
+  NOW()
+FROM DUAL
+WHERE NOT EXISTS (
+  SELECT 1 FROM `courses` WHERE `directory_name` = 'AcuteCoronarySyndrome'
+);
+
 -- Payment methods: admin UI and payment flow both support "manual".
 ALTER TABLE `payment_methods`
   MODIFY COLUMN `provider` ENUM('stripe', 'paypal', 'bank_transfer', 'manual', 'cash', 'other') NOT NULL DEFAULT 'other';

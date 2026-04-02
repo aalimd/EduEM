@@ -2031,7 +2031,42 @@ $courseYear = '2026';
                     <p>This course is based on current evidence-based guidelines and best practices in emergency
                         medicine.</p>
                 </div>
-                <div class="nav-buttons">
+                                <div class="card mt-4">
+                    <h4 class="font-bold mb-3"><i class="fas fa-diagram-project"></i> Clinical algorithm table</h4>
+                    <table style="width:100%; border-collapse: collapse;">
+                        <tbody>
+                            <tr>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>Ischemic ECG or unstable vitals</strong></td>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Activate ACS pathway and escalate immediately</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>Dissection, PE, or alternate killer suspected</strong></td>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Pause reflex anticoagulation and redirect the workup</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>Low-risk serial negative testing</strong></td>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Use structured observation or documented follow-up plan</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table style="width:100%; border-collapse: collapse; margin-top: 1rem;">
+                        <tbody>
+                            <tr>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>red flag criteria</strong></td>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Escalate imaging, consultation, or resuscitation when the bedside picture suggests immediate risk.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table style="width:100%; border-collapse: collapse; margin-top: 1rem;">
+                        <tbody>
+                            <tr>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>reassessment table</strong></td>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Repeat vitals, focused exam, and response to therapy before final disposition.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+<div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                         Previous</button>
                     <button class="btn" data-on-click="resetPresentation()">Restart Course <i

@@ -1176,10 +1176,17 @@ $courseYear = '2026';
 <body data-on-contextmenu="return false;">
     <script nonce="<?php echo $cspNonce; ?>">
         const CURRENT_COURSE_ID = <?php echo $courseId; ?>;
-        let totalSlides = 25; // Will be updated when DOM loads
+        let totalSlides = 29; // Will be updated when DOM loads
         let slides = []; // Will be populated when DOM loads
 
-        // Quiz Answers - CUSTOMIZE THESE
+        const quizData = [
+            { q: 1, answer: 'B' },
+            { q: 2, answer: 'C' },
+            { q: 3, answer: 'B' },
+            { q: 4, answer: 'A' },
+            { q: 5, answer: 'D' }
+        ];
+
         const quizAnswers = {
             1: 'B', 2: 'C', 3: 'B', 4: 'A', 5: 'D'
         }
@@ -2817,10 +2824,163 @@ $courseYear = '2026';
             </div>
         </div>
     </div>
-    <!--=====================================================SLIDE
-                                                                            20:
-                                                                            SUMMARY=====================================================-->
     <div class="slide" id="slide20">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-wave-square"></i>Hemodynamic Trends</h1>
+                <p>Recognizing Early Shock Patterns</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Trend Data Beats Isolated Numbers</h2>
+                <p class="mb-6" style="font-size: 1.05rem; color: var(--gray-700); line-height: 1.8;">
+                    A single "normal" blood pressure can hide early compensated shock. Monitor the direction of travel:
+                    rising heart rate, narrowing pulse pressure, falling urine output, worsening capillary refill, and
+                    climbing lactate all matter even before severe hypotension develops. Good monitoring practice turns
+                    scattered numbers into a resuscitation algorithm.
+                </p>
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 class="mon-card-title">
+                            <i class="fas fa-chart-line" style="color: var(--primary);"></i>Trend Markers
+                        </h3>
+                        <ul class="space-y-3" style="list-style: none; padding: 0;">
+                            <li>• Heart rate trend and rhythm stability</li>
+                            <li>• MAP below target or drifting downward</li>
+                            <li>• Urine output below 0.5 mL/kg/hour</li>
+                            <li>• SpO2 and EtCO2 changes after interventions</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h3 class="mon-card-title-secondary">
+                            <i class="fas fa-table" style="color: var(--secondary);"></i>Shock Table
+                        </h3>
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tbody>
+                                <tr>
+                                    <td style="padding: 0.75rem; border-bottom: 1px solid #e5e7eb;"><strong>Early</strong></td>
+                                    <td style="padding: 0.75rem; border-bottom: 1px solid #e5e7eb;">Tachycardia, cool skin, anxiety</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 0.75rem; border-bottom: 1px solid #e5e7eb;"><strong>Progressive</strong></td>
+                                    <td style="padding: 0.75rem; border-bottom: 1px solid #e5e7eb;">MAP fall, oliguria, altered mentation</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 0.75rem;"><strong>Late</strong></td>
+                                    <td style="padding: 0.75rem;">Severe hypotension, rising lactate, multiorgan failure</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="highlight-box success mt-6">
+                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
+                        <i class="fas fa-gem"></i>Clinical Pearl
+                    </h4>
+                    <p style="margin: 0;">A monitor should trigger bedside reassessment, not replace it. If the trend looks
+                        worse, touch the patient and reassess perfusion immediately.</p>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>Previous
+                    </button><button class="btn btn-primary" data-on-click="nextSlide()">Next
+                        <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide" id="slide21">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-sliders-h"></i>Artifact Recognition</h1>
+                <p>Troubleshooting Before You Overtreat</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Fix the Signal Before Acting on It</h2>
+                <p class="mb-6" style="font-size: 1.05rem; color: var(--gray-700); line-height: 1.8;">
+                    Motion artifact, poor perfusion, loose leads, damped arterial lines, and obstructed capnography
+                    sampling can create alarming numbers that are not true physiology. The safest monitoring workflow is a
+                    verification checklist: assess the patient, inspect the waveform, inspect the hardware, then repeat the
+                    value before escalating treatment.
+                </p>
+                <div class="grid-3">
+                    <div class="card">
+                        <h3 class="mon-card-title"><i class="fas fa-heartbeat" style="color: var(--primary);"></i>ECG</h3>
+                        <p>Loose leads and tremor can mimic tachyarrhythmia.</p>
+                    </div>
+                    <div class="card">
+                        <h3 class="mon-card-title-secondary"><i class="fas fa-lungs" style="color: var(--secondary);"></i>SpO2</h3>
+                        <p>Poor perfusion or motion can falsely lower saturation.</p>
+                    </div>
+                    <div class="card">
+                        <h3 class="mon-card-title-accent"><i class="fas fa-wind" style="color: var(--accent);"></i>EtCO2</h3>
+                        <p>Disconnections, secretions, and low flow distort the waveform.</p>
+                    </div>
+                </div>
+                <div class="highlight-box mt-6">
+                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
+                        <i class="fas fa-diagram-project" style="color: var(--warning);"></i>Troubleshooting Algorithm
+                    </h4>
+                    <p style="margin: 0;">Unexpected value -> check patient -> inspect waveform quality -> inspect device and
+                        tubing/leads -> repeat measurement -> compare with another modality if uncertainty remains.</p>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>Previous
+                    </button><button class="btn btn-primary" data-on-click="nextSlide()">Next
+                        <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide" id="slide22">
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-triangle-exclamation"></i>Escalation Triggers</h1>
+                <p>When Monitoring Changes Need Immediate Action</p>
+            </div>
+            <div class="content">
+                <h2 class="section-title">Rapid Response Decision Points</h2>
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 class="mon-card-title">
+                            <i class="fas fa-bell" style="color: var(--primary);"></i>Call for Help When
+                        </h3>
+                        <ul class="space-y-3" style="list-style: none; padding: 0;">
+                            <li>• SpO2 falls despite oxygen escalation</li>
+                            <li>• MAP remains low after initial resuscitation</li>
+                            <li>• New dysrhythmia causes symptoms or poor perfusion</li>
+                            <li>• EtCO2 suddenly drops in an intubated patient</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h3 class="mon-card-title-secondary">
+                            <i class="fas fa-clipboard-check" style="color: var(--secondary);"></i>Immediate Actions
+                        </h3>
+                        <ul class="space-y-3" style="list-style: none; padding: 0;">
+                            <li>• Go to bedside and reassess ABCs</li>
+                            <li>• Verify equipment and waveform quality</li>
+                            <li>• Repeat vitals and glucose if relevant</li>
+                            <li>• Communicate the change using a concise update</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="highlight-box success mt-6">
+                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
+                        <i class="fas fa-star"></i>Key Point
+                    </h4>
+                    <p style="margin: 0;">Good monitoring is not passive observation. The best clinicians link numbers to
+                        actions, actions to reassessment, and reassessment to escalation when the patient is deteriorating.</p>
+                </div>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>Previous
+                    </button><button class="btn btn-primary" data-on-click="nextSlide()">Next
+                        <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--=====================================================SLIDE
+                                                                            23:
+                                                                            SUMMARY=====================================================-->
+    <div class="slide" id="slide23">
         <div class="container">
             <div class="header">
                 <h1><i class="fas fa-clipboard-list"></i>Course
@@ -2939,7 +3099,7 @@ $courseYear = '2026';
                                                                                 QUESTIONS=====================================================--><?php
                                                                                 $quizTitles = ['Question 1 of 5', 'Question 2 of 5', 'Question 3 of 5', 'Question 4 of 5', 'Final Question'];
                                                                                 for ($q = 1; $q <= 5; $q++):
-                                                                                    $slideNum = 20 + $q;
+                                                                                    $slideNum = 23 + $q;
                                                                                     ?>
         <div class="slide" id="slide<?php echo $slideNum; ?>">
             <div class="container">
@@ -3341,8 +3501,8 @@ $courseYear = '2026';
         </div>
     <?php endfor; ?>
     <!-- Complete Button -->
-    <!-- Slide 26: Completion -->
-    <div class="slide" id="slide26">
+    <!-- Slide 29: Completion -->
+    <div class="slide" id="slide29">
         <div class="container">
             <div class="header">
                 <h1>Course

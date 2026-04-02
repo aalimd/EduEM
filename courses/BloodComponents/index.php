@@ -1989,7 +1989,42 @@ $courseYear = '2026';
                         <p>This course is based on current evidence-based guidelines and best practices in emergency
                             medicine.</p>
                     </div>
-                    <div class="nav-buttons">
+                                    <div class="card mt-4">
+                    <h4 class="font-bold mb-3"><i class="fas fa-diagram-project"></i> Clinical algorithm table</h4>
+                    <table style="width:100%; border-collapse: collapse;">
+                        <tbody>
+                            <tr>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>Hemorrhagic shock</strong></td>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Use balanced blood product resuscitation rather than isolated packed cells</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>Low platelets or platelet dysfunction</strong></td>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Give platelets when bleeding or procedure risk justifies it</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>Hypofibrinogen or warfarin-related bleeding</strong></td>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Replace fibrinogen or reverse anticoagulation specifically</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table style="width:100%; border-collapse: collapse; margin-top: 1rem;">
+                        <tbody>
+                            <tr>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>red flag criteria</strong></td>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Escalate imaging, consultation, or resuscitation when the bedside picture suggests immediate risk.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table style="width:100%; border-collapse: collapse; margin-top: 1rem;">
+                        <tbody>
+                            <tr>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>reassessment table</strong></td>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Repeat vitals, focused exam, and response to therapy before final disposition.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+<div class="nav-buttons">
                         <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                             Previous</button>
                         <button class="btn" data-on-click="resetPresentation()">Restart Course <i

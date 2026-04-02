@@ -2586,7 +2586,42 @@ $courseYear = '2026';
                     <p>This course is based on current evidence-based guidelines and best practices in emergency
                         medicine.</p>
                 </div>
-                <div class="nav-buttons">
+                                <div class="card mt-4">
+                    <h4 class="font-bold mb-3"><i class="fas fa-diagram-project"></i> Clinical algorithm table</h4>
+                    <table style="width:100%; border-collapse: collapse;">
+                        <tbody>
+                            <tr>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>Severe distress or hypoxemia</strong></td>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Stabilize oxygenation and ventilation before narrowing the diagnosis</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>Obstructive vs cardiogenic pattern</strong></td>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Use exam, ultrasound, and response to therapy to separate causes</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>Undifferentiated worsening dyspnea</strong></td>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Reassess for PE, sepsis, pneumothorax, or silent ACS</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table style="width:100%; border-collapse: collapse; margin-top: 1rem;">
+                        <tbody>
+                            <tr>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>red flag criteria</strong></td>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Escalate imaging, consultation, or resuscitation when the bedside picture suggests immediate risk.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table style="width:100%; border-collapse: collapse; margin-top: 1rem;">
+                        <tbody>
+                            <tr>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>reassessment table</strong></td>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Repeat vitals, focused exam, and response to therapy before final disposition.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+<div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                         Previous</button>
                     <button class="btn" data-on-click="showSlide(1)">Restart Course <i class="fas fa-redo"></i></button>

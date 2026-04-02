@@ -191,6 +191,13 @@ $courseYear = '2026';
             'pearl' => 'Beware of "painless" dissections, which can present primarily with neurologic deficits (e.g., syncope, stroke) due to carotid or spinal artery involvement.'
         ],
         [
+            'title' => 'High-Risk History',
+            'subtitle' => 'Who Deserves More Suspicion',
+            'heading' => 'History Clues That Increase Pretest Probability',
+            'content' => 'Known thoracic aneurysm, connective tissue disease (e.g., Marfan syndrome), bicuspid aortic valve, recent aortic manipulation, resistant hypertension, stimulant use, and a family history of acute aortic syndrome should all raise suspicion. Pregnancy and the early postpartum period also increase risk, especially in patients with underlying aortopathy.',
+            'pearl' => 'When the pain is abrupt and the history includes an aortic risk factor, do not let an initially normal ECG or chest X-ray falsely reassure you.'
+        ],
+        [
             'title' => 'Physical Exam',
             'subtitle' => 'Targeted Assessment',
             'heading' => 'Finding the Clues',
@@ -212,6 +219,14 @@ $courseYear = '2026';
             'pearl' => 'Roughly 12-20% of patients with a confirmed aortic dissection have a completely normal chest X-ray. Do not rely on CXR to rule it out.'
         ],
         [
+            'title' => 'Differential Diagnosis',
+            'subtitle' => 'Dissection vs Other Killers',
+            'heading' => 'Comparing Dangerous Chest Pain Patterns',
+            'content' => 'The differential includes ACS, pulmonary embolism, esophageal rupture, tension pneumothorax, pericardial tamponade, and perforated abdominal catastrophe. Dissection overlaps with ACS more than many clinicians expect because it may produce ischemic ECG changes, troponin elevation, and diaphoresis. The pain tempo, pulse findings, and neurologic or limb symptoms often provide the best separation.',
+            'pearl' => 'Dissection is one of the most important reasons not to reflexively anticoagulate every severe chest pain patient before you finish the bedside exam.',
+            'extra_html' => '<div class="card mt-6"><h3 style="font-weight:700; margin-bottom:1rem;"><i class="fas fa-table" style="color: var(--primary);"></i> Differential Table</h3><table style="width:100%; border-collapse: collapse;"><thead><tr><th style="text-align:left; padding:0.75rem; border-bottom:1px solid #d1d5db;">Diagnosis</th><th style="text-align:left; padding:0.75rem; border-bottom:1px solid #d1d5db;">Typical Pattern</th><th style="text-align:left; padding:0.75rem; border-bottom:1px solid #d1d5db;">Clue</th></tr></thead><tbody><tr><td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">ACS</td><td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Pressure, crescendo pain</td><td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Dynamic ischemic ECG</td></tr><tr><td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Pulmonary embolism</td><td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Dyspnea, pleuritic pain</td><td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Hypoxemia, RV strain</td></tr><tr><td style="padding:0.75rem;">Aortic dissection</td><td style="padding:0.75rem;">Abrupt maximal pain</td><td style="padding:0.75rem;">Pulse/BP differential, neuro deficit</td></tr></tbody></table></div>'
+        ],
+        [
             'title' => 'Advanced Imaging',
             'subtitle' => 'The Gold Standard',
             'heading' => 'Confirming the Diagnosis',
@@ -219,11 +234,25 @@ $courseYear = '2026';
             'pearl' => 'Always order the CTA to include the abdomen and pelvis to evaluate for mesenteric, renal, or iliac artery malperfusion.'
         ],
         [
+            'title' => 'Bedside Imaging',
+            'subtitle' => 'POCUS and TEE',
+            'heading' => 'What Ultrasound Can and Cannot Do',
+            'content' => 'Focused cardiac ultrasound may identify pericardial effusion, a dilated aortic root, severe aortic regurgitation, or gross proximal intimal flap, especially in Type A disease. It is not sensitive enough to exclude dissection. TEE is far more accurate and can rapidly define proximal disease in unstable patients or in those who should not leave the resuscitation bay.',
+            'pearl' => 'Use POCUS as an acceleration tool, not a rule-out test. A negative bedside ultrasound should never cancel a CTA or TEE when suspicion is real.'
+        ],
+        [
             'title' => 'Complications and Disposition',
             'subtitle' => 'Malperfusion, Rupture, and Transfer',
             'heading' => 'Recognizing Who Needs Immediate Intervention',
             'content' => 'Type A dissections require emergent cardiothoracic surgery. Type B dissections are initially medical unless they are complicated by rupture, refractory pain, uncontrolled hypertension, rapid expansion, or branch-vessel malperfusion (e.g., stroke, mesenteric ischemia, renal failure, limb ischemia). Complicated Type B disease generally requires urgent endovascular or surgical consultation, often for TEVAR.',
             'pearl' => 'Early transfer to an experienced aortic center matters. Call surgery and the receiving center as soon as the diagnosis is suspected or confirmed, not after medical management is “finished.”'
+        ],
+        [
+            'title' => 'Malperfusion Syndromes',
+            'subtitle' => 'Branch Vessel Ischemia',
+            'heading' => 'The Organ Systems at Risk',
+            'content' => 'The false lumen can obstruct branch vessels dynamically or statically. Coronary involvement causes myocardial ischemia. Carotid involvement causes stroke or syncope. Mesenteric ischemia may present with pain out of proportion. Renal ischemia worsens hypertension and kidney injury. Iliac or femoral involvement may present with a cold, pulseless limb. These findings transform both urgency and consultation needs.',
+            'pearl' => 'Do not stop after identifying the diagnosis. You still need to identify which organs are being threatened right now.'
         ],
         [
             'title' => 'Acute Management - Step 1',
@@ -238,6 +267,50 @@ $courseYear = '2026';
             'heading' => 'Lowering the Pressure',
             'content' => 'Once the heart rate is controlled (&lt;60 bpm), target a systolic blood pressure (SBP) between 100-120 mmHg. If beta-blockers alone do not achieve this, add a potent intravenous vasodilator such as Nicardipine, Clevidipine, or Nitroprusside.',
             'pearl' => 'Provide adequate analgesia (e.g., Fentanyl or Morphine). Pain causes a sympathetic surge, elevating both heart rate and blood pressure, making medical management impossible.'
+        ],
+        [
+            'title' => 'Drug Strategy',
+            'subtitle' => 'Medication Sequence and Targets',
+            'heading' => 'The Anti-Impulse Algorithm',
+            'content' => 'A practical drug sequence is: analgesia, beta-blocker titration, then vasodilator only if blood pressure remains above target. Esmolol is attractive when you need minute-to-minute control. Labetalol is useful when both alpha and beta blockade are desirable. Nicardipine or clevidipine is commonly added after rate control if the systolic pressure remains too high.',
+            'pearl' => 'The treatment algorithm is about shear control, not just a pretty blood pressure number on the monitor.',
+            'extra_html' => '<div class="highlight-box success mt-6"><h4 style="font-weight:700; margin-bottom:0.5rem;"><i class="fas fa-diagram-project"></i> Anti-Impulse Algorithm</h4><p style="margin:0;">Pain control -> start IV beta-blocker -> titrate HR below 60 bpm -> add vasodilator if SBP remains above 120 mmHg -> repeat neurovascular exam and prepare transfer or operative pathway.</p></div>'
+        ],
+        [
+            'title' => 'Analgesia and Monitoring',
+            'subtitle' => 'More Than Symptom Relief',
+            'heading' => 'Resuscitation Bay Management',
+            'content' => 'Continuous cardiac monitoring, frequent blood pressure checks, large-bore IV access, type and screen, and cross-sectional imaging coordination all happen alongside medication titration. Pain control is therapeutic because severe pain drives catecholamine surge and worsens aortic wall stress. Repeated neurologic and perfusion exams are essential because the exam can evolve as the dissection extends.',
+            'pearl' => 'A patient who “looks calmer” after analgesia but develops a new pulse deficit or confusion is getting worse, not better.'
+        ],
+        [
+            'title' => 'Transfer Workflow',
+            'subtitle' => 'Moving Fast Without Losing Control',
+            'heading' => 'What to Send With the Patient',
+            'content' => 'When definitive surgery or endovascular therapy is unavailable locally, organize transfer as early as possible. Send the CTA images, medication drips with current rates, hemodynamic targets, blood availability, and the trend of neurovascular findings. Tell the receiving team whether the patient has tamponade, malperfusion, refractory pain, or need for emergent airway control.',
+            'pearl' => 'The best transfer is not simply rapid. It is rapid, hemodynamically controlled, and clearly communicated.',
+            'extra_html' => '<div class="card mt-6"><h3 style="font-weight:700; margin-bottom:1rem;"><i class="fas fa-clipboard-check" style="color: var(--success);"></i> Transfer Checklist Table</h3><table style="width:100%; border-collapse: collapse;"><tbody><tr><td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Imaging</td><td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">CTA chest/abdomen/pelvis pushed to receiving center</td></tr><tr><td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Drips</td><td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Current beta-blocker/vasodilator doses and targets</td></tr><tr><td style="padding:0.75rem;">Complications</td><td style="padding:0.75rem;">Tamponade, neurologic findings, limb or mesenteric ischemia</td></tr></tbody></table></div>'
+        ],
+        [
+            'title' => 'Pitfalls',
+            'subtitle' => 'Common Errors That Harm Patients',
+            'heading' => 'Avoidable Missteps',
+            'content' => 'Major pitfalls include anchoring on ACS too early, delaying imaging because the chest X-ray is normal, giving vasodilators before rate control, under-recognizing painless presentations, and failing to reassess for malperfusion after treatment begins. Another frequent error is not involving definitive consultants until after the entire workup is completed locally.',
+            'pearl' => 'In dissection, diagnostic delay and communication delay are both treatment delays.'
+        ],
+        [
+            'title' => 'Related Acute Aortic Syndromes',
+            'subtitle' => 'IMH and Penetrating Ulcer',
+            'heading' => 'The Broader Family',
+            'content' => 'Intramural hematoma and penetrating atherosclerotic ulcer belong to the same acute aortic syndrome family. Their presentation, imaging pathway, and early blood pressure goals are similar to classic dissection. Some patients will not have a visible flap but still need the same disciplined anti-impulse therapy and urgent aortic specialist involvement.',
+            'pearl' => 'If the radiology report says intramural hematoma or penetrating ulcer, do not mentally downgrade the urgency. The same aortic principles still apply.'
+        ],
+        [
+            'title' => 'Operative Priorities',
+            'subtitle' => 'What Surgery Needs to Know',
+            'heading' => 'Preparing the Patient for Definitive Care',
+            'content' => 'As soon as definitive teams are engaged, communicate whether the patient has tamponade, coronary ischemia, severe aortic regurgitation, stroke symptoms, limb ischemia, or evidence of rupture. Continue anti-impulse therapy, maintain IV access and blood availability, and avoid unnecessary delays for low-yield testing once the diagnosis is established.',
+            'pearl' => 'The handoff should answer three questions clearly: where is the dissection, what organs are threatened, and how stable is the patient right now?'
         ],
     ];
 
@@ -256,6 +329,10 @@ $courseYear = '2026';
                     <p class="mb-6" style="font-size: 1.15rem; color: var(--gray-700); line-height: 1.8;">
                         <?php echo $slide['content']; ?>
                     </p>
+
+                    <?php if (!empty($slide['extra_html'])): ?>
+                        <?php echo $slide['extra_html']; ?>
+                    <?php endif; ?>
 
                     <div class="highlight-box">
                         <h4 style="font-weight: 700; margin-bottom: 0.5rem; color: var(--warning-dark);">
