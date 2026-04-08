@@ -986,8 +986,9 @@ $courseYear = '2026';
                 </div>
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-user-md"></i> Management Key</h3>
-                    <p>Replenish what was lost. Give blood for bleeding (1:1:1 ratio in massive transfusion),
-                        crystalloids for dehydration. Stop the bleeding (compress, tourniquet, OR/IR).</p>
+                    <p>Replenish what was lost. Give balanced blood products or whole blood for life-threatening
+                        hemorrhage according to local protocol, use crystalloids for dehydration, and stop the bleeding
+                        (compress, tourniquet, OR/IR).</p>
                 </div>
                 <div class="flex justify-between mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1055,8 +1056,9 @@ $courseYear = '2026';
                 <div class="highlight-box bg-red-100 border-red-600">
                     <h3 class="font-bold text-lg text-red-800"><i class="fas fa-tint"></i> Massive Transfusion Protocol
                         (MTP)</h3>
-                    <p>Trigger: Hypotension despite fluids + obvious bleeding. Give 1:1:1 (RBCs : Plasma : Platelets).
-                        Add Tranexamic Acid (TXA) 1g IV within 3 hours of injury.</p>
+                    <p>Trigger massive transfusion when life-threatening hemorrhage is suspected or large-volume blood
+                        replacement is clearly likely. Use a balanced strategy such as 1:1:1 components or whole blood
+                        per local protocol, and give Tranexamic Acid (TXA) early when indicated.</p>
                 </div>
                 <div class="flex justify-between mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1098,8 +1100,8 @@ $courseYear = '2026';
                 </div>
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-exclamation-triangle"></i> Caution</h3>
-                    <p>Fluids can kill! These patients have pulmonary edema. Needs inotropes (Dobutamine, Milrinone) and
-                        revascularization (Cath Lab).</p>
+                    <p>Large indiscriminate fluid boluses can worsen pulmonary edema. These patients often need careful
+                        preload assessment, vasoactive support, and rapid revascularization or mechanical support.</p>
                 </div>
                 <div class="flex justify-between mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1218,9 +1220,9 @@ $courseYear = '2026';
                             <strong>Administer Broad-Spectrum Antibiotics:</strong> Don't delay!
                         </li>
                         <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-3"></i>
-                            <strong>Begin Rapid Fluid Resuscitation:</strong> Start crystalloid early for sepsis-induced
-                            hypoperfusion or septic shock, often totaling about 30 mL/kg within the first 3 hours, with
-                            frequent dynamic reassessment.
+                            <strong>Begin Fluid Resuscitation:</strong> Start crystalloid early for septic shock or
+                            sepsis-induced hypoperfusion, then reassess perfusion dynamically and avoid reflexively
+                            forcing a fixed volume into every patient.
                         </li>
                         <li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-3"></i>
                             <strong>Apply Vasopressors:</strong> If hypotensive during or after fluid resuscitation to
@@ -1310,10 +1312,11 @@ $courseYear = '2026';
                         </h3>
                         <ul class="list-disc pl-5 space-y-2">
                             <li><strong>Fluids:</strong> Maintain euvolemia first.</li>
-                            <li><strong>Pressors:</strong> Norepinephrine (alpha+beta) or Phenylephrine (alpha).
-                                Epinephrine/Dopamine if profound bradycardia.</li>
-                            <li><strong>Target MAP:</strong> Maintain MAP > 85-90 mmHg (higher than sepsis!) for first 7
-                                days to perfuse the spinal cord.</li>
+                            <li><strong>Pressors:</strong> Norepinephrine is commonly used; add chronotropic support or
+                                another agent if bradycardia is clinically important.</li>
+                            <li><strong>Target MAP:</strong> In acute traumatic spinal cord injury, many teams target a
+                                lower limit around 75-80 mmHg without actively pushing above about 90-95 mmHg, often for
+                                3-7 days, while individualizing to the patient and local specialist guidance.</li>
                             <li><strong>Rule Out:</strong> Always rule out hemorrhagic shock in trauma patients first!
                             </li>
                         </ul>
@@ -1393,8 +1396,9 @@ $courseYear = '2026';
                         <h3 class="font-bold text-blue-800 mb-2"><i class="fas fa-lungs"></i> Massive PE</h3>
                         <ul class="list-disc pl-5 text-sm space-y-2">
                             <li><strong>Signs:</strong> Shock + Right Heart Strain (Echo/ECG).</li>
-                            <li><strong>Treatment:</strong> Systemic Thrombolytics (tPA) for unstable patients (100mg
-                                over 2 hrs, or 50mg bolus in arrest).</li>
+                            <li><strong>Treatment:</strong> Systemic thrombolysis is standard for high-risk PE with shock
+                                when no contraindication exists; exact alteplase regimen varies by local protocol and
+                                whether the patient is in arrest.</li>
                             <li><strong>Alternates:</strong> Catheter-directed lysis or Surgical Embolectomy.</li>
                         </ul>
                     </div>
@@ -1531,8 +1535,9 @@ $courseYear = '2026';
                             I</div>
                         <div>
                             <h3 class="font-bold text-green-800 text-xl">Infuse</h3>
-                            <p>Volume resuscitation. 30mL/kg crystalloid for sepsis. Blood products for hemorrhage. Stop
-                                if signs of fluid overload (crackles) develop.</p>
+                            <p>Volume resuscitation should match the cause of shock. Septic shock often starts with
+                                early crystalloids plus reassessment, while hemorrhagic shock needs blood products and
+                                source control; stop blindly escalating fluids when the exam suggests harm.</p>
                         </div>
                     </div>
                     <div class="bg-purple-50 p-6 rounded-lg flex items-start">
@@ -1579,8 +1584,8 @@ $courseYear = '2026';
                         <p class="mb-2"><strong>For Hemorrhagic Shock:</strong> Crystalloids dilute clotting factors and
                             worsen bleeding.</p>
                         <ul class="list-disc pl-5">
-                            <li>Give pRBCs, FFP, and Platelets (1:1:1).</li>
-                            <li>Use O-negative for women &lt; 50, O-positive for males.</li>
+                            <li>Use balanced component therapy such as pRBCs, plasma, and platelets, or whole blood per local protocol.</li>
+                            <li>Use uncrossmatched group O blood according to local blood-bank policy, prioritizing Rh-negative units when feasible for patients with childbearing potential.</li>
                         </ul>
                     </div>
                 </div>
@@ -1644,8 +1649,8 @@ $courseYear = '2026';
                 </table>
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-syringe"></i> Peripheral Access</h3>
-                    <p>You can run Norepinephrine through a good peripheral IV (18g/20g in AC) for hours while preparing
-                        a central line. Extravasation is rare. Don't delay pressors!</p>
+                    <p>Norepinephrine can be started through a well-sited proximal peripheral IV with close monitoring
+                        while more durable access is arranged. Do not delay pressors in an unstable patient.</p>
                 </div>
                 <div class="flex justify-between mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1933,11 +1938,12 @@ $courseYear = '2026';
                 <h2 class="section-title">Key Guidelines and Studies</h2>
                 <div class="grid grid-cols-2 gap-6 mb-8">
                     <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-blue-800">Shock Management Guidelines</h4>
+                        <h4 class="font-bold text-blue-800">Current Shock Guidance (2026 review)</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• Surviving Sepsis Campaign (2021)</li>
-                            <li>• ATLS Transfusion Protocols</li>
-                            <li>• Vasoactive Support Standards</li>
+                            <li>• Surviving Sepsis Campaign 2026</li>
+                            <li>• ATLS Transfusion and Hemorrhage Control Protocols</li>
+                            <li>• Vasoactive Support and Hemodynamic Monitoring Standards</li>
+                            <li>• Cause-specific shock pathways: septic, hemorrhagic, obstructive, and cardiogenic</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg">
@@ -1977,8 +1983,7 @@ $courseYear = '2026';
                     <button class="btn js-complete-btn" data-on-click="handleCourseCompletion()">Complete Course</button>
                 </div>
                 <div class="text-center mt-8 text-sm text-gray-500">
-                    <p>This course is based on current evidence-based guidelines and best practices in emergency
-                        medicine.</p>
+                    <p>This course is based on current evidence-based guidelines including Surviving Sepsis Campaign 2026 and best practices in emergency medicine as of 2026.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>

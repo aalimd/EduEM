@@ -2490,8 +2490,7 @@ if (empty($_SESSION['csrf_token'])) {
                     <button class="btn" data-on-click="handleCourseCompletion()">Complete Course</button>
                 </div>
                 <div class="text-center mt-8 text-sm text-gray-500">
-                    <p>This course is based on current evidence-based guidelines and best practices in emergency
-                        medicine.</p>
+                    <p>This course is based on current evidence-based guidance and best practices in emergency and hepatology medicine, including AASLD-informed evaluation pathways.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>

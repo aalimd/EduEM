@@ -4,9 +4,9 @@
  * Provides self-checks for common failures as required by rules
  */
 
-require_once __DIR__ . '/config/env.php';
-require_once __DIR__ . '/includes/session_manager.php';
-require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/../config/env.php';
+require_once __DIR__ . '/../includes/session_manager.php';
+require_once __DIR__ . '/../includes/auth.php';
 
 SessionManager::initialize();
 
@@ -55,7 +55,7 @@ $overall_status = 'healthy';
 
 // Check 1: Database Connection
 try {
-    require_once 'config/db.php';
+    require_once __DIR__ . '/../config/db.php';
     $db = getDB();
     if ($db) {
         $stmt = $db->query("SELECT 1");
@@ -71,10 +71,10 @@ try {
 
 // Check 2: Required Files
 $required_files = [
-    'includes/auth.php',
-    'includes/session_manager.php',
-    'includes/csrf.php',
-    'includes/audit_log.php'
+    __DIR__ . '/../includes/auth.php',
+    __DIR__ . '/../includes/session_manager.php',
+    __DIR__ . '/../includes/csrf.php',
+    __DIR__ . '/../includes/audit_log.php'
 ];
 
 foreach ($required_files as $file) {
@@ -128,8 +128,8 @@ if ($php_ok) {
 
 // Check 6: Recent Errors
 $recent_errors = 0;
-if (file_exists('logs/error.log')) {
-    $log_content = file_get_contents('logs/error.log');
+if (file_exists(__DIR__ . '/../logs/error.log')) {
+    $log_content = file_get_contents(__DIR__ . '/../logs/error.log');
     $lines = explode("\n", $log_content);
     $recent_lines = array_slice($lines, -50); // Check last 50 lines
 

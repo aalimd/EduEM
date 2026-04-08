@@ -318,6 +318,77 @@ class SubscriptionControlService
         ");
     }
 
+    public function getPromotionCodesOverview($limit = 120)
+    {
+        if (!$this->tableExists('promotion_codes')) {
+            return [];
+        }
+
+        $limit = $this->clampLimit($limit, 120, 1000);
+        $hasRedemptions = $this->tableExists('promotion_code_redemptions');
+
+        if ($hasRedemptions) {
+            return $this->fetchAll("
+                SELECT
+                    pc.id,
+                    pc.code,
+                    pc.name,
+                    pc.description,
+                    pc.plan_id,
+                    pc.discount_type,
+                    pc.discount_value,
+                    pc.max_total_uses,
+                    pc.max_uses_per_email,
+                    pc.starts_at,
+                    pc.ends_at,
+                    pc.is_active,
+                    pc.created_at,
+                    pc.updated_at,
+                    sp.name AS plan_name,
+                    COUNT(pr.id) AS total_redemptions,
+                    COALESCE(SUM(CASE WHEN pr.status = 'applied' THEN 1 ELSE 0 END), 0) AS applied_redemptions,
+                    COALESCE(SUM(CASE WHEN pr.status = 'reserved' AND (pr.reservation_expires_at IS NULL OR pr.reservation_expires_at >= NOW()) THEN 1 ELSE 0 END), 0) AS active_reservations,
+                    MAX(pr.applied_at) AS last_applied_at
+                FROM promotion_codes pc
+                LEFT JOIN subscription_plans sp ON sp.id = pc.plan_id
+                LEFT JOIN promotion_code_redemptions pr ON pr.promotion_code_id = pc.id
+                GROUP BY
+                    pc.id, pc.code, pc.name, pc.description, pc.plan_id, pc.discount_type, pc.discount_value,
+                    pc.max_total_uses, pc.max_uses_per_email, pc.starts_at, pc.ends_at, pc.is_active,
+                    pc.created_at, pc.updated_at, sp.name
+                ORDER BY pc.is_active DESC, pc.updated_at DESC, pc.id DESC
+                LIMIT {$limit}
+            ");
+        }
+
+        return $this->fetchAll("
+            SELECT
+                pc.id,
+                pc.code,
+                pc.name,
+                pc.description,
+                pc.plan_id,
+                pc.discount_type,
+                pc.discount_value,
+                pc.max_total_uses,
+                pc.max_uses_per_email,
+                pc.starts_at,
+                pc.ends_at,
+                pc.is_active,
+                pc.created_at,
+                pc.updated_at,
+                sp.name AS plan_name,
+                0 AS total_redemptions,
+                0 AS applied_redemptions,
+                0 AS active_reservations,
+                NULL AS last_applied_at
+            FROM promotion_codes pc
+            LEFT JOIN subscription_plans sp ON sp.id = pc.plan_id
+            ORDER BY pc.is_active DESC, pc.updated_at DESC, pc.id DESC
+            LIMIT {$limit}
+        ");
+    }
+
     public function getPlansOverview($limit = 120)
     {
         if (!$this->tableExists('subscription_plans')) {
@@ -414,6 +485,12 @@ class SubscriptionControlService
             return [];
         }
 
+        if (function_exists('getPlanAccessibleCourses')) {
+            $rows = getPlanAccessibleCourses((int) $planId);
+            $limit = $this->clampLimit($limit, 250, 1200);
+            return array_slice($rows, 0, $limit);
+        }
+
         $limit = $this->clampLimit($limit, 250, 1200);
         $hasMatrix = $this->tableExists('course_subscription_permissions');
 
@@ -457,13 +534,26 @@ class SubscriptionControlService
     {
         $stats = [
             'allowed_courses' => 0,
+            'accessible_courses' => 0,
+            'explicit_allowed_courses' => 0,
             'denied_courses' => 0,
             'inherited_courses' => 0,
+            'explicit_permissions' => 0,
+            'free_courses' => 0,
+            'default_accessible_courses' => 0,
+            'default_blocked_courses' => 0,
             'total_courses' => 0
         ];
 
         if ($planId <= 0 || !$this->tableExists('courses')) {
             return $stats;
+        }
+
+        if (function_exists('getCoursePermissionStats')) {
+            $resolved = getCoursePermissionStats((int) $planId);
+            if (is_array($resolved)) {
+                return array_merge($stats, $resolved);
+            }
         }
 
         if (!$this->tableExists('course_subscription_permissions')) {
@@ -504,10 +594,27 @@ class SubscriptionControlService
 
         $limit = $this->clampLimit($limit, 120, 1000);
         $subscriptionPaymentStatusSelect = $this->tableHasColumn('user_subscriptions', 'payment_status') ? 'us.payment_status' : "''";
-        $subscriptionAmountSelect = $this->tableHasColumn('user_subscriptions', 'amount_paid') ? 'us.amount_paid' : '0';
-        $subscriptionCurrencySelect = $this->tableHasColumn('user_subscriptions', 'currency') ? 'us.currency' : "''";
+        $subscriptionAmountFallback = $this->tableHasColumn('user_subscriptions', 'amount_paid') ? 'us.amount_paid' : '0';
+        $subscriptionCurrencyFallback = $this->tableHasColumn('user_subscriptions', 'currency') ? 'us.currency' : 'sp.currency';
         $subscriptionCreatedAtSelect = $this->tableHasColumn('user_subscriptions', 'created_at') ? 'us.created_at' : 'NULL';
         $subscriptionUpdatedSelect = $this->tableHasColumn('user_subscriptions', 'updated_at') ? 'us.updated_at' : 'NULL';
+        $paymentJoin = '';
+        $paymentAmountSelect = $subscriptionAmountFallback;
+        $paymentCurrencySelect = $subscriptionCurrencyFallback;
+
+        if ($this->tableExists('payment_transactions')) {
+            $paymentJoin = "
+                LEFT JOIN (
+                    SELECT subscription_id, MAX(id) AS latest_payment_id
+                    FROM payment_transactions
+                    WHERE subscription_id IS NOT NULL
+                    GROUP BY subscription_id
+                ) latest_pt ON latest_pt.subscription_id = us.id
+                LEFT JOIN payment_transactions pt ON pt.id = latest_pt.latest_payment_id
+            ";
+            $paymentAmountSelect = "COALESCE(pt.amount, {$subscriptionAmountFallback})";
+            $paymentCurrencySelect = "COALESCE(pt.currency, {$subscriptionCurrencyFallback})";
+        }
 
         return $this->fetchAll("
             SELECT
@@ -518,8 +625,8 @@ class SubscriptionControlService
                 us.end_date,
                 us.status,
                 {$subscriptionPaymentStatusSelect} AS payment_status,
-                {$subscriptionAmountSelect} AS amount_paid,
-                {$subscriptionCurrencySelect} AS currency,
+                {$paymentAmountSelect} AS amount_paid,
+                {$paymentCurrencySelect} AS currency,
                 {$subscriptionCreatedAtSelect} AS created_at,
                 {$subscriptionUpdatedSelect} AS updated_at,
                 u.username,
@@ -533,6 +640,7 @@ class SubscriptionControlService
             FROM user_subscriptions us
             LEFT JOIN users u ON u.id = us.user_id
             LEFT JOIN subscription_plans sp ON sp.id = us.plan_id
+            {$paymentJoin}
             ORDER BY us.created_at DESC
             LIMIT {$limit}
         ");
@@ -557,6 +665,7 @@ class SubscriptionControlService
             : "CONCAT('TXN-', pt.id)";
         $paymentPlanIdSelect = $hasPlanId ? 'pt.plan_id' : 'NULL';
         $paymentMethodIdSelect = $hasPaymentMethodId ? 'pt.payment_method_id' : 'NULL';
+        $paymentDataSelect = $this->tableHasColumn('payment_transactions', 'payment_data') ? 'pt.payment_data' : "''";
         $paymentProcessedAtSelect = $this->tableHasColumn('payment_transactions', 'processed_at') ? 'pt.processed_at' : 'NULL';
         $paymentMethodNameSelect = ($hasPaymentMethodId && $hasPaymentMethodsTable) ? 'pm.name' : "''";
         $paymentProviderSelect = ($hasPaymentMethodId && $hasPaymentMethodsTable) ? 'pm.provider' : "''";
@@ -577,6 +686,7 @@ class SubscriptionControlService
                 pt.user_id,
                 {$paymentPlanIdSelect} AS plan_id,
                 {$paymentMethodIdSelect} AS payment_method_id,
+                {$paymentDataSelect} AS payment_data,
                 pt.amount,
                 pt.currency,
                 pt.status,
@@ -764,6 +874,21 @@ class SubscriptionControlService
         ];
 
         if ($this->tableExists('pending_registrations')) {
+            $promotionJoin = '';
+            $promotionSelect = "'' AS promotion_code";
+            if ($this->tableExists('promotion_code_redemptions')) {
+                $promotionJoin = "
+                    LEFT JOIN (
+                        SELECT pending_registration_id, MAX(id) AS latest_redemption_id
+                        FROM promotion_code_redemptions
+                        WHERE pending_registration_id IS NOT NULL
+                        GROUP BY pending_registration_id
+                    ) latest_pr ON latest_pr.pending_registration_id = pr.id
+                    LEFT JOIN promotion_code_redemptions pcr ON pcr.id = latest_pr.latest_redemption_id
+                ";
+                $promotionSelect = "COALESCE(NULLIF(pcr.code_snapshot, ''), '') AS promotion_code";
+            }
+
             $result['pending_registrations'] = $this->fetchAll("
                 SELECT
                     pr.id,
@@ -774,9 +899,11 @@ class SubscriptionControlService
                     pr.plan_id,
                     pr.verification_expires_at,
                     pr.created_at,
-                    sp.name AS plan_name
+                    sp.name AS plan_name,
+                    {$promotionSelect}
                 FROM pending_registrations pr
                 LEFT JOIN subscription_plans sp ON sp.id = pr.plan_id
+                {$promotionJoin}
                 ORDER BY pr.created_at DESC
                 LIMIT {$limit}
             ");
@@ -1013,6 +1140,237 @@ class SubscriptionControlService
         });
     }
 
+    public function createPromotionCode(array $input, $actorUserId, $idempotencyKey = '')
+    {
+        return $this->runIdempotentOperation('promotion_code_create', (int) $actorUserId, (string) $idempotencyKey, $input, function () use ($input, $actorUserId) {
+            if (!$this->db || !$this->tableExists('promotion_codes')) {
+                return ['success' => false, 'error' => 'Promotion code tables are unavailable.'];
+            }
+
+            $payload = $this->normalizePromotionCodePayload($input, false);
+            if (!($payload['success'] ?? false)) {
+                return $payload;
+            }
+
+            $data = $payload['data'];
+
+            try {
+                $this->db->beginTransaction();
+                $stmt = $this->db->prepare("
+                    INSERT INTO promotion_codes (
+                        code,
+                        name,
+                        description,
+                        plan_id,
+                        discount_type,
+                        discount_value,
+                        max_total_uses,
+                        max_uses_per_email,
+                        starts_at,
+                        ends_at,
+                        is_active,
+                        created_at,
+                        updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
+                ");
+                $stmt->execute([
+                    $data['code'],
+                    $data['name'],
+                    $data['description'],
+                    $data['plan_id'],
+                    $data['discount_type'],
+                    $data['discount_value'],
+                    $data['max_total_uses'],
+                    $data['max_uses_per_email'],
+                    $data['starts_at'],
+                    $data['ends_at'],
+                    $data['is_active'],
+                ]);
+                $promotionCodeId = (int) $this->db->lastInsertId();
+                $this->db->commit();
+
+                $this->logAudit('promotion_code_create', (int) $actorUserId, [
+                    'promotion_code_id' => $promotionCodeId,
+                    'code' => $data['code']
+                ]);
+
+                return [
+                    'success' => true,
+                    'message' => 'Discount code created successfully.',
+                    'promotion_code_id' => $promotionCodeId
+                ];
+            } catch (PDOException $e) {
+                if ($this->db->inTransaction()) {
+                    $this->db->rollBack();
+                }
+                if ((string) $e->getCode() === '23000') {
+                    return ['success' => false, 'error' => 'This discount code already exists.'];
+                }
+                error_log('SubscriptionControlService::createPromotionCode failed: ' . $e->getMessage());
+                return ['success' => false, 'error' => 'Failed to create discount code.'];
+            } catch (Exception $e) {
+                if ($this->db->inTransaction()) {
+                    $this->db->rollBack();
+                }
+                error_log('SubscriptionControlService::createPromotionCode failed: ' . $e->getMessage());
+                return ['success' => false, 'error' => 'Failed to create discount code.'];
+            }
+        });
+    }
+
+    public function updatePromotionCode($promotionCodeId, array $input, $actorUserId, $idempotencyKey = '')
+    {
+        $promotionCodeId = (int) $promotionCodeId;
+        if ($promotionCodeId <= 0) {
+            return ['success' => false, 'error' => 'Invalid discount code ID.'];
+        }
+
+        return $this->runIdempotentOperation('promotion_code_update', (int) $actorUserId, (string) $idempotencyKey, [
+            'promotion_code_id' => $promotionCodeId,
+            'input' => $input
+        ], function () use ($promotionCodeId, $input, $actorUserId) {
+            if (!$this->db || !$this->tableExists('promotion_codes')) {
+                return ['success' => false, 'error' => 'Promotion code tables are unavailable.'];
+            }
+
+            $existing = $this->fetchOne("SELECT * FROM promotion_codes WHERE id = ? LIMIT 1", [$promotionCodeId]);
+            if (!$existing) {
+                return ['success' => false, 'error' => 'Discount code not found.'];
+            }
+
+            $lockCheck = $this->assertOptimisticLock(
+                'promotion_codes',
+                $promotionCodeId,
+                (string) ($input['expected_updated_at'] ?? ''),
+                'Discount code'
+            );
+            if (!($lockCheck['success'] ?? false)) {
+                return $lockCheck;
+            }
+
+            $payload = $this->normalizePromotionCodePayload(array_merge($existing, $input), true);
+            if (!($payload['success'] ?? false)) {
+                return $payload;
+            }
+
+            $data = $payload['data'];
+
+            try {
+                $stmt = $this->db->prepare("
+                    UPDATE promotion_codes
+                    SET
+                        code = ?,
+                        name = ?,
+                        description = ?,
+                        plan_id = ?,
+                        discount_type = ?,
+                        discount_value = ?,
+                        max_total_uses = ?,
+                        max_uses_per_email = ?,
+                        starts_at = ?,
+                        ends_at = ?,
+                        is_active = ?,
+                        updated_at = IF(updated_at >= NOW(), DATE_ADD(updated_at, INTERVAL 1 SECOND), NOW())
+                    WHERE id = ?
+                ");
+                $stmt->execute([
+                    $data['code'],
+                    $data['name'],
+                    $data['description'],
+                    $data['plan_id'],
+                    $data['discount_type'],
+                    $data['discount_value'],
+                    $data['max_total_uses'],
+                    $data['max_uses_per_email'],
+                    $data['starts_at'],
+                    $data['ends_at'],
+                    $data['is_active'],
+                    $promotionCodeId
+                ]);
+
+                $this->logAudit('promotion_code_update', (int) $actorUserId, [
+                    'promotion_code_id' => $promotionCodeId,
+                    'code' => $data['code']
+                ]);
+
+                return [
+                    'success' => true,
+                    'message' => 'Discount code updated successfully.',
+                    'promotion_code_id' => $promotionCodeId
+                ];
+            } catch (PDOException $e) {
+                if ((string) $e->getCode() === '23000') {
+                    return ['success' => false, 'error' => 'This discount code already exists.'];
+                }
+                error_log('SubscriptionControlService::updatePromotionCode failed: ' . $e->getMessage());
+                return ['success' => false, 'error' => 'Failed to update discount code.'];
+            } catch (Exception $e) {
+                error_log('SubscriptionControlService::updatePromotionCode failed: ' . $e->getMessage());
+                return ['success' => false, 'error' => 'Failed to update discount code.'];
+            }
+        });
+    }
+
+    public function deletePromotionCode($promotionCodeId, $actorUserId, $idempotencyKey = '', $expectedUpdatedAt = '')
+    {
+        $promotionCodeId = (int) $promotionCodeId;
+        if ($promotionCodeId <= 0) {
+            return ['success' => false, 'error' => 'Invalid discount code ID.'];
+        }
+
+        return $this->runIdempotentOperation('promotion_code_delete', (int) $actorUserId, (string) $idempotencyKey, [
+            'promotion_code_id' => $promotionCodeId,
+            'expected_updated_at' => $expectedUpdatedAt
+        ], function () use ($promotionCodeId, $actorUserId, $expectedUpdatedAt) {
+            if (!$this->db || !$this->tableExists('promotion_codes')) {
+                return ['success' => false, 'error' => 'Promotion code tables are unavailable.'];
+            }
+
+            $existing = $this->fetchOne("SELECT id, code FROM promotion_codes WHERE id = ? LIMIT 1", [$promotionCodeId]);
+            if (!$existing) {
+                return ['success' => false, 'error' => 'Discount code not found.'];
+            }
+
+            $lockCheck = $this->assertOptimisticLock(
+                'promotion_codes',
+                $promotionCodeId,
+                (string) $expectedUpdatedAt,
+                'Discount code'
+            );
+            if (!($lockCheck['success'] ?? false)) {
+                return $lockCheck;
+            }
+
+            if ($this->tableExists('promotion_code_redemptions')) {
+                $usageCount = $this->fetchCount(
+                    "SELECT COUNT(*) FROM promotion_code_redemptions WHERE promotion_code_id = ?",
+                    [$promotionCodeId]
+                );
+                if ($usageCount > 0) {
+                    return ['success' => false, 'error' => 'This discount code already has usage history. Deactivate it instead of deleting it.'];
+                }
+            }
+
+            try {
+                $stmt = $this->db->prepare("DELETE FROM promotion_codes WHERE id = ?");
+                $stmt->execute([$promotionCodeId]);
+                if ($stmt->rowCount() <= 0) {
+                    return ['success' => false, 'error' => 'Discount code was not deleted.'];
+                }
+
+                $this->logAudit('promotion_code_delete', (int) $actorUserId, [
+                    'promotion_code_id' => $promotionCodeId,
+                    'code' => (string) ($existing['code'] ?? '')
+                ]);
+
+                return ['success' => true, 'message' => 'Discount code deleted successfully.'];
+            } catch (Exception $e) {
+                error_log('SubscriptionControlService::deletePromotionCode failed: ' . $e->getMessage());
+                return ['success' => false, 'error' => 'Failed to delete discount code.'];
+            }
+        });
+    }
+
     public function updatePlan($planId, array $input, $actorUserId, $idempotencyKey = '')
     {
         $planId = (int) $planId;
@@ -1141,6 +1499,39 @@ class SubscriptionControlService
                 ", [$planId]);
                 if ($historyUsage > 0) {
                     return ['success' => false, 'error' => 'Plan has subscription history and cannot be deleted.'];
+                }
+            }
+
+            if ($this->tableExists('payment_transactions')) {
+                $paymentUsage = $this->fetchCount("
+                    SELECT COUNT(*)
+                    FROM payment_transactions
+                    WHERE plan_id = ?
+                ", [$planId]);
+                if ($paymentUsage > 0) {
+                    return ['success' => false, 'error' => 'Plan has payment history and cannot be deleted.'];
+                }
+            }
+
+            if ($this->tableExists('pending_registrations')) {
+                $pendingUsage = $this->fetchCount("
+                    SELECT COUNT(*)
+                    FROM pending_registrations
+                    WHERE plan_id = ?
+                ", [$planId]);
+                if ($pendingUsage > 0) {
+                    return ['success' => false, 'error' => 'Plan is still referenced by pending registrations and cannot be deleted.'];
+                }
+            }
+
+            if ($this->tableExists('users') && $this->tableHasColumn('users', 'current_plan_id')) {
+                $userUsage = $this->fetchCount("
+                    SELECT COUNT(*)
+                    FROM users
+                    WHERE current_plan_id = ?
+                ", [$planId]);
+                if ($userUsage > 0) {
+                    return ['success' => false, 'error' => 'Plan is still assigned on user accounts and cannot be deleted.'];
                 }
             }
 
@@ -1939,7 +2330,7 @@ class SubscriptionControlService
             }
 
             $subscription = $this->fetchOne("
-                SELECT id, user_id, plan_id, status
+                SELECT id, user_id, plan_id, status, payment_status
                 FROM user_subscriptions
                 WHERE id = ?
                 LIMIT 1
@@ -1956,6 +2347,23 @@ class SubscriptionControlService
             );
             if (!($lockCheck['success'] ?? false)) {
                 return $lockCheck;
+            }
+
+            $status = strtolower((string) ($subscription['status'] ?? ''));
+            $paymentStatus = strtolower((string) ($subscription['payment_status'] ?? 'pending'));
+            if (!in_array($status, ['pending', 'cancelled'], true) || $paymentStatus !== 'pending') {
+                return ['success' => false, 'error' => 'Permanent deletion is only allowed for unpaid pending or cancelled subscriptions.'];
+            }
+
+            if ($this->tableExists('payment_transactions')) {
+                $linkedPayments = $this->fetchCount("
+                    SELECT COUNT(*)
+                    FROM payment_transactions
+                    WHERE subscription_id = ?
+                ", [$subscriptionId]);
+                if ($linkedPayments > 0) {
+                    return ['success' => false, 'error' => 'Subscription has payment history and cannot be deleted permanently. Cancel it instead.'];
+                }
             }
 
             try {
@@ -1982,7 +2390,7 @@ class SubscriptionControlService
                         $fields = [];
                         $values = [];
                         if ($this->tableHasColumn('users', 'subscription_status')) {
-                            $fields[] = "subscription_status = 'cancelled'";
+                            $fields[] = "subscription_status = 'none'";
                         }
                         if ($this->tableHasColumn('users', 'current_plan_id')) {
                             $fields[] = 'current_plan_id = NULL';
@@ -2136,6 +2544,45 @@ class SubscriptionControlService
         ], function () use ($userId, $planId, $actorUserId) {
             if (!function_exists('assignUserSubscription')) {
                 return ['success' => false, 'error' => 'Subscription assignment service is unavailable.'];
+            }
+
+            $student = $this->fetchOne("
+                SELECT id, role
+                FROM users
+                WHERE id = ?
+                LIMIT 1
+            ", [$userId]);
+            if (!$student || strtolower((string) ($student['role'] ?? '')) !== 'student') {
+                return ['success' => false, 'error' => 'Subscriptions can only be assigned to student accounts.'];
+            }
+
+            $plan = $this->fetchOne("
+                SELECT id, name, price
+                FROM subscription_plans
+                WHERE id = ?
+                  AND is_active = 1
+                  AND (start_date IS NULL OR start_date <= CURDATE())
+                  AND (end_date IS NULL OR end_date >= CURDATE())
+                LIMIT 1
+            ", [$planId]);
+            if (!$plan) {
+                return ['success' => false, 'error' => 'Plan is not active or is no longer available.'];
+            }
+
+            if ((float) ($plan['price'] ?? 0) > 0) {
+                return ['success' => false, 'error' => 'Paid plans must be activated from the Payments tab after payment confirmation.'];
+            }
+
+            if (function_exists('getUserSubscription')) {
+                $currentSubscription = getUserSubscription($userId);
+                if ($currentSubscription) {
+                    $currentPlanId = (int) ($currentSubscription['plan_id'] ?? 0);
+                    if ($currentPlanId === $planId) {
+                        return ['success' => true, 'message' => 'Student already has this active subscription.'];
+                    }
+
+                    return ['success' => false, 'error' => 'Student already has an active subscription. Cancel it before assigning a new plan.'];
+                }
             }
 
             $ok = assignUserSubscription($userId, $planId, 'subscription_control_center');
@@ -2298,6 +2745,14 @@ class SubscriptionControlService
                 return ['success' => false, 'error' => 'Pending registration not found.'];
             }
 
+            if (function_exists('releasePromotionRedemptionsForPendingRegistration')) {
+                releasePromotionRedemptionsForPendingRegistration(
+                    $this->db,
+                    $pendingRegistrationId,
+                    'Pending registration removed by admin.'
+                );
+            }
+
             $stmt = $this->db->prepare("DELETE FROM pending_registrations WHERE id = ?");
             $stmt->execute([$pendingRegistrationId]);
             if ($stmt->rowCount() <= 0) {
@@ -2453,12 +2908,13 @@ class SubscriptionControlService
             }
 
             $customRateRaw = trim((string) ($input['bulk_conversion_rate'] ?? ($input['conversion_rate'] ?? '')));
-            $customRate = null;
-            if ($customRateRaw !== '') {
-                $customRate = (float) $customRateRaw;
-                if ($customRate <= 0) {
-                    return ['success' => false, 'error' => 'Conversion rate must be greater than zero.'];
-                }
+            if ($customRateRaw === '') {
+                return ['success' => false, 'error' => 'Provide a conversion rate before updating plan currencies.'];
+            }
+
+            $customRate = (float) $customRateRaw;
+            if ($customRate <= 0) {
+                return ['success' => false, 'error' => 'Conversion rate must be greater than zero.'];
             }
 
             try {
@@ -2999,6 +3455,84 @@ class SubscriptionControlService
         ];
     }
 
+    private function normalizePromotionCodePayload(array $input, $allowPartial)
+    {
+        $code = function_exists('normalizePromotionCodeValue')
+            ? normalizePromotionCodeValue($input['code'] ?? '')
+            : strtoupper(trim((string) ($input['code'] ?? '')));
+        if ($code === '') {
+            return ['success' => false, 'error' => 'Discount code is required.'];
+        }
+
+        $name = trim((string) ($input['name'] ?? ''));
+        if ($name === '') {
+            return ['success' => false, 'error' => 'Discount name is required.'];
+        }
+
+        $planId = isset($input['plan_id']) ? (int) $input['plan_id'] : 0;
+        if ($planId <= 0) {
+            $planId = null;
+        } elseif (!$this->fetchOne("SELECT id FROM subscription_plans WHERE id = ? LIMIT 1", [$planId])) {
+            return ['success' => false, 'error' => 'Selected plan was not found.'];
+        }
+
+        $discountType = strtolower(trim((string) ($input['discount_type'] ?? 'percent')));
+        if (!in_array($discountType, ['percent', 'fixed'], true)) {
+            $discountType = 'percent';
+        }
+
+        $discountValue = isset($input['discount_value']) ? (float) $input['discount_value'] : 0.0;
+        if ($discountValue <= 0) {
+            return ['success' => false, 'error' => 'Discount value must be greater than zero.'];
+        }
+        if ($discountType === 'percent' && $discountValue > 100) {
+            if ($allowPartial) {
+                $discountValue = 100.0;
+            } else {
+                return ['success' => false, 'error' => 'Percent discounts cannot exceed 100%.'];
+            }
+        }
+
+        $maxTotalUses = trim((string) ($input['max_total_uses'] ?? ''));
+        $maxTotalUses = $maxTotalUses === '' ? null : max(0, (int) $maxTotalUses);
+        if ($maxTotalUses !== null && $maxTotalUses <= 0) {
+            $maxTotalUses = null;
+        }
+
+        $maxUsesPerEmail = trim((string) ($input['max_uses_per_email'] ?? ''));
+        $maxUsesPerEmail = $maxUsesPerEmail === '' ? null : max(0, (int) $maxUsesPerEmail);
+        if ($maxUsesPerEmail !== null && $maxUsesPerEmail <= 0) {
+            $maxUsesPerEmail = null;
+        }
+
+        $startsAt = $this->normalizeDateTimeValue($input['starts_at'] ?? null);
+        $endsAt = $this->normalizeDateTimeValue($input['ends_at'] ?? null);
+        if ($startsAt !== null && $endsAt !== null && strtotime($endsAt) < strtotime($startsAt)) {
+            if ($allowPartial) {
+                $endsAt = $startsAt;
+            } else {
+                return ['success' => false, 'error' => 'Discount end time cannot be before start time.'];
+            }
+        }
+
+        return [
+            'success' => true,
+            'data' => [
+                'code' => $code,
+                'name' => $name,
+                'description' => trim((string) ($input['description'] ?? '')),
+                'plan_id' => $planId,
+                'discount_type' => $discountType,
+                'discount_value' => round($discountValue, 2),
+                'max_total_uses' => $maxTotalUses,
+                'max_uses_per_email' => $maxUsesPerEmail,
+                'starts_at' => $startsAt,
+                'ends_at' => $endsAt,
+                'is_active' => $this->normalizeBoolSetting($input['is_active'] ?? 0) ? 1 : 0,
+            ]
+        ];
+    }
+
     private function normalizeDateValue($value)
     {
         $date = trim((string) $value);
@@ -3010,6 +3544,21 @@ class SubscriptionControlService
             return null;
         }
         return date('Y-m-d', $timestamp);
+    }
+
+    private function normalizeDateTimeValue($value)
+    {
+        $raw = trim((string) $value);
+        if ($raw === '') {
+            return null;
+        }
+
+        $timestamp = strtotime($raw);
+        if ($timestamp === false) {
+            return null;
+        }
+
+        return date('Y-m-d H:i:s', $timestamp);
     }
 
     private function getPlanLevelOptions()

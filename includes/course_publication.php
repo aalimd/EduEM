@@ -49,6 +49,12 @@ if (!function_exists('isCourseDirectoryPublished')) {
         $content = (string) file_get_contents($courseFilePath);
         $isPublished = !preg_match('/\$publishable\s*=\s*false\s*;/', $content);
 
+        require_once __DIR__ . '/course_roles.php';
+        $role = getCourseRole($directoryName);
+        if (!isCourseRoleSyncable($role)) {
+            $isPublished = false;
+        }
+
         $publishabilityCache[$courseFilePath] = $isPublished;
         return $isPublished;
     }

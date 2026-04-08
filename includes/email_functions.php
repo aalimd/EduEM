@@ -425,6 +425,30 @@ function sendCourseCompletionEmail($userEmail, $userName, $courseName)
  * @param string $notes Optional approval notes
  * @return bool Success status
  */
+if (!function_exists('resolveActiveDefaultSubscriptionPlanId')) {
+    function resolveActiveDefaultSubscriptionPlanId()
+    {
+        require_once __DIR__ . '/subscription_functions.php';
+
+        $defaultPlanId = (int) getSystemSetting('default_subscription_plan', '0');
+        if ($defaultPlanId <= 0) {
+            return 0;
+        }
+
+        $plan = function_exists('getSubscriptionPlan') ? getSubscriptionPlan($defaultPlanId, true) : null;
+        return $plan ? (int) ($plan['id'] ?? 0) : 0;
+    }
+}
+
+if (!function_exists('requiresSubscriptionActivationPlan')) {
+    function requiresSubscriptionActivationPlan()
+    {
+        $subscriptionSystemEnabled = getSystemSetting('subscription_system_enabled', 'true') === 'true';
+        $activationRequired = getSystemSetting('subscription_activation_required', 'false') === 'true';
+        return $subscriptionSystemEnabled && $activationRequired;
+    }
+}
+
 function approveUserAccount($userId, $adminId, $notes = '')
 {
     try {
@@ -442,20 +466,15 @@ function approveUserAccount($userId, $adminId, $notes = '')
             // User registered with subscription but no payment methods - activate their chosen plan
             require_once __DIR__ . '/subscription_functions.php';
 
-            // Get the plan details to check if it's free or paid
-            $plans = getSubscriptionPlans();
-            $userPlan = null;
-            foreach ($plans as $plan) {
-                if ($plan['id'] == $userData['current_plan_id']) {
-                    $userPlan = $plan;
-                    break;
-                }
+            $userPlan = getSubscriptionPlan((int) $userData['current_plan_id'], true);
+            if (!$userPlan) {
+                throw new Exception('The selected subscription plan is no longer active. Update the user plan before approval.');
             }
 
             if ($userPlan && $userPlan['price'] == 0) {
-                // Free plan - activate immediately
-                // Create the subscription record
-                if (!createUserSubscription($userId, $userData['current_plan_id'], 'paid')) {
+                $currentSubscription = function_exists('getUserSubscription') ? getUserSubscription($userId) : null;
+                $currentPlanId = (int) ($currentSubscription['plan_id'] ?? 0);
+                if ($currentPlanId !== (int) $userData['current_plan_id'] && !createUserSubscription($userId, $userData['current_plan_id'], 'paid')) {
                     throw new Exception('Failed to create subscription record for free plan.');
                 }
 
@@ -470,20 +489,22 @@ function approveUserAccount($userId, $adminId, $notes = '')
                     SELECT id
                     FROM payment_transactions
                     WHERE user_id = ? AND status = 'completed'
-                    AND (subscription_id IS NOT NULL OR description LIKE ?)
+                    AND (plan_id = ? OR ((plan_id IS NULL OR plan_id = 0) AND (subscription_id IS NOT NULL OR description LIKE ?)))
                     AND amount >= ?
                     AND (currency = ? OR ? = '')
                     ORDER BY created_at DESC
                     LIMIT 1
                 ");
-                $stmt->execute([$userId, '%' . $planName . '%', $planPrice, $planCurrency, $planCurrency]);
+                $stmt->execute([$userId, (int) $userData['current_plan_id'], '%' . $planName . '%', $planPrice, $planCurrency, $planCurrency]);
                 $transactionId = $stmt->fetchColumn();
 
                 if (!$transactionId) {
                     throw new Exception('Cannot activate paid plan without a completed payment.');
                 }
 
-                if (!createUserSubscription($userId, $userData['current_plan_id'], 'paid')) {
+                $currentSubscription = function_exists('getUserSubscription') ? getUserSubscription($userId) : null;
+                $currentPlanId = (int) ($currentSubscription['plan_id'] ?? 0);
+                if ($currentPlanId !== (int) $userData['current_plan_id'] && !createUserSubscription($userId, $userData['current_plan_id'], 'paid')) {
                     throw new Exception('Failed to create subscription record for paid plan.');
                 }
 
@@ -491,21 +512,19 @@ function approveUserAccount($userId, $adminId, $notes = '')
                 $stmt->execute([$userId]);
             }
 
-            // Log the subscription activation
-            $stmt = $db->prepare("INSERT INTO user_activation_logs (user_id, action, performed_by, notes) VALUES (?, 'admin_approved', ?, ?)");
-            $stmt->execute([$userId, $adminId, 'User subscription activated during admin approval']);
-
         } else {
+            $defaultPlanId = resolveActiveDefaultSubscriptionPlanId();
+            if ($defaultPlanId <= 0 && requiresSubscriptionActivationPlan()) {
+                throw new Exception('Configure an active default subscription plan before approving accounts.');
+            }
+
             // Standard user approval without subscription
             $stmt = $db->prepare("UPDATE users SET admin_approved = 1, is_active = 1 WHERE id = ?");
             $stmt->execute([$userId]);
 
-            // Assign default subscription plan if no subscription exists
-            $defaultPlanId = getSystemSetting('default_subscription_plan', '1');
-            if ($defaultPlanId && function_exists('assignUserSubscription')) {
-                $subscriptionAssigned = assignUserSubscription($userId, $defaultPlanId, 'admin_approval');
-                if (!$subscriptionAssigned) {
-                    error_log("Warning: Failed to assign default subscription to user $userId");
+            if ($defaultPlanId > 0) {
+                if (!assignUserSubscription($userId, $defaultPlanId, 'admin_approval')) {
+                    throw new Exception('Failed to assign the default subscription plan during approval.');
                 }
             }
         }
@@ -549,6 +568,11 @@ function forceActivateUserAccount($userId, $adminId, $notes = '')
         $db = getDB();
         $db->beginTransaction();
 
+        $defaultPlanId = resolveActiveDefaultSubscriptionPlanId();
+        if ($defaultPlanId <= 0 && requiresSubscriptionActivationPlan()) {
+            throw new Exception('Configure an active default subscription plan before force activation.');
+        }
+
         // Force activate user account
         $stmt = $db->prepare("UPDATE users SET email_verified = 1, admin_approved = 1, is_active = 1 WHERE id = ?");
         $stmt->execute([$userId]);
@@ -557,12 +581,9 @@ function forceActivateUserAccount($userId, $adminId, $notes = '')
         $stmt = $db->prepare("INSERT INTO user_activation_logs (user_id, action, performed_by, notes) VALUES (?, 'auto_activated', ?, ?)");
         $stmt->execute([$userId, $adminId, $notes]);
 
-        // Assign default subscription plan
-        $defaultPlanId = getSystemSetting('default_subscription_plan', '1');
-        if ($defaultPlanId && function_exists('assignUserSubscription')) {
-            $subscriptionAssigned = assignUserSubscription($userId, $defaultPlanId, 'admin_force_activation');
-            if (!$subscriptionAssigned) {
-                error_log("Warning: Failed to assign default subscription to user $userId");
+        if ($defaultPlanId > 0 && function_exists('assignUserSubscription')) {
+            if (!assignUserSubscription($userId, $defaultPlanId, 'admin_force_activation')) {
+                throw new Exception('Failed to assign the default subscription plan during force activation.');
             }
         }
 

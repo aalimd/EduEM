@@ -850,8 +850,7 @@ $courseYear = '2026';
                 <h2 class="section-title">Understanding Blood Transfusion Science</h2>
                 <p class="text-lg text-gray-600 mb-6">Blood component therapy represents one of medicine's most
                     sophisticated interventions, requiring precise understanding of hematology, immunology, and clinical
-                    decision-making. This course provides evidence-based guidelines for safe and effective transfusion
-                    practice.</p>
+                    decision-making. This course provides current evidence-based guidelines for safe and effective blood component therapy in emergency and critical care settings as of 2026.</p>
                 <div class="highlight-box">
                     <h3>Course Objectives</h3>
                     <p>Master the scientific principles and clinical applications of blood component therapy through
@@ -895,10 +894,10 @@ $courseYear = '2026';
                         <h3 class="font-bold text-xl mb-3 text-green-800"><i
                                 class="fas fa-balance-scale mr-2"></i>Clinical Guidelines</h3>
                         <ul class="space-y-2">
-                            <li><strong>AABB (2020):</strong> Evidence-based transfusion guidelines</li>
-                            <li><strong>WHO (2021):</strong> Global transfusion safety standards</li>
-                            <li><strong>ISTH (2022):</strong> Hemostasis and thrombosis guidelines</li>
-                            <li><strong>FDA (2023):</strong> Blood product safety regulations</li>
+                            <li><strong>AABB:</strong> Standards for Blood Banks and Transfusion Services</li>
+                            <li><strong>WHO:</strong> Transfusion safety and hemovigilance guidance</li>
+                            <li><strong>ISTH:</strong> Hemostasis and thrombosis guidance relevant to transfusion practice</li>
+                            <li><strong>ACS/trauma programs:</strong> Massive transfusion and trauma resuscitation protocols</li>
                         </ul>
                     </div>
                 </div>
@@ -998,7 +997,8 @@ $courseYear = '2026';
                             <li><strong>Composition:</strong> Fibrinogen, Factor VIII, vWF, Factor XIII</li>
                             <li><strong>Volume:</strong> 10-15 mL per unit (pooled)</li>
                             <li><strong>Storage:</strong> -18°C or colder, 1-year shelf life</li>
-                            <li><strong>Indications:</strong> Hypofibrinogenemia, von Willebrand disease</li>
+                            <li><strong>Indications:</strong> Hypofibrinogenemia; selective factor replacement mainly when
+                                specific concentrates are unavailable</li>
                         </ul>
                     </div>
                 </div>
@@ -1085,29 +1085,30 @@ $courseYear = '2026';
                         <h3 class="font-bold text-xl mb-3 text-red-800"><i
                                 class="fas fa-heartbeat mr-2"></i>Hospitalized Patients</h3>
                         <ul class="space-y-2">
-                            <li><strong>Asymptomatic:</strong> Transfuse if Hgb &lt;7 g/dL (GRADE 1A)</li>
-                            <li><strong>Cardiac disease:</strong> Consider 8 g/dL threshold (GRADE 2B)</li>
+                            <li><strong>Stable hospitalized adults:</strong> Restrictive threshold around Hgb &lt;7 g/dL</li>
+                            <li><strong>Preexisting cardiovascular disease:</strong> Clinicians may choose a threshold around 8 g/dL</li>
                             <li><strong>Acute coronary syndrome:</strong> Use individualized transfusion decisions; no
                                 single hemoglobin threshold is firmly established</li>
-                            <li><strong>Upper GI bleeding:</strong> Restrictive strategy (7 g/dL) (GRADE 1A)</li>
+                            <li><strong>Upper GI bleeding:</strong> Restrictive strategy around 7 g/dL remains standard in most patients</li>
                         </ul>
                     </div>
                     <div class="bg-blue-50 p-6 rounded-lg">
                         <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-procedures mr-2"></i>Surgical
                             Patients</h3>
                         <ul class="space-y-2">
-                            <li><strong>Preoperative:</strong> Hgb &lt;8 g/dL if symptomatic (GRADE 2C)</li>
-                            <li><strong>Intraoperative:</strong> Individualized based on bleeding (GRADE 2B)</li>
-                            <li><strong>Postoperative:</strong> Hgb &lt;7-8 g/dL with symptoms (GRADE 1B)</li>
-                            <li><strong>Cardiac surgery:</strong> Maintain Hgb >7-8 g/dL (GRADE 2B)</li>
+                            <li><strong>Cardiac surgery:</strong> Many teams use a restrictive threshold around 7.5 g/dL</li>
+                            <li><strong>Orthopedic surgery:</strong> Clinicians may choose a threshold around 8 g/dL</li>
+                            <li><strong>Active operative bleeding:</strong> Decisions must follow the whole clinical picture, not hemoglobin alone</li>
+                            <li><strong>Postoperative patients:</strong> Reassess symptoms, perfusion, and ongoing losses rather than transfusing reflexively</li>
                         </ul>
                     </div>
                 </div>
                 <div class="highlight-box mt-6">
                     <h3>Key Evidence: TRICS III Trial (NEJM 2019)</h3>
                     <p>Among cardiac surgery patients, a restrictive transfusion strategy (Hgb &lt;7.5 g/dL) was
-                            noninferior to a liberal strategy (Hgb &lt;9.5 g/dL) for postoperative complications. This
-                            supports restrictive transfusion practices across most patient populations.</p>
+                            noninferior to a liberal strategy for major postoperative outcomes. This supports
+                            restrictive transfusion practice across many hospitalized adult populations when the patient
+                            is hemodynamically stable.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1135,34 +1136,28 @@ $courseYear = '2026';
                         <h3 class="font-bold text-xl mb-3 text-blue-800"><i
                                 class="fas fa-shield-alt mr-2"></i>Prophylactic Transfusion</h3>
                         <ul class="space-y-2">
-                            <li><strong>Stable patients:</strong>
-                                &lt;10,000 /μL (GRADE 1B)</li>
-                            <li><strong>Hematologic malignancy:</strong>
-                                &lt;10,000 /μL (GRADE 1C)</li>
-                            <li><strong>Stem cell transplant:</strong> &lt;10,000-20,000 /μL (GRADE 2B)</li>
-                            <li><strong>Central venous catheter:</strong>
-                                &lt;20,000 /μL (GRADE 2C)</li>
+                            <li><strong>Stable hypoproliferative thrombocytopenia:</strong> &lt;10,000 /μL</li>
+                            <li><strong>Hematologic malignancy without major bleeding:</strong> &lt;10,000 /μL</li>
+                            <li><strong>Compressible central venous catheter placement:</strong> Often &lt;10,000 /μL</li>
+                            <li><strong>Low-risk interventional procedures:</strong> Follow local policy; many use about 20,000 /μL</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 p-6 rounded-lg">
                         <h3 class="font-bold text-xl mb-3 text-green-800"><i
                                 class="fas fa-exclamation-triangle mr-2"></i>Therapeutic Transfusion</h3>
                         <ul class="space-y-2">
-                            <li><strong>Active bleeding:</strong>
-                                &lt;50,000 /μL (GRADE 1B)</li>
-                            <li><strong>Minor procedures:</strong>
-                                &lt;50,000 /μL (GRADE 1C)</li>
-                            <li><strong>Major surgery:</strong>
-                                &lt;50,000 /μL (GRADE 1C)</li>
-                            <li><strong>Neurosurgery:</strong> 80,000-100,000/μL (GRADE 2C)</li>
+                            <li><strong>Major non-neuraxial surgery:</strong> &lt;50,000 /μL</li>
+                            <li><strong>Active bleeding:</strong> Use the platelet count, bleeding severity, and cause together</li>
+                            <li><strong>Critical-site surgery:</strong> Neurosurgical and ocular procedures often require higher local specialist targets</li>
+                            <li><strong>Platelet dysfunction without thrombocytopenia:</strong> Transfuse selectively, not reflexively</li>
                         </ul>
                     </div>
                 </div>
                 <div class="highlight-box mt-6">
-                    <h3>Key Evidence: TOPPS Trial (NEJM 2020)</h3>
-                    <p>Among hematologic malignancy patients, prophylactic platelet transfusion at 10,000/μL versus
-                        20,000/μL showed no difference in bleeding rates but reduced transfusion frequency. This
-                        supports lower prophylactic thresholds in stable patients.</p>
+                    <h3>Key Evidence: AABB/ICTMG Platelet Guidance</h3>
+                    <p>Current platelet guidance supports a prophylactic threshold around 10,000/μL in stable adults
+                        with consumptive or therapy-related thrombocytopenia, while procedural thresholds vary by the
+                        bleeding risk of the intervention.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1190,29 +1185,27 @@ $courseYear = '2026';
                         <h3 class="font-bold text-xl mb-3 text-yellow-800"><i class="fas fa-flask mr-2"></i>Fresh Frozen
                             Plasma</h3>
                         <ul class="space-y-2">
-                            <li><strong>Warfarin reversal:</strong> INR >1.8 with bleeding (GRADE 1B)</li>
-                            <li><strong>Massive transfusion:</strong> After 6-8 PRBC units (GRADE 1C)</li>
-                            <li><strong>TTP:</strong> Plasma exchange (GRADE 1A)</li>
-                            <li><strong>Liver disease:</strong> INR >2.0 with bleeding (GRADE 2C)</li>
+                            <li><strong>Active bleeding with coagulation factor deficiency:</strong> Use when factor replacement is needed and no better targeted option is available</li>
+                            <li><strong>Massive transfusion:</strong> Use as part of balanced hemorrhage resuscitation</li>
+                            <li><strong>TTP:</strong> Plasma exchange</li>
+                            <li><strong>Do not use for isolated INR correction alone:</strong> Especially without bleeding or a high-risk procedure</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 p-6 rounded-lg">
                         <h3 class="font-bold text-xl mb-3 text-green-800"><i
                                 class="fas fa-snowflake mr-2"></i>Cryoprecipitate</h3>
                         <ul class="space-y-2">
-                            <li><strong>Hypofibrinogenemia:</strong>
-                                &lt;100 mg/dL (GRADE 1C)</li>
-                            <li><strong>DIC with bleeding:</strong> Fibrinogen &lt;150 mg/dL (GRADE 2C)</li>
-                            <li><strong>Uremic bleeding:</strong> vWF deficiency (GRADE 2B)</li>
-                            <li><strong>Hemophilia A:</strong> Factor VIII &lt;1% (GRADE 1A)</li>
+                            <li><strong>Hypofibrinogenemia:</strong> Replace fibrinogen when it is clearly low and bleeding risk is present</li>
+                            <li><strong>DIC, trauma, or obstetric hemorrhage:</strong> Cryoprecipitate is used when fibrinogen is depleted</li>
+                            <li><strong>Specific factor disorders:</strong> Prefer factor concentrates when available</li>
+                            <li><strong>Not first-line for uremic bleeding:</strong> Address the underlying platelet dysfunction directly</li>
                         </ul>
                     </div>
                 </div>
                 <div class="highlight-box mt-6">
                     <h3>Key Evidence: Targeted vs Prophylactic Plasma</h3>
-                    <p>Prophylactic plasma transfusion does not prevent bleeding in critically ill patients and may
-                        increase risk of complications. Plasma should be used therapeutically for specific coagulation
-                        factor deficiencies (PROXY Trial, JAMA 2020).</p>
+                    <p>Plasma should be used for specific bleeding indications or as part of major hemorrhage
+                        resuscitation, not to normalize mildly abnormal coagulation tests in otherwise stable patients.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1394,10 +1387,10 @@ $courseYear = '2026';
                         <h3 class="font-bold text-xl mb-3 text-red-800"><i class="fas fa-tachometer-alt mr-2"></i>MTP
                             Activation Criteria</h3>
                         <ul class="space-y-2">
-                            <li><strong>Blood loss:</strong> >30-40% estimated blood volume</li>
-                            <li><strong>Transfusion:</strong> ≥6 PRBC units in &lt;24 hours</li>
+                            <li><strong>Clinical picture:</strong> Life-threatening hemorrhage or predicted need for large-volume transfusion</li>
+                            <li><strong>Transfusion trajectory:</strong> &gt;4 PRBC units in 1 hour with ongoing need, or &gt;10 units in 24 hours</li>
                             <li><strong>Hemodynamics:</strong> Ongoing bleeding despite resuscitation</li>
-                            <li><strong>Trauma score:</strong> ISS >25 or penetrating torso injury</li>
+                            <li><strong>Mechanism or injury pattern:</strong> Trauma teams may activate early before fixed numeric thresholds are reached</li>
                         </ul>
                     </div>
                     <div class="bg-blue-50 p-6 rounded-lg">
@@ -1406,7 +1399,7 @@ $courseYear = '2026';
                         <ul class="space-y-2">
                             <li><strong>Initial ratio:</strong> 1:1:1 (PRBC:FFP:Platelets)</li>
                             <li><strong>Evidence:</strong> PROPPR Trial (JAMA 2015)</li>
-                            <li><strong>Survival benefit:</strong> 24-hour mortality reduction</li>
+                            <li><strong>Outcome signal:</strong> Better hemostasis and fewer deaths from exsanguination</li>
                             <li><strong>Monitoring:</strong> Point-of-care coagulation testing</li>
                         </ul>
                     </div>
@@ -1788,8 +1781,8 @@ $courseYear = '2026';
                 <p>Test Your Knowledge</p>
             </div>
             <div class="content">
-                <h2 class="section-title">A patient with immune thrombocytopenia has a platelet count of 12,000/μL and
-                    is scheduled for a bone marrow biopsy. According to evidence-based guidelines, what platelet
+                <h2 class="section-title">A stable hospitalized adult with therapy-related thrombocytopenia has a
+                    platelet count of 12,000/μL and no active bleeding. According to current guidance, what platelet
                     threshold should trigger prophylactic transfusion?</h2>
                 <div class="space-y-3 mt-6">
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 2)">
@@ -1807,11 +1800,9 @@ $courseYear = '2026';
                 </div>
                 <div id="quizFeedback2" class="quiz-feedback mt-4 mb-4" style="display: none;"></div>
                 <div id="quizExplanation2" class="quiz-explanation mt-6" style="display: none;">
-                    <h4>Correct! 20,000/μL</h4>
-                    <p>Correct. For invasive procedures like bone marrow biopsy, the platelet threshold is 20,000/μL to
-                        minimize bleeding risk. The TOPPS trial demonstrated that stable patients can safely receive
-                        prophylactic transfusion at 10,000/μL, but procedural thresholds are higher to ensure
-                        hemostasis.</p>
+                    <h4>Correct! 10,000/μL</h4>
+                    <p>Correct. In stable adults with hypoproliferative thrombocytopenia and no active bleeding,
+                        prophylactic platelet transfusion is generally reserved for counts below about 10,000/μL.</p>
                 </div>
                 <div class="flex justify-between mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1873,29 +1864,27 @@ $courseYear = '2026';
                 <p>Test Your Knowledge</p>
             </div>
             <div class="content">
-                <h2 class="section-title">A 72-year-old patient with cirrhosis has an INR of 2.8 and requires an
-                    elective colonoscopy. According to evidence-based guidelines, what is the most appropriate
-                    management of their coagulopathy?</h2>
+                <h2 class="section-title">A patient on warfarin presents with major bleeding and requires rapid reversal.
+                    According to current practice, what is the most appropriate initial reversal strategy?</h2>
                 <div class="space-y-3 mt-6">
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 4)">
-                        <span class="font-bold mr-3">A.</span> Prophylactic fresh frozen plasma transfusion
+                        <span class="font-bold mr-3">A.</span> Prophylactic fresh frozen plasma transfusion alone
                     </div>
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 4)">
-                        <span class="font-bold mr-3">B.</span> Vitamin K administration 24 hours prior
+                        <span class="font-bold mr-3">B.</span> Vitamin K alone and wait 24 hours
                     </div>
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 4)">
-                        <span class="font-bold mr-3">C.</span> No intervention needed for INR &lt;3.0 </div>
-                            <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 4)">
-                                <span class="font-bold mr-3">D.</span> Prothrombin complex concentrate
-                            </div>
+                        <span class="font-bold mr-3">C.</span> No intervention needed if INR is below 3.0
+                    </div>
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 4)">
+                        <span class="font-bold mr-3">D.</span> Four-factor prothrombin complex concentrate
                     </div>
                     <div id="quizFeedback4" class="quiz-feedback mt-4 mb-4" style="display: none;"></div>
                     <div id="quizExplanation4" class="quiz-explanation mt-6" style="display: none;">
-                        <h4>Correct! Vitamin K administration 24 hours prior</h4>
-                        <p>Correct. For elective procedures in patients with cirrhosis and mild coagulopathy (INR &lt;3.0),
-                                vitamin K supplementation is preferred over prophylactic plasma transfusion. The PROXY
-                                trial showed no benefit of prophylactic FFP in reducing bleeding complications for
-                                procedures.</p>
+                        <h4>Correct! Four-factor prothrombin complex concentrate</h4>
+                        <p>Correct. For warfarin-associated major bleeding, rapid reversal is achieved with four-factor
+                            prothrombin complex concentrate, usually alongside vitamin K. Plasma is slower and more
+                            volume-intensive.</p>
                     </div>
                     <div class="flex justify-between mt-8">
                         <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1935,10 +1924,9 @@ $courseYear = '2026';
                     <div id="quizFeedback5" class="quiz-feedback mt-4 mb-4" style="display: none;"></div>
                     <div id="quizExplanation5" class="quiz-explanation mt-6" style="display: none;">
                         <h4>Correct! Add fresh frozen plasma and platelets</h4>
-                        <p>Correct. After 6-8 units of PRBCs in massive transfusion, coagulopathy develops requiring
-                            balanced resuscitation. The PROPPR trial demonstrated that a 1:1:1 ratio of
-                            PRBCs:FFP:Platelets improves hemostasis and reduces mortality compared to PRBCs-only
-                            resuscitation.</p>
+                        <p>Correct. Ongoing massive hemorrhage requires balanced component resuscitation rather than
+                            RBC-only therapy. A 1:1:1-style approach improves hemostatic resuscitation, although some
+                            centers may also use whole blood or other balanced local protocols.</p>
                     </div>
                     <div class="flex justify-between mt-8">
                         <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1961,7 +1949,7 @@ $courseYear = '2026';
                     <h2 class="section-title">Key Guidelines and Studies</h2>
                     <div class="grid grid-cols-2 gap-6 mb-8">
                         <div class="bg-blue-50 p-4 rounded-lg">
-                            <h4 class="font-bold text-blue-800">AABB Guidelines (2020)</h4>
+                            <h4 class="font-bold text-blue-800">Transfusion Guidance Snapshot</h4>
                             <ul class="space-y-1 text-sm">
                                 <li>• Carson JL, et al. Red Blood Cell Transfusion: A Clinical Practice Guideline</li>
                                 <li>• Clinical Practice Guidelines for Platelet Transfusion</li>
@@ -1986,8 +1974,7 @@ $courseYear = '2026';
                         <button class="btn" data-on-click="handleCourseCompletion()">Complete Course</button>
                     </div>
                     <div class="text-center mt-8 text-sm text-gray-500">
-                        <p>This course is based on current evidence-based guidelines and best practices in emergency
-                            medicine.</p>
+                        <p>This course is based on current evidence-based guidance and best practices in emergency and transfusion medicine (AABB, WHO, ISTH, and trauma transfusion protocols).</p>
                     </div>
                                     <div class="card mt-4">
                     <h4 class="font-bold mb-3"><i class="fas fa-diagram-project"></i> Clinical algorithm table</h4>
@@ -2038,8 +2025,8 @@ $courseYear = '2026';
             const totalSlides = 24;
 
             function selectQuizAnswer(element, selectedIndex, questionNumber) {
-                // Correct answers for questions 1-5 (0-indexed: B, A, B, B, C)
-                const correctAnswers = [1, 0, 1, 1, 2];
+                // Correct answers for questions 1-5 (0-indexed: B, B, B, D, C)
+                const correctAnswers = [1, 1, 1, 3, 2];
                 const correctIndex = correctAnswers[questionNumber - 1];
 
                 console.log('MCQ clicked:', { selectedIndex, correctIndex, questionNumber });

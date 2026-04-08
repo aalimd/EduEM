@@ -38,12 +38,28 @@ $systemSettingsCache = [];
 
 /**
  * Initialize system settings for subscription system
+ * @deprecated Use install/bootstrap_tables.php instead
+ * @internal For legacy logic only, will be removed
  */
 function initializeSubscriptionSettings()
 {
     // Only initialize if not already done
     static $initialized = false;
     if ($initialized) {
+        return;
+    }
+
+    try {
+        $db = getDB();
+        if ($db) {
+            $stmt = $db->query("SHOW TABLES LIKE 'system_settings'");
+            if (!$stmt || !$stmt->fetch()) {
+                error_log("CRITICAL: system_settings table does not exist. Please run install/bootstrap_tables.php");
+                return;
+            }
+        }
+    } catch (Exception $e) {
+        error_log("Error checking tables: " . $e->getMessage());
         return;
     }
 
@@ -71,6 +87,8 @@ function initializeSubscriptionSettings()
 
 /**
  * Initialize system tables if they don't exist
+ * @deprecated Use install/bootstrap_tables.php instead
+ * @internal For legacy logic only, will be removed
  */
 function initializeSystemTables()
 {
@@ -148,8 +166,7 @@ function initializeSystemTables()
     }
 }
 
-// Initialize settings on first load
-initializeSubscriptionSettings();
+// Initialization of settings has been removed from global load to prevent DDL statements running on every request.
 
 /**
  * Get supported currencies for the subscription system
@@ -186,143 +203,7 @@ function getSupportedCurrencies()
     ];
 }
 
-/**
- * Fallback function for getSystemSetting if not defined in auth.php
- * This prevents fatal errors when the function is not available
- */
-if (!function_exists('getSystemSetting')) {
-    function getSystemSetting($key, $default = null)
-    {
-        // Use global cache that can be cleared (same as auth.php)
-        if (!isset($GLOBALS['_system_settings_cache'])) {
-            $GLOBALS['_system_settings_cache'] = [];
-        }
 
-        // Check cache first
-        if (isset($GLOBALS['_system_settings_cache'][$key])) {
-            return $GLOBALS['_system_settings_cache'][$key];
-        }
-
-        // Try to get from environment variables first (highest priority)
-        $envKey = strtoupper($key);
-        $envValue = EnvLoader::get($envKey, null);
-
-        if ($key === 'subscription_system_enabled') {
-            if ($envValue === 'true') {
-                $GLOBALS['_system_settings_cache'][$key] = $envValue;
-                return $envValue;
-            }
-        } elseif ($envValue !== null) {
-            $GLOBALS['_system_settings_cache'][$key] = $envValue;
-            return $envValue;
-        }
-
-        // If not found in environment, try database
-        try {
-            $db = getDB();
-            if ($db) {
-                $stmt = $db->prepare("SELECT setting_value FROM system_settings WHERE setting_key = ?");
-                $stmt->execute([$key]);
-                $result = $stmt->fetch();
-                if ($result) {
-                    $value = $result['setting_value'];
-                    // Cache the value
-                    $GLOBALS['_system_settings_cache'][$key] = $value;
-                    return $value;
-                }
-            }
-        } catch (Exception $e) {
-            error_log("Error getting system setting from database: " . $e->getMessage());
-        }
-
-        // Return default if not found anywhere
-        $GLOBALS['_system_settings_cache'][$key] = $default;
-        return $default;
-    }
-}
-
-/**
- * Update system setting value
- * @param string $key Setting key
- * @param mixed $value Setting value
- * @param string $description Optional description
- * @return bool Success status
- */
-function updateSystemSetting($key, $value, $description = null)
-{
-    try {
-        $db = getDB();
-        if ($db === null) {
-            return false;
-        }
-
-        // Check if setting exists
-        $stmt = $db->prepare("SELECT id FROM system_settings WHERE setting_key = ?");
-        $stmt->execute([$key]);
-        $exists = $stmt->fetch();
-
-        if ($exists) {
-            // Update existing setting
-            if ($description) {
-                $stmt = $db->prepare("UPDATE system_settings SET setting_value = ?, setting_description = ?, updated_at = NOW() WHERE setting_key = ?");
-                $stmt->execute([$value, $description, $key]);
-            } else {
-                $stmt = $db->prepare("UPDATE system_settings SET setting_value = ?, updated_at = NOW() WHERE setting_key = ?");
-                $stmt->execute([$value, $key]);
-            }
-        } else {
-            // Insert new setting
-            $stmt = $db->prepare("INSERT INTO system_settings (setting_key, setting_value, setting_description) VALUES (?, ?, ?)");
-            $stmt->execute([$key, $value, $description]);
-        }
-
-        // Clear cache to ensure fresh data on next read
-        clearSystemSettingsCache();
-
-        return true;
-
-    } catch (PDOException $e) {
-        error_log("Error updating system setting '{$key}': " . $e->getMessage());
-        return false;
-    }
-}
-
-/**
- * Clear system settings cache
- * This function should be defined in auth.php, but we provide a fallback here
- */
-if (!function_exists('clearSystemSettingsCache')) {
-    function clearSystemSettingsCache()
-    {
-        $GLOBALS['_system_settings_cache'] = [];
-    }
-}
-
-/**
- * Get all system settings as associative array
- * @return array All settings as key => value pairs
- */
-function getAllSystemSettings()
-{
-    try {
-        $db = getDB();
-        if ($db === null) {
-            return [];
-        }
-        $stmt = $db->query("SELECT setting_key, setting_value FROM system_settings");
-        $settings = [];
-
-        while ($row = $stmt->fetch()) {
-            $settings[$row['setting_key']] = $row['setting_value'];
-        }
-
-        return $settings;
-
-    } catch (PDOException $e) {
-        error_log("Error getting all system settings: " . $e->getMessage());
-        return [];
-    }
-}
 
 /**
  * Get all active subscription plans
@@ -455,6 +336,532 @@ function getPaidPaymentStatusValue($db)
         return 'completed';
     }
     return $options[0] ?? 'pending';
+}
+
+function subscriptionTableHasColumn($db, $tableName, $columnName)
+{
+    static $cache = [];
+
+    $tableName = trim((string) $tableName);
+    $columnName = trim((string) $columnName);
+    $cacheKey = $tableName . '.' . $columnName;
+
+    if (array_key_exists($cacheKey, $cache)) {
+        return $cache[$cacheKey];
+    }
+
+    try {
+        $stmt = $db->prepare("
+            SELECT 1
+            FROM information_schema.columns
+            WHERE TABLE_SCHEMA = DATABASE()
+              AND TABLE_NAME = ?
+              AND COLUMN_NAME = ?
+            LIMIT 1
+        ");
+        $stmt->execute([$tableName, $columnName]);
+        $cache[$cacheKey] = (bool) $stmt->fetchColumn();
+    } catch (Exception $e) {
+        $cache[$cacheKey] = false;
+    }
+
+    return $cache[$cacheKey];
+}
+
+function promotionCodeTablesReady($db)
+{
+    if (!$db) {
+        return false;
+    }
+
+    return subscriptionTableHasColumn($db, 'promotion_codes', 'code')
+        && subscriptionTableHasColumn($db, 'promotion_code_redemptions', 'status');
+}
+
+function normalizePromotionCodeValue($code)
+{
+    $normalized = strtoupper(trim((string) $code));
+    $normalized = preg_replace('/[^A-Z0-9_-]+/', '', $normalized);
+    return substr($normalized, 0, 64);
+}
+
+function cleanupExpiredPromotionReservations($db = null)
+{
+    $db = $db ?: getDB();
+    if (!$db || !promotionCodeTablesReady($db)) {
+        return 0;
+    }
+
+    try {
+        $stmt = $db->prepare("
+            UPDATE promotion_code_redemptions
+            SET
+                status = 'released',
+                notes = CASE
+                    WHEN notes IS NULL OR notes = '' THEN 'Reservation expired'
+                    ELSE CONCAT(notes, '\nReservation expired')
+                END,
+                updated_at = NOW()
+            WHERE status = 'reserved'
+              AND reservation_expires_at IS NOT NULL
+              AND reservation_expires_at < NOW()
+        ");
+        $stmt->execute();
+        return (int) $stmt->rowCount();
+    } catch (Exception $e) {
+        error_log('cleanupExpiredPromotionReservations failed: ' . $e->getMessage());
+        return 0;
+    }
+}
+
+function getPromotionCodeDetails($db, $promotionCode)
+{
+    if (!$db || !promotionCodeTablesReady($db)) {
+        return null;
+    }
+
+    $normalizedCode = normalizePromotionCodeValue($promotionCode);
+    if ($normalizedCode === '') {
+        return null;
+    }
+
+    try {
+        $stmt = $db->prepare("
+            SELECT pc.*, sp.name AS scoped_plan_name
+            FROM promotion_codes pc
+            LEFT JOIN subscription_plans sp ON sp.id = pc.plan_id
+            WHERE pc.code = ?
+              AND pc.is_active = 1
+              AND (pc.starts_at IS NULL OR pc.starts_at <= NOW())
+              AND (pc.ends_at IS NULL OR pc.ends_at >= NOW())
+            LIMIT 1
+        ");
+        $stmt->execute([$normalizedCode]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row ?: null;
+    } catch (Exception $e) {
+        error_log('getPromotionCodeDetails failed: ' . $e->getMessage());
+        return null;
+    }
+}
+
+function validatePromotionCodeForPlan($db, $promotionCode, $planId, $email = '')
+{
+    $result = [
+        'success' => false,
+        'message' => 'Invalid discount code.',
+        'promotion_code_id' => 0,
+        'code' => '',
+        'name' => '',
+        'description' => '',
+        'plan_id' => 0,
+        'original_amount' => 0.0,
+        'discount_amount' => 0.0,
+        'final_amount' => 0.0,
+        'currency' => 'SAR',
+        'discount_type' => '',
+        'discount_value' => 0.0,
+    ];
+
+    if (!$db || !promotionCodeTablesReady($db)) {
+        $result['message'] = 'Discount codes are not available right now.';
+        return $result;
+    }
+
+    cleanupExpiredPromotionReservations($db);
+
+    $normalizedCode = normalizePromotionCodeValue($promotionCode);
+    if ($normalizedCode === '') {
+        $result['message'] = 'Please enter a valid discount code.';
+        return $result;
+    }
+
+    $planId = (int) $planId;
+    if ($planId <= 0) {
+        $result['message'] = 'Please select a subscription plan before applying a discount code.';
+        return $result;
+    }
+
+    $promo = getPromotionCodeDetails($db, $normalizedCode);
+    if (!$promo) {
+        $result['message'] = 'This discount code is invalid, inactive, or expired.';
+        return $result;
+    }
+
+    $dateSql = getPlanDateWindowSql($db);
+    $stmt = $db->prepare("
+        SELECT id, name, price, currency
+        FROM subscription_plans
+        WHERE id = ?
+          AND is_active = 1
+          {$dateSql}
+        LIMIT 1
+    ");
+    $stmt->execute([$planId]);
+    $plan = $stmt->fetch(PDO::FETCH_ASSOC);
+    if (!$plan) {
+        $result['message'] = 'The selected subscription plan is no longer available.';
+        return $result;
+    }
+
+    $scopedPlanId = (int) ($promo['plan_id'] ?? 0);
+    if ($scopedPlanId > 0 && $scopedPlanId !== $planId) {
+        $result['message'] = 'This discount code does not apply to the selected plan.';
+        return $result;
+    }
+
+    $originalAmount = (float) ($plan['price'] ?? 0);
+    if ($originalAmount <= 0) {
+        $result['message'] = 'This plan is already free and does not need a discount code.';
+        return $result;
+    }
+
+    $maxTotalUses = isset($promo['max_total_uses']) ? (int) $promo['max_total_uses'] : 0;
+    if ($maxTotalUses > 0) {
+        $stmt = $db->prepare("
+            SELECT COUNT(*)
+            FROM promotion_code_redemptions
+            WHERE promotion_code_id = ?
+              AND (
+                    status = 'applied'
+                    OR (
+                        status = 'reserved'
+                        AND (reservation_expires_at IS NULL OR reservation_expires_at >= NOW())
+                    )
+                  )
+        ");
+        $stmt->execute([(int) $promo['id']]);
+        if ((int) $stmt->fetchColumn() >= $maxTotalUses) {
+            $result['message'] = 'This discount code has reached its usage limit.';
+            return $result;
+        }
+    }
+
+    $email = strtolower(trim((string) $email));
+    $maxUsesPerEmail = isset($promo['max_uses_per_email']) ? (int) $promo['max_uses_per_email'] : 0;
+    if ($email !== '' && $maxUsesPerEmail > 0) {
+        $stmt = $db->prepare("
+            SELECT COUNT(*)
+            FROM promotion_code_redemptions
+            WHERE promotion_code_id = ?
+              AND LOWER(email) = ?
+              AND (
+                    status = 'applied'
+                    OR (
+                        status = 'reserved'
+                        AND (reservation_expires_at IS NULL OR reservation_expires_at >= NOW())
+                    )
+                  )
+        ");
+        $stmt->execute([(int) $promo['id'], $email]);
+        if ((int) $stmt->fetchColumn() >= $maxUsesPerEmail) {
+            $result['message'] = 'This discount code has already been used for this email address.';
+            return $result;
+        }
+    }
+
+    $discountType = strtolower(trim((string) ($promo['discount_type'] ?? '')));
+    $discountValue = (float) ($promo['discount_value'] ?? 0);
+    if ($discountValue <= 0) {
+        $result['message'] = 'This discount code is not configured correctly.';
+        return $result;
+    }
+
+    if ($discountType === 'percent') {
+        $discountAmount = round($originalAmount * min(100, max(0, $discountValue)) / 100, 2);
+    } else {
+        $discountAmount = min($originalAmount, round($discountValue, 2));
+        $discountType = 'fixed';
+    }
+
+    $discountAmount = min($originalAmount, max(0, round($discountAmount, 2)));
+    $finalAmount = max(0, round($originalAmount - $discountAmount, 2));
+
+    $result['success'] = true;
+    $result['message'] = $finalAmount <= 0
+        ? 'Code applied. This registration will not require payment after verification.'
+        : 'Discount code applied successfully.';
+    $result['promotion_code_id'] = (int) ($promo['id'] ?? 0);
+    $result['code'] = (string) ($promo['code'] ?? $normalizedCode);
+    $result['name'] = (string) ($promo['name'] ?? 'Promotion');
+    $result['description'] = (string) ($promo['description'] ?? '');
+    $result['plan_id'] = $planId;
+    $result['original_amount'] = $originalAmount;
+    $result['discount_amount'] = $discountAmount;
+    $result['final_amount'] = $finalAmount;
+    $result['currency'] = (string) ($plan['currency'] ?? 'SAR');
+    $result['discount_type'] = $discountType;
+    $result['discount_value'] = $discountValue;
+
+    return $result;
+}
+
+function reservePromotionCodeRedemption($db, array $validationResult, $pendingRegistrationId, $email, $reservationExpiresAt)
+{
+    if (
+        !$db
+        || !promotionCodeTablesReady($db)
+        || !($validationResult['success'] ?? false)
+        || (int) ($validationResult['promotion_code_id'] ?? 0) <= 0
+    ) {
+        return 0;
+    }
+
+    try {
+        $stmt = $db->prepare("
+            INSERT INTO promotion_code_redemptions (
+                promotion_code_id,
+                pending_registration_id,
+                email,
+                plan_id,
+                code_snapshot,
+                status,
+                original_amount,
+                discount_amount,
+                final_amount,
+                currency,
+                reservation_expires_at,
+                created_at,
+                updated_at
+            ) VALUES (?, ?, ?, ?, ?, 'reserved', ?, ?, ?, ?, ?, NOW(), NOW())
+        ");
+        $stmt->execute([
+            (int) $validationResult['promotion_code_id'],
+            (int) $pendingRegistrationId,
+            trim((string) $email),
+            (int) ($validationResult['plan_id'] ?? 0) ?: null,
+            (string) ($validationResult['code'] ?? ''),
+            (float) ($validationResult['original_amount'] ?? 0),
+            (float) ($validationResult['discount_amount'] ?? 0),
+            (float) ($validationResult['final_amount'] ?? 0),
+            strtoupper((string) ($validationResult['currency'] ?? 'SAR')),
+            $reservationExpiresAt ?: null,
+        ]);
+        return (int) $db->lastInsertId();
+    } catch (Exception $e) {
+        error_log('reservePromotionCodeRedemption failed: ' . $e->getMessage());
+        return 0;
+    }
+}
+
+function getPromotionRedemptionByPendingRegistration($db, $pendingRegistrationId)
+{
+    if (!$db || !promotionCodeTablesReady($db)) {
+        return null;
+    }
+
+    try {
+        $stmt = $db->prepare("
+            SELECT pr.*, pc.code, pc.name AS promotion_name, pc.description AS promotion_description
+            FROM promotion_code_redemptions pr
+            LEFT JOIN promotion_codes pc ON pc.id = pr.promotion_code_id
+            WHERE pr.pending_registration_id = ?
+            ORDER BY pr.created_at DESC, pr.id DESC
+            LIMIT 1
+        ");
+        $stmt->execute([(int) $pendingRegistrationId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row ?: null;
+    } catch (Exception $e) {
+        error_log('getPromotionRedemptionByPendingRegistration failed: ' . $e->getMessage());
+        return null;
+    }
+}
+
+function getPromotionRedemptionById($db, $redemptionId)
+{
+    if (!$db || !promotionCodeTablesReady($db)) {
+        return null;
+    }
+
+    try {
+        $stmt = $db->prepare("
+            SELECT pr.*, pc.code, pc.name AS promotion_name, pc.description AS promotion_description
+            FROM promotion_code_redemptions pr
+            LEFT JOIN promotion_codes pc ON pc.id = pr.promotion_code_id
+            WHERE pr.id = ?
+            LIMIT 1
+        ");
+        $stmt->execute([(int) $redemptionId]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row ?: null;
+    } catch (Exception $e) {
+        error_log('getPromotionRedemptionById failed: ' . $e->getMessage());
+        return null;
+    }
+}
+
+function attachPromotionRedemptionToUser($db, $redemptionId, $userId)
+{
+    if (!$db || !promotionCodeTablesReady($db) || (int) $redemptionId <= 0 || (int) $userId <= 0) {
+        return false;
+    }
+
+    try {
+        $stmt = $db->prepare("
+            UPDATE promotion_code_redemptions
+            SET user_id = ?, updated_at = NOW()
+            WHERE id = ?
+        ");
+        return $stmt->execute([(int) $userId, (int) $redemptionId]);
+    } catch (Exception $e) {
+        error_log('attachPromotionRedemptionToUser failed: ' . $e->getMessage());
+        return false;
+    }
+}
+
+function markPromotionRedemptionApplied($db, $redemptionId, $userId = null, $paymentTransactionId = null, $notes = '')
+{
+    if (!$db || !promotionCodeTablesReady($db) || (int) $redemptionId <= 0) {
+        return false;
+    }
+
+    try {
+        $stmt = $db->prepare("
+            UPDATE promotion_code_redemptions
+            SET
+                status = 'applied',
+                user_id = COALESCE(?, user_id),
+                payment_transaction_id = COALESCE(?, payment_transaction_id),
+                applied_at = COALESCE(applied_at, NOW()),
+                notes = CASE
+                    WHEN ? = '' THEN notes
+                    WHEN notes IS NULL OR notes = '' THEN ?
+                    ELSE CONCAT(notes, '\n', ?)
+                END,
+                updated_at = NOW()
+            WHERE id = ?
+        ");
+        return $stmt->execute([
+            $userId !== null ? (int) $userId : null,
+            $paymentTransactionId !== null ? (int) $paymentTransactionId : null,
+            trim((string) $notes),
+            trim((string) $notes),
+            trim((string) $notes),
+            (int) $redemptionId
+        ]);
+    } catch (Exception $e) {
+        error_log('markPromotionRedemptionApplied failed: ' . $e->getMessage());
+        return false;
+    }
+}
+
+function releasePromotionRedemptionById($db, $redemptionId, $notes = '', $allowAppliedRelease = false)
+{
+    if (!$db || !promotionCodeTablesReady($db) || (int) $redemptionId <= 0) {
+        return false;
+    }
+
+    $allowedStatuses = $allowAppliedRelease ? ['reserved', 'applied'] : ['reserved'];
+    $placeholders = implode(',', array_fill(0, count($allowedStatuses), '?'));
+    $params = array_merge(
+        [
+            trim((string) $notes),
+            trim((string) $notes),
+            trim((string) $notes),
+        ],
+        $allowedStatuses,
+        [(int) $redemptionId]
+    );
+
+    try {
+        $stmt = $db->prepare("
+            UPDATE promotion_code_redemptions
+            SET
+                status = 'released',
+                notes = CASE
+                    WHEN ? = '' THEN notes
+                    WHEN notes IS NULL OR notes = '' THEN ?
+                    ELSE CONCAT(notes, '\n', ?)
+                END,
+                updated_at = NOW()
+            WHERE status IN ({$placeholders})
+              AND id = ?
+        ");
+        return $stmt->execute($params);
+    } catch (Exception $e) {
+        error_log('releasePromotionRedemptionById failed: ' . $e->getMessage());
+        return false;
+    }
+}
+
+function releasePromotionRedemptionsForPendingRegistration($db, $pendingRegistrationId, $notes = '')
+{
+    if (!$db || !promotionCodeTablesReady($db) || (int) $pendingRegistrationId <= 0) {
+        return 0;
+    }
+
+    try {
+        $stmt = $db->prepare("
+            UPDATE promotion_code_redemptions
+            SET
+                status = 'released',
+                notes = CASE
+                    WHEN ? = '' THEN notes
+                    WHEN notes IS NULL OR notes = '' THEN ?
+                    ELSE CONCAT(notes, '\n', ?)
+                END,
+                updated_at = NOW()
+            WHERE pending_registration_id = ?
+              AND status = 'reserved'
+        ");
+        $stmt->execute([
+            trim((string) $notes),
+            trim((string) $notes),
+            trim((string) $notes),
+            (int) $pendingRegistrationId
+        ]);
+        return (int) $stmt->rowCount();
+    } catch (Exception $e) {
+        error_log('releasePromotionRedemptionsForPendingRegistration failed: ' . $e->getMessage());
+        return 0;
+    }
+}
+
+function extractPromotionDetailsFromPaymentData($paymentData)
+{
+    if (is_array($paymentData)) {
+        return $paymentData;
+    }
+
+    $raw = trim((string) $paymentData);
+    if ($raw === '') {
+        return [];
+    }
+
+    $decoded = json_decode($raw, true);
+    return is_array($decoded) ? $decoded : [];
+}
+
+function updateUserSubscriptionRecord($db, $subscriptionId, array $fieldValues)
+{
+    $subscriptionId = (int) $subscriptionId;
+    if ($subscriptionId <= 0) {
+        return false;
+    }
+
+    $assignments = [];
+    $params = [];
+    foreach ($fieldValues as $column => $value) {
+        if (!subscriptionTableHasColumn($db, 'user_subscriptions', $column)) {
+            continue;
+        }
+
+        $assignments[] = "{$column} = ?";
+        $params[] = $value;
+    }
+
+    if (subscriptionTableHasColumn($db, 'user_subscriptions', 'updated_at')) {
+        $assignments[] = "updated_at = NOW()";
+    }
+
+    if (empty($assignments)) {
+        return true;
+    }
+
+    $params[] = $subscriptionId;
+    $stmt = $db->prepare("UPDATE user_subscriptions SET " . implode(', ', $assignments) . " WHERE id = ?");
+    return $stmt->execute($params);
 }
 
 /**
@@ -770,6 +1177,10 @@ function processPaymentStatusUpdate($transactionId, $status, $adminId, $options 
     $userId = (int) ($transaction['user_id'] ?? 0);
     $planId = (int) ($transaction['plan_id'] ?? $transaction['current_plan_id'] ?? 0);
     $fullName = trim(($transaction['first_name'] ?? '') . ' ' . ($transaction['last_name'] ?? ''));
+    $transactionSubscriptionId = (int) ($transaction['subscription_id'] ?? 0);
+    $paymentData = extractPromotionDetailsFromPaymentData($transaction['payment_data'] ?? '');
+    $promotionRedemptionId = (int) ($paymentData['promotion_redemption_id'] ?? 0);
+    $today = date('Y-m-d');
 
     if ($status === 'completed') {
         if ($userId <= 0) {
@@ -795,42 +1206,178 @@ function processPaymentStatusUpdate($transactionId, $status, $adminId, $options 
         }
 
         if ($planId <= 0) {
-            return ['success' => true, 'message' => 'Transaction updated, but subscription plan is missing for activation.'];
+            return ['success' => false, 'message' => 'Subscription plan could not be resolved for this transaction.'];
         }
 
         try {
             $db->beginTransaction();
 
-            $stmt = $db->prepare("SELECT id FROM user_subscriptions WHERE user_id = ? AND plan_id = ? AND status = 'active' AND end_date >= CURDATE() ORDER BY id DESC LIMIT 1");
-            $stmt->execute([$userId, $planId]);
-            $subscriptionId = $stmt->fetchColumn();
+            $stmt = $db->prepare("
+                SELECT id, status, processed_at, subscription_id
+                FROM payment_transactions
+                WHERE id = ?
+                LIMIT 1
+                FOR UPDATE
+            ");
+            $stmt->execute([$transactionId]);
+            $lockedTransaction = $stmt->fetch(PDO::FETCH_ASSOC);
 
-            if (!$subscriptionId && function_exists('createUserSubscription')) {
-                $created = createUserSubscription($userId, $planId, 'paid');
+            if (!$lockedTransaction) {
+                throw new Exception('Transaction not found for processing.');
+            }
+
+            $alreadyCompleted = (($lockedTransaction['status'] ?? '') === 'completed' && !empty($lockedTransaction['processed_at']));
+            $linkedSubscriptionId = (int) ($lockedTransaction['subscription_id'] ?? 0);
+            $linkedSubscription = null;
+
+            if ($linkedSubscriptionId > 0) {
+                $stmt = $db->prepare("
+                    SELECT id, user_id, plan_id, status, start_date, end_date
+                    FROM user_subscriptions
+                    WHERE id = ?
+                    LIMIT 1
+                    FOR UPDATE
+                ");
+                $stmt->execute([$linkedSubscriptionId]);
+                $linkedSubscription = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+            }
+
+            $plan = getSubscriptionPlan($planId, false);
+            if (!$plan) {
+                throw new Exception('Subscription plan could not be loaded for activation.');
+            }
+
+            $durationDays = (int) ($plan['duration_days'] ?? 0);
+            if ($durationDays <= 0) {
+                $durationDays = 30;
+            }
+
+            $paidStatus = normalizeSubscriptionPaymentStatus($db, getPaidPaymentStatusValue($db));
+            $metadataFields = [
+                'status' => 'active',
+                'payment_status' => $paidStatus,
+                'amount_paid' => $transaction['amount'],
+                'currency' => $transaction['currency'],
+                'transaction_id' => $transactionId,
+            ];
+
+            $stmt = $db->prepare("
+                SELECT id, user_id, plan_id, status, start_date, end_date
+                FROM user_subscriptions
+                WHERE user_id = ? AND plan_id = ? AND status = 'active' AND end_date >= CURDATE()
+                ORDER BY end_date DESC, id DESC
+                LIMIT 1
+                FOR UPDATE
+            ");
+            $stmt->execute([$userId, $planId]);
+            $activeSubscription = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+            $subscription = $activeSubscription;
+
+            if ($alreadyCompleted && $activeSubscription) {
+                $activeSubscriptionId = (int) ($activeSubscription['id'] ?? 0);
+                $activeSubscriptionEndDate = $activeSubscription['end_date'] ?? null;
+
+                $stmt = $db->prepare("UPDATE payment_transactions SET status = 'completed', processed_at = COALESCE(processed_at, NOW()), subscription_id = ?, updated_at = NOW() WHERE id = ?");
+                $stmt->execute([$activeSubscriptionId, $transactionId]);
+
+                if (subscriptionTableHasColumn($db, 'users', 'subscription_end_date')) {
+                    $stmt = $db->prepare("
+                        UPDATE users
+                        SET is_active = 1, admin_approved = 1, subscription_status = 'active', current_plan_id = ?, subscription_end_date = ?
+                        WHERE id = ?
+                    ");
+                    $stmt->execute([$planId, $activeSubscriptionEndDate, $userId]);
+                } else {
+                    $stmt = $db->prepare("UPDATE users SET is_active = 1, admin_approved = 1, subscription_status = 'active', current_plan_id = ? WHERE id = ?");
+                    $stmt->execute([$planId, $userId]);
+                }
+
+                $db->commit();
+                return ['success' => true, 'message' => 'Payment was already confirmed.'];
+            }
+
+            if (!$subscription && $linkedSubscription && (int) ($linkedSubscription['user_id'] ?? 0) === $userId && (int) ($linkedSubscription['plan_id'] ?? 0) === $planId) {
+                $subscription = $linkedSubscription;
+            }
+
+            if (!$subscription && function_exists('createUserSubscription')) {
+                $created = createUserSubscription($userId, $planId, $paidStatus);
                 if (!$created) {
                     throw new Exception('Subscription creation failed. Check plan status.');
                 }
-                $stmt = $db->prepare("SELECT id FROM user_subscriptions WHERE user_id = ? AND plan_id = ? AND status = 'active' ORDER BY id DESC LIMIT 1");
+                $stmt = $db->prepare("
+                    SELECT id, user_id, plan_id, status, start_date, end_date
+                    FROM user_subscriptions
+                    WHERE user_id = ? AND plan_id = ? AND status = 'active'
+                    ORDER BY end_date DESC, id DESC
+                    LIMIT 1
+                    FOR UPDATE
+                ");
                 $stmt->execute([$userId, $planId]);
-                $subscriptionId = $stmt->fetchColumn();
+                $subscription = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
             }
 
-            if (!$subscriptionId) {
+            if (!$subscription) {
                 throw new Exception('Subscription record not found after confirmation.');
+            }
+
+            $subscriptionId = (int) ($subscription['id'] ?? 0);
+            if ($subscriptionId <= 0) {
+                throw new Exception('Subscription record is invalid after confirmation.');
+            }
+
+            $subscriptionEndDate = $subscription['end_date'] ?? null;
+            $currentEndTimestamp = (!empty($subscriptionEndDate) && $subscriptionEndDate !== '0000-00-00')
+                ? strtotime((string) $subscriptionEndDate)
+                : false;
+
+            if ($activeSubscription) {
+                $baseDate = ($currentEndTimestamp && $currentEndTimestamp > strtotime($today))
+                    ? $subscriptionEndDate
+                    : $today;
+                $subscriptionEndDate = date('Y-m-d', strtotime($baseDate . ' + ' . $durationDays . ' days'));
+                $metadataFields['end_date'] = $subscriptionEndDate;
+            } elseif ($alreadyCompleted && $linkedSubscription && $currentEndTimestamp && $currentEndTimestamp >= strtotime($today)) {
+                $subscriptionEndDate = (string) $linkedSubscription['end_date'];
+            } else {
+                $baseDate = ($currentEndTimestamp && $currentEndTimestamp > strtotime($today))
+                    ? $subscriptionEndDate
+                    : $today;
+                $subscriptionEndDate = date('Y-m-d', strtotime($baseDate . ' + ' . $durationDays . ' days'));
+                $metadataFields['end_date'] = $subscriptionEndDate;
+            }
+
+            if (!updateUserSubscriptionRecord($db, $subscriptionId, $metadataFields)) {
+                throw new Exception('Failed to update subscription payment details.');
+            }
+
+            if ($subscriptionEndDate === null || $subscriptionEndDate === '' || $subscriptionEndDate === '0000-00-00') {
+                $stmt = $db->prepare("SELECT end_date FROM user_subscriptions WHERE id = ? LIMIT 1");
+                $stmt->execute([$subscriptionId]);
+                $subscriptionEndDate = $stmt->fetchColumn() ?: null;
             }
 
             $stmt = $db->prepare("UPDATE payment_transactions SET status = ?, processed_at = COALESCE(processed_at, NOW()), subscription_id = ?, updated_at = NOW() WHERE id = ?");
             $stmt->execute([$status, $subscriptionId, $transactionId]);
 
-            // Update user_subscriptions with payment details
-            $stmt = $db->prepare("UPDATE user_subscriptions SET status = 'active', payment_status = 'paid', amount_paid = ?, currency = ?, transaction_id = ?, updated_at = NOW() WHERE id = ?");
-            $stmt->execute([$transaction['amount'], $transaction['currency'], $transactionId, $subscriptionId]);
-
-            $stmt = $db->prepare("UPDATE users SET is_active = 1, admin_approved = 1, subscription_status = 'active', current_plan_id = ? WHERE id = ?");
-            $stmt->execute([$planId, $userId]);
+            if (subscriptionTableHasColumn($db, 'users', 'subscription_end_date')) {
+                $stmt = $db->prepare("
+                    UPDATE users
+                    SET is_active = 1, admin_approved = 1, subscription_status = 'active', current_plan_id = ?, subscription_end_date = ?
+                    WHERE id = ?
+                ");
+                $stmt->execute([$planId, $subscriptionEndDate, $userId]);
+            } else {
+                $stmt = $db->prepare("UPDATE users SET is_active = 1, admin_approved = 1, subscription_status = 'active', current_plan_id = ? WHERE id = ?");
+                $stmt->execute([$planId, $userId]);
+            }
 
             $stmt = $db->prepare("INSERT INTO user_activation_logs (user_id, action, performed_by, notes) VALUES (?, 'approved', ?, 'Payment confirmed')");
             $stmt->execute([$userId, $adminId]);
+
+            if ($promotionRedemptionId > 0) {
+                markPromotionRedemptionApplied($db, $promotionRedemptionId, $userId > 0 ? $userId : null, (int) $transactionId, 'Payment confirmed');
+            }
 
             if (function_exists('sendAccountActivatedEmail') && !empty($transaction['email'])) {
                 sendAccountActivatedEmail($transaction['email'], $fullName ?: 'User');
@@ -872,27 +1419,54 @@ function processPaymentStatusUpdate($transactionId, $status, $adminId, $options 
             return ['success' => false, 'message' => $activationError->getMessage()];
         }
     } else {
-        $stmt = $db->prepare("UPDATE payment_transactions SET status = ?, updated_at = NOW() WHERE id = ?");
-        $stmt->execute([$status, $transactionId]);
+        try {
+            $db->beginTransaction();
 
-        if ($userId > 0) {
-            if (in_array($status, ['failed', 'rejected', 'refunded', 'chargeback'], true)) {
-                $stmt = $db->prepare("UPDATE users SET is_active = 0, admin_approved = 0, subscription_status = 'pending' WHERE id = ?");
-                $stmt->execute([$userId]);
+            $stmt = $db->prepare("UPDATE payment_transactions SET status = ?, updated_at = NOW() WHERE id = ?");
+            $stmt->execute([$status, $transactionId]);
 
+            if ($transactionSubscriptionId > 0) {
+                if (!updateUserSubscriptionRecord($db, $transactionSubscriptionId, [
+                    'payment_status' => normalizeSubscriptionPaymentStatus($db, $status),
+                ])) {
+                    throw new Exception('Failed to update linked subscription payment status.');
+                }
+            }
+
+            if (
+                $promotionRedemptionId > 0
+                && in_array($status, ['failed', 'cancelled', 'rejected'], true)
+                && $transactionSubscriptionId <= 0
+            ) {
+                releasePromotionRedemptionById(
+                    $db,
+                    $promotionRedemptionId,
+                    'Payment request was not completed.',
+                    true
+                );
+            }
+
+            if ($userId > 0 && in_array($status, ['failed', 'rejected', 'refunded', 'chargeback'], true)) {
                 $stmt = $db->prepare("INSERT INTO user_activation_logs (user_id, action, performed_by, notes) VALUES (?, 'rejected', ?, 'Payment not confirmed')");
                 $stmt->execute([$userId, $adminId]);
             }
 
-            if (in_array($status, ['failed', 'cancelled', 'refunded', 'rejected', 'chargeback'], true) && function_exists('sendEmail') && !empty($transaction['email'])) {
-                $subject = 'Payment Not Confirmed';
-                $body = "<p>We could not confirm your payment.</p>
-                    <p>Please contact support if you have already paid.</p>";
-                $message = function_exists('buildEmailLayout')
-                    ? buildEmailLayout('Payment Not Confirmed', 'Hello', $body, '', '', '#dc2626', 'Payment not confirmed')
-                    : $body;
-                sendEmail($transaction['email'], $subject, $message);
+            $db->commit();
+        } catch (Exception $paymentError) {
+            if ($db && $db->inTransaction()) {
+                $db->rollBack();
             }
+            return ['success' => false, 'message' => $paymentError->getMessage()];
+        }
+
+        if ($userId > 0 && in_array($status, ['failed', 'cancelled', 'refunded', 'rejected', 'chargeback'], true) && function_exists('sendEmail') && !empty($transaction['email'])) {
+            $subject = 'Payment Not Confirmed';
+            $body = "<p>We could not confirm your payment.</p>
+                <p>Please contact support if you have already paid.</p>";
+            $message = function_exists('buildEmailLayout')
+                ? buildEmailLayout('Payment Not Confirmed', 'Hello', $body, '', '', '#dc2626', 'Payment not confirmed')
+                : $body;
+            sendEmail($transaction['email'], $subject, $message);
         }
     }
 
@@ -989,7 +1563,7 @@ function hasAccessToCourse($userId, $courseId)
         // Strict active-subscription lookup for access control.
         $dateSql = getPlanDateWindowSql($db, 'sp');
         $stmt = $db->prepare("
-            SELECT us.id, us.plan_id, us.end_date, us.status, sp.level
+            SELECT us.id, us.plan_id, us.end_date, us.status, sp.level, sp.price
             FROM user_subscriptions us
             JOIN subscription_plans sp ON us.plan_id = sp.id
             WHERE us.user_id = ?
@@ -1022,7 +1596,7 @@ function hasAccessToCourse($userId, $courseId)
 
             $dateSql = getPlanDateWindowSql($db);
             $stmt = $db->prepare("
-                SELECT id, level
+                SELECT id, level, price
                 FROM subscription_plans
                 WHERE id = ?
                 AND is_active = 1
@@ -1039,6 +1613,7 @@ function hasAccessToCourse($userId, $courseId)
                 'id' => null,
                 'plan_id' => (int) $legacyPlan['id'],
                 'level' => (string) ($legacyPlan['level'] ?? ''),
+                'price' => (float) ($legacyPlan['price'] ?? 0),
                 'status' => 'active',
                 'end_date' => date('Y-m-d', $legacyEndTs)
             ];
@@ -1089,8 +1664,14 @@ function hasAccessToCourse($userId, $courseId)
             return false;
         }
         if ($courseLevelKey === 'all') {
-            // Any active subscription may access "all" level courses.
-            return true;
+            // "all" represents the paid catalog. Free plans still need explicit allow rules.
+            $planPrice = (float) ($subscription['price'] ?? 0);
+            if ($planPrice <= 0 && $subscriptionPlanId > 0) {
+                $stmt = $db->prepare("SELECT price FROM subscription_plans WHERE id = ?");
+                $stmt->execute([$subscriptionPlanId]);
+                $planPrice = (float) $stmt->fetchColumn();
+            }
+            return $planPrice > 0;
         }
         if (!array_key_exists($courseLevelKey, $levelHierarchy)) {
             return false;
@@ -1122,7 +1703,44 @@ function hasAccessToCourse($userId, $courseId)
 function assignUserSubscription($userId, $planId, $source = 'admin')
 {
     try {
-        return createUserSubscription($userId, $planId, 'paid');
+        $db = getDB();
+        if ($db === null) {
+            return false;
+        }
+
+        $userId = (int) $userId;
+        $planId = (int) $planId;
+        if ($userId <= 0 || $planId <= 0) {
+            return false;
+        }
+
+        $plan = getSubscriptionPlan($planId, true);
+        if (!$plan) {
+            return false;
+        }
+
+        $planPrice = (float) ($plan['price'] ?? 0);
+        if ($planPrice > 0) {
+            error_log("Refusing to assign paid subscription plan {$planId} from source {$source} without payment confirmation.");
+            return false;
+        }
+
+        $stmt = $db->prepare("
+            SELECT id
+            FROM user_subscriptions
+            WHERE user_id = ?
+              AND plan_id = ?
+              AND status = 'active'
+              AND end_date >= CURDATE()
+            LIMIT 1
+        ");
+        $stmt->execute([$userId, $planId]);
+        if ($stmt->fetchColumn()) {
+            return true;
+        }
+
+        $paidStatus = getPaidPaymentStatusValue($db);
+        return createUserSubscription($userId, $planId, $paidStatus);
 
     } catch (PDOException $e) {
         error_log("Error assigning user subscription: " . $e->getMessage());
@@ -1341,19 +1959,38 @@ function getSubscriptionStatistics()
         $stmt = $db->query("SELECT COUNT(*) as active FROM user_subscriptions WHERE status = 'active' AND end_date >= CURDATE()");
         $activeSubscriptions = $stmt->fetch()['active'];
 
-        // Total revenue
-        $stmt = $db->query("SELECT SUM(amount_paid) as revenue FROM user_subscriptions WHERE payment_status IN ('paid','completed')");
-        $totalRevenue = $stmt->fetch()['revenue'] ?: 0;
+        // Total revenue should come from completed payment transactions, not subscription metadata.
+        $totalRevenue = 0;
+        try {
+            $stmt = $db->query("SELECT COALESCE(SUM(amount), 0) as revenue FROM payment_transactions WHERE status = 'completed'");
+            $totalRevenue = (float) ($stmt->fetch()['revenue'] ?? 0);
+        } catch (PDOException $ignored) {
+            $totalRevenue = 0;
+        }
 
         // Plans statistics with keys expected by admin UI
         $stmt = $db->query("
-            SELECT sp.id, sp.name, sp.price, sp.currency,
-                   COUNT(us.id) as active_users,
-                   COALESCE(SUM(us.amount_paid), 0) as revenue
+            SELECT
+                sp.id,
+                sp.name,
+                sp.price,
+                sp.currency,
+                COALESCE(active_counts.active_users, 0) as active_users,
+                COALESCE(revenue_counts.revenue, 0) as revenue
             FROM subscription_plans sp
-            LEFT JOIN user_subscriptions us ON sp.id = us.plan_id AND us.status = 'active' AND us.end_date >= CURDATE()
-            GROUP BY sp.id, sp.name, sp.price, sp.currency
-            ORDER BY active_users DESC
+            LEFT JOIN (
+                SELECT plan_id, COUNT(*) as active_users
+                FROM user_subscriptions
+                WHERE status = 'active' AND end_date >= CURDATE()
+                GROUP BY plan_id
+            ) active_counts ON active_counts.plan_id = sp.id
+            LEFT JOIN (
+                SELECT plan_id, SUM(amount) as revenue
+                FROM payment_transactions
+                WHERE status = 'completed' AND plan_id IS NOT NULL
+                GROUP BY plan_id
+            ) revenue_counts ON revenue_counts.plan_id = sp.id
+            ORDER BY active_users DESC, sp.id ASC
         ");
         $plans = $stmt->fetchAll();
 
@@ -1436,10 +2073,15 @@ function getUserSubscriptionStats($userId)
         // Active subscription
         $activeSubscription = getUserSubscription($userId);
 
-        // Total spent
-        $stmt = $db->prepare("SELECT SUM(amount_paid) as total FROM user_subscriptions WHERE user_id = ? AND payment_status IN ('paid','completed')");
-        $stmt->execute([$userId]);
-        $totalSpent = $stmt->fetch()['total'] ?: 0;
+        // Total spent should come from completed payment transactions when available.
+        $totalSpent = 0;
+        try {
+            $stmt = $db->prepare("SELECT COALESCE(SUM(amount), 0) as total FROM payment_transactions WHERE user_id = ? AND status = 'completed'");
+            $stmt->execute([$userId]);
+            $totalSpent = (float) ($stmt->fetch()['total'] ?? 0);
+        } catch (PDOException $ignored) {
+            $totalSpent = 0;
+        }
 
         // Last subscription date
         $stmt = $db->prepare("SELECT MAX(created_at) as last_date FROM user_subscriptions WHERE user_id = ?");
@@ -1586,6 +2228,226 @@ function getPlanFeatures($plan)
 // Course-Plan Assignment Functions
 // ================================
 
+function isEditableCoursePlan($db, $planId)
+{
+    $planId = (int) $planId;
+    if ($db === null || $planId <= 0) {
+        return false;
+    }
+
+    $dateSql = getPlanDateWindowSql($db);
+    $stmt = $db->prepare("
+        SELECT id
+        FROM subscription_plans
+        WHERE id = ?
+          AND is_active = 1
+          {$dateSql}
+        LIMIT 1
+    ");
+    $stmt->execute([$planId]);
+    return (bool) $stmt->fetchColumn();
+}
+
+function isEditableCourse($db, $courseId)
+{
+    $courseId = (int) $courseId;
+    if ($db === null || $courseId <= 0) {
+        return false;
+    }
+
+    $stmt = $db->prepare("
+        SELECT id
+        FROM courses
+        WHERE id = ?
+          AND is_active = 1
+        LIMIT 1
+    ");
+    $stmt->execute([$courseId]);
+    return (bool) $stmt->fetchColumn();
+}
+
+function getCoursePermissionTarget($db, $courseId)
+{
+    $courseId = (int) $courseId;
+    if ($db === null || $courseId <= 0) {
+        return null;
+    }
+
+    $stmt = $db->prepare("
+        SELECT id, title, is_free, subscription_level
+        FROM courses
+        WHERE id = ?
+          AND is_active = 1
+        LIMIT 1
+    ");
+    $stmt->execute([$courseId]);
+    $course = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    return $course ?: null;
+}
+
+function courseSupportsPlanOverrides(array $course)
+{
+    return (int) ($course['is_free'] ?? 0) !== 1
+        && strtolower((string) ($course['subscription_level'] ?? '')) !== 'free';
+}
+
+function normalizePlanCourseAccessType($accessType)
+{
+    $accessType = strtolower(trim((string) $accessType));
+    return in_array($accessType, ['inherit', 'allow', 'deny'], true) ? $accessType : 'inherit';
+}
+
+function getCourseAccessLevelHierarchy()
+{
+    return [
+        'trial' => 1,
+        'free' => 1,
+        'basic' => 2,
+        'intermediate' => 3,
+        'advanced' => 4,
+        'premium' => 4,
+        'enterprise' => 5,
+        'vip' => 5,
+        'all' => 0
+    ];
+}
+
+function resolvePlanCourseEffectiveAccess(array $plan, array $course)
+{
+    $accessType = normalizePlanCourseAccessType($course['access_type'] ?? 'inherit');
+    $courseLevelKey = strtolower((string) ($course['subscription_level'] ?? ''));
+    $supportsOverrides = courseSupportsPlanOverrides($course);
+    $hasAnyExplicitPermissions = (int) ($course['has_any_explicit_permissions'] ?? 0) > 0;
+
+    if (!$supportsOverrides) {
+        return [
+            'effective_access' => 1,
+            'effective_source' => 'free',
+            'effective_reason' => 'Always included because this course is free.',
+            'supports_plan_overrides' => 0
+        ];
+    }
+
+    if ($accessType === 'allow') {
+        return [
+            'effective_access' => 1,
+            'effective_source' => 'plan_allow',
+            'effective_reason' => 'Included by an explicit plan override.',
+            'supports_plan_overrides' => 1
+        ];
+    }
+
+    if ($accessType === 'deny') {
+        return [
+            'effective_access' => 0,
+            'effective_source' => 'plan_deny',
+            'effective_reason' => 'Blocked by an explicit plan override.',
+            'supports_plan_overrides' => 1
+        ];
+    }
+
+    if ($hasAnyExplicitPermissions) {
+        return [
+            'effective_access' => 0,
+            'effective_source' => 'other_plan_override',
+            'effective_reason' => 'Uses explicit plan targeting, so plans without an explicit include are blocked.',
+            'supports_plan_overrides' => 1
+        ];
+    }
+
+    if ($courseLevelKey === 'all') {
+        $planPrice = (float) ($plan['price'] ?? 0);
+        $hasAccess = $planPrice > 0;
+        return [
+            'effective_access' => $hasAccess ? 1 : 0,
+            'effective_source' => $hasAccess ? 'paid_catalog' : 'paid_catalog_blocked',
+            'effective_reason' => $hasAccess
+                ? 'Included by the paid catalog default for this plan.'
+                : 'Free plans need an explicit include for paid catalog courses.',
+            'supports_plan_overrides' => 1
+        ];
+    }
+
+    $levelHierarchy = getCourseAccessLevelHierarchy();
+    $courseLevel = $levelHierarchy[$courseLevelKey] ?? null;
+    $planLevelKey = strtolower((string) ($plan['level'] ?? ''));
+    if ($planLevelKey === '' && isset($plan['is_trial'])) {
+        $planLevelKey = ((int) $plan['is_trial'] === 1) ? 'trial' : 'basic';
+    }
+    $planLevel = $levelHierarchy[$planLevelKey] ?? null;
+    $hasAccess = $courseLevel !== null && $planLevel !== null && $planLevel >= $courseLevel;
+
+    return [
+        'effective_access' => $hasAccess ? 1 : 0,
+        'effective_source' => $hasAccess ? 'course_default' : 'course_default_blocked',
+        'effective_reason' => $hasAccess
+            ? 'Included by the plan level and course default rule.'
+            : 'Not included by the plan level and course default rule.',
+        'supports_plan_overrides' => 1
+    ];
+}
+
+function buildPlanCourseMatrixRows($planId)
+{
+    try {
+        $db = getDB();
+        if ($db === null) {
+            return [];
+        }
+
+        $planId = (int) $planId;
+        if ($planId <= 0) {
+            return [];
+        }
+
+        $plan = getSubscriptionPlan($planId, false);
+        if (!$plan) {
+            return [];
+        }
+
+        $stmt = $db->prepare("
+            SELECT
+                c.id,
+                c.title,
+                c.directory_name,
+                c.category,
+                c.level,
+                c.subscription_level,
+                c.is_free,
+                c.is_active,
+                COALESCE(csp.access_type, 'inherit') AS access_type,
+                COALESCE(explicit_rules.explicit_count, 0) AS has_any_explicit_permissions
+            FROM courses c
+            LEFT JOIN course_subscription_permissions csp
+                ON csp.course_id = c.id
+               AND csp.plan_id = ?
+            LEFT JOIN (
+                SELECT course_id, COUNT(*) AS explicit_count
+                FROM course_subscription_permissions
+                WHERE access_type IN ('allow', 'deny')
+                GROUP BY course_id
+            ) AS explicit_rules ON explicit_rules.course_id = c.id
+            WHERE c.is_active = 1
+            ORDER BY c.category, c.title
+        ");
+        $stmt->execute([$planId]);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($rows as &$row) {
+            $row['access_type'] = normalizePlanCourseAccessType($row['access_type'] ?? 'inherit');
+            $resolved = resolvePlanCourseEffectiveAccess($plan, $row);
+            $row = array_merge($row, $resolved);
+        }
+        unset($row);
+
+        return $rows;
+    } catch (PDOException $e) {
+        error_log("Error building plan course matrix rows: " . $e->getMessage());
+        return [];
+    }
+}
+
 /**
  * Get all courses assigned to a specific plan
  * @param int $planId Plan ID
@@ -1662,6 +2524,17 @@ function assignCourseToPlan($planId, $courseId, $permissionLevel = 'full', $perm
             return false;
         }
 
+        if (!isEditableCoursePlan($db, $planId) || !isEditableCourse($db, $courseId)) {
+            throw new Exception('Cannot manage course permissions for an inactive plan or course.');
+        }
+
+        $course = getCoursePermissionTarget($db, $courseId);
+        if (!$course || !courseSupportsPlanOverrides($course)) {
+            $stmt = $db->prepare("DELETE FROM course_subscription_permissions WHERE plan_id = ? AND course_id = ?");
+            $stmt->execute([$planId, $courseId]);
+            return true;
+        }
+
         // Check if assignment already exists
         $stmt = $db->prepare("SELECT id FROM course_subscription_permissions WHERE plan_id = ? AND course_id = ?");
         $stmt->execute([$planId, $courseId]);
@@ -1680,6 +2553,9 @@ function assignCourseToPlan($planId, $courseId, $permissionLevel = 'full', $perm
     } catch (PDOException $e) {
         error_log("Error assigning course to plan: " . $e->getMessage());
         return false;
+    } catch (Exception $e) {
+        error_log("Error assigning course to plan: " . $e->getMessage());
+        return false;
     }
 }
 
@@ -1694,6 +2570,21 @@ function setCoursePlanPermission($courseId, $planId, $permissionType)
         $allowed = ['inherit', 'allow', 'deny'];
         if (!in_array($permissionType, $allowed, true)) {
             $permissionType = 'inherit';
+        }
+
+        if (!isEditableCoursePlan($db, $planId) || !isEditableCourse($db, $courseId)) {
+            throw new Exception('Cannot manage course permissions for an inactive plan or course.');
+        }
+
+        $course = getCoursePermissionTarget($db, $courseId);
+        if (!$course) {
+            throw new Exception('Course not found.');
+        }
+
+        if (!courseSupportsPlanOverrides($course)) {
+            $stmt = $db->prepare("DELETE FROM course_subscription_permissions WHERE plan_id = ? AND course_id = ?");
+            $stmt->execute([$planId, $courseId]);
+            return true;
         }
 
         $stmt = $db->prepare("SELECT id FROM course_subscription_permissions WHERE plan_id = ? AND course_id = ?");
@@ -1719,6 +2610,9 @@ function setCoursePlanPermission($courseId, $planId, $permissionType)
     } catch (PDOException $e) {
         error_log("Error setting course plan permission: " . $e->getMessage());
         return false;
+    } catch (Exception $e) {
+        error_log("Error setting course plan permission: " . $e->getMessage());
+        return false;
     }
 }
 
@@ -1731,6 +2625,9 @@ function bulkSetCoursePermissions($planId, $coursePermissions)
         }
 
         $allowed = ['inherit', 'allow', 'deny'];
+        if (!isEditableCoursePlan($db, $planId)) {
+            throw new Exception('Cannot update course permissions for an inactive plan.');
+        }
         $db->beginTransaction();
 
         if (isset($coursePermissions['all'])) {
@@ -1743,7 +2640,13 @@ function bulkSetCoursePermissions($planId, $coursePermissions)
                 $stmt = $db->prepare("DELETE FROM course_subscription_permissions WHERE plan_id = ?");
                 $stmt->execute([$planId]);
             } else {
-                $stmt = $db->prepare("SELECT id FROM courses WHERE is_active = 1");
+                $stmt = $db->prepare("
+                    SELECT id
+                    FROM courses
+                    WHERE is_active = 1
+                      AND is_free = 0
+                      AND COALESCE(subscription_level, '') != 'free'
+                ");
                 $stmt->execute();
                 $courses = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
@@ -1767,8 +2670,21 @@ function bulkSetCoursePermissions($planId, $coursePermissions)
                 if ($courseId <= 0) {
                     continue;
                 }
+                if (!isEditableCourse($db, $courseId)) {
+                    throw new Exception('One or more selected courses are no longer active.');
+                }
+                $course = getCoursePermissionTarget($db, $courseId);
+                if (!$course) {
+                    throw new Exception('One or more selected courses are no longer active.');
+                }
                 if (!in_array($permissionType, $allowed, true)) {
                     $permissionType = 'inherit';
+                }
+
+                if (!courseSupportsPlanOverrides($course)) {
+                    $stmt = $db->prepare("DELETE FROM course_subscription_permissions WHERE plan_id = ? AND course_id = ?");
+                    $stmt->execute([$planId, $courseId]);
+                    continue;
                 }
 
                 if ($permissionType === 'inherit') {
@@ -1798,6 +2714,12 @@ function bulkSetCoursePermissions($planId, $coursePermissions)
         }
         error_log("Error bulk setting course permissions: " . $e->getMessage());
         return false;
+    } catch (Exception $e) {
+        if ($db && $db->inTransaction()) {
+            $db->rollBack();
+        }
+        error_log("Error bulk setting course permissions: " . $e->getMessage());
+        return false;
     }
 }
 
@@ -1809,9 +2731,25 @@ function copyCoursePermissions($fromPlanId, $toPlanId)
             return false;
         }
 
+        if ((int) $fromPlanId === (int) $toPlanId) {
+            return false;
+        }
+        if (!isEditableCoursePlan($db, $fromPlanId) || !isEditableCoursePlan($db, $toPlanId)) {
+            throw new Exception('Cannot copy permissions from or to an inactive plan.');
+        }
+
         $db->beginTransaction();
 
-        $stmt = $db->prepare("SELECT course_id, access_type, permission_level, permission_type FROM course_subscription_permissions WHERE plan_id = ? AND access_type IN ('allow','deny')");
+        $stmt = $db->prepare("
+            SELECT csp.course_id, csp.access_type, csp.permission_level, csp.permission_type
+            FROM course_subscription_permissions csp
+            INNER JOIN courses c ON c.id = csp.course_id
+            WHERE csp.plan_id = ?
+              AND csp.access_type IN ('allow', 'deny')
+              AND c.is_active = 1
+              AND c.is_free = 0
+              AND COALESCE(c.subscription_level, '') != 'free'
+        ");
         $stmt->execute([$fromPlanId]);
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
@@ -1833,86 +2771,104 @@ function copyCoursePermissions($fromPlanId, $toPlanId)
         }
         error_log("Error copying course permissions: " . $e->getMessage());
         return false;
+    } catch (Exception $e) {
+        if ($db && $db->inTransaction()) {
+            $db->rollBack();
+        }
+        error_log("Error copying course permissions: " . $e->getMessage());
+        return false;
     }
 }
 
 function getPlanAccessibleCourses($planId)
 {
-    try {
-        $db = getDB();
-        if ($db === null) {
-            return [];
-        }
-
-        $stmt = $db->prepare("
-            SELECT c.id, c.title, c.directory_name, c.category, c.subscription_level, c.is_free,
-                   COALESCE(csp.access_type, 'inherit') as permission_type
-            FROM courses c
-            LEFT JOIN course_subscription_permissions csp
-                ON c.id = csp.course_id AND csp.plan_id = ?
-            WHERE c.is_active = 1
-            ORDER BY c.category, c.title
-        ");
-        $stmt->execute([$planId]);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    } catch (PDOException $e) {
-        error_log("Error getting plan accessible courses: " . $e->getMessage());
-        return [];
-    }
+    return buildPlanCourseMatrixRows($planId);
 }
 
 function getCoursePermissionStats($planId)
 {
     try {
-        $db = getDB();
-        if ($db === null) {
+        $rows = buildPlanCourseMatrixRows($planId);
+        if (empty($rows)) {
             return [
                 'total_courses' => 0,
                 'allowed_courses' => 0,
+                'accessible_courses' => 0,
+                'denied_courses' => 0,
                 'explicit_permissions' => 0,
-                'inherited_permissions' => 0
+                'explicit_allowed_courses' => 0,
+                'inherited_permissions' => 0,
+                'inherited_courses' => 0,
+                'free_courses' => 0,
+                'default_accessible_courses' => 0,
+                'default_blocked_courses' => 0
             ];
         }
 
-        $stmt = $db->prepare("SELECT COUNT(*) as total FROM courses WHERE is_active = 1");
-        $stmt->execute();
-        $totalCourses = (int) $stmt->fetch()['total'];
+        $stats = [
+            'total_courses' => count($rows),
+            'allowed_courses' => 0,
+            'accessible_courses' => 0,
+            'denied_courses' => 0,
+            'explicit_permissions' => 0,
+            'explicit_allowed_courses' => 0,
+            'inherited_permissions' => 0,
+            'inherited_courses' => 0,
+            'free_courses' => 0,
+            'default_accessible_courses' => 0,
+            'default_blocked_courses' => 0
+        ];
 
-        $stmt = $db->prepare("
-            SELECT access_type, COUNT(*) as count
-            FROM course_subscription_permissions
-            WHERE plan_id = ?
-            GROUP BY access_type
-        ");
-        $stmt->execute([$planId]);
-        $counts = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
+        foreach ($rows as $row) {
+            $accessType = normalizePlanCourseAccessType($row['access_type'] ?? 'inherit');
+            $effectiveAccess = (int) ($row['effective_access'] ?? 0) === 1;
+            $supportsOverrides = (int) ($row['supports_plan_overrides'] ?? 0) === 1;
 
-        $explicitPermissions = 0;
-        foreach ($counts as $accessType => $count) {
-            if ($accessType !== 'inherit') {
-                $explicitPermissions += (int) $count;
+            if ($effectiveAccess) {
+                $stats['allowed_courses']++;
+                $stats['accessible_courses']++;
+            }
+
+            if (!$supportsOverrides) {
+                $stats['free_courses']++;
+            }
+
+            if ($accessType === 'allow') {
+                $stats['explicit_permissions']++;
+                $stats['explicit_allowed_courses']++;
+                continue;
+            }
+
+            if ($accessType === 'deny') {
+                $stats['explicit_permissions']++;
+                $stats['denied_courses']++;
+                continue;
+            }
+
+            $stats['inherited_permissions']++;
+            $stats['inherited_courses']++;
+            if ($effectiveAccess) {
+                $stats['default_accessible_courses']++;
+            } else {
+                $stats['default_blocked_courses']++;
             }
         }
 
-        $inheritedPermissions = $totalCourses - $explicitPermissions;
-
-        $stmt = $db->prepare("SELECT COUNT(*) as count FROM course_subscription_permissions WHERE plan_id = ? AND access_type = 'allow'");
-        $stmt->execute([$planId]);
-        $allowedCourses = (int) $stmt->fetch()['count'];
-
-        return [
-            'total_courses' => $totalCourses,
-            'allowed_courses' => $allowedCourses,
-            'explicit_permissions' => $explicitPermissions,
-            'inherited_permissions' => $inheritedPermissions
-        ];
+        return $stats;
     } catch (PDOException $e) {
         error_log("Error getting course permission stats: " . $e->getMessage());
         return [
             'total_courses' => 0,
             'allowed_courses' => 0,
+            'accessible_courses' => 0,
+            'denied_courses' => 0,
             'explicit_permissions' => 0,
-            'inherited_permissions' => 0
+            'explicit_allowed_courses' => 0,
+            'inherited_permissions' => 0,
+            'inherited_courses' => 0,
+            'free_courses' => 0,
+            'default_accessible_courses' => 0,
+            'default_blocked_courses' => 0
         ];
     }
 }
@@ -1956,16 +2912,27 @@ function setCourseAccessMode($courseId, $isFree)
             return false;
         }
 
+        $db->beginTransaction();
+
         $stmt = $db->prepare("UPDATE courses SET is_free = ?, subscription_level = ? WHERE id = ?");
         $subscriptionLevel = $isFree ? 'free' : 'all';
         $stmt->execute([$isFree ? 1 : 0, $subscriptionLevel, $courseId]);
 
-        // If making restricted, remove from course_subscription_permissions to enforce plan-based access
-        // If no specific plans are assigned after this, course will be accessible to all logged-in users
+        if ($isFree) {
+            $stmt = $db->prepare("DELETE FROM course_subscription_permissions WHERE course_id = ?");
+            $stmt->execute([$courseId]);
+        }
+
+        // Restricted courses remain in the paid catalog unless a plan matrix overrides access explicitly.
+
+        $db->commit();
 
         return true;
 
     } catch (PDOException $e) {
+        if ($db && $db->inTransaction()) {
+            $db->rollBack();
+        }
         error_log("Error setting course access mode: " . $e->getMessage());
         return false;
     }
@@ -1985,6 +2952,10 @@ function syncCoursePlanAssignments($planId, $courseIds)
             return false;
         }
 
+        if (!isEditableCoursePlan($db, $planId)) {
+            throw new Exception('Cannot sync courses for an inactive plan.');
+        }
+
         $db->beginTransaction();
 
         // Remove all existing assignments for this plan
@@ -1995,6 +2966,16 @@ function syncCoursePlanAssignments($planId, $courseIds)
         if (!empty($courseIds)) {
             $stmt = $db->prepare("INSERT INTO course_subscription_permissions (plan_id, course_id, access_type, permission_level, permission_type) VALUES (?, ?, 'allow', 'full', 'read')");
             foreach ($courseIds as $courseId) {
+                if (!isEditableCourse($db, $courseId)) {
+                    throw new Exception('One or more selected courses are no longer active.');
+                }
+                $course = getCoursePermissionTarget($db, $courseId);
+                if (!$course) {
+                    throw new Exception('One or more selected courses are no longer active.');
+                }
+                if (!courseSupportsPlanOverrides($course)) {
+                    continue;
+                }
                 $stmt->execute([$planId, $courseId]);
             }
         }
@@ -2004,6 +2985,12 @@ function syncCoursePlanAssignments($planId, $courseIds)
 
     } catch (PDOException $e) {
         $db->rollBack();
+        error_log("Error syncing course plan assignments: " . $e->getMessage());
+        return false;
+    } catch (Exception $e) {
+        if ($db && $db->inTransaction()) {
+            $db->rollBack();
+        }
         error_log("Error syncing course plan assignments: " . $e->getMessage());
         return false;
     }
@@ -2021,7 +3008,6 @@ function getAllCourseAssignments()
             return [];
         }
 
-        $dateSql = getPlanDateWindowSql($db, 'sp');
         $stmt = $db->query("
             SELECT 
                 c.id as course_id, 
@@ -2031,6 +3017,7 @@ function getAllCourseAssignments()
                 sp.id as plan_id, 
                 sp.name as plan_name,
                 sp.level as plan_level,
+                sp.is_active as plan_is_active,
                 csp.access_type,
                 csp.permission_level,
                 csp.permission_type
@@ -2038,8 +3025,6 @@ function getAllCourseAssignments()
             LEFT JOIN course_subscription_permissions csp ON c.id = csp.course_id
             LEFT JOIN subscription_plans sp
                 ON csp.plan_id = sp.id
-                AND sp.is_active = 1
-                {$dateSql}
             WHERE c.is_active = 1
             ORDER BY c.title, sp.sort_order
         ");

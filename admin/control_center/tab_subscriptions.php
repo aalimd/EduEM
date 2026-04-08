@@ -2,6 +2,10 @@
 $subscriptions = $service->getSubscriptionsOverview(200);
 $students = $service->getStudentOptions(200);
 $planOptions = $service->getPlanOptions();
+$assignablePlanOptions = array_values(array_filter($planOptions, function ($plan) {
+    return ((float) ($plan['price'] ?? 0) <= 0)
+        && (int) ($plan['is_active'] ?? 0) === 1;
+}));
 ?>
 
 <div class="flex items-center justify-between gap-3 mb-4">
@@ -14,6 +18,7 @@ $planOptions = $service->getPlanOptions();
 
 <section class="cc-overview-card mb-4">
     <h3 class="font-semibold text-slate-900 mb-3">Assign Subscription To Student</h3>
+    <p class="text-xs text-slate-500 mb-3">Only active free plans can be assigned here. Paid plans must be activated from the Payments tab after payment confirmation.</p>
     <form method="post" data-cc-api class="grid grid-cols-1 md:grid-cols-5 gap-2">
         <input type="hidden" name="action" value="subscription_assign">
         <select name="user_id" required class="border border-slate-300 rounded px-3 py-2 text-sm md:col-span-3">
@@ -30,14 +35,14 @@ $planOptions = $service->getPlanOptions();
             <?php endforeach; ?>
         </select>
         <select name="plan_id" required class="border border-slate-300 rounded px-3 py-2 text-sm">
-            <option value="">Select plan</option>
-            <?php foreach ($planOptions as $plan): ?>
+            <option value=""><?php echo empty($assignablePlanOptions) ? 'No active free plans available' : 'Select free plan'; ?></option>
+            <?php foreach ($assignablePlanOptions as $plan): ?>
                 <option value="<?php echo (int) ($plan['id'] ?? 0); ?>">
                     <?php echo cc_h(($plan['name'] ?? 'Untitled') . ' (' . strtoupper((string) ($plan['level'] ?? '-')) . ')'); ?>
                 </option>
             <?php endforeach; ?>
         </select>
-        <button type="submit" class="inline-flex items-center justify-center gap-2 bg-slate-900 text-white rounded px-3 py-2 text-sm font-semibold">
+        <button type="submit" class="inline-flex items-center justify-center gap-2 bg-slate-900 text-white rounded px-3 py-2 text-sm font-semibold" <?php echo empty($assignablePlanOptions) ? 'disabled' : ''; ?>>
             <i class="fas fa-user-plus"></i>Assign
         </button>
     </form>
@@ -110,13 +115,15 @@ $planOptions = $service->getPlanOptions();
                                         <button type="submit" class="cc-link text-red-700 border-red-200 bg-red-50">Cancel</button>
                                     </form>
                                 <?php endif; ?>
-                                <form method="post" data-cc-api data-cc-reload="true"
-                                    data-confirm="Delete this subscription permanently? This cannot be undone.">
-                                    <input type="hidden" name="action" value="subscription_delete">
-                                    <input type="hidden" name="subscription_id" value="<?php echo (int) ($row['id'] ?? 0); ?>">
-                                    <input type="hidden" name="expected_updated_at" value="<?php echo cc_h((string) ($row['updated_at'] ?? '')); ?>">
-                                    <button type="submit" class="cc-link text-red-700 border-red-200 bg-red-50">Delete</button>
-                                </form>
+                                <?php if ($status === 'pending' && $paymentStatus === 'pending'): ?>
+                                    <form method="post" data-cc-api data-cc-reload="true"
+                                        data-confirm="Delete this unpaid pending subscription permanently? This cannot be undone.">
+                                        <input type="hidden" name="action" value="subscription_delete">
+                                        <input type="hidden" name="subscription_id" value="<?php echo (int) ($row['id'] ?? 0); ?>">
+                                        <input type="hidden" name="expected_updated_at" value="<?php echo cc_h((string) ($row['updated_at'] ?? '')); ?>">
+                                        <button type="submit" class="cc-link text-red-700 border-red-200 bg-red-50">Delete</button>
+                                    </form>
+                                <?php endif; ?>
                             </div>
                         </td>
                     </tr>

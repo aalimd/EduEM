@@ -842,8 +842,9 @@ $courseYear = '2026';
                         <ul class="space-y-2">
                             <li><strong>• Hypoglycemia:</strong> Most common & easily reversible</li>
                             <li><strong>• Hypoxia:</strong> Check pulse ox, consider ABG</li>
-                            <li><strong>• Opioid overdose:</strong> Naloxone 0.4mg IV trial</li>
-                            <li><strong>• Meningitis:</strong> Fever + AMS = LP after CT</li>
+                            <li><strong>• Opioid overdose:</strong> Titrate naloxone to restore adequate ventilation</li>
+                            <li><strong>• Meningitis:</strong> Fever + AMS = think CNS infection, give empiric therapy
+                                early, and obtain LP when safe</li>
                             <li><strong>• Stroke:</strong> Focal deficits + AMS</li>
                         </ul>
                         <div class="mt-4 p-3 bg-white rounded-lg">
@@ -878,7 +879,7 @@ $courseYear = '2026';
                             <li><strong>• Opioids:</strong> Heroin, fentanyl, oxycodone - pinpoint pupils</li>
                             <li><strong>• Benzodiazepines:</strong> Xanax, Ativan - flumazenil rarely used</li>
                             <li><strong>• Anticholinergics:</strong> Atropine, TCAs, antihistamines</li>
-                            <li><strong>• Treatment:</strong> Naloxone 0.4mg IV, supportive care</li>
+                            <li><strong>• Treatment:</strong> Titrated naloxone plus supportive ventilation and monitoring</li>
                             <li><strong>• Complication:</strong> Pulmonary edema post-naloxone</li>
                         </ul>
                     </div>
@@ -999,8 +1000,8 @@ $courseYear = '2026';
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-x-ray"></i> Neuroimaging</h3>
                     <p>CT brain without contrast is initial study of choice for AMS with focal signs or trauma. MRI for
-                        suspected posterior fossa lesions. LP after CT if meningitis suspected. Don't delay neuroimaging
-                        in patients with AMS.</p>
+                        suspected posterior fossa lesions. If CNS infection is suspected, obtain LP after CT only when CT
+                        is indicated; do not delay empiric therapy for imaging or LP.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1046,9 +1047,9 @@ $courseYear = '2026';
                 </div>
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-stethoscope"></i> Clinical Decision Making</h3>
-                    <p>Fever + AMS = meningitis until proven otherwise. Perform LP after CT brain (if focal signs) or
-                        immediately if no contraindications. Don't delay antibiotics for imaging in suspected
-                        meningitis.</p>
+                    <p>Fever + AMS should raise concern for meningitis or encephalitis. Perform LP after CT brain only if
+                        CT is indicated; otherwise proceed directly when safe. Do not delay empiric antimicrobials for
+                        imaging in suspected meningitis.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1090,19 +1091,23 @@ $courseYear = '2026';
                         <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-syringe mr-2"></i>Treatment
                         </h3>
                         <ul class="space-y-2">
-                            <li><strong>• Naloxone:</strong> 0.4mg IV x2 doses</li>
-                            <li><strong>• Oxygen:</strong> Non-rebreather mask</li>
-                            <li><strong>• Airway:</strong> Endotracheal intubation</li>
+                            <li><strong>• Naloxone:</strong> Titrated, repeated doses to restore ventilation</li>
+                            <li><strong>• Oxygen/Ventilation:</strong> Supplemental oxygen plus bag-mask ventilation as
+                                needed</li>
+                            <li><strong>• Airway:</strong> Endotracheal intubation only if ventilation remains inadequate
+                                or airway protection fails</li>
                             <li><strong>• Monitoring:</strong> Continuous pulse oximetry</li>
-                            <li><strong>• Observation:</strong> 4-6 hours after naloxone</li>
+                            <li><strong>• Observation:</strong> Longer monitoring for recurrent sedation or long-acting
+                                opioid exposure</li>
                         </ul>
                     </div>
                 </div>
 
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-lightbulb"></i> Key Learning</h3>
-                    <p>Opioid overdose presents with classic triad: AMS, respiratory depression, and pinpoint pupils.
-                        Naloxone is life-saving but wears off in 30-60 minutes. Always observe for renarcotization.</p>
+                    <p>Opioid overdose often presents with depressed consciousness, respiratory depression, and miosis,
+                        but not every patient has the full triad. Naloxone is life-saving, yet recurrent sedation can
+                        occur, especially with potent or long-acting opioids.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1155,9 +1160,9 @@ $courseYear = '2026';
 
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-brain"></i> Meningitis Workup</h3>
-                    <p>Fever + AMS requires immediate LP after CT (if focal signs) or empiric antibiotics if LP delayed.
-                        CSF shows pleocytosis, hypoglycorrhachia, and elevated protein. Don't delay antibiotics for
-                        imaging.</p>
+                    <p>Fever + AMS requires rapid evaluation for CNS infection. Obtain LP after CT only if CT is
+                        indicated; otherwise proceed directly when safe. CSF often shows pleocytosis, low glucose, and
+                        elevated protein. Don't delay empiric antibiotics for imaging.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1221,8 +1226,9 @@ $courseYear = '2026';
                 </div>
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-clock"></i> Time Goals</h3>
-                    <p>Complete ABCDE in 5 minutes. Check glucose in 60 seconds. Obtain CT if focal signs in 30 minutes.
-                        Antibiotics for meningitis within 30 minutes of arrival.</p>
+                    <p>Complete ABCDE in 5 minutes. Check glucose in 60 seconds. Obtain urgent CT when focal signs or
+                        trauma are present. Start empiric antimicrobials for suspected meningitis as soon as possible
+                        rather than waiting on CT or LP.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1707,7 +1713,7 @@ $courseYear = '2026';
             </div>
             <div class="content">
                 <h2 class="section-title">A patient presents with fever, headache, and AMS. Neck stiffness is present.
-                    What is the most appropriate next step?</h2>
+                    What is the most appropriate next step if focal neurologic signs are also present?</h2>
                 <div class="space-y-3 mt-6">
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 3)">
                         <span class="font-bold mr-3">A.</span> Start oral antibiotics
@@ -1724,9 +1730,9 @@ $courseYear = '2026';
                 </div>
                 <div id="quizExplanation3" class="quiz-explanation mt-6" style="display: none;">
                     <h4>Correct! CT brain first</h4>
-                    <p>Correct. In patients with AMS and suspected meningitis, perform CT brain first to rule out mass
-                        lesions or increased ICP before lumbar puncture. Don't delay antibiotics, but imaging comes
-                        first if focal signs are present.</p>
+                    <p>Correct. If meningitis is suspected and focal neurologic signs are present, CT brain is obtained
+                        before LP to assess for mass effect or other contraindications. Empiric antibiotics should not be
+                        delayed while arranging imaging.</p>
                 </div>
                 <div class="flex justify-between mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1783,8 +1789,8 @@ $courseYear = '2026';
                             <p>Test Your Knowledge</p>
                         </div>
                         <div class="content">
-                            <h2 class="section-title">A patient with opioid overdose receives naloxone 0.4mg IV and
-                                awakens. How long should you observe them?</h2>
+                            <h2 class="section-title">A patient with opioid overdose awakens after naloxone. What is a
+                                reasonable minimum observation period for recurrent sedation?</h2>
                             <div class="space-y-3 mt-6">
                                 <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 5)">
                                     <span class="font-bold mr-3">A.</span> 30 minutes
@@ -1801,8 +1807,9 @@ $courseYear = '2026';
                             </div>
                             <div id="quizExplanation5" class="quiz-explanation mt-6" style="display: none;">
                                 <h4>Correct! 4-6 hours</h4>
-                                <p>Correct. Naloxone wears off in 30-60 minutes, but some opioids (like fentanyl) have
-                                    longer duration. Observe for 4-6 hours to ensure no renarcotization occurs.</p>
+                                <p>Correct. A 4-6 hour minimum is a common ED observation target after reversal, but
+                                    longer monitoring or infusion may be needed for long-acting opioids, recurrent
+                                    sedation, or persistent respiratory risk.</p>
                             </div>
                             <div class="flex justify-between mt-8">
                                 <button class="btn btn-secondary" data-on-click="prevSlide()"><i

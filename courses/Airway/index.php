@@ -1390,8 +1390,9 @@ $courseYear = '2026';
                 <div class="highlight-box mt-6 bg-yellow-50 border-yellow-500">
                     <h3 class="font-bold text-lg text-yellow-800"><i class="fas fa-exclamation-triangle"></i> Pediatric
                         Emergency</h3>
-                    <p class="text-yellow-700">In pediatric arrests, secure airway first. Use cuffed ET tubes in
-                        children >8 years. Avoid hyperventilation - target normal respiratory rate for age.</p>
+                    <p class="text-yellow-700">In pediatric arrests, prioritize oxygenation and ventilation first.
+                        Cuffed ET tubes are commonly appropriate when correctly sized and cuff pressure is monitored.
+                        Avoid hyperventilation and target age-appropriate ventilation.</p>
                 </div>
                 <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
                             class="fas fa-arrow-left"></i> Previous</button><button class="btn"
@@ -2340,7 +2341,7 @@ $courseYear = '2026';
                                 <p><strong>Dose:</strong> 1-1.5 mg/kg IV</p>
                                 <p><strong>Onset:</strong> 15-30 seconds</p>
                                 <p><strong>Duration:</strong> 5-10 minutes</p>
-                                <p class="mt-2"><strong>Pearl:</strong> Very rapid onset, but can cause significant hypotension. Avoid in trauma or septic patients. Excellent choice for post-intubation sedation due to its short half-life.</p>
+                                <p class="mt-2"><strong>Pearl:</strong> Very rapid onset, but can cause significant hypotension. Use caution in hemodynamically fragile trauma or septic patients. Excellent choice for post-intubation sedation due to its short half-life.</p>
                                </div>`;
                     break;
                 case 'succinylcholine':

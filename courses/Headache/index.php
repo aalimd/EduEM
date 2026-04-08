@@ -762,7 +762,7 @@ $courseYear = '2026';
                     <div class="icon-card">
                         <i class="fas fa-brain"></i>
                         <h3 class="font-bold mb-2">Evidence-Based</h3>
-                        <p class="text-sm">AHS, AAN & ACEP Guidelines 2024</p>
+                        <p class="text-sm">AHS, AAN, ACEP, and ICHD-3 guidance reviewed in 2026</p>
                     </div>
                 </div>
                 <div class="nav-buttons">

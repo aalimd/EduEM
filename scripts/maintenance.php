@@ -5,12 +5,24 @@
  * Performs routine maintenance tasks
  */
 
-// Prevent direct access
-if (!defined('IN_MAINTENANCE_SCRIPT')) {
+// Prevent web access while still allowing direct CLI execution.
+if (!defined('IN_MAINTENANCE_SCRIPT') && php_sapi_name() !== 'cli') {
     die('Direct access not allowed');
 }
 
-require_once '../config/db.php';
+if (!defined('IN_MAINTENANCE_SCRIPT')) {
+    define('IN_MAINTENANCE_SCRIPT', true);
+}
+
+require_once __DIR__ . '/../config/db.php';
+
+function getMaintenanceLogPath() {
+    $logDir = __DIR__ . '/../logs';
+    if (!is_dir($logDir)) {
+        @mkdir($logDir, 0755, true);
+    }
+    return $logDir . '/maintenance.log';
+}
 
 /**
  * Clean up expired sessions
@@ -101,7 +113,7 @@ function checkDiskSpace() {
     echo "Disk usage: {$diskUsagePercent}% (" . round($diskFree / 1024 / 1024 / 1024, 2) . "GB free)\n";
 
     if ($diskUsagePercent > 90) {
-        error_log("WARNING: Disk usage is {$diskUsagePercent}% - consider freeing up space", 3, '../logs/maintenance.log');
+        error_log("WARNING: Disk usage is {$diskUsagePercent}% - consider freeing up space", 3, getMaintenanceLogPath());
         return false;
     }
 
@@ -122,7 +134,7 @@ function logMaintenanceResults($results) {
 
     $logMessage .= str_repeat("=", 50) . "\n";
 
-    error_log($logMessage, 3, '../logs/maintenance.log');
+    error_log($logMessage, 3, getMaintenanceLogPath());
 }
 
 /**
@@ -152,9 +164,9 @@ function runMaintenance() {
     return $successCount === $totalCount;
 }
 
-// Run maintenance if called directly
-if (basename(__FILE__) == basename($_SERVER['SCRIPT_NAME'])) {
-    define('IN_MAINTENANCE_SCRIPT', true);
+// Run maintenance only when this file is the entrypoint.
+$maintenanceEntrypoint = realpath($_SERVER['SCRIPT_FILENAME'] ?? '') ?: '';
+if ($maintenanceEntrypoint === __FILE__) {
     runMaintenance();
 }
 ?>

@@ -40,7 +40,11 @@ if ($isLocal) {
     }
 }
 
-// Database connection function with enhanced error handling for both environments
+/**
+ * Database connection function with enhanced error handling for both environments
+ *
+ * @return PDO|null
+ */
 function getDB()
 {
     static $pdo = null;

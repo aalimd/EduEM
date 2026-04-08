@@ -22,6 +22,7 @@ header('Content-Security-Policy: ' . $cspHeader);
 $courseTitle = 'FREE DEMO: Essential Abdominal Pain Evaluation';
 $courseSubtitle = 'Clinical Assessment & Management Sample Course';
 $courseId = 0;
+$courseRole = 'demo';
 $authorName = 'AAliMD';
 $courseYear = '2026';
 $registerUrl = '../../auth/register.php?demo=true&course=AbdominalPain';
@@ -2460,11 +2461,12 @@ $homeUrl = '../../index.html';
                         </ul>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-green-800">ACEP Clinical Policy (2017)</h4>
+                        <h4 class="font-bold text-green-800">Current Guidance (2026 review)</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• Acute non-traumatic pain protocols</li>
-                            <li>• Imaging modality selection (ACR)</li>
-                            <li>• Special population considerations</li>
+                            <li>• ACR Appropriateness Criteria for Acute Nonlocalized Abdominal Pain</li>
+                            <li>• ACEP Clinical Policy on Suspected Appendicitis</li>
+                            <li>• ACEP Clinical Policy on Early Pregnancy presentations</li>
+                            <li>• Special population considerations (pregnancy, elderly, pediatrics)</li>
                         </ul>
                     </div>
                 </div>
@@ -2484,8 +2486,7 @@ $homeUrl = '../../index.html';
                     </div>
                 </div>
                 <div class="text-center mt-8 text-sm text-gray-500">
-                    <p>This public sample is based on current evidence-based guidelines and best practices in emergency
-                        medicine. Progress is not saved in demo mode.</p>
+                    <p>This public sample is based on current evidence-based guidance, including ACR imaging criteria and ACEP policies relevant to suspected appendicitis and early-pregnancy presentations. Progress is not saved in demo mode.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>

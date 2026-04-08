@@ -1,4 +1,5 @@
 <?php
+// ALIAS: Redirects legacy payment transactions links to the unified payment center
 require_once '../includes/auth.php';
 checkRole('admin');
 requireFullActivation();

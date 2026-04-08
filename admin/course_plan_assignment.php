@@ -904,8 +904,9 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
                 <select id="filter-status" onchange="filterCourses()">
                     <option value="">All Status</option>
                     <option value="free">Free Courses</option>
-                    <option value="restricted">Plan-Restricted</option>
-                    <option value="unassigned">No Plans Assigned</option>
+                    <option value="restricted">Paid Catalog</option>
+                    <option value="unassigned">Using Defaults</option>
+                    <option value="overrides">Has Overrides</option>
                 </select>
             </div>
         </div>
@@ -919,9 +920,9 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
                 <?php endforeach; ?>
             </select>
             <select id="quick-access">
-                <option value="allow">Allow</option>
-                <option value="deny">Deny</option>
-                <option value="inherit">Inherit</option>
+                <option value="allow">Include</option>
+                <option value="deny">Exclude</option>
+                <option value="inherit">Use Default</option>
             </select>
             <button class="cpa-btn cpa-btn-primary cpa-btn-sm" onclick="applyPlanAccessToSelected()">Apply to Selected</button>
             <button class="cpa-btn cpa-btn-secondary cpa-btn-sm" onclick="applyPlanAccessToFiltered()">Apply to Filtered</button>
@@ -1063,6 +1064,10 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
                         </div>
                     </div>
 
+                    <div class="bg-blue-50 border border-blue-200 rounded-md px-4 py-3 mb-6 text-sm text-blue-900">
+                        Free courses are always included. <strong>Use default</strong> follows the same runtime rules students receive, and paid-catalog courses need a paid plan unless you explicitly include them.
+                    </div>
+
                     <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
                         <div class="bg-gray-50 p-4 rounded-md text-center">
                             <div class="text-2xl font-bold text-gray-900"><?php echo $permissionStats['total_courses']; ?>
@@ -1071,18 +1076,18 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
                         </div>
                         <div class="bg-green-50 p-4 rounded-md text-center">
                             <div class="text-2xl font-bold text-green-600">
-                                <?php echo $permissionStats['allowed_courses']; ?></div>
-                            <div class="text-sm text-gray-600">Allowed Courses</div>
+                                <?php echo $permissionStats['accessible_courses'] ?? $permissionStats['allowed_courses']; ?></div>
+                            <div class="text-sm text-gray-600">Accessible Now</div>
                         </div>
                         <div class="bg-blue-50 p-4 rounded-md text-center">
                             <div class="text-2xl font-bold text-blue-600">
                                 <?php echo $permissionStats['explicit_permissions']; ?></div>
-                            <div class="text-sm text-gray-600">Explicit Permissions</div>
+                            <div class="text-sm text-gray-600">Explicit Overrides</div>
                         </div>
                         <div class="bg-yellow-50 p-4 rounded-md text-center">
                             <div class="text-2xl font-bold text-yellow-600">
                                 <?php echo $permissionStats['inherited_permissions']; ?></div>
-                            <div class="text-sm text-gray-600">Inherited Permissions</div>
+                            <div class="text-sm text-gray-600">Using Defaults</div>
                         </div>
                     </div>
 
@@ -1095,11 +1100,11 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
                                 <input type="hidden" name="action" value="bulk_update">
                                 <input type="hidden" name="plan_id" value="<?php echo $selectedPlanId; ?>">
                                 <input type="hidden" name="course_permissions[all]" value="allow">
-                                <button type="submit"
-                                    class="px-3 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700">
-                                    Allow All Courses
-                                </button>
-                            </form>
+                                    <button type="submit"
+                                        class="px-3 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700">
+                                    Include All Paid-Catalog Courses
+                                    </button>
+                                </form>
 
                             <form method="POST" class="inline">
                                 <input type="hidden" name="csrf_token"
@@ -1107,11 +1112,11 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
                                 <input type="hidden" name="action" value="bulk_update">
                                 <input type="hidden" name="plan_id" value="<?php echo $selectedPlanId; ?>">
                                 <input type="hidden" name="course_permissions[all]" value="inherit">
-                                <button type="submit"
-                                    class="px-3 py-1 bg-yellow-600 text-white text-sm rounded hover:bg-yellow-700">
-                                    Reset to Levels
-                                </button>
-                            </form>
+                                    <button type="submit"
+                                        class="px-3 py-1 bg-yellow-600 text-white text-sm rounded hover:bg-yellow-700">
+                                    Use Course Defaults
+                                    </button>
+                                </form>
 
                             <button onclick="toggleAllPermissions('allow')"
                                 class="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700">
@@ -1185,13 +1190,13 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
                                         Category</th>
                                     <th
                                         class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Level</th>
+                                        Course Default</th>
                                     <th
                                         class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Permission</th>
+                                        Override</th>
                                     <th
                                         class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                        Access</th>
+                                        Effective Access</th>
                                 </tr>
                             </thead>
                             <tbody class="bg-white divide-y divide-gray-200">
@@ -1224,18 +1229,16 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap">
                                             <?php
-                                            $db = getDB();
-                                            $stmt = $db->prepare("SELECT subscription_level, is_free FROM courses WHERE id = ?");
-                                            $stmt->execute([$course['id']]);
-                                            $courseData = $stmt->fetch();
-
                                             $levelClass = 'bg-gray-100 text-gray-800';
-                                            if ($courseData['is_free']) {
+                                            $defaultLabel = ucfirst((string) ($course['subscription_level'] ?? 'restricted'));
+                                            if ((int) ($course['is_free'] ?? 0) === 1 || strtolower((string) ($course['subscription_level'] ?? '')) === 'free') {
                                                 $levelText = 'Free';
                                                 $levelClass = 'bg-green-100 text-green-800';
                                             } else {
-                                                $levelText = ucfirst($courseData['subscription_level']);
-                                                switch ($courseData['subscription_level']) {
+                                                $levelText = strtolower((string) ($course['subscription_level'] ?? '')) === 'all'
+                                                    ? 'Paid Catalog'
+                                                    : ucfirst((string) ($course['subscription_level'] ?? 'Restricted'));
+                                                switch ((string) ($course['subscription_level'] ?? '')) {
                                                     case 'trial':
                                                         $levelClass = 'bg-blue-100 text-blue-800';
                                                         break;
@@ -1260,57 +1263,41 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
                                             </span>
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap">
-                                            <?php $accessType = $course['permission_type'] ?? 'inherit'; ?>
-                                            <select name="course_permissions[<?php echo $course['id']; ?>]"
-                                                class="text-sm border border-gray-300 rounded px-2 py-1 focus:ring-blue-500 focus:border-blue-500">
-                                                <option value="inherit" <?php echo ($accessType === 'inherit') ? 'selected' : ''; ?>>
-                                                    Inherit
-                                                    (<?php echo $courseData['is_free'] ? 'Free' : ucfirst($courseData['subscription_level']); ?>)
-                                                </option>
-                                                <option value="allow" <?php echo ($accessType === 'allow') ? 'selected' : ''; ?>>
-                                                    Allow Access
-                                                </option>
-                                                <option value="deny" <?php echo ($accessType === 'deny') ? 'selected' : ''; ?>>
-                                                    Deny Access
-                                                </option>
-                                            </select>
+                                            <?php $accessType = strtolower((string) ($course['access_type'] ?? 'inherit')); ?>
+                                            <?php if ((int) ($course['supports_plan_overrides'] ?? 1) !== 1): ?>
+                                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-slate-100 text-slate-700">
+                                                    Locked for Free Courses
+                                                </span>
+                                            <?php else: ?>
+                                                <select name="course_permissions[<?php echo $course['id']; ?>]"
+                                                    class="text-sm border border-gray-300 rounded px-2 py-1 focus:ring-blue-500 focus:border-blue-500">
+                                                    <option value="inherit" <?php echo ($accessType === 'inherit') ? 'selected' : ''; ?>>
+                                                        Use Default
+                                                    </option>
+                                                    <option value="allow" <?php echo ($accessType === 'allow') ? 'selected' : ''; ?>>
+                                                        Include
+                                                    </option>
+                                                    <option value="deny" <?php echo ($accessType === 'deny') ? 'selected' : ''; ?>>
+                                                        Exclude
+                                                    </option>
+                                                </select>
+                                            <?php endif; ?>
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap">
                                             <?php
-                                            $hasAccess = false;
-                                            if ($courseData['is_free']) {
-                                                $hasAccess = true;
-                                            } elseif ($accessType === 'allow') {
-                                                $hasAccess = true;
-                                            } elseif ($accessType === 'deny') {
-                                                $hasAccess = false;
-                                            } else {
-                                                $levelHierarchy = [
-                                                    'trial' => 1,
-                                                    'free' => 1,
-                                                    'basic' => 2,
-                                                    'intermediate' => 3,
-                                                    'advanced' => 4,
-                                                    'premium' => 4,
-                                                    'enterprise' => 5,
-                                                    'vip' => 5,
-                                                    'all' => 0
-                                                ];
-                                                $courseLevel = $levelHierarchy[$courseData['subscription_level']] ?? 0;
-                                                $planLevelKey = $selectedPlan['level'] ?? '';
-                                                if (!$planLevelKey && isset($selectedPlan['is_trial'])) {
-                                                    $planLevelKey = $selectedPlan['is_trial'] ? 'trial' : 'basic';
-                                                }
-                                                $planLevel = $levelHierarchy[$planLevelKey] ?? 0;
-                                                $hasAccess = $planLevel >= $courseLevel;
-                                            }
+                                            $hasAccess = (int) ($course['effective_access'] ?? 0) === 1;
+                                            $effectiveReason = trim((string) ($course['effective_reason'] ?? ''));
                                             ?>
-                                            <span
-                                                class="inline-flex px-2 py-1 text-xs font-semibold rounded-full
-                                            <?php echo $hasAccess ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'; ?>">
-                                                <i class="fas <?php echo $hasAccess ? 'fa-check' : 'fa-times'; ?> mr-1"></i>
-                                                <?php echo $hasAccess ? 'Accessible' : 'Not Accessible'; ?>
-                                            </span>
+                                            <div class="flex flex-col gap-1">
+                                                <span
+                                                    class="inline-flex px-2 py-1 text-xs font-semibold rounded-full <?php echo $hasAccess ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'; ?>">
+                                                    <i class="fas <?php echo $hasAccess ? 'fa-check' : 'fa-times'; ?> mr-1"></i>
+                                                    <?php echo $hasAccess ? 'Included' : 'Blocked'; ?>
+                                                </span>
+                                                <?php if ($effectiveReason !== ''): ?>
+                                                    <div class="text-xs text-gray-500"><?php echo htmlspecialchars($effectiveReason); ?></div>
+                                                <?php endif; ?>
+                                            </div>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
@@ -1405,7 +1392,7 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
 
     function updateStats() {
         const free = courseData.filter(c => c.is_free == 1).length;
-        const restricted = courseData.filter(c => c.is_free != 1 && Object.values(c.plans || {}).some(v => v === 'allow' || v === 'deny')).length;
+        const restricted = courseData.filter(c => c.is_free != 1).length;
         document.getElementById('free-courses-count').textContent = free;
         document.getElementById('restricted-courses-count').textContent = restricted;
         document.getElementById('total-courses-count').textContent = courseData.length;
@@ -1422,8 +1409,9 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
             if (category && c.category !== category) return false;
             if (status === 'free' && c.is_free != 1) return false;
             const hasExplicit = Object.values(c.plans || {}).some(v => v === 'allow' || v === 'deny');
-            if (status === 'restricted' && (c.is_free == 1 || !hasExplicit)) return false;
+            if (status === 'restricted' && c.is_free == 1) return false;
             if (status === 'unassigned' && (c.is_free == 1 || hasExplicit)) return false;
+            if (status === 'overrides' && (c.is_free == 1 || !hasExplicit)) return false;
             return true;
         });
 
@@ -1470,9 +1458,9 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
                 const accessClass = access === 'allow' ? 'allow' : (access === 'deny' ? 'deny' : 'inherit');
                 html += `<td>
                 <select class="cpa-select ${accessClass}" ${isFree ? 'disabled' : ''} onchange="setCoursePlanAccess(${c.id}, ${p.id}, this)">
-                    <option value="inherit" ${access === 'inherit' ? 'selected' : ''}>Inherit</option>
-                    <option value="allow" ${access === 'allow' ? 'selected' : ''}>Allow</option>
-                    <option value="deny" ${access === 'deny' ? 'selected' : ''}>Deny</option>
+                    <option value="inherit" ${access === 'inherit' ? 'selected' : ''}>Use Default</option>
+                    <option value="allow" ${access === 'allow' ? 'selected' : ''}>Include</option>
+                    <option value="deny" ${access === 'deny' ? 'selected' : ''}>Exclude</option>
                 </select>
             </td>`;
             });

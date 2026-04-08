@@ -666,7 +666,18 @@ require_once '../includes/header.php';
                     <?php endif; ?>
                     <p class="plan-description"><?php echo htmlspecialchars($plan['description']); ?></p>
                     <div class="plan-limit">
-                        <?php echo (isset($plan['max_courses']) && $plan['max_courses'] == -1) ? 'Unlimited courses' : (isset($plan['max_courses']) ? $plan['max_courses'] . ' courses' : ''); ?>
+                        <?php
+                        if (isset($plan['max_courses'])) {
+                            $maxCourses = (int) $plan['max_courses'];
+                            if ($maxCourses < 0) {
+                                echo 'Unlimited enrollments';
+                            } elseif ($maxCourses === 0) {
+                                echo 'No new enrollments';
+                            } else {
+                                echo 'Enroll in up to ' . $maxCourses . ' courses';
+                            }
+                        }
+                        ?>
                     </div>
                     <?php if ($isCurrent): ?>
                         <button class="btn btn-muted" disabled>Active</button>

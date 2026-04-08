@@ -6,6 +6,7 @@ require_once __DIR__ . '/../includes/hostinger_compatibility.php';
 require_once __DIR__ . '/session_manager.php';
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/csrf.php';
+require_once __DIR__ . '/system_settings.php';
 
 /**
  * Check maintenance mode and redirect if enabled (admins can bypass)
@@ -698,99 +699,4 @@ function isUserAdmin()
 function logout()
 {
     SessionManager::logout();
-}
-
-// FIXED: Add function to get system settings from environment variables as fallback
-// This function prioritizes environment variables over database settings
-// Shared cache for system settings (accessible across all functions)
-if (!isset($GLOBALS['_system_settings_cache'])) {
-    $GLOBALS['_system_settings_cache'] = [];
-}
-
-// Enhanced version with caching and automatic table creation
-if (!function_exists('getSystemSetting')) {
-    // Enhanced version with caching and automatic table creation
-    function getSystemSetting($key, $default = null)
-    {
-        // Use global cache that can be cleared
-        if (!isset($GLOBALS['_system_settings_cache'])) {
-            $GLOBALS['_system_settings_cache'] = [];
-        }
-
-        // Check cache first
-        if (isset($GLOBALS['_system_settings_cache'][$key])) {
-            return $GLOBALS['_system_settings_cache'][$key];
-        }
-
-        // Try to get from environment variables first (highest priority)
-        $envKey = strtoupper($key);
-        $envValue = EnvLoader::get($envKey, null);
-
-        if ($key === 'subscription_system_enabled') {
-            if ($envValue === 'true') {
-                $GLOBALS['_system_settings_cache'][$key] = $envValue;
-                return $envValue;
-            }
-        } elseif ($envValue !== null) {
-            $GLOBALS['_system_settings_cache'][$key] = $envValue;
-            return $envValue;
-        }
-
-        // If not found in environment, try database
-        try {
-            $db = getDB();
-            if ($db) {
-                // Check if system_settings table exists
-                try {
-                    $stmt = $db->prepare("SELECT setting_value FROM system_settings WHERE setting_key = ?");
-                    $stmt->execute([$key]);
-                    $result = $stmt->fetch();
-                    if ($result) {
-                        $value = $result['setting_value'];
-                        // Cache the value
-                        $GLOBALS['_system_settings_cache'][$key] = $value;
-                        return $value;
-                    }
-                } catch (PDOException $e) {
-                    // Table doesn't exist or query failed
-                    error_log("System settings table error: " . $e->getMessage());
-                    // Fall through to return default
-                }
-
-                // Insert default value if setting doesn't exist
-                $defaultSettings = [
-                    'activation_system_enabled' => 'true',
-                    'email_verification_enabled' => 'true',
-                    'admin_activation_enabled' => 'true',
-                    'auto_activation_enabled' => 'false',
-                    'subscription_system_enabled' => 'false'
-                ];
-
-                if (isset($defaultSettings[$key])) {
-                    $stmt = $db->prepare("INSERT IGNORE INTO system_settings (setting_key, setting_value, setting_description) VALUES (?, ?, ?)");
-                    $stmt->execute([$key, $defaultSettings[$key], 'Auto-initialized setting']);
-
-                    $GLOBALS['_system_settings_cache'][$key] = $defaultSettings[$key];
-                    return $defaultSettings[$key];
-                }
-            }
-        } catch (Exception $e) {
-            error_log("Error getting system setting from database: " . $e->getMessage());
-        }
-
-        // Return default if not found anywhere
-        $GLOBALS['_system_settings_cache'][$key] = $default;
-        return $default;
-    }
-}
-
-/**
- * Clear system settings cache
- * This function must be defined in auth.php since it's loaded first
- */
-if (!function_exists('clearSystemSettingsCache')) {
-    function clearSystemSettingsCache()
-    {
-        $GLOBALS['_system_settings_cache'] = [];
-    }
 }

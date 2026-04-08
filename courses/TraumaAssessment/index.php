@@ -769,7 +769,8 @@ $courseYear = '2026';
                             <i class="fas fa-tools" style="color: var(--secondary);"></i> Airway Techniques
                         </h3>
                         <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Basic maneuvers:</strong> Jaw thrust, chin lift</li>
+                            <li>• <strong>Basic maneuvers:</strong> Jaw thrust preferred if C-spine injury suspected;
+                                use chin lift only if needed to oxygenate/ventilate</li>
                             <li>• <strong>Supraglottic devices:</strong> LMA, iGel</li>
                             <li>• <strong>Endotracheal intubation:</strong> Definitive airway</li>
                             <li>• <strong>Cricothyrotomy:</strong> Surgical airway</li>
@@ -839,8 +840,9 @@ $courseYear = '2026';
                     <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
                         <i class="fas fa-star" style="color: var(--warning);"></i> Massive Transfusion
                     </h4>
-                    <p style="margin: 0;">Massive transfusion protocol (1:1:1 ratio of PRBCs:FFP:platelets) should be
-                        activated for patients requiring >4 units PRBCs in 1 hour or ongoing uncontrolled bleeding.</p>
+                    <p style="margin: 0;">Activate massive transfusion early for predicted major hemorrhage, ongoing
+                        uncontrolled bleeding, or roughly >4 units PRBCs in 1 hour with continued need. Use balanced
+                        blood products or whole blood according to the local trauma protocol.</p>
                 </div>
 
                 <div class="nav-buttons">

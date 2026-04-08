@@ -1109,7 +1109,7 @@ $courseYear = '2026';
                             <li><strong>• Severe TBI:</strong> Controversial, not standard</li>
                             <li><strong>• Refractory status epilepticus:</strong> Prolonged seizures</li>
                             <li><strong>• Target temperature:</strong> Use a deliberate protocol with active fever prevention; no single low target is clearly superior</li>
-                            <li><strong>• Duration:</strong> At least 24 hours of active temperature control if a protocol is used</li>
+                            <li><strong>• Duration:</strong> For post-arrest patients, maintain protocolized temperature control for at least 36 hours; other indications follow subspecialty protocols</li>
                         </ul>
                     </div>
                     <div class="bg-red-50 p-6 rounded-lg border-l-4 border-red-500">
@@ -1125,9 +1125,8 @@ $courseYear = '2026';
                     </div>
                 </div>
                 <div class="highlight-box mt-6">
-                    <h3 class="font-bold text-lg"><i class="fas fa-lightbulb"></i> Evidence Update</h3>
-                    <p>Recent evidence favors strict fever prevention and deliberate temperature control over routine deep
-                        hypothermia for all patients. Avoid fever aggressively in post-arrest brain injury.</p>
+                    <h3 class="font-bold text-lg"><i class="fas fa-lightbulb"></i> Evidence Update (2025 ERC/ESICM)</h3>
+                    <p>Recent guidelines favor strict fever prevention (maintain ≤37.5°C) and individualized temperature control over routine deep hypothermia for all comatose post-arrest patients. Aggressive fever prevention is a high-yield intervention to reduce secondary brain injury.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>

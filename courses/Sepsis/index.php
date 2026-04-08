@@ -1371,8 +1371,8 @@ $courseYear = '2026';
                         <h3 class="font-bold text-blue-700 mb-3"><i class="fas fa-baby"></i> Pediatric Sepsis</h3>
                         <ul class="space-y-2 text-gray-700">
                             <li>• Age-adjusted vital signs</li>
-                            <li>• Higher fluid requirements (60-100 mL/kg)</li>
-                            <li>• Earlier vasopressor use</li>
+                            <li>• Repeated 10-20 mL/kg isotonic boluses with reassessment after each aliquot</li>
+                            <li>• Earlier vasoactive support if shock persists or fluid overload is a concern</li>
                             <li>• Consider congenital heart disease</li>
                         </ul>
                     </div>
@@ -2101,11 +2101,11 @@ $courseYear = '2026';
                 <h2 class="section-title">Key Guidelines and Studies</h2>
                 <div class="grid grid-cols-2 gap-6 mb-8">
                     <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-blue-800">Current SCCM Adult Recommendations</h4>
+                        <h4 class="font-bold text-blue-800">Surviving Sepsis Campaign 2026</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• Adult sepsis recommendations accessed March 30, 2026</li>
-                            <li>• Early antimicrobials, fluids, and vasopressor guidance</li>
-                            <li>• Current bedside reassessment and hemodynamic targets</li>
+                            <li>• Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2026</li>
+                            <li>• Early recognition, antimicrobials within 1 hour, 30 mL/kg fluids</li>
+                            <li>• Norepinephrine as first-line vasopressor, dynamic reassessment</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg">
@@ -2129,8 +2129,7 @@ $courseYear = '2026';
                     <button class="btn" data-on-click="handleCourseCompletion()">Complete Course</button>
                 </div>
                 <div class="text-center mt-8 text-sm text-gray-500">
-                    <p>This course reflects current SCCM adult sepsis recommendations accessed on March 30, 2026, plus
-                        the 2021 adult guideline paper.</p>
+                    <p>This course reflects the Surviving Sepsis Campaign 2026 International Guidelines and current emergency medicine best practices as of 2026.</p>
                 </div>
                                 <div class="card mt-4">
                     <h4 class="font-bold mb-3"><i class="fas fa-diagram-project"></i> Clinical algorithm table</h4>
@@ -2231,7 +2230,7 @@ $courseYear = '2026';
         }
 
         function showCopyrightInfo() {
-            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of March 30, 2026.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026 (Surviving Sepsis Campaign 2026).');
         }
 
         function handleCourseCompletion() {

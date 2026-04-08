@@ -88,6 +88,19 @@ SET `is_active` = 0,
 WHERE `directory_name` IN ('rrr', 'testnewname', 'StandardTemplate')
   AND `is_active` <> 0;
 
+UPDATE `courses`
+SET `title` = 'Standard Lesson Template (Internal)',
+    `description` = 'Internal standardized lesson template for future course authors. Not for student publication.',
+    `category` = 'Templates',
+    `category_id` = COALESCE((SELECT `id` FROM `categories` WHERE `name` = 'Templates' LIMIT 1), `category_id`),
+    `level` = 'beginner',
+    `duration_hours` = 1,
+    `subscription_level` = 'all',
+    `is_free` = 0,
+    `is_active` = 0,
+    `updated_at` = NOW()
+WHERE `directory_name` = 'StandardTemplate';
+
 INSERT INTO `courses` (
   `title`, `description`, `instructor_id`, `category`, `category_id`,
   `level`, `duration_hours`, `price`, `currency`, `directory_name`,

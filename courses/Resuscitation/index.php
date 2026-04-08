@@ -692,9 +692,7 @@ $courseYear = '2026';
             </div>
             <div class="content">
                 <h2 class="section-title">Evidence-Based Resuscitation</h2>
-                <p class="text-lg text-gray-700 mb-6">This curriculum is aligned with the <strong>2025 AHA Guidelines
-                        for CPR & ECC</strong>, the <strong>Surviving Sepsis Campaign</strong>, and <strong>ATLS
-                        (11th Ed)</strong> principles. Prepare for high-acuity resuscitation scenarios.</p>
+                <p class="text-lg text-gray-700 mb-6">This curriculum is aligned with the <strong>2025 AHA Guidelines for CPR & ECC</strong>, the <strong>2025 ERC/ESICM Post-Resuscitation Care Guidelines</strong>, <strong>Surviving Sepsis Campaign 2026</strong>, and <strong>ATLS (11th Ed)</strong>. Focused on high-acuity resuscitation and post-ROSC care.</p>
                 <div class="icon-container">
                     <div class="icon-card">
                         <i class="fas fa-project-diagram text-blue-600"></i>
@@ -967,30 +965,23 @@ $courseYear = '2026';
                 <h2 class="section-title">ROSC Management Pathway</h2>
                 <div class="grid grid-cols-2 gap-6">
                     <div class="bg-blue-50 p-4 rounded-lg">
-                        <h3 class="font-bold text-blue-800 mb-2"><i class="fas fa-thermometer-half"></i> TTM (Targeted
-                            Temperature Management)</h3>
-                        <p class="text-sm">For all comatose adult patients post-ROSC (shockable and non-shockable).</p>
+                        <h3 class="font-bold text-blue-800 mb-2"><i class="fas fa-thermometer-half"></i> Targeted Temperature Management (2025 ERC/ESICM)</h3>
+                        <p class="text-sm">For comatose adult patients after ROSC. Individualized approach preferred over strict hypothermia.</p>
                         <ul class="list-disc pl-5 mt-2 text-sm text-gray-700">
-                            <li>Target fixed temperature between <strong>32°C and 36°C</strong> for at least 24 hours.
-                            </li>
-                            <li>Prevent subsequent fever for minimum 72 hours.</li>
-                            <li><strong>Shivering control:</strong> Acetaminophen, buspirone, magnesium,
-                                dexmedetomidine, or neuromuscular blockade.</li>
-                            <li>ECG: Monitor for Osborne (J) waves, bradycardia, prolonged QT.</li>
+                            <li>Use protocolized temperature control with strict fever prevention; no single low target is clearly superior for every patient.</li>
+                            <li>Maintain active temperature control for at least 36 hours, with continued fever prevention afterward per local protocol.</li>
+                            <li><strong>Shivering control:</strong> Acetaminophen, buspirone, magnesium, dexmedetomidine, or neuromuscular blockade as needed.</li>
+                            <li>Continuous temperature monitoring and protocolized care.</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg">
-                        <h3 class="font-bold text-green-800 mb-2"><i class="fas fa-brain"></i> Neuroprognostication</h3>
-                        <p class="text-sm">Must be delayed rigorously to avoid premature withdrawal of life-sustaining
-                            therapies.</p>
+                        <h3 class="font-bold text-green-800 mb-2"><i class="fas fa-brain"></i> Neuroprognostication (2025 ERC/ESICM)</h3>
+                        <p class="text-sm">Multimodal prognostication delayed to avoid self-fulfilling prophecy. Must wait at least 72 hours after return to normothermia.</p>
                         <ul class="list-disc pl-5 mt-2 text-sm text-gray-700">
-                            <li><strong>Timing:</strong> Perform at least <strong>72 hours</strong> after return to
-                                normothermia.</li>
-                            <li><strong>Clinical:</strong> Bilateral absence of pupillary light/corneal reflexes.</li>
-                            <li><strong>SSEP:</strong> Bilateral absence of N20 cortical response to median nerve
-                                stimulation.</li>
-                            <li><strong>EEG:</strong> Status epilepticus or highly malignant burst suppression patterns.
-                            </li>
+                            <li><strong>Timing:</strong> ≥72 hours after normothermia (or longer if sedatives used).</li>
+                            <li><strong>Clinical:</strong> Bilateral absence of pupillary and corneal reflexes.</li>
+                            <li><strong>Electrophysiology:</strong> Bilateral absent N20 SSEP or highly malignant EEG patterns.</li>
+                            <li><strong>Imaging/Biomarkers:</strong> Use in combination (CT/MRI, NSE levels).</li>
                         </ul>
                     </div>
                 </div>

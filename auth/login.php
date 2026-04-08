@@ -187,7 +187,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         throw new Exception('Database connection unavailable');
                     }
 
-                    $userFields = 'id, username, email, password, first_name, last_name, role, is_active, email_verified, admin_approved';
+                    $userFields = 'id, username, email, password, first_name, last_name, role, is_active, email_verified, admin_approved, subscription_status';
                     $sharedColumnAvailable = function_exists('ensureUsersSharedAccountColumn')
                         ? ensureUsersSharedAccountColumn($db)
                         : false;
@@ -222,9 +222,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                         // Check admin approval
                         if (!$user['admin_approved']) {
-                            $error = 'Your account is pending admin approval. Please wait for activation.';
+                            $subscriptionStatus = strtolower((string) ($user['subscription_status'] ?? 'none'));
+                            $adminApprovalRequired = getSystemSetting('admin_activation_enabled', '1') === '1';
+                            if ($subscriptionStatus === 'pending') {
+                                $error = 'Your account setup is still waiting for payment or subscription review.';
+                            } elseif (!$adminApprovalRequired && (int) ($user['is_active'] ?? 0) === 1) {
+                                $error = 'Your account setup is finishing. Please try signing in again in a moment.';
+                            } else {
+                                $error = 'Your account setup is still pending review.';
+                            }
                         } elseif (!$user['is_active']) {
-                            $error = 'Account is deactivated. Please contact administrator.';
+                            $subscriptionStatus = strtolower((string) ($user['subscription_status'] ?? 'none'));
+                            $error = $subscriptionStatus === 'pending'
+                                ? 'Your subscription is still pending activation.'
+                                : 'Account is deactivated. Please contact administrator.';
                         } else {
                             // Successful login - reset rate limit for this IP
                             resetRateLimit($rateLimitKey);
@@ -420,6 +431,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <i class="fas fa-moon block dark:hidden text-slate-600 text-lg"></i>
         </button>
     </div>
+    <div class="w-full max-w-md flex flex-col gap-4">
+    <div data-announcement-slot="auth_banner" data-announcement-limit="2"></div>
     <div class="login-card rounded-2xl shadow-xl w-full max-w-md p-8">
         <div class="text-center mb-8">
             <div
@@ -454,23 +467,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
             <?php unset($_SESSION['login_message']); ?>
         <?php endif; ?>
-
-        <div class="mb-6 p-4 rounded-xl bg-amber-50 dark:bg-amber-900/25 border border-amber-200 dark:border-amber-800/60">
-            <div class="flex items-center gap-2 mb-3">
-                <i class="fas fa-gift text-amber-600 dark:text-amber-400"></i>
-                <span class="font-semibold text-amber-800 dark:text-amber-300">Ramadan Gift Access</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
-                <div class="rounded-lg bg-white dark:bg-slate-800 px-3 py-2 border border-amber-100 dark:border-slate-700">
-                    <span class="text-gray-600 dark:text-gray-300">Username:</span>
-                    <span class="font-bold text-gray-900 dark:text-white ml-1">Ramdan</span>
-                </div>
-                <div class="rounded-lg bg-white dark:bg-slate-800 px-3 py-2 border border-amber-100 dark:border-slate-700">
-                    <span class="text-gray-600 dark:text-gray-300">Password:</span>
-                    <span class="font-bold text-gray-900 dark:text-white ml-1">Ramdan123</span>
-                </div>
-            </div>
-        </div>
 
         <form method="POST" autocomplete="off" id="loginForm">
             <input type="hidden" name="csrf_token" id="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
@@ -533,8 +529,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
     </div>
 
-    </div>
-
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             // Theme Toggle Logic
@@ -546,8 +540,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             });
 
             // Initialize theme
-            if (window.EduTheme) {
+            if (window.EduTheme && typeof window.EduTheme.init === 'function') {
                 window.EduTheme.init();
+            } else if (window.EduTheme && typeof window.EduTheme.ensureBodySync === 'function') {
+                window.EduTheme.ensureBodySync();
             }
         });
     </script>
@@ -621,6 +617,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         });
     </script>
+    <script>
+        window.EduAnnouncementsConfig = {
+            endpoint: '../public_announcements.php'
+        };
+    </script>
+    <script src="../assets/js/public-announcements.js"></script>
 </body>
 
 </html>

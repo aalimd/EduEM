@@ -952,8 +952,8 @@ $courseYear = '2026';
                 <div class="highlight-box mt-6 bg-red-50 border-red-500">
                     <h3 class="font-bold text-lg text-red-800"><i class="fas fa-exclamation-triangle"></i> RED FLAG:
                         Posterior Stroke</h3>
-                    <p class="text-red-700">Up to 25% of posterior circulation strokes present with isolated vertigo and
-                        no other neurological symptoms. A normal CT does NOT rule out posterior stroke!</p>
+                    <p class="text-red-700">A substantial minority of posterior circulation strokes can present with
+                        isolated vertigo or dizziness. A normal CT does NOT rule out posterior stroke!</p>
                 </div>
                 <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
                             class="fas fa-arrow-left"></i> Previous</button><button class="btn"
@@ -1189,7 +1189,8 @@ $courseYear = '2026';
                             <li><strong>BPPV:</strong> No meds needed long-term if Epley works</li>
                             <li><strong>Vestibular Neuritis:</strong> 2-3 days only, then taper</li>
                             <li><strong>Avoid prolonged use:</strong> Delays vestibular compensation</li>
-                            <li><strong>Consider steroids:</strong> Prednisone for vestibular neuritis</li>
+                            <li><strong>Steroids:</strong> Use shared decision-making for a short course in selected
+                                vestibular neuritis patients after central causes are excluded</li>
                         </ul>
                     </div>
                 </div>
@@ -1366,12 +1367,14 @@ $courseYear = '2026';
                         <h3 class="font-bold text-xl mb-4 text-purple-800"><i class="fas fa-sitemap mr-2"></i>Step 1:
                             Classify the Dizziness</h3>
                         <div class="space-y-2 text-sm">
-                            <p><strong>Ask:</strong> "Do you feel like the room is spinning, or like you're about to
-                                pass out?"</p>
-                            <p><strong>If spinning:</strong> → True Vertigo (vestibular) → Go to Step 2</p>
-                            <p><strong>If passing out:</strong> → Presyncope (cardiac workup) → ECG, orthostatics, echo
-                            </p>
-                            <p><strong>If off-balance:</strong> → Disequilibrium → Neuro exam, med review, gait eval</p>
+                            <p><strong>Ask first:</strong> When did it start, is it continuous or episodic, and what
+                                triggers it?</p>
+                            <p><strong>If near-blackout/lightheaded:</strong> → Presyncope/medical dizziness → ECG,
+                                orthostatics, medication review</p>
+                            <p><strong>If clearly positional brief episodes:</strong> → Triggered episodic vestibular
+                                syndrome → Go to Step 2</p>
+                            <p><strong>If continuous vertigo/dizziness with nystagmus, nausea, or gait issues:</strong>
+                                → Acute vestibular syndrome → Go to Step 3</p>
                         </div>
                     </div>
                     <div class="bg-blue-50 p-6 rounded-lg">
@@ -1503,9 +1506,9 @@ $courseYear = '2026';
                     </h3>
                     <p class="text-purple-700"><strong>Acute Phase (Days 1-3):</strong> Vestibular suppressants
                         (meclizine, dimenhydrinate). <strong>Early Mobilization:</strong> Begin vestibular exercises as
-                        soon as tolerated. <strong>Consider:</strong> Prednisone 1mg/kg x 7 days (controversial but may
-                        help if within 72 hours). <strong>Stop suppressants after 2-3 days</strong> to allow
-                        compensation.</p>
+                        soon as tolerated. <strong>Consider:</strong> a short steroid course only through shared
+                        decision-making in selected patients within 72 hours, after central causes are excluded.
+                        <strong>Stop suppressants after 2-3 days</strong> to allow compensation.</p>
                 </div>
                 <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
                             class="fas fa-arrow-left"></i> Previous</button><button class="btn"
@@ -2217,8 +2220,8 @@ $courseYear = '2026';
                     content = `<div class="p-4 bg-purple-50 rounded-lg border-l-4 border-purple-500">
                                 <h3 class="font-bold text-xl text-purple-700 mb-2">True Vertigo</h3>
                                 <p><strong>Definition:</strong> Illusion of movement - the room is spinning or the patient feels like they are spinning.</p>
-                                <p><strong>Key Point:</strong> Always vestibular in origin (either peripheral or central). Focus your exam on distinguishing BPPV, vestibular neuritis, or posterior stroke.</p>
-                                <p class="mt-2"><strong>Clinical Pearl:</strong> If the patient can't walk, it's more likely peripheral (vestibular neuritis). Central lesions often have milder symptoms but more worrisome signs.</p></div>`;
+                                <p><strong>Key Point:</strong> Usually reflects vestibular dysfunction, but always assess for central red flags and non-vestibular mimics.</p>
+                                <p class="mt-2"><strong>Clinical Pearl:</strong> Severe gait unsteadiness or inability to walk in the acute vestibular syndrome patient is a central red flag until proven otherwise.</p></div>`;
                     break;
                 case 'presyncope':
                     content = `<div class="p-4 bg-red-50 rounded-lg border-l-4 border-red-500">
@@ -2239,7 +2242,7 @@ $courseYear = '2026';
                                 <h3 class="font-bold text-xl text-gray-700 mb-2">Non-Specific Lightheadedness</h3>
                                 <p><strong>Definition:</strong> Vague, hard to describe sensation. Patient may struggle to explain what they feel.</p>
                                 <p><strong>Key Point:</strong> Consider anxiety, hyperventilation, medication side effects, metabolic causes (hypoglycemia, anemia).</p>
-                                <p class="mt-2"><strong>Tip:</strong> Ask "Do you feel like the room is spinning?" to help differentiate from true vertigo.</p></div>`;
+                                <p class="mt-2"><strong>Tip:</strong> Ask about timing, triggers, orthostasis, and gait rather than relying on symptom descriptors alone.</p></div>`;
                     break;
             }
             detailsContainer.innerHTML = content;
@@ -2314,7 +2317,7 @@ $courseYear = '2026';
                     content = `<div class="p-4 bg-red-100 rounded-lg border-l-4 border-red-500"><h3 class="font-bold text-xl text-red-700 mb-2">Cerebellar Hemorrhage</h3><p>Severe vertigo, headache, vomiting, ataxia. Can deteriorate rapidly due to brainstem compression. CT head will show hemorrhage. May need emergent neurosurgery.</p></div>`;
                     break;
                 case 'dissection':
-                    content = `<div class="p-4 bg-red-100 rounded-lg border-l-4 border-red-500"><h3 class="font-bold text-xl text-red-700 mb-2">Vertebral Artery Dissection</h3><p>Young patient, neck pain, recent trauma or chiropractic manipulation. May have Horner's syndrome. CTA neck for diagnosis. Anticoagulation or antiplatelet therapy required.</p></div>`;
+                    content = `<div class="p-4 bg-red-100 rounded-lg border-l-4 border-red-500"><h3 class="font-bold text-xl text-red-700 mb-2">Vertebral Artery Dissection</h3><p>Young patient, neck pain, recent trauma or chiropractic manipulation. May have Horner's syndrome. CTA neck for diagnosis. Urgent stroke-team evaluation is needed, and the antithrombotic strategy is individualized.</p></div>`;
                     break;
                 case 'cardiac':
                     content = `<div class="p-4 bg-red-100 rounded-lg border-l-4 border-red-500"><h3 class="font-bold text-xl text-red-700 mb-2">Cardiac Causes (Presyncope)</h3><p>Arrhythmia (Afib, VT, heart block), orthostatic hypotension, PE, aortic stenosis. Get ECG on all "dizzy" patients. Check orthostatic vitals. Remember: this is NOT vestibular!</p></div>`;

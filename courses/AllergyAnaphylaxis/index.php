@@ -1133,12 +1133,9 @@ $courseYear = '2026';
                                     <h3 class="font-bold text-lg text-primary mb-2"><i
                                             class="fas fa-book-medical mr-2"></i>Primary Guidelines</h3>
                                     <ul class="space-y-4 text-gray-700">
-                                        <li><strong>World Allergy Organization (WAO):</strong> World Allergy
-                                            Organization anaphylaxis guidance 2020.</li>
-                                        <li><strong>American Academy of Allergy, Asthma & Immunology (AAAAI):</strong>
-                                            Anaphylaxis: a 2023 practice parameter update.</li>
-                                        <li><strong>Resuscitation Council UK:</strong> Emergency treatment of
-                                            anaphylaxis guidelines for healthcare providers (2021 update).</li>
+                                        <li><strong>World Allergy Organization (WAO):</strong> Anaphylaxis Guidance 2020</li>
+                                        <li><strong>AAAAI/ACAAI:</strong> Anaphylaxis practice parameter update (2023)</li>
+                                        <li><strong>Resuscitation Council UK:</strong> 2025 Resuscitation Guidelines</li>
                                     </ul>
                                 </div>
                             </div>

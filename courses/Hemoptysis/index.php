@@ -1181,7 +1181,7 @@ $courseYear = '2026';
                 <div class="grid-3">
                     <div class="card" style="text-align: center;">
                         <i class="fas fa-skull-crossbones" style="font-size: 2rem; color: var(--danger);"></i>
-                        <p class="text-sm font-bold mt-2">Mortality: 30-50%</p>
+                        <p class="text-sm font-bold mt-2">Mortality can be high if bleeding is not rapidly controlled</p>
                     </div>
                     <div class="card" style="text-align: center;">
                         <i class="fas fa-lungs-virus" style="font-size: 2rem; color: var(--danger);"></i>
@@ -1268,7 +1268,8 @@ $courseYear = '2026';
                         <ul class="text-sm space-y-2" style="list-style: none; padding: 0;">
                             <li>• <strong>Double-lumen ETT:</strong> For lung isolation</li>
                             <li>• <strong>Bronchial blocker:</strong> Placed via single-lumen ETT</li>
-                            <li>• <strong>Mainstem intubation:</strong> Right mainstem to protect if left lung bleeding
+                            <li>• <strong>Mainstem intubation:</strong> Possible temporizing rescue maneuver in selected
+                                cases
                             </li>
                             <li>• Consider ECMO if refractory hypoxia</li>
                         </ul>
@@ -1276,8 +1277,9 @@ $courseYear = '2026';
                 </div>
                 <div class="highlight-box warning mt-4">
                     <h4 class="font-bold"><i class="fas fa-exclamation-triangle"></i> Mainstem Intubation</h4>
-                    <p class="text-sm">If the bleeding lung is known and patient is dying, advance ETT into the OPPOSITE
-                        mainstem bronchus (usually right) to isolate and protect the non-bleeding lung.</p>
+                    <p class="text-sm">If the bleeding lung is known and the patient is crashing, an experienced operator
+                        may intentionally advance the ETT into the opposite mainstem as a temporizing rescue maneuver.
+                        When available, bronchial blockers or specialist-guided lung isolation are often preferred.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1453,8 +1455,8 @@ $courseYear = '2026';
                     <div class="card">
                         <h4 class="font-bold mb-2" style="color: var(--danger);">Pulmonary Embolism</h4>
                         <ul class="text-sm space-y-2" style="list-style: none; padding: 0;">
-                            <li>• Hemoptysis in 20% of PE</li>
-                            <li>• Due to pulmonary infarction</li>
+                            <li>• Hemoptysis can occur in PE</li>
+                            <li>• Often due to pulmonary infarction</li>
                             <li>• Usually small volume</li>
                             <li>• Pleuritic chest pain, dyspnea</li>
                             <li>• CTA-PE if suspected</li>
@@ -1463,11 +1465,11 @@ $courseYear = '2026';
                     <div class="card">
                         <h4 class="font-bold mb-2" style="color: var(--warning);">Anticoagulation</h4>
                         <ul class="text-sm space-y-2" style="list-style: none; padding: 0;">
-                            <li>• Does not CAUSE hemoptysis</li>
-                            <li>• Unmasks underlying pathology</li>
-                            <li>• Hold anticoagulation</li>
-                            <li>• Reverse if massive bleeding</li>
-                            <li>• Still need workup for cause</li>
+                            <li>• Can worsen bleeding or reveal an underlying lesion</li>
+                            <li>• Still evaluate the underlying cause</li>
+                            <li>• Holding therapy depends on bleeding severity and thrombotic risk</li>
+                            <li>• Reverse for life-threatening bleeding or urgent procedures when indicated</li>
+                            <li>• Coordinate decisions with the treating team when possible</li>
                         </ul>
                     </div>
                     <div class="card">
@@ -1609,7 +1611,7 @@ $courseYear = '2026';
                             <li>💎 Smokers >40 need malignancy workup</li>
                             <li>💎 TB: airborne isolation, AFB × 3</li>
                             <li>💎 Early involvement: Pulm, IR, Thoracic Surgery</li>
-                            <li>💎 Anticoagulation unmasks pathology</li>
+                            <li>💎 Anticoagulation may worsen bleeding and reveal underlying pathology</li>
                         </ul>
                     </div>
                 </div>
@@ -1883,11 +1885,11 @@ $courseYear = '2026';
                         </ul>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-green-800">Chest & BTS Guidelines</h4>
+                        <h4 class="font-bold text-green-800">Critical Care & Interventional Pulmonary Reviews</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• Anticoagulation Reversal</li>
+                            <li>• Anticoagulation and coagulopathy management</li>
                             <li>• Bronchoscopy Timing</li>
-                            <li>• Tranexamic Acid Utility</li>
+                            <li>• Airway isolation and adjunctive therapies</li>
                         </ul>
                     </div>
                 </div>

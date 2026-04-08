@@ -829,8 +829,9 @@ $courseYear = '2026';
                 <div class="icon-card">
                     <i class="fas fa-stethoscope text-purple-500"></i>
                     <h3 class="font-bold text-xl mb-3">Endotracheal Intubation</h3>
-                    <p>Use uncuffed tubes for children &lt;8 years. Size=(age/4) + 4. Confirm placement with 5-point
-                            auscultation and capnography.</p>
+                    <p>Cuffed tubes are commonly appropriate in children when sized correctly and cuff pressure is
+                        monitored. Use age/size-based selection and confirm placement with capnography plus clinical
+                        exam.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -911,10 +912,10 @@ $courseYear = '2026';
                         <i class="fas fa-brain text-blue-500"></i>
                         <h3 class="font-bold text-xl mb-3">Sedation & Analgesia</h3>
                         <ul class="text-lg space-y-1">
-                            <li>• Midazolam: 0.2 mg/kg IV/IM</li>
-                            <li>• Fentanyl: 1-2 mcg/kg IV/IM</li>
-                            <li>• Ketamine: 1-2 mg/kg IV/IM</li>
-                            <li>• Morphine: 0.1 mg/kg IV</li>
+                            <li>• Midazolam: titrate carefully by route and sedation depth</li>
+                            <li>• Fentanyl: 1-2 mcg/kg IV or intranasal</li>
+                            <li>• Ketamine: 1-2 mg/kg IV or 4-5 mg/kg IM for dissociative sedation</li>
+                            <li>• Morphine: 0.05-0.1 mg/kg IV</li>
                         </ul>
                     </div>
                 </div>
@@ -1330,9 +1331,9 @@ $courseYear = '2026';
                         <i class="fas fa-procedures text-green-500"></i>
                         <h3 class="font-bold text-xl mb-3">Implementation</h3>
                         <ul class="text-lg space-y-1">
-                            <li>• Target: 32-34°C or 36-37.5°C</li>
+                            <li>• Target: Use a protocolized strategy, either 32-34°C followed by normothermia or 36-37.5°C throughout</li>
                             <li>• Active monitoring of core temp</li>
-                            <li>• Duration: At least 24 hours</li>
+                            <li>• Duration: 5-day temperature-control course per current pediatric post-arrest guidance</li>
                             <li>• Active cooling methods preferred</li>
                         </ul>
                     </div>
@@ -1733,11 +1734,12 @@ $courseYear = '2026';
                 <h2 class="section-title">Key Guidelines and Studies</h2>
                 <div class="grid grid-cols-2 gap-6 mb-8">
                     <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-blue-800">PALS Guidelines (AHA/AAP)</h4>
+                        <h4 class="font-bold text-blue-800">Current PALS Guidance (2026 review)</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• High-Quality CPR Stats</li>
-                            <li>• Post-Arrest Care</li>
-                            <li>• Team Dynamics</li>
+                            <li>• American Heart Association PALS course updated to the 2025 AHA Guidelines</li>
+                            <li>• ILCOR Pediatric Life Support Consensus (2025)</li>
+                            <li>• High-Quality CPR, Post-Arrest Care & Targeted Temperature Management</li>
+                            <li>• Team Dynamics, Communication & Family-Centered Care</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg">

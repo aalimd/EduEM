@@ -868,10 +868,10 @@ $courseYear = '2026';
                         <h3 class="font-bold text-xl mb-3 text-green-800"><i
                                 class="fas fa-balance-scale mr-2"></i>Clinical Guidelines</h3>
                         <ul class="space-y-2">
-                            <li><strong>AHA/ILCOR (2020):</strong> Evidence-based ACLS guidelines</li>
-                            <li><strong>ERC (2021):</strong> European resuscitation guidelines</li>
-                            <li><strong>PALS (2020):</strong> Pediatric advanced life support</li>
-                            <li><strong>BLS (2020):</strong> Basic life support standards</li>
+                            <li><strong>2025 AHA Guidelines for CPR & ECC</strong></li>
+                            <li><strong>2025 ERC/ESICM Post-Resuscitation Care Guidelines</strong></li>
+                            <li><strong>2025 ILCOR Consensus on Science</strong></li>
+                            <li><strong>Surviving Sepsis Campaign 2026</strong></li>
                         </ul>
                     </div>
                 </div>
@@ -1331,7 +1331,7 @@ $courseYear = '2026';
                         <h3 class="font-bold text-xl mb-3 text-green-800"><i class="fas fa-heart mr-2"></i>Immediate
                             Priorities</h3>
                         <ul class="space-y-2">
-                            <li><strong>• Confirm ROSC:</strong> Pulse, BP, ETCO2 >10 mmHg</li>
+                            <li><strong>• Confirm ROSC:</strong> Pulse, BP, organized rhythm, and a sudden sustained rise in ETCO2</li>
                             <li><strong>• Maintain perfusion:</strong> MAP 65-100 mmHg</li>
                             <li><strong>• Optimize oxygenation:</strong> SpO2 94-98%</li>
                             <li><strong>• Temperature management:</strong> Use active temperature control and prevent fever in comatose survivors</li>
@@ -1351,11 +1351,8 @@ $courseYear = '2026';
                     </div>
                 </div>
                 <div class="highlight-box mt-6">
-                    <h3 class="font-bold text-lg"><i class="fas fa-thermometer-half"></i> Post-Arrest Temperature
-                        Control</h3>
-                    <p>Comatose survivors of cardiac arrest need active temperature control with strict fever prevention.
-                        Routine deep hypothermia is not clearly superior for all patients, so follow a consistent local
-                        post-arrest protocol.</p>
+                    <h3 class="font-bold text-lg"><i class="fas fa-thermometer-half"></i> Post-Arrest Temperature Control (2025 ERC/ESICM)</h3>
+                    <p>Comatose survivors after ROSC should have active temperature control. Favor strict fever prevention and protocolized temperature management rather than routine deep hypothermia for every patient. Maintain active temperature control for at least 36 hours, with continued fever prevention afterward per local protocol.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1519,13 +1516,13 @@ $courseYear = '2026';
                 <div class="grid grid-cols-2 gap-6">
                     <div class="bg-gray-50 p-6 rounded-lg border-l-4 border-gray-500">
                         <h3 class="font-bold text-xl mb-3 text-gray-800"><i
-                                class="fas fa-stop-circle mr-2"></i>Termination Criteria</h3>
+                                class="fas fa-stop-circle mr-2"></i>When to Consider Termination</h3>
                         <ul class="space-y-2">
-                            <li><strong>• No ROSC:</strong> After 20 minutes of ACLS</li>
-                            <li><strong>• No shocks delivered:</strong> Asystole from onset</li>
-                            <li><strong>• Known pre-existing conditions:</strong> DNI/DNR orders</li>
-                            <li><strong>• Witnessed arrest:</strong> No bystander CPR</li>
-                            <li><strong>• ETCO2 &lt;10 mmHg:</strong> Persistent after 20 minutes</li>
+                            <li><strong>• Prolonged arrest without ROSC:</strong> Despite high-quality ACLS and correction of reversible causes</li>
+                            <li><strong>• Patient preferences:</strong> Known DNI/DNR orders or clearly non-survivable conditions</li>
+                            <li><strong>• Context matters:</strong> Local TOR protocols, witnessed status, downtime, and setting all affect the decision</li>
+                            <li><strong>• Poor prognostic signs:</strong> Persistent asystole and very low ETCO2 support the discussion but are not sole criteria</li>
+                            <li><strong>• Team process:</strong> Document reasoning clearly and communicate with family compassionately</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 p-6 rounded-lg">

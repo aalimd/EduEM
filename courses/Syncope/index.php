@@ -952,7 +952,8 @@ $courseYear = '2026';
                             <li>• <strong>Glucose</strong> (hypoglycemia)</li>
                             <li>• <strong>CBC</strong> (anemia)</li>
                             <li>• <strong>Troponin</strong> (if cardiac suspected)</li>
-                            <li>• <strong>Blood cultures</strong> (if infection)</li>
+                            <li>• <strong>Additional tests guided by suspected cause</strong> (e.g., pregnancy, bleeding,
+                                infection)</li>
                         </ul>
                     </div>
                 </div>
@@ -1274,11 +1275,11 @@ $courseYear = '2026';
     <div class="slide" id="slide11">
         <div class="container">
             <div class="header">
-                <h1><i class="fas fa-brain"></i> Neurologic Syncope</h1>
-                <p>CNS-Related Causes</p>
+                <h1><i class="fas fa-brain"></i> Neurologic Mimics & Rare CNS Causes</h1>
+                <p>When Transient Loss of Consciousness Is Not Typical Syncope</p>
             </div>
             <div class="content">
-                <h2 class="section-title">Neurological Disorders Causing Syncope</h2>
+                <h2 class="section-title">Neurologic Diagnoses That Can Mimic or Occasionally Cause TLOC</h2>
 
                 <div class="grid-2">
                     <div class="card">
@@ -1295,15 +1296,16 @@ $courseYear = '2026';
                     </div>
                     <div class="card">
                         <h3 style="font-weight: 700; color: var(--secondary-dark); margin-bottom: 1rem;">
-                            <i class="fas fa-exclamation-triangle" style="color: var(--danger);"></i> Transient Ischemic
-                            Attack
+                            <i class="fas fa-exclamation-triangle" style="color: var(--danger);"></i> Rare
+                            Cerebrovascular Causes
                         </h3>
                         <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Vertebrobasilar insufficiency</strong></li>
+                            <li>• <strong>Vertebrobasilar ischemia</strong> (uncommon cause of LOC)</li>
                             <li>• <strong>Subclavian steal syndrome</strong></li>
-                            <li>• <strong>Carotid sinus hypersensitivity</strong></li>
-                            <li>• <strong>Drop attacks</strong></li>
-                            <li>• <strong>Neurological deficits</strong></li>
+                            <li>• <strong>Drop attacks / falls</strong> without typical syncope</li>
+                            <li>• <strong>Focal neurological deficits</strong></li>
+                            <li>• <strong>Consider stroke/TIA evaluation</strong> when deficits or vascular red flags are
+                                present</li>
                         </ul>
                     </div>
                 </div>
@@ -1312,9 +1314,9 @@ $courseYear = '2026';
                     <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
                         <i class="fas fa-star" style="color: var(--warning);"></i> Distinguishing Features
                     </h4>
-                    <p style="margin: 0;">Syncope from seizures often has post-ictal confusion and myoclonic jerks.
-                        TIA-related syncope may have focal neurological symptoms and requires urgent vascular
-                        evaluation.</p>
+                    <p style="margin: 0;">Post-ictal confusion, lateral tongue biting, or prolonged recovery favor
+                        seizure. True syncope from TIA is uncommon; focal deficits should prompt evaluation for
+                        stroke/TIA or another neurologic diagnosis rather than being assumed to be typical syncope.</p>
                 </div>
 
                 <div class="nav-buttons">
@@ -1598,8 +1600,9 @@ $courseYear = '2026';
                     <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
                         <i class="fas fa-star" style="color: var(--warning);"></i> Contraindications
                     </h4>
-                    <p style="margin: 0;">Avoid carotid massage in patients with carotid bruits, recent TIA/CVA, or
-                        known carotid artery disease. Perform under continuous monitoring.</p>
+                    <p style="margin: 0;">Avoid carotid massage in patients with a carotid bruit or significant carotid
+                        stenosis, and in those with stroke/TIA within the last 3 months. Perform only under continuous
+                        ECG and blood pressure monitoring with resuscitation equipment available.</p>
                 </div>
 
                 <div class="nav-buttons">

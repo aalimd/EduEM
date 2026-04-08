@@ -1064,7 +1064,7 @@ $courseYear = '2026';
                 <h2 class="section-title">Emergency Medicine Fever Evaluation</h2>
                 <p class="text-lg text-gray-600 mb-6">Fever represents 5-10% of ED visits and requires rapid assessment
                     to identify life-threatening conditions like sepsis, meningitis, and pneumonia. This course follows
-                    ACEP and Surviving Sepsis Campaign guidelines for evidence-based emergency care.</p>
+                    current IDSA guidance, Surviving Sepsis Campaign recommendations, and evidence-based emergency care best practices.</p>
                 <div class="icon-container">
                     <div class="icon-card">
                         <i class="fas fa-clock text-orange-500"></i>
@@ -1123,8 +1123,9 @@ $courseYear = '2026';
                 </div>
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-lightbulb"></i> Temperature Measurement</h3>
-                    <p>Tympanic thermometers are most accurate for adults. Oral temperatures are typically 0.5-1°F
-                        lower. Axillary measurements are least accurate but useful in agitated patients.</p>
+                    <p>No peripheral thermometer is perfect. Oral and tympanic measurements are commonly used in adults
+                        when technique is good, while rectal or other core measurements are more accurate when precision
+                        matters. Axillary readings are generally the least reliable.</p>
                 </div>
                 <div class="flex justify-between mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1449,10 +1450,10 @@ $courseYear = '2026';
                             </tr>
                             <tr class="hover:bg-gray-50">
                                 <td class="border border-gray-300 p-3">Sepsis - Unknown Source<br><small
-                                        class="text-gray-600">(Surviving Sepsis 2021)</small></td>
+                                        class="text-gray-600">(Surviving Sepsis, current review)</small></td>
                                 <td class="border border-gray-300 p-3">Piperacillin-tazobactam<br><small
                                         class="text-gray-600">(or meropenem if ESBL risk)</small></td>
-                                <td class="border border-gray-300 p-3">7-14 days</td>
+                                <td class="border border-gray-300 p-3">Individualized after source control and clinical response</td>
                             </tr>
                         </tbody>
                     </table>
@@ -1716,7 +1717,7 @@ $courseYear = '2026';
                         <ul class="space-y-2">
                             <li><strong>Common Causes:</strong> Viral infections, otitis media</li>
                             <li><strong>Serious Causes:</strong> Pneumonia, meningitis, UTI</li>
-                            <li><strong>ROWE Score:</strong> Risk stratification tool</li>
+                            <li><strong>Risk stratification:</strong> Use age, appearance, source clues, and local pediatric pathways</li>
                             <li><strong>Selective Testing:</strong> Based on clinical appearance</li>
                         </ul>
                     </div>
@@ -1724,8 +1725,9 @@ $courseYear = '2026';
                 <div class="highlight-box mt-6 bg-yellow-50 border-yellow-500">
                     <h3 class="font-bold text-lg text-yellow-800"><i class="fas fa-thermometer-half"></i> Febrile
                         Seizures</h3>
-                    <p class="text-yellow-700">Simple febrile seizures are common (6 months-5 years) and benign. Complex
-                        seizures require EEG and neurology consultation.</p>
+                    <p class="text-yellow-700">Simple febrile seizures are common from 6 months to 5 years and are often
+                        benign. Complex febrile seizures warrant a broader evaluation for CNS infection, focal pathology,
+                        or recurrent seizures; EEG or neurology consultation is guided by the clinical picture.</p>
                 </div>
                 <div class="flex justify-between mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1890,7 +1892,8 @@ $courseYear = '2026';
                         </h3>
                         <ul class="list-disc pl-5 space-y-2">
                             <li><strong>Influenza:</strong> Annual vaccination</li>
-                            <li><strong>Pneumococcal:</strong> PCV13 and PPSV23</li>
+                            <li><strong>Pneumococcal:</strong> Follow the current adult CDC schedule, which often uses
+                                PCV20 or PCV21, or PCV15 followed by PPSV23 in selected patients</li>
                             <li><strong>HPV:</strong> Prevents genital warts</li>
                             <li><strong>Hepatitis A/B:</strong> Travel and risk-based</li>
                             <li><strong>Typhoid:</strong> For travelers to endemic areas</li>
@@ -1976,10 +1979,10 @@ $courseYear = '2026';
                     <div class="bg-red-50 p-6 rounded-lg">
                         <h3 class="font-bold text-xl mb-3 text-red-800"><i class="fas fa-user-md mr-2"></i>Case 1:
                             Sepsis Recognition</h3>
-                        <p class="mb-3"><strong>Scenario:</strong> 65-year-old with fever, confusion, tachycardia. No
-                            localizing symptoms.</p>
+                        <p class="mb-3"><strong>Scenario:</strong> 65-year-old with fever, confusion, tachycardia, and
+                            systolic blood pressure of 92 mmHg. No localizing symptoms.</p>
                         <p class="mb-3"><strong>Key Finding:</strong> qSOFA score of 2 (altered mental status +
-                            tachycardia).</p>
+                            systolic blood pressure ≤100 mmHg).</p>
                         <p class="text-red-700"><strong>Action:</strong> Immediate antibiotics, fluids, ICU admission.
                             Blood cultures positive for E. coli UTI.</p>
                         <p class="text-blue-700 font-semibold">Lesson: Early sepsis recognition saves lives.</p>
@@ -2382,19 +2385,19 @@ $courseYear = '2026';
                 <h2 class="section-title">Key Guidelines and Studies</h2>
                 <div class="grid grid-cols-2 gap-6 mb-8">
                     <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-blue-800">IDSA/ATS Fever Guidelines</h4>
+                        <h4 class="font-bold text-blue-800">Source-Specific Adult Infection Guidance</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• Hospital admission criteria (Sepsis)</li>
-                            <li>• Antimicrobial stewardship protocols</li>
-                            <li>• Drug fever diagnosis</li>
+                            <li>• Adult CAP and common-source treatment guidance</li>
+                            <li>• Antimicrobial stewardship principles</li>
+                            <li>• Drug fever and noninfectious fever evaluation</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-green-800">Surviving Sepsis & CDC</h4>
+                        <h4 class="font-bold text-green-800">Sepsis and Prevention Updates</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• 3 & 6-hour sepsis bundles</li>
-                            <li>• Antibiotic resistance monitoring</li>
-                            <li>• Early goal-directed therapy</li>
+                            <li>• Hour-1 sepsis priorities with reassessment</li>
+                            <li>• Antibiotic resistance and vaccination prevention</li>
+                            <li>• Source control and stewardship over rigid legacy bundles</li>
                         </ul>
                     </div>
                 </div>

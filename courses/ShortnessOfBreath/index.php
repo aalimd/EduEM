@@ -1694,11 +1694,13 @@ $courseYear = '2026';
                 <h2 class="section-title">Key Guidelines and Studies</h2>
                 <div class="grid grid-cols-2 gap-6 mb-8">
                     <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-blue-800">Dyspnea Management Guidelines</h4>
+                        <h4 class="font-bold text-blue-800">Current Dyspnea Guidance (2026 review)</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• GINA asthma guidance</li>
-                            <li>• GOLD COPD strategy</li>
-                            <li>• Heart failure guideline-based acute care pathways</li>
+                            <li>• GINA 2025 Global Strategy for Asthma Management and Prevention</li>
+                            <li>• GOLD COPD Strategy Report 2026</li>
+                            <li>• 2022 AHA/ACC/HFSA heart failure guideline</li>
+                            <li>• 2026 AHA/ACC acute pulmonary embolism guideline</li>
+                            <li>• ATS/IDSA adult community-acquired pneumonia guideline (2019; still current)</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg">

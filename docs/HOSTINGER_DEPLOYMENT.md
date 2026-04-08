@@ -8,9 +8,9 @@ This guide explains how to configure the application to connect to the Hostinger
 
 **Hostinger Production Database:**
 - **Host:** `localhost`
-- **Database Name:** `u857148016_edux`
-- **Username:** `u857148016_edux`
-- **Password:** `Az@99668`
+- **Database Name:** `your_hostinger_database`
+- **Username:** `your_hostinger_database_user`
+- **Password:** `your_production_database_password`
 - **Port:** `3306`
 
 ### Setup Instructions
@@ -37,9 +37,9 @@ APP_TIMEZONE="Asia/Riyadh"
 # Database Configuration - HOSTINGER PRODUCTION
 DB_HOST="localhost"
 DB_PORT=3306
-DB_NAME="u857148016_edux"
-DB_USER="u857148016_edux"
-DB_PASS="Az@99668"
+DB_NAME="your_hostinger_database"
+DB_USER="your_hostinger_database_user"
+DB_PASS="your_production_database_password"
 ```
 
 **Important:** Replace `yourdomain.com` with your actual domain name.

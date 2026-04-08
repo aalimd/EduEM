@@ -790,8 +790,10 @@ $courseYear = '2026';
                 </div>
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-clock"></i> Red Flags</h3>
-                    <p>Painless diplopia in older patients = giant cell arteritis. Headache + diplopia = subarachnoid
-                        hemorrhage. Pupil involvement = posterior communicating artery aneurysm.</p>
+                    <p>In older patients, new diplopia plus headache, jaw claudication, or visual symptoms should raise
+                        concern for giant cell arteritis. Sudden severe headache or other neurologic deficits with
+                        diplopia warrants urgent evaluation for hemorrhage or aneurysm. Pupil-involving CN III palsy
+                        requires urgent aneurysm workup.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -973,7 +975,8 @@ $courseYear = '2026';
                         <ul class="space-y-2">
                             <li><strong>• Presentation:</strong> Variable diplopia, ptosis, weakness</li>
                             <li><strong>• Pattern:</strong> Worse with fatigue, improves with rest</li>
-                            <li><strong>• Tensilon test:</strong> Improvement after edrophonium</li>
+                            <li><strong>• Testing:</strong> Ice-pack test, fatigability exam, antibodies, or EMG as
+                                available</li>
                             <li><strong>• Antibodies:</strong> Anti-AChR antibodies</li>
                             <li><strong>• Emergency:</strong> Myasthenic crisis requires intubation</li>
                         </ul>
@@ -1428,8 +1431,9 @@ $courseYear = '2026';
                 </div>
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-clock"></i> Timing is Critical</h3>
-                    <p>Complete neuroimaging within 1 hour for suspected vascular lesions. Don't delay CT angiogram in
-                        patients with pupil-involving CN III palsy. LP only after CT rules out mass lesions.</p>
+                    <p>Obtain urgent same-encounter neuroimaging for suspected vascular lesions. Don't delay CT angiogram
+                        in patients with pupil-involving CN III palsy. If meningitis or SAH remains suspected, lumbar
+                        puncture may follow neuroimaging when indicated and safe.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1454,12 +1458,14 @@ $courseYear = '2026';
                         <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-brain mr-2"></i>Neurological
                             Emergencies</h3>
                         <ul class="space-y-2">
-                            <li><strong>• Vascular lesions:</strong> Immediate neurosurgery consultation</li>
+                            <li><strong>• Vascular lesions:</strong> Immediate neurology/neurosurgery or neurovascular
+                                consultation</li>
                             <li><strong>• Increased ICP:</strong> Osmotherapy plus definitive management; use
                                 hyperventilation only briefly as a temporizing measure for impending herniation</li>
                             <li><strong>• Stroke:</strong> Stroke-team activation, thrombolysis if eligible, and blood
                                 pressure management</li>
-                            <li><strong>• Inflammation:</strong> High-dose steroids</li>
+                            <li><strong>• Inflammation:</strong> Selected causes may require high-dose steroids after
+                                appropriate evaluation</li>
                             <li><strong>• Autoimmune:</strong> IVIG or plasmapheresis</li>
                         </ul>
                     </div>
@@ -1478,8 +1484,9 @@ $courseYear = '2026';
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-exclamation-triangle"></i> Emergency Interventions
                     </h3>
-                    <p>Lateral canthotomy for orbital compartment syndrome. Emergent LP for suspected meningitis.
-                        Immediate anticoagulation reversal for warfarin-associated ICH.</p>
+                    <p>Lateral canthotomy for orbital compartment syndrome. Urgent LP when CNS infection is suspected and
+                        it is safe to proceed, without delaying empiric treatment. Immediate anticoagulation reversal for
+                        warfarin-associated ICH.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1903,9 +1910,10 @@ $courseYear = '2026';
                 </div>
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-flask"></i> Specialized Testing</h3>
-                    <p>Consider lumbar puncture in suspected meningitis or inflammatory conditions. Tensilon test for
-                        suspected myasthenia gravis. Temporal artery biopsy for giant cell arteritis. Genetic testing
-                        for congenital syndromes.</p>
+                    <p>Consider lumbar puncture in suspected meningitis or inflammatory conditions when safe. For
+                        suspected myasthenia gravis, use antibody testing, bedside fatigability/ice-pack testing, and
+                        electrodiagnostics rather than relying on edrophonium. Temporal artery biopsy for giant cell
+                        arteritis. Genetic testing for congenital syndromes.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>

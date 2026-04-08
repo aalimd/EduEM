@@ -970,8 +970,8 @@ $courseYear = '2026';
                         <ul class="list-disc pl-5 space-y-2">
                             <li><strong>Lorazepam:</strong> 0.1 mg/kg IV (max 4 mg), onset 1-2 min</li>
                             <li><strong>Diazepam:</strong> 0.15-0.2 mg/kg IV, onset immediate</li>
-                            <li><strong>Midazolam:</strong> 0.2 mg/kg IM/IN, for pre-hospital</li>
-                            <li><strong>Duration:</strong> 6-8 hours for lorazepam</li>
+                            <li><strong>Midazolam:</strong> 0.2 mg/kg IM/IN, for pre-hospital or when IV access is delayed</li>
+                            <li><strong>Clinical pearl:</strong> Lorazepam generally provides longer seizure protection than diazepam</li>
                         </ul>
                     </div>
                     <div>
@@ -1132,8 +1132,9 @@ $courseYear = '2026';
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-balance-scale"></i> Risk Stratification</h3>
                     <p><strong>High-risk features for seizure recurrence:</strong> Abnormal EEG, focal neurological
-                        findings, significant brain imaging abnormalities, or family history of epilepsy. These patients
-                        should be started on antiepileptic medications and referred to neurology.</p>
+                        findings, significant brain imaging abnormalities, or family history of epilepsy. These features
+                        support urgent neurology follow-up and shared decision-making about starting maintenance
+                        antiseizure medication.</p>
                 </div>
                 <div class="flex justify-between mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1197,7 +1198,7 @@ $courseYear = '2026';
                         <ul class="space-y-2 text-gray-700">
                             <li>• <strong>Dose:</strong> 0.1 mg/kg IV (max 4 mg)</li>
                             <li>• <strong>Onset:</strong> 2-3 minutes</li>
-                            <li>• <strong>Duration:</strong> 12-24 hours</li>
+                            <li>• <strong>Duration:</strong> Longer anticonvulsant effect than diazepam</li>
                             <li>• May repeat once in 5-10 minutes</li>
                         </ul>
                     </div>
@@ -1467,8 +1468,8 @@ $courseYear = '2026';
                         <ul class="space-y-2 text-gray-700 text-sm">
                             <li>• <strong>Safer:</strong> Lamotrigine, levetiracetam</li>
                             <li>• <strong>Avoid:</strong> Valproate (NTD risk)</li>
-                            <li>• Folic acid supplementation 4mg/day</li>
-                            <li>• Vitamin K in third trimester</li>
+                            <li>• Folic acid supplementation before conception when possible (at least 0.4 mg/day is commonly recommended)</li>
+                            <li>• Avoid blanket medication changes without neurology and obstetric input</li>
                         </ul>
                     </div>
                 </div>
@@ -1704,7 +1705,7 @@ $courseYear = '2026';
             <div class="content">
                 <h2 class="section-title">Which of the following is considered status epilepticus?</h2>
                 <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 2)">
-                    <span class="font-bold mr-3">A.</span> Seizure lasting 2 minutes
+                    <span class="font-bold mr-3">A.</span> Seizure lasting 6 minutes
                 </div>
                 <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 2)">
                     <span class="font-bold mr-3">B.</span> Two seizures without recovery between them
@@ -1740,8 +1741,7 @@ $courseYear = '2026';
                 <p>Etiology</p>
             </div>
             <div class="content">
-                <h2 class="section-title">What is the most common cause of seizures in adults presenting to the
-                    emergency department?</h2>
+                <h2 class="section-title">Which of the following is a common provoked cause of seizures in adults?</h2>
                 <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 3)">
                     <span class="font-bold mr-3">A.</span> Epilepsy
                 </div>
@@ -1757,8 +1757,8 @@ $courseYear = '2026';
 
                 <div id="quizExplanation3" class="quiz-explanation" style="display: none;">
                     <h4>Correct! Alcohol withdrawal</h4>
-                    <p>Correct. Alcohol withdrawal is the most common cause of seizures in adults presenting to the ED,
-                        followed by epilepsy and acute brain injury.</p>
+                    <p>Correct. Alcohol withdrawal is a common provoked cause of adult seizures and should be considered
+                        alongside metabolic derangements, toxins, infection, and structural brain disease.</p>
                 </div>
 
                 <div class="nav-buttons">
@@ -1818,25 +1818,26 @@ $courseYear = '2026';
                 <p>Diagnostics</p>
             </div>
             <div class="content">
-                <h2 class="section-title">What is the recommended duration of EEG monitoring for suspected
-                    non-convulsive status epilepticus?</h2>
+                <h2 class="section-title">Which study is most important when non-convulsive status epilepticus is
+                    suspected?</h2>
                 <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 5)">
-                    <span class="font-bold mr-3">A.</span> 5 minutes
+                    <span class="font-bold mr-3">A.</span> Head CT alone
                 </div>
                 <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 5)">
-                    <span class="font-bold mr-3">B.</span> 30 minutes
+                    <span class="font-bold mr-3">B.</span> Routine ECG
                 </div>
                 <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 5)">
-                    <span class="font-bold mr-3">C.</span> 2 hours
+                    <span class="font-bold mr-3">C.</span> Urgent EEG or continuous EEG monitoring
                 </div>
                 <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 5)">
-                    <span class="font-bold mr-3">D.</span> 24 hours
+                    <span class="font-bold mr-3">D.</span> Lumbar puncture before EEG
                 </div>
 
                 <div id="quizExplanation5" class="quiz-explanation" style="display: none;">
-                    <h4>Correct! 2 hours</h4>
-                    <p>Correct. Continuous EEG monitoring for at least 2 hours is recommended when non-convulsive status
-                        epilepticus is suspected, as shorter recordings may miss the diagnosis.</p>
+                    <h4>Correct! Urgent EEG or continuous EEG monitoring</h4>
+                    <p>Correct. Suspected non-convulsive status epilepticus requires urgent EEG evaluation, often with
+                        continuous monitoring in higher-risk or critically ill patients, because clinical examination
+                        alone can miss ongoing electrographic seizures.</p>
                 </div>
 
                 <div class="nav-buttons">
@@ -1904,8 +1905,7 @@ $courseYear = '2026';
                     <button class="btn js-complete-btn" data-on-click="handleCourseCompletion()">Complete Course</button>
                 </div>
                 <div class="text-center mt-8 text-sm text-gray-500">
-                    <p>This course is based on current evidence-based guidelines and best practices in emergency
-                        medicine.</p>
+                    <p>This course is based on current evidence-based guidelines (AAN, AES, ILAE, ACEP) and best practices in emergency medicine as of 2026.</p>
                 </div>
                                 <div class="card mt-4">
                     <h4 class="font-bold mb-3"><i class="fas fa-diagram-project"></i> Clinical algorithm table</h4>

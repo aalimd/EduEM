@@ -1,5 +1,10 @@
 <?php
 // Create Test Student
+if (php_sapi_name() !== 'cli') {
+    http_response_code(403);
+    exit("This script can only be run from the command line.\n");
+}
+
 require_once __DIR__ . '/../config/env.php';
 require_once __DIR__ . '/../config/db.php';
 
@@ -7,7 +12,7 @@ try {
     $db = getDB();
 
     $username = 'verify_student';
-    $password = 'Password123!';
+    $password = bin2hex(random_bytes(8));
     $email = 'verify@example.com';
     $hash = password_hash($password, PASSWORD_DEFAULT);
 

@@ -145,6 +145,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Acknowledgement Required - Edu EM Platform</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body {
@@ -157,6 +158,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 
 <body class="min-h-screen flex items-center justify-center p-4 text-slate-100">
+    <div class="w-full max-w-xl flex flex-col gap-4">
+    <div data-announcement-slot="auth_banner" data-announcement-limit="2"></div>
     <div class="w-full max-w-xl bg-slate-900/90 border border-sky-900/40 rounded-3xl shadow-2xl p-8">
         <div class="w-16 h-16 mx-auto mb-5 rounded-full bg-gradient-to-br from-sky-500/20 to-indigo-500/20 border border-sky-500/30 flex items-center justify-center">
             <span class="text-2xl">i</span>
@@ -188,6 +191,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </button>
         </form>
     </div>
+    </div>
+    <script>
+        window.EduAnnouncementsConfig = {
+            endpoint: '../public_announcements.php'
+        };
+    </script>
+    <script src="../assets/js/public-announcements.js"></script>
 </body>
 
 </html>

@@ -50,17 +50,21 @@ try {
             ");
             $courses = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-            // Get all plans
+            // Keep the editable matrix aligned with active plans only.
             $plans = getSubscriptionPlans(true);
 
             // Get all assignments
             $assignments = getAllCourseAssignments();
+            $activePlanIds = array_map(static function ($plan) {
+                return (int) ($plan['id'] ?? 0);
+            }, $plans);
 
             // Build assignment map
             $assignmentMap = [];
             foreach ($assignments as $a) {
-                if (isset($a['plan_id']) && $a['plan_id']) {
-                    $assignmentMap[$a['course_id']][$a['plan_id']] = $a['access_type'] ?? 'allow';
+                $assignmentPlanId = (int) ($a['plan_id'] ?? 0);
+                if ($assignmentPlanId > 0 && in_array($assignmentPlanId, $activePlanIds, true)) {
+                    $assignmentMap[$a['course_id']][$assignmentPlanId] = $a['access_type'] ?? 'allow';
                 }
             }
 

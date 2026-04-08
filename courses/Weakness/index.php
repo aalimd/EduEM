@@ -1560,9 +1560,10 @@ $courseYear = '2026';
                         </div>
                         <div class="highlight-box success">
                             <h4 class="font-bold"><i class="fas fa-heartbeat"></i> Recovery & Rehabilitation</h4>
-                            <p class="text-sm">Most neuromuscular disorders improve with time and appropriate supportive
-                                care.
-                                Early rehabilitation prevents secondary complications and optimizes functional recovery.
+                            <p class="text-sm">Recovery varies by cause. Many immune-mediated, toxic, or metabolic
+                                neuromuscular disorders improve with treatment and supportive care, while degenerative
+                                disorders may require long-term supportive management. Early rehabilitation still helps
+                                prevent secondary complications and optimize function.
                             </p>
                         </div>
                         <div class="nav-buttons" style="margin-top: 2rem;">
@@ -1610,7 +1611,8 @@ $courseYear = '2026';
                                 <li>• <strong>Parkinson's:</strong> Levodopa, dopamine agonists</li>
                                 <li>• <strong>ALS:</strong> Riluzole (modest benefit), supportive care</li>
                                 <li>• <strong>Stroke:</strong> Thrombolysis, antiplatelets, rehabilitation</li>
-                                <li>• <strong>Spinal cord injury:</strong> High-dose steroids, surgical decompression
+                                <li>• <strong>Spinal cord injury:</strong> Timely decompression/stabilization plus
+                                    hemodynamic support; high-dose steroids are not routine
                                 </li>
                             </ul>
                         </div>
@@ -1781,7 +1783,8 @@ $courseYear = '2026';
                             <div class="icon-card">
                                 <i class="fas fa-venus"></i>
                                 <h3 class="font-bold mb-2">Pregnancy</h3>
-                                <p class="text-sm">MG may worsen, GBS risk increased, careful medication selection</p>
+                                <p class="text-sm">MG symptoms may worsen or improve during pregnancy; careful medication
+                                    selection and respiratory monitoring are important</p>
                             </div>
                             <div class="icon-card">
                                 <i class="fas fa-pills"></i>

@@ -11,7 +11,7 @@
  * - Accessibility compliance
  */
 
-require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../../bootstrap.php';
 
 // Only allow CLI or admin access
 $user = getCurrentUser();
@@ -469,7 +469,7 @@ if (php_sapi_name() === 'cli') {
         echo $validator->generateReport('text');
         
         // Save JSON report
-        $reportDir = __DIR__ . '/../reports/course_validation';
+        $reportDir = __DIR__ . '/../../reports/course_validation';
         if (!is_dir($reportDir)) {
             mkdir($reportDir, 0755, true);
         }

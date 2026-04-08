@@ -8,10 +8,11 @@ if (!defined('CLI_ACCESS') && php_sapi_name() !== 'cli') {
     die('This script can only be run from command line or with CLI_ACCESS defined');
 }
 
-define('CLI_ACCESS', true);
+if (!defined('CLI_ACCESS')) {
+    define('CLI_ACCESS', true);
+}
 
-require_once '../config/env.php';
-require_once '../includes/hostinger_compatibility.php';
+require_once __DIR__ . '/../config/db.php';
 
 /**
  * Cron Job Manager
@@ -20,7 +21,7 @@ class CronJobManager {
     private $db;
 
     public function __construct() {
-        $this->db = getOptimizedDBConnection();
+        $this->db = getDB();
     }
 
     /**

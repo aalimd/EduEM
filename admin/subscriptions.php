@@ -85,6 +85,42 @@ function formatPlanLevelLabel($level)
     return ucfirst($normalized);
 }
 
+function getPlanAccessibleCourseCount($planId)
+{
+    static $cache = [];
+
+    $planId = (int) $planId;
+    if ($planId <= 0) {
+        return 0;
+    }
+    if (array_key_exists($planId, $cache)) {
+        return $cache[$planId];
+    }
+
+    $stats = function_exists('getCoursePermissionStats') ? getCoursePermissionStats($planId) : [];
+    $cache[$planId] = (int) ($stats['accessible_courses'] ?? $stats['allowed_courses'] ?? 0);
+
+    return $cache[$planId];
+}
+
+function formatPlanAccessibleCourseLabel($count)
+{
+    $count = max(0, (int) $count);
+    return $count . ' accessible course' . ($count === 1 ? '' : 's');
+}
+
+function formatPlanEnrollmentLimitLabel($maxCourses)
+{
+    $maxCourses = (int) $maxCourses;
+    if ($maxCourses < 0) {
+        return 'Unlimited enrollments';
+    }
+    if ($maxCourses === 0) {
+        return 'No new enrollments';
+    }
+    return 'Enroll in up to ' . $maxCourses . ' course' . ($maxCourses === 1 ? '' : 's');
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Validate CSRF token
     if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
@@ -214,7 +250,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     case 'delete_plan':
                         $planId = (int) $_POST['plan_id'];
 
-                        // Check if any users have this subscription
+                        // Check if any users or transactions still reference this plan
                         $stmt = $db->prepare("SELECT COUNT(*) as count FROM user_subscriptions WHERE plan_id = ?");
                         $stmt->execute([$planId]);
                         $result = $stmt->fetch();
@@ -222,6 +258,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         if ($result['count'] > 0) {
                             $error = 'Cannot delete this plan because ' . $result['count'] . ' user(s) have this subscription. Please cancel their subscriptions first.';
                         } else {
+                            $stmt = $db->prepare("SELECT COUNT(*) as count FROM payment_transactions WHERE plan_id = ?");
+                            $stmt->execute([$planId]);
+                            $paymentCount = (int) ($stmt->fetch()['count'] ?? 0);
+
+                            if ($paymentCount > 0) {
+                                $error = 'Cannot delete this plan because it has payment history.';
+                                break;
+                            }
+
+                            $stmt = $db->prepare("SELECT COUNT(*) as count FROM pending_registrations WHERE plan_id = ?");
+                            $stmt->execute([$planId]);
+                            $pendingCount = (int) ($stmt->fetch()['count'] ?? 0);
+                            if ($pendingCount > 0) {
+                                $error = 'Cannot delete this plan because pending registrations still reference it.';
+                                break;
+                            }
+
+                            $stmt = $db->prepare("SELECT COUNT(*) as count FROM users WHERE current_plan_id = ?");
+                            $stmt->execute([$planId]);
+                            $userCount = (int) ($stmt->fetch()['count'] ?? 0);
+                            if ($userCount > 0) {
+                                $error = 'Cannot delete this plan because user accounts still reference it.';
+                                break;
+                            }
+
                             $stmt = $db->prepare("DELETE FROM subscription_plans WHERE id = ?");
                             $stmt->execute([$planId]);
                             $message = 'Subscription plan deleted successfully.';
@@ -287,13 +348,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $notes = trim($_POST['notes']);
 
                         $plan = getSubscriptionPlan($planId);
+                        if (!$plan) {
+                            $error = 'Selected plan is not active or no longer available.';
+                            break;
+                        }
                         $planPrice = (float) ($plan['price'] ?? 0);
                         if ($planPrice > 0) {
                             $error = 'Cannot assign a paid plan without a completed payment. Approve payment first.';
                             break;
                         }
 
-                        assignUserSubscription($userId, $planId, 'admin');
+                        $activeSubscription = getUserSubscription($userId);
+                        if ($activeSubscription) {
+                            $activePlanId = (int) ($activeSubscription['plan_id'] ?? 0);
+                            if ($activePlanId === $planId) {
+                                $message = 'User already has this active subscription.';
+                                break;
+                            }
+
+                            $error = 'User already has an active subscription. Cancel it before assigning a new plan.';
+                            break;
+                        }
+
+                        if (!assignUserSubscription($userId, $planId, 'admin')) {
+                            $error = 'Failed to assign subscription.';
+                            break;
+                        }
+
                         $message = 'Subscription assigned successfully.';
                         break;
 
@@ -317,9 +398,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         if (!$subscription) {
                             $error = 'Subscription not found.';
                         } else {
-                            // Delete the subscription completely
+                            $paymentStatus = strtolower((string) ($subscription['payment_status'] ?? 'pending'));
+                            $status = strtolower((string) ($subscription['status'] ?? ''));
+                            if (!in_array($status, ['pending', 'cancelled'], true) || $paymentStatus !== 'pending') {
+                                $error = 'Permanent deletion is only allowed for unpaid pending or cancelled subscriptions.';
+                                break;
+                            }
+
+                            $stmt = $db->prepare("SELECT COUNT(*) as count FROM payment_transactions WHERE subscription_id = ?");
+                            $stmt->execute([$subscriptionId]);
+                            $paymentCount = (int) ($stmt->fetch()['count'] ?? 0);
+                            if ($paymentCount > 0) {
+                                $error = 'Subscription has payment history and cannot be deleted permanently. Cancel it instead.';
+                                break;
+                            }
+
                             $stmt = $db->prepare("DELETE FROM user_subscriptions WHERE id = ?");
                             $stmt->execute([$subscriptionId]);
+
+                            $userId = (int) ($subscription['user_id'] ?? 0);
+                            if ($userId > 0) {
+                                $stmt = $db->prepare("SELECT COUNT(*) as count FROM user_subscriptions WHERE user_id = ? AND status = 'active' AND end_date >= CURDATE()");
+                                $stmt->execute([$userId]);
+                                $activeCount = (int) ($stmt->fetch()['count'] ?? 0);
+                                if ($activeCount === 0) {
+                                    $stmt = $db->prepare("UPDATE users SET subscription_status = 'none', current_plan_id = NULL, subscription_end_date = NULL WHERE id = ?");
+                                    $stmt->execute([$userId]);
+                                }
+                            }
+
                             $message = 'Subscription deleted permanently.';
                         }
                         break;
@@ -357,6 +464,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                         try {
                             $db = getDB();
+                            if ($customRate === null || $customRate <= 0) {
+                                throw new Exception('Provide a conversion rate greater than zero before updating plan currencies.');
+                            }
 
                             // Get all plans
                             $stmt = $db->prepare("SELECT id, price, currency FROM subscription_plans WHERE is_active = 1");
@@ -367,9 +477,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             foreach ($plans as $plan) {
                                 if ($plan['currency'] === $fromCurrency) {
                                     // Convert price
-                                    $newPrice = $customRate ?
-                                        ($plan['price'] * $customRate) :
-                                        $plan['price']; // No automatic conversion without custom rate
+                                    $newPrice = $plan['price'] * $customRate;
 
                                     // Update plan
                                     $stmt = $db->prepare("UPDATE subscription_plans SET price = ?, currency = ? WHERE id = ?");
@@ -473,6 +581,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // Smart auto-setup function (runs expensive setup only once)
 function autoSetupSubscriptionSystem()
 {
+    $allowWebSetup = php_sapi_name() === 'cli';
+    if (!$allowWebSetup && class_exists('EnvLoader') && method_exists('EnvLoader', 'isLocal') && method_exists('EnvLoader', 'isDebug')) {
+        $allowWebSetup = EnvLoader::isLocal() && EnvLoader::isDebug();
+    }
+    if (!$allowWebSetup) {
+        return true;
+    }
+
     $db = getDB();
 
     // Skip expensive setup if already initialized
@@ -537,9 +653,9 @@ function autoSetupSubscriptionSystem()
         if ($stmt->fetch()['count'] == 0) {
             // Insert default plans
             $plans = [
-                [1, 'Free Plan', 'Free Plan', 'Basic access to selected courses', 'Basic access to selected courses', 0.00, 'USD', 30, 'free', 5, 1, 1],
-                [2, 'Basic Plan', 'Basic Plan', 'Access to all basic courses with progress tracking', 'Access to all basic courses with progress tracking', 9.99, 'USD', 30, 'basic', 50, 1, 2],
-                [3, 'Premium Plan', 'Premium Plan', 'Full access to all courses with advanced features', 'Full access to all courses with advanced features', 19.99, 'USD', 30, 'premium', NULL, 1, 3]
+                [1, 'Free Plan', 'Free Plan', 'Basic access to selected courses', 'Basic access to selected courses', 0.00, 'USD', 30, 'basic', 5, 1, 1],
+                [2, 'Basic Plan', 'Basic Plan', 'Access to all basic courses with progress tracking', 'Access to all basic courses with progress tracking', 9.99, 'USD', 30, 'premium', 50, 1, 2],
+                [3, 'Premium Plan', 'Premium Plan', 'Full access to all courses with advanced features', 'Full access to all courses with advanced features', 19.99, 'USD', 30, 'vip', NULL, 1, 3]
             ];
 
             $stmt = $db->prepare("INSERT IGNORE INTO subscription_plans (id, name, name_ar, description, description_ar, price, currency, duration_days, level, max_courses, is_active, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
@@ -918,6 +1034,10 @@ try {
 
     <div class="divide-y divide-gray-200">
         <?php foreach ($plans as $plan): ?>
+            <?php
+            $accessibleCourses = getPlanAccessibleCourseCount((int) ($plan['id'] ?? 0));
+            $enrollmentLimitLabel = formatPlanEnrollmentLimitLabel($plan['max_courses'] ?? -1);
+            ?>
             <div class="p-6">
                 <div class="flex items-center justify-between">
                     <div class="flex-1">
@@ -940,8 +1060,9 @@ try {
                             <span class="text-gray-500">•</span>
                             <span><?php echo $plan['duration_days']; ?> days</span>
                             <span class="text-gray-500">•</span>
-                            <span><?php echo isset($plan['max_courses']) && $plan['max_courses'] == -1 ? 'Unlimited' : (isset($plan['max_courses']) ? $plan['max_courses'] : 'N/A'); ?>
-                                courses</span>
+                            <span><?php echo htmlspecialchars(formatPlanAccessibleCourseLabel($accessibleCourses)); ?></span>
+                            <span class="text-gray-500">•</span>
+                            <span><?php echo htmlspecialchars($enrollmentLimitLabel); ?></span>
                             <span class="text-gray-500">•</span>
                             <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-purple-100 text-purple-800">
                                 <?php echo htmlspecialchars(formatPlanLevelLabel($plan['level'] ?? '')); ?>
@@ -1316,12 +1437,16 @@ try {
                             $endOk = empty($plan['end_date']) || $plan['end_date'] >= $today;
                             ?>
                             <?php if ($plan['is_active'] && $startOk && $endOk): ?>
+                                <?php
+                                $accessibleCourses = getPlanAccessibleCourseCount((int) ($plan['id'] ?? 0));
+                                $enrollmentLimitLabel = formatPlanEnrollmentLimitLabel($plan['max_courses'] ?? -1);
+                                ?>
                                 <option value="<?php echo $plan['id']; ?>">
                                     <?php echo htmlspecialchars($plan['name']); ?> -
                                     <?php echo formatCurrency($plan['price'], $plan['currency'] ?? 'SAR'); ?>/<?php echo $plan['duration_days']; ?>
                                     days -
-                                    <?php echo isset($plan['max_courses']) && $plan['max_courses'] == -1 ? 'Unlimited' : (isset($plan['max_courses']) ? $plan['max_courses'] : 'N/A'); ?>
-                                    courses
+                                    <?php echo htmlspecialchars(formatPlanAccessibleCourseLabel($accessibleCourses)); ?> -
+                                    <?php echo htmlspecialchars($enrollmentLimitLabel); ?>
                                 </option>
                             <?php endif; ?>
                         <?php endforeach; ?>
@@ -1398,16 +1523,26 @@ try {
                         <div class="text-xs text-gray-500 mt-1" id="edit_duration_hint">Auto from dates when set</div>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Max Courses (-1 =
+                        <label class="block text-sm font-medium text-gray-700">Enrollment Limit (-1 =
                             unlimited)</label>
                         <input type="number" name="max_courses" id="edit_max_courses" value="-1"
                             class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3">
+                        <div class="text-xs text-gray-500 mt-1">Manual limit for how many courses a student may enroll in.</div>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Sort Order</label>
                         <input type="number" name="sort_order" id="edit_sort_order" min="0"
                             class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3">
                     </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700">Accessible Courses (Auto)</label>
+                    <div id="edit_accessible_courses"
+                        class="mt-1 block w-full border border-gray-200 rounded-md bg-gray-50 py-2 px-3 text-sm text-gray-900">
+                        --
+                    </div>
+                    <div class="text-xs text-gray-500 mt-1">Calculated automatically from Course Access Management. You do not need to type this number manually.</div>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
@@ -1508,15 +1643,24 @@ try {
                         <div class="text-xs text-gray-500 mt-1" id="create_duration_hint">Auto from dates when set</div>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700">Max Courses (-1 =
+                        <label class="block text-sm font-medium text-gray-700">Enrollment Limit (-1 =
                             unlimited)</label>
                         <input type="number" name="max_courses" id="create_max_courses" value="-1"
                             class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3">
+                        <div class="text-xs text-gray-500 mt-1">Manual limit for enrollments, separate from automatic course access.</div>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Sort Order</label>
                         <input type="number" name="sort_order" id="create_sort_order" min="0"
                             class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3">
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700">Accessible Courses (Auto)</label>
+                    <div
+                        class="mt-1 block w-full border border-gray-200 rounded-md bg-gray-50 py-2 px-3 text-sm text-gray-500">
+                        Calculated automatically after save from Course Access Management.
                     </div>
                 </div>
 
@@ -2612,10 +2756,15 @@ try {
                     document.getElementById('edit_description_ar').value = plan.description_ar || '';
                     document.getElementById('edit_price').value = plan.price || 0;
                     document.getElementById('edit_duration_days').value = plan.duration_days || 30;
-                    document.getElementById('edit_max_courses').value = plan.max_courses || -1;
+                    document.getElementById('edit_max_courses').value = plan.max_courses ?? -1;
                     document.getElementById('edit_sort_order').value = plan.sort_order || 0;
                     document.getElementById('edit_start_date').value = plan.start_date || '';
                     document.getElementById('edit_end_date').value = plan.end_date || '';
+                    const accessibleEl = document.getElementById('edit_accessible_courses');
+                    if (accessibleEl) {
+                        const accessibleCount = Number(plan.accessible_course_count ?? 0);
+                        accessibleEl.textContent = `${accessibleCount} accessible course${accessibleCount === 1 ? '' : 's'}`;
+                    }
                     document.getElementById('edit_is_active').checked = plan.is_active == 1;
                     const editLevel = document.getElementById('edit_level');
                     if (editLevel) {

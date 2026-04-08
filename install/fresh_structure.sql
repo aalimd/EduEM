@@ -1660,7 +1660,7 @@ ADD KEY `idx_active` (`is_active`),
 --
 ALTER TABLE `courses`
 ADD KEY `idx_instructor` (`instructor_id`),
-  ADD KEY `idx_directory_name` (`directory_name`),
+  ADD UNIQUE KEY `idx_directory_name` (`directory_name`),
   ADD KEY `idx_is_active` (`is_active`),
   ADD KEY `idx_category` (`category`),
   ADD KEY `idx_level` (`level`);
@@ -3198,8 +3198,8 @@ VALUES (
   ),
   (
     47,
-    'Standard Lesson Template',
-    'Baseline standardized lesson template for all future courses.',
+    'Standard Lesson Template (Internal)',
+    'Internal standardized lesson template for future course authors. Not for student publication.',
     1,
     'Templates',
     'beginner',

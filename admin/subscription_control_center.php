@@ -37,6 +37,11 @@ $availableTabs = [
         'icon' => 'fas fa-money-check-dollar',
         'file' => 'tab_payments.php'
     ],
+    'promotions' => [
+        'label' => 'Promo Codes',
+        'icon' => 'fas fa-ticket-alt',
+        'file' => 'tab_promotions.php'
+    ],
     'registrations' => [
         'label' => 'Registrations',
         'icon' => 'fas fa-user-check',

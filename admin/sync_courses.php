@@ -92,13 +92,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action']) && 
                     $content = file_get_contents($indexPath);
                     $title = $dirName; // Default to directory name
                     
+                    // Try to extract from $courseTitle variable
+                    if (preg_match('/\$courseTitle\s*=\s*(["\'])(.*?)\1\s*;/', $content, $matches)) {
+                        $title = trim($matches[2]);
+                    }
                     // Try to extract title from <title> tag
-                    if (preg_match('/<title>([^<]+)<\/title>/', $content, $matches)) {
+                    elseif (preg_match('/<title>([^<]+)<\/title>/', $content, $matches)) {
                         $title = trim($matches[1]);
                     }
-                    
                     // Try to extract from h1 tag
-                    if ($title === $dirName && preg_match('/<h1[^>]*>([^<]+)<\/h1>/', $content, $matches)) {
+                    elseif ($title === $dirName && preg_match('/<h1[^>]*>([^<]+)<\/h1>/', $content, $matches)) {
                         $title = trim($matches[1]);
                     }
                     

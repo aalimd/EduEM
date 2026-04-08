@@ -116,6 +116,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             } elseif ($_POST['action'] === 'delete') {
                 $id = (int) $_POST['id'];
+                $usageStmt = $db->prepare("SELECT COUNT(*) FROM payment_transactions WHERE payment_method_id = ?");
+                $usageStmt->execute([$id]);
+                $usageCount = (int) $usageStmt->fetchColumn();
+                if ($usageCount > 0) {
+                    throw new Exception('Cannot delete this payment method because it has ' . $usageCount . ' transaction(s). Disable it instead.');
+                }
                 $stmt = $db->prepare("DELETE FROM payment_methods WHERE id=?");
                 $stmt->execute([$id]);
                 $success = 'Payment method deleted successfully.';

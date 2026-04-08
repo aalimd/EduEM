@@ -72,16 +72,16 @@ class InstructorCourseManager {
             $stmt->execute([$directory]);
             $existsInDb = $stmt->fetchColumn() !== false;
             $existsInFs = file_exists(__DIR__ . '/../courses/' . $directory);
-            
+
             // If doesn't exist in either, we're good
             if (!$existsInDb && !$existsInFs) {
                 break;
             }
-            
+
             // Otherwise, try next variation
             $directory = $original . '_' . $counter;
             $counter++;
-            
+
             // Safety limit to prevent infinite loop
             if ($counter > 1000) {
                 $directory = $original . '_' . time();
@@ -151,12 +151,12 @@ class InstructorCourseManager {
 
             // Create course directory and basic file
             $directoryCreated = self::createCourseDirectory($coursePath);
-            
+
             if (!$directoryCreated) {
                 self::$db->rollBack();
                 throw new Exception('Failed to create course directory. Please try again.');
             }
-            
+
             // Create basic course file with default content
             $defaultContent = '<div class="course-content"><h2>Welcome to ' . htmlspecialchars($title) . '</h2><p>' . htmlspecialchars($description) . '</p><p>Course content will be added here.</p></div>';
             if (!self::createCourseFile($coursePath, $defaultContent, $title, $courseId)) {
@@ -361,7 +361,7 @@ header('Content-Type: text/html; charset=utf-8');
         <h1><?php echo htmlspecialchars('{$title}', ENT_QUOTES, 'UTF-8'); ?></h1>
         <div class=\"course-actions\">
             <a href=\"../../student/courses.php\" class=\"btn btn-secondary\">← Back to Courses</a>
-            <button class=\"btn btn-primary\" onclick=\"handleCourseCompletion()\">Mark as Complete</button>
+            <button class=\"btn btn-primary\">Mark as Complete</button>
         </div>
     </div>
 
@@ -373,7 +373,7 @@ header('Content-Type: text/html; charset=utf-8');
         // Set global course ID for JavaScript access
         window.COURSE_ID = {$courseId};
         const CURRENT_COURSE_ID = {$courseId};
-        
+
         // Use standardized completion function if available
         if (typeof handleCourseCompletion === 'undefined') {
             window.handleCourseCompletion = function() {

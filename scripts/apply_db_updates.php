@@ -13,7 +13,9 @@ if (!defined('CLI_ACCESS')) {
 }
 
 require_once __DIR__ . '/../config/env.php';
+require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../includes/hostinger_compatibility.php';
+require_once __DIR__ . '/../install/bootstrap_tables.php';
 
 /**
  * Database Update Manager
@@ -23,10 +25,11 @@ class DatabaseUpdateManager
     private $db;
     private $updateDir;
     private $appliedUpdates = [];
+    private $bootstrapVerified = false;
 
     public function __construct()
     {
-        $this->db = getOptimizedDBConnection();
+        $this->db = function_exists('getDB') ? getDB() : getOptimizedDBConnection();
         $this->updateDir = __DIR__ . '/db_updates';
         $this->ensureUpdateDir();
         $this->loadAppliedUpdates();
@@ -90,6 +93,32 @@ class DatabaseUpdateManager
         }
     }
 
+    private function ensureBootstrapPrerequisites()
+    {
+        if ($this->bootstrapVerified) {
+            return true;
+        }
+
+        if (!function_exists('bootstrapTables')) {
+            throw new Exception('bootstrapTables() is unavailable.');
+        }
+
+        ob_start();
+        $success = bootstrapTables();
+        $output = trim((string) ob_get_clean());
+
+        if ($output !== '') {
+            echo $output . "\n";
+        }
+
+        if (!$success) {
+            throw new Exception('System table bootstrap failed.');
+        }
+
+        $this->bootstrapVerified = true;
+        return true;
+    }
+
     /**
      * Get all available update files
      */
@@ -128,16 +157,16 @@ class DatabaseUpdateManager
         echo "Applying update: $filename\n";
 
         try {
+            $this->ensureBootstrapPrerequisites();
             $sql = file_get_contents($filepath);
 
             if (empty($sql)) {
                 throw new Exception("Update file is empty");
             }
 
-            // Split into individual statements
+            // MySQL auto-commits many DDL statements, so wrapping update files in
+            // transactions causes false failures during commit/rollback handling.
             $statements = array_filter(array_map('trim', explode(';', $sql)));
-
-            $this->db->beginTransaction();
 
             foreach ($statements as $statement) {
                 if (!empty($statement)) {
@@ -145,14 +174,11 @@ class DatabaseUpdateManager
                 }
             }
 
-            $this->db->commit();
-
             $this->recordUpdate($filename, 'success');
             echo "✓ Update applied successfully: $filename\n";
             return true;
 
         } catch (Exception $e) {
-            $this->db->rollBack();
             $this->recordUpdate($filename, 'failed', $e->getMessage());
             echo "✗ Update failed: $filename\n";
             echo "Error: " . $e->getMessage() . "\n";
@@ -165,6 +191,7 @@ class DatabaseUpdateManager
      */
     public function applyAllPendingUpdates()
     {
+        $this->ensureBootstrapPrerequisites();
         $availableUpdates = $this->getAvailableUpdates();
         $applied = 0;
         $failed = 0;

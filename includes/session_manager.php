@@ -556,8 +556,14 @@ class SessionManager
     {
         self::initialize();
 
-        // Session ID was already regenerated in initialize() if needed
-        // No need to regenerate again here
+        $previousSessionRowId = (int) ($_SESSION['session_id'] ?? 0);
+        $previousUserId = (int) ($_SESSION['user_id'] ?? 0);
+
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_regenerate_id(true);
+        }
+
+        unset($_SESSION['session_id']);
 
         // Set user session data - ensure all required fields are present
         $_SESSION['user_id'] = $user['id'];
@@ -578,13 +584,18 @@ class SessionManager
         try {
             $db = getDB();
             if ($db) {
+                if ($previousSessionRowId > 0 && $previousUserId > 0) {
+                    $stmt = $db->prepare("UPDATE sessions SET is_active = 0, last_activity = NOW() WHERE id = ? AND user_id = ?");
+                    $stmt->execute([$previousSessionRowId, $previousUserId]);
+                }
+
                 $stmt = $db->prepare("UPDATE users SET last_login = NOW() WHERE id = ?");
                 $stmt->execute([$user['id']]);
 
                 // Record session in sessions table for admin monitoring
                 $sessionToken = session_id();
-	                $ipAddress = self::getClientIpForStorage();
-	                $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'unknown';
+                $ipAddress = self::getClientIpForStorage();
+                $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'unknown';
 
                 $stmt = $db->prepare("INSERT INTO sessions (user_id, session_token, ip_address, user_agent, login_time, last_activity, is_active) VALUES (?, ?, ?, ?, NOW(), NOW(), 1)");
                 $stmt->execute([$user['id'], $sessionToken, $ipAddress, $userAgent]);

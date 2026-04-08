@@ -105,7 +105,7 @@ $contentSlides = [
         'title' => '<i class="fas fa-pills text-pink-500"></i> Antiplatelet Therapy',
         'subtitle' => 'Guideline Driven Management',
         'heading' => '<i class="fas fa-calendar-check"></i> Shift from Routine Pretreatment',
-        'content' => '<b>Key Updates (ESC 2023 / AHA 2025):</b> Aspirin is given immediately. However, routine pre-treatment with a P2Y12 inhibitor in NSTE-ACS patients <i>whose coronary anatomy is unknown</i> is <b>no longer recommended</b> (Class III) to avoid bleeding risks. For PCI, powerful agents like ticagrelor or prasugrel are preferred over clopidogrel.',
+        'content' => '<b>Key Updates (2025 ACC/AHA/ACEP Guideline):</b> Aspirin is given immediately. Routine pre-treatment with a P2Y12 inhibitor in NSTE-ACS patients <i>whose coronary anatomy is unknown</i> is <b>no longer recommended</b> (Class III harm) to avoid bleeding risks and potential need for CABG. For PCI, ticagrelor or prasugrel are preferred over clopidogrel in appropriate patients.',
         'pearl' => 'Give aspirin early, but pause before loading P2Y12 inhibitors in NSTEMI/UA until the anatomy and plan are clarified.',
     ],
     [
@@ -126,7 +126,7 @@ $contentSlides = [
         'title' => '<i class="fas fa-heart-pulse text-red-600"></i> Reperfusion',
         'subtitle' => 'Advances in PCI',
         'heading' => '<i class="fas fa-satellite-dish"></i> Radial Approach & Imaging',
-        'content' => '<b>Guideline Updates:</b> The <b>radial artery approach</b> is now strongly preferred for PCI due to lower bleeding complications (Class I). Additionally, guiding PCI with <b>intravascular imaging</b> (IVUS or OCT) is highly recommended. For true STEMIs, rapid primary PCI remains the gold standard over fibrinolysis when available.',
+        'content' => '<b>2025 Guideline Updates:</b> The radial artery approach is Class I recommendation for PCI due to significantly lower bleeding complications. Intravascular imaging (IVUS or OCT) is strongly recommended to guide PCI. Primary PCI remains the gold standard for STEMI when achievable within recommended timeframes (FMC-to-device ≤90 min).',
         'pearl' => 'Document precise time stamps: symptom onset, first medical contact, diagnostic ECG, and cath lab activation.',
         'extra_html' => '<div class="highlight-box success mt-6"><h4 style="font-weight:700; margin-bottom:0.5rem;"><i class="fas fa-truck-medical text-success"></i> Reperfusion Pathway</h4><p style="margin:0;">Diagnostic STEMI -> immediate PCI pathway. If PCI is delayed > 120 minutes and no contraindications exist, proceed with fibrinolysis, followed by immediate transfer for rescue or routine post-lysis PCI.</p></div>',
     ],
@@ -134,7 +134,7 @@ $contentSlides = [
         'title' => '<i class="fas fa-battery-quarter text-red-500"></i> Cardiogenic Shock',
         'subtitle' => 'The Unstable ACS Patient',
         'heading' => '<i class="fas fa-gears"></i> Mechanical Support Evolves',
-        'content' => 'Shock in ACS is a multidisciplinary emergency with high mortality. <b>Updated Guidance:</b> Routine use of intra-aortic balloon pumps (IABP) is not recommended. Instead, individualized therapy may include microaxial flow pumps (e.g., Impella) alongside tailored vasopressor and inotropic support.',
+        'content' => 'Shock in ACS is a multidisciplinary emergency with high mortality. Per 2025 guidelines, routine use of intra-aortic balloon pumps (IABP) is not recommended. Individualized mechanical circulatory support (e.g., Impella) with tailored vasopressors/inotropes is preferred based on hemodynamics and institutional capability.',
         'pearl' => 'A patient in shock needs continuous reassessment. Intervene aggressively and consult advanced heart failure teams immediately.',
     ],
     [
@@ -223,7 +223,7 @@ $quizData = [
         'exp' => 'Patients with RV infarction are preload-dependent and can deteriorate after nitrates, especially if hypotensive.',
     ],
     [
-        'q' => 'According to recent ESC/AHA guidelines, what is the recommendation regarding routine pre-treatment with a P2Y12 inhibitor in NSTE-ACS patients whose coronary anatomy is unknown?',
+        'q' => 'According to the 2025 ACC/AHA/ACEP Guideline, what is the recommendation regarding routine pre-treatment with a P2Y12 inhibitor in NSTE-ACS patients whose coronary anatomy is unknown?',
         'opts' => [
             'A' => 'It should be administered immediately in the ambulance.',
             'B' => 'It is strongly recommended for all suspected NSTE-ACS patients.',
@@ -231,7 +231,7 @@ $quizData = [
             'D' => 'It should only be given if the troponin is completely normal.',
         ],
         'ans' => 'C',
-        'exp' => 'Routine pretreatment with P2Y12 inhibitors in NSTE-ACS (when anatomy is unknown) is no longer recommended to avoid excessive bleeding, especially if emergent CABG is needed.',
+        'exp' => 'Per the 2025 ACC/AHA/ACEP Guideline, routine pretreatment with P2Y12 inhibitors in NSTE-ACS when coronary anatomy is unknown is Class III (harm) due to increased bleeding risk, particularly if CABG is required. Aspirin is still given immediately.',
     ],
 ];
 ?><!DOCTYPE html>
@@ -528,11 +528,11 @@ $quizData = [
                 <h2 class="section-title"><i class="fas fa-book-medical text-primary"></i> Key Guidelines and Studies</h2>
                 <div class="grid grid-cols-2 gap-6 mb-8">
                     <div class="bg-blue-50 dark:bg-blue-900/20 p-5 rounded-xl border border-blue-100 dark:border-blue-800 shadow-sm transition-transform hover:-translate-y-1">
-                        <h4 class="font-bold text-blue-800 dark:text-blue-300 mb-3"><i class="fas fa-file-medical text-blue-500"></i> Clinical Guidelines</h4>
+                        <h4 class="font-bold text-blue-800 dark:text-blue-300 mb-3"><i class="fas fa-file-medical text-blue-500"></i> Clinical Guidelines (2026 Update)</h4>
                         <ul class="space-y-2 text-sm text-gray-700 dark:text-gray-300">
-                            <li><i class="fas fa-angle-right text-blue-400"></i> 2023 ESC Acute Coronary Syndromes Guidance</li>
-                            <li><i class="fas fa-angle-right text-blue-400"></i> 2024/2025 ACC/AHA ACS Pathway Updates</li>
-                            <li><i class="fas fa-angle-right text-blue-400"></i> High-sensitivity troponin rapid diagnostic algorithms</li>
+                            <li><i class="fas fa-angle-right text-blue-400"></i> 2025 ACC/AHA/ACEP/NAEMSP/SCAI Guideline for the Management of Patients With Acute Coronary Syndromes</li>
+                            <li><i class="fas fa-angle-right text-blue-400"></i> 2023 ESC Acute Coronary Syndromes Guidelines</li>
+                            <li><i class="fas fa-angle-right text-blue-400"></i> High-sensitivity troponin 0/1h and 0/2h rapid diagnostic algorithms</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 dark:bg-green-900/20 p-5 rounded-xl border border-green-100 dark:border-green-800 shadow-sm transition-transform hover:-translate-y-1">

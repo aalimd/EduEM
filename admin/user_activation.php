@@ -72,7 +72,8 @@ try {
                (SELECT created_at FROM user_activation_logs WHERE user_id = u.id AND action = 'email_verified' ORDER BY created_at DESC LIMIT 1) as email_verified_at
         FROM users u
         LEFT JOIN subscription_plans sp ON u.current_plan_id = sp.id
-        WHERE (u.admin_approved = 0 OR u.subscription_status = 'pending') AND u.is_active = 0 AND u.role != 'admin'
+        WHERE u.role != 'admin'
+          AND (u.admin_approved = 0 OR u.subscription_status = 'pending' OR u.is_active = 0)
         ORDER BY u.email_verified DESC, u.created_at ASC
     ");
     $stmt->execute();

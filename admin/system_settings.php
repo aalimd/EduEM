@@ -60,6 +60,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     $subscriptionSystemEnabled = isset($_POST['subscription_system_enabled']) ? 'true' : 'false';
                     $defaultSubscriptionPlan = (int) $_POST['default_subscription_plan'];
 
+                    $subscriptionRequiredForRegistration = isset($_POST['subscription_required_for_registration']) ? 'true' : 'false';
+                    $subscriptionActivationRequired = isset($_POST['subscription_activation_required']) ? 'true' : 'false';
+
                     // Validate default subscription plan exists and is active
                     if ($defaultSubscriptionPlan > 0) {
                         if (function_exists('getSubscriptionPlans')) {
@@ -72,12 +75,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                                 }
                             }
                             if (!$planExists) {
-                                $defaultSubscriptionPlan = 1; // Fallback to first plan or default
+                                throw new Exception('Select an active default subscription plan.');
                             }
                         } else {
-                            // Function not available, use default
-                            $defaultSubscriptionPlan = 1;
+                            throw new Exception('Unable to validate the default subscription plan.');
                         }
+                    }
+
+                    if ($subscriptionSystemEnabled === 'true' && $subscriptionActivationRequired === 'true' && $defaultSubscriptionPlan <= 0) {
+                        throw new Exception('Select an active default subscription plan when account activation requires a plan.');
                     }
 
                     // Validate email addresses
@@ -87,9 +93,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     if (!filter_var($settings['support_email'], FILTER_VALIDATE_EMAIL)) {
                         throw new Exception('Invalid support email address');
                     }
-
-                    $subscriptionRequiredForRegistration = isset($_POST['subscription_required_for_registration']) ? 'true' : 'false';
-                    $subscriptionActivationRequired = isset($_POST['subscription_activation_required']) ? 'true' : 'false';
 
                     // Update subscription settings in database
                     updateSystemSetting('subscription_system_enabled', $subscriptionSystemEnabled);

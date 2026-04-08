@@ -159,7 +159,6 @@ function initializeCourse() {
     if (completeBtn && window.COURSE_ID) {
         completeBtn.addEventListener('click', function () {
             markCourseComplete(window.COURSE_ID);
-            markCourseComplete(window.COURSE_ID);
         });
     }
 

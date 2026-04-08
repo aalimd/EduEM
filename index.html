@@ -446,6 +446,7 @@
     <!-- Hero -->
     <section class="hero text-white pt-28 md:pt-36 pb-24 relative">
         <div class="max-w-6xl mx-auto px-4 relative z-10">
+            <div class="mb-8 md:mb-10" data-announcement-slot="landing_banner" data-announcement-limit="2"></div>
             <div class="grid md:grid-cols-2 gap-12 items-center">
                 <div>
                     <div
@@ -491,25 +492,6 @@
                     </div>
 
                     <!-- Ramadan Gift Credentials -->
-                    <div
-                        class="mb-8 p-4 rounded-2xl bg-gradient-to-r from-amber-400/20 to-orange-400/20 border border-amber-300/40 backdrop-blur-sm">
-                        <div class="flex items-center gap-2 mb-3">
-                            <i class="fa-solid fa-gift text-amber-200"></i>
-                            <span class="text-sm font-bold text-amber-100">Ramadan Gift Access</span>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
-                            <div class="rounded-lg bg-white/10 px-3 py-2 border border-white/20">
-                                <span class="text-white/70">Username:</span>
-                                <span class="font-bold text-white ml-1">Ramdan</span>
-                            </div>
-                            <div class="rounded-lg bg-white/10 px-3 py-2 border border-white/20">
-                                <span class="text-white/70">Password:</span>
-                                <span class="font-bold text-white ml-1">Ramdan123</span>
-                            </div>
-                        </div>
-                        <p class="text-xs text-white/75 mt-3">Free access for users during Ramadan.</p>
-                    </div>
-
                     <div class="flex flex-col sm:flex-row gap-3">
                         <a href="auth/login.php"
                             class="inline-flex items-center justify-center px-6 py-3.5 rounded-xl bg-white text-slate-900 hover:bg-slate-100 transition-all duration-300 font-semibold shadow-lg hover:shadow-xl transform hover:scale-[1.02] btn-ripple">
@@ -597,6 +579,19 @@
             <a href="#about" class="text-white/50 hover:text-white/80 transition-colors">
                 <i class="fa-solid fa-chevron-down text-2xl"></i>
             </a>
+        </div>
+    </section>
+
+    <section class="py-10">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between mb-5">
+                <div>
+                    <span class="text-primary font-semibold text-sm uppercase tracking-wider">What’s New</span>
+                    <h2 class="text-2xl md:text-3xl font-extrabold mt-2">Promos, new courses, and feature updates</h2>
+                </div>
+                <p class="text-sm text-slate-500 dark:text-slate-400 max-w-2xl">This section is powered by the new Announcement Center, so you can update public messages without editing the landing page manually.</p>
+            </div>
+            <div data-announcement-slot="landing_cards" data-announcement-limit="3"></div>
         </div>
     </section>
 
@@ -1230,6 +1225,12 @@
             observer.observe(card);
         });
     </script>
+    <script>
+        window.EduAnnouncementsConfig = {
+            endpoint: 'public_announcements.php'
+        };
+    </script>
+    <script src="assets/js/public-announcements.js"></script>
 </body>
 
 </html>

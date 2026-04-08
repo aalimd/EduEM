@@ -8,11 +8,12 @@ if (!defined('CLI_ACCESS') && php_sapi_name() !== 'cli') {
     die('This script can only be run from command line or with CLI_ACCESS defined');
 }
 
-define('CLI_ACCESS', true);
+if (!defined('CLI_ACCESS')) {
+    define('CLI_ACCESS', true);
+}
 
-require_once '../config/env.php';
-require_once '../includes/session_manager.php';
-require_once '../includes/hostinger_compatibility.php';
+require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../includes/session_manager.php';
 
 /**
  * Session Cleanup Manager
@@ -22,7 +23,7 @@ class SessionCleanupManager {
     private $sessionDir;
 
     public function __construct() {
-        $this->db = getOptimizedDBConnection();
+        $this->db = getDB();
 
         // Get session save path
         $this->sessionDir = session_save_path();
@@ -109,7 +110,7 @@ class SessionCleanupManager {
      */
     public function cleanOldAuditLogs($daysOld = 90) {
         try {
-            require_once '../includes/audit_log.php';
+            require_once __DIR__ . '/../includes/audit_log.php';
             $deleted = AuditLog::cleanOldLogs($daysOld);
             echo "Cleaned $deleted old audit log entries\n";
             return $deleted;
@@ -124,7 +125,7 @@ class SessionCleanupManager {
      */
     public function cleanExpiredNotifications() {
         try {
-            require_once '../includes/notifications.php';
+            require_once __DIR__ . '/../includes/notifications.php';
             $deleted = NotificationManager::cleanExpired();
             echo "Cleaned $deleted expired notifications\n";
             return $deleted;

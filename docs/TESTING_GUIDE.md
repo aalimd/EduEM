@@ -21,7 +21,7 @@
 ls -la .env
 
 # Verify no hardcoded credentials
-grep -r "u857148016_edu\|Az@99668" config/db.php
+grep -r "your_hostinger_database\|your_production_database_password" config/db.php
 # Should return no results
 ```
 

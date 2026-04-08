@@ -42,14 +42,22 @@ ksort($providerOptions);
 $pendingCount = (int) ($stats['pending'] ?? 0);
 $failedCount = (int) ($stats['failed'] ?? 0) + (int) ($stats['cancelled'] ?? 0) + (int) ($stats['refunded'] ?? 0);
 $statusOptions = ['pending', 'processing', 'completed', 'failed', 'cancelled', 'refunded', 'rejected', 'chargeback'];
+$manualReviewOnly = !empty($paymentMethods);
+foreach ($paymentMethods as $method) {
+    $provider = strtolower(trim((string) ($method['provider'] ?? '')));
+    if (in_array($provider, ['stripe', 'paypal'], true)) {
+        $manualReviewOnly = false;
+        break;
+    }
+}
 ?>
 
 <div class="flex items-center justify-between gap-3 mb-4">
     <div>
         <h2 class="text-lg font-bold text-slate-900">Payments</h2>
-        <p class="text-sm text-slate-500">Track payment transactions, approve/reject safely, and export filtered reports.</p>
+        <p class="text-sm text-slate-500">Track payment transactions, approve or reject them quickly, and audit the result.</p>
     </div>
-    <a class="cc-link" href="payment_center.php"><i class="fas fa-arrow-up-right-from-square"></i>Open Payments Center</a>
+    <a class="cc-link" href="payment_center.php"><i class="fas fa-arrow-up-right-from-square"></i>Open Legacy Payment Tools</a>
 </div>
 
 <?php if ($pendingCount > 0 || $failedCount > 0): ?>
@@ -57,6 +65,12 @@ $statusOptions = ['pending', 'processing', 'completed', 'failed', 'cancelled', '
         Pending approvals: <strong><?php echo $pendingCount; ?></strong>
         <span class="mx-2">•</span>
         Failed/Cancelled/Refunded: <strong><?php echo $failedCount; ?></strong>
+    </div>
+<?php endif; ?>
+
+<?php if ($manualReviewOnly): ?>
+    <div class="cc-alert mb-4">
+        Live self-serve checkout is not enabled. New payment requests arrive here as manual review tasks.
     </div>
 <?php endif; ?>
 
@@ -171,9 +185,9 @@ $statusOptions = ['pending', 'processing', 'completed', 'failed', 'cancelled', '
                 </tr>
             </thead>
             <tbody>
-                <?php foreach ($payments as $row): ?>
-                    <?php
-                    $status = strtolower((string) ($row['status'] ?? 'unknown'));
+	                <?php foreach ($payments as $row): ?>
+	                    <?php
+	                    $status = strtolower((string) ($row['status'] ?? 'unknown'));
                     $statusClass = 'cc-badge-muted';
                     if ($status === 'completed') {
                         $statusClass = 'cc-badge-success';
@@ -184,10 +198,24 @@ $statusOptions = ['pending', 'processing', 'completed', 'failed', 'cancelled', '
                     }
                     $provider = strtolower(trim((string) ($row['payment_provider'] ?? '')));
                     $methodName = strtolower(trim((string) ($row['payment_method_name'] ?? '')));
-                    $isBankTransfer = in_array($provider, ['bank_transfer', 'manual'], true) ||
-                        ($provider === '' && (strpos($methodName, 'bank') !== false || strpos($methodName, 'manual') !== false));
-                    $fullName = trim((string) ($row['first_name'] ?? '') . ' ' . (string) ($row['last_name'] ?? ''));
-                    ?>
+	                    $isBankTransfer = in_array($provider, ['bank_transfer', 'manual'], true) ||
+	                        ($provider === '' && (strpos($methodName, 'bank') !== false || strpos($methodName, 'manual') !== false));
+	                    $fullName = trim((string) ($row['first_name'] ?? '') . ' ' . (string) ($row['last_name'] ?? ''));
+                        $paymentMeta = function_exists('extractPromotionDetailsFromPaymentData')
+                            ? extractPromotionDetailsFromPaymentData($row['payment_data'] ?? '')
+                            : [];
+                        $promotionCode = trim((string) ($paymentMeta['promotion_code'] ?? ''));
+                        $recommendedAction = 'No action needed.';
+                        if (in_array($status, ['pending', 'processing'], true)) {
+                            $recommendedAction = $isBankTransfer
+                                ? 'Review the transfer, then approve or reject it.'
+                                : 'Verify the payment, then approve or reject it.';
+                        } elseif (in_array($status, ['failed', 'cancelled', 'rejected', 'chargeback'], true)) {
+                            $recommendedAction = 'Confirm whether the student should retry or be contacted.';
+                        } elseif ($status === 'refunded') {
+                            $recommendedAction = 'Keep as historical record unless a replacement payment is needed.';
+                        }
+	                    ?>
                     <tr>
                         <td>
                             <div class="font-semibold text-slate-900"><?php echo cc_h($row['transaction_id'] ?? ('#' . (int) ($row['id'] ?? 0))); ?></div>
@@ -197,19 +225,43 @@ $statusOptions = ['pending', 'processing', 'completed', 'failed', 'cancelled', '
                             <div class="font-semibold text-slate-900"><?php echo cc_h($fullName !== '' ? $fullName : ($row['username'] ?? 'Unknown')); ?></div>
                             <div class="text-xs text-slate-500"><?php echo cc_h($row['email'] ?? '-'); ?></div>
                         </td>
-                        <td><?php echo cc_h($row['plan_name'] ?? '-'); ?></td>
+                        <td>
+                            <div><?php echo cc_h($row['plan_name'] ?? '-'); ?></div>
+                            <?php if ($promotionCode !== ''): ?>
+                                <div class="text-xs text-emerald-700 mt-1">Code: <?php echo cc_h($promotionCode); ?></div>
+                            <?php endif; ?>
+                        </td>
                         <td>
                             <div class="font-semibold text-slate-900"><?php echo cc_h($row['payment_method_name'] ?? '-'); ?></div>
                             <div class="text-xs text-slate-500"><?php echo cc_h($row['payment_provider'] ?? '-'); ?></div>
                         </td>
                         <td><?php echo cc_h(number_format((float) ($row['amount'] ?? 0), 2) . ' ' . ($row['currency'] ?? '')); ?></td>
-                        <td><span class="cc-badge <?php echo $statusClass; ?>"><?php echo cc_h($status); ?></span></td>
-                        <td><?php echo cc_h(cc_fmt_datetime($row['created_at'] ?? null)); ?></td>
-                        <td>
-                            <div class="flex flex-wrap gap-1">
-                                <form method="post" data-cc-api data-cc-reload="true" class="flex items-center gap-1">
-                                    <input type="hidden" name="action" value="payment_status_update">
-                                    <input type="hidden" name="transaction_id" value="<?php echo (int) ($row['id'] ?? 0); ?>">
+	                        <td>
+                                <span class="cc-badge <?php echo $statusClass; ?>"><?php echo cc_h($status); ?></span>
+                                <div class="text-xs text-slate-500 mt-1"><?php echo cc_h($recommendedAction); ?></div>
+                            </td>
+	                        <td><?php echo cc_h(cc_fmt_datetime($row['created_at'] ?? null)); ?></td>
+	                        <td>
+	                            <div class="flex flex-wrap gap-1">
+                                    <?php if (in_array($status, ['pending', 'processing'], true)): ?>
+                                        <form method="post" data-cc-api data-cc-reload="true" data-confirm="Approve this payment and activate the subscription?">
+                                            <input type="hidden" name="action" value="payment_status_update">
+                                            <input type="hidden" name="transaction_id" value="<?php echo (int) ($row['id'] ?? 0); ?>">
+                                            <input type="hidden" name="expected_updated_at" value="<?php echo cc_h((string) ($row['updated_at'] ?? '')); ?>">
+                                            <input type="hidden" name="status" value="completed">
+                                            <button type="submit" class="cc-link">Approve</button>
+                                        </form>
+                                        <form method="post" data-cc-api data-cc-reload="true" data-confirm="Reject this payment request?">
+                                            <input type="hidden" name="action" value="payment_status_update">
+                                            <input type="hidden" name="transaction_id" value="<?php echo (int) ($row['id'] ?? 0); ?>">
+                                            <input type="hidden" name="expected_updated_at" value="<?php echo cc_h((string) ($row['updated_at'] ?? '')); ?>">
+                                            <input type="hidden" name="status" value="rejected">
+                                            <button type="submit" class="cc-link text-red-700 border-red-200 bg-red-50">Reject</button>
+                                        </form>
+                                    <?php endif; ?>
+	                                <form method="post" data-cc-api data-cc-reload="true" class="flex items-center gap-1">
+	                                    <input type="hidden" name="action" value="payment_status_update">
+	                                    <input type="hidden" name="transaction_id" value="<?php echo (int) ($row['id'] ?? 0); ?>">
                                     <input type="hidden" name="expected_updated_at" value="<?php echo cc_h((string) ($row['updated_at'] ?? '')); ?>">
                                     <select name="status" class="border border-slate-300 rounded px-2 py-1 text-xs">
                                         <?php foreach ($statusOptions as $statusOption): ?>
@@ -218,8 +270,8 @@ $statusOptions = ['pending', 'processing', 'completed', 'failed', 'cancelled', '
                                             </option>
                                         <?php endforeach; ?>
                                     </select>
-                                    <button type="submit" class="cc-link" data-confirm="Update payment status?">Save</button>
-                                </form>
+	                                    <button type="submit" class="cc-link" data-confirm="Update payment status?">Save Status</button>
+	                                </form>
 
                                 <?php if ($isBankTransfer): ?>
                                     <form method="post" data-cc-api data-cc-reload="false" data-confirm="Send bank transfer not-received notice?">

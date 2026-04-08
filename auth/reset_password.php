@@ -274,7 +274,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
             <i class="fas fa-moon block dark:hidden text-slate-600 text-lg"></i>
         </button>
     </div>
-    <div class="reset-card rounded-2xl shadow-xl w-full max-w-md p-8">
+    <div class="w-full max-w-md flex flex-col gap-4">
+        <div data-announcement-slot="auth_banner" data-announcement-limit="2"></div>
+        <div class="reset-card rounded-2xl shadow-xl w-full max-w-md p-8">
         <div class="text-center mb-8">
             <div
                 class="relative mx-auto brand-icon text-white w-16 h-16 rounded-full flex items-center justify-center mb-4 pulse-ring">
@@ -396,6 +398,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
                 </a>
             </div>
         </div>
+        </div>
     </div>
 
     <script>
@@ -409,8 +412,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
             });
 
             // Initialize theme
-            if (window.EduTheme) {
+            if (window.EduTheme && typeof window.EduTheme.init === 'function') {
                 window.EduTheme.init();
+            } else if (window.EduTheme && typeof window.EduTheme.ensureBodySync === 'function') {
+                window.EduTheme.ensureBodySync();
             }
         });
 
@@ -441,6 +446,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
             });
         }
     </script>
+    <script>
+        window.EduAnnouncementsConfig = {
+            endpoint: '../public_announcements.php'
+        };
+    </script>
+    <script src="../assets/js/public-announcements.js"></script>
 </body>
 
 </html>

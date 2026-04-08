@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
 
                     // Check credentials - MUST include password field
-                    $userFields = 'id, username, email, password, first_name, last_name, role, is_active, email_verified, admin_approved';
+                    $userFields = 'id, username, email, password, first_name, last_name, role, is_active, email_verified, admin_approved, subscription_status';
                     $sharedColumnAvailable = function_exists('ensureUsersSharedAccountColumn')
                         ? ensureUsersSharedAccountColumn($db)
                         : false;
@@ -62,9 +62,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         if (!$user['email_verified']) {
                             $error = 'Please verify your email address before logging in.';
                         } elseif (!$user['admin_approved']) {
-                            $error = 'Your account is pending admin approval. Please wait for activation.';
+                            $subscriptionStatus = strtolower((string) ($user['subscription_status'] ?? 'none'));
+                            $adminApprovalRequired = getSystemSetting('admin_activation_enabled', '1') === '1';
+                            if ($subscriptionStatus === 'pending') {
+                                $error = 'Your account setup is still waiting for payment or subscription review.';
+                            } elseif (!$adminApprovalRequired && (int) ($user['is_active'] ?? 0) === 1) {
+                                $error = 'Your account setup is finishing. Please try signing in again in a moment.';
+                            } else {
+                                $error = 'Your account setup is still pending review.';
+                            }
                         } elseif (!$user['is_active']) {
-                            $error = 'Account is deactivated. Please contact administrator.';
+                            $subscriptionStatus = strtolower((string) ($user['subscription_status'] ?? 'none'));
+                            $error = $subscriptionStatus === 'pending'
+                                ? 'Your subscription is still pending activation.'
+                                : 'Account is deactivated. Please contact administrator.';
                         } else {
                             require_once __DIR__ . '/../includes/two_factor.php';
                             if (TwoFactorAuth::isRequiredForUser($db, (int) $user['id'])) {

@@ -35,6 +35,7 @@ $readRoutes = [
     'course_matrix_overview' => __DIR__ . '/control_center/api_course_matrix.php',
     'subscriptions_overview' => __DIR__ . '/control_center/api_subscriptions.php',
     'payments_overview' => __DIR__ . '/control_center/api_payments.php',
+    'promotions_overview' => __DIR__ . '/control_center/api_promotions.php',
     'registrations_overview' => __DIR__ . '/control_center/api_registrations.php',
     'audit_overview' => __DIR__ . '/control_center/api_audit.php',
 ];
@@ -67,6 +68,9 @@ $writeRoutes = [
     'payment_status_update' => __DIR__ . '/control_center/api_payments.php',
     'payment_notify_not_received' => __DIR__ . '/control_center/api_payments.php',
     'payment_export_csv' => __DIR__ . '/control_center/api_payments.php',
+    'promotion_code_create' => __DIR__ . '/control_center/api_promotions.php',
+    'promotion_code_update' => __DIR__ . '/control_center/api_promotions.php',
+    'promotion_code_delete' => __DIR__ . '/control_center/api_promotions.php',
     'registration_decision' => __DIR__ . '/control_center/api_registrations.php',
     'pending_registration_delete' => __DIR__ . '/control_center/api_registrations.php',
 ];

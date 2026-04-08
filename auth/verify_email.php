@@ -51,10 +51,41 @@ $showVerificationForm = true;
 $pendingRegistrationId = $_SESSION['pending_registration_id'] ?? null;
 $pendingMode = !empty($pendingRegistrationId);
 $pendingRegistration = null;
+$adminApprovalRequired = function_exists('getSystemSetting')
+    ? (getSystemSetting('admin_activation_enabled', '1') === '1')
+    : true;
 
-// Reset resend flag on normal page load (session now initialized above)
-if ($_SERVER['REQUEST_METHOD'] !== 'GET' || !isset($_GET['resend'])) {
+if (!function_exists('buildVerificationLifecycleMessage')) {
+    function buildVerificationLifecycleMessage($adminApprovalRequired, $isActive, $adminApproved, $subscriptionStatus = 'none', $justVerified = false)
+    {
+        $prefix = $justVerified ? 'Email verified successfully. ' : 'Your email has been verified. ';
+        $subscriptionStatus = strtolower(trim((string) $subscriptionStatus));
+
+        if ($subscriptionStatus === 'pending') {
+            return $prefix . 'Your subscription request is pending review.';
+        }
+
+        if ((int) $isActive === 1 && ((int) $adminApproved === 1 || !$adminApprovalRequired)) {
+            return $prefix . 'You can now log in.';
+        }
+
+        if (!$adminApprovalRequired) {
+            return $prefix . 'Your account setup is finishing. Please try signing in shortly.';
+        }
+
+        return $prefix . 'Your account is awaiting activation.';
+    }
+}
+
+// Reset resend flag on non-resend requests.
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || (($_POST['action'] ?? '') !== 'resend_verification_code')) {
     unset($_SESSION['resend_requested']);
+}
+
+// Ignore legacy resend links so refreshes or crawlers cannot trigger state changes.
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && isset($_GET['resend'])) {
+    header('Location: ' . strtok($_SERVER['REQUEST_URI'], '?'));
+    exit;
 }
 
 // EMERGENCY SYSTEM TABLES INITIALIZATION
@@ -168,7 +199,7 @@ if ($db) {
             }
         } else {
             error_log("DEBUG: Checking if user $userId exists in database");
-            $userCheckStmt = $db->prepare("SELECT id, username, email_verified, admin_approved, is_active FROM users WHERE id = ?");
+            $userCheckStmt = $db->prepare("SELECT id, username, email_verified, admin_approved, is_active, subscription_status FROM users WHERE id = ?");
             $userCheckStmt->execute([$userId]);
             $userExists = $userCheckStmt->fetch();
 
@@ -198,7 +229,12 @@ if ($db) {
 
                 if ($userExists['email_verified']) {
                     $showVerificationForm = false;
-                    $message = 'Your email has been verified. Please wait for admin activation of your account.';
+                    $message = buildVerificationLifecycleMessage(
+                        $adminApprovalRequired,
+                        (int) ($userExists['is_active'] ?? 0),
+                        (int) ($userExists['admin_approved'] ?? 0),
+                        $userExists['subscription_status'] ?? 'none'
+                    );
                 }
             }
         }
@@ -292,7 +328,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $showVerificationForm && empty($erro
 }
 
 // Handle verification form submission
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && $showVerificationForm) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $showVerificationForm && (($_POST['action'] ?? 'verify_code') !== 'resend_verification_code')) {
     // CSRF protection
     if (!isset($_POST['csrf_token']) || !isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
         $error = 'Security validation failed. Please refresh the page and try again.';
@@ -315,13 +351,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $showVerificationForm) {
                 } else {
                     try {
                         $db->beginTransaction();
-                        $planId = $pendingRegistration['plan_id'] ? (int) $pendingRegistration['plan_id'] : null;
+                        $requestedPlanId = !empty($pendingRegistration['plan_id']) ? (int) $pendingRegistration['plan_id'] : null;
+                        $planId = $requestedPlanId;
                         $planPrice = 0;
+                        $effectivePlanPrice = 0;
                         $planName = 'Basic Access';
+                        $promotionRedemption = null;
                         if ($planId) {
                             $dateSql = function_exists('getPlanDateWindowSql') ? getPlanDateWindowSql($db) : '';
                             $stmt = $db->prepare("
-                                SELECT price, name
+                                SELECT price, name, currency
                                 FROM subscription_plans
                                 WHERE id = ?
                                 AND is_active = 1
@@ -331,9 +370,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $showVerificationForm) {
                             $planRow = $stmt->fetch(PDO::FETCH_ASSOC);
                             if ($planRow) {
                                 $planPrice = (float) ($planRow['price'] ?? 0);
+                                $effectivePlanPrice = $planPrice;
                                 $planName = $planRow['name'] ?? $planName;
                             } else {
-                                $planId = null;
+                                throw new Exception('The selected subscription plan is no longer available. Please contact support and try again.');
+                            }
+                        }
+
+                        if ($pendingRegistrationId && function_exists('getPromotionRedemptionByPendingRegistration')) {
+                            $promotionRedemption = getPromotionRedemptionByPendingRegistration($db, (int) $pendingRegistrationId);
+                            if ($promotionRedemption) {
+                                $redemptionStatus = strtolower(trim((string) ($promotionRedemption['status'] ?? 'reserved')));
+                                if ($redemptionStatus === 'released') {
+                                    $promotionRedemption = null;
+                                } else {
+                                    $reservationExpiresAt = $promotionRedemption['reservation_expires_at'] ?? null;
+                                    if ($reservationExpiresAt && strtotime((string) $reservationExpiresAt) < time()) {
+                                        releasePromotionRedemptionById($db, (int) ($promotionRedemption['id'] ?? 0), 'Promotion reservation expired during verification.');
+                                        throw new Exception('Your reserved discount code expired before verification completed. Please register again.');
+                                    }
+
+                                    $redemptionPlanId = (int) ($promotionRedemption['plan_id'] ?? 0);
+                                    if ($redemptionPlanId > 0 && $redemptionPlanId !== (int) $planId) {
+                                        throw new Exception('Your reserved discount code does not match the selected plan anymore.');
+                                    }
+
+                                    $effectivePlanPrice = max(0, (float) ($promotionRedemption['final_amount'] ?? $effectivePlanPrice));
+                                }
                             }
                         }
 
@@ -341,10 +404,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $showVerificationForm) {
                         $adminApproval = getSystemSetting('admin_activation_enabled', '1') === '1';
                         $statusIsActive = $autoActivate ? 1 : 0;
                         $statusAdminApproved = $autoActivate ? 1 : ($adminApproval ? 0 : 1);
-                        $subscriptionStatus = $planPrice > 0 ? 'pending' : 'active';
-                        if ($planPrice > 0) {
+                        $subscriptionStatus = $planId ? ($effectivePlanPrice > 0 ? 'pending' : 'active') : 'none';
+                        if ($effectivePlanPrice > 0) {
                             $statusIsActive = 0;
                             $statusAdminApproved = 0;
+                        } elseif ($autoActivate || !$adminApproval) {
+                            $statusIsActive = 1;
                         }
 
                         $sharedColumnAvailable = function_exists('ensureUsersSharedAccountColumn')
@@ -379,31 +444,56 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $showVerificationForm) {
                         }
 
                         $newUserId = (int) $db->lastInsertId();
+                        if ($promotionRedemption) {
+                            attachPromotionRedemptionToUser($db, (int) ($promotionRedemption['id'] ?? 0), $newUserId);
+                        }
                         $db->prepare("DELETE FROM pending_registrations WHERE id = ?")->execute([(int) $pendingRegistrationId]);
-                        $db->commit();
 
-                        if ($planPrice > 0) {
+                        if ($effectivePlanPrice > 0) {
                             $_SESSION['pending_registration'] = [
                                 'user_id' => $newUserId,
                                 'plan_id' => $planId,
                                 'email' => $pendingRegistration['email'],
-                                'username' => $pendingRegistration['username']
+                                'username' => $pendingRegistration['username'],
+                                'promotion_redemption_id' => $promotionRedemption ? (int) ($promotionRedemption['id'] ?? 0) : 0,
+                                'promotion_code' => $promotionRedemption ? (string) (($promotionRedemption['code_snapshot'] ?? '') ?: ($promotionRedemption['code'] ?? '')) : '',
+                                'original_amount' => $promotionRedemption ? (float) ($promotionRedemption['original_amount'] ?? $planPrice) : $planPrice,
+                                'discount_amount' => $promotionRedemption ? (float) ($promotionRedemption['discount_amount'] ?? 0) : 0,
+                                'final_amount' => $promotionRedemption ? (float) ($promotionRedemption['final_amount'] ?? $effectivePlanPrice) : $effectivePlanPrice,
+                                'currency' => $promotionRedemption ? (string) ($promotionRedemption['currency'] ?? ($planRow['currency'] ?? 'SAR')) : ($planRow['currency'] ?? 'SAR')
                             ];
+                            $db->commit();
                             unset($_SESSION['pending_registration_id']);
                             header('Location: payment.php?plan=' . $planId . '&user=' . $newUserId);
                             exit;
                         }
 
-                        if (function_exists('createUserSubscription')) {
+                        if ($planId && function_exists('createUserSubscription')) {
                             $paymentStatus = function_exists('getPaidPaymentStatusValue') ? getPaidPaymentStatusValue($db) : 'paid';
-                            createUserSubscription($newUserId, $planId ?: 1, $paymentStatus);
+                            if (!createUserSubscription($newUserId, $planId, $paymentStatus)) {
+                                throw new Exception('Failed to create the selected subscription for this account.');
+                            }
                         }
 
-                        unset($_SESSION['pending_registration_id']);
-                        $_SESSION['login_message'] = 'Email verified successfully. Please wait for admin activation of your account.';
-                        if ($statusAdminApproved && $statusIsActive) {
-                            $_SESSION['login_message'] = 'Email verified successfully. You can now log in.';
+                        if ($promotionRedemption) {
+                            markPromotionRedemptionApplied(
+                                $db,
+                                (int) ($promotionRedemption['id'] ?? 0),
+                                $newUserId,
+                                null,
+                                'Registration completed without additional payment.'
+                            );
                         }
+
+                        $db->commit();
+                        unset($_SESSION['pending_registration_id']);
+                        $_SESSION['login_message'] = buildVerificationLifecycleMessage(
+                            $adminApprovalRequired,
+                            $statusIsActive,
+                            $statusAdminApproved,
+                            $subscriptionStatus,
+                            true
+                        );
                         header('Location: login.php');
                         exit;
                     } catch (Exception $e) {
@@ -450,16 +540,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $showVerificationForm) {
                     // error_log("[VERIFY_EMAIL] Final query result: " . print_r($result, true));
 
                     if (!$result) {
-                        // If no code exists, check if we are ALREADY trying to resend (to avoid loop)
-                        if (isset($_GET['resend']) && $_GET['resend'] === 'true') {
-                            // Fall through to Resend Logic at bottom of file
-                            error_log("DEBUG: No code found, but Resend logic should handle it.");
-                        } else {
-                            // First visit: Auto-trigger Resend Logic
-                            error_log("DEBUG: No code found. Auto-redirecting to generate one.");
-                            header("Location: verify_email.php?resend=true");
-                            exit;
-                        }
+                        $error = 'No active verification code was found. Please use Resend Code to request a new one.';
                     } else {
                         // Extract verification code and expiry time from notes
                         $notesData = explode('|', $result['notes']);
@@ -511,9 +592,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $showVerificationForm) {
                                             notifyAdminOfNewUser($userId);
                                         }
 
-                                        // Success - email verified, now wait for admin approval
+                                        $statusStmt = $db->prepare("SELECT admin_approved, is_active, subscription_status FROM users WHERE id = ?");
+                                        $statusStmt->execute([$userId]);
+                                        $updatedStatus = $statusStmt->fetch(PDO::FETCH_ASSOC) ?: [];
+
                                         // Set success message in session and redirect to login
-                                        $_SESSION['login_message'] = 'Email verified successfully! Please wait for admin activation of your account.';
+                                        $_SESSION['login_message'] = buildVerificationLifecycleMessage(
+                                            $adminApprovalRequired,
+                                            (int) ($updatedStatus['is_active'] ?? 0),
+                                            (int) ($updatedStatus['admin_approved'] ?? 0),
+                                            $updatedStatus['subscription_status'] ?? 'none',
+                                            true
+                                        );
 
                                         // Update user session data to reflect email verification
                                         if (isset($_SESSION['user_id']) && $_SESSION['user_id'] == $userId) {
@@ -546,7 +636,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $showVerificationForm) {
 }
 
 // Handle resend code request
-if (isset($_GET['resend']) && $_GET['resend'] === 'true') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? '') === 'resend_verification_code')) {
+    if (!isset($_POST['csrf_token']) || !isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+        $error = 'Security validation failed. Please refresh the page and try again.';
+    } else {
     if ($pendingMode) {
         $resendRateLimitKey = "resend_pending_{$pendingRegistrationId}";
         if (function_exists('checkRateLimit')) {
@@ -567,6 +660,18 @@ if (isset($_GET['resend']) && $_GET['resend'] === 'true') {
             $expiryTime = date('Y-m-d H:i:s', strtotime('+24 hours'));
             $stmt = $db->prepare("UPDATE pending_registrations SET verification_code = ?, verification_expires_at = ? WHERE id = ?");
             $stmt->execute([$verificationCode, $expiryTime, (int) $pendingRegistrationId]);
+
+            if (function_exists('getPromotionRedemptionByPendingRegistration')) {
+                $promotionRedemption = getPromotionRedemptionByPendingRegistration($db, (int) $pendingRegistrationId);
+                if ($promotionRedemption && strtolower((string) ($promotionRedemption['status'] ?? 'reserved')) === 'reserved') {
+                    $stmt = $db->prepare("
+                        UPDATE promotion_code_redemptions
+                        SET reservation_expires_at = ?, updated_at = NOW()
+                        WHERE id = ?
+                    ");
+                    $stmt->execute([$expiryTime, (int) ($promotionRedemption['id'] ?? 0)]);
+                }
+            }
 
             if (function_exists('sendEmail')) {
                 $subject = 'Verify Your Email - Edu EM Platform';
@@ -671,6 +776,7 @@ if (isset($_GET['resend']) && $_GET['resend'] === 'true') {
             }
         }
     }
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -736,7 +842,9 @@ if (isset($_GET['resend']) && $_GET['resend'] === 'true') {
             <i class="fas fa-moon block dark:hidden text-slate-600 text-lg"></i>
         </button>
     </div>
-    <div class="verification-card rounded-2xl shadow-xl w-full max-w-md p-8">
+    <div class="w-full max-w-md flex flex-col gap-4">
+        <div data-announcement-slot="auth_banner" data-announcement-limit="2"></div>
+        <div class="verification-card rounded-2xl shadow-xl w-full max-w-md p-8">
         <div class="text-center mb-8">
             <div class="mx-auto bg-blue-100 text-blue-600 w-16 h-16 rounded-full flex items-center justify-center mb-4">
                 <i class="fas fa-envelope-open-text text-2xl"></i>
@@ -768,6 +876,7 @@ if (isset($_GET['resend']) && $_GET['resend'] === 'true') {
 
         <?php if ($showVerificationForm): ?>
             <form method="POST" autocomplete="off">
+                <input type="hidden" name="action" value="verify_code">
                 <input type="hidden" name="csrf_token"
                     value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                 <div class="mb-6">
@@ -793,12 +902,16 @@ if (isset($_GET['resend']) && $_GET['resend'] === 'true') {
             </form>
 
             <div class="mt-6 text-center">
-                <p class="text-sm text-gray-600">
-                    Didn't receive the code?
-                    <a href="?resend=true"
-                        class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium">Resend
-                        Code</a>
-                </p>
+                <form method="POST" class="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                    <input type="hidden" name="action" value="resend_verification_code">
+                    <input type="hidden" name="csrf_token"
+                        value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                    <span>Didn't receive the code?</span>
+                    <button type="submit"
+                        class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium">
+                        Resend Code
+                    </button>
+                </form>
             </div>
         <?php endif; ?>
 
@@ -817,6 +930,7 @@ if (isset($_GET['resend']) && $_GET['resend'] === 'true') {
                 </a>
             </div>
         </div>
+        </div>
     </div>
 </body>
 <script>
@@ -830,11 +944,19 @@ if (isset($_GET['resend']) && $_GET['resend'] === 'true') {
         });
 
         // Initialize theme
-        if (window.EduTheme) {
+        if (window.EduTheme && typeof window.EduTheme.init === 'function') {
             window.EduTheme.init();
+        } else if (window.EduTheme && typeof window.EduTheme.ensureBodySync === 'function') {
+            window.EduTheme.ensureBodySync();
         }
     });
 </script>
+<script>
+    window.EduAnnouncementsConfig = {
+        endpoint: '../public_announcements.php'
+    };
+</script>
+<script src="../assets/js/public-announcements.js"></script>
 
 </html>
 

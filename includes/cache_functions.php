@@ -149,7 +149,7 @@ function initCacheStats()
  * @param mixed $default Default value if not found
  * @return mixed Setting value
  */
-function getCachedSystemSetting($key, $default = null)
+function getSessionCachedSystemSetting($key, $default = null)
 {
     static $settings = null;
 
@@ -177,14 +177,5 @@ function getCachedSystemSetting($key, $default = null)
     return $settings[$key] ?? $default;
 }
 
-/**
- * Clear system settings cache
- * Call this when system settings are updated
- * 
- * @return void
- */
-function clearSystemSettingsCache()
-{
-    clearCache('system_settings_all');
-}
+
 ?>

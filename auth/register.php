@@ -77,6 +77,8 @@ require_once __DIR__ . '/../includes/controllers/register_controller.php';
             <i class="fas fa-moon block dark:hidden text-slate-600 text-lg"></i>
         </button>
     </div>
+    <div class="w-full max-w-2xl flex flex-col gap-4">
+    <div data-announcement-slot="auth_banner" data-announcement-limit="2"></div>
     <div class="register-card rounded-2xl shadow-xl w-full max-w-2xl p-8 dark:bg-slate-800 dark:border dark:border-slate-700">
         <div class="text-center mb-8">
             <div class="relative mx-auto brand-icon text-white w-16 h-16 rounded-full flex items-center justify-center mb-4 pulse-ring">
@@ -166,68 +168,147 @@ require_once __DIR__ . '/../includes/controllers/register_controller.php';
                     // Get available subscription plans
                     $plans = function_exists('getSubscriptionPlans') ? getSubscriptionPlans() : [];
                     $hasPaymentMethods = function_exists('hasActivePaymentMethods') ? hasActivePaymentMethods() : false;
+                    $subscriptionRequiredForRegistration = function_exists('getSystemSetting')
+                        ? (getSystemSetting('subscription_required_for_registration', 'false') === 'true')
+                        : false;
+                    $singleFreePlan = null;
+                    if (count($plans) === 1) {
+                        $candidatePlan = $plans[0];
+                        if ((float) ($candidatePlan['price'] ?? 0) <= 0) {
+                            $singleFreePlan = $candidatePlan;
+                        }
+                    }
                 } else {
                     $plans = [];
                     $hasPaymentMethods = false;
+                    $subscriptionRequiredForRegistration = false;
+                    $singleFreePlan = null;
                 }
                 ?>
 
                 <?php if ($subscriptionSystemEnabled): ?>
                     <!-- Subscription Plan Selection -->
                     <div class="mb-6">
-                        <h3 class="text-lg font-semibold text-gray-800 dark:text-white mb-4">Choose Your Subscription Plan</h3>
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                            <?php foreach ($plans as $plan): ?>
-                                <label class="relative">
-                                    <input type="radio" name="subscription_plan" value="<?php echo $plan['id']; ?>"
-                                           class="sr-only peer" <?php echo $allowRegistration ? 'required' : ''; ?>
-                                           <?php echo (isset($_POST['subscription_plan']) && $_POST['subscription_plan'] == $plan['id']) ? 'checked' : ''; ?>
-                                           <?php echo !$allowRegistration ? 'disabled' : ''; ?>>
-                                    <div class="p-4 border-2 border-gray-200 rounded-lg <?php echo $allowRegistration ? 'cursor-pointer hover:border-gray-300' : 'opacity-50 cursor-not-allowed'; ?> peer-checked:border-blue-500 peer-checked:bg-blue-50 transition-all duration-200">
-                                        <div class="flex items-center justify-between mb-2">
-                                            <h4 class="font-semibold text-gray-800 dark:text-gray-200"><?php echo htmlspecialchars($plan['name'] ?? 'Unnamed Plan'); ?></h4>
-                                            <div class="text-right">
-                                                <div class="text-2xl font-bold text-blue-600">
-                                                    <?php
-                                                    $displayCurrency = function_exists('getDisplayCurrency') ? getDisplayCurrency($plan['currency'] ?? null) : ($plan['currency'] ?? 'SAR');
-                                                    echo $plan['price'] > 0 ? formatCurrency($plan['price'], $displayCurrency) : 'FREE';
-                                                    ?>
-                                                </div>
-                                                <div class="text-sm text-gray-500 dark:text-gray-400">
-                                                    <?php echo $plan['duration_days'] == 365 ? 'per year' : ($plan['duration_days'] == 30 ? 'per month' : 'for ' . $plan['duration_days'] . ' days'); ?>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-2"><?php echo htmlspecialchars($plan['description']); ?></p>
-                                        <div class="text-xs text-gray-500 dark:text-gray-400">
-                                            <strong>Features:</strong> <?php echo isset($plan['max_courses']) && $plan['max_courses'] !== null ? ($plan['max_courses'] == -1 ? 'Unlimited courses' : 'Up to ' . $plan['max_courses'] . ' courses') : 'Full access'; ?>
-                                            <?php if ($plan['price'] > 0 && !$hasPaymentMethods): ?>
-                                                <br><span class="text-orange-600 font-medium">⚠️ Payment required - admin approval needed</span>
-                                            <?php endif; ?>
-                                        </div>
-                                    </div>
-                                </label>
-                            <?php endforeach; ?>
-                        </div>
-
-                        <?php if (!$hasPaymentMethods): ?>
-                            <div class="mt-4 p-4 bg-orange-50 border border-orange-200 rounded-lg">
-                                <div class="flex items-start">
-                                    <i class="fas fa-info-circle text-orange-500 mt-0.5 mr-3"></i>
+                        <?php if ($singleFreePlan): ?>
+                            <input type="hidden" name="subscription_plan" value="<?php echo (int) ($singleFreePlan['id'] ?? 0); ?>">
+                            <h3 class="text-lg font-semibold text-gray-800 dark:text-white mb-4">Starter Access Included</h3>
+                            <div class="p-4 border border-blue-200 bg-blue-50 rounded-xl">
+                                <div class="flex items-start justify-between gap-3">
                                     <div>
-                                        <h4 class="text-sm font-medium text-orange-800">Payment System Unavailable</h4>
-                                        <p class="text-sm text-orange-700 mt-1">
-                                            No payment methods are currently configured. Your account will be set to pending status and require manual activation by an administrator.
-                                            You will receive an email confirmation and another notification once your account is approved.
+                                        <div class="font-semibold text-blue-900"><?php echo htmlspecialchars($singleFreePlan['name'] ?? 'Free Access'); ?></div>
+                                        <p class="text-sm text-blue-800 mt-1">
+                                            <?php echo htmlspecialchars($singleFreePlan['description'] ?? 'Your account will start on the current free plan.'); ?>
                                         </p>
+                                        <p class="text-xs text-blue-700 mt-2">
+                                            <?php if ($subscriptionRequiredForRegistration): ?>
+                                                We selected the only available plan automatically so you can finish registration faster.
+                                            <?php else: ?>
+                                                We will start you on this free plan. You can change it later from your subscription page.
+                                            <?php endif; ?>
+                                        </p>
+                                    </div>
+                                    <div class="text-right shrink-0">
+                                        <div class="text-2xl font-bold text-blue-700">FREE</div>
+                                        <div class="text-xs text-blue-700">
+                                            <?php echo (int) ($singleFreePlan['duration_days'] ?? 0) > 0 ? 'for ' . (int) $singleFreePlan['duration_days'] . ' days' : 'active access'; ?>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
+                        <?php else: ?>
+                            <h3 class="text-lg font-semibold text-gray-800 dark:text-white mb-4">Choose Your Subscription Plan</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                <?php foreach ($plans as $plan): ?>
+                                    <label class="relative">
+                                        <input type="radio" name="subscription_plan" value="<?php echo $plan['id']; ?>"
+                                               class="sr-only peer" <?php echo ($allowRegistration && $subscriptionRequiredForRegistration) ? 'required' : ''; ?>
+                                               <?php echo (isset($_POST['subscription_plan']) && $_POST['subscription_plan'] == $plan['id']) ? 'checked' : ''; ?>
+                                               <?php echo !$allowRegistration ? 'disabled' : ''; ?>>
+                                        <div class="p-4 border-2 border-gray-200 rounded-lg <?php echo $allowRegistration ? 'cursor-pointer hover:border-gray-300' : 'opacity-50 cursor-not-allowed'; ?> peer-checked:border-blue-500 peer-checked:bg-blue-50 transition-all duration-200">
+                                            <div class="flex items-center justify-between mb-2">
+                                                <h4 class="font-semibold text-gray-800 dark:text-gray-200"><?php echo htmlspecialchars($plan['name'] ?? 'Unnamed Plan'); ?></h4>
+                                                <div class="text-right">
+                                                    <div class="text-2xl font-bold text-blue-600">
+                                                        <?php
+                                                        $displayCurrency = function_exists('getDisplayCurrency') ? getDisplayCurrency($plan['currency'] ?? null) : ($plan['currency'] ?? 'SAR');
+                                                        echo $plan['price'] > 0 ? formatCurrency($plan['price'], $displayCurrency) : 'FREE';
+                                                        ?>
+                                                    </div>
+                                                    <div class="text-sm text-gray-500 dark:text-gray-400">
+                                                        <?php echo $plan['duration_days'] == 365 ? 'per year' : ($plan['duration_days'] == 30 ? 'per month' : 'for ' . $plan['duration_days'] . ' days'); ?>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <p class="text-sm text-gray-600 dark:text-gray-400 mb-2"><?php echo htmlspecialchars($plan['description']); ?></p>
+                                            <div class="text-xs text-gray-500 dark:text-gray-400">
+                                                <strong>Features:</strong> <?php echo isset($plan['max_courses']) && $plan['max_courses'] !== null ? ((int) $plan['max_courses'] < 0 ? 'Unlimited enrollments' : ((int) $plan['max_courses'] === 0 ? 'No new enrollments' : 'Enroll in up to ' . (int) $plan['max_courses'] . ' courses')) : 'Full access'; ?>
+                                                <?php if ($plan['price'] > 0 && !$hasPaymentMethods): ?>
+                                                    <br><span class="text-orange-600 font-medium">Paid checkout unavailable unless a full discount code is applied</span>
+                                                <?php endif; ?>
+                                            </div>
+                                        </div>
+                                    </label>
+                                <?php endforeach; ?>
+                            </div>
+
+                            <?php if (!$subscriptionRequiredForRegistration): ?>
+                                <p class="mt-3 text-sm text-gray-500 dark:text-gray-400">
+                                    Selecting a plan is optional. You can register first and subscribe later.
+                                </p>
+                            <?php endif; ?>
+
+                            <?php if (!$hasPaymentMethods): ?>
+                                <div class="mt-4 p-4 bg-orange-50 border border-orange-200 rounded-lg">
+                                    <div class="flex items-start">
+                                        <i class="fas fa-info-circle text-orange-500 mt-0.5 mr-3"></i>
+                                        <div>
+                                            <h4 class="text-sm font-medium text-orange-800">Payment System Unavailable</h4>
+                                            <p class="text-sm text-orange-700 mt-1">
+                                                No live payment methods are currently configured. Users can continue with free plans or with a valid full discount code that reduces the price to zero.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
                         <?php endif; ?>
                     </div>
                 <?php else: ?>
                     <!-- Hidden input for subscription plan when system is disabled (defaults to 0) -->
                     <input type="hidden" name="subscription_plan" value="0">
+                <?php endif; ?>
+
+                <?php if ($subscriptionSystemEnabled && !empty($plans)): ?>
+                    <div class="mb-6">
+                        <label for="promotion_code" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Discount or Free Code</label>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <div class="relative flex-1">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fas fa-ticket-alt text-gray-400"></i>
+                                </div>
+                                <input
+                                    type="text"
+                                    id="promotion_code"
+                                    name="promotion_code"
+                                    class="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400 <?php echo !$allowRegistration ? 'opacity-50 cursor-not-allowed' : ''; ?>"
+                                    placeholder="Enter code if you have one"
+                                    value="<?php echo isset($_POST['promotion_code']) ? htmlspecialchars($_POST['promotion_code']) : ''; ?>"
+                                    <?php echo !$allowRegistration ? 'disabled' : ''; ?>
+                                >
+                            </div>
+                            <button
+                                type="button"
+                                id="apply-promotion-button"
+                                class="shrink-0 px-4 py-3 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-lg transition disabled:opacity-60 disabled:cursor-not-allowed"
+                                <?php echo !$allowRegistration ? 'disabled' : ''; ?>
+                            >
+                                Apply Code
+                            </button>
+                        </div>
+                        <div id="promotion-feedback" class="hidden mt-3 rounded-lg border px-4 py-3 text-sm"></div>
+                        <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                            Select your plan first, then use Apply Code to check it immediately. Final validation still happens securely when you submit registration.
+                        </p>
+                    </div>
                 <?php endif; ?>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
@@ -312,21 +393,138 @@ require_once __DIR__ . '/../includes/controllers/register_controller.php';
             </div>
         <?php endif; ?>
     </div>
+</div>
 </body>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            // Theme Toggle Logic
-            const themeBtn = document.getElementById('theme-toggle');
-            themeBtn?.addEventListener('click', () => {
-                if (window.EduTheme && typeof window.EduTheme.toggle === 'function') {
-                    window.EduTheme.toggle(true);
+            try {
+                const themeBtn = document.getElementById('theme-toggle');
+                themeBtn?.addEventListener('click', () => {
+                    if (window.EduTheme && typeof window.EduTheme.toggle === 'function') {
+                        window.EduTheme.toggle(true);
+                    }
+                });
+
+                if (window.EduTheme) {
+                    if (typeof window.EduTheme.init === 'function') {
+                        window.EduTheme.init();
+                    } else if (typeof window.EduTheme.ensureBodySync === 'function') {
+                        window.EduTheme.ensureBodySync();
+                    }
+                }
+            } catch (error) {
+                console.warn('Theme initialization skipped:', error);
+            }
+
+            const promotionInput = document.getElementById('promotion_code');
+            const promotionButton = document.getElementById('apply-promotion-button');
+            const promotionFeedback = document.getElementById('promotion-feedback');
+            const csrfInput = document.querySelector('input[name="csrf_token"]');
+            const emailInput = document.getElementById('email');
+            const planInputs = Array.from(document.querySelectorAll('input[name="subscription_plan"]'));
+
+            function getSelectedPlanId() {
+                const checkedPlan = planInputs.find((input) => input.checked);
+                if (checkedPlan) {
+                    return checkedPlan.value;
+                }
+                const hiddenPlan = document.querySelector('input[name="subscription_plan"][type="hidden"]');
+                return hiddenPlan ? hiddenPlan.value : '';
+            }
+
+            function renderPromotionFeedback(type, message) {
+                if (!promotionFeedback) return;
+                promotionFeedback.classList.remove('hidden', 'border-emerald-200', 'bg-emerald-50', 'text-emerald-800', 'border-red-200', 'bg-red-50', 'text-red-700', 'border-blue-200', 'bg-blue-50', 'text-blue-800');
+                if (type === 'success') {
+                    promotionFeedback.classList.add('border-emerald-200', 'bg-emerald-50', 'text-emerald-800');
+                } else if (type === 'error') {
+                    promotionFeedback.classList.add('border-red-200', 'bg-red-50', 'text-red-700');
+                } else {
+                    promotionFeedback.classList.add('border-blue-200', 'bg-blue-50', 'text-blue-800');
+                }
+                promotionFeedback.innerHTML = message;
+                promotionFeedback.classList.remove('hidden');
+            }
+
+            function clearPromotionFeedback() {
+                if (!promotionFeedback) return;
+                promotionFeedback.classList.add('hidden');
+                promotionFeedback.innerHTML = '';
+            }
+
+            planInputs.forEach((input) => {
+                input.addEventListener('change', clearPromotionFeedback);
+            });
+            promotionInput?.addEventListener('input', clearPromotionFeedback);
+            emailInput?.addEventListener('input', clearPromotionFeedback);
+
+            promotionButton?.addEventListener('click', async function () {
+                const code = promotionInput?.value.trim() || '';
+                const planId = getSelectedPlanId();
+                const csrfToken = csrfInput?.value || '';
+                const email = emailInput?.value.trim() || '';
+
+                if (!planId) {
+                    renderPromotionFeedback('error', 'Select a subscription plan before applying a code.');
+                    return;
+                }
+
+                if (!code) {
+                    renderPromotionFeedback('error', 'Enter a discount code first.');
+                    return;
+                }
+
+                promotionButton.disabled = true;
+                const originalLabel = promotionButton.textContent;
+                promotionButton.textContent = 'Checking...';
+
+                try {
+                    const response = await fetch('validate_promotion_code.php', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: new URLSearchParams({
+                            csrf_token: csrfToken,
+                            promotion_code: code,
+                            plan_id: planId,
+                            email: email
+                        }).toString()
+                    });
+
+                    const payload = await response.json().catch(() => ({ success: false, error: 'Invalid server response.' }));
+                    if (!payload.success) {
+                        renderPromotionFeedback('error', payload.error || 'This code could not be applied.');
+                        return;
+                    }
+
+                    const data = payload.data || {};
+                    const details = [
+                        `<div class="font-semibold">${data.message || 'Code applied successfully.'}</div>`,
+                        `<div class="mt-2">Original: <strong>${data.original_amount_formatted || ''}</strong></div>`,
+                        `<div>Discount: <strong>-${data.discount_amount_formatted || ''}</strong></div>`,
+                        `<div>New total: <strong>${data.final_amount_formatted || ''}</strong></div>`
+                    ];
+
+                    if (data.is_free) {
+                        details.push('<div class="mt-2 text-emerald-700 font-medium">This code makes the registration free. Payment will be skipped after email verification.</div>');
+                    }
+
+                    renderPromotionFeedback('success', details.join(''));
+                } catch (error) {
+                    renderPromotionFeedback('error', 'Could not check the code right now. Please try again.');
+                } finally {
+                    promotionButton.disabled = false;
+                    promotionButton.textContent = originalLabel;
                 }
             });
-            
-            // Initialize theme
-            if (window.EduTheme) {
-                window.EduTheme.init();
-            }
         });
     </script>
+    <script>
+        window.EduAnnouncementsConfig = {
+            endpoint: '../public_announcements.php'
+        };
+    </script>
+    <script src="../assets/js/public-announcements.js"></script>
 </html>

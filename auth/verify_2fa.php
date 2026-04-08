@@ -90,8 +90,17 @@ $csrfToken = $_SESSION['csrf_token'];
 $error = '';
 $success = '';
 
+// Ignore legacy resend links so refreshes cannot trigger a state change.
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && isset($_GET['resend'])) {
+    header('Location: verify_2fa.php');
+    exit;
+}
+
 // ── Handle Resend ──
-if (isset($_GET['resend']) && $_GET['resend'] === '1') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? '') === 'resend_code')) {
+    if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
+        $error = 'Security check failed. Please refresh and try again.';
+    } else {
     // Rate-limit resends
     require_once __DIR__ . '/../includes/security.php';
     $resendKey = "2fa_resend_{$pendingUserId}";
@@ -114,11 +123,12 @@ if (isset($_GET['resend']) && $_GET['resend'] === '1') {
             $error = 'User not found.';
         }
     }
-    // Remove ?resend=1 from URL to prevent re-triggering on refresh
+    // Redirect after resend to prevent accidental duplicate submissions on refresh
     if (empty($error)) {
         $_SESSION['2fa_resend_success'] = $success;
         header('Location: verify_2fa.php');
         exit;
+    }
     }
 }
 
@@ -129,7 +139,7 @@ if (isset($_SESSION['2fa_resend_success'])) {
 }
 
 // ── Handle Form Submission ──
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? 'verify_code') !== 'resend_code')) {
     // CSRF validation
     if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
         $error = 'Security check failed. Please refresh and try again.';
@@ -328,7 +338,9 @@ try {
             <i class="fas fa-moon block dark:hidden text-slate-600 text-lg"></i>
         </button>
     </div>
-    <div class="verify-card rounded-2xl shadow-xl w-full max-w-md p-8">
+    <div class="w-full max-w-md flex flex-col gap-4">
+        <div data-announcement-slot="auth_banner" data-announcement-limit="2"></div>
+        <div class="verify-card rounded-2xl shadow-xl w-full max-w-md p-8">
         <!-- Header -->
         <div class="text-center mb-8">
             <div
@@ -368,7 +380,7 @@ try {
                 <i class="fas fa-exclamation-triangle mr-2 mt-0.5 flex-shrink-0"></i>
                 <span>
                     The verification email could not be delivered. Click
-                    <a href="?resend=1" class="font-semibold underline hover:text-amber-900">Resend Code</a>
+                    <button form="twoFactorResendForm" type="submit" class="font-semibold underline hover:text-amber-900">Resend Code</button>
                     to try again.
                 </span>
             </div>
@@ -376,6 +388,7 @@ try {
 
         <!-- Verification Form -->
         <form method="POST" autocomplete="off" id="verifyForm">
+            <input type="hidden" name="action" value="verify_code">
             <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
             <div class="mb-6">
                 <label for="verification_code"
@@ -400,18 +413,22 @@ try {
 
         <!-- Actions -->
         <div class="mt-6 text-center space-y-3">
-            <p class="text-sm text-gray-600 dark:text-gray-400">
-                Didn't receive the code?
-                <a href="?resend=1"
-                    class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium">Resend
-                    Code</a>
-            </p>
+            <form method="POST" id="twoFactorResendForm" class="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                <input type="hidden" name="action" value="resend_code">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
+                <span>Didn't receive the code?</span>
+                <button type="submit"
+                    class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium">
+                    Resend Code
+                </button>
+            </form>
             <p class="text-sm text-gray-500 dark:text-gray-400">
                 <a href="login.php"
                     class="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300">
                     <i class="fas fa-arrow-left mr-1"></i>Back to Login
                 </a>
             </p>
+        </div>
         </div>
     </div>
 
@@ -448,11 +465,19 @@ try {
             });
 
             // Initialize theme
-            if (window.EduTheme) {
+            if (window.EduTheme && typeof window.EduTheme.init === 'function') {
                 window.EduTheme.init();
+            } else if (window.EduTheme && typeof window.EduTheme.ensureBodySync === 'function') {
+                window.EduTheme.ensureBodySync();
             }
         });
     </script>
+    <script>
+        window.EduAnnouncementsConfig = {
+            endpoint: '../public_announcements.php'
+        };
+    </script>
+    <script src="../assets/js/public-announcements.js"></script>
 </body>
 
 </html>

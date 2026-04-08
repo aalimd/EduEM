@@ -40,6 +40,8 @@ try {
     $plan = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if ($plan) {
+        $stats = function_exists('getCoursePermissionStats') ? getCoursePermissionStats($planId) : [];
+        $plan['accessible_course_count'] = (int) ($stats['accessible_courses'] ?? $stats['allowed_courses'] ?? 0);
         echo json_encode([
             'success' => true,
             'data' => $plan

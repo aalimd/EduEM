@@ -1043,7 +1043,7 @@ $courseYear = '2026';
                         <h4 class="font-bold mb-3" style="color: var(--primary);"><i class="fas fa-book-medical"></i>
                             Apply Guidelines</h4>
                         <ul class="text-sm space-y-2" style="list-style: none; padding: 0;">
-                            <li>• Follow AHA/ILCOR 2020 guidelines</li>
+                            <li>• Follow current AHA/ILCOR post-arrest updates and specialty guidance</li>
                             <li>• Implement TTM protocols</li>
                             <li>• Use seizure management algorithms</li>
                             <li>• Apply multimodal monitoring standards</li>
@@ -1172,9 +1172,9 @@ $courseYear = '2026';
                         <h4 class="font-bold mb-2" style="color: var(--secondary);">Implementation</h4>
                         <ul class="text-sm space-y-2" style="list-style: none; padding: 0;">
                             <li>• Target temperature: Use a deliberate protocol; no single low target is clearly superior</li>
-                            <li>• Duration: At least 24 hours of active temperature control if a protocol is selected</li>
+                            <li>• Duration: Maintain active temperature control for at least 36 hours if a protocol is selected</li>
                             <li>• Controlled rewarming: ≤0.5°C/hour</li>
-                            <li>• Avoid fever (>37.5°C) for 72 hours</li>
+                            <li>• Continue structured fever prevention during the early post-arrest period</li>
                         </ul>
                     </div>
                 </div>
@@ -1615,9 +1615,9 @@ $courseYear = '2026';
                     <div class="card" style="border-left: 4px solid var(--danger);">
                         <h4 class="font-bold mb-2" style="color: var(--danger);">Criteria for Consideration</h4>
                         <ul class="text-sm space-y-2" style="list-style: none; padding: 0;">
-                            <li>• No meaningful neurological recovery by day 3</li>
-                            <li>• Persistent coma despite sedation hold</li>
-                            <li>• Multiple poor prognostic indicators</li>
+                            <li>• Persistent coma after confounders such as sedation, paralysis, and metabolic derangement are addressed</li>
+                            <li>• Multimodal poor prognostic indicators rather than any single sign</li>
+                            <li>• Timing delayed until recommended post-arrest prognostication windows are reached</li>
                             <li>• Patient/family wishes documented</li>
                         </ul>
                     </div>
@@ -1670,8 +1670,8 @@ $courseYear = '2026';
                         <ul class="text-sm space-y-2" style="list-style: none; padding: 0;">
                             <li>• Coma (GCS 3, no motor response)</li>
                             <li>• Absent brainstem reflexes</li>
-                            <li>• Apnea testing (PaCO2 ≥60 mmHg)</li>
-                            <li>• Two examinations 6 hours apart (adults)</li>
+                            <li>• Apnea testing to the required PaCO2 threshold per current policy</li>
+                            <li>• Number of examinations and interval vary by jurisdiction and institutional policy</li>
                         </ul>
                     </div>
                 </div>
@@ -1747,7 +1747,7 @@ $courseYear = '2026';
         <div class="container">
             <div class="header">
                 <h1><i class="fas fa-book-medical"></i> Current Guidelines</h1>
-                <p>AHA/ILCOR 2024 & Beyond</p>
+                <p>AHA/ILCOR 2025 and Current Specialty Guidance</p>
             </div>
             <div class="content">
                 <h2 class="section-title">Evidence-Based Recommendations</h2>
@@ -1756,9 +1756,9 @@ $courseYear = '2026';
                         <h4 class="font-bold mb-2" style="color: var(--primary);">TTM Updates</h4>
                         <ul class="text-sm space-y-2" style="list-style: none; padding: 0;">
                             <li>• No single target such as 33°C or 36°C is clearly superior for all patients</li>
-                            <li>• Prevent fever for at least 72 hours</li>
+                            <li>• Maintain active temperature control for at least 36 hours, then continue fever prevention</li>
                             <li>• Individualize based on patient factors</li>
-                            <li>• Consider prehospital cooling initiation</li>
+                            <li>• Avoid routine rapid cold-fluid prehospital cooling</li>
                         </ul>
                     </div>
                     <div class="card" style="border-left: 4px solid var(--secondary);">
@@ -1773,8 +1773,8 @@ $courseYear = '2026';
                 </div>
                 <div class="highlight-box success">
                     <h4 class="font-bold"><i class="fas fa-star"></i> Key Changes</h4>
-                    <p class="text-sm">2020 guidelines emphasize preventing fever over specific temperature targets.
-                        Earlier identification of patients unlikely to benefit from aggressive care is recommended.</p>
+                    <p class="text-sm">Current guidance emphasizes deliberate temperature control, aggressive fever
+                        prevention, delayed multimodal prognostication, and avoidance of self-fulfilling early WLST decisions.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1833,7 +1833,7 @@ $courseYear = '2026';
                     </div>
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 1)">
                         <div class="option-letter">B</div>
-                        <div class="option-text">24 hours minimum</div>
+                        <div class="option-text">36 hours minimum</div>
                     </div>
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 1)">
                         <div class="option-letter">C</div>
@@ -1847,7 +1847,7 @@ $courseYear = '2026';
                 <div id="quizExplanation1" class="quiz-explanation" style="display: none;">
                     <div class="explanation-content">
                         <h4><i class="fas fa-check-circle"></i> Correct Answer: B</h4>
-                    <p>Current guidance supports at least 24 hours of active temperature control when a protocol is used,
+                    <p>Current guidance supports at least 36 hours of active temperature control when a protocol is used,
                             followed by continued fever prevention during the early post-arrest period.</p>
                     </div>
                 </div>
@@ -1941,8 +1941,8 @@ $courseYear = '2026';
                 <div id="quizExplanation3" class="quiz-explanation" style="display: none;">
                     <div class="explanation-content">
                         <h4><i class="fas fa-check-circle"></i> Correct Answer: C</h4>
-                        <p>Bilateral absent N20 SSEP waveforms at 72 hours have nearly 100% specificity for poor
-                            neurological outcome and are considered the most reliable predictor.</p>
+                        <p>Bilateral absent N20 SSEP waveforms at 72 hours have extremely high specificity for poor
+                            neurological outcome, but they should still be interpreted within a multimodal prognostication strategy.</p>
                     </div>
                 </div>
                 <div class="nav-buttons">
@@ -2036,8 +2036,8 @@ $courseYear = '2026';
                     <div class="explanation-content">
                         <h4><i class="fas fa-check-circle"></i> Correct Answer: C</h4>
                         <p>NSE >60 ng/mL measured 48-72 hours post-arrest has high specificity (>90%) for poor
-                            neurological outcome and should prompt consideration of withdrawal of life-sustaining
-                            therapy.</p>
+                            neurological outcome, but it should support a multimodal prognostic discussion rather than
+                            drive withdrawal decisions by itself.</p>
                     </div>
                 </div>
                 <div class="nav-buttons">
@@ -2097,9 +2097,9 @@ $courseYear = '2026';
                     <button class="btn" data-on-click="handleCourseCompletion()">Complete Course</button>
                 </div>
                 <div class="text-center mt-8 text-sm text-gray-500">
-                    <p>Based on AHA/ILCOR 2021 guidelines, NCS recommendations, and current evidence in neurocritical
+                    <p>Based on current AHA/ILCOR post-cardiac-arrest updates, NCS recommendations, and current evidence in neurocritical
                         care.</p>
-                    <p class="mt-2"><strong>References:</strong> AHA 2021, ILCOR 2021, NCS Guidelines 2022</p>
+                    <p class="mt-2"><strong>References:</strong> AHA/ILCOR post-arrest updates, NCS guidance, and current neurocritical care literature</p>
                 </div>
                                 <div class="card mt-4">
                     <h4 class="font-bold mb-3"><i class="fas fa-diagram-project"></i> Clinical algorithm table</h4>
@@ -2156,9 +2156,9 @@ $courseYear = '2026';
         const questions = [
             {
                 question: "According to current post-cardiac arrest temperature-control guidance, what is the minimum duration commonly used when a protocol is selected?",
-                options: ["12 hours minimum", "24 hours minimum", "48 hours minimum", "72 hours minimum"],
+                options: ["12 hours minimum", "36 hours minimum", "48 hours minimum", "72 hours minimum"],
                 correct: 1,
-                explanation: "Current guidance commonly uses at least 24 hours of active temperature control when a protocol is selected, followed by ongoing fever prevention during the early post-arrest period."
+                explanation: "Current guidance commonly uses at least 36 hours of active temperature control when a protocol is selected, followed by ongoing fever prevention during the early post-arrest period."
             },
             {
                 question: "What percentage of comatose post-cardiac arrest patients have electrographic seizures detectable only by EEG?",
@@ -2170,7 +2170,7 @@ $courseYear = '2026';
                 question: "Which prognostic indicator has the highest specificity for poor neurological outcome when present 72 hours after cardiac arrest?",
                 options: ["Absent pupillary light reflexes", "Absent corneal reflexes", "Absent N20 SSEP waveforms", "Burst suppression on EEG"],
                 correct: 2,
-                explanation: "Bilateral absent N20 SSEP waveforms at 72 hours have nearly 100% specificity for poor neurological outcome and are considered the most reliable predictor."
+                explanation: "Bilateral absent N20 SSEP waveforms at 72 hours have extremely high specificity for poor neurological outcome, but they should still be interpreted within a multimodal prognostication strategy."
             },
             {
                 question: "What is the target cerebral perfusion pressure (CPP) range for most post-cardiac arrest patients with intracranial hypertension?",
@@ -2182,7 +2182,7 @@ $courseYear = '2026';
                 question: "At what NSE level does the test have high specificity (>90%) for predicting poor neurological outcome?",
                 options: ["> 20 ng/mL", "> 33 ng/mL", "> 60 ng/mL", "> 100 ng/mL"],
                 correct: 2,
-                explanation: "NSE >60 ng/mL measured 48-72 hours post-arrest has high specificity (>90%) for poor neurological outcome and should prompt consideration of withdrawal of life-sustaining therapy."
+                explanation: "NSE >60 ng/mL measured 48-72 hours post-arrest has high specificity (>90%) for poor neurological outcome, but it should support a multimodal prognostic discussion rather than drive withdrawal decisions by itself."
             }
         ];
 

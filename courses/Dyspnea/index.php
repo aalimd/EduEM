@@ -1575,7 +1575,7 @@ $courseYear = '2026';
                         <div
                             style="background: var(--light); padding: 1rem; border-radius: 0.5rem; border: 2px solid #bae6fd;">
                             <h4 style="font-weight: bold; color: #0284c7; font-size: 0.875rem;">Step 1: Oxygen</h4>
-                            <p style="color: #0284c7; font-size: 0.75rem; margin: 0;">Maintain SpO2 >94%</p>
+                            <p style="color: #0284c7; font-size: 0.75rem; margin: 0;">Titrate oxygen only if hypoxemic or in distress; avoid unnecessary hyperoxia</p>
                         </div>
                         <div
                             style="background: var(--light); padding: 1rem; border-radius: 0.5rem; border: 2px solid #bae6fd;">
@@ -1686,7 +1686,7 @@ $courseYear = '2026';
                                 <h4 style="font-weight: bold; color: #ea580c; margin-bottom: 0.5rem;">Worsening
                                     symptoms, ED visit</h4>
                                 <ul style="color: #ea580c; font-size: 0.875rem; list-style: none; padding: 0;">
-                                    <li style="margin-bottom: 0.25rem;">• Supplemental oxygen</li>
+                                    <li style="margin-bottom: 0.25rem;">• Controlled oxygen targeting SpO2 88-92%</li>
                                     <li style="margin-bottom: 0.25rem;">• Systemic corticosteroids</li>
                                     <li>• Antibiotics if infection suspected</li>
                                 </ul>
@@ -1737,8 +1737,8 @@ $courseYear = '2026';
                         </div>
                         <div
                             style="background: var(--light); padding: 1rem; border-radius: 0.5rem; border: 2px solid #dcfce7;">
-                            <h4 style="font-weight: bold; color: #16a34a; font-size: 0.875rem;">Magnesium</h4>
-                            <p style="color: #16a34a; font-size: 0.75rem; margin: 0;">IV for severe bronchospasm</p>
+                            <h4 style="font-weight: bold; color: #16a34a; font-size: 0.875rem;">Ventilatory Support</h4>
+                            <p style="color: #16a34a; font-size: 0.75rem; margin: 0;">Use NIV early for hypercapnic respiratory failure</p>
                         </div>
                     </div>
                 </div>
@@ -1789,7 +1789,7 @@ $courseYear = '2026';
                 <p>Acute Severe Asthma Management</p>
             </div>
             <div class="content">
-                <h2 class="section-title">GINA Guidelines 2024: Severity Assessment</h2>
+                <h2 class="section-title">GINA-Based Asthma Severity Assessment</h2>
                 <p style="text-align: center; color: #0284c7; font-size: 1.1rem; margin-bottom: 2rem;">Life-threatening
                     features require immediate intervention</p>
 
@@ -1875,7 +1875,7 @@ $courseYear = '2026';
                 <p>Diagnosis and CURB-65 Assessment</p>
             </div>
             <div class="content">
-                <h2 class="section-title">CAP Management: IDSA/ATS Guidelines 2024</h2>
+                <h2 class="section-title">CAP Management: ATS/IDSA Guideline-Based Approach</h2>
                 <div
                     style="background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(22, 163, 74, 0.2)); padding: 1.5rem; border-radius: 1rem; border: 2px solid #22c55e; margin-bottom: 1.5rem;">
                     <h3 style="font-weight: bold; color: #16a34a; margin-bottom: 0.75rem;">CURB-65 Score for Severity
@@ -2213,8 +2213,7 @@ $courseYear = '2026';
                     </div>
                     <div class="dys-card-success">
                         <h3 class="font-bold text-green-700 mb-3">Management</h3>
-                        <p class="text-green-700 m-0">High-flow O2, IV furosemide 80mg, nitroglycerin drip, consider
-                            inotropes if refractory</p>
+                        <p class="text-green-700 m-0">Supplemental oxygen or NIV if hypoxemic/distressed, IV furosemide 80mg, nitroglycerin if BP allows, consider inotropes only if refractory shock is present</p>
                     </div>
                     <div class="nav-buttons">
                         <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -2241,7 +2240,7 @@ $courseYear = '2026';
                     </div>
                     <div class="dys-card-success">
                         <h3 class="font-bold text-green-700 mb-3">Management</h3>
-                        <p class="text-green-700 m-0">Nebulized albuterol/ipratropium, prednisone 60mg PO, azithromycin,
+                        <p class="text-green-700 m-0">Nebulized albuterol/ipratropium, prednisone 40mg PO, azithromycin,
                             consider NIV if pH remains low</p>
                     </div>
                     <div class="nav-buttons">
@@ -2506,12 +2505,13 @@ $courseYear = '2026';
                     style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
                     <div
                         style="background: linear-gradient(135deg, rgba(14, 165, 233, 0.1), rgba(14, 165, 233, 0.2)); padding: 1.5rem; border-radius: 1rem; border: 2px solid #0ea5e9;">
-                        <h3 style="font-weight: bold; color: #0284c7; margin-bottom: 0.75rem;">Major Guidelines</h3>
+                        <h3 style="font-weight: bold; color: #0284c7; margin-bottom: 0.75rem;">Major Guidance (2026 review)</h3>
                         <ul style="color: #0284c7; list-style: none; padding: 0; font-size: 0.9rem;">
-                            <li style="margin-bottom: 0.25rem;">• AHA/ACC HF Guidelines 2022</li>
-                            <li style="margin-bottom: 0.25rem;">• GOLD COPD Guidelines 2024</li>
-                            <li style="margin-bottom: 0.25rem;">• GINA Asthma Guidelines 2024</li>
-                            <li>• IDSA/ATS CAP Guidelines 2019</li>
+                            <li style="margin-bottom: 0.25rem;">• 2022 AHA/ACC/HFSA heart failure guideline</li>
+                            <li style="margin-bottom: 0.25rem;">• GOLD COPD Strategy Report 2026</li>
+                            <li style="margin-bottom: 0.25rem;">• GINA 2025 Global Strategy for Asthma Management and Prevention</li>
+                            <li>• ATS/IDSA adult community-acquired pneumonia guideline (2019; still current)</li>
+                            <li>• 2026 AHA/ACC acute pulmonary embolism guideline</li>
                         </ul>
                     </div>
                     <div

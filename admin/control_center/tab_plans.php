@@ -75,6 +75,31 @@ if (!in_array($currencyDisplayMode, ['system', 'plan'], true)) {
     $currencyDisplayMode = 'system';
 }
 $providerOptions = ['stripe', 'paypal', 'bank_transfer', 'cash', 'other'];
+$planAccessibleCounts = [];
+if (method_exists($service, 'getCourseMatrixStats')) {
+    foreach ($plans as $planRow) {
+        $planRowId = (int) ($planRow['id'] ?? 0);
+        if ($planRowId <= 0) {
+            continue;
+        }
+        $stats = $service->getCourseMatrixStats($planRowId);
+        $planAccessibleCounts[$planRowId] = (int) ($stats['accessible_courses'] ?? $stats['allowed_courses'] ?? 0);
+    }
+}
+
+if (!function_exists('ccPlanEnrollmentLimitLabel')) {
+    function ccPlanEnrollmentLimitLabel($maxCourses)
+    {
+        $maxCourses = (int) $maxCourses;
+        if ($maxCourses < 0) {
+            return 'Unlimited enrollments';
+        }
+        if ($maxCourses === 0) {
+            return 'No new enrollments';
+        }
+        return 'Enroll in up to ' . $maxCourses . ' course' . ($maxCourses === 1 ? '' : 's');
+    }
+}
 ?>
 
 <div class="flex items-center justify-between gap-3 mb-4">
@@ -116,7 +141,7 @@ $providerOptions = ['stripe', 'paypal', 'bank_transfer', 'cash', 'other'];
         <button type="submit" class="inline-flex items-center justify-center gap-2 bg-slate-900 text-white rounded px-3 py-2 text-sm font-semibold md:col-span-1">
             <i class="fas fa-plus"></i>Create
         </button>
-        <div class="text-xs text-slate-500 md:col-span-6">Use <code>-1</code> for unlimited courses, or <code>0+</code> for explicit enrollment limits.</div>
+        <div class="text-xs text-slate-500 md:col-span-6">Use <code>-1</code> for unlimited enrollments, or <code>0+</code> for explicit enrollment limits. Accessible course count is calculated automatically from Course Access Management.</div>
     </form>
 </section>
 
@@ -212,8 +237,8 @@ $providerOptions = ['stripe', 'paypal', 'bank_transfer', 'cash', 'other'];
                 <option value="<?php echo cc_h($currencyCode); ?>"><?php echo cc_h($currencyCode); ?></option>
             <?php endforeach; ?>
         </select>
-        <input type="number" step="0.0001" min="0" name="bulk_conversion_rate" class="border border-slate-300 rounded px-3 py-2 text-sm" placeholder="Optional conversion rate">
-        <div class="text-xs text-slate-500 flex items-center">Leave conversion rate empty to only switch currency codes.</div>
+        <input type="number" step="0.0001" min="0.0001" name="bulk_conversion_rate" class="border border-slate-300 rounded px-3 py-2 text-sm" placeholder="Required conversion rate">
+        <div class="text-xs text-slate-500 flex items-center">Provide the exact conversion rate before changing plan currencies.</div>
         <button type="submit" class="cc-link">Update Plan Prices</button>
     </form>
 </section>
@@ -257,7 +282,8 @@ $providerOptions = ['stripe', 'paypal', 'bank_transfer', 'cash', 'other'];
                     <th>Level</th>
                     <th>Price</th>
                     <th>Duration</th>
-                    <th>Max Courses</th>
+                    <th>Accessible Courses</th>
+                    <th>Enrollment Limit</th>
                     <th>Active Students</th>
                     <th>Status</th>
                     <th>Window</th>
@@ -270,6 +296,7 @@ $providerOptions = ['stripe', 'paypal', 'bank_transfer', 'cash', 'other'];
                     $isActive = (int) ($plan['is_active'] ?? 0) === 1;
                     $maxCourses = (int) ($plan['max_courses'] ?? -1);
                     $planId = (int) ($plan['id'] ?? 0);
+                    $accessibleCourses = (int) ($planAccessibleCounts[$planId] ?? 0);
                     $formId = 'plan-update-' . $planId;
                     $expectedUpdatedAt = (string) ($plan['updated_at'] ?? '');
                     ?>
@@ -316,17 +343,15 @@ $providerOptions = ['stripe', 'paypal', 'bank_transfer', 'cash', 'other'];
                                 class="border border-slate-300 rounded px-2 py-1 text-xs w-16">
                         </td>
                         <td>
+                            <div class="text-xs font-semibold text-slate-900"><?php echo $accessibleCourses; ?></div>
+                            <div class="text-[10px] text-slate-400 mt-1">Auto from course access</div>
+                        </td>
+                        <td>
                             <input type="number" min="-1" name="max_courses" form="<?php echo cc_h($formId); ?>"
                                 value="<?php echo (int) ($plan['max_courses'] ?? -1); ?>"
                                 class="border border-slate-300 rounded px-2 py-1 text-xs w-16">
                             <div class="text-[10px] text-slate-400 mt-1">
-                                <?php if ($maxCourses === -1): ?>
-                                    Unlimited
-                                <?php elseif ($maxCourses === 0): ?>
-                                    No new enrollments
-                                <?php else: ?>
-                                    Limited
-                                <?php endif; ?>
+                                <?php echo cc_h(ccPlanEnrollmentLimitLabel($maxCourses)); ?>
                             </div>
                         </td>
                         <td><?php echo (int) ($plan['active_subscribers'] ?? 0); ?></td>

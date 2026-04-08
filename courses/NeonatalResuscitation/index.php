@@ -18,7 +18,7 @@ header('Content-Security-Policy: ' . $cspHeader);
 
 // Course Info
 $courseTitle = 'Neonatal Resuscitation Program';
-$courseSubtitle = 'NRP 8th Edition - Premium Curriculum';
+$courseSubtitle = 'NRP 9th Edition - Premium Curriculum';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
 $courseYear = '2026';
@@ -407,7 +407,7 @@ $courseYear = '2026';
         <div class="container">
             <div class="header">
                 <h1 class="animate-bounce"><i class="fas fa-baby"></i> Neonatal Resuscitation</h1>
-                <p>NRP 8th Edition Specialist Course | 2026</p>
+                <p>NRP 9th Edition Specialist Course | 2026</p>
             </div>
             <div class="content">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
@@ -1122,7 +1122,7 @@ $courseYear = '2026';
                 <div
                     class="max-w-3xl mx-auto p-12 bg-slate-50 dark:bg-slate-800 rounded-3xl border-2 border-dashed border-slate-300">
                     <p class="text-xl italic leading-relaxed">
-                        NRP 8th Edition suggests that if there is no detectable heart rate after <strong>20
+                        Current NRP guidance suggests that if there is no detectable heart rate after <strong>20
                             minutes</strong> of high-quality, effective resuscitation efforts (including ventilation,
                         compressions, and medications), the team should discuss the discontinuation of efforts.
                     </p>
@@ -1227,13 +1227,10 @@ $courseYear = '2026';
                         <h3 class="font-bold text-lg text-primary mb-2"><i class="fas fa-book-medical mr-2"></i>Primary
                             Guidelines</h3>
                         <ul class="space-y-4 text-gray-700">
-                            <li><strong>American Academy of Pediatrics (AAP) and American Heart Association
-                                    (AHA):</strong> Textbook of Neonatal Resuscitation, 8th Edition (2021).</li>
-                            <li><strong>International Liaison Committee on Resuscitation (ILCOR):</strong> Neonatal Life
-                                Support 2020 International Consensus on Cardiopulmonary Resuscitation and Emergency
-                                Cardiovascular Care Science With Treatment Recommendations.</li>
-                            <li><strong>European Resuscitation Council (ERC):</strong> Guidelines 2021: Newborn
-                                resuscitation and support of transition of infants at birth.</li>
+                            <li><strong>AAP & AHA:</strong> Neonatal Resuscitation Program (NRP) 9th Edition</li>
+                            <li><strong>AAP/AHA:</strong> 2025 Neonatal Resuscitation Guidelines for CPR and ECC</li>
+                            <li><strong>ERC/RCUK:</strong> Newborn resuscitation guidance 2025</li>
+                            <li><strong>ILCOR/AAP:</strong> Updated cord management, oxygenation, and epinephrine dosing</li>
                         </ul>
                     </div>
                 </div>
@@ -1312,7 +1309,7 @@ $courseYear = '2026';
                     <div class="absolute -top-10 -right-10 w-40 h-40 bg-white opacity-10 rounded-full"></div>
                     <i class="fas fa-certificate text-8xl mb-6"></i>
                     <h2 class="text-4xl font-bold mb-4">Certification Accomplished</h2>
-                    <p class="text-xl mb-12">You are now proficient in the NRP 8th Edition core algorithms.</p>
+                    <p class="text-xl mb-12">You are now proficient in the NRP 9th Edition core algorithms.</p>
                     <button
                         class="bg-white text-blue-600 font-black px-12 py-5 rounded-2xl text-2xl hover:bg-gray-100 transition"
                         data-on-click="handleCourseCompletion()">FINISH MISSION</button>

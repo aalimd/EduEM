@@ -1411,17 +1411,17 @@ $courseYear = '2026';
                     <h2 class="text-3xl font-black mb-4 text-primary">Mastery Certified</h2>
                     <p class="text-gray-600 dark:text-gray-300 mb-8 leading-relaxed">
                         You have successfully navigated the complexities of ED Procedural Sedation.
-                        Your practice is now aligned with current ACEP and ASA safety standards.
+                        Your practice is now aligned with current ACEP and ASA safety standards for ED procedural sedation.
                     </p>
 
                     <div class="text-left bg-dark/5 dark:bg-white/5 p-6 rounded-2xl border border-primary/10">
                         <h4 class="text-xs uppercase tracking-widest text-primary font-bold mb-4"><i
                                 class="fas fa-book-open mr-2"></i> Clinical References</h4>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-[10px] font-mono opacity-80">
-                            <p>• ACEP Policy: Procedural Sedation in the ED (2018)</p>
-                            <p>• ASA: Practice Guidelines for Moderate Sedation (2020)</p>
-                            <p>• Annals of EM: Green et al. Ketamine Safety Profile</p>
-                            <p>• JEM: Capnography vs. Pulse Oximetry in PSA</p>
+                            <p>• ACEP Clinical Policy: Procedural Sedation and Analgesia in the Emergency Department</p>
+                            <p>• ACEP/ENA policy statement: Procedural Sedation in the Emergency Department (reaffirmed 2023)</p>
+                            <p>• ASA Practice Guidelines for Moderate Procedural Sedation and Analgesia (2018)</p>
+                            <p>• Current ketamine safety data, capnography, and airway management recommendations</p>
                         </div>
                     </div>
                 </div>

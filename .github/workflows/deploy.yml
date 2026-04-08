@@ -23,6 +23,7 @@ jobs:
           port: 21
           security: loose
           timeout: 536870912
+
           exclude: |
             **/.git*
             **/.git*/**

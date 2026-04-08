@@ -952,8 +952,9 @@ $courseYear = '2026';
                     <div class="bg-green-50 p-4 rounded-lg">
                         <h3 class="font-bold text-green-800 mb-2">Treatment</h3>
                         <ol class="text-green-700 space-y-1 text-sm">
-                            <li>1. <strong>Needle Decompression:</strong> 14-16G needle, 2nd intercostal space,
-                                midclavicular line</li>
+                            <li>1. <strong>Needle Decompression:</strong> 14-16G needle, often at the 4th-5th
+                                intercostal space in the anterior or mid-axillary line; some systems still use the 2nd
+                                intercostal space midclavicular site</li>
                             <li>2. <strong>Chest Tube:</strong> 4th-5th intercostal space, anterior axillary line</li>
                             <li>3. <strong>Monitor:</strong> Continuous reassessment</li>
                         </ol>
@@ -1070,8 +1071,9 @@ $courseYear = '2026';
                     </table>
                 </div>
                 <div class="info-box">
-                    <p class="text-blue-800"><strong>Management:</strong> Class III and IV require immediate blood
-                        transfusion. Start with O-negative or type-specific blood.</p>
+                    <p class="text-blue-800"><strong>Management:</strong> Class III and IV hemorrhagic shock require
+                        early blood product resuscitation. Use uncrossmatched group O or type-specific blood according to
+                        local trauma and blood-bank protocol.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1113,8 +1115,9 @@ $courseYear = '2026';
                 </div>
                 <div class="highlight-box">
                     <h3 class="font-bold text-yellow-800 mb-2">Massive Transfusion Protocol</h3>
-                    <p class="text-yellow-700 text-sm">Activate when: &gt;4 units PRBC in 1 hour, or anticipated need,
-                        or ongoing hemorrhage.</p>
+                    <p class="text-yellow-700 text-sm">Activate when major ongoing hemorrhage is present or the patient is
+                        likely to need large-volume blood replacement, not only after a fixed number of units has already
+                        been given.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1850,8 +1853,10 @@ $courseYear = '2026';
                 <div id="quizExplanation2" class="quiz-explanation mt-6" style="display: none;">
                     <h4>Correct! Immediate needle decompression</h4>
                     <p>Tension pneumothorax is a clinical diagnosis. If suspected based on signs (respiratory distress,
-                        hypotension, tracheal deviation, decreased breath sounds), treat immediately with needle
-                        decompression at the 2nd intercostal space, midclavicular line. Do not wait for imaging.</p>
+                        hypotension, tracheal deviation, decreased breath sounds), decompress immediately. Many current
+                        trauma protocols favor the 4th or 5th intercostal space at the anterior or mid-axillary line,
+                        though the 2nd intercostal space midclavicular site is still used in some settings. Do not wait
+                        for imaging.</p>
                 </div>
                 <div class="flex justify-between mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1981,9 +1986,10 @@ $courseYear = '2026';
                 </div>
                 <div id="quizExplanation5" class="quiz-explanation mt-6" style="display: none;">
                     <h4>Correct! 80-90 mmHg</h4>
-                    <p>Permissive hypotension targets a systolic blood pressure of 80-90 mmHg until hemorrhage control
-                        is achieved. This approach prevents dislodging clots and diluting clotting factors that occur
-                        with aggressive fluid resuscitation. Once bleeding is controlled, normalize blood pressure.</p>
+                    <p>Permissive hypotension targets a systolic blood pressure of 80-90 mmHg in selected hemorrhagic
+                        shock patients without traumatic brain injury until hemorrhage control is achieved. This approach
+                        helps avoid dislodging clots and worsening dilutional coagulopathy. Once bleeding is controlled,
+                        resuscitation goals should be individualized.</p>
                 </div>
                 <div class="flex justify-between mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -2007,11 +2013,12 @@ $courseYear = '2026';
                 <h2 class="section-title">Key Guidelines and Studies</h2>
                 <div class="grid grid-cols-2 gap-6 mb-8">
                     <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-blue-800">Resuscitation Guidelines</h4>
+                        <h4 class="font-bold text-blue-800">Current Trauma Guidance (2026 review)</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• ATLS Guidelines (11th Ed)</li>
-                            <li>• PHTLS Guidelines</li>
-                            <li>• TCCC Guidelines</li>
+                            <li>• ATLS 11th Edition & Updates</li>
+                            <li>• ACS Trauma Quality Programs</li>
+                            <li>• Latest Hemorrhage Control and Massive Transfusion Protocols</li>
+                            <li>• TCCC and PHTLS Guidelines</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg">

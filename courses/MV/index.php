@@ -1991,9 +1991,9 @@ $courseYear = '2026';
                             <i class="fas fa-child" style="color: var(--primary);"></i> Pediatric Differences
                         </h3>
                         <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Tidal volume:</strong> 5-8 mL/kg (not ideal body weight)</li>
+                            <li>• <strong>Tidal volume:</strong> 5-8 mL/kg, using age/size-appropriate lung-protective targets</li>
                             <li>• <strong>Rate:</strong> Higher (20-30/min for infants)</li>
-                            <li>• <strong>ET tube:</strong> Uncuffed tubes for &lt; 8 years</li>
+                            <li>• <strong>ET tube:</strong> Cuffed tubes are commonly appropriate when correctly sized and cuff pressures are monitored</li>
                             <li>• <strong>PEEP:</strong> Start at 3-5 cmH2O</li>
                         </ul>
                     </div>
@@ -2579,7 +2579,7 @@ $courseYear = '2026';
                         <div id="quizFeedback<?php echo $q; ?>" class="quiz-feedback mt-4 mb-4" style="display: none;"></div>
                         <div id="quiz<?php echo $q; ?>-explanation" class="quiz-explanation" style="display: none;">
                             <h4><i class="fas fa-info-circle"></i> Explanation</h4>
-                            <p>Lung-protective ventilation uses 4-6 mL/kg predicted body weight (not ideal body weight) to
+                            <p>Lung-protective ventilation uses 4-6 mL/kg predicted body weight rather than actual body weight to
                                 minimize ventilator-induced lung injury. This lower tidal volume strategy has been shown to
                                 reduce mortality in ARDS patients.</p>
                         </div>
@@ -2738,8 +2738,7 @@ $courseYear = '2026';
                     <button class="btn" data-on-click="handleCourseCompletion()">Complete Course</button>
                 </div>
                 <div class="text-center mt-8 text-sm text-gray-500">
-                    <p>This course is based on current evidence-based guidelines and best practices in emergency
-                        medicine.</p>
+                    <p>This course is based on current evidence-based guidance for mechanical ventilation, ARDS management, and critical care best practices.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>

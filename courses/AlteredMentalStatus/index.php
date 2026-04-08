@@ -2055,11 +2055,11 @@ $courseYear = '2026';
                 <h2 class="section-title">Key Guidelines and Studies</h2>
                 <div class="grid grid-cols-2 gap-6 mb-8">
                     <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-blue-800">ACEP & AHA/ASA Guidelines</h4>
+                        <h4 class="font-bold text-blue-800">Current AMS Guidance (2026 review)</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• AMS Clinical Policy (2019)</li>
-                            <li>• Acute Ischemic Stroke Management</li>
-                            <li>• TPA & Thrombectomy windows</li>
+                            <li>• AHA/ASA stroke and post-arrest neurologic care guidance</li>
+                            <li>• IDSA meningitis and encephalitis guidance</li>
+                            <li>• Toxic-metabolic, delirium, and toxidrome evaluation frameworks for the ED</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg">

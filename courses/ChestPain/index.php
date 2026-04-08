@@ -1213,14 +1213,13 @@ $courseYear = '2026';
                             <li><strong>• IV access:</strong> Large bore if unstable</li>
                             <li><strong>• Pain control:</strong> Nitroglycerin when appropriate; use opioid analgesia
                                 selectively rather than routinely</li>
-                            <li><strong>• Antiplatelets:</strong> Aspirin 325mg if ACS suspected</li>
+                            <li><strong>• Antiplatelets:</strong> Chewed aspirin 162-325 mg if ACS is suspected and no contraindication exists</li>
                         </ul>
                     </div>
                 </div>
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-clock"></i> Time is Myocardium</h3>
-                    <p>Door-to-balloon time &lt;90 minutes for STEMI, door-to-needle &lt;30 minutes for fibrinolytic therapy.
-                            Every minute of delay increases mortality by 7.5% in the first hour.</p>
+                    <p>Door-to-balloon time &lt;90 minutes for STEMI and door-to-needle &lt;30 minutes for fibrinolytic therapy remain key system goals. Reperfusion delays worsen outcomes, so activation should be immediate.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1512,8 +1511,7 @@ $courseYear = '2026';
                 </div>
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-stopwatch"></i> Time Critical</h3>
-                    <p>STEMI systems of care have reduced mortality significantly. Every 30-minute delay in reperfusion
-                        increases mortality by 7.5% in the first 2 hours.</p>
+                    <p>STEMI systems of care have reduced mortality significantly. Rapid reperfusion remains critical, and unnecessary delays should be avoided at every handoff.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1744,8 +1742,7 @@ $courseYear = '2026';
                         </div>
                         <div class="bg-green-50 p-6 rounded-lg border-l-4 border-green-500">
                             <h3 class="font-bold text-lg text-green-800 mb-2">Management</h3>
-                            <p class="text-gray-700">Stabilize ABCs. Early aspirin for ACS. Heparin for PE. Surgical
-                                consult for dissection/tamponade.</p>
+                            <p class="text-gray-700">Stabilize ABCs. Give early aspirin for suspected ACS. Use anticoagulation for PE when the diagnosis is likely and bleeding risk is acceptable. Get urgent surgical or specialty escalation for dissection or tamponade.</p>
                         </div>
                     </div>
                 </div>

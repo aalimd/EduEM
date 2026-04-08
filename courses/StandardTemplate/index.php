@@ -20,6 +20,7 @@ if ($noJs) {
 $courseTitle = 'Standard Lesson Template';
 $courseSubtitle = 'Internal Authoring Scaffold for New Courses';
 $courseId = (int) ($course_id ?? 0);
+$courseRole = 'template';
 $authorName = 'AAliMD';
 $courseYear = '2026';
 $publishable = false;

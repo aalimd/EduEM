@@ -2,6 +2,9 @@
 $registrationData = $service->getRegistrationsOverview(200);
 $pendingRegistrations = $registrationData['pending_registrations'] ?? [];
 $activationQueue = $registrationData['activation_queue'] ?? [];
+$adminActivationRequired = function_exists('getSystemSetting')
+    ? (getSystemSetting('admin_activation_enabled', '1') === '1')
+    : true;
 ?>
 
 <div class="flex items-center justify-between gap-3 mb-4">
@@ -9,8 +12,14 @@ $activationQueue = $registrationData['activation_queue'] ?? [];
         <h2 class="text-lg font-bold text-slate-900">Registrations & Activation Queue</h2>
         <p class="text-sm text-slate-500">Process pending verifications and activation decisions quickly.</p>
     </div>
-    <a class="cc-link" href="user_activation.php"><i class="fas fa-arrow-up-right-from-square"></i>Open User Activation</a>
+    <a class="cc-link" href="user_activation.php"><i class="fas fa-arrow-up-right-from-square"></i>Open Legacy Activation Tools</a>
 </div>
+
+<?php if (!$adminActivationRequired): ?>
+    <div class="cc-alert mb-4">
+        Admin activation is currently disabled. Use this queue mainly for exceptions, payment-related holds, and recovery cases.
+    </div>
+<?php endif; ?>
 
 <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
     <section class="cc-overview-card p-0">
@@ -42,7 +51,12 @@ $activationQueue = $registrationData['activation_queue'] ?? [];
                                     </div>
                                     <div class="text-xs text-slate-500"><?php echo cc_h($row['email'] ?? '-'); ?></div>
                                 </td>
-                                <td><?php echo cc_h($row['plan_name'] ?? 'Not selected'); ?></td>
+                                <td>
+                                    <div><?php echo cc_h($row['plan_name'] ?? 'Not selected'); ?></div>
+                                    <?php if (!empty($row['promotion_code'])): ?>
+                                        <div class="text-xs text-emerald-700 mt-1">Code: <?php echo cc_h($row['promotion_code']); ?></div>
+                                    <?php endif; ?>
+                                </td>
                                 <td><?php echo cc_h(cc_fmt_datetime($row['verification_expires_at'] ?? null)); ?></td>
                                 <td>
                                     <form method="post" data-cc-api data-cc-reload="true"
@@ -79,24 +93,33 @@ $activationQueue = $registrationData['activation_queue'] ?? [];
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($activationQueue as $row): ?>
-                            <?php
-                            $emailVerified = (int) ($row['email_verified'] ?? 0) === 1;
-                            $adminApproved = (int) ($row['admin_approved'] ?? 0) === 1;
-                            $isActive = (int) ($row['is_active'] ?? 0) === 1;
-                            $statusLabel = $emailVerified ? 'Email OK' : 'Email Pending';
-                            $statusClass = $emailVerified ? 'cc-badge-success' : 'cc-badge-warning';
-                            if ($emailVerified && !$adminApproved) {
-                                $statusLabel = 'Admin Pending';
-                                $statusClass = 'cc-badge-warning';
-                            } elseif ($adminApproved && !$isActive) {
-                                $statusLabel = 'Activation Pending';
-                                $statusClass = 'cc-badge-warning';
-                            } elseif ($adminApproved && $isActive) {
-                                $statusLabel = 'Active';
-                                $statusClass = 'cc-badge-success';
-                            }
-                            ?>
+	                        <?php foreach ($activationQueue as $row): ?>
+	                            <?php
+	                            $emailVerified = (int) ($row['email_verified'] ?? 0) === 1;
+	                            $adminApproved = (int) ($row['admin_approved'] ?? 0) === 1;
+	                            $isActive = (int) ($row['is_active'] ?? 0) === 1;
+                                $subscriptionStatus = strtolower((string) ($row['subscription_status'] ?? 'none'));
+	                            $statusLabel = $emailVerified ? 'Email OK' : 'Email Pending';
+	                            $statusClass = $emailVerified ? 'cc-badge-success' : 'cc-badge-warning';
+                                $nextStep = 'Review and decide.';
+	                            if ($emailVerified && !$adminApproved) {
+	                                $statusLabel = 'Admin Pending';
+	                                $statusClass = 'cc-badge-warning';
+                                    $nextStep = $subscriptionStatus === 'pending'
+                                        ? 'Payment or subscription review is still blocking activation.'
+                                        : 'Approve and activate when the user details are verified.';
+	                            } elseif ($adminApproved && !$isActive) {
+	                                $statusLabel = 'Activation Pending';
+	                                $statusClass = 'cc-badge-warning';
+                                    $nextStep = 'Finish activation after checking the subscription state.';
+	                            } elseif ($adminApproved && $isActive) {
+	                                $statusLabel = 'Active';
+	                                $statusClass = 'cc-badge-success';
+                                    $nextStep = 'No action needed unless you are correcting a stuck state.';
+                                } elseif (!$emailVerified) {
+                                    $nextStep = 'Wait for verification or force-activate only for trusted exceptions.';
+	                            }
+	                            ?>
                             <tr>
                                 <td>
                                     <div class="font-semibold text-slate-900">
@@ -109,23 +132,26 @@ $activationQueue = $registrationData['activation_queue'] ?? [];
                                 </td>
                                 <td><?php echo cc_h($row['email'] ?? '-'); ?></td>
                                 <td><?php echo cc_h($row['plan_name'] ?? '-'); ?></td>
-                                <td><span class="cc-badge <?php echo $statusClass; ?>"><?php echo cc_h($statusLabel); ?></span></td>
-                                <td>
-                                    <form method="post" data-cc-api data-cc-reload="true" class="flex flex-wrap items-center gap-1">
-                                        <input type="hidden" name="action" value="registration_decision">
-                                        <input type="hidden" name="user_id" value="<?php echo (int) ($row['id'] ?? 0); ?>">
-                                        <input type="text" name="notes" placeholder="Notes" class="border border-slate-300 rounded px-2 py-1 text-xs w-28">
-                                        <select name="decision" class="border border-slate-300 rounded px-2 py-1 text-xs">
-                                            <?php if ($emailVerified): ?>
-                                                <option value="approve">Approve</option>
-                                            <?php else: ?>
-                                                <option value="force_activate">Force Activate</option>
-                                            <?php endif; ?>
-                                            <option value="reject">Reject</option>
-                                        </select>
-                                        <button type="submit" class="cc-link" data-confirm="Apply registration decision for this user?">Apply</button>
-                                    </form>
-                                </td>
+	                                <td>
+                                        <span class="cc-badge <?php echo $statusClass; ?>"><?php echo cc_h($statusLabel); ?></span>
+                                        <div class="text-xs text-slate-500 mt-1"><?php echo cc_h($nextStep); ?></div>
+                                    </td>
+	                                <td>
+	                                    <form method="post" data-cc-api data-cc-reload="true" class="flex flex-wrap items-center gap-1">
+	                                        <input type="hidden" name="action" value="registration_decision">
+	                                        <input type="hidden" name="user_id" value="<?php echo (int) ($row['id'] ?? 0); ?>">
+	                                        <input type="text" name="notes" placeholder="Reason / notes" class="border border-slate-300 rounded px-2 py-1 text-xs w-32">
+	                                        <select name="decision" class="border border-slate-300 rounded px-2 py-1 text-xs">
+	                                            <?php if ($emailVerified): ?>
+	                                                <option value="approve">Approve & activate</option>
+	                                            <?php else: ?>
+	                                                <option value="force_activate">Force verify & activate</option>
+	                                            <?php endif; ?>
+	                                            <option value="reject">Reject registration</option>
+	                                        </select>
+	                                        <button type="submit" class="cc-link" data-confirm="Apply registration decision for this user?">Apply</button>
+	                                    </form>
+	                                </td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>

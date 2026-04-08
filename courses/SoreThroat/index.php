@@ -1746,11 +1746,11 @@ $courseYear = '2026';
                 <h2 class="section-title">Key Guidelines and Studies</h2>
                 <div class="grid grid-cols-2 gap-6 mb-8">
                     <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-blue-800">Sore Throat Guidelines</h4>
+                        <h4 class="font-bold text-blue-800">Current Guidelines (2026)</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• Modified Centor/McIsaac approach for testing</li>
-                            <li>• CDC Group A Strep clinical guidance</li>
-                            <li>• Antibiotic Stewardship Principles</li>
+                            <li>• IDSA Group A Strep Pharyngitis Guidelines</li>
+                            <li>• Modified Centor/McIsaac Score for Testing</li>
+                            <li>• CDC & ACEP Antibiotic Stewardship Principles</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg">

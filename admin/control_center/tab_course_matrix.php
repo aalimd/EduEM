@@ -1,7 +1,17 @@
 <?php
-$planId = $selectedPlanId;
-if ($planId <= 0 && !empty($plansForFilter)) {
-    $planId = (int) $plansForFilter[0]['id'];
+$allPlanOptions = is_array($plansForFilter) ? $plansForFilter : [];
+$plansForFilter = array_values(array_filter($allPlanOptions, static function ($planOption) {
+    return (int) ($planOption['is_active'] ?? 0) === 1;
+}));
+$archivedPlanCount = max(0, count($allPlanOptions) - count($plansForFilter));
+
+$planId = (int) $selectedPlanId;
+$editablePlanIds = array_map(static function ($planOption) {
+    return (int) ($planOption['id'] ?? 0);
+}, $plansForFilter);
+
+if ($planId <= 0 || !in_array($planId, $editablePlanIds, true)) {
+    $planId = !empty($plansForFilter) ? (int) $plansForFilter[0]['id'] : 0;
 }
 
 $selectedPlan = null;
@@ -26,7 +36,7 @@ foreach ($plansForFilter as $planOption) {
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
             <h2 class="text-lg font-bold text-slate-900">Plan Course Matrix</h2>
-            <p class="text-sm text-slate-500">Control explicit allow/deny/inherit access for each plan and course.</p>
+            <p class="text-sm text-slate-500">Manage per-plan course overrides using the same access rules students actually receive.</p>
         </div>
         <?php if ($planId > 0): ?>
             <a class="cc-link"
@@ -53,18 +63,30 @@ foreach ($plansForFilter as $planOption) {
     </form>
 </div>
 
+<?php if ($archivedPlanCount > 0): ?>
+    <div class="cc-alert mb-4">
+        <?php echo (int) $archivedPlanCount; ?> archived or inactive plan<?php echo $archivedPlanCount === 1 ? '' : 's'; ?> hidden from editing here. Use plan management if you need to review old catalog history.
+    </div>
+<?php endif; ?>
+
 <?php if ($planId <= 0): ?>
     <div class="cc-alert">No subscription plans available.</div>
 <?php else: ?>
+    <div class="cc-overview-card mb-4">
+        <div class="text-sm text-slate-700">
+            Free courses are always included. Plan overrides only apply to paid-catalog courses, and <strong>Use default</strong> follows the same runtime access rules students actually receive.
+        </div>
+    </div>
+
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-3 mb-4">
         <form method="post" data-cc-api data-cc-reload="true" class="cc-overview-card flex flex-wrap items-center gap-2">
             <input type="hidden" name="action" value="course_permission_bulk_all">
             <input type="hidden" name="plan_id" value="<?php echo (int) $planId; ?>">
-            <span class="text-sm font-semibold text-slate-700">Apply to all courses:</span>
+            <span class="text-sm font-semibold text-slate-700">Apply to all paid-catalog courses:</span>
             <select name="access_type" class="border border-slate-300 rounded px-2 py-1 text-sm">
-                <option value="inherit">Inherit</option>
-                <option value="allow">Allow</option>
-                <option value="deny">Deny</option>
+                <option value="inherit">Use default</option>
+                <option value="allow">Include</option>
+                <option value="deny">Exclude</option>
             </select>
             <button type="submit" class="cc-link" data-confirm="Apply this access type to all courses in this plan?">Apply</button>
         </form>
@@ -96,16 +118,20 @@ foreach ($plansForFilter as $planOption) {
             <div class="cc-overview-value text-base"><?php echo cc_h($selectedPlan['name'] ?? ('#' . $planId)); ?></div>
         </div>
         <div class="cc-overview-card">
-            <div class="cc-overview-label">Allowed</div>
-            <div class="cc-overview-value"><?php echo (int) ($matrixStats['allowed_courses'] ?? 0); ?></div>
+            <div class="cc-overview-label">Accessible Now</div>
+            <div class="cc-overview-value"><?php echo (int) ($matrixStats['accessible_courses'] ?? ($matrixStats['allowed_courses'] ?? 0)); ?></div>
         </div>
         <div class="cc-overview-card">
-            <div class="cc-overview-label">Denied</div>
+            <div class="cc-overview-label">Explicit Allow</div>
+            <div class="cc-overview-value"><?php echo (int) ($matrixStats['explicit_allowed_courses'] ?? 0); ?></div>
+        </div>
+        <div class="cc-overview-card">
+            <div class="cc-overview-label">Explicit Deny</div>
             <div class="cc-overview-value"><?php echo (int) ($matrixStats['denied_courses'] ?? 0); ?></div>
         </div>
         <div class="cc-overview-card">
-            <div class="cc-overview-label">Inherited</div>
-            <div class="cc-overview-value"><?php echo (int) ($matrixStats['inherited_courses'] ?? 0); ?></div>
+            <div class="cc-overview-label">Using Default</div>
+            <div class="cc-overview-value"><?php echo (int) ($matrixStats['inherited_permissions'] ?? ($matrixStats['inherited_courses'] ?? 0)); ?></div>
         </div>
     </div>
 
@@ -118,22 +144,31 @@ foreach ($plansForFilter as $planOption) {
                     <tr>
                         <th>Course</th>
                         <th>Category</th>
-                        <th>Level</th>
-                        <th>Free</th>
-                        <th>Access Type</th>
-                        <th>Set Access</th>
+                        <th>Course Default</th>
+                        <th>Override</th>
+                        <th>Effective Access</th>
+                        <th>Set Override</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php foreach ($matrixRows as $row): ?>
                         <?php
                         $accessType = strtolower((string) ($row['access_type'] ?? 'inherit'));
+                        $supportsOverrides = (int) ($row['supports_plan_overrides'] ?? 1) === 1;
+                        $effectiveAccess = (int) ($row['effective_access'] ?? 0) === 1;
+                        $effectiveReason = trim((string) ($row['effective_reason'] ?? ''));
                         $badgeClass = 'cc-badge-muted';
                         if ($accessType === 'allow') {
                             $badgeClass = 'cc-badge-success';
                         } elseif ($accessType === 'deny') {
                             $badgeClass = 'cc-badge-danger';
                         }
+
+                        $defaultLabel = ((int) ($row['is_free'] ?? 0) === 1 || strtolower((string) ($row['subscription_level'] ?? '')) === 'free')
+                            ? 'Free'
+                            : (strtolower((string) ($row['subscription_level'] ?? '')) === 'all'
+                                ? 'Paid Catalog'
+                                : ucwords(str_replace('_', ' ', (string) ($row['subscription_level'] ?? 'Restricted'))));
                         ?>
                         <tr>
                             <td>
@@ -141,29 +176,42 @@ foreach ($plansForFilter as $planOption) {
                                 <div class="text-xs text-slate-500">#<?php echo (int) ($row['id'] ?? 0); ?></div>
                             </td>
                             <td><?php echo cc_h($row['category'] ?? '-'); ?></td>
-                            <td><?php echo cc_h($row['subscription_level'] ?? '-'); ?></td>
                             <td>
                                 <span class="cc-badge <?php echo ((int) ($row['is_free'] ?? 0) === 1) ? 'cc-badge-success' : 'cc-badge-muted'; ?>">
-                                    <?php echo ((int) ($row['is_free'] ?? 0) === 1) ? 'Yes' : 'No'; ?>
+                                    <?php echo cc_h($defaultLabel); ?>
                                 </span>
                             </td>
                             <td>
                                 <span class="cc-badge <?php echo $badgeClass; ?>">
-                                    <?php echo cc_h(strtoupper($accessType)); ?>
+                                    <?php echo $accessType === 'inherit' ? 'USE DEFAULT' : cc_h(strtoupper($accessType)); ?>
                                 </span>
                             </td>
                             <td>
-                                <form method="post" data-cc-api data-cc-reload="true" class="flex items-center gap-1">
-                                    <input type="hidden" name="action" value="course_permission_set">
-                                    <input type="hidden" name="plan_id" value="<?php echo (int) $planId; ?>">
-                                    <input type="hidden" name="course_id" value="<?php echo (int) ($row['id'] ?? 0); ?>">
-                                    <select name="access_type" class="border border-slate-300 rounded px-2 py-1 text-xs">
-                                        <option value="inherit" <?php echo $accessType === 'inherit' ? 'selected' : ''; ?>>Inherit</option>
-                                        <option value="allow" <?php echo $accessType === 'allow' ? 'selected' : ''; ?>>Allow</option>
-                                        <option value="deny" <?php echo $accessType === 'deny' ? 'selected' : ''; ?>>Deny</option>
-                                    </select>
-                                    <button type="submit" class="cc-link">Save</button>
-                                </form>
+                                <div class="flex flex-col gap-1">
+                                    <span class="cc-badge <?php echo $effectiveAccess ? 'cc-badge-success' : 'cc-badge-danger'; ?>">
+                                        <?php echo $effectiveAccess ? 'INCLUDED' : 'BLOCKED'; ?>
+                                    </span>
+                                    <?php if ($effectiveReason !== ''): ?>
+                                        <div class="text-xs text-slate-500"><?php echo cc_h($effectiveReason); ?></div>
+                                    <?php endif; ?>
+                                </div>
+                            </td>
+                            <td>
+                                <?php if (!$supportsOverrides): ?>
+                                    <div class="text-xs text-slate-500">Locked for free courses</div>
+                                <?php else: ?>
+                                    <form method="post" data-cc-api data-cc-reload="true" class="flex items-center gap-1">
+                                        <input type="hidden" name="action" value="course_permission_set">
+                                        <input type="hidden" name="plan_id" value="<?php echo (int) $planId; ?>">
+                                        <input type="hidden" name="course_id" value="<?php echo (int) ($row['id'] ?? 0); ?>">
+                                        <select name="access_type" class="border border-slate-300 rounded px-2 py-1 text-xs">
+                                            <option value="inherit" <?php echo $accessType === 'inherit' ? 'selected' : ''; ?>>Use default</option>
+                                            <option value="allow" <?php echo $accessType === 'allow' ? 'selected' : ''; ?>>Include</option>
+                                            <option value="deny" <?php echo $accessType === 'deny' ? 'selected' : ''; ?>>Exclude</option>
+                                        </select>
+                                        <button type="submit" class="cc-link">Save</button>
+                                    </form>
+                                <?php endif; ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>

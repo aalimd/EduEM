@@ -60,6 +60,7 @@ $menus['admin'] = [
     ['type' => 'link', 'title' => 'Dashboard', 'icon' => 'fas fa-tachometer-alt', 'link' => 'admin/dashboard.php'],
     ['type' => 'link', 'title' => 'Users Manager', 'icon' => 'fas fa-users-cog', 'link' => 'admin/users.php'],
     ['type' => 'link', 'title' => 'System Settings', 'icon' => 'fas fa-cogs', 'link' => 'admin/system_settings.php'],
+    ['type' => 'link', 'title' => 'Announcements', 'icon' => 'fas fa-bullhorn', 'link' => 'admin/announcements.php'],
 
     ['type' => 'header', 'title' => 'Academic'],
     ['type' => 'link', 'title' => 'All Courses', 'icon' => 'fas fa-book', 'link' => 'admin/courses.php'],
@@ -79,7 +80,7 @@ $menus['admin'] = [
     ['type' => 'link', 'title' => 'Audit Logs', 'icon' => 'fas fa-history', 'link' => 'admin/audit_logs.php'],
     ['type' => 'link', 'title' => 'Activation Logs', 'icon' => 'fas fa-user-check', 'link' => 'admin/user_activation_logs.php'],
     ['type' => 'link', 'title' => 'Active Sessions', 'icon' => 'fas fa-shield-alt', 'link' => 'admin/sessions.php'],
-    ['type' => 'link', 'title' => 'Backups & Cron', 'icon' => 'fas fa-server', 'link' => 'scripts/automated_backup.php'],
+    ['type' => 'link', 'title' => 'Backups & Cron', 'icon' => 'fas fa-server', 'link' => 'admin/backup_management.php'],
 
     ['type' => 'header', 'title' => 'Role Portals (Preview)'],
     // Dynamic Role Menus (Safe to reference $roleMenus now)

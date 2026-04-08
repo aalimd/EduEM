@@ -1,4 +1,5 @@
 <?php
+// ALIAS: Redirects legacy subscription orders links to the unified payment center
 require_once '../includes/auth.php';
 checkRole('admin');
 requireFullActivation();

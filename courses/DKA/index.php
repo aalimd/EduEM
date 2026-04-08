@@ -1997,8 +1997,7 @@ $courseYear = '2026';
                                 <i class="fas fa-tint mr-2 text-teal-600"></i>
                                 Volume First
                             </h4>
-                            <p class="text-sm m-0 text-teal-700">Aggressive IV fluids (1L NS q1h)
-                                before insulin. Use balanced crystalloids when available.</p>
+                            <p class="text-sm m-0 text-teal-700">Start isotonic IV fluids before insulin, with frequent reassessment. In adults this is often about 1-1.5 L in the first hour, and balanced crystalloids are reasonable when available.</p>
                         </div>
 
                         <div class="dka-card-white">
@@ -2117,8 +2116,8 @@ $courseYear = '2026';
                     <div class="bg-blue-50 p-6 rounded-lg border border-blue-200">
                         <h3 class="font-bold text-blue-800 mb-3"><i class="fas fa-hospital mr-2"></i>Management Approach</h3>
                         <ul class="icon-list space-y-2 text-sm text-blue-900">
-                            <li><i class="fas fa-tint text-blue-500"></i> <strong>Fluids:</strong> Prioritize massive volume resuscitation.</li>
-                            <li><i class="fas fa-syringe text-blue-500"></i> <strong>Insulin:</strong> Continue until BOTH gap closes AND osmolality normalizes.</li>
+                            <li><i class="fas fa-tint text-blue-500"></i> <strong>Fluids:</strong> Use aggressive but frequently reassessed isotonic resuscitation.</li>
+                            <li><i class="fas fa-syringe text-blue-500"></i> <strong>Insulin:</strong> Continue until ketoacidosis resolves; in mixed DKA/HHS also follow osmolality and mental status.</li>
                             <li><i class="fas fa-heartbeat text-blue-500"></i> <strong>Thrombosis:</strong> Higher risk. Consider DVT prophylaxis.</li>
                         </ul>
                     </div>
@@ -2440,7 +2439,7 @@ $courseYear = '2026';
                     <div class="quiz-options">
                         <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 3)">
                             <div class="option-letter">A</div>
-                            <div class="option-text">If potassium is &lt;3.5 mmol/L, until potassium is corrected</div>
+                            <div class="option-text">If potassium is &lt;3.3 mmol/L, until potassium is corrected</div>
                         </div>
                         <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 3)">
                             <div class="option-letter">B</div>
@@ -2458,9 +2457,9 @@ $courseYear = '2026';
                     <div id="quizExplanation3" class="quiz-explanation" style="display: none;">
                         <div class="explanation-content">
                             <h4><i class="fas fa-check-circle"></i> Correct Answer: A</h4>
-                            <p>Insulin should be held if potassium is &lt;3.5 mmol/L because insulin will push potassium
+                            <p>Insulin should be held if potassium is &lt;3.3 mmol/L because insulin will push potassium
                                 intracellularly and can precipitate life-threatening hypokalemia. If potassium is
-                                3.5-5.0 mmol/L, replace potassium while insulin continues.</p>
+                                3.3-5.0 mmol/L, replace potassium while insulin continues.</p>
                         </div>
                     </div>
                     <div class="nav-buttons">
@@ -2592,11 +2591,11 @@ $courseYear = '2026';
                 <h2 class="section-title">Key Guidelines and Studies</h2>
                 <div class="grid grid-cols-2 gap-6 mb-8">
                     <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-blue-800">2024 Multisociety Hyperglycemic Crises Consensus</h4>
+                        <h4 class="font-bold text-blue-800">2024-2026 Hyperglycemic Crises Guidelines</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• Diagnostic Criteria for DKA/HHS</li>
-                            <li>• Insulin Infusion Protocols</li>
-                            <li>• Fluid Management Strategies</li>
+                            <li>• ADA & Multisociety Consensus on Hyperglycemic Crises (2024)</li>
+                            <li>• Updated fluid and insulin protocols for DKA</li>
+                            <li>• Potassium replacement and cerebral edema prevention</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg">
@@ -2619,8 +2618,7 @@ $courseYear = '2026';
                     <button class="btn" data-on-click="handleCourseCompletion()">Complete Course</button>
                 </div>
                 <div class="text-center mt-8 text-sm text-gray-500">
-                    <p>This course is based on current evidence-based guidelines and best practices in emergency
-                        medicine.</p>
+                    <p>This course is based on current evidence-based guidelines including the 2024 ADA/Multisociety Hyperglycemic Crises Consensus and best practices in emergency medicine as of 2026.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>

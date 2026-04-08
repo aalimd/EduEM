@@ -2512,11 +2512,12 @@ $courseYear = '2026';
                 <h2 class="section-title">Key Guidelines and Studies</h2>
                 <div class="grid grid-cols-2 gap-6 mb-8">
                     <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-blue-800">ACC/AHA & AHA Acute-Care Guidance</h4>
+                        <h4 class="font-bold text-blue-800">Current Hypertension Guidance (2026 review)</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• Office BP staging and chronic treatment framework</li>
-                            <li>• Acute severe BP management in the ED/inpatient setting</li>
-                            <li>• Syndrome-specific BP targets and medication choices</li>
+                            <li>• 2025 AHA/ACC guideline for high blood pressure in adults</li>
+                            <li>• 2024 AHA scientific statement on elevated blood pressure in the acute care setting</li>
+                            <li>• ACEP clinical policy on asymptomatic elevated blood pressure</li>
+                            <li>• Syndrome-specific BP targets and medication choices in ED</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg">
@@ -2653,7 +2654,7 @@ $courseYear = '2026';
         function closeAuthorBox() { document.getElementById('author-box').style.display = 'none'; }
 
         function showCopyrightInfo() {
-            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and acute-care guidance are current as of March 30, 2026.');
+            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
         }
 
         function handleCourseCompletion() {

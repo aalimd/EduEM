@@ -106,8 +106,21 @@ function processRegistration()
     $password = $_POST['password'] ?? '';
     $confirmPassword = $_POST['confirm_password'] ?? '';
     $subscriptionPlan = (int) ($_POST['subscription_plan'] ?? 0);
+    $promotionCode = trim((string) ($_POST['promotion_code'] ?? ''));
     $selectedPlan = null;
     $hasPlans = $subscriptionSystemEnabled && is_array($plans) && count($plans) > 0;
+    $subscriptionRequired = function_exists('getSystemSetting')
+        ? (getSystemSetting('subscription_required_for_registration', 'false') === 'true')
+        : false;
+    $autoSelectedPlan = null;
+
+    if ($hasPlans && $subscriptionPlan <= 0 && count($plans) === 1) {
+        $candidatePlan = $plans[0];
+        if ((float) ($candidatePlan['price'] ?? 0) <= 0) {
+            $autoSelectedPlan = $candidatePlan;
+            $subscriptionPlan = (int) ($candidatePlan['id'] ?? 0);
+        }
+    }
 
     // Validation
     if (empty($username) || empty($email) || empty($firstName) || empty($lastName) || empty($password) || empty($confirmPassword)) {
@@ -135,33 +148,65 @@ function processRegistration()
         return;
     }
     if ($subscriptionSystemEnabled && $hasPlans) {
-        if ($subscriptionPlan <= 0) {
+        if ($subscriptionRequired && $subscriptionPlan <= 0) {
             $error = 'Please select a subscription plan.';
             return;
         }
-        foreach ($plans as $plan) {
-            if ((int) ($plan['id'] ?? 0) === $subscriptionPlan) {
-                $selectedPlan = $plan;
-                break;
+        if ($subscriptionPlan > 0) {
+            if ($autoSelectedPlan && (int) ($autoSelectedPlan['id'] ?? 0) === $subscriptionPlan) {
+                $selectedPlan = $autoSelectedPlan;
+            }
+            foreach ($plans as $plan) {
+                if ((int) ($plan['id'] ?? 0) === $subscriptionPlan) {
+                    $selectedPlan = $plan;
+                    break;
+                }
+            }
+            if (!$selectedPlan) {
+                $error = 'Invalid subscription plan selected.';
+                return;
             }
         }
-        if (!$selectedPlan) {
-            $error = 'Invalid subscription plan selected.';
-            return;
-        }
-        $planPrice = (float) ($selectedPlan['price'] ?? 0);
-        if ($planPrice > 0 && !$hasPaymentMethods) {
-            $error = 'Payment methods are currently unavailable. Please select a free plan or try again later.';
-            return;
-        }
     }
+
+    $promotionValidation = null;
 
     try {
         $db = getDB();
         if (!$db)
             throw new Exception('Database unavailable');
 
+        cleanupExpiredPromotionReservations($db);
         $db->exec("DELETE FROM pending_registrations WHERE verification_expires_at < NOW()");
+
+        if ($promotionCode !== '') {
+            if (!$selectedPlan) {
+                $error = 'Please select a subscription plan before using a discount code.';
+                return;
+            }
+
+            $promotionValidation = validatePromotionCodeForPlan(
+                $db,
+                $promotionCode,
+                (int) ($selectedPlan['id'] ?? 0),
+                $email
+            );
+            if (!($promotionValidation['success'] ?? false)) {
+                $error = (string) ($promotionValidation['message'] ?? 'Invalid discount code.');
+                return;
+            }
+        }
+
+        if ($selectedPlan) {
+            $selectedPlanPrice = (float) ($selectedPlan['price'] ?? 0);
+            $finalRegistrationAmount = $promotionValidation && ($promotionValidation['success'] ?? false)
+                ? (float) ($promotionValidation['final_amount'] ?? $selectedPlanPrice)
+                : $selectedPlanPrice;
+            if ($selectedPlanPrice > 0 && $finalRegistrationAmount > 0 && !$hasPaymentMethods) {
+                $error = 'Payment methods are currently unavailable. Please select a free plan, use a valid free code, or try again later.';
+                return;
+            }
+        }
 
         $stmt = $db->prepare("SELECT id FROM users WHERE username = ? OR email = ? LIMIT 1");
         $stmt->execute([$username, $email]);
@@ -181,15 +226,50 @@ function processRegistration()
             ? hashPassword($password)
             : password_hash($password, PASSWORD_DEFAULT);
 
-        $planId = $subscriptionSystemEnabled && $hasPlans ? (int) ($selectedPlan['id'] ?? 0) : null;
-        if (createPendingRegistration($db, $username, $email, $hashedPassword, $firstName, $lastName, $planId)) {
-            $_SESSION['pending_registration_email'] = $email;
-            header('Location: verify_email.php');
-            exit;
+        $planId = ($subscriptionSystemEnabled && $hasPlans && $selectedPlan) ? (int) ($selectedPlan['id'] ?? 0) : null;
+        $db->beginTransaction();
+
+        $pendingRegistration = insertPendingRegistrationRecord($db, $username, $email, $hashedPassword, $firstName, $lastName, $planId);
+        if (!($pendingRegistration['success'] ?? false)) {
+            throw new Exception('Failed to create pending registration.');
         }
-        $error = 'Failed to start verification. Please try again.';
+
+        $pendingRegistrationId = (int) ($pendingRegistration['pending_registration_id'] ?? 0);
+        if ($pendingRegistrationId <= 0) {
+            throw new Exception('Pending registration ID was not created.');
+        }
+
+        if ($promotionValidation && ($promotionValidation['success'] ?? false)) {
+            $redemptionId = reservePromotionCodeRedemption(
+                $db,
+                $promotionValidation,
+                $pendingRegistrationId,
+                $email,
+                (string) ($pendingRegistration['verification_expires_at'] ?? '')
+            );
+            if ($redemptionId <= 0) {
+                throw new Exception('Failed to reserve discount code.');
+            }
+        }
+
+        $db->commit();
+
+        $_SESSION['pending_registration_id'] = $pendingRegistrationId;
+        $_SESSION['pending_registration_email'] = $email;
+
+        sendPendingRegistrationVerificationEmail(
+            $email,
+            $firstName,
+            (string) ($pendingRegistration['verification_code'] ?? '')
+        );
+
+        header('Location: verify_email.php');
+        exit;
 
     } catch (PDOException $e) {
+        if (isset($db) && $db instanceof PDO && $db->inTransaction()) {
+            $db->rollBack();
+        }
         if ($e->getCode() == 23000) {
             $error = 'Username or email already exists.';
         } else {
@@ -197,6 +277,9 @@ function processRegistration()
             $error = 'System error. Please try again later.';
         }
     } catch (Exception $e) {
+        if (isset($db) && $db instanceof PDO && $db->inTransaction()) {
+            $db->rollBack();
+        }
         error_log("Registration Error: " . $e->getMessage());
         $error = 'System error. Please try again later.';
     }
@@ -255,7 +338,7 @@ function handlePostRegistration($userId, $email, $firstName, $username, $status,
     }
 }
 
-function createPendingRegistration($db, $username, $email, $passwordHash, $firstName, $lastName, $planId)
+function insertPendingRegistrationRecord($db, $username, $email, $passwordHash, $firstName, $lastName, $planId)
 {
     $verificationCode = str_pad(random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
     $expiryTime = date('Y-m-d H:i:s', strtotime('+24 hours'));
@@ -273,22 +356,46 @@ function createPendingRegistration($db, $username, $email, $passwordHash, $first
     ]);
 
     if (!$ok) {
-        return false;
+        return ['success' => false];
     }
 
-    $_SESSION['pending_registration_id'] = (int) $db->lastInsertId();
+    return [
+        'success' => true,
+        'pending_registration_id' => (int) $db->lastInsertId(),
+        'verification_code' => $verificationCode,
+        'verification_expires_at' => $expiryTime
+    ];
+}
 
+function sendPendingRegistrationVerificationEmail($email, $firstName, $verificationCode)
+{
     if (function_exists('sendEmail')) {
         $subject = 'Verify Your Email - Edu EM Platform';
         $body = "<p>Please use this verification code to continue your registration:</p>
-            <div style=\"font-size:24px;font-weight:700;letter-spacing:6px;background:#eef2ff;border-radius:10px;padding:12px 16px;display:inline-block;color:#1e40af;\">" . htmlspecialchars($verificationCode) . "</div>
+            <div style=\"font-size:24px;font-weight:700;letter-spacing:6px;background:#eef2ff;border-radius:10px;padding:12px 16px;display:inline-block;color:#1e40af;\">" . htmlspecialchars($verificationCode, ENT_QUOTES, 'UTF-8') . "</div>
             <p>This code expires in 24 hours.</p>";
         $message = function_exists('buildEmailLayout')
-            ? buildEmailLayout('Verify Your Email', "Hello " . htmlspecialchars($firstName) . "", $body, '', '', '#2563eb', 'Email verification code')
+            ? buildEmailLayout('Verify Your Email', "Hello " . htmlspecialchars($firstName, ENT_QUOTES, 'UTF-8') . "", $body, '', '', '#2563eb', 'Email verification code')
             : $body;
-        sendEmail($email, $subject, $message);
+        try {
+            return (bool) sendEmail($email, $subject, $message);
+        } catch (Exception $e) {
+            error_log('Failed to send pending registration verification email: ' . $e->getMessage());
+        }
     }
 
+    return false;
+}
+
+function createPendingRegistration($db, $username, $email, $passwordHash, $firstName, $lastName, $planId)
+{
+    $result = insertPendingRegistrationRecord($db, $username, $email, $passwordHash, $firstName, $lastName, $planId);
+    if (!($result['success'] ?? false)) {
+        return false;
+    }
+
+    $_SESSION['pending_registration_id'] = (int) ($result['pending_registration_id'] ?? 0);
+    sendPendingRegistrationVerificationEmail($email, $firstName, (string) ($result['verification_code'] ?? ''));
     return true;
 }
 
