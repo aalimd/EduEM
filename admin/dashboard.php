@@ -7,6 +7,7 @@
 // CRITICAL: Load essential files first
 require_once '../bootstrap.php';
 requireLoginAndRole('admin');
+require_once '../includes/services/database_update_service.php';
 
 $pageTitle = 'Admin Dashboard';
 $user = getCurrentUser();
@@ -55,6 +56,8 @@ $userGrowthData = [];
 $enrollmentData = [];
 $roleDistribution = [];
 $systemAlerts = [];
+$databaseUpdatePendingCount = 0;
+$databaseUpdatePendingPackages = [];
 
 try {
     $db = getDB();
@@ -160,6 +163,33 @@ try {
     $inactiveCourses = $stmt->fetch()['count'] ?? 0;
     if ($inactiveCourses > 0) {
         $systemAlerts[] = ['type' => 'info', 'message' => "{$inactiveCourses} inactive courses", 'icon' => 'book', 'link' => 'courses.php'];
+    }
+
+    try {
+        $databaseUpdateService = new DatabaseUpdateService($db);
+        $databaseUpdateOverview = $databaseUpdateService->getOverview();
+        $databaseUpdatePendingCount = (int) ($databaseUpdateOverview['pending_count'] ?? 0);
+
+        foreach ((array) ($databaseUpdateOverview['packages'] ?? []) as $package) {
+            if (($package['status'] ?? '') === 'pending') {
+                $databaseUpdatePendingPackages[] = [
+                    'label' => (string) ($package['title'] ?? 'Database package'),
+                ];
+            }
+        }
+
+        if ($databaseUpdatePendingCount > 0) {
+            $systemAlerts[] = [
+                'type' => 'warning',
+                'message' => $databaseUpdatePendingCount . ' database update package' . ($databaseUpdatePendingCount === 1 ? '' : 's') . ' pending',
+                'icon' => 'database',
+                'link' => 'database_updates.php',
+                'details' => $databaseUpdatePendingPackages,
+                'helper_text' => 'Click to review and install the missing schema updates',
+            ];
+        }
+    } catch (Throwable $e) {
+        error_log('Database update status check failed in admin dashboard: ' . $e->getMessage());
     }
 
 } catch (PDOException $e) {
@@ -786,7 +816,7 @@ foreach ($roleDistribution as $role) {
                         </div>
                         <div class="flex-1">
                             <p class="font-medium text-gray-800"><?php echo htmlspecialchars($alert['message']); ?></p>
-                            <p class="text-sm text-gray-600">Click to handle</p>
+                            <p class="text-sm text-gray-600"><?php echo htmlspecialchars($alert['helper_text'] ?? 'Click to handle'); ?></p>
                             <?php if (!empty($alert['details'])): ?>
                                 <?php
                                 $previewUsers = array_slice($alert['details'], 0, 3);
@@ -795,7 +825,11 @@ foreach ($roleDistribution as $role) {
                                 <div class="mt-2 text-xs text-gray-600 dark:text-gray-300">
                                     <?php foreach ($previewUsers as $pendingUser): ?>
                                         <div>
-                                            <?php echo htmlspecialchars(trim($pendingUser['first_name'] . ' ' . $pendingUser['last_name'])); ?>
+                                            <?php if (isset($pendingUser['label'])): ?>
+                                                <?php echo htmlspecialchars((string) $pendingUser['label']); ?>
+                                            <?php else: ?>
+                                                <?php echo htmlspecialchars(trim(($pendingUser['first_name'] ?? '') . ' ' . ($pendingUser['last_name'] ?? ''))); ?>
+                                            <?php endif; ?>
                                         </div>
                                     <?php endforeach; ?>
                                     <?php if ($remainingCount > 0): ?>

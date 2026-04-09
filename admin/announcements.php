@@ -539,7 +539,7 @@ require_once '../includes/header.php';
 
     <?php if (!$storageReady): ?>
         <div class="ann-status error">
-            Announcement tables are not installed yet. Run <code>php scripts/security/install_announcements.php</code> before using this workspace.
+            Announcement tables are not installed yet. Open <a href="database_updates.php"><strong>Database Updates</strong></a> and install the announcement storage package before using this workspace.
         </div>
     <?php endif; ?>
 

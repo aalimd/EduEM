@@ -4,6 +4,21 @@
 $currentScript = basename($_SERVER['PHP_SELF']);
 $currentDir = basename(dirname($_SERVER['PHP_SELF']));
 $role = isset($_SESSION['role']) ? strtolower($_SESSION['role']) : 'student';
+$databaseUpdatePendingCount = 0;
+
+if ($role === 'admin') {
+    $databaseUpdateServicePath = __DIR__ . '/services/database_update_service.php';
+    if (file_exists($databaseUpdateServicePath)) {
+        require_once $databaseUpdateServicePath;
+
+        try {
+            $databaseUpdateService = new DatabaseUpdateService();
+            $databaseUpdatePendingCount = $databaseUpdateService->getPendingCount();
+        } catch (Throwable $e) {
+            $databaseUpdatePendingCount = 0;
+        }
+    }
+}
 
 // 1. Define Role Menus First (to avoid undefined variable errors when using them in Admin menu)
 $roleMenus = [
@@ -80,6 +95,7 @@ $menus['admin'] = [
     ['type' => 'link', 'title' => 'Audit Logs', 'icon' => 'fas fa-history', 'link' => 'admin/audit_logs.php'],
     ['type' => 'link', 'title' => 'Activation Logs', 'icon' => 'fas fa-user-check', 'link' => 'admin/user_activation_logs.php'],
     ['type' => 'link', 'title' => 'Active Sessions', 'icon' => 'fas fa-shield-alt', 'link' => 'admin/sessions.php'],
+    ['type' => 'link', 'title' => 'DB Updates', 'icon' => 'fas fa-database', 'link' => 'admin/database_updates.php', 'badge' => $databaseUpdatePendingCount > 0 ? $databaseUpdatePendingCount : null],
     ['type' => 'link', 'title' => 'Backups & Cron', 'icon' => 'fas fa-server', 'link' => 'admin/backup_management.php'],
 
     ['type' => 'header', 'title' => 'Role Portals (Preview)'],
@@ -212,6 +228,49 @@ $currentMenu = $menus[$role] ?? $menus['student'];
             display: none !important;
         }
     }
+
+    .sidebar-badge-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 1.55rem;
+        height: 1.55rem;
+        padding: 0 0.45rem;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 800;
+        line-height: 1;
+        box-shadow: 0 10px 18px rgba(249, 115, 22, 0.22);
+    }
+
+    .sidebar-badge-dot {
+        display: none;
+        width: 0.6rem;
+        height: 0.6rem;
+        border-radius: 999px;
+        background: #f59e0b;
+        box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.16);
+    }
+
+    @media (min-width: 768px) {
+        .sidebar-badge-pill {
+            display: none;
+        }
+
+        .sidebar-badge-dot {
+            display: inline-flex;
+        }
+
+        body.sidebar-expanded .sidebar-badge-pill {
+            display: inline-flex !important;
+        }
+
+        body.sidebar-expanded .sidebar-badge-dot {
+            display: none !important;
+        }
+    }
 </style>
 
 <!-- Sidebar Container -->
@@ -310,9 +369,17 @@ $currentMenu = $menus[$role] ?? $menus['student'];
                                 class="<?php echo $item['icon']; ?> w-5 h-5 mr-3 text-center transition-transform sidebar-icon <?php echo $isLinkActive ? 'scale-110 text-blue-600 dark:text-blue-400' : 'group-hover:scale-110 text-gray-400 dark:text-gray-500'; ?>"></i>
                             <span class="tracking-wide sidebar-text truncate"><?php echo $item['title']; ?></span>
                         </div>
-                        <?php if ($isLinkActive): ?>
-                            <div
-                                class="ml-auto w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.6)] sidebar-active-dot sidebar-text">
+                        <?php if (!empty($item['badge']) || $isLinkActive): ?>
+                            <div class="ml-auto flex items-center gap-2">
+                                <?php if (!empty($item['badge'])): ?>
+                                    <span class="sidebar-badge-pill"><?php echo (int) $item['badge']; ?></span>
+                                    <span class="sidebar-badge-dot"></span>
+                                <?php endif; ?>
+                                <?php if ($isLinkActive): ?>
+                                    <div
+                                        class="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.6)] sidebar-active-dot sidebar-text">
+                                    </div>
+                                <?php endif; ?>
                             </div>
                         <?php endif; ?>
                     </a>
