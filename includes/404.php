@@ -1,6 +1,7 @@
 <?php
 // Enhanced 404 Error Page
 http_response_code(404);
+require_once dirname(__FILE__) . '/system_settings.php';
 
 // Prevent direct access
 if (!defined('ERROR_HANDLER_ACTIVE')) {
@@ -20,7 +21,7 @@ $userRole = $user ? $user['role'] : 'student';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Page Not Found - Edu EM Platform</title>
+    <title><?php echo htmlspecialchars(getAppPageTitle('Page Not Found'), ENT_QUOTES); ?></title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>

@@ -1,4 +1,4 @@
--- Performance Indexes for Edu EM Platform
+-- Performance Indexes for EM Edu Platform
 -- Run this script to add additional performance indexes
 -- Safe to run multiple times (uses IF NOT EXISTS)
 

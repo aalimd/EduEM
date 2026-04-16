@@ -210,7 +210,7 @@ if ($db && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 if (function_exists('sendEmail')) {
                     $userName = trim($user['first_name'] . ' ' . $user['last_name']) ?: $user['username'];
 
-                    $emailSubject = 'Your GDPR Data Export is Ready - Edu EM Platform';
+                    $emailSubject = 'Your GDPR Data Export is Ready - ' . getAppBrandName();
                     $body = "<p>Your GDPR data export request has been processed successfully and is ready for download.</p>
                     <p><strong>Included data:</strong> profile information, course history, progress, payment records, account activity, and sessions.</p>
                     <p><strong>Completed:</strong> " . date('F j, Y \a\t g:i A') . "</p>
@@ -337,7 +337,8 @@ if ($db && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     if (function_exists('sendEmail')) {
                         $userName = trim($user['first_name'] . ' ' . $user['last_name']) ?: $user['username'];
 
-                        $emailSubject = 'GDPR Data Deletion Completed - Edu EM Platform';
+                        $emailSubject = 'GDPR Data Deletion Completed - ' . getAppBrandName();
+                        $teamLabel = htmlspecialchars(function_exists('getAppTeamLabel') ? getAppTeamLabel() : 'EM Edu Platform Team', ENT_QUOTES, 'UTF-8');
                         $emailMessage = "
                     <html>
                     <head>
@@ -386,7 +387,7 @@ if ($db && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 
                                 <p>We thank you for being part of our educational platform and respect your privacy rights.</p>
 
-                                <p>Best regards,<br>The Edu EM Platform Team</p>
+                                <p>Best regards,<br>The {$teamLabel}</p>
                             </div>
                             <div class='footer'>
                                 <p>This is an automated message confirming your GDPR data deletion request.<br>

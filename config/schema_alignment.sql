@@ -1,4 +1,4 @@
--- Schema alignment updates for Edu EM Platform
+-- Schema alignment updates for EM Edu Platform
 -- Apply this after install/fresh_structure.sql to bring the database in line
 -- with the current runtime codebase.
 

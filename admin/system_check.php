@@ -118,7 +118,7 @@ $checks[] = ['Disk Space', $disk_ok ? '✅ PASS' : '⚠️ WARN', "{$disk_free_g
 <div class="max-w-4xl mx-auto px-4 py-8">
     <div class="mb-8">
         <h1 class="text-3xl font-bold text-gray-800">System Self-Check</h1>
-        <p class="text-gray-600 mt-2">Automated health check for the Edu EM platform</p>
+        <p class="text-gray-600 mt-2">Automated health check for the <?php echo htmlspecialchars(function_exists('getAppBrandName') ? getAppBrandName() : 'EM Edu Platform', ENT_QUOTES); ?></p>
     </div>
 
     <!-- Overall Status -->

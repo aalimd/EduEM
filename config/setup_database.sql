@@ -1,4 +1,4 @@
--- Database Setup Script for Edu EM Platform
+-- Database Setup Script for EM Edu Platform
 -- Use this with the MySQL CLI (`source config/setup_database.sql`).
 -- For phpMyAdmin, import these files individually in order:
 --   1. install/fresh_structure.sql

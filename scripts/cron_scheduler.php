@@ -241,7 +241,7 @@ class CronJobManager {
  * Run the cron scheduler
  */
 function runCronScheduler() {
-    echo "Edu EM Platform Cron Scheduler\n";
+    echo "EM Edu Platform Cron Scheduler\n";
     echo "Started at: " . date('Y-m-d H:i:s') . "\n\n";
 
     $scheduler = new CronJobManager();

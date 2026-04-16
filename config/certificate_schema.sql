@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS certificate_settings (
     certificate_subtitle VARCHAR(255) DEFAULT 'Awarded for Successful Course Completion',
     body_text TEXT DEFAULT 'has successfully completed the course requirements and demonstrated proficiency in',
     footer_text VARCHAR(255) DEFAULT 'Through dedication, perseverance, and commitment to excellence in medical education.',
-    organization_name VARCHAR(255) DEFAULT 'Edu EM Platform',
+    organization_name VARCHAR(255) DEFAULT 'EM Edu Platform',
     
     -- Border & Layout
     border_style VARCHAR(50) DEFAULT 'solid',

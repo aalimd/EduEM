@@ -5,6 +5,7 @@
  */
 
 require_once __DIR__ . '/../config/env.php';
+require_once __DIR__ . '/system_settings.php';
 
 /**
  * Send email using SMTP with enhanced security
@@ -23,8 +24,8 @@ function sendEmail($to, $subject, $message, $fromEmail = null, $fromName = null)
             $fromEmail = EnvLoader::get('MAIL_FROM_ADDRESS', 'noreply@aamd.sa');
         }
         if ($fromName === null) {
-            // STRICTLY enforce this name to differentiate from other apps using the same email
-            $fromName = EnvLoader::get('MAIL_FROM_NAME', 'Edu EM Platform');
+            // Prefer explicit mail sender name, then fall back to the admin-managed app brand.
+            $fromName = EnvLoader::get('MAIL_FROM_NAME', getAppBrandName());
         }
 
         // Get SMTP settings with Hostinger defaults
@@ -41,7 +42,7 @@ function sendEmail($to, $subject, $message, $fromEmail = null, $fromName = null)
         $subject = trim(preg_replace('/[\r\n]+/', ' ', strip_tags((string) $subject)));
 
         // Auto-prefix subject to prevent threading collisions with other apps using same email
-        $appName = EnvLoader::get('APP_NAME', 'Edu EM Platform');
+        $appName = getAppBrandName();
 
         // Only add prefix if the app name isn't already in the subject
         if (stripos($subject, $appName) === false) {
@@ -248,12 +249,12 @@ function buildEmailLayout($title, $greeting, $bodyHtml, $ctaLabel = '', $ctaUrl 
                         </tr>
                         <tr>
                             <td style=\"padding:18px 28px;background:#f8fafc;font-size:12px;color:#64748b;\">
-                                <div>Edu EM Platform</div>
+                                <div>" . htmlspecialchars(getAppBrandName(), ENT_QUOTES, 'UTF-8') . "</div>
                                 <div style=\"margin-top:6px;\">If you did not request this email, you can safely ignore it.</div>
                             </td>
                         </tr>
                     </table>
-                    <div style=\"font-size:11px;color:#94a3b8;margin-top:12px;\">© " . date('Y') . " Edu EM Platform</div>
+                    <div style=\"font-size:11px;color:#94a3b8;margin-top:12px;\">© " . date('Y') . " " . htmlspecialchars(getAppBrandName(), ENT_QUOTES, 'UTF-8') . "</div>
                 </td>
             </tr>
         </table>
@@ -267,11 +268,12 @@ function buildEmailLayout($title, $greeting, $bodyHtml, $ctaLabel = '', $ctaUrl 
  */
 function sendWelcomeEmail($userEmail, $userName, $verificationToken = null)
 {
-    $subject = 'Welcome to Edu EM Platform!';
+    $appName = getAppBrandName();
+    $subject = 'Welcome to ' . $appName . '!';
 
     $ctaUrl = '';
     $ctaLabel = '';
-    $body = "<p>Welcome to Edu EM Platform. We’re glad to have you on board.</p>
+    $body = "<p>Welcome to " . htmlspecialchars($appName, ENT_QUOTES, 'UTF-8') . ". We’re glad to have you on board.</p>
         <p>You can now access your dashboard and start exploring courses.</p>";
     if ($verificationToken) {
         $ctaUrl = EnvLoader::get('APP_URL', 'http://localhost/Edu') . "/auth/verify_email.php?token={$verificationToken}";
@@ -280,13 +282,13 @@ function sendWelcomeEmail($userEmail, $userName, $verificationToken = null)
     }
 
     $message = buildEmailLayout(
-        'Welcome to Edu EM Platform',
+        'Welcome to ' . $appName,
         "Hello {$userName}",
         $body,
         $ctaLabel,
         $ctaUrl,
         '#2563eb',
-        'Welcome to Edu EM Platform'
+        'Welcome to ' . $appName
     );
 
     return sendEmail($userEmail, $subject, $message);
@@ -297,7 +299,8 @@ function sendWelcomeEmail($userEmail, $userName, $verificationToken = null)
  */
 function sendVerificationEmail($userEmail, $userName, $verificationToken)
 {
-    $subject = 'Verify Your Email - Edu EM Platform';
+    $appName = getAppBrandName();
+    $subject = 'Verify Your Email - ' . $appName;
 
     $verificationUrl = EnvLoader::get('APP_URL', 'http://localhost/Edu') . "/auth/verify_email.php?token={$verificationToken}";
 
@@ -321,7 +324,8 @@ function sendVerificationEmail($userEmail, $userName, $verificationToken)
  */
 function sendPasswordResetEmail($userEmail, $userName, $resetToken)
 {
-    $subject = 'Reset Your Password - Edu EM Platform';
+    $appName = getAppBrandName();
+    $subject = 'Reset Your Password - ' . $appName;
 
     $resetUrl = EnvLoader::get('APP_URL', 'http://localhost/Edu') . "/auth/reset_password.php?token={$resetToken}";
 
@@ -345,7 +349,8 @@ function sendPasswordResetEmail($userEmail, $userName, $resetToken)
  */
 function sendAccountActivatedEmail($userEmail, $userName)
 {
-    $subject = 'Account Activated - Edu EM Platform';
+    $appName = getAppBrandName();
+    $subject = 'Account Activated - ' . $appName;
 
     $loginUrl = EnvLoader::get('APP_URL', 'http://localhost/Edu') . "/auth/login.php";
     $body = "<p>Your account has been activated and is ready to use.</p>
@@ -368,7 +373,8 @@ function sendAccountActivatedEmail($userEmail, $userName)
  */
 function sendAccountRejectedEmail($userEmail, $userName, $reason = '')
 {
-    $subject = 'Account Registration Update - Edu EM Platform';
+    $appName = getAppBrandName();
+    $subject = 'Account Registration Update - ' . $appName;
 
     $reasonHtml = $reason ? "<p><strong>Reason:</strong> " . htmlspecialchars($reason, ENT_QUOTES, 'UTF-8') . "</p>" : '';
     $body = "<p>Your registration request could not be approved at this time.</p>{$reasonHtml}<p>If you believe this is an error, please contact support.</p>";
@@ -391,7 +397,7 @@ function sendAccountRejectedEmail($userEmail, $userName, $reason = '')
 function sendAdminNotification($adminEmail, $subject, $message)
 {
     $fromEmail = EnvLoader::get('MAIL_FROM_ADDRESS', 'noreply@aamd.sa');
-    $fromName = EnvLoader::get('MAIL_FROM_NAME', 'Edu EM Platform');
+    $fromName = EnvLoader::get('MAIL_FROM_NAME', getAppBrandName());
     return sendEmail($adminEmail, 'ADMIN: ' . $subject, $message, $fromEmail, $fromName);
 }
 
@@ -400,7 +406,8 @@ function sendAdminNotification($adminEmail, $subject, $message)
  */
 function sendCourseCompletionEmail($userEmail, $userName, $courseName)
 {
-    $subject = 'Course Completed - Edu EM Platform';
+    $appName = getAppBrandName();
+    $subject = 'Course Completed - ' . $appName;
 
     $dashboardUrl = EnvLoader::get('APP_URL', 'http://localhost/Edu') . "/student/dashboard.php";
     $body = "<p>You have successfully completed <strong>" . htmlspecialchars((string) $courseName, ENT_QUOTES, 'UTF-8') . "</strong>.</p>
@@ -684,6 +691,7 @@ function notifyAdminOfNewUser($userId)
         $subject = 'New User Registration - Admin Approval Required';
         $userName = $user['first_name'] . ' ' . $user['last_name'];
 
+        $systemTeamLabel = htmlspecialchars(getAppTeamLabel('System'), ENT_QUOTES, 'UTF-8');
         $message = '
         <!DOCTYPE html>
         <html>
@@ -713,7 +721,7 @@ function notifyAdminOfNewUser($userId)
                         <strong>Registration Date:</strong> ' . $user['created_at'] . '
                     </div>
                     <p>Please log in to the admin panel to approve or reject this user.</p>
-                    <p>Best regards,<br>Edu EM Platform System</p>
+                    <p>Best regards,<br>' . $systemTeamLabel . '</p>
                 </div>
             </div>
         </body>

@@ -86,7 +86,7 @@ function renderLegacyCourseShellStart(
                 </div>
 
                 <div class="course-shell-topbar__center">
-                    <p class="course-shell-topbar__eyebrow">Edu EM Learning</p>
+                    <p class="course-shell-topbar__eyebrow"><?php echo htmlspecialchars(function_exists('getAppLearningName') ? getAppLearningName() : 'EM Edu Learning', ENT_QUOTES); ?></p>
                     <h1 class="course-shell-topbar__title"><?php echo $courseTitleEsc; ?></h1>
                     <p class="course-shell-topbar__section" id="course-shell-current-label" aria-live="polite" aria-atomic="true">Start Here</p>
                 </div>

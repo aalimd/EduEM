@@ -190,7 +190,7 @@ header('Content-Type: text/html; charset=UTF-8');
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edu EM System Health Check</title>
+    <title>EM Edu System Health Check</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -262,7 +262,7 @@ header('Content-Type: text/html; charset=UTF-8');
 
 <body>
     <div class="container">
-        <h1>Edu EM System Health Check</h1>
+        <h1>EM Edu System Health Check</h1>
         <p><strong>Last checked:</strong> <?php echo date('Y-m-d H:i:s'); ?></p>
 
         <div class="overall-status status-<?php echo $overall_status; ?>">

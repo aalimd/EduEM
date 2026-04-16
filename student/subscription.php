@@ -26,6 +26,7 @@ $systemEnabled = isSubscriptionSystemEnabled();
 $plans = [];
 $pendingTransfer = null;
 $pendingPlanName = null;
+$blockedCourseTitle = trim((string) ($_GET['course'] ?? ''));
 
 if (!function_exists('sanitizeSubscriptionRedirectTarget')) {
     function sanitizeSubscriptionRedirectTarget($redirectUrl)
@@ -620,11 +621,20 @@ require_once '../includes/header.php';
     <?php if (isset($_GET['error']) && $_GET['error'] === 'subscription_required'): ?>
         <?php if ($hasActiveSubscription): ?>
             <div class="alert alert-warning">
-                This course requires a higher subscription plan. Please upgrade below.
+                <?php if ($blockedCourseTitle !== ''): ?>
+                    "<?php echo htmlspecialchars($blockedCourseTitle); ?>" needs a higher subscription level. Please upgrade below.
+                <?php else: ?>
+                    This course requires a higher subscription plan. Please upgrade below.
+                <?php endif; ?>
             </div>
         <?php else: ?>
             <div class="alert alert-warning flex flex-wrap items-center gap-3">
-                <div class="font-medium">Your account cannot be activated without an active plan. Choose a plan to continue.
+                <div class="font-medium">
+                    <?php if ($blockedCourseTitle !== ''): ?>
+                        Choose a plan to unlock "<?php echo htmlspecialchars($blockedCourseTitle); ?>" and continue.
+                    <?php else: ?>
+                        Your account cannot be activated without an active plan. Choose a plan to continue.
+                    <?php endif; ?>
                 </div>
                 <a href="#plans" class="alert-action">View Plans</a>
             </div>

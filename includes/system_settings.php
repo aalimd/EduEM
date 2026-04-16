@@ -70,6 +70,49 @@ if (!function_exists('getSystemSetting')) {
     }
 }
 
+if (!function_exists('getAppBrandName')) {
+    function getAppBrandName($default = 'EM Edu Platform')
+    {
+        $fallback = class_exists('EnvLoader') ? (string) EnvLoader::get('APP_NAME', $default) : $default;
+        $siteName = trim((string) getSystemSetting('site_name', $fallback));
+        return $siteName !== '' ? $siteName : $fallback;
+    }
+}
+
+if (!function_exists('getAppLearningName')) {
+    function getAppLearningName($default = 'EM Edu Learning')
+    {
+        $appName = trim((string) getAppBrandName(str_replace('Learning', 'Platform', $default)));
+        if ($appName === '') {
+            return $default;
+        }
+
+        if (preg_match('/\bPlatform\b/i', $appName)) {
+            return preg_replace('/\bPlatform\b/i', 'Learning', $appName, 1) ?: $appName;
+        }
+
+        return $appName;
+    }
+}
+
+if (!function_exists('getAppTeamLabel')) {
+    function getAppTeamLabel($suffix = 'Team')
+    {
+        $appName = trim((string) getAppBrandName());
+        $suffix = trim((string) $suffix);
+        return $suffix === '' ? $appName : $appName . ' ' . $suffix;
+    }
+}
+
+if (!function_exists('getAppPageTitle')) {
+    function getAppPageTitle($pageTitle = null)
+    {
+        $appName = getAppBrandName();
+        $pageTitle = trim((string) $pageTitle);
+        return $pageTitle !== '' ? $pageTitle . ' - ' . $appName : $appName;
+    }
+}
+
 /**
  * Update a system setting value
  * 

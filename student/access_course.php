@@ -59,12 +59,19 @@ try {
     $hasAccess = function_exists('hasAccessToCourse') ? hasAccessToCourse($user['id'], $course['id']) : true;
 
     if (!$hasAccess) {
-        header('Location: subscription.php?course=' . urlencode($course_directory) . '&error=subscription_required');
+        $returnTarget = resolveStudentCourseUrl((int) $course['id'], $course_directory, (string) ($course['html_content'] ?? ''));
+        if (function_exists('sanitizeInternalRedirectTarget')) {
+            $sanitizedReturnTarget = sanitizeInternalRedirectTarget($returnTarget);
+            if ($sanitizedReturnTarget !== null) {
+                $_SESSION['redirect_after_activation'] = $sanitizedReturnTarget;
+            }
+        }
+        header('Location: subscription.php?error=subscription_required&course_id=' . (int) ($course['id'] ?? 0) . '&course=' . urlencode((string) ($course['title'] ?? $course_directory)));
         exit;
     }
 
     if (!$enrollment) {
-        header('Location: courses.php?error=enrollment_required&course=' . urlencode($course_directory));
+        header('Location: courses.php?error=enrollment_required&course_id=' . (int) ($course['id'] ?? 0) . '&course=' . urlencode((string) ($course['title'] ?? $course_directory)));
         exit;
     }
 

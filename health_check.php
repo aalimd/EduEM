@@ -10,6 +10,7 @@
 
 // Don't use bootstrap to avoid errors if something is broken
 require_once __DIR__ . '/config/env.php';
+require_once __DIR__ . '/includes/system_settings.php';
 require_once __DIR__ . '/includes/health_auth.php';
 
 // Set content type based on request
@@ -319,7 +320,7 @@ if ($isApi || $isCli) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>System Health Check - Edu EM Platform</title>
+    <title><?php echo htmlspecialchars(getAppPageTitle('System Health Check'), ENT_QUOTES); ?></title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         * {
@@ -502,7 +503,7 @@ if ($isApi || $isCli) {
         <div class="card">
             <div class="header">
                 <h1>🏥 System Health Check</h1>
-                <p>Edu EM Platform Health Check</p>
+                <p><?php echo htmlspecialchars(getAppBrandName(), ENT_QUOTES); ?> Health Check</p>
                 <div class="status-badge <?php echo $allPassed ? 'status-healthy' : 'status-issues'; ?>">
                     <?php echo $allPassed ? '✓ System Healthy' : '⚠ Issues Found'; ?>
                 </div>

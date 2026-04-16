@@ -9,6 +9,10 @@ require_once __DIR__ . '/../config/db.php';
 
 SessionManager::initialize();
 
+if (!isset($_SESSION['csrf_token']) || empty($_SESSION['csrf_token'])) {
+    generateCSRFToken();
+}
+
 if (!SessionManager::isLoggedIn()) {
     header('Location: login.php');
     exit;
@@ -113,42 +117,73 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['resend_request'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pending Approval - Edu EM Platform</title>
+    <title><?php echo htmlspecialchars(getAppPageTitle('Pending Approval'), ENT_QUOTES); ?></title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: ['class', '[data-theme="dark"]'],
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            bg: '#0f172a',
+                            surface: '#1e293b',
+                            border: '#334155',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="../assets/css/dark-mode.css">
+    <link rel="stylesheet" href="../assets/css/auth-surfaces.css">
+    <script src="../assets/js/theme-core.js"></script>
     <style>
-        body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%); }
-        .pending-card { backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.85); }
+        .auth-state-lead {
+            max-width: 31rem;
+            margin: 0 auto;
+        }
     </style>
 </head>
-<body class="min-h-screen flex items-center justify-center p-4">
-    <div class="pending-card rounded-2xl shadow-xl w-full max-w-md p-8">
+<body class="min-h-screen flex items-center justify-center p-4 transition-colors duration-300 dark:bg-slate-900 dark:text-slate-100">
+    <div class="absolute top-4 right-4 z-50">
+        <button id="theme-toggle" class="auth-theme-toggle p-3 rounded-full shadow-lg text-gray-800 dark:text-gray-200 hover:scale-105 transition-transform">
+            <i class="fas fa-sun hidden dark:block text-amber-500 text-lg"></i>
+            <i class="fas fa-moon block dark:hidden text-slate-600 text-lg"></i>
+        </button>
+    </div>
+    <div class="auth-surface-card rounded-2xl w-full max-w-xl p-8">
         <div class="text-center mb-8">
-            <div class="mx-auto bg-yellow-100 text-yellow-600 w-16 h-16 rounded-full flex items-center justify-center mb-4">
+            <div class="auth-kicker mx-auto mb-4">
+                <i class="fas fa-hourglass-half"></i>
+                <span>Review queue</span>
+            </div>
+            <div class="auth-surface-icon auth-surface-icon--warning mx-auto mb-4">
                 <i class="fas fa-clock text-2xl"></i>
             </div>
-            <h1 class="text-3xl font-bold text-gray-800">Account Pending Approval</h1>
-            <p class="text-gray-600 mt-2">Your account is being reviewed by our administrators</p>
+            <h1 class="text-3xl font-bold text-gray-800 dark:text-white">Account Pending Approval</h1>
+            <p class="auth-state-lead text-gray-600 dark:text-gray-400 mt-2">Your registration is in the approval queue. We’ve kept the page clear so you always know the current status and next step.</p>
         </div>
 
         <?php if ($error): ?>
-        <div class="bg-red-50 text-red-700 p-3 rounded-lg mb-6 flex items-center">
+        <div class="auth-notice error mb-6 flex items-center">
             <i class="fas fa-exclamation-circle mr-2"></i>
             <?php echo htmlspecialchars($error); ?>
         </div>
         <?php endif; ?>
 
         <?php if ($success): ?>
-        <div class="bg-green-50 text-green-700 p-3 rounded-lg mb-6 flex items-center">
+        <div class="auth-notice success mb-6 flex items-center">
             <i class="fas fa-check-circle mr-2"></i>
             <?php echo htmlspecialchars($success); ?>
         </div>
         <?php endif; ?>
 
-        <div class="bg-blue-50 text-blue-700 p-4 rounded-lg mb-6">
+        <div class="auth-panel info mb-6">
             <div class="flex items-start">
-                <i class="fas fa-info-circle text-blue-500 mt-1 mr-3"></i>
+                <i class="fas fa-info-circle mt-1 mr-3"></i>
                 <div>
                     <h3 class="font-semibold mb-2">What's happening?</h3>
                     <p class="text-sm">Your account registration has been received and is currently being reviewed by our administrators. This process usually takes 24-48 hours.</p>
@@ -156,9 +191,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['resend_request'])) {
             </div>
         </div>
 
-        <div class="bg-yellow-50 text-yellow-700 p-4 rounded-lg mb-6">
+        <div class="auth-panel warning mb-6">
             <div class="flex items-start">
-                <i class="fas fa-lightbulb text-yellow-500 mt-1 mr-3"></i>
+                <i class="fas fa-lightbulb mt-1 mr-3"></i>
                 <div>
                     <h3 class="font-semibold mb-2">What you can do:</h3>
                     <ul class="text-sm list-disc list-inside space-y-1">
@@ -173,14 +208,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['resend_request'])) {
         <form method="POST" class="text-center">
             <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
             <button type="submit" name="resend_request" value="1"
-                    class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-300 flex items-center justify-center mx-auto">
+                    class="auth-primary-btn font-semibold py-3 px-6 rounded-xl transition duration-300 flex items-center justify-center mx-auto">
                 <i class="fas fa-paper-plane mr-2"></i>
                 Send Another Request
             </button>
         </form>
 
         <div class="mt-6 text-center">
-            <a href="login.php" class="text-sm text-gray-500 hover:text-gray-700">
+            <a href="login.php" class="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300">
                 <i class="fas fa-arrow-left mr-1"></i> Back to Login
             </a>
         </div>
@@ -191,6 +226,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['resend_request'])) {
         setTimeout(function() {
             location.reload();
         }, 30000);
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const themeBtn = document.getElementById('theme-toggle');
+            themeBtn?.addEventListener('click', () => {
+                if (window.EduTheme && typeof window.EduTheme.toggle === 'function') {
+                    window.EduTheme.toggle(true);
+                }
+            });
+
+            if (window.EduTheme && typeof window.EduTheme.init === 'function') {
+                window.EduTheme.init();
+            } else if (window.EduTheme && typeof window.EduTheme.ensureBodySync === 'function') {
+                window.EduTheme.ensureBodySync();
+            }
+        });
     </script>
 </body>
 </html>

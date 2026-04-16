@@ -16,6 +16,7 @@ $csrfToken = '';
 $plans = [];
 $hasPaymentMethods = false;
 $subscriptionSystemEnabled = false;
+$registrationNextTarget = null;
 
 // 1. Load Settings and Configuration
 try {
@@ -61,6 +62,10 @@ if (class_exists('SessionManager') && SessionManager::isLoggedIn()) {
     exit;
 }
 
+if (function_exists('getAuthNextTarget')) {
+    $registrationNextTarget = getAuthNextTarget(null, false);
+}
+
 // 4. Subscription System Logic
 $subscriptionSystemEnabled = function_exists('isSubscriptionSystemEnabled') ? isSubscriptionSystemEnabled() : false;
 if ($subscriptionSystemEnabled) {
@@ -84,7 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 function processRegistration()
 {
-    global $error, $success, $subscriptionSystemEnabled, $plans, $hasPaymentMethods;
+    global $error, $success, $subscriptionSystemEnabled, $plans, $hasPaymentMethods, $registrationNextTarget;
 
     if (!function_exists('getClientIP') || !function_exists('hashPassword')) {
         require_once __DIR__ . '/../security.php';
@@ -256,6 +261,11 @@ function processRegistration()
 
         $_SESSION['pending_registration_id'] = $pendingRegistrationId;
         $_SESSION['pending_registration_email'] = $email;
+        $_SESSION['pending_registration_username'] = $username;
+
+        if (function_exists('rememberAuthNextTarget')) {
+            $registrationNextTarget = rememberAuthNextTarget($_POST['next'] ?? $registrationNextTarget);
+        }
 
         sendPendingRegistrationVerificationEmail(
             $email,
@@ -263,7 +273,11 @@ function processRegistration()
             (string) ($pendingRegistration['verification_code'] ?? '')
         );
 
-        header('Location: verify_email.php');
+        if (function_exists('buildAuthUrlWithNext')) {
+            header('Location: ' . buildAuthUrlWithNext('verify_email.php', $registrationNextTarget));
+        } else {
+            header('Location: verify_email.php');
+        }
         exit;
 
     } catch (PDOException $e) {
@@ -370,7 +384,7 @@ function insertPendingRegistrationRecord($db, $username, $email, $passwordHash, 
 function sendPendingRegistrationVerificationEmail($email, $firstName, $verificationCode)
 {
     if (function_exists('sendEmail')) {
-        $subject = 'Verify Your Email - Edu EM Platform';
+        $subject = 'Verify Your Email - ' . getAppBrandName();
         $body = "<p>Please use this verification code to continue your registration:</p>
             <div style=\"font-size:24px;font-weight:700;letter-spacing:6px;background:#eef2ff;border-radius:10px;padding:12px 16px;display:inline-block;color:#1e40af;\">" . htmlspecialchars($verificationCode, ENT_QUOTES, 'UTF-8') . "</div>
             <p>This code expires in 24 hours.</p>";
@@ -403,7 +417,7 @@ function sendCustomWelcomeEmail($email, $firstName, $username, $planName)
 {
     if (!function_exists('sendEmail'))
         return;
-    $subject = 'Welcome to Edu EM Platform - Account Activated';
+    $subject = 'Welcome to ' . getAppBrandName() . ' - Account Activated';
     $body = "<p>Your account is now active.</p>
         <p><strong>Username:</strong> " . htmlspecialchars($username, ENT_QUOTES, 'UTF-8') . "</p>";
     if (!empty($planName)) {

@@ -1,6 +1,6 @@
 /**
  * Enhanced Responsive Navigation and Touch Interactions
- * Edu EM Platform - Cross-device Compatibility
+ * EM Edu Platform - Cross-device Compatibility
  * Version: 2.0
  */
 

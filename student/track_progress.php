@@ -32,7 +32,7 @@ $user = getCurrentUser();
 // Must be logged in as student.
 if (!$user || ($user['role'] ?? '') !== 'student') {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Unauthorized']);
+    echo json_encode(['success' => false, 'message' => 'Student login required before progress can be tracked.']);
     exit;
 }
 
@@ -40,7 +40,7 @@ if (!SessionManager::isFullyActivated((int) $user['id'])) {
     http_response_code(403);
     echo json_encode([
         'success' => false,
-        'message' => 'Account activation required',
+        'message' => 'Account activation is still required. Please verify your email or complete activation before continuing.',
         'redirect' => '../auth/verify_email.php'
     ]);
     exit;
@@ -81,7 +81,7 @@ if ($courseId <= 0 || $slideId <= 0 || $totalSlides <= 0) {
     http_response_code(400);
     echo json_encode([
         'success' => false,
-        'message' => 'Invalid parameters',
+        'message' => 'Progress tracking request is missing required course or slide details.',
         'debug' => [
             'course_id' => $courseId,
             'slide_id' => $slideId,
@@ -118,7 +118,7 @@ try {
 
     if (!$enrollment) {
         http_response_code(400);
-        echo json_encode(['success' => false, 'message' => 'Not enrolled in this course']);
+        echo json_encode(['success' => false, 'message' => 'You need to enroll in this course before progress can be recorded.']);
         exit;
     }
 
@@ -196,7 +196,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => 'Progress tracked',
+        'message' => 'Progress saved successfully.',
         'progress' => $progressPercentage,
         'viewed_slides' => $viewedCount,
         'total_slides' => $totalSlides
@@ -205,7 +205,7 @@ try {
 } catch (PDOException $e) {
     error_log("track_progress.php error: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => 'We could not save progress right now. Please try again in a moment.']);
 }
 
 ob_end_flush();

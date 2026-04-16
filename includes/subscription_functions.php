@@ -146,11 +146,13 @@ function initializeSystemTables()
             ADD COLUMN IF NOT EXISTS is_active TINYINT(1) NOT NULL DEFAULT 0");
 
         // Insert default email templates if they don't exist
+        $appNameSql = addslashes(function_exists('getAppBrandName') ? getAppBrandName() : 'EM Edu Platform');
+        $appTeamSql = addslashes(function_exists('getAppTeamLabel') ? getAppTeamLabel() : 'EM Edu Platform Team');
         $db->exec("INSERT IGNORE INTO email_templates (id, template_key, subject, body, variables) VALUES
-            (1, 'email_verification', 'Verify Your Email - Edu EM Platform', 'Hello {first_name},\n\nWelcome to Edu EM Platform! Please verify your email address by entering this code:\n\nVerification Code: {verification_code}\n\nThis code will expire in {expiry_hours} hours.\n\nIf you did not create an account, please ignore this email.\n\nBest regards,\nEdu EM Platform Team', '[\"first_name\", \"verification_code\", \"expiry_hours\"]'),
-            (2, 'admin_approval_notification', 'New User Registration Requires Approval', 'Hello Admin,\n\nA new user has registered and completed email verification:\n\nName: {first_name} {last_name}\nEmail: {email}\nRegistration Date: {registration_date}\n\nPlease review and approve the account in the admin panel.\n\nBest regards,\nEdu EM Platform', '[\"first_name\", \"last_name\", \"email\", \"registration_date\"]'),
-            (3, 'account_approved', 'Your Account Has Been Approved', 'Hello {first_name},\n\nCongratulations! Your account has been approved and is now active.\n\nYou can now log in and start using Edu EM Platform.\n\nBest regards,\nEdu EM Platform Team', '[\"first_name\"]'),
-            (4, 'account_rejected', 'Account Activation Update', 'Hello {first_name},\n\nWe regret to inform you that your account activation request has been reviewed.\n\nIf you have any questions, please contact our support team.\n\nBest regards,\nEdu EM Platform Team', '[\"first_name\"]')");
+            (1, 'email_verification', 'Verify Your Email - {$appNameSql}', 'Hello {first_name},\n\nWelcome to {$appNameSql}! Please verify your email address by entering this code:\n\nVerification Code: {verification_code}\n\nThis code will expire in {expiry_hours} hours.\n\nIf you did not create an account, please ignore this email.\n\nBest regards,\n{$appTeamSql}', '[\"first_name\", \"verification_code\", \"expiry_hours\"]'),
+            (2, 'admin_approval_notification', 'New User Registration Requires Approval', 'Hello Admin,\n\nA new user has registered and completed email verification:\n\nName: {first_name} {last_name}\nEmail: {email}\nRegistration Date: {registration_date}\n\nPlease review and approve the account in the admin panel.\n\nBest regards,\n{$appNameSql}', '[\"first_name\", \"last_name\", \"email\", \"registration_date\"]'),
+            (3, 'account_approved', 'Your Account Has Been Approved', 'Hello {first_name},\n\nCongratulations! Your account has been approved and is now active.\n\nYou can now log in and start using {$appNameSql}.\n\nBest regards,\n{$appTeamSql}', '[\"first_name\"]'),
+            (4, 'account_rejected', 'Account Activation Update', 'Hello {first_name},\n\nWe regret to inform you that your account activation request has been reviewed.\n\nIf you have any questions, please contact our support team.\n\nBest regards,\n{$appTeamSql}', '[\"first_name\"]')");
 
         $tableCheck = $db->query("SHOW TABLES LIKE 'course_subscription_permissions'");
         if ($tableCheck && $tableCheck->fetch()) {

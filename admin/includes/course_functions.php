@@ -1,7 +1,7 @@
 <?php
 /**
  * Course Management Helper Functions
- * Created for Edu EM Platform - Professional course creation and management
+ * Created for EM Edu Platform - Professional course creation and management
  */
 
 // Prevent direct access
@@ -432,6 +432,8 @@ function generateCourseHtml($title, $description, $course_id, $directory_name, $
         </div>';
     }
 
+    $brandNameEsc = htmlspecialchars(function_exists('getAppBrandName') ? getAppBrandName() : 'EM Edu Platform', ENT_QUOTES);
+
     return "<?php
 require_once '../../includes/course_auth.php';
 ?>
@@ -442,7 +444,7 @@ require_once '../../includes/course_auth.php';
     <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">
     <meta name=\"csrf-token\" content=\"<?php echo isset(\$_SESSION['csrf_token']) ? htmlspecialchars(\$_SESSION['csrf_token']) : ''; ?>\">
     <meta name=\"course-id\" content=\"<?php echo (int)(CURRENT_COURSE_ID ?? 0); ?>\">
-    <title>{$safe_title} - Edu EM Platform</title>
+    <title>{$safe_title} - {$brandNameEsc}</title>
     <link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css\">
     <link href=\"https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap\" rel=\"stylesheet\">
     <link rel=\"stylesheet\" href=\"../../assets/css/dark-mode.css\" data-edu-dark-mode=\"1\">
@@ -596,7 +598,7 @@ require_once '../../includes/course_auth.php';
     </div>
 
     <div id=\"author-box\" class=\"author-box\">
-        <span>Made by AAliMD 🇸🇦 – Edu EM Platform</span>
+        <span>Made by AAliMD 🇸🇦 – {$brandNameEsc}</span>
         <button type=\"button\" class=\"author-close-btn\" onclick=\"closeAuthorBox()\" aria-label=\"Hide credits\">&times;</button>
     </div>
 

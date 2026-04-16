@@ -851,7 +851,7 @@ try {
                 </div>
 
                 <div class="course-shell-topbar__center">
-                    <p class="course-shell-topbar__eyebrow">Edu EM Learning</p>
+                    <p class="course-shell-topbar__eyebrow"><?php echo courseShellEscape(function_exists('getAppLearningName') ? getAppLearningName() : 'EM Edu Learning'); ?></p>
                     <h1 class="course-shell-topbar__title"><?php echo courseShellEscape($courseTitle); ?></h1>
                     <p class="course-shell-topbar__section" id="course-shell-current-label" aria-live="polite" aria-atomic="true"><?php echo courseShellEscape($initialNavLabel); ?></p>
                 </div>

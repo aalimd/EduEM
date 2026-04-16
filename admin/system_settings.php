@@ -38,6 +38,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         try {
             switch ($_POST['action']) {
                 case 'update_settings':
+                    $previousSiteName = function_exists('getAppBrandName') ? getAppBrandName() : getSystemSetting('site_name', 'EM Edu Platform');
+                    $previousTeamLabel = function_exists('getAppTeamLabel')
+                        ? getAppTeamLabel()
+                        : trim($previousSiteName . ' Team');
+
                     $settings = [
                         'site_name' => trim($_POST['site_name']),
                         'site_description' => trim($_POST['site_description']),
@@ -105,35 +110,77 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                         updateSystemSetting($key, $value);
                     }
 
+                    if ($settings['site_name'] !== '' && $settings['site_name'] !== $previousSiteName) {
+                        $newSiteName = $settings['site_name'];
+                        $newTeamLabel = trim($newSiteName . ' Team');
+
+                        try {
+                            $db->prepare("
+                                UPDATE certificate_settings
+                                SET organization_name = ?
+                                WHERE organization_name IS NULL OR organization_name = '' OR organization_name = ?
+                            ")->execute([$newSiteName, $previousSiteName]);
+                        } catch (Throwable $e) {
+                            error_log('Failed to sync certificate organization name with site name: ' . $e->getMessage());
+                        }
+
+                        try {
+                            $stmt = $db->prepare("
+                                UPDATE email_templates
+                                SET subject = REPLACE(subject, ?, ?),
+                                    body = REPLACE(REPLACE(body, ?, ?), ?, ?)
+                            ");
+                            $stmt->execute([
+                                $previousSiteName,
+                                $newSiteName,
+                                $previousSiteName,
+                                $newSiteName,
+                                $previousTeamLabel,
+                                $newTeamLabel
+                            ]);
+                        } catch (Throwable $e) {
+                            error_log('Failed to sync email template brand names with site name: ' . $e->getMessage());
+                        }
+                    }
+
+                    $envUpdates = [
+                        'APP_NAME' => '"' . str_replace('"', '', $settings['site_name']) . '"',
+                    ];
+
                     // Handle Email Settings (.env update)
                     if (isset($_POST['mail_host'])) {
-                        $envUpdates = [
+                        $mailFromName = trim((string) ($_POST['mail_from_name'] ?? ''));
+                        if ($mailFromName === '' || $mailFromName === $previousSiteName) {
+                            $mailFromName = $settings['site_name'];
+                        }
+
+                        $envUpdates += [
                             'MAIL_HOST' => $_POST['mail_host'],
                             'MAIL_PORT' => $_POST['mail_port'],
                             'MAIL_USERNAME' => $_POST['mail_username'],
                             'MAIL_PASSWORD' => $_POST['mail_password'],
                             'MAIL_ENCRYPTION' => $_POST['mail_encryption'],
                             'MAIL_FROM_ADDRESS' => $_POST['mail_from_address'],
-                            'MAIL_FROM_NAME' => '"' . str_replace('"', '', $_POST['mail_from_name']) . '"',
+                            'MAIL_FROM_NAME' => '"' . str_replace('"', '', $mailFromName) . '"',
                         ];
-                        
-                        $envPath = __DIR__ . '/../.env';
-                        if (file_exists($envPath)) {
-                            $envContent = file_get_contents($envPath);
-                            foreach ($envUpdates as $key => $val) {
-                                if ($key === 'MAIL_PASSWORD' && $val === '********') {
-                                    continue; // Skip password update if unchanged placeholder
-                                }
-                                $pattern = "/^{$key}=(.*)$/m";
-                                $safeVal = str_replace(["\r", "\n", "\0"], '', (string) $val);
-                                if (preg_match($pattern, $envContent)) {
-                                    $envContent = preg_replace($pattern, "{$key}={$safeVal}", $envContent);
-                                } else {
-                                    $envContent .= "\n{$key}={$safeVal}";
-                                }
+                    }
+
+                    $envPath = __DIR__ . '/../.env';
+                    if (file_exists($envPath)) {
+                        $envContent = file_get_contents($envPath);
+                        foreach ($envUpdates as $key => $val) {
+                            if ($key === 'MAIL_PASSWORD' && $val === '********') {
+                                continue; // Skip password update if unchanged placeholder
                             }
-                            file_put_contents($envPath, $envContent);
+                            $pattern = "/^{$key}=(.*)$/m";
+                            $safeVal = str_replace(["\r", "\n", "\0"], '', (string) $val);
+                            if (preg_match($pattern, $envContent)) {
+                                $envContent = preg_replace($pattern, "{$key}={$safeVal}", $envContent);
+                            } else {
+                                $envContent .= "\n{$key}={$safeVal}";
+                            }
                         }
+                        file_put_contents($envPath, $envContent);
                     }
 
                     // Log the action
@@ -183,7 +230,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 
                     // Reset settings to defaults
                     $defaultSettings = [
-                        'site_name' => 'Edu EM Platform',
+                        'site_name' => 'EM Edu Platform',
                         'site_description' => 'Educational Management Platform',
                         'admin_email' => 'admin@eduplatform.com',
                         'support_email' => 'support@eduplatform.com',
@@ -259,7 +306,7 @@ if (!isset($_SESSION['csrf_token'])) {
 
 // Load current settings from database
 $currentSettings = [
-    'site_name' => getSystemSetting('site_name', 'Edu EM Platform'),
+    'site_name' => getSystemSetting('site_name', 'EM Edu Platform'),
     'site_description' => getSystemSetting('site_description', 'Educational Management Platform'),
     'admin_email' => getSystemSetting('admin_email', 'admin@eduplatform.com'),
     'support_email' => getSystemSetting('support_email', 'support@eduplatform.com'),

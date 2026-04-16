@@ -20,11 +20,75 @@ require_once __DIR__ . '/../includes/api_response.php';
 // Clear any output that might have been generated
 ob_clean();
 
+if (!function_exists('sendUpdateProgressAccessResponse')) {
+    function sendUpdateProgressAccessResponse($isAjaxRequest, $message, $redirect, $statusCode = 403)
+    {
+        if ($isAjaxRequest) {
+            ob_clean();
+            header('Content-Type: application/json; charset=utf-8');
+            http_response_code($statusCode);
+            echo json_encode([
+                'success' => false,
+                'message' => $message,
+                'redirect' => $redirect,
+            ]);
+            ob_end_flush();
+            exit;
+        }
+
+        if ($message !== '') {
+            if (strpos($redirect, 'login.php') !== false) {
+                $_SESSION['login_message'] = $message;
+                $_SESSION['login_message_type'] = 'warning';
+            } elseif (strpos($redirect, 'verify_email.php') !== false) {
+                $_SESSION['verification_flash'] = $message;
+                $_SESSION['verification_flash_type'] = 'info';
+            } elseif (strpos($redirect, 'student/') !== false || strpos($redirect, 'courses.php') !== false || strpos($redirect, 'subscription.php') !== false) {
+                $_SESSION['error_message'] = $message;
+            }
+        }
+
+        header('Location: ' . $redirect);
+        exit;
+    }
+}
+
+if (!function_exists('getUpdateProgressActivationMessage')) {
+    function getUpdateProgressActivationMessage($redirectTarget)
+    {
+        $redirectTarget = (string) $redirectTarget;
+
+        if (strpos($redirectTarget, 'verify_email.php') !== false) {
+            return 'Please verify your email before course completion can be recorded.';
+        }
+
+        if (strpos($redirectTarget, 'pending_approval.php') !== false) {
+            return 'Your account is awaiting approval before course completion can be recorded.';
+        }
+
+        if (strpos($redirectTarget, 'account_deactivated.php') !== false) {
+            return 'Your account is currently deactivated. Please contact support before completing courses.';
+        }
+
+        if (strpos($redirectTarget, 'subscription.php') !== false) {
+            return 'An active subscription is required before course completion can be recorded.';
+        }
+
+        return 'Your account must be fully activated before course completion can be recorded.';
+    }
+}
+
 // Get user after includes (auth.php doesn't set $user automatically)
 $user = getCurrentUser();
 
-requireFullActivation();
-$user = getCurrentUser();
+if (!$user) {
+    sendUpdateProgressAccessResponse(
+        $isAjaxRequest,
+        'Student login required before course completion can be recorded.',
+        '../auth/login.php',
+        401
+    );
+}
 
 // Student-only endpoint
 if (!$user || ($user['role'] ?? '') !== 'student') {
@@ -35,23 +99,25 @@ if (!$user || ($user['role'] ?? '') !== 'student') {
         'admin' => '../admin/dashboard.php'
     ];
     $target = $redirects[$user['role'] ?? ''] ?? '../auth/login.php';
-
-    // For AJAX requests, return JSON error instead of redirecting
-    if ($isAjaxRequest) {
-        ob_clean();
-        header('Content-Type: application/json; charset=utf-8');
-        echo json_encode([
-            'success' => false,
-            'message' => 'Access denied. You do not have permission to access this resource.',
-            'redirect' => $target
-        ]);
-        ob_end_flush();
-        exit;
-    }
-
-    header('Location: ' . $target);
-    exit;
+    sendUpdateProgressAccessResponse(
+        $isAjaxRequest,
+        'Only student accounts can mark a course as completed.',
+        $target,
+        403
+    );
 }
+
+$activationRedirect = resolveActivationRedirectTarget((int) ($user['id'] ?? 0), true);
+if ($activationRedirect !== null) {
+    sendUpdateProgressAccessResponse(
+        $isAjaxRequest,
+        getUpdateProgressActivationMessage($activationRedirect),
+        $activationRedirect,
+        403
+    );
+}
+
+enforceBetaAcknowledgementGate((int) ($user['id'] ?? 0), $isAjaxRequest, $_SERVER['REQUEST_URI'] ?? null);
 
 // Validate CSRF token for POST requests
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

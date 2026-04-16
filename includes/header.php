@@ -61,7 +61,9 @@ if ($currentPage === $_SESSION['last_page'] && isset($_SESSION['page_access_coun
 $_SESSION['last_page'] = $currentPage;
 
 // Set page title
-$pageTitle = isset($pageTitle) ? $pageTitle . ' - Edu EM Platform' : 'Edu EM Platform';
+$pageTitle = function_exists('getAppPageTitle')
+    ? getAppPageTitle($pageTitle ?? null)
+    : (isset($pageTitle) ? $pageTitle . ' - EM Edu Platform' : 'EM Edu Platform');
 
 // Page/role context for scoped theme layers
 $scriptNameForTheme = $_SERVER['SCRIPT_NAME'] ?? '';
@@ -555,7 +557,7 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
                         class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-violet-600 flex items-center justify-center text-white shadow-lg group-hover:shadow-blue-500/30 transition-all duration-300">
                         <i class="fas fa-graduation-cap text-lg"></i>
                     </div>
-                    <span class="text-xl font-bold gradient-text hidden sm:block">Edu EM Platform</span>
+                    <span class="text-xl font-bold gradient-text hidden sm:block"><?php echo htmlspecialchars(function_exists('getAppBrandName') ? getAppBrandName() : 'EM Edu Platform', ENT_QUOTES); ?></span>
                 </a>
             </div>
 

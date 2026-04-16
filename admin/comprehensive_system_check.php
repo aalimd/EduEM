@@ -474,7 +474,7 @@ $totalWarnings = count(array_filter($checks, function($c) { return strpos($c['st
 <?php if (empty($criticalIssues) && empty($warnings)): ?>
 <div class="bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg shadow-xl p-8 mt-8 text-center">
     <h2 class="text-4xl font-bold mb-4">🏆 SYSTEM COMPLETE - ENTERPRISE READY! 🏆</h2>
-    <p class="text-xl mb-6">Your Edu EM Platform is now a world-class educational management system with:</p>
+    <p class="text-xl mb-6">Your <?php echo htmlspecialchars(function_exists('getAppBrandName') ? getAppBrandName() : 'EM Edu Platform', ENT_QUOTES); ?> is now a world-class educational management system with:</p>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left max-w-4xl mx-auto">
         <div class="flex items-start">
             <span class="text-2xl mr-3">✅</span>

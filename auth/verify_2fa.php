@@ -7,58 +7,6 @@
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../includes/two_factor.php';
 
-/**
- * Allow only safe same-origin application redirects.
- */
-function sanitizeInternalRedirectTarget($redirectUrl)
-{
-    if (!is_string($redirectUrl)) {
-        return null;
-    }
-
-    $redirectUrl = trim($redirectUrl);
-    if ($redirectUrl === '' || strlen($redirectUrl) > 2048) {
-        return null;
-    }
-
-    if (preg_match('/[\x00-\x1F\x7F]/', $redirectUrl)) {
-        return null;
-    }
-
-    if (filter_var($redirectUrl, FILTER_VALIDATE_URL)) {
-        $parts = parse_url($redirectUrl);
-        if (!$parts) {
-            return null;
-        }
-
-        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
-        if ($scheme !== 'http' && $scheme !== 'https') {
-            return null;
-        }
-
-        $requestHost = parse_url('//' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST);
-        $targetHost = strtolower((string) ($parts['host'] ?? ''));
-        if ($targetHost === '' || strtolower((string) $requestHost) !== $targetHost) {
-            return null;
-        }
-
-        $path = (string) ($parts['path'] ?? '/');
-        $query = isset($parts['query']) ? ('?' . $parts['query']) : '';
-        $fragment = isset($parts['fragment']) ? ('#' . $parts['fragment']) : '';
-        $redirectUrl = $path . $query . $fragment;
-    }
-
-    if (strpos($redirectUrl, '\\') !== false || strpos($redirectUrl, '//') === 0 || preg_match('/^[a-z][a-z0-9+.-]*:/i', $redirectUrl)) {
-        return null;
-    }
-
-    if ($redirectUrl[0] !== '/') {
-        return null;
-    }
-
-    return $redirectUrl;
-}
-
 // ── Guard: Only accessible if a 2FA challenge is pending ──
 if (!isset($_SESSION['2fa_pending_user_id'])) {
     header('Location: login.php');
@@ -203,7 +151,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? 'verify_code'
                     if (function_exists('isBetaAcknowledgementRequired') && isBetaAcknowledgementRequired()) {
                         if (!hasUserAcknowledgedBetaNotice((int) ($fullUser['id'] ?? 0))) {
                             $_SESSION['beta_ack_redirect_after'] = $target;
-                            header('Location: beta_acknowledgement.php');
+                            header('Location: ' . (function_exists('buildAuthUrlWithNext')
+                                ? buildAuthUrlWithNext('beta_acknowledgement.php', $target)
+                                : 'beta_acknowledgement.php'));
                             exit;
                         }
                     }
@@ -249,7 +199,7 @@ try {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Two-Factor Verification - Edu EM Platform</title>
+    <title><?php echo htmlspecialchars(getAppPageTitle('Two-Factor Verification'), ENT_QUOTES); ?></title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -270,30 +220,9 @@ try {
         }
     </script>
     <link rel="stylesheet" href="../assets/css/dark-mode.css">
+    <link rel="stylesheet" href="../assets/css/auth-surfaces.css">
     <script src="../assets/js/theme-core.js"></script>
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
-        }
-
-        [data-theme="dark"] body {
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-        }
-
-        .verify-card {
-            backdrop-filter: blur(10px);
-            background: rgba(255, 255, 255, 0.85);
-            transition: background-color 0.3s ease, border-color 0.3s ease;
-        }
-
-        [data-theme="dark"] .verify-card {
-            background: rgba(30, 41, 59, 0.85);
-            /* slate-800 opacity 0.85 */
-            border: 1px solid rgba(51, 65, 85, 0.5);
-            /* slate-700 */
-        }
-
         .code-input {
             font-size: 1.75rem;
             letter-spacing: 0.75rem;
@@ -302,7 +231,7 @@ try {
         }
 
         .shield-icon {
-            background: linear-gradient(135deg, #1e40af, #3b82f6);
+            background: linear-gradient(135deg, #047857, #0f766e 55%, #2563eb);
         }
 
         @keyframes pulse-ring {
@@ -322,7 +251,7 @@ try {
             position: absolute;
             inset: -6px;
             border-radius: 50%;
-            border: 3px solid rgba(59, 130, 246, 0.4);
+            border: 3px solid rgba(16, 185, 129, 0.24);
             animation: pulse-ring 2s infinite;
         }
     </style>
@@ -340,9 +269,13 @@ try {
     </div>
     <div class="w-full max-w-md flex flex-col gap-4">
         <div data-announcement-slot="auth_banner" data-announcement-limit="2"></div>
-        <div class="verify-card rounded-2xl shadow-xl w-full max-w-md p-8">
+        <div class="auth-surface-card rounded-2xl shadow-xl w-full max-w-md p-8">
         <!-- Header -->
         <div class="text-center mb-8">
+            <div class="auth-kicker mx-auto mb-4">
+                <i class="fas fa-shield-check"></i>
+                <span>Two-factor security</span>
+            </div>
             <div
                 class="relative mx-auto shield-icon text-white w-16 h-16 rounded-full flex items-center justify-center mb-4 pulse-ring">
                 <i class="fas fa-shield-alt text-2xl"></i>
@@ -358,7 +291,7 @@ try {
 
         <!-- Alerts -->
         <?php if ($error): ?>
-            <div class="bg-red-50 text-red-700 p-3 rounded-lg mb-6 flex items-center text-sm">
+            <div class="auth-notice error mb-6 flex items-center text-sm">
                 <i class="fas fa-exclamation-circle mr-2 flex-shrink-0"></i>
                 <span>
                     <?php echo htmlspecialchars($error); ?>
@@ -367,7 +300,7 @@ try {
         <?php endif; ?>
 
         <?php if ($success): ?>
-            <div class="bg-green-50 text-green-700 p-3 rounded-lg mb-6 flex items-center text-sm">
+            <div class="auth-notice success mb-6 flex items-center text-sm">
                 <i class="fas fa-check-circle mr-2 flex-shrink-0"></i>
                 <span>
                     <?php echo htmlspecialchars($success); ?>
@@ -376,7 +309,7 @@ try {
         <?php endif; ?>
 
         <?php if (!$emailWasSent && empty($error) && empty($success)): ?>
-            <div class="bg-amber-50 text-amber-700 p-3 rounded-lg mb-6 flex items-start text-sm">
+            <div class="auth-notice warning mb-6 flex items-start text-sm">
                 <i class="fas fa-exclamation-triangle mr-2 mt-0.5 flex-shrink-0"></i>
                 <span>
                     The verification email could not be delivered. Click
@@ -395,7 +328,7 @@ try {
                     class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Verification
                     Code</label>
                 <input type="text" id="verification_code" name="verification_code"
-                    class="code-input w-full py-4 border-2 border-gray-200 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400"
+                    class="auth-focus-input code-input w-full py-4 border-2 border-gray-200 dark:border-slate-600 rounded-xl outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400"
                     placeholder="000000" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" required autofocus>
                 <p class="text-xs text-gray-400 mt-2 text-center">
                     <i class="fas fa-clock mr-1"></i>
@@ -405,7 +338,7 @@ try {
             </div>
 
             <button type="submit"
-                class="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold py-3.5 px-4 rounded-xl transition duration-300 flex items-center justify-center shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+                class="auth-primary-btn w-full font-semibold py-3.5 px-4 rounded-xl transition duration-300 flex items-center justify-center shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
                 <i class="fas fa-check-circle mr-2"></i>
                 Verify & Sign In
             </button>
@@ -418,7 +351,7 @@ try {
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
                 <span>Didn't receive the code?</span>
                 <button type="submit"
-                    class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium">
+                    class="text-emerald-700 dark:text-emerald-300 hover:text-emerald-800 dark:hover:text-emerald-200 font-medium">
                     Resend Code
                 </button>
             </form>

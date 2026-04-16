@@ -28,59 +28,55 @@ if ($maintenanceMode) {
     // Allow access to login page itself (so admins can login)
 }
 
-/**
- * Allow only safe same-origin application redirects.
- */
-function sanitizeInternalRedirectTarget($redirectUrl)
-{
-    if (!is_string($redirectUrl)) {
-        return null;
-    }
-
-    $redirectUrl = trim($redirectUrl);
-    if ($redirectUrl === '' || strlen($redirectUrl) > 2048) {
-        return null;
-    }
-
-    if (preg_match('/[\x00-\x1F\x7F]/', $redirectUrl)) {
-        return null;
-    }
-
-    // Support absolute URLs only when they point to the current host.
-    if (filter_var($redirectUrl, FILTER_VALIDATE_URL)) {
-        $parts = parse_url($redirectUrl);
-        if (!$parts) {
+if (!function_exists('resolvePendingRegistrationRecoveryState')) {
+    function resolvePendingRegistrationRecoveryState($db, $submittedIdentifier)
+    {
+        $pendingRegistrationId = (int) ($_SESSION['pending_registration_id'] ?? 0);
+        if ($pendingRegistrationId <= 0 || !$db) {
             return null;
         }
 
-        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
-        if ($scheme !== 'http' && $scheme !== 'https') {
+        try {
+            $stmt = $db->prepare("
+                SELECT id, username, email, first_name, verification_expires_at
+                FROM pending_registrations
+                WHERE id = ?
+                LIMIT 1
+            ");
+            $stmt->execute([$pendingRegistrationId]);
+            $pending = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if (!$pending) {
+                if (function_exists('clearPendingRegistrationSession')) {
+                    clearPendingRegistrationSession();
+                }
+                return null;
+            }
+
+            $identifier = strtolower(trim((string) $submittedIdentifier));
+            $email = strtolower(trim((string) ($pending['email'] ?? '')));
+            $username = strtolower(trim((string) ($pending['username'] ?? '')));
+            if ($identifier === '' || ($identifier !== $email && $identifier !== $username)) {
+                return null;
+            }
+
+            $expiresAt = (string) ($pending['verification_expires_at'] ?? '');
+            $isExpired = $expiresAt !== '' && strtotime($expiresAt) < time();
+            if ($isExpired && function_exists('clearPendingRegistrationSession')) {
+                clearPendingRegistrationSession();
+            }
+
+            return [
+                'first_name' => (string) ($pending['first_name'] ?? ''),
+                'masked_email' => function_exists('maskEmailAddress') ? maskEmailAddress($pending['email'] ?? '') : '',
+                'expires_at' => $expiresAt,
+                'is_expired' => $isExpired,
+            ];
+        } catch (Throwable $e) {
+            error_log('Pending registration recovery lookup failed: ' . $e->getMessage());
             return null;
         }
-
-        $requestHost = parse_url('//' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST);
-        $targetHost = strtolower((string) ($parts['host'] ?? ''));
-        if ($targetHost === '' || strtolower((string) $requestHost) !== $targetHost) {
-            return null;
-        }
-
-        $path = (string) ($parts['path'] ?? '/');
-        $query = isset($parts['query']) ? ('?' . $parts['query']) : '';
-        $fragment = isset($parts['fragment']) ? ('#' . $parts['fragment']) : '';
-        $redirectUrl = $path . $query . $fragment;
     }
-
-    // Block protocol-relative and scheme-prefixed payloads.
-    if (strpos($redirectUrl, '\\') !== false || strpos($redirectUrl, '//') === 0 || preg_match('/^[a-z][a-z0-9+.-]*:/i', $redirectUrl)) {
-        return null;
-    }
-
-    // Require absolute path within this app.
-    if ($redirectUrl[0] !== '/') {
-        return null;
-    }
-
-    return $redirectUrl;
 }
 
 // Generate CSRF token once and store it
@@ -88,6 +84,11 @@ if (!isset($_SESSION['csrf_token']) || empty($_SESSION['csrf_token'])) {
     generateCSRFToken();
 }
 $csrfToken = $_SESSION['csrf_token'];
+$loginNextTarget = function_exists('getAuthNextTarget') ? getAuthNextTarget(null, false) : null;
+$pendingRecovery = null;
+$sessionNotice = isset($_SESSION['login_message']) ? (string) $_SESSION['login_message'] : '';
+$sessionNoticeType = isset($_SESSION['login_message_type']) ? (string) $_SESSION['login_message_type'] : 'info';
+unset($_SESSION['login_message'], $_SESSION['login_message_type']);
 
 // Prevent redirect loops by checking redirect depth
 if (isset($_GET['redirect_depth']) && (int) $_GET['redirect_depth'] > 3) {
@@ -98,13 +99,8 @@ if (isset($_GET['redirect_depth']) && (int) $_GET['redirect_depth'] > 3) {
 if (SessionManager::isLoggedIn()) {
     $currentUser = SessionManager::getCurrentUser();
 
-    // Check if there's a redirect parameter and use it
-    $redirectUrl = null;
-    if (isset($_GET['redirect']) && !empty($_GET['redirect'])) {
-        $redirectUrl = sanitizeInternalRedirectTarget($_GET['redirect']);
-    }
-
     $target = null;
+    $redirectUrl = function_exists('getAuthNextTarget') ? getAuthNextTarget(null, false) : $loginNextTarget;
     if ($redirectUrl && strpos($redirectUrl, '/auth/login.php') === false && strpos($redirectUrl, '/auth/verify_2fa.php') === false) {
         $target = $redirectUrl;
     }
@@ -127,16 +123,23 @@ if (SessionManager::isLoggedIn()) {
     if ($currentUser && function_exists('isBetaAcknowledgementRequired') && isBetaAcknowledgementRequired()) {
         if (!hasUserAcknowledgedBetaNotice((int) ($currentUser['id'] ?? 0))) {
             $_SESSION['beta_ack_redirect_after'] = $target;
-            header('Location: beta_acknowledgement.php');
+            header('Location: ' . (function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('beta_acknowledgement.php', $target) : 'beta_acknowledgement.php'));
             exit;
         }
     }
 
+    if (function_exists('forgetAuthNextTarget')) {
+        forgetAuthNextTarget();
+    }
     header('Location: ' . $target);
     exit;
 }
 
 $error = $error ?? '';
+$loginNextTarget = function_exists('getAuthNextTarget') ? getAuthNextTarget(null, false) : $loginNextTarget;
+$verifyEmailUrl = function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('verify_email.php', $loginNextTarget) : 'verify_email.php';
+$registerPageUrl = function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('register.php', $loginNextTarget) : 'register.php';
+$homePageUrl = '../index.php';
 
 // Check for timeout cookie
 if (isset($_COOKIE['session_timeout'])) {
@@ -177,6 +180,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($csrfValid) {
             $username = trim($_POST['username'] ?? '');
             $password = $_POST['password'] ?? '';
+            if (function_exists('rememberAuthNextTarget')) {
+                $loginNextTarget = rememberAuthNextTarget($_POST['next'] ?? $loginNextTarget);
+            }
 
             if ($username === '' || $password === '') {
                 $error = 'Please fill in all fields';
@@ -204,8 +210,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if ($user && password_verify($password, $user['password'])) {
                         // Check email verification
                         if (!$user['email_verified']) {
-                            // Store current URL for redirect after verification
-                            $_SESSION['redirect_after_activation'] = $_SERVER['REQUEST_URI'] ?? '../student/dashboard.php';
+                            $postVerificationTarget = function_exists('getAuthNextTarget')
+                                ? getAuthNextTarget(
+                                    function_exists('getRoleDashboardPath')
+                                        ? getRoleDashboardPath($user['role'] ?? 'student')
+                                        : '../student/dashboard.php',
+                                    false
+                                )
+                                : $loginNextTarget;
+
+                            if ($postVerificationTarget) {
+                                $_SESSION['redirect_after_activation'] = $postVerificationTarget;
+                            }
 
                             // Set verification session
                             $_SESSION['verification_user_id'] = $user['id'];
@@ -213,10 +229,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                             // Show message and redirect
                             $_SESSION['login_message'] = 'Please verify your email address before logging in.';
+                            $_SESSION['login_message_type'] = 'info';
 
                             // Ensure session data is saved before redirect
                             session_write_close();
-                            header('Location: verify_email.php');
+                            header('Location: ' . (function_exists('buildAuthUrlWithNext')
+                                ? buildAuthUrlWithNext('verify_email.php', $postVerificationTarget)
+                                : 'verify_email.php'));
                             exit;
                         }
 
@@ -260,10 +279,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 $_SESSION['2fa_pending_time'] = time();
 
                                 // Preserve intended redirect so we can use it after 2FA
-                                $pendingRedirect = null;
-                                if (isset($_GET['redirect']) && !empty($_GET['redirect'])) {
-                                    $pendingRedirect = sanitizeInternalRedirectTarget($_GET['redirect']);
-                                }
+                                $pendingRedirect = function_exists('getAuthNextTarget') ? getAuthNextTarget(null, false) : $loginNextTarget;
                                 if ($pendingRedirect) {
                                     $_SESSION['2fa_pending_redirect'] = $pendingRedirect;
                                 }
@@ -276,11 +292,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                             SessionManager::login($user);
 
-                            // Check if there's a redirect parameter and use it
-                            $redirectUrl = null;
-                            if (isset($_GET['redirect']) && !empty($_GET['redirect'])) {
-                                $redirectUrl = sanitizeInternalRedirectTarget($_GET['redirect']);
-                            }
+                            $redirectUrl = function_exists('getAuthNextTarget') ? getAuthNextTarget(null, false) : $loginNextTarget;
 
                             $target = null;
                             if ($redirectUrl && strpos($redirectUrl, '/auth/login.php') === false && strpos($redirectUrl, '/auth/verify_2fa.php') === false) {
@@ -303,21 +315,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             if (function_exists('isBetaAcknowledgementRequired') && isBetaAcknowledgementRequired()) {
                                 if (!hasUserAcknowledgedBetaNotice((int) ($user['id'] ?? 0))) {
                                     $_SESSION['beta_ack_redirect_after'] = $target;
-                                    header('Location: beta_acknowledgement.php');
+                                    header('Location: ' . (function_exists('buildAuthUrlWithNext')
+                                        ? buildAuthUrlWithNext('beta_acknowledgement.php', $target)
+                                        : 'beta_acknowledgement.php'));
                                     exit;
                                 }
                             }
 
+                            if (function_exists('forgetAuthNextTarget')) {
+                                forgetAuthNextTarget();
+                            }
                             header('Location: ' . $target);
                             exit;
                         }
                     } else {
-                        $error = 'Invalid username or password';
-                        // Log failed login attempt
-                        logSecurityEvent('login_failed', [
-                            'username' => $username,
-                            'ip' => $clientIP
-                        ]);
+                        $pendingRecovery = resolvePendingRegistrationRecoveryState($db, $username);
+                        if ($pendingRecovery) {
+                            $error = '';
+                        } else {
+                            $error = 'Invalid username or password';
+                            // Log failed login attempt
+                            logSecurityEvent('login_failed', [
+                                'username' => $username,
+                                'ip' => $clientIP
+                            ]);
+                        }
                     }
                 } catch (Throwable $e) {
                     $errorMessage = $e->getMessage();
@@ -349,7 +371,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Edu EM Platform</title>
+    <title><?php echo htmlspecialchars(getAppPageTitle('Login'), ENT_QUOTES); ?></title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -370,32 +392,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     </script>
     <link rel="stylesheet" href="../assets/css/dark-mode.css">
+    <link rel="stylesheet" href="../assets/css/auth-surfaces.css">
     <script src="../assets/js/theme-core.js"></script>
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
+            background:
+                radial-gradient(1100px 520px at 12% -10%, rgba(16, 185, 129, 0.18), transparent 58%),
+                radial-gradient(900px 420px at 88% 115%, rgba(59, 130, 246, 0.14), transparent 58%),
+                linear-gradient(135deg, #f7faf7 0%, #edf5f0 46%, #eef4fb 100%);
         }
 
         .login-card {
-            backdrop-filter: blur(10px);
-            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(14px);
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: 0 28px 70px rgba(15, 23, 42, 0.12);
             transition: background-color 0.3s ease, border-color 0.3s ease;
         }
 
         [data-theme="dark"] .login-card {
-            background: rgba(30, 41, 59, 0.85);
-            /* slate-800 opacity 0.85 */
-            border: 1px solid rgba(51, 65, 85, 0.5);
-            /* slate-700 */
+            background: rgba(15, 23, 42, 0.84);
+            border: 1px solid rgba(71, 85, 105, 0.38);
+            box-shadow: 0 30px 70px rgba(2, 6, 23, 0.45);
         }
 
         [data-theme="dark"] body {
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            background:
+                radial-gradient(950px 480px at 12% -10%, rgba(16, 185, 129, 0.16), transparent 58%),
+                radial-gradient(850px 420px at 88% 115%, rgba(59, 130, 246, 0.14), transparent 58%),
+                linear-gradient(135deg, #07111e 0%, #0f172a 46%, #13233c 100%);
         }
 
         .brand-icon {
-            background: linear-gradient(135deg, #1e40af, #3b82f6);
+            background: linear-gradient(135deg, #047857, #0f766e 55%, #2563eb);
         }
 
         @keyframes pulse-ring {
@@ -415,8 +445,87 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             position: absolute;
             inset: -6px;
             border-radius: 50%;
-            border: 3px solid rgba(59, 130, 246, 0.4);
+            border: 3px solid rgba(16, 185, 129, 0.26);
             animation: pulse-ring 2s infinite;
+        }
+
+        .auth-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.45rem 0.8rem;
+            border-radius: 999px;
+            background: rgba(15, 118, 110, 0.08);
+            color: #0f766e;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        [data-theme="dark"] .auth-kicker {
+            background: rgba(16, 185, 129, 0.12);
+            color: #6ee7b7;
+        }
+
+        .auth-notice {
+            border-radius: 1rem;
+            padding: 1rem 1rem 1rem 1.1rem;
+            margin-bottom: 1rem;
+            border: 1px solid transparent;
+        }
+
+        .auth-notice.info {
+            background: rgba(59, 130, 246, 0.08);
+            color: #1d4ed8;
+            border-color: rgba(59, 130, 246, 0.14);
+        }
+
+        .auth-notice.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: #047857;
+            border-color: rgba(16, 185, 129, 0.18);
+        }
+
+        .auth-notice.error {
+            background: rgba(239, 68, 68, 0.08);
+            color: #b91c1c;
+            border-color: rgba(239, 68, 68, 0.14);
+        }
+
+        .auth-notice.warning {
+            background: rgba(245, 158, 11, 0.09);
+            color: #b45309;
+            border-color: rgba(245, 158, 11, 0.16);
+        }
+
+        [data-theme="dark"] .auth-notice.info {
+            background: rgba(59, 130, 246, 0.12);
+            color: #bfdbfe;
+            border-color: rgba(59, 130, 246, 0.22);
+        }
+
+        [data-theme="dark"] .auth-notice.success {
+            background: rgba(16, 185, 129, 0.14);
+            color: #a7f3d0;
+            border-color: rgba(16, 185, 129, 0.24);
+        }
+
+        [data-theme="dark"] .auth-notice.error {
+            background: rgba(239, 68, 68, 0.14);
+            color: #fecaca;
+            border-color: rgba(239, 68, 68, 0.24);
+        }
+
+        [data-theme="dark"] .auth-notice.warning {
+            background: rgba(245, 158, 11, 0.14);
+            color: #fde68a;
+            border-color: rgba(245, 158, 11, 0.24);
+        }
+
+        .field-input:focus {
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
+            border-color: rgba(5, 150, 105, 0.6);
         }
     </style>
 </head>
@@ -426,7 +535,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <!-- Theme Toggle -->
     <div class="absolute top-4 right-4 z-50">
         <button id="theme-toggle"
-            class="p-3 rounded-full bg-white/80 dark:bg-slate-800/80 shadow-lg text-gray-800 dark:text-gray-200 hover:scale-105 transition-transform backdrop-blur-sm border border-gray-200 dark:border-slate-700">
+            class="auth-theme-toggle p-3 rounded-full shadow-lg text-gray-800 dark:text-gray-200 hover:scale-105 transition-transform">
             <i class="fas fa-sun hidden dark:block text-amber-500 text-lg"></i>
             <i class="fas fa-moon block dark:hidden text-slate-600 text-lg"></i>
         </button>
@@ -435,16 +544,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div data-announcement-slot="auth_banner" data-announcement-limit="2"></div>
     <div class="login-card rounded-2xl shadow-xl w-full max-w-md p-8">
         <div class="text-center mb-8">
+            <div class="auth-kicker mx-auto mb-4">
+                <i class="fas fa-shield-heart"></i>
+                <span>Secure Student Access</span>
+            </div>
             <div
                 class="relative mx-auto brand-icon text-white w-16 h-16 rounded-full flex items-center justify-center mb-4 pulse-ring">
                 <i class="fas fa-graduation-cap text-2xl"></i>
             </div>
-            <h1 class="text-3xl font-bold text-gray-800 dark:text-white">Edu EM Platform</h1>
-            <p class="text-gray-600 dark:text-gray-400 mt-2">Sign in to your account</p>
+            <h1 class="text-3xl font-bold text-gray-800 dark:text-white">Welcome Back</h1>
+            <p class="text-gray-600 dark:text-gray-400 mt-2">Sign in to continue your courses, progress, and certificates.</p>
         </div>
 
         <?php if ($error): ?>
-            <div class="bg-red-50 text-red-700 p-3 rounded-lg mb-6">
+            <div class="auth-notice error">
                 <div class="flex items-center mb-2">
                     <i class="fas fa-exclamation-circle mr-2"></i>
                     <span><?php echo htmlspecialchars($error); ?></span>
@@ -458,18 +571,65 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
         <?php endif; ?>
 
-        <?php if (isset($_SESSION['login_message'])): ?>
-            <div class="bg-blue-50 text-blue-700 p-3 rounded-lg mb-6">
+        <?php if ($sessionNotice !== ''): ?>
+            <div class="auth-notice <?php echo htmlspecialchars(in_array($sessionNoticeType, ['info', 'success', 'warning', 'error'], true) ? $sessionNoticeType : 'info'); ?>">
                 <div class="flex items-center mb-2">
                     <i class="fas fa-info-circle mr-2"></i>
-                    <span><?php echo htmlspecialchars($_SESSION['login_message']); ?></span>
+                    <span><?php echo htmlspecialchars($sessionNotice); ?></span>
                 </div>
             </div>
-            <?php unset($_SESSION['login_message']); ?>
+        <?php endif; ?>
+
+        <?php if ($pendingRecovery): ?>
+            <div class="auth-notice <?php echo $pendingRecovery['is_expired'] ? 'warning' : 'info'; ?>">
+                <div class="flex items-start gap-3">
+                    <i class="fas <?php echo $pendingRecovery['is_expired'] ? 'fa-hourglass-end' : 'fa-envelope-circle-check'; ?> mt-1"></i>
+                    <div class="flex-1">
+                        <?php if ($pendingRecovery['is_expired']): ?>
+                            <div class="font-semibold">Your email verification session expired.</div>
+                            <p class="mt-1 text-sm opacity-90">
+                                This registration is still tied to <?php echo htmlspecialchars($pendingRecovery['masked_email']); ?>, but the code has expired.
+                                Start over to request a fresh verification code safely.
+                            </p>
+                            <div class="mt-4">
+                                <a href="<?php echo htmlspecialchars($registerPageUrl); ?>"
+                                    class="inline-flex items-center rounded-xl bg-amber-500 px-4 py-2 font-semibold text-white shadow-sm transition hover:bg-amber-600">
+                                    <i class="fas fa-rotate-left mr-2"></i>
+                                    Start Over
+                                </a>
+                            </div>
+                        <?php else: ?>
+                            <div class="font-semibold">Finish verifying your email to unlock your account.</div>
+                            <p class="mt-1 text-sm opacity-90">
+                                This browser already has a pending registration for <?php echo htmlspecialchars($pendingRecovery['masked_email']); ?>.
+                                We kept the message specific only for this session so we don’t expose account details publicly.
+                            </p>
+                            <div class="mt-4 flex flex-wrap gap-3">
+                                <a href="<?php echo htmlspecialchars($verifyEmailUrl); ?>"
+                                    class="inline-flex items-center rounded-xl bg-emerald-600 px-4 py-2 font-semibold text-white shadow-sm transition hover:bg-emerald-700">
+                                    <i class="fas fa-arrow-right mr-2"></i>
+                                    Continue Verification
+                                </a>
+                                <form method="POST" action="verify_email.php" class="inline-flex">
+                                    <input type="hidden" name="action" value="resend_verification_code">
+                                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
+                                    <input type="hidden" name="next" value="<?php echo htmlspecialchars($loginNextTarget ?? ''); ?>">
+                                    <button type="submit"
+                                        class="inline-flex items-center rounded-xl border border-emerald-200 bg-white/75 px-4 py-2 font-semibold text-emerald-700 shadow-sm transition hover:border-emerald-300 hover:bg-white dark:border-slate-600 dark:bg-slate-800/80 dark:text-emerald-200">
+                                        <i class="fas fa-paper-plane mr-2"></i>
+                                        Resend Code
+                                    </button>
+                                </form>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
         <?php endif; ?>
 
         <form method="POST" autocomplete="off" id="loginForm">
             <input type="hidden" name="csrf_token" id="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
+            <input type="hidden" name="next" value="<?php echo htmlspecialchars($loginNextTarget ?? ''); ?>">
             <div class="mb-5">
                 <label for="username" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Username
                     or Email</label>
@@ -478,7 +638,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <i class="fas fa-user text-gray-400"></i>
                     </div>
                     <input type="text" id="username" name="username"
-                        class="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400"
+                        class="field-input w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400"
                         placeholder="Enter your username or email"
                         value="<?php echo isset($_POST['username']) ? htmlspecialchars($_POST['username']) : ''; ?>"
                         required>
@@ -493,14 +653,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <i class="fas fa-lock text-gray-400"></i>
                     </div>
                     <input type="password" id="password" name="password"
-                        class="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400"
+                        class="field-input w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400"
                         placeholder="Enter your password" required>
                 </div>
 
             </div>
 
             <button type="submit"
-                class="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold py-3.5 px-4 rounded-xl transition duration-300 flex items-center justify-center shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+                class="auth-primary-btn w-full font-semibold py-3.5 px-4 rounded-xl transition duration-300 flex items-center justify-center shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
                 <i class="fas fa-sign-in-alt mr-2"></i>
                 Sign In
             </button>
@@ -509,19 +669,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="mt-6 text-center space-y-3">
             <p class="text-sm text-gray-600 dark:text-gray-400">
                 <a href="reset_password.php"
-                    class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium">Forgot
+                    class="text-emerald-700 dark:text-emerald-300 hover:text-emerald-800 dark:hover:text-emerald-200 font-medium">Forgot
                     your
                     password?</a>
             </p>
             <p class="text-sm text-gray-600 dark:text-gray-400">
                 Don't have an account?
-                <a href="register.php"
-                    class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium">Create
+                <a href="<?php echo htmlspecialchars($registerPageUrl); ?>"
+                    class="text-emerald-700 dark:text-emerald-300 hover:text-emerald-800 dark:hover:text-emerald-200 font-medium">Create
                     one</a>
             </p>
             <div class="pt-2">
-                <a href="../index.php"
-                    class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-gray-700 to-gray-800 hover:from-gray-800 hover:to-gray-900 text-white font-semibold rounded-xl transition duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+                <a href="<?php echo htmlspecialchars($homePageUrl); ?>"
+                    class="auth-secondary-btn inline-flex items-center px-6 py-3 font-semibold rounded-xl transition duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
                     <i class="fas fa-home mr-2"></i>
                     Back to Home
                 </a>

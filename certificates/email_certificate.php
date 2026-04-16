@@ -63,7 +63,7 @@ $certUrl = $protocol . '://' . $host . $basePath . 'certificates/generate.php?ce
 $verifyUrl = $protocol . '://' . $host . $basePath . 'certificates/verify.php?code=' . urlencode($certificate['certificate_number']);
 
 $settings = getCertificateSettings();
-$orgName = $settings['organization_name'] ?? 'Edu EM Platform';
+$orgName = $settings['organization_name'] ?? (function_exists('getAppBrandName') ? getAppBrandName() : 'EM Edu Platform');
 
 // Build email
 $studentName = htmlspecialchars($certificate['student_name']);

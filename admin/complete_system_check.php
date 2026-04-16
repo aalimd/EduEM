@@ -268,7 +268,7 @@ echo "</div>";
 if (empty($issues)) {
     echo "<div style='background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 12px; text-align: center; margin: 20px 0;'>";
     echo "<h2 style='font-size: 2em; margin: 0 0 10px 0;'>🏆 SYSTEM COMPLETE - ENTERPRISE READY! 🏆</h2>";
-    echo "<p style='font-size: 1.2em; margin: 10px 0;'>Your Edu EM Platform is now a world-class educational management system with:</p>";
+    echo "<p style='font-size: 1.2em; margin: 10px 0;'>Your " . htmlspecialchars(function_exists('getAppBrandName') ? getAppBrandName() : 'EM Edu Platform', ENT_QUOTES) . " is now a world-class educational management system with:</p>";
     echo "<ul style='text-align: left; display: inline-block; margin: 20px 0;'>";
     echo "<li>✅ Complete admin dashboard with all management tools</li>";
     echo "<li>✅ Advanced user management for all roles</li>";

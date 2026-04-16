@@ -31,13 +31,16 @@ try {
 
 // Load Controller
 require_once __DIR__ . '/../includes/controllers/register_controller.php';
+
+$registerNextTarget = function_exists('getAuthNextTarget') ? getAuthNextTarget(null, false) : null;
+$loginPageUrl = function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('login.php', $registerNextTarget) : 'login.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register - Edu EM Platform</title>
+    <title><?php echo htmlspecialchars(getAppPageTitle('Register'), ENT_QUOTES); ?></title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -58,44 +61,49 @@ require_once __DIR__ . '/../includes/controllers/register_controller.php';
         }
     </script>
     <link rel="stylesheet" href="../assets/css/dark-mode.css">
+    <link rel="stylesheet" href="../assets/css/auth-surfaces.css">
     <script src="../assets/js/theme-core.js"></script>
     <style>
-        body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%); }
-        [data-theme="dark"] body { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); }
-        .register-card { backdrop-filter: blur(10px); background: rgba(255, 255, 255, 0.85); transition: background-color 0.3s ease, border-color 0.3s ease; }
-        [data-theme="dark"] .register-card { background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(51, 65, 85, 0.5); }
-        .brand-icon { background: linear-gradient(135deg, #1e40af, #3b82f6); }
+        .brand-icon { background: linear-gradient(135deg, #047857, #0f766e 55%, #2563eb); }
         @keyframes pulse-ring { 0% { transform: scale(0.9); opacity: 1; } 100% { transform: scale(1.3); opacity: 0; } }
-        .pulse-ring::before { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 3px solid rgba(59, 130, 246, 0.4); animation: pulse-ring 2s infinite; }
+        .pulse-ring::before { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 3px solid rgba(16, 185, 129, 0.26); animation: pulse-ring 2s infinite; }
+        .field-input:focus {
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
+            border-color: rgba(5, 150, 105, 0.6);
+        }
     </style>
 </head>
 <body class="min-h-screen flex items-center justify-center p-4 transition-colors duration-300 dark:bg-slate-900 dark:text-slate-100">
     <!-- Theme Toggle -->
     <div class="absolute top-4 right-4 z-50">
-        <button id="theme-toggle" class="p-3 rounded-full bg-white/80 dark:bg-slate-800/80 shadow-lg text-gray-800 dark:text-gray-200 hover:scale-105 transition-transform backdrop-blur-sm border border-gray-200 dark:border-slate-700">
+        <button id="theme-toggle" class="auth-theme-toggle p-3 rounded-full shadow-lg text-gray-800 dark:text-gray-200 hover:scale-105 transition-transform">
             <i class="fas fa-sun hidden dark:block text-amber-500 text-lg"></i>
             <i class="fas fa-moon block dark:hidden text-slate-600 text-lg"></i>
         </button>
     </div>
     <div class="w-full max-w-2xl flex flex-col gap-4">
     <div data-announcement-slot="auth_banner" data-announcement-limit="2"></div>
-    <div class="register-card rounded-2xl shadow-xl w-full max-w-2xl p-8 dark:bg-slate-800 dark:border dark:border-slate-700">
+    <div class="auth-surface-card rounded-2xl shadow-xl w-full max-w-2xl p-8 dark:bg-slate-800 dark:border dark:border-slate-700">
         <div class="text-center mb-8">
+            <div class="auth-kicker mx-auto mb-4">
+                <i class="fas fa-user-shield"></i>
+                <span>Student onboarding</span>
+            </div>
             <div class="relative mx-auto brand-icon text-white w-16 h-16 rounded-full flex items-center justify-center mb-4 pulse-ring">
                 <i class="fas fa-user-plus text-2xl"></i>
             </div>
             <h1 class="text-3xl font-bold text-gray-800 dark:text-white">Create Account</h1>
-            <p class="text-gray-600 dark:text-gray-400 mt-2">Join our educational platform</p>
+            <p class="text-gray-600 dark:text-gray-400 mt-2">Set up your student account, verify your email, and continue straight into learning.</p>
         </div>
 
         <?php if ($success): ?>
-            <div class="bg-green-50 text-green-700 p-3 rounded-lg mb-6">
+            <div class="auth-notice success mb-6">
                 <div class="flex items-center">
                     <i class="fas fa-check-circle mr-2"></i>
                     <span><?php echo htmlspecialchars($success); ?></span>
                 </div>
                 <div class="mt-3">
-                    <a href="login.php" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition">
+                    <a href="<?php echo htmlspecialchars($loginPageUrl); ?>" class="auth-primary-btn inline-flex items-center px-4 py-2 rounded-md transition">
                         <i class="fas fa-sign-in-alt mr-2"></i>
                         Login Now
                     </a>
@@ -104,33 +112,33 @@ require_once __DIR__ . '/../includes/controllers/register_controller.php';
         <?php elseif (!$allowRegistration): ?>
             <!-- Registration Disabled - Show proper message page -->
             <div class="text-center py-8">
-                <div class="mx-auto bg-red-100 text-red-600 w-20 h-20 rounded-full flex items-center justify-center mb-6">
+                <div class="auth-surface-icon auth-surface-icon--danger mx-auto mb-6">
                     <i class="fas fa-ban text-3xl"></i>
                 </div>
-                <h2 class="text-2xl font-bold text-gray-800 mb-4">Registration Currently Unavailable</h2>
-                <div class="bg-red-50 border border-red-200 rounded-lg p-6 mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-4">Registration Currently Unavailable</h2>
+                <div class="auth-panel error mb-6">
                     <div class="flex items-start justify-center mb-4">
-                        <i class="fas fa-info-circle text-red-500 text-xl mr-3 mt-1"></i>
+                        <i class="fas fa-info-circle text-xl mr-3 mt-1"></i>
                         <div class="text-left">
-                            <h3 class="text-lg font-semibold text-red-800 mb-2">Registration Disabled</h3>
-                            <p class="text-red-700 mb-3">
+                            <h3 class="text-lg font-semibold mb-2">Registration Disabled</h3>
+                            <p class="mb-3">
                                 New user registration is currently disabled by the administrator. 
                                 This may be temporary while we update our systems or manage capacity.
                             </p>
-                            <p class="text-sm text-red-600">
+                            <p class="text-sm">
                                 If you need access to the platform, please contact the administrator or support team.
                             </p>
                         </div>
                     </div>
                 </div>
                 <div class="space-y-3">
-                    <a href="login.php" class="inline-flex items-center justify-center w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-300">
+                    <a href="<?php echo htmlspecialchars($loginPageUrl); ?>" class="auth-primary-btn inline-flex items-center justify-center w-full font-semibold py-3 px-6 rounded-lg transition duration-300">
                         <i class="fas fa-sign-in-alt mr-2"></i>
                         Already Have an Account? Sign In
                     </a>
-                    <div class="text-sm text-gray-600 mt-4">
+                    <div class="text-sm text-gray-600 dark:text-gray-400 mt-4">
                         <p>Need help? Contact support at:</p>
-                        <p class="font-medium text-blue-600 mt-1">
+                        <p class="font-medium text-emerald-700 dark:text-emerald-300 mt-1">
                             <?php
                             try {
                                 $supportEmail = function_exists('getSystemSetting') ? getSystemSetting('support_email', 'support@eduplatform.com') : 'support@eduplatform.com';
@@ -159,6 +167,7 @@ require_once __DIR__ . '/../includes/controllers/register_controller.php';
         
             <form method="POST" autocomplete="off">
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
+                <input type="hidden" name="next" value="<?php echo htmlspecialchars($registerNextTarget ?? ''); ?>">
 
                 <?php
                 // Check if subscription system is enabled
@@ -373,7 +382,7 @@ require_once __DIR__ . '/../includes/controllers/register_controller.php';
                     </div>
                 </div>
 
-                <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold py-3.5 px-4 rounded-xl transition duration-300 flex items-center justify-center shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+                <button type="submit" class="auth-primary-btn w-full font-semibold py-3.5 px-4 rounded-xl transition duration-300 flex items-center justify-center shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
                     <i class="fas fa-user-plus mr-2"></i>
                     Create Account
                 </button>
@@ -382,10 +391,10 @@ require_once __DIR__ . '/../includes/controllers/register_controller.php';
             <div class="mt-6 text-center space-y-3">
                 <p class="text-sm text-gray-600 dark:text-gray-400">
                     Already have an account?
-                    <a href="login.php" class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium">Sign in</a>
+                    <a href="<?php echo htmlspecialchars($loginPageUrl); ?>" class="text-emerald-700 dark:text-emerald-300 hover:text-emerald-800 dark:hover:text-emerald-200 font-medium">Sign in</a>
                 </p>
                 <div class="pt-2">
-                    <a href="../index.php" class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-gray-700 to-gray-800 hover:from-gray-800 hover:to-gray-900 text-white font-semibold rounded-xl transition duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+                    <a href="../index.php" class="auth-secondary-btn inline-flex items-center px-6 py-3 font-semibold rounded-xl transition duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
                         <i class="fas fa-home mr-2"></i>
                         Back to Home
                     </a>

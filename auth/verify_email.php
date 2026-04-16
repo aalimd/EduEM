@@ -9,6 +9,7 @@ $files_to_include = [
     __DIR__ . '/../config/env.php',
     __DIR__ . '/../includes/hostinger_compatibility.php',
     __DIR__ . '/../includes/session_manager.php',
+    __DIR__ . '/../includes/auth.php',
     __DIR__ . '/../includes/csrf.php',
     __DIR__ . '/../includes/security.php',
     __DIR__ . '/../config/db.php',
@@ -51,9 +52,32 @@ $showVerificationForm = true;
 $pendingRegistrationId = $_SESSION['pending_registration_id'] ?? null;
 $pendingMode = !empty($pendingRegistrationId);
 $pendingRegistration = null;
+$verificationNextTarget = function_exists('getAuthNextTarget') ? getAuthNextTarget(null, false) : null;
+$maskedDestinationEmail = '';
+$verificationExpiresAt = null;
+$resendHint = 'You can request up to 3 new codes per hour. Each new code replaces the previous one.';
+$resendAvailabilityMessage = 'Resend is available now if you need a fresh code.';
+$loginPageUrl = function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('login.php', $verificationNextTarget) : 'login.php';
+$registerPageUrl = function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('register.php', $verificationNextTarget) : 'register.php';
 $adminApprovalRequired = function_exists('getSystemSetting')
     ? (getSystemSetting('admin_activation_enabled', '1') === '1')
     : true;
+$appBrandName = function_exists('getAppBrandName') ? getAppBrandName() : 'EM Edu Platform';
+$appTeamName = function_exists('getAppTeamLabel') ? getAppTeamLabel() : 'EM Edu Platform Team';
+
+if (isset($_SESSION['verification_flash'])) {
+    $flashMessage = (string) ($_SESSION['verification_flash'] ?? '');
+    $flashType = (string) ($_SESSION['verification_flash_type'] ?? 'info');
+    unset($_SESSION['verification_flash'], $_SESSION['verification_flash_type']);
+
+    if ($flashMessage !== '') {
+        if ($flashType === 'success') {
+            $success = $flashMessage;
+        } else {
+            $message = $flashMessage;
+        }
+    }
+}
 
 if (!function_exists('buildVerificationLifecycleMessage')) {
     function buildVerificationLifecycleMessage($adminApprovalRequired, $isActive, $adminApproved, $subscriptionStatus = 'none', $justVerified = false)
@@ -211,7 +235,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || (($_POST['action'] ?? '') !== 'rese
 
 // Ignore legacy resend links so refreshes or crawlers cannot trigger state changes.
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && isset($_GET['resend'])) {
-    header('Location: ' . strtok($_SERVER['REQUEST_URI'], '?'));
+    header('Location: ' . (function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('verify_email.php', $verificationNextTarget) : 'verify_email.php'));
     exit;
 }
 
@@ -322,6 +346,11 @@ if ($db) {
             } elseif (strtotime($pendingRegistration['verification_expires_at']) < time()) {
                 $error = 'Verification code expired. Please register again.';
                 $showVerificationForm = false;
+                $maskedDestinationEmail = function_exists('maskEmailAddress') ? maskEmailAddress($pendingRegistration['email'] ?? '') : '';
+                $verificationExpiresAt = $pendingRegistration['verification_expires_at'] ?? null;
+            } else {
+                $maskedDestinationEmail = function_exists('maskEmailAddress') ? maskEmailAddress($pendingRegistration['email'] ?? '') : '';
+                $verificationExpiresAt = $pendingRegistration['verification_expires_at'] ?? null;
             }
         } else {
             $userCheckStmt = $db->prepare("SELECT id, username, email_verified, admin_approved, is_active, subscription_status FROM users WHERE id = ?");
@@ -361,11 +390,38 @@ if ($db) {
                         $userExists['subscription_status'] ?? 'none'
                     );
                 }
+
+                $emailLookupStmt = $db->prepare("SELECT email FROM users WHERE id = ?");
+                $emailLookupStmt->execute([$userId]);
+                $userEmail = $emailLookupStmt->fetchColumn();
+                if ($userEmail) {
+                    $maskedDestinationEmail = function_exists('maskEmailAddress') ? maskEmailAddress((string) $userEmail) : '';
+                }
             }
         }
     } catch (Exception $e) {
         error_log("Error checking user existence: " . $e->getMessage());
         $error = 'Database error. Please try again.';
+    }
+}
+
+if ($db && !$pendingMode && $showVerificationForm && $userId) {
+    try {
+        $logStmt = $db->prepare("
+            SELECT notes
+            FROM user_activation_logs
+            WHERE user_id = ? AND action = 'email_sent'
+            ORDER BY created_at DESC
+            LIMIT 1
+        ");
+        $logStmt->execute([$userId]);
+        $notes = (string) ($logStmt->fetchColumn() ?: '');
+        if ($notes !== '' && strpos($notes, '|') !== false) {
+            $parts = explode('|', $notes, 2);
+            $verificationExpiresAt = $parts[1] ?? $verificationExpiresAt;
+        }
+    } catch (Throwable $e) {
+        error_log('Verification expiry lookup failed: ' . $e->getMessage());
     }
 }
 
@@ -402,7 +458,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $showVerificationForm && empty($erro
                         if (function_exists('sendEmail')) {
                             $emailSent = sendEmail(
                                 $user['email'],
-                                'Email Verification - Edu EM Platform',
+                                'Email Verification - ' . $appBrandName,
                                 '
                         <html>
                         <head>
@@ -425,18 +481,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $showVerificationForm && empty($erro
                                     <div class="code">' . $verificationCode . '</div>
                                     <p>This verification code will expire in 24 hours.</p>
                                     <p>If you did not create an account, please ignore this email.</p>
-                                    <p>Best regards,<br>Edu EM Platform Team</p>
+                                    <p>Best regards,<br>' . htmlspecialchars($appTeamName, ENT_QUOTES, 'UTF-8') . '</p>
                                 </div>
                             </div>
                         </body>
                         </html>',
                                 EnvLoader::get('MAIL_FROM_ADDRESS', 'noreply@aamd.sa'),
-                                EnvLoader::get('MAIL_FROM_NAME', 'Edu EM Platform')
+                                EnvLoader::get('MAIL_FROM_NAME', $appBrandName)
                             );
 
                             if ($emailSent) {
                                 $success = $success ?: 'Verification code sent to your email.';
                                 $_SESSION['verification_auto_sent_for'] = (int) $userId;
+                                $verificationExpiresAt = $expiryTime;
                             } else {
                                 $error = $error ?: 'Failed to send verification code. Please click Resend Code.';
                             }
@@ -454,8 +511,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $showVerificationForm && empty($erro
     }
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? '') === 'start_over_registration')) {
+    if (!isset($_POST['csrf_token']) || !isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+        $error = 'Security validation failed. Please refresh the page and try again.';
+    } elseif (!$pendingMode || !$db || !$pendingRegistrationId) {
+        header('Location: ' . $registerPageUrl);
+        exit;
+    } else {
+        try {
+            $db->beginTransaction();
+
+            if (function_exists('releasePromotionRedemptionsForPendingRegistration')) {
+                releasePromotionRedemptionsForPendingRegistration(
+                    $db,
+                    (int) $pendingRegistrationId,
+                    'Pending registration restarted by student before verification.'
+                );
+            }
+
+            $stmt = $db->prepare("DELETE FROM pending_registrations WHERE id = ?");
+            $stmt->execute([(int) $pendingRegistrationId]);
+
+            $db->commit();
+            if (function_exists('clearPendingRegistrationSession')) {
+                clearPendingRegistrationSession();
+            } else {
+                unset($_SESSION['pending_registration_id']);
+            }
+            header('Location: ' . $registerPageUrl);
+            exit;
+        } catch (Throwable $e) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            error_log('Restart registration failed: ' . $e->getMessage());
+            $error = 'We could not restart your registration right now. Please try again.';
+        }
+    }
+}
+
 // Handle verification form submission
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && $showVerificationForm && (($_POST['action'] ?? 'verify_code') !== 'resend_verification_code')) {
+if (
+    $_SERVER['REQUEST_METHOD'] === 'POST'
+    && $showVerificationForm
+    && !in_array(($_POST['action'] ?? 'verify_code'), ['resend_verification_code', 'start_over_registration'], true)
+) {
     // CSRF protection
     if (!isset($_POST['csrf_token']) || !isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
         $error = 'Security validation failed. Please refresh the page and try again.';
@@ -596,7 +696,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $showVerificationForm && (($_POST['
                             ];
                             $db->commit();
                             resetEmailVerificationAttemptLimits(true, $pendingRegistrationId, null);
-                            unset($_SESSION['pending_registration_id']);
+                            if (function_exists('clearPendingRegistrationSession')) {
+                                clearPendingRegistrationSession();
+                            } else {
+                                unset($_SESSION['pending_registration_id']);
+                            }
                             header('Location: payment.php?plan=' . $planId . '&user=' . $newUserId);
                             exit;
                         }
@@ -620,7 +724,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $showVerificationForm && (($_POST['
 
                         $db->commit();
                         resetEmailVerificationAttemptLimits(true, $pendingRegistrationId, null);
-                        unset($_SESSION['pending_registration_id']);
+                        if (function_exists('clearPendingRegistrationSession')) {
+                            clearPendingRegistrationSession();
+                        } else {
+                            unset($_SESSION['pending_registration_id']);
+                        }
                         $_SESSION['login_message'] = buildVerificationLifecycleMessage(
                             $adminApprovalRequired,
                             $statusIsActive,
@@ -628,7 +736,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $showVerificationForm && (($_POST['
                             $subscriptionStatus,
                             true
                         );
-                        header('Location: login.php');
+                        $_SESSION['login_message_type'] = 'success';
+                        header('Location: ' . $loginPageUrl);
                         exit;
                     } catch (Exception $e) {
                         if ($db->inTransaction()) {
@@ -707,6 +816,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $showVerificationForm && (($_POST['
                                             $updatedStatus['subscription_status'] ?? 'none',
                                             true
                                         );
+                                        $_SESSION['login_message_type'] = 'success';
 
                                         // Update user session data to reflect email verification
                                         if (isset($_SESSION['user_id']) && $_SESSION['user_id'] == $userId) {
@@ -720,7 +830,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $showVerificationForm && (($_POST['
 
                                         // Ensure session data is saved before redirect
                                         session_write_close();
-                                        header('Location: login.php');
+                                        header('Location: ' . $loginPageUrl);
                                         exit;
                                     } else {
                                         error_log("Failed to update email_verified status for user $userId");
@@ -750,11 +860,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? '') === 'rese
             require_once __DIR__ . '/../includes/security.php';
             if (!checkRateLimit($resendRateLimitKey, 3, 3600)) {
                 $error = 'Too many resend requests. Please wait before requesting another code.';
+                $resendAvailabilityMessage = 'Resend is temporarily unavailable because you reached the hourly limit.';
             }
         }
 
         if (isset($_SESSION['resend_requested']) && $_SESSION['resend_requested'] === true) {
-            header('Location: ' . strtok($_SERVER['REQUEST_URI'], '?'));
+            header('Location: ' . (function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('verify_email.php', $verificationNextTarget) : 'verify_email.php'));
             exit;
         }
 
@@ -779,7 +890,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? '') === 'rese
             }
 
             if (function_exists('sendEmail')) {
-                $subject = 'Verify Your Email - Edu EM Platform';
+                $subject = 'Verify Your Email - ' . $appBrandName;
                 $body = "<p>Please use this verification code to continue your registration:</p>
                     <div style=\"font-size:24px;font-weight:700;letter-spacing:6px;background:#eef2ff;border-radius:10px;padding:12px 16px;display:inline-block;color:#1e40af;\">" . htmlspecialchars($verificationCode) . "</div>
                     <p>This code expires in 24 hours.</p>";
@@ -789,8 +900,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? '') === 'rese
                 sendEmail($pendingRegistration['email'], $subject, $message);
             }
 
-            $success = 'Verification code sent to your email.';
-            header('Location: ' . strtok($_SERVER['REQUEST_URI'], '?'));
+            $_SESSION['verification_flash'] = 'Verification code sent to your email.';
+            $_SESSION['verification_flash_type'] = 'success';
+            $verificationExpiresAt = $expiryTime;
+            header('Location: ' . (function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('verify_email.php', $verificationNextTarget) : 'verify_email.php'));
             exit;
         }
     }
@@ -801,13 +914,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? '') === 'rese
             require_once __DIR__ . '/../includes/security.php';
             if (!checkRateLimit($resendRateLimitKey, 3, 3600)) { // 3 resends per hour
                 $error = 'Too many resend requests. Please wait before requesting another code.';
+                $resendAvailabilityMessage = 'Resend is temporarily unavailable because you reached the hourly limit.';
             }
         }
 
         // Prevent multiple resends in same session
         if (isset($_SESSION['resend_requested']) && $_SESSION['resend_requested'] === true) {
             // Resend already requested, redirect to prevent multiple requests
-            header('Location: ' . strtok($_SERVER['REQUEST_URI'], '?'));
+            header('Location: ' . (function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('verify_email.php', $verificationNextTarget) : 'verify_email.php'));
             exit;
         }
 
@@ -843,7 +957,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? '') === 'rese
                         if (function_exists('sendEmail')) {
                             $emailSent = sendEmail(
                                 $user['email'],
-                                'Email Verification - Edu EM Platform',
+                                'Email Verification - ' . $appBrandName,
                                 (function () use ($user, $verificationCode) {
                                     $body = "<p>Please verify your email address by entering the code below:</p>
                                     <div style=\"font-size:24px;font-weight:700;letter-spacing:6px;background:#eef2ff;border-radius:10px;padding:12px 16px;display:inline-block;color:#1e40af;\">" . htmlspecialchars($verificationCode) . "</div>
@@ -853,11 +967,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? '') === 'rese
                                         : $body;
                                 })(),
                                 EnvLoader::get('MAIL_FROM_ADDRESS', 'noreply@edu.com'),
-                                'Edu EM Platform'
+                                $appBrandName
                             );
 
                             if ($emailSent) {
                                 $success = 'New verification code sent to your email.';
+                                $verificationExpiresAt = $expiryTime;
                             } else {
                                 $error = 'Failed to send verification code. Please try again.';
                             }
@@ -887,7 +1002,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? '') === 'rese
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Email Verification - Edu EM Platform</title>
+    <title><?php echo htmlspecialchars(getAppPageTitle('Email Verification'), ENT_QUOTES); ?></title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -908,28 +1023,115 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? '') === 'rese
         }
     </script>
     <link rel="stylesheet" href="../assets/css/dark-mode.css">
+    <link rel="stylesheet" href="../assets/css/auth-surfaces.css">
     <script src="../assets/js/theme-core.js"></script>
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
+            background:
+                radial-gradient(1100px 520px at 12% -10%, rgba(16, 185, 129, 0.18), transparent 58%),
+                radial-gradient(900px 420px at 88% 115%, rgba(59, 130, 246, 0.14), transparent 58%),
+                linear-gradient(135deg, #f7faf7 0%, #edf5f0 46%, #eef4fb 100%);
         }
 
         [data-theme="dark"] body {
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            background:
+                radial-gradient(950px 480px at 12% -10%, rgba(16, 185, 129, 0.16), transparent 58%),
+                radial-gradient(850px 420px at 88% 115%, rgba(59, 130, 246, 0.14), transparent 58%),
+                linear-gradient(135deg, #07111e 0%, #0f172a 46%, #13233c 100%);
         }
 
         .verification-card {
-            backdrop-filter: blur(10px);
-            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(14px);
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: 0 28px 70px rgba(15, 23, 42, 0.12);
             transition: background-color 0.3s ease, border-color 0.3s ease;
         }
 
         [data-theme="dark"] .verification-card {
-            background: rgba(30, 41, 59, 0.85);
-            /* slate-800 opacity 0.85 */
-            border: 1px solid rgba(51, 65, 85, 0.5);
-            /* slate-700 */
+            background: rgba(15, 23, 42, 0.84);
+            border: 1px solid rgba(71, 85, 105, 0.38);
+            box-shadow: 0 30px 70px rgba(2, 6, 23, 0.45);
+        }
+
+        .auth-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.45rem 0.8rem;
+            border-radius: 999px;
+            background: rgba(15, 118, 110, 0.08);
+            color: #0f766e;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        [data-theme="dark"] .auth-kicker {
+            background: rgba(16, 185, 129, 0.12);
+            color: #6ee7b7;
+        }
+
+        .auth-notice {
+            border-radius: 1rem;
+            padding: 1rem 1rem 1rem 1.1rem;
+            margin-bottom: 1rem;
+            border: 1px solid transparent;
+        }
+
+        .auth-notice.info {
+            background: rgba(59, 130, 246, 0.08);
+            color: #1d4ed8;
+            border-color: rgba(59, 130, 246, 0.14);
+        }
+
+        .auth-notice.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: #047857;
+            border-color: rgba(16, 185, 129, 0.18);
+        }
+
+        .auth-notice.error {
+            background: rgba(239, 68, 68, 0.08);
+            color: #b91c1c;
+            border-color: rgba(239, 68, 68, 0.14);
+        }
+
+        [data-theme="dark"] .auth-notice.info {
+            background: rgba(59, 130, 246, 0.12);
+            color: #bfdbfe;
+            border-color: rgba(59, 130, 246, 0.22);
+        }
+
+        [data-theme="dark"] .auth-notice.success {
+            background: rgba(16, 185, 129, 0.14);
+            color: #a7f3d0;
+            border-color: rgba(16, 185, 129, 0.24);
+        }
+
+        [data-theme="dark"] .auth-notice.error {
+            background: rgba(239, 68, 68, 0.14);
+            color: #fecaca;
+            border-color: rgba(239, 68, 68, 0.24);
+        }
+
+        .destination-chip {
+            border-radius: 1rem;
+            border: 1px solid rgba(59, 130, 246, 0.18);
+            background: rgba(59, 130, 246, 0.08);
+            padding: 0.9rem 1rem;
+        }
+
+        [data-theme="dark"] .destination-chip {
+            border-color: rgba(59, 130, 246, 0.24);
+            background: rgba(59, 130, 246, 0.12);
+        }
+
+        .field-input:focus {
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
+            border-color: rgba(5, 150, 105, 0.6);
         }
     </style>
 </head>
@@ -939,7 +1141,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? '') === 'rese
     <!-- Theme Toggle -->
     <div class="absolute top-4 right-4 z-50">
         <button id="theme-toggle"
-            class="p-3 rounded-full bg-white/80 dark:bg-slate-800/80 shadow-lg text-gray-800 dark:text-gray-200 hover:scale-105 transition-transform backdrop-blur-sm border border-gray-200 dark:border-slate-700">
+            class="auth-theme-toggle p-3 rounded-full shadow-lg text-gray-800 dark:text-gray-200 hover:scale-105 transition-transform">
             <i class="fas fa-sun hidden dark:block text-amber-500 text-lg"></i>
             <i class="fas fa-moon block dark:hidden text-slate-600 text-lg"></i>
         </button>
@@ -948,37 +1150,54 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? '') === 'rese
         <div data-announcement-slot="auth_banner" data-announcement-limit="2"></div>
         <div class="verification-card rounded-2xl shadow-xl w-full max-w-md p-8">
         <div class="text-center mb-8">
-            <div class="mx-auto bg-blue-100 text-blue-600 w-16 h-16 rounded-full flex items-center justify-center mb-4">
+            <div class="auth-kicker mx-auto mb-4">
+                <i class="fas fa-envelope-circle-check"></i>
+                <span>Email verification</span>
+            </div>
+            <div class="mx-auto bg-emerald-100 text-emerald-700 w-16 h-16 rounded-full flex items-center justify-center mb-4 dark:bg-emerald-500/10 dark:text-emerald-200">
                 <i class="fas fa-envelope-open-text text-2xl"></i>
             </div>
             <h1 class="text-3xl font-bold text-gray-800 dark:text-white">Email Verification</h1>
-            <p class="text-gray-600 dark:text-gray-400 mt-2">Verify your email address</p>
+            <p class="text-gray-600 dark:text-gray-400 mt-2">Enter the 6-digit code we sent so we can safely activate your account.</p>
         </div>
 
         <?php if ($error): ?>
-            <div class="bg-red-50 text-red-700 p-3 rounded-lg mb-6 flex items-center">
+            <div class="auth-notice error flex items-center">
                 <i class="fas fa-exclamation-circle mr-2"></i>
                 <?php echo htmlspecialchars($error); ?>
             </div>
         <?php endif; ?>
 
         <?php if ($success): ?>
-            <div class="bg-green-50 text-green-700 p-3 rounded-lg mb-6 flex items-center">
+            <div class="auth-notice success flex items-center">
                 <i class="fas fa-check-circle mr-2"></i>
                 <?php echo htmlspecialchars($success); ?>
             </div>
         <?php endif; ?>
 
         <?php if ($message): ?>
-            <div class="bg-blue-50 text-blue-700 p-3 rounded-lg mb-6 flex items-center">
+            <div class="auth-notice info flex items-center">
                 <i class="fas fa-info-circle mr-2"></i>
                 <?php echo htmlspecialchars($message); ?>
             </div>
         <?php endif; ?>
 
         <?php if ($showVerificationForm): ?>
+            <?php if ($maskedDestinationEmail !== ''): ?>
+                <div class="destination-chip mb-6 text-sm text-blue-800 dark:text-blue-100">
+                    <div class="font-semibold mb-1">Code destination</div>
+                    <div>We sent the latest code to <span class="font-semibold"><?php echo htmlspecialchars($maskedDestinationEmail); ?></span>.</div>
+                    <?php if ($verificationExpiresAt): ?>
+                        <div class="mt-2 text-xs opacity-80">
+                            Current code expires at <?php echo htmlspecialchars(date('M j, Y g:i A', strtotime((string) $verificationExpiresAt))); ?>.
+                        </div>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+
             <form method="POST" autocomplete="off">
                 <input type="hidden" name="action" value="verify_code">
+                <input type="hidden" name="next" value="<?php echo htmlspecialchars($verificationNextTarget ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                 <input type="hidden" name="csrf_token"
                     value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                 <div class="mb-6">
@@ -990,14 +1209,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? '') === 'rese
                             <i class="fas fa-key text-gray-400"></i>
                         </div>
                         <input type="text" id="verification_code" name="verification_code"
-                            class="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400"
+                            class="field-input w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400"
                             placeholder="Enter 6-digit code" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" required>
                     </div>
-                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Check your email for the verification code</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Check your inbox for the current verification code and enter it exactly as shown.</p>
                 </div>
 
                 <button type="submit"
-                    class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-300 flex items-center justify-center">
+                    class="auth-primary-btn w-full font-semibold py-3 px-4 rounded-lg transition duration-300 flex items-center justify-center">
                     <i class="fas fa-check mr-2"></i>
                     Verify Email
                 </button>
@@ -1006,27 +1225,50 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? '') === 'rese
             <div class="mt-6 text-center">
                 <form method="POST" class="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
                     <input type="hidden" name="action" value="resend_verification_code">
+                    <input type="hidden" name="next" value="<?php echo htmlspecialchars($verificationNextTarget ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                     <input type="hidden" name="csrf_token"
                         value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                     <span>Didn't receive the code?</span>
                     <button type="submit"
-                        class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium">
+                        class="text-emerald-700 dark:text-emerald-300 hover:text-emerald-800 dark:hover:text-emerald-200 font-medium">
                         Resend Code
                     </button>
                 </form>
+                <p class="mt-2 text-xs text-gray-500 dark:text-gray-400"><?php echo htmlspecialchars($resendAvailabilityMessage); ?></p>
+                <p class="mt-2 text-xs text-gray-500 dark:text-gray-400"><?php echo htmlspecialchars($resendHint); ?></p>
+                <?php if ($pendingMode): ?>
+                    <form method="POST" class="mt-4">
+                        <input type="hidden" name="action" value="start_over_registration">
+                        <input type="hidden" name="next" value="<?php echo htmlspecialchars($verificationNextTarget ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                        <button type="submit" class="text-sm text-amber-700 dark:text-amber-300 hover:text-amber-800 dark:hover:text-amber-200 font-medium">
+                            Wrong email or need to start over?
+                        </button>
+                    </form>
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if (!$showVerificationForm && $pendingMode): ?>
+            <div class="mt-4 text-center">
+                <a href="<?php echo htmlspecialchars($registerPageUrl); ?>"
+                    class="inline-flex items-center rounded-xl bg-amber-500 px-4 py-2 font-semibold text-white shadow-sm transition hover:bg-amber-600">
+                    <i class="fas fa-rotate-left mr-2"></i>
+                    Start Over
+                </a>
             </div>
         <?php endif; ?>
 
         <div class="mt-6 text-center space-y-3">
             <p class="text-sm text-gray-600 dark:text-gray-400">
-                <a href="login.php"
-                    class="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium">
+                <a href="<?php echo htmlspecialchars($loginPageUrl); ?>"
+                    class="text-emerald-700 dark:text-emerald-300 hover:text-emerald-800 dark:hover:text-emerald-200 font-medium">
                     <i class="fas fa-sign-in-alt mr-1"></i>Back to Login
                 </a>
             </p>
             <div class="pt-2">
                 <a href="../index.php"
-                    class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white font-semibold rounded-lg transition duration-300 shadow-lg hover:shadow-xl transform hover:scale-105">
+                    class="auth-secondary-btn inline-flex items-center px-6 py-3 font-semibold rounded-lg transition duration-300 shadow-lg hover:shadow-xl transform hover:scale-105">
                     <i class="fas fa-home mr-2"></i>
                     Back to Home
                 </a>
@@ -1059,7 +1301,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? '') === 'rese
     };
 </script>
 <script src="../assets/js/public-announcements.js"></script>
-
-</html>
 
 </html>

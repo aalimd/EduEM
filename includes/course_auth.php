@@ -245,15 +245,21 @@ try {
             $basePath = rtrim(getBasePath(), '/');
 
             if ($userRole !== 'student') {
-                $redirectUrl = $basePath . '/student/courses.php?error=access_denied&course=' . urlencode($course['title']);
+                $redirectUrl = $basePath . '/student/courses.php?error=access_denied&course_id=' . (int) ($course['id'] ?? 0) . '&course=' . urlencode($course['title']);
             } elseif (!$hasSubscriptionAccess && function_exists('isSubscriptionSystemEnabled') && isSubscriptionSystemEnabled()) {
                 // Redirect to subscription page when subscription access is missing.
-                $redirectUrl = $basePath . '/student/subscription.php?error=subscription_required&course=' . urlencode($course['title']);
+                if (!empty($currentUri) && function_exists('sanitizeInternalRedirectTarget')) {
+                    $sanitizedCurrentUri = sanitizeInternalRedirectTarget($currentUri);
+                    if ($sanitizedCurrentUri !== null) {
+                        $_SESSION['redirect_after_activation'] = $sanitizedCurrentUri;
+                    }
+                }
+                $redirectUrl = $basePath . '/student/subscription.php?error=subscription_required&course_id=' . (int) ($course['id'] ?? 0) . '&course=' . urlencode($course['title']);
             } elseif (!$hasEnrollment) {
                 // Subscription is valid but user must enroll first.
-                $redirectUrl = $basePath . '/student/courses.php?error=enrollment_required&course=' . urlencode($course['title']);
+                $redirectUrl = $basePath . '/student/courses.php?error=enrollment_required&course_id=' . (int) ($course['id'] ?? 0) . '&course=' . urlencode($course['title']);
             } else {
-                $redirectUrl = $basePath . '/student/courses.php?error=access_denied&course=' . urlencode($course['title']);
+                $redirectUrl = $basePath . '/student/courses.php?error=access_denied&course_id=' . (int) ($course['id'] ?? 0) . '&course=' . urlencode($course['title']);
             }
 
             // Check for AJAX first

@@ -1,9 +1,11 @@
-# Edu EM Platform
+# EM Edu Platform
 
 # Prevent access to sensitive files
 <FilesMatch "\.(htaccess|htpasswd|ini|log|sh|inc|bak|backup|sql|env)$">
   Require all denied
 </FilesMatch>
+
+DirectoryIndex index.php index.html
 
 # Block editor/backup artifacts
 <FilesMatch "(\.pre_secure_[0-9]+|\.old|\.orig|\.save|~|\.swp|\.swo)$">
@@ -56,6 +58,10 @@ Options -Indexes -MultiViews
   # /index.php -> /
   RewriteCond %{THE_REQUEST} \s/+index\.php[?\s] [NC]
   RewriteRule ^index\.php$ %{ENV:BASE} [R=301,L]
+
+  # /index.html -> /
+  RewriteCond %{THE_REQUEST} \s/+index\.html[?\s] [NC]
+  RewriteRule ^index\.html$ %{ENV:BASE} [R=301,L]
 
   # Redirect *.php -> clean (GET/HEAD only)
   RewriteCond %{REQUEST_METHOD} =GET [OR]

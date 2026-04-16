@@ -1,6 +1,6 @@
 <?php
 /**
- * Edu EM Platform - Professional Installation Wizard
+ * EM Edu Platform - Professional Installation Wizard
  * 
  * A comprehensive, secure installation wizard with:
  * - System requirements checking
@@ -10,7 +10,7 @@
  * - Security measures (CSRF, rate limiting)
  * 
  * @version 2.0.0
- * @author Edu EM Platform Team
+ * @author EM Edu Platform Team
  */
 
 session_start();
@@ -116,7 +116,7 @@ foreach ($requirements as $req) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Edu EM Platform Installer</title>
+    <title>EM Edu Platform Installer</title>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -382,7 +382,7 @@ foreach ($requirements as $req) {
     <div class="installer-container">
         <!-- Header -->
         <div class="header">
-            <h1><i class="fas fa-graduation-cap"></i> Edu EM Platform</h1>
+            <h1><i class="fas fa-graduation-cap"></i> EM Edu Platform</h1>
             <p>Professional Installation Wizard</p>
             <div class="security-badge">
                 <i class="fas fa-shield-alt"></i>
@@ -633,7 +633,7 @@ foreach ($requirements as $req) {
 
                         <div class="form-group">
                             <label>Site Name</label>
-                            <input type="text" name="site_name" value="Edu EM Platform" required
+                            <input type="text" name="site_name" value="EM Edu Platform" required
                                 placeholder="Platform name">
                         </div>
 

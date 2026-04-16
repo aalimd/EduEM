@@ -1,5 +1,5 @@
 <?php
-// Standard Course Template - Edu EM Platform
+// Standard Course Template - EM Edu Platform
 // This template ensures all courses have identical structure, functions, and appearance
 
 // Protect this course content
@@ -27,7 +27,7 @@ $renderCourseHtml = trim((string) $rawCourseHtml) !== ''
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo htmlspecialchars($course['title'] ?? 'Course'); ?> - Edu EM Platform</title>
+    <title><?php echo htmlspecialchars($course['title'] ?? 'Course'); ?> - <?php echo htmlspecialchars(function_exists('getAppBrandName') ? getAppBrandName() : 'EM Edu Platform', ENT_QUOTES); ?></title>
     <!-- Font Awesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
     <!-- Google Fonts: Inter -->
@@ -266,7 +266,7 @@ $renderCourseHtml = trim((string) $rawCourseHtml) !== ''
 
     <!-- Author Box -->
     <div id="author-box" class="author-box">
-        <span>Made by AAliMD 🇸🇦 – Edu EM Platform</span>
+        <span>Made by AAliMD 🇸🇦 – <?php echo htmlspecialchars(function_exists('getAppBrandName') ? getAppBrandName() : 'EM Edu Platform', ENT_QUOTES); ?></span>
         <button type="button" class="author-close-btn" onclick="closeAuthorBox()" aria-label="Hide credits">&times;</button>
     </div>
 

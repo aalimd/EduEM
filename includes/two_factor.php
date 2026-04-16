@@ -179,7 +179,7 @@ class TwoFactorAuth
 
         return sendEmail(
             $email,
-            'Your Login Verification Code - Edu EM Platform',
+            'Your Login Verification Code - ' . getAppBrandName(),
             $message
         );
     }

@@ -6,87 +6,74 @@
 
 require_once __DIR__ . '/../bootstrap.php';
 
-/**
- * Allow only safe same-origin application redirects.
- */
-function sanitizeInternalRedirectTarget($redirectUrl)
-{
-    if (!is_string($redirectUrl)) {
-        return null;
-    }
-
-    $redirectUrl = trim($redirectUrl);
-    if ($redirectUrl === '' || strlen($redirectUrl) > 2048) {
-        return null;
-    }
-
-    if (preg_match('/[\x00-\x1F\x7F]/', $redirectUrl)) {
-        return null;
-    }
-
-    if (filter_var($redirectUrl, FILTER_VALIDATE_URL)) {
-        $parts = parse_url($redirectUrl);
-        if (!$parts) {
-            return null;
-        }
-
-        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
-        if ($scheme !== 'http' && $scheme !== 'https') {
-            return null;
-        }
-
-        $requestHost = parse_url('//' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST);
-        $targetHost = strtolower((string) ($parts['host'] ?? ''));
-        if ($targetHost === '' || strtolower((string) $requestHost) !== $targetHost) {
-            return null;
-        }
-
-        $path = (string) ($parts['path'] ?? '/');
-        $query = isset($parts['query']) ? ('?' . $parts['query']) : '';
-        $fragment = isset($parts['fragment']) ? ('#' . $parts['fragment']) : '';
-        $redirectUrl = $path . $query . $fragment;
-    }
-
-    if (strpos($redirectUrl, '\\') !== false || strpos($redirectUrl, '//') === 0 || preg_match('/^[a-z][a-z0-9+.-]*:/i', $redirectUrl)) {
-        return null;
-    }
-
-    if ($redirectUrl[0] !== '/') {
-        return null;
-    }
-
-    return $redirectUrl;
-}
-
 function resolveAcknowledgementNextTarget($role)
 {
     $defaultTarget = function_exists('getRoleDashboardPath')
         ? getRoleDashboardPath($role)
         : '../student/dashboard.php';
 
-    $candidates = [];
-    if (isset($_POST['next'])) {
-        $candidates[] = (string) $_POST['next'];
-    }
-    if (isset($_GET['next'])) {
-        $candidates[] = (string) $_GET['next'];
-    }
-    if (isset($_SESSION['beta_ack_redirect_after'])) {
-        $candidates[] = (string) $_SESSION['beta_ack_redirect_after'];
-    }
-
-    foreach ($candidates as $candidate) {
-        $sanitized = sanitizeInternalRedirectTarget($candidate);
-        if ($sanitized !== null) {
-            return $sanitized;
-        }
+    if (function_exists('getAuthNextTarget')) {
+        return getAuthNextTarget($defaultTarget, false, [
+            $_SESSION['beta_ack_redirect_after'] ?? null
+        ]) ?? $defaultTarget;
     }
 
     return $defaultTarget;
 }
 
+function formatAcknowledgementDestinationLabel($target, $role)
+{
+    $target = (string) $target;
+    $path = parse_url($target, PHP_URL_PATH) ?: $target;
+    $normalized = trim(strtolower($path), '/');
+
+    $roleDashboard = trim(strtolower((string) (function_exists('getRoleDashboardPath')
+        ? getRoleDashboardPath($role)
+        : '../student/dashboard.php')), '/');
+
+    if ($normalized === $roleDashboard || str_ends_with($normalized, '/dashboard.php') || str_ends_with($normalized, '/dashboard')) {
+        return 'Dashboard';
+    }
+
+    $labelMap = [
+        'student/courses.php' => 'My Courses',
+        'student/courses' => 'My Courses',
+        'student/profile.php' => 'Profile',
+        'student/profile' => 'Profile',
+        'student/subscription.php' => 'Subscription',
+        'student/subscription' => 'Subscription',
+        'student/my_assessments.php' => 'Assessments',
+        'student/my_assessments' => 'Assessments',
+        'student/notifications.php' => 'Notifications',
+        'student/notifications' => 'Notifications',
+        'admin/dashboard.php' => 'Admin Dashboard',
+        'admin/dashboard' => 'Admin Dashboard',
+        'instructor/dashboard.php' => 'Instructor Dashboard',
+        'instructor/dashboard' => 'Instructor Dashboard',
+        'mentor/dashboard.php' => 'Mentor Dashboard',
+        'mentor/dashboard' => 'Mentor Dashboard',
+        'supervisor/dashboard.php' => 'Supervisor Dashboard',
+        'supervisor/dashboard' => 'Supervisor Dashboard',
+    ];
+
+    foreach ($labelMap as $pattern => $label) {
+        if ($normalized === trim(strtolower($pattern), '/')) {
+            return $label;
+        }
+    }
+
+    if (str_contains($normalized, '/courses/') || str_contains($normalized, '/course/')) {
+        return 'your course';
+    }
+
+    return 'the next page';
+}
+
 if (!SessionManager::isLoggedIn()) {
-    header('Location: login.php');
+    $loginRedirect = function_exists('buildAuthUrlWithNext')
+        ? buildAuthUrlWithNext('login.php', resolveAcknowledgementNextTarget('student'))
+        : 'login.php';
+    header('Location: ' . $loginRedirect);
     exit;
 }
 
@@ -94,22 +81,35 @@ requireVerifiedActiveAccount();
 
 $user = getCurrentUser();
 if (!$user || empty($user['id'])) {
-    header('Location: login.php');
+    $loginRedirect = function_exists('buildAuthUrlWithNext')
+        ? buildAuthUrlWithNext('login.php', resolveAcknowledgementNextTarget('student'))
+        : 'login.php';
+    header('Location: ' . $loginRedirect);
     exit;
 }
 
 $role = (string) ($user['role'] ?? 'student');
 $nextTarget = resolveAcknowledgementNextTarget($role);
+$nextTargetLabel = formatAcknowledgementDestinationLabel($nextTarget, $role);
+if (function_exists('rememberAuthNextTarget')) {
+    rememberAuthNextTarget($nextTarget);
+}
 $_SESSION['beta_ack_redirect_after'] = $nextTarget;
 
 if (!isBetaAcknowledgementRequired()) {
     unset($_SESSION['beta_ack_redirect_after']);
+    if (function_exists('forgetAuthNextTarget')) {
+        forgetAuthNextTarget();
+    }
     header('Location: ' . $nextTarget);
     exit;
 }
 
 if (hasUserAcknowledgedBetaNotice((int) $user['id'])) {
     unset($_SESSION['beta_ack_redirect_after']);
+    if (function_exists('forgetAuthNextTarget')) {
+        forgetAuthNextTarget();
+    }
     header('Location: ' . $nextTarget);
     exit;
 }
@@ -130,6 +130,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (recordUserBetaAcknowledgement((int) $user['id'])) {
             $target = resolveAcknowledgementNextTarget($role);
             unset($_SESSION['beta_ack_redirect_after']);
+            if (function_exists('forgetAuthNextTarget')) {
+                forgetAuthNextTarget();
+            }
             header('Location: ' . $target);
             exit;
         }
@@ -143,16 +146,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Acknowledgement Required - Edu EM Platform</title>
+    <title><?php echo htmlspecialchars(getAppPageTitle('Acknowledgement Required'), ENT_QUOTES); ?></title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background: radial-gradient(1200px 500px at 20% -10%, rgba(56, 189, 248, 0.22), transparent 60%),
-                radial-gradient(900px 400px at 80% 110%, rgba(245, 158, 11, 0.14), transparent 60%),
-                linear-gradient(135deg, #0f172a, #0b1a3d);
+            background:
+                radial-gradient(1200px 520px at 14% -10%, rgba(16, 185, 129, 0.22), transparent 60%),
+                radial-gradient(900px 420px at 86% 110%, rgba(59, 130, 246, 0.14), transparent 60%),
+                linear-gradient(135deg, #07111e, #0f172a 52%, #13233c);
         }
     </style>
 </head>
@@ -160,22 +164,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body class="min-h-screen flex items-center justify-center p-4 text-slate-100">
     <div class="w-full max-w-xl flex flex-col gap-4">
     <div data-announcement-slot="auth_banner" data-announcement-limit="2"></div>
-    <div class="w-full max-w-xl bg-slate-900/90 border border-sky-900/40 rounded-3xl shadow-2xl p-8">
-        <div class="w-16 h-16 mx-auto mb-5 rounded-full bg-gradient-to-br from-sky-500/20 to-indigo-500/20 border border-sky-500/30 flex items-center justify-center">
-            <span class="text-2xl">i</span>
+    <div class="w-full max-w-xl rounded-[2rem] border border-slate-700/50 bg-slate-950/82 p-8 shadow-[0_32px_80px_rgba(2,6,23,0.45)] backdrop-blur-xl">
+        <div class="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-emerald-200">
+            <i class="fas fa-shield-heart"></i>
+            Safety acknowledgement
+        </div>
+
+        <div class="w-16 h-16 mx-auto mb-5 rounded-full bg-gradient-to-br from-emerald-500/20 via-teal-500/20 to-blue-500/20 border border-emerald-400/25 flex items-center justify-center">
+            <span class="text-2xl text-emerald-100"><i class="fas fa-hand-holding-heart"></i></span>
         </div>
 
         <h1 class="text-2xl md:text-3xl font-extrabold text-center mb-3">Beta Acknowledgement</h1>
         <p class="text-center text-slate-300 leading-relaxed mb-6">
-            This environment is for education and testing. It is not for direct clinical decision-making.
+            This environment supports education, simulation, and internal testing. It is not a substitute for clinical judgement, local protocols, or emergency escalation.
         </p>
 
-        <div class="bg-amber-500/12 border border-amber-400/35 rounded-xl px-4 py-3 text-amber-100 text-sm mb-6">
-            Do not use this platform as a sole source for patient care decisions.
+        <div class="rounded-2xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-100 mb-4">
+            <div class="font-semibold mb-1">Use this platform as learning support, not as the sole basis for patient care.</div>
+            <p class="opacity-90">You should still rely on formal guidelines, your supervising team, and real-time clinical assessment.</p>
+        </div>
+
+        <div class="rounded-2xl border border-blue-400/20 bg-blue-400/10 px-4 py-3 text-sm text-blue-100 mb-6">
+            After acknowledgement, we will return you to <span class="font-semibold"><?php echo htmlspecialchars($nextTargetLabel); ?></span>.
         </div>
 
         <?php if ($error): ?>
-            <div class="bg-red-500/15 border border-red-400/40 rounded-xl px-4 py-3 text-red-100 text-sm mb-6">
+            <div class="rounded-2xl border border-red-400/35 bg-red-500/12 px-4 py-3 text-sm text-red-100 mb-6">
                 <?php echo htmlspecialchars($error); ?>
             </div>
         <?php endif; ?>
@@ -186,7 +200,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <input type="hidden" name="next" value="<?php echo htmlspecialchars($nextTarget); ?>">
 
             <button type="submit"
-                class="w-full rounded-xl px-6 py-3.5 bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 font-bold text-white shadow-lg transition-all duration-200">
+                class="w-full rounded-xl px-6 py-3.5 bg-gradient-to-r from-emerald-600 via-teal-600 to-blue-600 hover:from-emerald-700 hover:via-teal-700 hover:to-blue-700 font-bold text-white shadow-lg transition-all duration-200">
                 I Acknowledge and Continue
             </button>
         </form>

@@ -56,7 +56,7 @@ try {
         // Get all tables
         $tables = $pdo->query("SHOW TABLES")->fetchAll(PDO::FETCH_COLUMN);
 
-        $sql = "-- Edu EM Platform Database Backup\n";
+        $sql = "-- EM Edu Platform Database Backup\n";
         $sql .= "-- Generated: " . date('Y-m-d H:i:s') . "\n\n";
         $sql .= "SET FOREIGN_KEY_CHECKS = 0;\n\n";
 

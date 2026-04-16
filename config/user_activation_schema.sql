@@ -127,29 +127,29 @@ INSERT IGNORE INTO `email_templates` (
 VALUES (
     1,
     'email_verification',
-    'Verify Your Email - Edu EM Platform',
-    'Hello {first_name},\n\nWelcome to Edu EM Platform! Please verify your email address by entering this code:\n\nVerification Code: {verification_code}\n\nThis code will expire in {expiry_hours} hours.\n\nIf you did not create an account, please ignore this email.\n\nBest regards,\nEdu EM Platform Team',
+    'Verify Your Email - EM Edu Platform',
+    'Hello {first_name},\n\nWelcome to EM Edu Platform! Please verify your email address by entering this code:\n\nVerification Code: {verification_code}\n\nThis code will expire in {expiry_hours} hours.\n\nIf you did not create an account, please ignore this email.\n\nBest regards,\nEM Edu Platform Team',
     '["first_name", "verification_code", "expiry_hours"]'
   ),
   (
     2,
     'admin_approval_notification',
     'New User Registration Requires Approval',
-    'Hello Admin,\n\nA new user has registered and completed email verification:\n\nName: {first_name} {last_name}\nEmail: {email}\nRegistration Date: {registration_date}\n\nPlease review and approve the account in the admin panel.\n\nBest regards,\nEdu EM Platform',
+    'Hello Admin,\n\nA new user has registered and completed email verification:\n\nName: {first_name} {last_name}\nEmail: {email}\nRegistration Date: {registration_date}\n\nPlease review and approve the account in the admin panel.\n\nBest regards,\nEM Edu Platform',
     '["first_name", "last_name", "email", "registration_date"]'
   ),
   (
     3,
     'account_approved',
     'Your Account Has Been Approved',
-    'Hello {first_name},\n\nCongratulations! Your account has been approved and is now active.\n\nYou can now log in and start using Edu EM Platform.\n\nBest regards,\nEdu EM Platform Team',
+    'Hello {first_name},\n\nCongratulations! Your account has been approved and is now active.\n\nYou can now log in and start using EM Edu Platform.\n\nBest regards,\nEM Edu Platform Team',
     '["first_name"]'
   ),
   (
     4,
     'account_rejected',
     'Account Activation Update',
-    'Hello {first_name},\n\nWe regret to inform you that your account activation request has been reviewed.\n\nIf you have any questions, please contact our support team.\n\nBest regards,\nEdu EM Platform Team',
+    'Hello {first_name},\n\nWe regret to inform you that your account activation request has been reviewed.\n\nIf you have any questions, please contact our support team.\n\nBest regards,\nEM Edu Platform Team',
     '["first_name"]'
   );
 -- Insert default system settings if they don't exist
@@ -204,6 +204,6 @@ VALUES (
   (
     8,
     'from_name',
-    'Edu EM Platform',
+    'EM Edu Platform',
     'Default from name'
   );

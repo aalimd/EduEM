@@ -192,7 +192,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reset Password - Edu EM Platform</title>
+    <title><?php echo htmlspecialchars(getAppPageTitle('Reset Password'), ENT_QUOTES); ?></title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -213,32 +213,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
         }
     </script>
     <link rel="stylesheet" href="../assets/css/dark-mode.css">
+    <link rel="stylesheet" href="../assets/css/auth-surfaces.css">
     <script src="../assets/js/theme-core.js"></script>
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
-        }
-
-        [data-theme="dark"] body {
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-        }
-
-        .reset-card {
-            backdrop-filter: blur(10px);
-            background: rgba(255, 255, 255, 0.85);
-            transition: background-color 0.3s ease, border-color 0.3s ease;
-        }
-
-        [data-theme="dark"] .reset-card {
-            background: rgba(30, 41, 59, 0.85);
-            /* slate-800 opacity 0.85 */
-            border: 1px solid rgba(51, 65, 85, 0.5);
-            /* slate-700 */
-        }
-
         .brand-icon {
-            background: linear-gradient(135deg, #1e40af, #3b82f6);
+            background: linear-gradient(135deg, #047857, #0f766e 55%, #2563eb);
         }
 
         @keyframes pulse-ring {
@@ -258,7 +237,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
             position: absolute;
             inset: -6px;
             border-radius: 50%;
-            border: 3px solid rgba(59, 130, 246, 0.4);
+            border: 3px solid rgba(16, 185, 129, 0.24);
             animation: pulse-ring 2s infinite;
         }
     </style>
@@ -276,8 +255,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
     </div>
     <div class="w-full max-w-md flex flex-col gap-4">
         <div data-announcement-slot="auth_banner" data-announcement-limit="2"></div>
-        <div class="reset-card rounded-2xl shadow-xl w-full max-w-md p-8">
+        <div class="auth-surface-card rounded-2xl shadow-xl w-full max-w-md p-8">
         <div class="text-center mb-8">
+            <div class="auth-kicker mx-auto mb-4">
+                <i class="fas fa-key-skeleton"></i>
+                <span>Password recovery</span>
+            </div>
             <div
                 class="relative mx-auto brand-icon text-white w-16 h-16 rounded-full flex items-center justify-center mb-4 pulse-ring">
                 <i class="fas fa-key text-2xl"></i>
@@ -289,7 +272,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
         </div>
 
         <?php if ($error): ?>
-            <div class="bg-red-50 text-red-700 p-3 rounded-lg mb-6">
+            <div class="auth-notice error">
                 <div class="flex items-center">
                     <i class="fas fa-exclamation-circle mr-2"></i>
                     <span><?php echo htmlspecialchars($error); ?></span>
@@ -298,7 +281,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
         <?php endif; ?>
 
         <?php if ($success): ?>
-            <div class="bg-green-50 text-green-700 p-3 rounded-lg mb-6">
+            <div class="auth-notice success">
                 <div class="flex items-center">
                     <i class="fas fa-check-circle mr-2"></i>
                     <span><?php echo htmlspecialchars($success); ?></span>
@@ -306,7 +289,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
                 <?php if (strpos($success, 'has been successfully reset') !== false): ?>
                     <div class="mt-4">
                         <a href="login.php"
-                            class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition">
+                            class="inline-flex items-center px-4 py-2 auth-primary-btn rounded-md transition">
                             <i class="fas fa-sign-in-alt mr-2"></i>
                             Login Now
                         </a>
@@ -327,7 +310,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
                             <i class="fas fa-lock text-gray-400"></i>
                         </div>
                         <input type="password" id="password" name="password"
-                            class="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400"
+                            class="auth-focus-input w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400"
                             placeholder="Enter your new password" minlength="8" required>
                     </div>
                     <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Minimum 8 characters</p>
@@ -342,13 +325,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
                             <i class="fas fa-lock text-gray-400"></i>
                         </div>
                         <input type="password" id="confirm_password" name="confirm_password"
-                            class="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400"
+                            class="auth-focus-input w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400"
                             placeholder="Confirm your new password" required>
                     </div>
                 </div>
 
                 <button type="submit"
-                    class="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold py-3.5 px-4 rounded-xl transition duration-300 flex items-center justify-center shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+                    class="auth-primary-btn w-full font-semibold py-3.5 px-4 rounded-xl transition duration-300 flex items-center justify-center shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
                     <i class="fas fa-key mr-2"></i>
                     Reset Password
                 </button>
@@ -367,7 +350,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
                             <i class="fas fa-envelope text-gray-400"></i>
                         </div>
                         <input type="email" id="email" name="email"
-                            class="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400"
+                            class="auth-focus-input w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400"
                             placeholder="Enter your email address"
                             value="<?php echo isset($_POST['email']) ? htmlspecialchars($_POST['email']) : ''; ?>" required>
                     </div>
@@ -376,7 +359,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
                 </div>
 
                 <button type="submit"
-                    class="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold py-3.5 px-4 rounded-xl transition duration-300 flex items-center justify-center shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+                    class="auth-primary-btn w-full font-semibold py-3.5 px-4 rounded-xl transition duration-300 flex items-center justify-center shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
                     <i class="fas fa-paper-plane mr-2"></i>
                     Send Reset Link
                 </button>

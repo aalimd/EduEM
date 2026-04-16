@@ -24,7 +24,7 @@ if ($searchTerm !== '') {
 $settings = getCertificateSettings();
 $primaryColor = $settings['primary_color'] ?? '#1e40af';
 $accentColor = $settings['accent_color'] ?? '#60a5fa';
-$orgName = $settings['organization_name'] ?? 'Edu EM Platform';
+$orgName = $settings['organization_name'] ?? (function_exists('getAppBrandName') ? getAppBrandName() : 'EM Edu Platform');
 ?>
 <!DOCTYPE html>
 <html lang="en">

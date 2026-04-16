@@ -104,7 +104,7 @@ try {
             $response = [
                 'success' => true,
                 'status' => 'healthy',
-                'message' => 'Edu EM Platform is operational',
+                'message' => getAppBrandName() . ' is operational',
                 'timestamp' => date('c'),
                 'version' => '1.0.0'
             ];

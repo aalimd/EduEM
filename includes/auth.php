@@ -107,6 +107,193 @@ if (!function_exists('buildAppPath')) {
     }
 }
 
+if (!function_exists('sanitizeInternalRedirectTarget')) {
+    function sanitizeInternalRedirectTarget($redirectUrl)
+    {
+        if (!is_string($redirectUrl)) {
+            return null;
+        }
+
+        $redirectUrl = trim($redirectUrl);
+        if ($redirectUrl === '' || strlen($redirectUrl) > 2048) {
+            return null;
+        }
+
+        if (preg_match('/[\x00-\x1F\x7F]/', $redirectUrl)) {
+            return null;
+        }
+
+        if (filter_var($redirectUrl, FILTER_VALIDATE_URL)) {
+            $parts = parse_url($redirectUrl);
+            if (!$parts) {
+                return null;
+            }
+
+            $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+            if ($scheme !== 'http' && $scheme !== 'https') {
+                return null;
+            }
+
+            $requestHost = parse_url('//' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST);
+            $targetHost = strtolower((string) ($parts['host'] ?? ''));
+            if ($targetHost === '' || strtolower((string) $requestHost) !== $targetHost) {
+                return null;
+            }
+
+            $path = (string) ($parts['path'] ?? '/');
+            $query = isset($parts['query']) ? ('?' . $parts['query']) : '';
+            $fragment = isset($parts['fragment']) ? ('#' . $parts['fragment']) : '';
+            $redirectUrl = $path . $query . $fragment;
+        }
+
+        if (strpos($redirectUrl, '\\') !== false || strpos($redirectUrl, '//') === 0 || preg_match('/^[a-z][a-z0-9+.-]*:/i', $redirectUrl)) {
+            return null;
+        }
+
+        if ($redirectUrl[0] !== '/') {
+            return null;
+        }
+
+        $basePrefix = function_exists('getAppBasePathPrefix') ? getAppBasePathPrefix() : '';
+        if ($basePrefix !== '') {
+            if ($redirectUrl === '/') {
+                $redirectUrl = $basePrefix . '/';
+            } elseif ($redirectUrl !== $basePrefix && strpos($redirectUrl, $basePrefix . '/') !== 0) {
+                $redirectUrl = $basePrefix . $redirectUrl;
+            }
+        }
+
+        return $redirectUrl;
+    }
+}
+
+if (!function_exists('resolveInternalRedirectTarget')) {
+    function resolveInternalRedirectTarget($candidates, $default = null)
+    {
+        foreach ((array) $candidates as $candidate) {
+            $sanitized = sanitizeInternalRedirectTarget($candidate);
+            if ($sanitized !== null) {
+                return $sanitized;
+            }
+        }
+
+        return sanitizeInternalRedirectTarget($default);
+    }
+}
+
+if (!function_exists('rememberAuthNextTarget')) {
+    function rememberAuthNextTarget($candidate = null)
+    {
+        $sanitized = sanitizeInternalRedirectTarget($candidate);
+        if ($sanitized !== null) {
+            $_SESSION['auth_next_target'] = $sanitized;
+            return $sanitized;
+        }
+
+        return isset($_SESSION['auth_next_target'])
+            ? sanitizeInternalRedirectTarget($_SESSION['auth_next_target'])
+            : null;
+    }
+}
+
+if (!function_exists('getAuthNextTarget')) {
+    function getAuthNextTarget($default = null, $consume = false, array $extraCandidates = [])
+    {
+        $candidates = $extraCandidates;
+
+        foreach (['next', 'redirect'] as $param) {
+            if (isset($_POST[$param])) {
+                $candidates[] = (string) $_POST[$param];
+            }
+            if (isset($_GET[$param])) {
+                $candidates[] = (string) $_GET[$param];
+            }
+        }
+
+        if (isset($_SESSION['auth_next_target'])) {
+            $candidates[] = (string) $_SESSION['auth_next_target'];
+        }
+
+        $target = resolveInternalRedirectTarget($candidates, $default);
+        if ($target !== null) {
+            $_SESSION['auth_next_target'] = $target;
+        }
+
+        if ($consume) {
+            unset($_SESSION['auth_next_target']);
+        }
+
+        return $target;
+    }
+}
+
+if (!function_exists('forgetAuthNextTarget')) {
+    function forgetAuthNextTarget()
+    {
+        unset($_SESSION['auth_next_target']);
+    }
+}
+
+if (!function_exists('appendQueryParam')) {
+    function appendQueryParam($url, $key, $value)
+    {
+        $separator = strpos($url, '?') === false ? '?' : '&';
+        return $url . $separator . rawurlencode((string) $key) . '=' . rawurlencode((string) $value);
+    }
+}
+
+if (!function_exists('buildAuthUrlWithNext')) {
+    function buildAuthUrlWithNext($path, $nextTarget = null)
+    {
+        $url = (string) $path;
+        $sanitized = sanitizeInternalRedirectTarget($nextTarget);
+        if ($sanitized !== null) {
+            $url = appendQueryParam($url, 'next', $sanitized);
+        }
+
+        return $url;
+    }
+}
+
+if (!function_exists('maskEmailAddress')) {
+    function maskEmailAddress($email)
+    {
+        $email = trim((string) $email);
+        if ($email === '' || strpos($email, '@') === false) {
+            return '';
+        }
+
+        [$local, $domain] = explode('@', $email, 2);
+        $domainParts = explode('.', $domain, 2);
+        $domainName = (string) ($domainParts[0] ?? '');
+        $domainSuffix = isset($domainParts[1]) ? '.' . $domainParts[1] : '';
+
+        $maskPart = function ($value) {
+            $length = strlen($value);
+            if ($length <= 1) {
+                return str_repeat('*', max(1, $length));
+            }
+            if ($length === 2) {
+                return substr($value, 0, 1) . '*';
+            }
+            return substr($value, 0, 1) . str_repeat('*', max(1, $length - 2)) . substr($value, -1);
+        };
+
+        return $maskPart($local) . '@' . $maskPart($domainName) . $domainSuffix;
+    }
+}
+
+if (!function_exists('clearPendingRegistrationSession')) {
+    function clearPendingRegistrationSession()
+    {
+        unset(
+            $_SESSION['pending_registration_id'],
+            $_SESSION['pending_registration_email'],
+            $_SESSION['pending_registration_username']
+        );
+    }
+}
+
 if (!function_exists('getRoleDashboardPath')) {
     function getRoleDashboardPath($role)
     {

@@ -2,7 +2,7 @@
 // Copy this content to .env file on your Hostinger server
 // Production: copy this content into .env on the Hostinger server
 
-APP_NAME="Edu EM Platform"
+APP_NAME="EM Edu Platform"
 APP_ENV=production
 APP_DEBUG=false
 APP_URL="https://apps.aamd.sa/Demo/db/Edu"
@@ -37,7 +37,7 @@ MAIL_USERNAME="emailapikey"
 MAIL_PASSWORD="your_zeptomail_api_key_here"
 MAIL_ENCRYPTION=tls
 MAIL_FROM_ADDRESS="noreply@aamd.sa"
-MAIL_FROM_NAME="Edu EM Platform"
+MAIL_FROM_NAME="EM Edu Platform"
 MAIL_DEBUG=false
 
 # Backup Email Configuration (optional)
@@ -47,7 +47,7 @@ MAIL_BACKUP_USERNAME="backup_email@gmail.com"
 MAIL_BACKUP_PASSWORD="backup_email_password"
 MAIL_BACKUP_ENCRYPTION=tls
 MAIL_BACKUP_FROM_ADDRESS="backup_email@gmail.com"
-MAIL_BACKUP_FROM_NAME="Edu EM Platform"
+MAIL_BACKUP_FROM_NAME="EM Edu Platform"
 
 # Security - GENERATE A NEW SECURE RANDOM STRING
 CSRF_SECRET="production_secure_random_64_character_string_here_replace_this"

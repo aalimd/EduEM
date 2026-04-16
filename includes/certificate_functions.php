@@ -48,7 +48,7 @@ function getCertificateSettings()
                     'certificate_subtitle' => 'Awarded for Successful Course Completion',
                     'body_text' => 'has successfully completed the course requirements and demonstrated proficiency in',
                     'footer_text' => 'Through dedication, perseverance, and commitment to excellence in medical education.',
-                    'organization_name' => 'Edu EM Platform',
+                    'organization_name' => function_exists('getAppBrandName') ? getAppBrandName() : 'EM Edu Platform',
                     'show_qr_code' => 1,
                     'show_certificate_number' => 1,
                     'show_completion_date' => 1,

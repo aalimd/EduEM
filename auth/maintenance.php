@@ -38,49 +38,74 @@ $pageTitle = 'Maintenance Mode';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo htmlspecialchars($pageTitle); ?> - Edu EM Platform</title>
+    <title><?php echo htmlspecialchars(getAppPageTitle($pageTitle), ENT_QUOTES); ?></title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body { 
-            font-family: 'Inter', sans-serif; 
-            background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%); 
+    <script>
+        tailwind.config = {
+            darkMode: ['class', '[data-theme="dark"]'],
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            bg: '#0f172a',
+                            surface: '#1e293b',
+                            border: '#334155',
+                        }
+                    }
+                }
+            }
         }
-        .maintenance-card { 
-            backdrop-filter: blur(10px); 
-            background: rgba(255, 255, 255, 0.85); 
+    </script>
+    <link rel="stylesheet" href="../assets/css/dark-mode.css">
+    <link rel="stylesheet" href="../assets/css/auth-surfaces.css">
+    <script src="../assets/js/theme-core.js"></script>
+    <style>
+        .maintenance-lead {
+            max-width: 31rem;
+            margin: 0 auto;
         }
     </style>
 </head>
-<body class="min-h-screen flex items-center justify-center p-4">
-    <div class="maintenance-card rounded-2xl shadow-xl w-full max-w-md p-8">
+<body class="min-h-screen flex items-center justify-center p-4 transition-colors duration-300 dark:bg-slate-900 dark:text-slate-100">
+    <div class="absolute top-4 right-4 z-50">
+        <button id="theme-toggle" class="auth-theme-toggle p-3 rounded-full shadow-lg text-gray-800 dark:text-gray-200 hover:scale-105 transition-transform">
+            <i class="fas fa-sun hidden dark:block text-amber-500 text-lg"></i>
+            <i class="fas fa-moon block dark:hidden text-slate-600 text-lg"></i>
+        </button>
+    </div>
+    <div class="auth-surface-card rounded-2xl w-full max-w-xl p-8">
         <div class="text-center mb-8">
-            <div class="mx-auto bg-orange-100 text-orange-600 w-20 h-20 rounded-full flex items-center justify-center mb-4">
+            <div class="auth-kicker mx-auto mb-4">
+                <i class="fas fa-screwdriver-wrench"></i>
+                <span>System status</span>
+            </div>
+            <div class="auth-surface-icon auth-surface-icon--warning mx-auto mb-4">
                 <i class="fas fa-tools text-3xl"></i>
             </div>
-            <h1 class="text-3xl font-bold text-gray-800 mb-2">System Maintenance</h1>
-            <p class="text-gray-600 mt-2">We're currently performing scheduled maintenance</p>
+            <h1 class="text-3xl font-bold text-gray-800 dark:text-white mb-2">System Maintenance</h1>
+            <p class="maintenance-lead text-gray-600 dark:text-gray-400 mt-2">We’re applying scheduled updates to keep the learning platform faster, safer, and more reliable.</p>
         </div>
 
-        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+        <div class="auth-panel info mb-6">
             <div class="flex items-start">
-                <i class="fas fa-info-circle text-blue-500 mt-0.5 mr-3"></i>
+                <i class="fas fa-info-circle mt-0.5 mr-3"></i>
                 <div class="text-left">
-                    <p class="text-sm text-blue-800 font-medium mb-1">Maintenance in Progress</p>
-                    <p class="text-sm text-blue-700">
+                    <p class="text-sm font-medium mb-1">Maintenance in Progress</p>
+                    <p class="text-sm">
                         We're working to improve your experience. The system will be back online shortly.
                     </p>
                 </div>
             </div>
         </div>
 
-        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+        <div class="auth-panel warning mb-6">
             <div class="flex items-start">
-                <i class="fas fa-user-shield text-yellow-600 mt-0.5 mr-3"></i>
+                <i class="fas fa-user-shield mt-0.5 mr-3"></i>
                 <div class="text-left">
-                    <p class="text-sm text-yellow-800 font-medium mb-1">Administrator Access</p>
-                    <p class="text-sm text-yellow-700">
+                    <p class="text-sm font-medium mb-1">Administrator Access</p>
+                    <p class="text-sm">
                         Administrators can still access the system by logging in below.
                     </p>
                 </div>
@@ -90,47 +115,62 @@ $pageTitle = 'Maintenance Mode';
         <div class="space-y-3 mb-6">
             <?php if ($isLoggedIn): ?>
             <!-- Logged in user - show logout option -->
-            <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
+            <div class="auth-panel success mb-4">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center">
-                        <i class="fas fa-user-circle text-green-600 mr-2"></i>
-                        <span class="text-sm text-green-800">
+                        <i class="fas fa-user-circle mr-2"></i>
+                        <span class="text-sm">
                             Logged in as: <strong><?php echo htmlspecialchars($currentUser['username'] ?? 'User'); ?></strong>
                         </span>
                     </div>
                 </div>
             </div>
-            <a href="logout.php" class="block w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-300 flex items-center justify-center">
+            <a href="logout.php" class="auth-danger-btn block w-full font-semibold py-3 px-6 rounded-xl transition duration-300 flex items-center justify-center">
                 <i class="fas fa-sign-out-alt mr-2"></i>
                 Logout
             </a>
             <?php else: ?>
             <!-- Not logged in - show login option -->
-            <a href="login.php" class="block w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-300 flex items-center justify-center">
+            <a href="login.php" class="auth-primary-btn block w-full font-semibold py-3 px-6 rounded-xl transition duration-300 flex items-center justify-center">
                 <i class="fas fa-sign-in-alt mr-2"></i>
                 Admin Login
             </a>
             <?php endif; ?>
-            <button onclick="location.reload()" class="block w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-3 px-6 rounded-lg transition duration-300 flex items-center justify-center">
+            <button onclick="location.reload()" class="auth-secondary-btn block w-full font-semibold py-3 px-6 rounded-xl transition duration-300 flex items-center justify-center">
                 <i class="fas fa-sync-alt mr-2"></i>
                 Refresh Page
             </button>
         </div>
 
-        <div class="pt-6 border-t border-gray-200">
-            <p class="text-xs text-gray-500 text-center">
+        <div class="pt-6 border-t border-gray-200 dark:border-slate-700">
+            <p class="text-xs text-gray-500 dark:text-gray-400 text-center">
                 If you believe this is an error, please contact the system administrator.
             </p>
             <?php 
             $supportEmail = getSystemSetting('support_email', 'support@eduplatform.com');
             if ($supportEmail): 
             ?>
-            <p class="text-xs text-gray-500 text-center mt-2">
-                Support: <a href="mailto:<?php echo htmlspecialchars($supportEmail); ?>" class="text-blue-600 hover:underline"><?php echo htmlspecialchars($supportEmail); ?></a>
+            <p class="text-xs text-gray-500 dark:text-gray-400 text-center mt-2">
+                Support: <a href="mailto:<?php echo htmlspecialchars($supportEmail); ?>" class="text-emerald-700 dark:text-emerald-300 hover:underline"><?php echo htmlspecialchars($supportEmail); ?></a>
             </p>
             <?php endif; ?>
         </div>
     </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const themeBtn = document.getElementById('theme-toggle');
+            themeBtn?.addEventListener('click', () => {
+                if (window.EduTheme && typeof window.EduTheme.toggle === 'function') {
+                    window.EduTheme.toggle(true);
+                }
+            });
+
+            if (window.EduTheme && typeof window.EduTheme.init === 'function') {
+                window.EduTheme.init();
+            } else if (window.EduTheme && typeof window.EduTheme.ensureBodySync === 'function') {
+                window.EduTheme.ensureBodySync();
+            }
+        });
+    </script>
 </body>
 </html>
-

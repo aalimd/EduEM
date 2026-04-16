@@ -31,27 +31,58 @@ $csrfToken = generateCSRFToken();
 // Handle enrollment/unenrollment
 $success_message = '';
 $error_message = '';
+$notice_variant = 'info';
+$highlightCourseId = isset($_GET['course_id']) ? max(0, (int) $_GET['course_id']) : 0;
+$highlightCourseTitle = trim((string) ($_GET['course'] ?? ''));
+$autoFocusTargetCourse = false;
+
+if (isset($_SESSION['success_message']) && $success_message === '') {
+    $success_message = (string) $_SESSION['success_message'];
+    unset($_SESSION['success_message']);
+}
+
+if (isset($_SESSION['error_message']) && $error_message === '') {
+    $error_message = (string) $_SESSION['error_message'];
+    $notice_variant = 'error';
+    unset($_SESSION['error_message']);
+}
 
 if ($error_message === '' && isset($_GET['error'])) {
+    $courseLabel = $highlightCourseTitle !== '' ? '"' . $highlightCourseTitle . '"' : 'this course';
     switch ((string) $_GET['error']) {
         case 'enrollment_required':
-            $error_message = 'Please enroll in this course first.';
+            $error_message = 'Enroll in ' . $courseLabel . ' to continue.';
+            $notice_variant = 'warning';
+            $autoFocusTargetCourse = true;
+            break;
+        case 'subscription_required':
+            $error_message = 'An active subscription is required before you can open ' . $courseLabel . '.';
+            $notice_variant = 'warning';
+            break;
+        case 'verification_required':
+            $error_message = 'Please verify and activate your account before accessing course content.';
+            $notice_variant = 'warning';
             break;
         case 'access_denied':
-            $error_message = 'You do not have access to this course.';
+            $error_message = $highlightCourseTitle !== '' ? 'You do not currently have access to "' . $highlightCourseTitle . '".' : 'You do not have access to this course.';
+            $notice_variant = 'error';
             break;
         case 'invalid_request':
             $error_message = 'Invalid request. Please try again.';
+            $notice_variant = 'error';
             break;
         case 'system_error':
             $error_message = 'A system error occurred. Please try again.';
+            $notice_variant = 'error';
             break;
         case 'missing_course':
             $error_message = 'Please select a course first.';
+            $notice_variant = 'warning';
             break;
         case 'invalid_course':
         case 'course_not_found':
-            $error_message = 'Course not found.';
+            $error_message = $highlightCourseTitle !== '' ? 'We could not find "' . $highlightCourseTitle . '".' : 'Course not found.';
+            $notice_variant = 'error';
             break;
     }
 }
@@ -66,9 +97,28 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action'])) {
                     $courseId = (int) $_POST['course_id'];
                     $result = enrollUser($user['id'], $courseId);
                     if ($result['success']) {
+                        $returnToCourse = isset($_POST['return_to_course']) && (int) $_POST['return_to_course'] === 1;
+                        if ($returnToCourse) {
+                            $stmt = $db->prepare("SELECT id, directory_name, html_content FROM courses WHERE id = ? AND is_active = 1 LIMIT 1");
+                            $stmt->execute([$courseId]);
+                            $courseRow = $stmt->fetch(PDO::FETCH_ASSOC);
+                            if ($courseRow) {
+                                $courseUrl = resolveStudentCourseUrl(
+                                    (int) ($courseRow['id'] ?? 0),
+                                    (string) ($courseRow['directory_name'] ?? ''),
+                                    (string) ($courseRow['html_content'] ?? '')
+                                );
+                                if ($courseUrl !== '') {
+                                    header('Location: ' . $courseUrl);
+                                    exit;
+                                }
+                            }
+                        }
+
                         $success_message = $result['message'];
                     } else {
                         $error_message = $result['message'];
+                        $notice_variant = 'error';
                     }
                     break;
 
@@ -103,6 +153,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action'])) {
                     } else {
                         $db->rollBack();
                         $error_message = 'Could not unenroll from this course';
+                        $notice_variant = 'error';
                     }
                     break;
             }
@@ -111,6 +162,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action'])) {
                 $db->rollBack();
             }
             $error_message = $e->getMessage();
+            $notice_variant = 'error';
         }
     }
 }
@@ -144,6 +196,14 @@ try {
     $enrolledCourses = array_values(array_filter($enrolledCourses, function ($course) {
         return isCourseStudentLaunchable((string) ($course['directory_name'] ?? ''), (string) ($course['has_html_content'] ?? ''));
     }));
+
+    if ($highlightCourseId > 0) {
+        usort($enrolledCourses, function ($left, $right) use ($highlightCourseId) {
+            $leftMatch = (int) ($left['id'] ?? 0) === $highlightCourseId ? 0 : 1;
+            $rightMatch = (int) ($right['id'] ?? 0) === $highlightCourseId ? 0 : 1;
+            return $leftMatch <=> $rightMatch;
+        });
+    }
 
     $enrolledStats['total'] = count($enrolledCourses);
     foreach ($enrolledCourses as $c) {
@@ -217,6 +277,14 @@ try {
     $availableCourses = array_values(array_filter($availableCourses, function ($course) {
         return isCourseStudentLaunchable((string) ($course['directory_name'] ?? ''), (string) ($course['has_html_content'] ?? ''));
     }));
+
+    if ($highlightCourseId > 0) {
+        usort($availableCourses, function ($left, $right) use ($highlightCourseId) {
+            $leftMatch = (int) ($left['id'] ?? 0) === $highlightCourseId ? 0 : 1;
+            $rightMatch = (int) ($right['id'] ?? 0) === $highlightCourseId ? 0 : 1;
+            return $leftMatch <=> $rightMatch;
+        });
+    }
 
     $totalCourses = count($availableCourses);
     $totalPages = max(1, (int) ceil($totalCourses / $limit));
@@ -694,6 +762,40 @@ require_once __DIR__ . '/../includes/header.php';
         border: 1px solid #EF4444;
     }
 
+    .alert-warning {
+        background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+        color: #92400E;
+        border: 1px solid #F59E0B;
+    }
+
+    .alert-info {
+        background: linear-gradient(135deg, #DBEAFE, #BFDBFE);
+        color: #1D4ED8;
+        border: 1px solid #60A5FA;
+    }
+
+    .course-card.target-card {
+        position: relative;
+        border: 2px solid rgba(16, 185, 129, 0.45);
+        box-shadow: 0 18px 40px rgba(16, 185, 129, 0.18);
+    }
+
+    .course-card.target-card::after {
+        content: 'Resume here';
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        padding: 0.28rem 0.72rem;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #059669, #0F766E);
+        color: white;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        box-shadow: 0 10px 24px rgba(15, 118, 110, 0.18);
+    }
+
     @media (max-width: 768px) {
         .page-header h1 {
             font-size: 1.5rem;
@@ -764,6 +866,11 @@ require_once __DIR__ . '/../includes/header.php';
         background: #1e293b;
     }
 
+    [data-theme="dark"] .course-card.target-card {
+        border-color: rgba(52, 211, 153, 0.65);
+        box-shadow: 0 20px 40px rgba(16, 185, 129, 0.16);
+    }
+
     [data-theme="dark"] .course-title {
         color: #f1f5f9;
     }
@@ -791,6 +898,30 @@ require_once __DIR__ . '/../includes/header.php';
     [data-theme="dark"] .badge-category {
         background: rgba(99, 102, 241, 0.2);
         color: #a5b4fc;
+    }
+
+    [data-theme="dark"] .alert-success {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(5, 150, 105, 0.2));
+        color: #a7f3d0;
+        border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    [data-theme="dark"] .alert-error {
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.18), rgba(185, 28, 28, 0.22));
+        color: #fecaca;
+        border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    [data-theme="dark"] .alert-warning {
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(180, 83, 9, 0.22));
+        color: #fde68a;
+        border-color: rgba(245, 158, 11, 0.42);
+    }
+
+    [data-theme="dark"] .alert-info {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(29, 78, 216, 0.24));
+        color: #bfdbfe;
+        border-color: rgba(96, 165, 250, 0.42);
     }
 
     [data-theme="dark"] .progress-bar {
@@ -885,7 +1016,7 @@ require_once __DIR__ . '/../includes/header.php';
     <?php endif; ?>
 
     <?php if ($error_message): ?>
-        <div class="alert alert-error">
+        <div class="alert alert-<?php echo htmlspecialchars(in_array($notice_variant, ['error', 'warning', 'info'], true) ? $notice_variant : 'error'); ?>" id="course-access-alert">
             <i class="fas fa-exclamation-circle text-xl"></i>
             <span><?php echo htmlspecialchars($error_message); ?></span>
         </div>
@@ -907,8 +1038,9 @@ require_once __DIR__ . '/../includes/header.php';
                     $progress = (int) ($course['progress'] ?? 0);
                     $isCompleted = $course['enrollment_status'] === 'completed';
                     $courseUrl = resolveStudentCourseUrl((int) $course['id'], $course['directory_name'] ?? '');
+                    $isTargetCourse = $highlightCourseId > 0 && (int) ($course['id'] ?? 0) === $highlightCourseId;
                     ?>
-                    <div class="course-card">
+                    <div class="course-card <?php echo $isTargetCourse ? 'target-card' : ''; ?>"<?php echo $isTargetCourse ? ' data-target-course="1"' : ''; ?>>
                         <div class="course-card-header <?php echo $isCompleted ? 'completed' : 'enrolled'; ?>">
                             <i class="course-header-icon fas <?php echo $isCompleted ? 'fa-trophy' : 'fa-book-open'; ?>"></i>
                             <?php if ($isCompleted): ?>
@@ -1020,7 +1152,8 @@ require_once __DIR__ . '/../includes/header.php';
         <?php else: ?>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 <?php foreach ($availableCourses as $course): ?>
-                    <div class="course-card">
+                    <?php $isTargetCourse = $highlightCourseId > 0 && (int) ($course['id'] ?? 0) === $highlightCourseId; ?>
+                    <div class="course-card <?php echo $isTargetCourse ? 'target-card' : ''; ?>"<?php echo $isTargetCourse ? ' data-target-course="1"' : ''; ?>>
                         <div class="course-card-header available">
                             <i class="fas fa-graduation-cap"></i>
                         </div>
@@ -1049,6 +1182,7 @@ require_once __DIR__ . '/../includes/header.php';
                             <form method="POST">
                                 <input type="hidden" name="action" value="enroll">
                                 <input type="hidden" name="course_id" value="<?php echo $course['id']; ?>">
+                                <input type="hidden" name="return_to_course" value="<?php echo $isTargetCourse && $autoFocusTargetCourse ? '1' : '0'; ?>">
                                 <input type="hidden" name="csrf_token"
                                     value="<?php echo htmlspecialchars($csrfToken); ?>">
                                 <button type="submit" class="btn-primary btn-green">
@@ -1086,7 +1220,21 @@ require_once __DIR__ . '/../includes/header.php';
                 </div>
             <?php endif; ?>
         <?php endif; ?>
-    </div>
 </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const targetCard = document.querySelector('[data-target-course="1"]');
+        if (!targetCard) {
+            return;
+        }
+
+        targetCard.scrollIntoView({
+            behavior: 'smooth',
+            block: 'center'
+        });
+    });
+</script>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

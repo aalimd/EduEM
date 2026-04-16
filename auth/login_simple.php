@@ -1,6 +1,7 @@
 <?php
 // Simple login page - no complex dependencies
 // Note: Session will be initialized by SessionManager::initialize() later
+require_once __DIR__ . '/../includes/system_settings.php';
 
 // Handle login
 $error = '';
@@ -151,50 +152,79 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Edu EM Platform</title>
+    <title><?php echo htmlspecialchars(getAppPageTitle('Login'), ENT_QUOTES); ?></title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: ['class', '[data-theme="dark"]'],
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            bg: '#0f172a',
+                            surface: '#1e293b',
+                            border: '#334155',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="../assets/css/dark-mode.css">
+    <link rel="stylesheet" href="../assets/css/auth-surfaces.css">
+    <script src="../assets/js/theme-core.js"></script>
 </head>
-<body class="bg-gray-50">
+<body class="min-h-screen transition-colors duration-300 dark:bg-slate-900 dark:text-slate-100">
+    <div class="absolute top-4 right-4 z-50">
+        <button id="theme-toggle" class="auth-theme-toggle p-3 rounded-full shadow-lg text-gray-800 dark:text-gray-200 hover:scale-105 transition-transform">
+            <i class="fas fa-sun hidden dark:block text-amber-500 text-lg"></i>
+            <i class="fas fa-moon block dark:hidden text-slate-600 text-lg"></i>
+        </button>
+    </div>
     <div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
         <div class="max-w-md w-full space-y-8">
             <div>
-                <div class="mx-auto w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center">
+                <div class="auth-kicker mx-auto mb-4">
+                    <i class="fas fa-shield-heart"></i>
+                    <span>Fallback sign in</span>
+                </div>
+                <div class="mx-auto w-16 h-16 rounded-full flex items-center justify-center text-white" style="background: linear-gradient(135deg, #047857, #0f766e 55%, #2563eb);">
                     <i class="fas fa-graduation-cap text-white text-2xl"></i>
                 </div>
-                <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
-                    Sign in to Edu EM Platform
+                <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900 dark:text-white">
+                    Sign in to <?php echo htmlspecialchars(getAppBrandName(), ENT_QUOTES); ?>
                 </h2>
-                <p class="mt-2 text-center text-sm text-gray-600">
+                <p class="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
                     Access your learning dashboard
                 </p>
             </div>
 
             <?php if ($error): ?>
-            <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+            <div class="auth-panel error">
                 <div class="flex">
-                    <i class="fas fa-exclamation-circle text-red-600 text-xl mr-3"></i>
+                    <i class="fas fa-exclamation-circle text-xl mr-3"></i>
                     <div>
-                        <p class="text-red-800 font-medium">Login Failed</p>
-                        <p class="text-red-700 text-sm mt-1"><?php echo htmlspecialchars($error); ?></p>
+                        <p class="font-medium">Login Failed</p>
+                        <p class="text-sm mt-1"><?php echo htmlspecialchars($error); ?></p>
                     </div>
                 </div>
             </div>
             <?php endif; ?>
 
             <?php if ($success): ?>
-            <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+            <div class="auth-panel success">
                 <div class="flex">
-                    <i class="fas fa-check-circle text-green-600 text-xl mr-3"></i>
+                    <i class="fas fa-check-circle text-xl mr-3"></i>
                     <div>
-                        <p class="text-green-800 font-medium">Success!</p>
-                        <p class="text-green-700 text-sm mt-1"><?php echo htmlspecialchars($success); ?></p>
+                        <p class="font-medium">Success!</p>
+                        <p class="text-sm mt-1"><?php echo htmlspecialchars($success); ?></p>
                     </div>
                 </div>
             </div>
             <?php endif; ?>
 
-            <form class="mt-8 space-y-6" method="POST">
+            <form class="auth-surface-card mt-8 space-y-6 p-8 rounded-2xl" method="POST">
                 <?php
                 // Generate CSRF token
                 $csrfToken = '';
@@ -220,38 +250,54 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <div>
                         <label for="username" class="sr-only">Username</label>
                         <input id="username" name="username" type="text" required
-                               class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
+                               class="auth-focus-input appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 dark:text-white dark:bg-slate-700 rounded-t-md focus:outline-none focus:z-10 sm:text-sm"
                                placeholder="Username">
                     </div>
                     <div>
                         <label for="password" class="sr-only">Password</label>
                         <input id="password" name="password" type="password" required
-                               class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
+                               class="auth-focus-input appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 dark:text-white dark:bg-slate-700 rounded-b-md focus:outline-none focus:z-10 sm:text-sm"
                                placeholder="Password">
                     </div>
                 </div>
 
                 <div>
                     <button type="submit"
-                            class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                            class="auth-primary-btn group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md focus:outline-none">
                         <span class="absolute left-0 inset-y-0 flex items-center pl-3">
-                            <i class="fas fa-lock text-blue-500 group-hover:text-blue-400"></i>
+                            <i class="fas fa-lock text-emerald-200 group-hover:text-white"></i>
                         </span>
                         Sign in
                     </button>
                 </div>
 
                 <div class="text-center">
-                    <p class="text-sm text-gray-600">
+                    <p class="text-sm text-gray-600 dark:text-gray-400">
                         Don't have an account?
-                        <a href="register.php" class="text-blue-600 hover:text-blue-800 font-medium">Create one</a>
+                        <a href="register.php" class="text-emerald-700 dark:text-emerald-300 hover:text-emerald-800 dark:hover:text-emerald-200 font-medium">Create one</a>
                     </p>
-                    <p class="text-sm text-gray-600 mt-2">
-                        <a href="reset_password.php" class="text-blue-600 hover:text-blue-800 font-medium">Forgot your password?</a>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-2">
+                        <a href="reset_password.php" class="text-emerald-700 dark:text-emerald-300 hover:text-emerald-800 dark:hover:text-emerald-200 font-medium">Forgot your password?</a>
                     </p>
                 </div>
             </form>
         </div>
     </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const themeBtn = document.getElementById('theme-toggle');
+            themeBtn?.addEventListener('click', () => {
+                if (window.EduTheme && typeof window.EduTheme.toggle === 'function') {
+                    window.EduTheme.toggle(true);
+                }
+            });
+
+            if (window.EduTheme && typeof window.EduTheme.init === 'function') {
+                window.EduTheme.init();
+            } else if (window.EduTheme && typeof window.EduTheme.ensureBodySync === 'function') {
+                window.EduTheme.ensureBodySync();
+            }
+        });
+    </script>
 </body>
 </html>
