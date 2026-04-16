@@ -1,0 +1,45 @@
+name: Deploy to Hostinger
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  web-deploy:
+    name: 🎉 Deploy content to FTP
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🚚 Get latest code
+        uses: actions/checkout@v4
+
+      - name: 📂 Sync files (FTP)
+        uses: SamKirkland/FTP-Deploy-Action@4.3.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          security: loose
+          timeout: 536870912
+
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            .gitignore
+            .env
+            README.md
+            docs/**
+            tests/**
+
+  db-deploy:
+    name: 🗄️ Run Database Migrations
+    needs: web-deploy
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: 🚀 Trigger DB Update Script
+        run: |
+          curl -sS -X POST -H "X-Deploy-Key: ${{ secrets.DEPLOY_KEY }}" -H "Accept: application/json" "${{ secrets.APP_URL }}/api/auto_deploy_db.php" || echo "DB migration endpoint returned an error (non-fatal)"
