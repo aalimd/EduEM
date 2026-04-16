@@ -140,6 +140,19 @@
         return '<button type="button" data-announcement-dismiss="' + escapeHtml(item.id) + '" data-dismiss-mode="' + escapeHtml(item.dismiss_mode) + '" data-dismiss-ttl="' + escapeHtml(item.dismiss_ttl_days || 30) + '" data-updated-at="' + escapeHtml(item.updated_at || '') + '" class="shrink-0 rounded-full border border-slate-200 bg-white/90 px-2 py-1 text-xs font-bold text-slate-500 transition hover:text-slate-900" aria-label="Dismiss announcement"><i class="fas fa-times"></i></button>';
     }
 
+    function toggleWrapper(slot, visible) {
+        if (!slot || !slot.closest) {
+            return;
+        }
+
+        const wrapper = slot.closest('[data-announcement-wrapper]');
+        if (!wrapper) {
+            return;
+        }
+
+        wrapper.classList.toggle('hidden', !visible);
+    }
+
     function renderBanner(items) {
         return '<div class="space-y-3">' + items.map(function (item) {
             const tone = toneMeta(item.style);
@@ -174,9 +187,9 @@
             const tone = toneMeta(item.style);
             const iconClass = iconMap[item.icon] || iconMap.bullhorn;
             return '' +
-                '<article data-announcement-id="' + escapeHtml(item.id) + '" data-dismiss-mode="' + escapeHtml(item.dismiss_mode || 'none') + '" data-dismiss-ttl="' + escapeHtml(item.dismiss_ttl_days || 30) + '" data-updated-at="' + escapeHtml(item.updated_at || '') + '" class="rounded-3xl border bg-gradient-to-br ' + tone.shell + ' p-5 shadow-sm">' +
+                '<article data-announcement-id="' + escapeHtml(item.id) + '" data-dismiss-mode="' + escapeHtml(item.dismiss_mode || 'none') + '" data-dismiss-ttl="' + escapeHtml(item.dismiss_ttl_days || 30) + '" data-updated-at="' + escapeHtml(item.updated_at || '') + '" class="group rounded-3xl border bg-gradient-to-br ' + tone.shell + ' p-5 shadow-[0_28px_70px_-42px_rgba(15,23,42,0.45)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_34px_80px_-38px_rgba(6,78,59,0.28)]">' +
                     '<div class="flex items-start justify-between gap-3">' +
-                        '<div class="flex h-11 w-11 items-center justify-center rounded-2xl ' + tone.accent + '">' +
+                        '<div class="flex h-11 w-11 items-center justify-center rounded-2xl ' + tone.accent + ' shadow-sm">' +
                             '<i class="' + escapeHtml(iconClass) + '"></i>' +
                         '</div>' +
                         '<div class="flex items-center gap-2">' +
@@ -190,7 +203,7 @@
                     '</div>' +
                     '<div class="mt-4 flex items-center justify-between gap-3">' +
                         '<span class="text-xs font-semibold text-slate-500">' + (item.is_pinned ? 'Pinned update' : 'What’s new') + '</span>' +
-                        (item.cta_label && item.cta_url ? '<a class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-800" href="' + escapeHtml(item.cta_url) + '">' + escapeHtml(item.cta_label) + '<i class="fas fa-arrow-right text-[10px]"></i></a>' : '') +
+                        (item.cta_label && item.cta_url ? '<a class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/95 px-3 py-1.5 text-xs font-bold text-slate-800 shadow-sm transition group-hover:border-emerald-200 group-hover:text-emerald-700" href="' + escapeHtml(item.cta_url) + '">' + escapeHtml(item.cta_label) + '<i class="fas fa-arrow-right text-[10px]"></i></a>' : '') +
                     '</div>' +
                 '</article>';
         }).join('') + '</div>';
@@ -225,10 +238,12 @@
         if (!items.length) {
             slot.innerHTML = '';
             slot.classList.add('hidden');
+            toggleWrapper(slot, false);
             return;
         }
 
         slot.classList.remove('hidden');
+        toggleWrapper(slot, true);
 
         if (placement === 'landing_cards') {
             slot.innerHTML = renderCards(items);
