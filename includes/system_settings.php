@@ -31,16 +31,20 @@ if (!function_exists('getSystemSetting')) {
             return $GLOBALS['_system_settings_cache'][$key];
         }
 
-        // Try environment variables first (highest priority)
+        $databaseFirstKeys = [
+            'subscription_system_enabled',
+            'subscription_required_for_registration',
+            'subscription_activation_required',
+            'default_subscription_plan',
+        ];
+        $preferDatabase = in_array($key, $databaseFirstKeys, true);
+
+        // Try environment variables first (highest priority) for regular settings.
+        // Subscription-control settings are admin-managed and must honor the database first.
         $envKey = strtoupper($key);
-        if (class_exists('EnvLoader')) {
+        if (!$preferDatabase && class_exists('EnvLoader')) {
             $envValue = EnvLoader::get($envKey, null);
-            if ($key === 'subscription_system_enabled') {
-                if ($envValue === 'true') {
-                    $GLOBALS['_system_settings_cache'][$key] = $envValue;
-                    return $envValue;
-                }
-            } elseif ($envValue !== null) {
+            if ($envValue !== null) {
                 $GLOBALS['_system_settings_cache'][$key] = $envValue;
                 return $envValue;
             }
@@ -62,6 +66,15 @@ if (!function_exists('getSystemSetting')) {
             }
         } catch (PDOException $e) {
             error_log("System settings table error: " . $e->getMessage());
+        }
+
+        // For admin-controlled subscription settings, only fall back to env if the DB value is absent.
+        if ($preferDatabase && class_exists('EnvLoader')) {
+            $envValue = EnvLoader::get($envKey, null);
+            if ($envValue !== null) {
+                $GLOBALS['_system_settings_cache'][$key] = $envValue;
+                return $envValue;
+            }
         }
 
         // Return default if not found

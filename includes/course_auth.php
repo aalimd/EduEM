@@ -141,26 +141,15 @@ if (SessionManager::isLoggedIn() && !isset($_SESSION['csrf_token'])) {
 if (!function_exists('isSubscriptionSystemEnabled')) {
     function isSubscriptionSystemEnabled()
     {
-        $envSetting = class_exists('EnvLoader') ? EnvLoader::get('SUBSCRIPTION_SYSTEM_ENABLED', null) : null;
-        if ($envSetting === 'true') {
-            return true;
-        }
-
         try {
-            $db = getDB();
-            if ($db) {
-                $stmt = $db->prepare("SELECT setting_value FROM system_settings WHERE setting_key = ?");
-                $stmt->execute(['subscription_system_enabled']);
-                $result = $stmt->fetch(PDO::FETCH_ASSOC);
-                if ($result && ($result['setting_value'] ?? '') === 'true') {
-                    return true;
-                }
+            if (function_exists('getSystemSetting')) {
+                return getSystemSetting('subscription_system_enabled', 'false') === 'true';
             }
         } catch (Exception $e) {
             error_log("Error checking subscription system status: " . $e->getMessage());
         }
 
-        return $envSetting === 'true';
+        return class_exists('EnvLoader') ? EnvLoader::get('SUBSCRIPTION_SYSTEM_ENABLED', 'false') === 'true' : false;
     }
 }
 

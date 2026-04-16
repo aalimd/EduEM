@@ -55,12 +55,12 @@ Options -Indexes -MultiViews
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^(.+)/$ %{ENV:BASE}$1 [R=301,L]
 
-  # /index.php -> /
-  RewriteCond %{THE_REQUEST} \s/+index\.php[?\s] [NC]
+  # /index.php -> / (support app in subdirectory like /EduBasic/index.php)
+  RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.php[?\s] [NC]
   RewriteRule ^index\.php$ %{ENV:BASE} [R=301,L]
 
-  # /index.html -> /
-  RewriteCond %{THE_REQUEST} \s/+index\.html[?\s] [NC]
+  # /index.html -> / (support app in subdirectory like /EduBasic/index.html)
+  RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.html[?\s] [NC]
   RewriteRule ^index\.html$ %{ENV:BASE} [R=301,L]
 
   # Redirect *.php -> clean (GET/HEAD only)

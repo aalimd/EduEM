@@ -145,6 +145,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 
                     $envUpdates = [
                         'APP_NAME' => '"' . str_replace('"', '', $settings['site_name']) . '"',
+                        'SUBSCRIPTION_SYSTEM_ENABLED' => $subscriptionSystemEnabled,
+                        'SUBSCRIPTION_REQUIRED_FOR_REGISTRATION' => $subscriptionRequiredForRegistration,
+                        'SUBSCRIPTION_ACTIVATION_REQUIRED' => $subscriptionActivationRequired,
+                        'DEFAULT_SUBSCRIPTION_PLAN' => (string) $defaultSubscriptionPlan,
                     ];
 
                     // Handle Email Settings (.env update)

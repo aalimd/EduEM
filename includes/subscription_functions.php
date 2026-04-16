@@ -1876,22 +1876,11 @@ function getSubscriptionFaqs()
 function isSubscriptionSystemEnabled()
 {
     try {
-        $envSetting = EnvLoader::get('SUBSCRIPTION_SYSTEM_ENABLED', null);
-        if ($envSetting === 'true') {
-            return true;
+        if (function_exists('getSystemSetting')) {
+            return getSystemSetting('subscription_system_enabled', 'false') === 'true';
         }
 
-        $db = getDB();
-        if ($db) {
-            $stmt = $db->prepare("SELECT setting_value FROM system_settings WHERE setting_key = ?");
-            $stmt->execute(['subscription_system_enabled']);
-            $result = $stmt->fetch(PDO::FETCH_ASSOC);
-            if ($result && ($result['setting_value'] ?? '') === 'true') {
-                return true;
-            }
-        }
-
-        return $envSetting === 'true';
+        return EnvLoader::get('SUBSCRIPTION_SYSTEM_ENABLED', 'false') === 'true';
     } catch (Exception $e) {
         error_log("Error checking subscription system status: " . $e->getMessage());
         return false; // Default to disabled if error
