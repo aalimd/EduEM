@@ -51,7 +51,7 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'TraumaResus');
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../../css/tailwind.min.css">
     <link rel="stylesheet" href="../../assets/css/course-variables.css">
-    <link rel="stylesheet" href="../../assets/css/course-shell-ui.css?v=5">
+    <link rel="stylesheet" href="../../assets/css/course-shell-ui.css?v=6">
     <script nonce="<?php echo $cspNonce; ?>">
         window.DISABLE_FLOATING_BUTTONS = true;
         window.COURSE_ID = <?php echo (int) $courseId; ?>;
@@ -59,7 +59,7 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'TraumaResus');
         window.EDU_SHELL_BOOKMARKS = <?php echo json_encode($bookmarkConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES); ?>;
     </script>
     <script nonce="<?php echo $cspNonce; ?>" src="../../assets/script.js?v=2.4"></script>
-    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/js/course_shell.js?v=5"></script>
+    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/js/course_shell.js?v=6"></script>
     <style>
         /* CSS Custom Properties for theming */
         

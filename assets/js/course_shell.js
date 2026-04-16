@@ -43,6 +43,14 @@
     currentSlide: 1,
     totalSlides: 0,
     slides: [],
+    review: {
+      available: false,
+      enabled: false,
+      label: 'Quick Review',
+      slideIds: new Set(),
+      reviewMinutes: 0,
+      fullMinutes: 0,
+    },
     drawerOpen: false,
     focusMode: false,
     bookmarks: {
@@ -52,6 +60,21 @@
       pending: false,
       pendingAction: 'save',
       slideIds: new Set(),
+    },
+    notes: {
+      enabled: true,
+      featureAvailable: null,
+      listUrl: '../../api/list_student_notes.php',
+      saveUrl: '../../api/save_student_note.php',
+      deleteUrl: '../../api/delete_student_note.php',
+      maxLength: 2000,
+      panelOpen: false,
+      pending: false,
+      scopeType: 'slide',
+      notesByKey: new Map(),
+      draftsByKey: new Map(),
+      loadedCourseId: 0,
+      statusMessage: 'Notes save only when you choose Save.',
     },
     touch: {
       tracking: false,
@@ -71,9 +94,25 @@
     drawerBackdrop: null,
     announcer: null,
     focusToggle: null,
+    reviewToggle: null,
     bookmarkToggle: null,
+    notesToggle: null,
+    notesSheet: null,
+    notesBackdrop: null,
+    notesClose: null,
+    notesScopeButtons: [],
+    notesContext: null,
+    notesTextarea: null,
+    notesStatus: null,
+    notesCount: null,
+    notesDelete: null,
+    notesSave: null,
+    notesMyNotesLink: null,
     progressLabel: null,
     currentLabel: null,
+    timeLabel: null,
+    drawerTimeLabel: null,
+    drawerStopLabel: null,
     stage: null,
     navItems: [],
   };
@@ -104,14 +143,175 @@
     state.bookmarks.pendingAction = 'save';
   }
 
+  function readReviewConfig() {
+    const config = window.EDU_SHELL_REVIEW || {};
+    const slideIds = Array.isArray(config.slideIds) ? config.slideIds : [];
+    const reviewMinutes = parseInt(String(config.reviewMinutes || '0'), 10);
+    const fullMinutes = parseInt(String(config.fullMinutes || getMeta('course-estimated-minutes') || '0'), 10);
+    const label = (typeof config.label === 'string' ? config.label : '').trim() || 'Quick Review';
+    const available = !!config.enabled && slideIds.length >= 3;
+
+    state.review.available = available;
+    state.review.enabled = available && !!config.defaultEnabled;
+    state.review.label = label;
+    state.review.slideIds = new Set(slideIds.filter((slideId) => typeof slideId === 'string' && slideId));
+    state.review.reviewMinutes = Number.isFinite(reviewMinutes) && reviewMinutes > 0 ? reviewMinutes : 0;
+    state.review.fullMinutes = Number.isFinite(fullMinutes) && fullMinutes > 0 ? fullMinutes : 0;
+  }
+
+  function readNotesConfig() {
+    const config = window.EDU_SHELL_NOTES || {};
+    const maxLength = parseInt(String(config.maxLength || '2000'), 10);
+
+    state.notes.enabled = config.enabled !== false;
+    state.notes.listUrl = typeof config.listUrl === 'string' && config.listUrl.trim()
+      ? config.listUrl.trim()
+      : '../../api/list_student_notes.php';
+    state.notes.saveUrl = typeof config.saveUrl === 'string' && config.saveUrl.trim()
+      ? config.saveUrl.trim()
+      : '../../api/save_student_note.php';
+    state.notes.deleteUrl = typeof config.deleteUrl === 'string' && config.deleteUrl.trim()
+      ? config.deleteUrl.trim()
+      : '../../api/delete_student_note.php';
+    state.notes.maxLength = Number.isFinite(maxLength) && maxLength > 0 ? Math.min(maxLength, 4000) : 2000;
+    state.notes.featureAvailable = config.featureAvailable === false ? false : null;
+  }
+
+  function getCourseId() {
+    return parseInt(getMeta('course-id') || '0', 10);
+  }
+
+  function getNotesScopeKey(scopeType, slideId) {
+    return `${scopeType}:${scopeType === 'course' ? '' : (slideId || '')}`;
+  }
+
+  function getCurrentNotesScopeMeta(scopeType) {
+    const normalizedScope = scopeType === 'course' ? 'course' : 'slide';
+    const slide = getCurrentSlideObject();
+
+    if (normalizedScope === 'course') {
+      return {
+        scopeType: 'course',
+        slideId: '',
+        slideKind: '',
+        slideIndex: null,
+        navLabel: 'Course Note',
+        contextLabel: 'Course overview note',
+      };
+    }
+
+    return {
+      scopeType: 'slide',
+      slideId: slide?.slideId || '',
+      slideKind: slide?.kind || 'content',
+      slideIndex: slide?.index || state.currentSlide,
+      navLabel: slide?.navLabel || `Slide ${state.currentSlide}`,
+      contextLabel: slide?.navLabel || `Slide ${state.currentSlide}`,
+    };
+  }
+
+  function getCurrentNotesKey(scopeType) {
+    const meta = getCurrentNotesScopeMeta(scopeType || state.notes.scopeType);
+    return getNotesScopeKey(meta.scopeType, meta.slideId);
+  }
+
+  function getCurrentSavedNote(scopeType) {
+    return state.notes.notesByKey.get(getCurrentNotesKey(scopeType)) || null;
+  }
+
+  function getCurrentDraftNote(scopeType) {
+    return state.notes.draftsByKey.get(getCurrentNotesKey(scopeType)) || '';
+  }
+
+  function updateNotesCharCount(value) {
+    if (!elements.notesCount) {
+      return;
+    }
+
+    const length = value.length;
+    elements.notesCount.textContent = `${length} / ${state.notes.maxLength}`;
+    elements.notesCount.classList.toggle('is-near-limit', length >= Math.max(0, state.notes.maxLength - 150));
+  }
+
+  function isSlideVisibleInCurrentMode(slide) {
+    if (!slide) {
+      return false;
+    }
+
+    if (!state.review.available || !state.review.enabled) {
+      return true;
+    }
+
+    return state.review.slideIds.has(slide.slideId);
+  }
+
+  function getVisibleSlides() {
+    if (!state.review.available || !state.review.enabled) {
+      return state.slides;
+    }
+
+    return state.slides.filter((slide) => state.review.slideIds.has(slide.slideId));
+  }
+
+  function getVisibleSlideCount() {
+    const visibleSlides = getVisibleSlides();
+    return visibleSlides.length || state.totalSlides || 1;
+  }
+
+  function getVisiblePosition(slideNumber) {
+    const visibleSlides = getVisibleSlides();
+    const position = visibleSlides.findIndex((slide) => slide.index === slideNumber);
+    return position === -1 ? 0 : position + 1;
+  }
+
+  function getFirstVisibleSlideNumber() {
+    return getVisibleSlides()[0]?.index || 1;
+  }
+
+  function getLastVisibleSlideNumber() {
+    const visibleSlides = getVisibleSlides();
+    return visibleSlides[visibleSlides.length - 1]?.index || state.totalSlides || 1;
+  }
+
+  function resolveVisibleSlideNumber(slideNumber) {
+    const requested = clamp(slideNumber, 1, state.totalSlides);
+    const requestedSlide = getSlideObject(requested);
+    if (!requestedSlide || isSlideVisibleInCurrentMode(requestedSlide)) {
+      return requested;
+    }
+
+    const visibleSlides = getVisibleSlides();
+    const nextVisible = visibleSlides.find((slide) => slide.index >= requested);
+    if (nextVisible) {
+      return nextVisible.index;
+    }
+
+    return visibleSlides[visibleSlides.length - 1]?.index || requested;
+  }
+
+  function getReviewMinutesLabel() {
+    if (state.review.enabled && state.review.reviewMinutes > 0) {
+      return `${state.review.label} ${state.review.reviewMinutes} min`;
+    }
+
+    if (state.review.fullMinutes > 0) {
+      return `Estimated ${state.review.fullMinutes} min`;
+    }
+
+    const fallbackMinutes = parseInt(getMeta('course-estimated-minutes') || '0', 10);
+    return fallbackMinutes > 0 ? `Estimated ${fallbackMinutes} min` : 'Estimated time';
+  }
+
   function updateProgress() {
     if (!elements.progressFill || state.totalSlides < 1) {
       return;
     }
 
-    const progress = state.totalSlides === 1
+    const visibleCount = getVisibleSlideCount();
+    const visiblePosition = getVisiblePosition(state.currentSlide) || 1;
+    const progress = visibleCount === 1
       ? 100
-      : ((state.currentSlide - 1) / (state.totalSlides - 1)) * 100;
+      : ((visiblePosition - 1) / (visibleCount - 1)) * 100;
 
     elements.progressFill.style.width = progress + '%';
   }
@@ -122,12 +322,29 @@
       return;
     }
 
+    const visibleCount = getVisibleSlideCount();
+    const visiblePosition = getVisiblePosition(state.currentSlide) || 1;
+
     if (elements.currentLabel) {
       elements.currentLabel.textContent = slide.navLabel || `Slide ${state.currentSlide}`;
     }
 
     if (elements.progressLabel) {
-      elements.progressLabel.textContent = `${state.currentSlide} / ${state.totalSlides}`;
+      elements.progressLabel.textContent = `${visiblePosition} / ${visibleCount}`;
+    }
+
+    if (elements.timeLabel) {
+      elements.timeLabel.textContent = getReviewMinutesLabel();
+    }
+
+    if (elements.drawerTimeLabel) {
+      elements.drawerTimeLabel.textContent = getReviewMinutesLabel();
+    }
+
+    if (elements.drawerStopLabel) {
+      elements.drawerStopLabel.textContent = state.review.enabled
+        ? `${visibleCount} high-yield stops`
+        : `${state.totalSlides} stops`;
     }
   }
 
@@ -137,7 +354,10 @@
     }
 
     const kind = slide.kind ? `${slide.kind}. ` : '';
-    elements.announcer.textContent = `Slide ${state.currentSlide} of ${state.totalSlides}. ${kind}${slide.navLabel || `Slide ${state.currentSlide}`}`;
+    const visibleCount = getVisibleSlideCount();
+    const visiblePosition = getVisiblePosition(state.currentSlide) || 1;
+    const prefix = state.review.enabled ? `${state.review.label} stop` : 'Slide';
+    elements.announcer.textContent = `${prefix} ${visiblePosition} of ${visibleCount}. ${kind}${slide.navLabel || `Slide ${state.currentSlide}`}`;
   }
 
   function updateDrawerNav(shouldRevealActiveItem) {
@@ -148,11 +368,15 @@
 
     elements.navItems.forEach((item) => {
       const itemTarget = parseInt(item.getAttribute('data-slide-target') || '0', 10);
+      const itemSlideId = item.getAttribute('data-shell-nav-item') || '';
+      const visibleInReview = !state.review.enabled || !state.review.available || state.review.slideIds.has(itemSlideId);
       const isActive = itemTarget === state.currentSlide;
+
+      item.hidden = !visibleInReview;
       item.classList.toggle('is-active', isActive);
       item.setAttribute('aria-current', isActive ? 'true' : 'false');
 
-      if (isActive && shouldRevealActiveItem !== false) {
+      if (isActive && visibleInReview && shouldRevealActiveItem !== false) {
         try {
           item.scrollIntoView({
             block: 'nearest',
@@ -184,6 +408,167 @@
     if (label) {
       label.textContent = state.focusMode ? 'Exit Focus' : 'Focus';
     }
+  }
+
+  function updateReviewButton() {
+    if (!elements.reviewToggle) {
+      return;
+    }
+
+    const icon = elements.reviewToggle.querySelector('i');
+    const label = elements.reviewToggle.querySelector('span');
+    const active = state.review.available && state.review.enabled;
+
+    elements.reviewToggle.hidden = !state.review.available;
+    elements.reviewToggle.classList.toggle('is-active', active);
+    elements.reviewToggle.setAttribute('aria-pressed', active ? 'true' : 'false');
+    elements.reviewToggle.setAttribute('aria-label', active ? 'Exit quick review mode' : 'Enter quick review mode');
+
+    if (icon) {
+      icon.classList.toggle('fa-bolt', !active);
+      icon.classList.toggle('fa-book-open', active);
+    }
+
+    if (label) {
+      label.textContent = active ? 'Full Course' : state.review.label;
+    }
+  }
+
+  function injectNotesUi() {
+    if (!state.notes.enabled || !getCourseId()) {
+      return;
+    }
+
+    const topbarCluster = document.querySelector('.course-shell-topbar__cluster--meta');
+    if (!topbarCluster) {
+      return;
+    }
+
+    if (!document.getElementById('course-shell-notes-toggle')) {
+      const notesButton = document.createElement('button');
+      notesButton.type = 'button';
+      notesButton.className = 'course-shell-notes-btn';
+      notesButton.id = 'course-shell-notes-toggle';
+      notesButton.setAttribute('aria-pressed', 'false');
+      notesButton.setAttribute('aria-label', 'Open study notes');
+      notesButton.innerHTML = '<i class="fas fa-note-sticky"></i><span>Notes</span>';
+
+      const focusButton = document.getElementById('course-shell-focus-toggle');
+      if (focusButton && focusButton.parentNode === topbarCluster) {
+        topbarCluster.insertBefore(notesButton, focusButton);
+      } else {
+        topbarCluster.appendChild(notesButton);
+      }
+    }
+
+    if (!document.getElementById('course-shell-notes-sheet')) {
+      const courseId = getCourseId();
+      const wrapper = document.createElement('div');
+      wrapper.innerHTML = `
+        <div class="course-shell-notes-backdrop" id="course-shell-notes-backdrop" hidden aria-hidden="true"></div>
+        <aside class="course-shell-notes-sheet" id="course-shell-notes-sheet" aria-hidden="true" aria-label="Study notes">
+          <div class="course-shell-notes-sheet__header">
+            <div class="course-shell-notes-sheet__copy">
+              <p class="course-shell-notes-sheet__eyebrow">Study Notes</p>
+              <h2>Save what matters in your own words</h2>
+              <p class="course-shell-notes-sheet__context" id="course-shell-notes-context">This slide</p>
+            </div>
+            <div class="course-shell-notes-sheet__header-actions">
+              <a href="../../student/notes.php?course_id=${courseId}" class="course-shell-notes-sheet__link" id="course-shell-notes-library-link">
+                <i class="fas fa-up-right-from-square"></i>
+                My Notes
+              </a>
+              <button type="button" class="course-shell-notes-sheet__close" id="course-shell-notes-close" aria-label="Close study notes">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="course-shell-notes-scope" role="tablist" aria-label="Note scope">
+            <button type="button" class="course-shell-notes-scope__btn is-active" data-notes-scope="slide" aria-selected="true">This Slide</button>
+            <button type="button" class="course-shell-notes-scope__btn" data-notes-scope="course" aria-selected="false">Course Note</button>
+          </div>
+
+          <div class="course-shell-notes-body">
+            <textarea
+              id="course-shell-notes-textarea"
+              class="course-shell-notes-textarea"
+              rows="10"
+              maxlength="${state.notes.maxLength}"
+              placeholder="Write the key thing you want to remember from this part of the course..."
+            ></textarea>
+            <div class="course-shell-notes-meta">
+              <p class="course-shell-notes-status" id="course-shell-notes-status">Notes save only when you choose Save.</p>
+              <span class="course-shell-notes-count" id="course-shell-notes-count">0 / ${state.notes.maxLength}</span>
+            </div>
+          </div>
+
+          <div class="course-shell-notes-actions">
+            <button type="button" class="course-shell-notes-action course-shell-notes-action--secondary" id="course-shell-notes-delete">
+              <i class="fas fa-trash-can"></i>
+              Delete
+            </button>
+            <button type="button" class="course-shell-notes-action course-shell-notes-action--primary" id="course-shell-notes-save">
+              <i class="fas fa-floppy-disk"></i>
+              Save Note
+            </button>
+          </div>
+        </aside>
+      `;
+
+      const main = document.querySelector('.course-shell-main') || document.body;
+      Array.from(wrapper.children).forEach((node) => {
+        main.appendChild(node);
+      });
+    }
+  }
+
+  function setNotesStatus(message, tone) {
+    if (!elements.notesStatus) {
+      return;
+    }
+
+    elements.notesStatus.textContent = message;
+    elements.notesStatus.classList.remove('is-success', 'is-danger', 'is-muted');
+    if (tone) {
+      elements.notesStatus.classList.add(`is-${tone}`);
+    }
+  }
+
+  function updateNotesButton() {
+    if (!elements.notesToggle) {
+      return;
+    }
+
+    const hasSavedNote = !!getCurrentSavedNote('slide') || !!getCurrentSavedNote('course');
+    const hasDraftNote = !!getCurrentDraftNote('slide') || !!getCurrentDraftNote('course');
+    const highlighted = hasSavedNote || hasDraftNote;
+
+    elements.notesToggle.hidden = !state.notes.enabled;
+    elements.notesToggle.classList.toggle('has-note', highlighted);
+    elements.notesToggle.classList.toggle('is-active', state.notes.panelOpen);
+    elements.notesToggle.setAttribute('aria-pressed', state.notes.panelOpen ? 'true' : 'false');
+    elements.notesToggle.setAttribute('aria-label', state.notes.panelOpen ? 'Close study notes' : 'Open study notes');
+  }
+
+  function syncNotesLayout() {
+    if (!elements.body) {
+      return;
+    }
+
+    elements.body.classList.toggle('shell-notes-open', state.notes.panelOpen);
+
+    if (elements.notesSheet) {
+      elements.notesSheet.setAttribute('aria-hidden', state.notes.panelOpen ? 'false' : 'true');
+    }
+
+    if (elements.notesBackdrop) {
+      const showBackdrop = state.notes.panelOpen && !isDesktopLayout();
+      elements.notesBackdrop.hidden = !showBackdrop;
+      elements.notesBackdrop.setAttribute('aria-hidden', showBackdrop ? 'false' : 'true');
+    }
+
+    updateNotesButton();
   }
 
   function emitBookmarkChange(slide, bookmarked) {
@@ -431,6 +816,8 @@
     elements.body.classList.toggle('shell-drawer-open', drawerVisible);
     elements.body.classList.toggle('shell-overlay-open', overlayVisible);
     elements.body.classList.toggle('shell-focus-mode', state.focusMode);
+    elements.body.classList.toggle('shell-review-mode', state.review.enabled);
+    elements.body.classList.toggle('shell-notes-open', state.notes.panelOpen);
 
     if (elements.drawer) {
       elements.drawer.setAttribute('aria-hidden', drawerVisible ? 'false' : 'true');
@@ -448,7 +835,15 @@
       elements.drawerBackdrop.setAttribute('aria-hidden', overlayVisible ? 'false' : 'true');
     }
 
+    if (elements.notesBackdrop) {
+      const notesOverlayVisible = state.notes.panelOpen && !isDesktopLayout();
+      elements.notesBackdrop.hidden = !notesOverlayVisible;
+      elements.notesBackdrop.setAttribute('aria-hidden', notesOverlayVisible ? 'false' : 'true');
+    }
+
     updateFocusButton();
+    updateReviewButton();
+    updateNotesButton();
   }
 
   function setDrawerOpen(isOpen, options) {
@@ -595,6 +990,341 @@
     }
   }
 
+  async function ensureNotesLoaded() {
+    if (!state.notes.enabled || !state.notes.listUrl) {
+      return false;
+    }
+
+    const courseId = getCourseId();
+    if (!courseId) {
+      return false;
+    }
+
+    if (state.notes.loadedCourseId === courseId && state.notes.featureAvailable !== null) {
+      return state.notes.featureAvailable !== false;
+    }
+
+    const url = new URL(state.notes.listUrl, window.location.href);
+    url.searchParams.set('course_id', String(courseId));
+    url.searchParams.set('limit', '250');
+
+    const response = await fetch(url.toString(), {
+      method: 'GET',
+      credentials: 'same-origin',
+      headers: {
+        'Accept': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest',
+      },
+    });
+
+    const payload = await response.json();
+    if (!response.ok || !payload || payload.success !== true) {
+      throw new Error((payload && payload.message) || 'Could not load study notes.');
+    }
+
+    state.notes.notesByKey.clear();
+    (Array.isArray(payload.data?.notes) ? payload.data.notes : []).forEach((note) => {
+      const scopeType = note.scope_type === 'course' ? 'course' : 'slide';
+      const slideId = scopeType === 'course' ? '' : String(note.slide_id || '');
+      state.notes.notesByKey.set(getNotesScopeKey(scopeType, slideId), note);
+    });
+
+    state.notes.loadedCourseId = courseId;
+    state.notes.featureAvailable = payload.data?.feature_available !== false;
+
+    if (state.notes.featureAvailable === false) {
+      setNotesStatus('Study notes are not available yet in this environment.', 'danger');
+    }
+
+    updateNotesButton();
+    return state.notes.featureAvailable !== false;
+  }
+
+  function renderNotesPanel() {
+    if (!elements.notesTextarea || !elements.notesContext) {
+      return;
+    }
+
+    const meta = getCurrentNotesScopeMeta(state.notes.scopeType);
+    const noteKey = getNotesScopeKey(meta.scopeType, meta.slideId);
+    const savedNote = state.notes.notesByKey.get(noteKey) || null;
+    const draftNote = state.notes.draftsByKey.get(noteKey);
+    const value = typeof draftNote === 'string'
+      ? draftNote
+      : (savedNote?.note_text || '');
+
+    if (elements.notesScopeButtons.length) {
+      elements.notesScopeButtons.forEach((button) => {
+        const isActive = (button.getAttribute('data-notes-scope') || 'slide') === meta.scopeType;
+        button.classList.toggle('is-active', isActive);
+        button.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+    }
+
+    elements.notesContext.textContent = meta.contextLabel;
+    elements.notesTextarea.value = value;
+    elements.notesTextarea.placeholder = meta.scopeType === 'course'
+      ? 'Write the big-picture note you want to remember about this course...'
+      : 'Write the key thing you want to remember from this part of the course...';
+
+    if (elements.notesMyNotesLink) {
+      const libraryUrl = new URL(elements.notesMyNotesLink.getAttribute('href') || '../../student/notes.php', window.location.href);
+      libraryUrl.searchParams.set('course_id', String(getCourseId()));
+      libraryUrl.searchParams.set('scope', meta.scopeType);
+      elements.notesMyNotesLink.setAttribute('href', libraryUrl.toString());
+    }
+
+    const hasSavedNote = !!savedNote;
+    const hasDraft = typeof draftNote === 'string' && draftNote !== savedNote?.note_text;
+    elements.notesDelete.disabled = !hasSavedNote && !hasDraft;
+    setNotesStatus(
+      hasDraft
+        ? 'Unsaved draft. Choose Save when you are ready.'
+        : (hasSavedNote ? 'Saved note loaded. Update it anytime.' : 'Notes save only when you choose Save.'),
+      hasDraft ? 'muted' : (hasSavedNote ? 'success' : 'muted')
+    );
+    updateNotesCharCount(value);
+    updateNotesButton();
+  }
+
+  function setNotesOpen(isOpen, options) {
+    const restoreFocus = !!(options && options.restoreFocus);
+    state.notes.panelOpen = !!isOpen;
+
+    if (state.notes.panelOpen) {
+      setDrawerOpen(false);
+    }
+
+    syncNotesLayout();
+
+    if (!state.notes.panelOpen && restoreFocus && elements.notesToggle) {
+      elements.notesToggle.focus();
+    }
+  }
+
+  async function openNotesPanel(scopeType) {
+    if (!state.notes.enabled) {
+      return;
+    }
+
+    if (scopeType === 'course' || scopeType === 'slide') {
+      state.notes.scopeType = scopeType;
+    }
+
+    setNotesOpen(true);
+    setNotesStatus('Loading your study notes…', 'muted');
+
+    try {
+      const available = await ensureNotesLoaded();
+      if (!available) {
+        return;
+      }
+
+      renderNotesPanel();
+      if (elements.notesTextarea) {
+        window.requestAnimationFrame(() => {
+          try {
+            elements.notesTextarea.focus({ preventScroll: true });
+          } catch (error) {
+            elements.notesTextarea.focus();
+          }
+        });
+      }
+    } catch (error) {
+      setNotesStatus(error.message || 'Could not load study notes.', 'danger');
+    }
+  }
+
+  function handleNotesDraftInput(value) {
+    const meta = getCurrentNotesScopeMeta(state.notes.scopeType);
+    const noteKey = getNotesScopeKey(meta.scopeType, meta.slideId);
+    const normalizedValue = value.slice(0, state.notes.maxLength);
+    state.notes.draftsByKey.set(noteKey, normalizedValue);
+    setNotesStatus('Unsaved draft. Choose Save when you are ready.', 'muted');
+    updateNotesCharCount(normalizedValue);
+    updateNotesButton();
+  }
+
+  async function saveCurrentNote() {
+    if (state.notes.pending || !state.notes.saveUrl) {
+      return;
+    }
+
+    const courseId = getCourseId();
+    const csrfToken = getMeta('csrf-token');
+    const meta = getCurrentNotesScopeMeta(state.notes.scopeType);
+    const noteText = (elements.notesTextarea?.value || '').trim();
+
+    if (!courseId || !csrfToken) {
+      window.alert('Note info is missing. Please refresh the page and try again.');
+      return;
+    }
+
+    if (!noteText) {
+      setNotesStatus('Write a short note before saving.', 'danger');
+      return;
+    }
+
+    state.notes.pending = true;
+    let finalStatusMessage = '';
+    let finalStatusTone = 'muted';
+    setNotesStatus('Saving your study note…', 'muted');
+    if (elements.notesSave) {
+      elements.notesSave.disabled = true;
+    }
+    if (elements.notesDelete) {
+      elements.notesDelete.disabled = true;
+    }
+
+    try {
+      const body = new URLSearchParams();
+      body.set('csrf_token', csrfToken);
+      body.set('course_id', String(courseId));
+      body.set('scope_type', meta.scopeType);
+      body.set('slide_id', meta.slideId);
+      body.set('slide_kind', meta.slideKind || '');
+      body.set('slide_index', meta.slideIndex ? String(meta.slideIndex) : '');
+      body.set('nav_label', meta.navLabel);
+      body.set('note_text', noteText);
+
+      const response = await fetch(state.notes.saveUrl, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          'Accept': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+        },
+        body: body.toString(),
+      });
+
+      const payload = await response.json();
+      if (!response.ok || !payload || payload.success !== true) {
+        throw new Error((payload && payload.message) || 'Could not save study note.');
+      }
+
+      const note = payload.data?.note || null;
+      const noteKey = getNotesScopeKey(meta.scopeType, meta.slideId);
+      if (note) {
+        state.notes.notesByKey.set(noteKey, note);
+      }
+      state.notes.draftsByKey.delete(noteKey);
+      finalStatusMessage = 'Study note saved.';
+      finalStatusTone = 'success';
+    } catch (error) {
+      finalStatusMessage = error.message || 'Could not save study note.';
+      finalStatusTone = 'danger';
+    } finally {
+      state.notes.pending = false;
+      if (elements.notesSave) {
+        elements.notesSave.disabled = false;
+      }
+      renderNotesPanel();
+      if (finalStatusMessage) {
+        setNotesStatus(finalStatusMessage, finalStatusTone);
+      }
+    }
+  }
+
+  async function deleteCurrentNote() {
+    if (state.notes.pending || !state.notes.deleteUrl) {
+      return;
+    }
+
+    const courseId = getCourseId();
+    const csrfToken = getMeta('csrf-token');
+    const meta = getCurrentNotesScopeMeta(state.notes.scopeType);
+    const noteKey = getNotesScopeKey(meta.scopeType, meta.slideId);
+    const hasSavedNote = state.notes.notesByKey.has(noteKey);
+    const hasDraft = state.notes.draftsByKey.has(noteKey);
+
+    if (!hasSavedNote && !hasDraft) {
+      return;
+    }
+
+    if (!courseId || !csrfToken) {
+      window.alert('Note info is missing. Please refresh the page and try again.');
+      return;
+    }
+
+    if (!hasSavedNote) {
+      state.notes.draftsByKey.delete(noteKey);
+      renderNotesPanel();
+      return;
+    }
+
+    state.notes.pending = true;
+    let finalStatusMessage = '';
+    let finalStatusTone = 'muted';
+    setNotesStatus('Removing your study note…', 'muted');
+    if (elements.notesSave) {
+      elements.notesSave.disabled = true;
+    }
+    if (elements.notesDelete) {
+      elements.notesDelete.disabled = true;
+    }
+
+    try {
+      const body = new URLSearchParams();
+      body.set('csrf_token', csrfToken);
+      body.set('course_id', String(courseId));
+      body.set('scope_type', meta.scopeType);
+      body.set('slide_id', meta.slideId);
+
+      const response = await fetch(state.notes.deleteUrl, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          'Accept': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+        },
+        body: body.toString(),
+      });
+
+      const payload = await response.json();
+      if (!response.ok || !payload || payload.success !== true) {
+        throw new Error((payload && payload.message) || 'Could not delete study note.');
+      }
+
+      state.notes.notesByKey.delete(noteKey);
+      state.notes.draftsByKey.delete(noteKey);
+      finalStatusMessage = 'Study note removed.';
+      finalStatusTone = 'success';
+    } catch (error) {
+      finalStatusMessage = error.message || 'Could not delete study note.';
+      finalStatusTone = 'danger';
+    } finally {
+      state.notes.pending = false;
+      if (elements.notesSave) {
+        elements.notesSave.disabled = false;
+      }
+      renderNotesPanel();
+      if (finalStatusMessage) {
+        setNotesStatus(finalStatusMessage, finalStatusTone);
+      }
+    }
+  }
+
+  function syncReviewUrlState() {
+    if (!window.URL || !window.history || typeof window.history.replaceState !== 'function') {
+      return;
+    }
+
+    try {
+      const url = new URL(window.location.href);
+      if (state.review.available && state.review.enabled) {
+        url.searchParams.set('review', '1');
+      } else {
+        url.searchParams.delete('review');
+      }
+
+      window.history.replaceState(window.history.state, '', url.toString());
+    } catch (error) {
+      // Ignore URL state sync errors.
+    }
+  }
+
   function showSlide(n, options) {
     if (!state.totalSlides) {
       return;
@@ -602,7 +1332,7 @@
 
     const shouldScroll = !(options && options.scroll === false);
     const revealActiveNav = !(options && options.revealActiveNav === false);
-    const nextSlide = clamp(n, 1, state.totalSlides);
+    const nextSlide = resolveVisibleSlideNumber(n);
 
     state.slides.forEach((slide, index) => {
       const isActive = index === nextSlide - 1;
@@ -629,6 +1359,35 @@
     }
 
     updateBookmarkButton();
+    if (state.notes.panelOpen) {
+      renderNotesPanel();
+    } else {
+      updateNotesButton();
+    }
+  }
+
+  function toggleReviewMode(forceEnabled) {
+    if (!state.review.available) {
+      return;
+    }
+
+    const nextEnabled = typeof forceEnabled === 'boolean' ? forceEnabled : !state.review.enabled;
+    if (state.review.enabled === nextEnabled) {
+      updateTopbarState();
+      updateDrawerNav(false);
+      syncShellLayout();
+      return;
+    }
+
+    state.review.enabled = nextEnabled;
+    syncReviewUrlState();
+    syncShellLayout();
+
+    const targetSlide = state.review.enabled
+      ? resolveVisibleSlideNumber(state.currentSlide)
+      : clamp(state.currentSlide, 1, state.totalSlides);
+
+    showSlide(targetSlide, { revealActiveNav: true });
   }
 
   function syncStateFromDomActiveSlide() {
@@ -646,6 +1405,13 @@
       return;
     }
 
+    if (state.review.enabled) {
+      const activeSlide = getSlideObject(nextSlide);
+      if (activeSlide && !isSlideVisibleInCurrentMode(activeSlide)) {
+        return;
+      }
+    }
+
     state.currentSlide = nextSlide;
     updateProgress();
     updateTopbarState();
@@ -658,6 +1424,11 @@
     }
 
     updateBookmarkButton();
+    if (state.notes.panelOpen) {
+      renderNotesPanel();
+    } else {
+      updateNotesButton();
+    }
   }
 
   function bindLegacySlideObserver() {
@@ -678,11 +1449,27 @@
   }
 
   function nextSlide() {
-    showSlide(state.currentSlide + 1);
+    const visibleSlides = getVisibleSlides();
+    const currentPosition = visibleSlides.findIndex((slide) => slide.index === state.currentSlide);
+    const target = currentPosition === -1
+      ? visibleSlides[0]?.index
+      : visibleSlides[Math.min(currentPosition + 1, visibleSlides.length - 1)]?.index;
+
+    if (target) {
+      showSlide(target);
+    }
   }
 
   function prevSlide() {
-    showSlide(state.currentSlide - 1);
+    const visibleSlides = getVisibleSlides();
+    const currentPosition = visibleSlides.findIndex((slide) => slide.index === state.currentSlide);
+    const target = currentPosition === -1
+      ? visibleSlides[0]?.index
+      : visibleSlides[Math.max(currentPosition - 1, 0)]?.index;
+
+    if (target) {
+      showSlide(target);
+    }
   }
 
   function getCorrectAnswer(qNum) {
@@ -777,7 +1564,7 @@
     }
 
     return !!target.closest(
-      'a, button, input, textarea, select, option, label, summary, details, [contenteditable], .quiz-option, .nav-buttons, .course-shell-topbar, .course-shell-drawer, table, iframe, video, audio'
+      'a, button, input, textarea, select, option, label, summary, details, [contenteditable], .quiz-option, .nav-buttons, .course-shell-topbar, .course-shell-drawer, .course-shell-notes-sheet, table, iframe, video, audio'
     );
   }
 
@@ -860,6 +1647,12 @@
         return;
       }
 
+      if (event.key === 'Escape' && state.notes.panelOpen) {
+        event.preventDefault();
+        setNotesOpen(false, { restoreFocus: true });
+        return;
+      }
+
       if (event.key === 'Escape' && state.drawerOpen) {
         event.preventDefault();
         setDrawerOpen(false, { restoreFocus: true });
@@ -883,11 +1676,11 @@
           break;
         case 'Home':
           event.preventDefault();
-          showSlide(1);
+          showSlide(getFirstVisibleSlideNumber());
           break;
         case 'End':
           event.preventDefault();
-          showSlide(state.totalSlides);
+          showSlide(getLastVisibleSlideNumber());
           break;
       }
 
@@ -998,9 +1791,66 @@
       });
     }
 
+    if (elements.reviewToggle) {
+      elements.reviewToggle.addEventListener('click', () => {
+        toggleReviewMode();
+      });
+    }
+
     if (elements.bookmarkToggle) {
       elements.bookmarkToggle.addEventListener('click', () => {
         handleBookmarkToggle();
+      });
+    }
+
+    if (elements.notesToggle) {
+      elements.notesToggle.addEventListener('click', () => {
+        if (state.notes.panelOpen) {
+          setNotesOpen(false, { restoreFocus: true });
+          return;
+        }
+
+        openNotesPanel(state.notes.scopeType);
+      });
+    }
+
+    if (elements.notesBackdrop) {
+      elements.notesBackdrop.addEventListener('click', () => {
+        setNotesOpen(false, { restoreFocus: true });
+      });
+    }
+
+    if (elements.notesClose) {
+      elements.notesClose.addEventListener('click', () => {
+        setNotesOpen(false, { restoreFocus: true });
+      });
+    }
+
+    if (elements.notesScopeButtons.length) {
+      elements.notesScopeButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+          const nextScope = (button.getAttribute('data-notes-scope') || 'slide') === 'course' ? 'course' : 'slide';
+          state.notes.scopeType = nextScope;
+          renderNotesPanel();
+        });
+      });
+    }
+
+    if (elements.notesTextarea) {
+      elements.notesTextarea.addEventListener('input', (event) => {
+        handleNotesDraftInput(event.target.value || '');
+      });
+    }
+
+    if (elements.notesSave) {
+      elements.notesSave.addEventListener('click', () => {
+        saveCurrentNote();
+      });
+    }
+
+    if (elements.notesDelete) {
+      elements.notesDelete.addEventListener('click', () => {
+        deleteCurrentNote();
       });
     }
 
@@ -1117,9 +1967,25 @@
     elements.drawerBackdrop = document.getElementById('course-shell-backdrop');
     elements.announcer = document.getElementById('course-shell-announcer');
     elements.focusToggle = document.getElementById('course-shell-focus-toggle');
+    elements.reviewToggle = document.getElementById('course-shell-review-toggle');
     elements.bookmarkToggle = document.getElementById('course-shell-bookmark-toggle');
+    elements.notesToggle = document.getElementById('course-shell-notes-toggle');
+    elements.notesSheet = document.getElementById('course-shell-notes-sheet');
+    elements.notesBackdrop = document.getElementById('course-shell-notes-backdrop');
+    elements.notesClose = document.getElementById('course-shell-notes-close');
+    elements.notesScopeButtons = Array.from(document.querySelectorAll('[data-notes-scope]'));
+    elements.notesContext = document.getElementById('course-shell-notes-context');
+    elements.notesTextarea = document.getElementById('course-shell-notes-textarea');
+    elements.notesStatus = document.getElementById('course-shell-notes-status');
+    elements.notesCount = document.getElementById('course-shell-notes-count');
+    elements.notesDelete = document.getElementById('course-shell-notes-delete');
+    elements.notesSave = document.getElementById('course-shell-notes-save');
+    elements.notesMyNotesLink = document.getElementById('course-shell-notes-library-link');
     elements.progressLabel = document.getElementById('course-shell-progress-label');
     elements.currentLabel = document.getElementById('course-shell-current-label');
+    elements.timeLabel = document.getElementById('course-shell-time-label');
+    elements.drawerTimeLabel = document.getElementById('course-shell-drawer-time-label');
+    elements.drawerStopLabel = document.getElementById('course-shell-drawer-stop-label');
     elements.stage = document.getElementById('course-shell-stage');
     elements.navItems = Array.from(document.querySelectorAll('[data-shell-nav-item]'));
   }
@@ -1127,10 +1993,13 @@
   function init() {
     document.addEventListener('contextmenu', (event) => event.preventDefault());
 
-    captureElements();
     collectSlides();
-    ensureDrawerNavItems();
     readBookmarkConfig();
+    readReviewConfig();
+    readNotesConfig();
+    injectNotesUi();
+    captureElements();
+    ensureDrawerNavItems();
     if (!state.totalSlides) {
       return;
     }
@@ -1145,12 +2014,22 @@
     showSlide(resolveInitialSlideFromLocation(), { scroll: false, revealActiveNav: false });
     updateDrawerNav(true);
 
+    if (window.URLSearchParams) {
+      const params = new URLSearchParams(window.location.search || '');
+      if (params.get('notes') === '1') {
+        const requestedScope = (params.get('note_scope') || '').trim().toLowerCase() === 'course' ? 'course' : 'slide';
+        openNotesPanel(requestedScope);
+      }
+    }
+
     window.showSlide = showSlide;
     window.nextSlide = nextSlide;
     window.prevSlide = prevSlide;
     window.__EDU_SHELL_SHOW_SLIDE = showSlide;
     window.__EDU_SHELL_NEXT_SLIDE = nextSlide;
     window.__EDU_SHELL_PREV_SLIDE = prevSlide;
+    window.__EDU_SHELL_TOGGLE_REVIEW = toggleReviewMode;
+    window.__EDU_SHELL_OPEN_NOTES = openNotesPanel;
     window.selectOption = selectOption;
     window.handleCourseCompletion = handleCourseCompletion;
     window.closeAuthorBox = closeAuthorBox;

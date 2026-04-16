@@ -25,6 +25,8 @@ $roleMenus = [
     'student' => [
         ['type' => 'link', 'title' => 'Dashboard', 'icon' => 'fas fa-home', 'link' => 'student/dashboard.php'],
         ['type' => 'link', 'title' => 'My Courses', 'icon' => 'fas fa-book-reader', 'link' => 'student/courses.php'],
+        ['type' => 'link', 'title' => 'Clinical Pearls', 'icon' => 'fas fa-bookmark', 'link' => 'student/clinical_pearls.php'],
+        ['type' => 'link', 'title' => 'Study Notes', 'icon' => 'fas fa-note-sticky', 'link' => 'student/notes.php'],
         ['type' => 'link', 'title' => 'Progress', 'icon' => 'fas fa-chart-line', 'link' => 'student/progress.php'],
         ['type' => 'link', 'title' => 'My Assessments', 'icon' => 'fas fa-tasks', 'link' => 'student/my_assessments.php'],
         ['type' => 'link', 'title' => 'Certificates', 'icon' => 'fas fa-certificate', 'link' => 'certificates/my_certificates.php'],

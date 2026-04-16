@@ -6,6 +6,7 @@
 
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../includes/course_bookmarks.php';
+require_once __DIR__ . '/../includes/student_notes.php';
 require_once __DIR__ . '/../includes/error_handler.php';
 
 $pageTitle = 'Student Dashboard';
@@ -27,6 +28,8 @@ $weeklyProgress = [];
 $courseProgressData = [];
 $clinicalPearls = [];
 $bookmarkFeatureAvailable = false;
+$studyNotes = [];
+$notesFeatureAvailable = false;
 
 if ($user) {
     try {
@@ -69,7 +72,8 @@ if ($user) {
                 le.completion_status,
                 le.progress_percentage as progress,
                 le.enrollment_date,
-                COALESCE(MAX(p.completion_date), le.completion_date) as completion_date
+                COALESCE(MAX(p.completion_date), le.completion_date) as completion_date,
+                COALESCE(MAX(p.last_accessed), le.last_accessed, le.enrollment_date) as last_activity
             FROM (
                 SELECT e1.*
                 FROM enrollments e1
@@ -85,7 +89,7 @@ if ($user) {
             WHERE c.is_active = 1
             GROUP BY le.id, c.id, c.title, c.directory_name, c.category,
                      le.completion_status, le.progress_percentage, le.enrollment_date, le.completion_date, le.last_accessed
-            ORDER BY COALESCE(MAX(p.last_accessed), le.last_accessed, le.enrollment_date) DESC
+            ORDER BY last_activity DESC
             LIMIT 5
         ");
         $stmt->execute([$user['id']]);
@@ -102,6 +106,11 @@ if ($user) {
         $bookmarkFeatureAvailable = courseBookmarksTableExists($db);
         if ($bookmarkFeatureAvailable) {
             $clinicalPearls = getCourseSlideBookmarks($db, (int) $user['id'], null, 6);
+        }
+
+        $notesFeatureAvailable = studentNotesTableExists($db);
+        if ($notesFeatureAvailable) {
+            $studyNotes = getStudentNotes($db, (int) $user['id'], null, 4);
         }
 
         // Get certificates count
@@ -231,6 +240,206 @@ foreach ($courseProgressData as $item) {
     $statusLabels[] = $item['status'];
     $statusData[] = (int) $item['count'];
 }
+
+$formatDashboardRelativeDate = static function ($rawValue, $fallback = 'Recently') {
+    $rawValue = trim((string) $rawValue);
+    if ($rawValue === '') {
+        return $fallback;
+    }
+
+    try {
+        $target = new DateTime($rawValue);
+        $today = new DateTime('today');
+        $targetDay = (clone $target)->setTime(0, 0);
+        $dayDiff = (int) $today->diff($targetDay)->format('%r%a');
+
+        if ($dayDiff === 0) {
+            return 'Today';
+        }
+
+        if ($dayDiff === -1) {
+            return 'Yesterday';
+        }
+
+        if ($dayDiff > -7 && $dayDiff < 0) {
+            return $target->format('l');
+        }
+
+        return $target->format('M j');
+    } catch (Exception $e) {
+        return $fallback;
+    }
+};
+
+$buildQuickReviewUrl = static function ($url) {
+    $url = trim((string) $url);
+    if ($url === '') {
+        return 'courses.php';
+    }
+
+    return $url . (strpos($url, '?') === false ? '?review=1' : '&review=1');
+};
+
+$continueCourse = null;
+$reviewCourse = null;
+$finishStrongCourse = null;
+
+foreach ($recentCourses as $course) {
+    $isCompleted = ($course['completion_status'] ?? '') === 'completed';
+    $progressValue = (int) ($course['progress'] ?? 0);
+
+    if (!$isCompleted && $continueCourse === null) {
+        $continueCourse = $course;
+    }
+
+    if (!$isCompleted && $progressValue >= 80 && $finishStrongCourse === null) {
+        $finishStrongCourse = $course;
+    }
+
+    if ($isCompleted && $reviewCourse === null) {
+        $reviewCourse = $course;
+    }
+}
+
+$primaryFocus = 'start';
+$primaryCourse = $continueCourse ?: $reviewCourse;
+$primaryCourseUrl = 'courses.php';
+$primaryActionLabel = 'Browse Courses';
+$primaryActionIcon = 'fas fa-compass';
+$primaryEyebrow = 'Learning Command Center';
+$primaryTitle = 'Start your first course';
+$primaryDescription = 'Choose one focused module, begin learning, and the dashboard will keep your momentum clear from there.';
+$primaryMetaItems = [
+    ['label' => 'Best first step', 'value' => 'Browse the course library'],
+    ['label' => 'Fastest win', 'value' => 'Start one high-yield module'],
+];
+$primaryProgress = 0;
+$primaryStatusLabel = 'Ready to begin';
+$primarySecondaryHref = '';
+$primarySecondaryLabel = '';
+$primarySecondaryIcon = '';
+
+if ($primaryCourse) {
+    $primaryCourseUrl = resolveStudentCourseUrl(
+        (int) ($primaryCourse['id'] ?? 0),
+        (string) ($primaryCourse['directory_name'] ?? '')
+    );
+
+    $primaryCategory = trim((string) ($primaryCourse['category'] ?? 'General'));
+    $primaryLastActivity = $formatDashboardRelativeDate($primaryCourse['last_activity'] ?? $primaryCourse['completion_date'] ?? $primaryCourse['enrollment_date'] ?? '');
+
+    if (($primaryCourse['completion_status'] ?? '') === 'completed') {
+        $primaryFocus = 'review';
+        $primaryCourseUrl = $buildQuickReviewUrl($primaryCourseUrl);
+        $primaryActionLabel = 'Review Course';
+        $primaryActionIcon = 'fas fa-rotate-left';
+        $primaryTitle = (string) ($primaryCourse['title'] ?? 'Completed course');
+        $primaryDescription = 'You finished this course. Use review mode to refresh the high-yield takeaways and reinforce retention.';
+        $primaryStatusLabel = 'Completed';
+        $primaryProgress = 100;
+        $primaryMetaItems = [
+            ['label' => 'Category', 'value' => $primaryCategory !== '' ? $primaryCategory : 'General'],
+            ['label' => 'Last completion', 'value' => $primaryLastActivity],
+        ];
+        $primarySecondaryHref = 'progress.php';
+        $primarySecondaryLabel = 'View Progress';
+        $primarySecondaryIcon = 'fas fa-chart-line';
+    } else {
+        $primaryFocus = 'resume';
+        $primaryActionLabel = 'Resume Course';
+        $primaryActionIcon = 'fas fa-play';
+        $primaryTitle = (string) ($primaryCourse['title'] ?? 'Continue learning');
+        $primaryDescription = 'Pick up exactly where your learning is already active and keep building momentum without hunting for the next step.';
+        $primaryStatusLabel = ((int) ($primaryCourse['progress'] ?? 0) >= 80) ? 'Close to completion' : 'In progress';
+        $primaryProgress = max(0, min(100, (int) ($primaryCourse['progress'] ?? 0)));
+        $primaryMetaItems = [
+            ['label' => 'Category', 'value' => $primaryCategory !== '' ? $primaryCategory : 'General'],
+            ['label' => 'Last activity', 'value' => $primaryLastActivity],
+        ];
+        $primarySecondaryHref = 'courses.php';
+        $primarySecondaryLabel = 'Open My Courses';
+        $primarySecondaryIcon = 'fas fa-book-open';
+    }
+}
+
+$nextBestSteps = [];
+
+if ($continueCourse) {
+    $nextBestSteps[] = [
+        'icon' => 'fas fa-play-circle',
+        'tone' => 'emerald',
+        'title' => 'Resume active learning',
+        'description' => 'Jump back into ' . (string) ($continueCourse['title'] ?? 'your course') . ' and continue from your latest progress.',
+        'cta' => 'Resume course',
+        'url' => resolveStudentCourseUrl((int) ($continueCourse['id'] ?? 0), (string) ($continueCourse['directory_name'] ?? '')),
+    ];
+}
+
+if ($finishStrongCourse && (!$continueCourse || (int) ($finishStrongCourse['id'] ?? 0) !== (int) ($continueCourse['id'] ?? 0))) {
+    $nextBestSteps[] = [
+        'icon' => 'fas fa-flag-checkered',
+        'tone' => 'amber',
+        'title' => 'Finish a nearly completed course',
+        'description' => (string) ($finishStrongCourse['title'] ?? 'This course') . ' is already ' . (int) ($finishStrongCourse['progress'] ?? 0) . '% done.',
+        'cta' => 'Finish strong',
+        'url' => resolveStudentCourseUrl((int) ($finishStrongCourse['id'] ?? 0), (string) ($finishStrongCourse['directory_name'] ?? '')),
+    ];
+}
+
+if ($bookmarkFeatureAvailable && !empty($clinicalPearls)) {
+    $nextBestSteps[] = [
+        'icon' => 'fas fa-bookmark',
+        'tone' => 'blue',
+        'title' => 'Review saved pearls',
+        'description' => 'Open your bookmarked high-yield slides and refresh key decision points quickly.',
+        'cta' => 'Open pearls',
+        'url' => 'clinical_pearls.php',
+    ];
+}
+
+if ($notesFeatureAvailable && !empty($studyNotes)) {
+    $nextBestSteps[] = [
+        'icon' => 'fas fa-note-sticky',
+        'tone' => 'pink',
+        'title' => 'Review your study notes',
+        'description' => 'Open your saved notes and revisit the points you wrote in your own words.',
+        'cta' => 'Open notes',
+        'url' => 'notes.php',
+    ];
+}
+
+if ($completedCourses > 0 && $reviewCourse) {
+    $nextBestSteps[] = [
+        'icon' => 'fas fa-certificate',
+        'tone' => 'purple',
+        'title' => 'Reinforce what you completed',
+        'description' => 'Revisit ' . (string) ($reviewCourse['title'] ?? 'a completed course') . ' to lock in the key takeaways.',
+        'cta' => 'Review course',
+        'url' => $buildQuickReviewUrl(resolveStudentCourseUrl((int) ($reviewCourse['id'] ?? 0), (string) ($reviewCourse['directory_name'] ?? ''))),
+    ];
+}
+
+$nextBestSteps[] = [
+    'icon' => 'fas fa-compass',
+    'tone' => 'slate',
+    'title' => $enrolledCourses > 0 ? 'Explore another module' : 'Browse your first module',
+    'description' => $enrolledCourses > 0
+        ? 'Open the course library and choose your next high-yield topic.'
+        : 'Browse the course library and begin with one focused module.',
+    'cta' => 'Open course library',
+    'url' => 'courses.php',
+];
+
+$seenActionUrls = [];
+$nextBestSteps = array_values(array_filter($nextBestSteps, static function (array $step) use (&$seenActionUrls) {
+    $key = trim((string) ($step['url'] ?? ''));
+    if ($key === '' || isset($seenActionUrls[$key])) {
+        return false;
+    }
+    $seenActionUrls[$key] = true;
+    return true;
+}));
+$nextBestSteps = array_slice($nextBestSteps, 0, 3);
 ?>
 
 <script src="<?php echo $basePath; ?>assets/js/chart.umd.min.js"></script>
@@ -308,6 +517,84 @@ foreach ($courseProgressData as $item) {
         </div>
     </div>
 
+    <section class="learning-command-center mb-8">
+        <div class="learning-command-shell">
+            <div class="learning-command-primary">
+                <div class="learning-command-kicker">
+                    <span class="learning-command-kicker__pill">
+                        <i class="fas fa-bullseye"></i>
+                        <?php echo htmlspecialchars($primaryEyebrow); ?>
+                    </span>
+                    <span class="learning-command-status"><?php echo htmlspecialchars($primaryStatusLabel); ?></span>
+                </div>
+
+                <div class="learning-command-copy">
+                    <h2><?php echo htmlspecialchars($primaryTitle); ?></h2>
+                    <p><?php echo htmlspecialchars($primaryDescription); ?></p>
+                </div>
+
+                <?php if ($primaryFocus !== 'start'): ?>
+                    <div class="learning-command-progress">
+                        <div class="learning-command-progress__header">
+                            <span>Current progress</span>
+                            <strong><?php echo (int) $primaryProgress; ?>%</strong>
+                        </div>
+                        <div class="learning-command-progress__bar">
+                            <div class="learning-command-progress__fill" style="width: <?php echo (int) $primaryProgress; ?>%"></div>
+                        </div>
+                    </div>
+                <?php endif; ?>
+
+                <div class="learning-command-meta">
+                    <?php foreach ($primaryMetaItems as $meta): ?>
+                        <div class="learning-meta-item">
+                            <span class="learning-meta-item__label"><?php echo htmlspecialchars((string) ($meta['label'] ?? '')); ?></span>
+                            <strong><?php echo htmlspecialchars((string) ($meta['value'] ?? '')); ?></strong>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+
+                <div class="learning-command-actions">
+                    <a href="<?php echo htmlspecialchars($primaryCourseUrl); ?>" class="learning-command-btn learning-command-btn--primary">
+                        <i class="<?php echo htmlspecialchars($primaryActionIcon); ?>"></i>
+                        <?php echo htmlspecialchars($primaryActionLabel); ?>
+                    </a>
+                    <?php if ($primarySecondaryHref !== '' && $primarySecondaryLabel !== ''): ?>
+                        <a href="<?php echo htmlspecialchars($primarySecondaryHref); ?>" class="learning-command-btn learning-command-btn--secondary">
+                            <i class="<?php echo htmlspecialchars($primarySecondaryIcon); ?>"></i>
+                            <?php echo htmlspecialchars($primarySecondaryLabel); ?>
+                        </a>
+                    <?php endif; ?>
+                </div>
+            </div>
+
+            <aside class="learning-command-next">
+                <div class="learning-command-next__header">
+                    <h3><i class="fas fa-list-check text-blue-500"></i> Next Best Steps</h3>
+                    <p>Keep the next move obvious and lightweight.</p>
+                </div>
+
+                <div class="learning-step-list">
+                    <?php foreach ($nextBestSteps as $step): ?>
+                        <article class="learning-step-card learning-step-card--<?php echo htmlspecialchars((string) ($step['tone'] ?? 'slate')); ?>">
+                            <div class="learning-step-card__icon">
+                                <i class="<?php echo htmlspecialchars((string) ($step['icon'] ?? 'fas fa-arrow-right')); ?>"></i>
+                            </div>
+                            <div class="learning-step-card__body">
+                                <h4><?php echo htmlspecialchars((string) ($step['title'] ?? 'Next step')); ?></h4>
+                                <p><?php echo htmlspecialchars((string) ($step['description'] ?? '')); ?></p>
+                                <a href="<?php echo htmlspecialchars((string) ($step['url'] ?? 'courses.php')); ?>" class="learning-step-card__link">
+                                    <?php echo htmlspecialchars((string) ($step['cta'] ?? 'Open')); ?>
+                                    <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+            </aside>
+        </div>
+    </section>
+
     <!-- Charts Row -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         <!-- Progress Chart -->
@@ -359,6 +646,10 @@ foreach ($courseProgressData as $item) {
                     <i class="fas fa-chart-line text-blue-500"></i>
                     <span class="font-medium">Progress</span>
                 </a>
+                <a href="notes.php" class="quick-action pink">
+                    <i class="fas fa-note-sticky text-pink-500"></i>
+                    <span class="font-medium">Study Notes</span>
+                </a>
                 <a href="../certificates/my_certificates.php" class="quick-action purple">
                     <i class="fas fa-certificate text-purple-500"></i>
                     <span class="font-medium">Certificates</span>
@@ -393,6 +684,7 @@ foreach ($courseProgressData as $item) {
                         $progress = (int) ($course['progress'] ?? 0);
                         $progressClass = $course['completion_status'] === 'completed' ? 'green' : ($progress >= 50 ? 'blue' : 'yellow');
                         $courseUrl = resolveStudentCourseUrl((int) $course['id'], $course['directory_name'] ?? '');
+                        $recentActivityLabel = $formatDashboardRelativeDate($course['last_activity'] ?? $course['completion_date'] ?? $course['enrollment_date'] ?? '', 'Recently');
                         ?>
                         <div class="course-card">
                             <div class="flex items-center justify-between">
@@ -400,6 +692,10 @@ foreach ($courseProgressData as $item) {
                                     <h4 class="font-medium text-gray-900"><?php echo htmlspecialchars($course['title']); ?></h4>
                                     <p class="text-sm text-gray-500">
                                         <?php echo htmlspecialchars($course['category'] ?? 'General'); ?>
+                                    </p>
+                                    <p class="text-xs text-slate-500 mt-1">
+                                        <i class="fas fa-clock mr-1"></i>
+                                        <?php echo ($course['completion_status'] === 'completed' ? 'Completed ' : 'Last active ') . htmlspecialchars($recentActivityLabel); ?>
                                     </p>
                                 </div>
                                 <div class="flex items-center gap-3">
@@ -410,7 +706,7 @@ foreach ($courseProgressData as $item) {
                                     <?php else: ?>
                                         <span class="text-sm font-medium text-gray-700"><?php echo $progress; ?>%</span>
                                     <?php endif; ?>
-                                    <a href="<?php echo htmlspecialchars($courseUrl); ?>"
+                                    <a href="<?php echo htmlspecialchars($course['completion_status'] === 'completed' ? $buildQuickReviewUrl($courseUrl) : $courseUrl); ?>"
                                         class="px-3 py-1 bg-green-600 text-white rounded-lg text-sm hover:bg-green-700 transition">
                                         <?php echo $course['completion_status'] === 'completed' ? 'Review' : 'Continue'; ?>
                                     </a>
@@ -430,10 +726,13 @@ foreach ($courseProgressData as $item) {
     </div>
 
     <?php if ($bookmarkFeatureAvailable): ?>
-        <div class="chart-card pearl-library-card mb-8">
+        <div class="chart-card pearl-library-card mb-8" id="clinical-pearls">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="mb-0"><i class="fas fa-bookmark text-blue-500"></i> My Clinical Pearls</h3>
-                <span class="text-sm text-slate-500">Saved reference slides</span>
+                <div class="flex items-center gap-3">
+                    <span class="text-sm text-slate-500">Saved reference slides</span>
+                    <a href="clinical_pearls.php" class="text-sm text-blue-600 hover:text-blue-800 font-semibold">View All →</a>
+                </div>
             </div>
 
             <?php if (empty($clinicalPearls)): ?>
@@ -476,26 +775,48 @@ foreach ($courseProgressData as $item) {
         </div>
     <?php endif; ?>
 
-    <!-- Continue Learning Section -->
-    <?php if (!empty($recentCourses) && isset($recentCourses[0]) && $recentCourses[0]['completion_status'] !== 'completed'):
-        $featuredCourseUrl = resolveStudentCourseUrl(
-            (int) $recentCourses[0]['id'],
-            $recentCourses[0]['directory_name'] ?? ''
-        );
-        ?>
-        <div class="chart-card bg-gradient-to-r from-green-500 to-emerald-600 text-white">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between">
-                <div>
-                    <h3 class="text-white mb-2"><i class="fas fa-play-circle mr-2"></i> Continue Where You Left Off</h3>
-                    <p class="text-xl font-semibold"><?php echo htmlspecialchars($recentCourses[0]['title']); ?></p>
-                    <p class="opacity-90 mt-1">You're <?php echo (int) ($recentCourses[0]['progress'] ?? 0); ?>% complete -
-                        keep going!</p>
+    <?php if ($notesFeatureAvailable): ?>
+        <div class="chart-card pearl-library-card mb-8" id="study-notes-dashboard">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="mb-0"><i class="fas fa-note-sticky text-pink-500"></i> Study Notes</h3>
+                <div class="flex items-center gap-3">
+                    <span class="text-sm text-slate-500">Your own words, saved for review</span>
+                    <a href="notes.php" class="text-sm text-pink-600 hover:text-pink-800 font-semibold">View All →</a>
                 </div>
-                <a href="<?php echo htmlspecialchars($featuredCourseUrl); ?>"
-                    class="mt-4 md:mt-0 inline-flex items-center px-6 py-3 bg-white text-green-600 rounded-lg font-semibold hover:bg-green-50 transition shadow-lg">
-                    <i class="fas fa-play mr-2"></i> Resume Learning
-                </a>
             </div>
+
+            <?php if (empty($studyNotes)): ?>
+                <div class="empty-state">
+                    <i class="fas fa-note-sticky text-gray-300"></i>
+                    <h4 class="text-lg font-medium text-gray-700 mb-2">No Study Notes Yet</h4>
+                    <p class="mb-4">Open any course and use the Notes tool to capture what matters in your own words.</p>
+                </div>
+            <?php else: ?>
+                <div class="study-notes-dashboard-grid">
+                    <?php foreach ($studyNotes as $note): ?>
+                        <?php
+                        $noteUpdatedLabel = $formatDashboardRelativeDate($note['updated_at'] ?? $note['created_at'] ?? '', 'Recently');
+                        $scopeBadge = ($note['scope_type'] ?? '') === 'course'
+                            ? 'Course Note'
+                            : (!empty($note['slide_index']) ? 'Slide ' . (int) $note['slide_index'] : 'Slide Note');
+                        ?>
+                        <article class="study-note-preview-card">
+                            <div class="study-note-preview-card__meta">
+                                <span class="study-note-preview-card__badge"><?php echo htmlspecialchars($scopeBadge); ?></span>
+                                <span class="study-note-preview-card__time"><?php echo htmlspecialchars($noteUpdatedLabel); ?></span>
+                            </div>
+                            <h4><?php echo htmlspecialchars((string) ($note['nav_label'] ?? 'Study Note')); ?></h4>
+                            <p class="study-note-preview-card__course"><?php echo htmlspecialchars((string) ($note['course_title'] ?? 'Course')); ?></p>
+                            <p class="study-note-preview-card__excerpt"><?php echo htmlspecialchars((string) ($note['note_excerpt'] ?? '')); ?></p>
+                            <div class="study-note-preview-card__actions">
+                                <a href="<?php echo htmlspecialchars((string) ($note['edit_url'] ?? 'notes.php')); ?>" class="study-note-preview-card__link">
+                                    Edit in course <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
         </div>
     <?php endif; ?>
 </div>

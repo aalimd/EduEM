@@ -662,6 +662,16 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
                                     class="flex items-center gap-3 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors">
                                     <i class="fas fa-tachometer-alt w-5 text-gray-400"></i> Dashboard
                                 </a>
+                                <?php if (strtolower((string) ($_SESSION['role'] ?? '')) === 'student'): ?>
+                                    <a href="<?php echo toCleanUrl($basePath . 'student/clinical_pearls.php'); ?>"
+                                        class="flex items-center gap-3 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors">
+                                        <i class="fas fa-bookmark w-5 text-gray-400"></i> Clinical Pearls
+                                    </a>
+                                    <a href="<?php echo toCleanUrl($basePath . 'student/notes.php'); ?>"
+                                        class="flex items-center gap-3 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors">
+                                        <i class="fas fa-note-sticky w-5 text-gray-400"></i> Study Notes
+                                    </a>
+                                <?php endif; ?>
                                 <div class="my-1 border-t border-gray-100 dark:border-slate-700"></div>
                                 <a href="<?php echo toCleanUrl($basePath . 'auth/logout.php'); ?>"
                                     class="flex items-center gap-3 px-3 py-2 text-sm text-red-600 dark:text-red-400 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors">

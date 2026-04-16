@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/course_auth.php';
 require_once __DIR__ . '/course_bookmarks.php';
+require_once __DIR__ . '/student_notes.php';
 
 if (!isset($courseConfig) || !is_array($courseConfig)) {
     http_response_code(500);
@@ -151,6 +152,92 @@ if (!function_exists('courseShellNormalizeTone')) {
     {
         $allowed = ['primary', 'info', 'success', 'warning', 'danger'];
         return in_array($tone, $allowed, true) ? $tone : 'primary';
+    }
+}
+
+if (!function_exists('courseShellContainsQuickReviewKeyword')) {
+    function courseShellContainsQuickReviewKeyword(array $candidates): bool
+    {
+        $keywords = [
+            'red flag',
+            'red flags',
+            'algorithm',
+            'triage',
+            'disposition',
+            'takeaway',
+            'takeaways',
+            'pearl',
+            'pearls',
+            'review',
+            'recognition',
+            'treatment',
+            'management',
+            'first assessment',
+            'first minute',
+            'imaging',
+            'shock',
+            'sepsis',
+            'resuscitation',
+        ];
+
+        foreach ($candidates as $candidate) {
+            $text = strtolower(courseShellPlainText($candidate));
+            if ($text === '') {
+                continue;
+            }
+
+            foreach ($keywords as $keyword) {
+                if (strpos($text, $keyword) !== false) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+}
+
+if (!function_exists('courseShellShouldIncludeInQuickReview')) {
+    function courseShellShouldIncludeInQuickReview(array $entry, array $quickReviewConfig = []): bool
+    {
+        $kind = (string) ($entry['kind'] ?? '');
+        $includeIntro = !array_key_exists('include_intro', $quickReviewConfig) || $quickReviewConfig['include_intro'] !== false;
+
+        if ($kind === 'intro') {
+            return $includeIntro;
+        }
+
+        if (in_array($kind, ['summary', 'review'], true)) {
+            return true;
+        }
+
+        if ($kind !== 'content') {
+            return false;
+        }
+
+        $slide = is_array($entry['slide'] ?? null) ? $entry['slide'] : [];
+
+        if (array_key_exists('quick_review', $slide)) {
+            return (bool) $slide['quick_review'];
+        }
+
+        if (!empty($slide['flashcards']) || !empty($slide['micro_check']) || !empty($slide['microcheck'])) {
+            return true;
+        }
+
+        if (courseShellPlainText($slide['pearl'] ?? '') !== '') {
+            return true;
+        }
+
+        return courseShellContainsQuickReviewKeyword([
+            $entry['label'] ?? '',
+            $slide['nav_title'] ?? '',
+            $slide['title_html'] ?? '',
+            $slide['title'] ?? '',
+            $slide['heading_html'] ?? '',
+            $slide['heading'] ?? '',
+            $slide['subtitle'] ?? '',
+        ]);
     }
 }
 
@@ -651,6 +738,8 @@ $completionSlideEntry = [
     'label' => 'Course Completion',
 ];
 
+$quickReviewConfig = is_array($courseConfig['quick_review'] ?? null) ? $courseConfig['quick_review'] : [];
+
 $slideBlueprints = array_merge(
     [[
         'id' => 'intro',
@@ -665,6 +754,51 @@ $slideBlueprints = array_merge(
     $referenceSlideEntries,
     [$completionSlideEntry]
 );
+
+$quickReviewSlideIds = [];
+foreach ($slideBlueprints as $entry) {
+    if (courseShellShouldIncludeInQuickReview($entry, $quickReviewConfig)) {
+        $quickReviewSlideIds[] = (string) ($entry['id'] ?? '');
+    }
+}
+$quickReviewSlideIds = array_values(array_filter(array_unique($quickReviewSlideIds)));
+
+$quickReviewAvailable = (!array_key_exists('enabled', $quickReviewConfig) || $quickReviewConfig['enabled'] !== false)
+    && count($quickReviewSlideIds) >= 3
+    && count($quickReviewSlideIds) < count($slideBlueprints);
+$quickReviewDefaultEnabled = $quickReviewAvailable
+    && isset($_GET['review'])
+    && in_array(strtolower(trim((string) $_GET['review'])), ['1', 'true', 'yes', 'review'], true);
+
+$quickReviewWordCount = 0;
+foreach ($slideBlueprints as $entry) {
+    if (!in_array((string) ($entry['id'] ?? ''), $quickReviewSlideIds, true)) {
+        continue;
+    }
+
+    switch ((string) ($entry['kind'] ?? '')) {
+        case 'intro':
+            $quickReviewWordCount += courseShellWordCount([$heroHeadline, $heroBodyHtml, $heroCalloutHtml, $heroStats]);
+            break;
+        case 'content':
+            $quickReviewWordCount += courseShellWordCount($entry['slide'] ?? []);
+            break;
+        case 'summary':
+            $quickReviewWordCount += courseShellWordCount($summary);
+            break;
+        case 'review':
+            $quickReviewWordCount += courseShellWordCount($entry['items'] ?? []);
+            break;
+    }
+}
+
+$quickReviewMinutes = $quickReviewAvailable
+    ? max(3, min($estimatedMinutes, (int) ceil(($quickReviewWordCount / 240) + (count($quickReviewSlideIds) * 0.35))))
+    : 0;
+$quickReviewLabel = courseShellPlainText($quickReviewConfig['label'] ?? 'Quick Review');
+if ($quickReviewLabel === '') {
+    $quickReviewLabel = 'Quick Review';
+}
 
 $slideRegistry = [];
 $slideNumberMap = [];
@@ -728,6 +862,15 @@ $bookmarkConfig = [
     'initialSlideIds' => [],
 ];
 
+$notesConfig = [
+    'enabled' => false,
+    'featureAvailable' => false,
+    'listUrl' => '../../api/list_student_notes.php',
+    'saveUrl' => '../../api/save_student_note.php',
+    'deleteUrl' => '../../api/delete_student_note.php',
+    'maxLength' => 2000,
+];
+
 try {
     $currentUser = class_exists('SessionManager') ? SessionManager::getCurrentUser() : null;
     if ($currentUser && strtolower((string) ($currentUser['role'] ?? '')) === 'student') {
@@ -735,6 +878,10 @@ try {
         if ($db instanceof PDO && courseBookmarksTableExists($db) && $courseId > 0) {
             $bookmarkConfig['enabled'] = true;
             $bookmarkConfig['initialSlideIds'] = getCourseBookmarkIdsForCourse($db, (int) $currentUser['id'], $courseId);
+        }
+        if ($db instanceof PDO && studentNotesTableExists($db) && $courseId > 0) {
+            $notesConfig['enabled'] = true;
+            $notesConfig['featureAvailable'] = true;
         }
     }
 } catch (Exception $e) {
@@ -762,9 +909,18 @@ try {
             window.COURSE_ID = <?php echo (int) $courseId; ?>;
             window.EDU_SHELL_COURSE = true;
             window.EDU_SHELL_BOOKMARKS = <?php echo json_encode($bookmarkConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES); ?>;
+            window.EDU_SHELL_NOTES = <?php echo json_encode($notesConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES); ?>;
+            window.EDU_SHELL_REVIEW = <?php echo json_encode([
+                'enabled' => $quickReviewAvailable,
+                'defaultEnabled' => $quickReviewDefaultEnabled,
+                'label' => $quickReviewLabel,
+                'slideIds' => $quickReviewSlideIds,
+                'reviewMinutes' => $quickReviewMinutes,
+                'fullMinutes' => $estimatedMinutes,
+            ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES); ?>;
         </script>
         <script nonce="<?php echo $cspNonce; ?>" src="../../assets/script.js?v=2.4"></script>
-        <script nonce="<?php echo $cspNonce; ?>" src="../../assets/js/course_shell.js?v=5"></script>
+        <script nonce="<?php echo $cspNonce; ?>" src="../../assets/js/course_shell.js?v=6"></script>
     <?php endif; ?>
 
     <link rel="stylesheet" href="../../assets/css/course-variables.css">
@@ -773,7 +929,7 @@ try {
     <link rel="stylesheet" href="../../assets/css/course-components.css">
     <link rel="stylesheet" href="../../assets/css/course-animations.css">
     <link rel="stylesheet" href="../../assets/css/course-dark-mode.css">
-    <link rel="stylesheet" href="../../assets/css/course-shell-ui.css?v=5">
+    <link rel="stylesheet" href="../../assets/css/course-shell-ui.css?v=6">
     <link rel="stylesheet" href="../../css/style.css">
     <link rel="stylesheet" href="../../css/course_style.css">
     <?php if ($inlineStyle !== ''): ?>
@@ -802,11 +958,11 @@ try {
                 <div class="course-shell-drawer__meta">
                     <span class="course-shell-chip" data-shell-meta="time">
                         <i class="far fa-clock"></i>
-                        <span>Estimated <?php echo (int) $estimatedMinutes; ?> min</span>
+                        <span id="course-shell-drawer-time-label">Estimated <?php echo (int) $estimatedMinutes; ?> min</span>
                     </span>
                     <span class="course-shell-chip course-shell-chip--accent" data-shell-meta="progress">
                         <i class="fas fa-route"></i>
-                        <span><?php echo (int) $totalSlides; ?> stops</span>
+                        <span id="course-shell-drawer-stop-label"><?php echo (int) $totalSlides; ?> stops</span>
                     </span>
                 </div>
             </div>
@@ -875,6 +1031,18 @@ try {
                         >
                             <i class="far fa-bookmark"></i>
                             <span>Save Slide</span>
+                        </button>
+                    <?php endif; ?>
+                    <?php if ($quickReviewAvailable): ?>
+                        <button
+                            type="button"
+                            class="course-shell-review-btn"
+                            id="course-shell-review-toggle"
+                            aria-pressed="<?php echo $quickReviewDefaultEnabled ? 'true' : 'false'; ?>"
+                            aria-label="<?php echo courseShellEscape($quickReviewDefaultEnabled ? 'Exit quick review mode' : 'Enter quick review mode'); ?>"
+                        >
+                            <i class="fas fa-bolt"></i>
+                            <span><?php echo courseShellEscape($quickReviewDefaultEnabled ? 'Full Course' : $quickReviewLabel); ?></span>
                         </button>
                     <?php endif; ?>
                     <button type="button" class="course-shell-focus-btn" id="course-shell-focus-toggle" aria-pressed="false">
