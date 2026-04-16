@@ -1,2224 +1,860 @@
 <?php
-// Protect this course content
-require_once '../../includes/course_auth.php';
-
-// Set the content type to HTML
-header('Content-Type: text/html; charset=utf-8');
-
-// Add security headers
-header('X-Frame-Options: DENY');
-header('X-Content-Type-Options: nosniff');
-header('X-XSS-Protection: 1; mode=block');
-header('Referrer-Policy: no-referrer');
-
-$cspNonce = base64_encode(random_bytes(16));
-$cspHeader = "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; script-src 'self' 'nonce-{$cspNonce}'; object-src 'none'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self'";
-header('Content-Security-Policy: ' . $cspHeader);
-
-
-// =====================================================
-// COURSE CONFIGURATION - CUSTOMIZE THESE
-// =====================================================
-$courseTitle = 'Nausea & Vomiting';
-$courseSubtitle = 'Clinical Assessment & Management';
-$courseId = (int) ($course_id ?? 0);
-$authorName = 'AAliMD';
-$courseYear = '2026';
-?>
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token"
-        content="<?php echo isset($_SESSION['csrf_token']) ? htmlspecialchars($_SESSION['csrf_token']) : ''; ?>">
-    <title><?php echo htmlspecialchars($courseTitle); ?></title>
-    <!-- Font Awesome 6.5.1 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Using local production-ready Tailwind CSS -->
-    <link rel="stylesheet" href="../../css/tailwind.min.css">
-    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/script.js?v=2.4"></script>
-    <style>
-        /* =====================================================
-           THEME CONFIGURATION - CHANGE COLORS HERE
-           ===================================================== */
-        :root {
-            /* Light Mode (Default) */
-            --primary: #2563eb;
-            --primary-dark: #1e40af;
-            --primary-light: #3b82f6;
-            --primary-glow: rgba(37, 99, 235, 0.5);
-            --secondary: #06b6d4;
-            --secondary-dark: #0891b2;
-            --accent: #8b5cf6;
-            --success: #10b981;
-            --success-dark: #059669;
-            --warning: #f59e0b;
-            --danger: #ef4444;
-            --light: #f8fafc;
-            --dark: #0f172a;
-            --gray-50: #f9fafb;
-            --gray-100: #f3f4f6;
-            --gray-200: #e5e7eb;
-            --gray-300: #d1d5db;
-            --gray-600: #4b5563;
-            --gray-700: #374151;
-            --gray-800: #1f2937;
-
-            /* Component Colors */
-            --card-bg: #ffffff;
-            --card-border: var(--gray-200);
-            --text-main: var(--dark);
-            --text-muted: var(--gray-600);
-            --slide-bg: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #f0fdf4 100%);
-
-            --course-id:
-                <?php echo (int) ($course_id ?? 0); ?>
-            ;
-        }
-
-        /* Dark Mode Overrides */
-        .dark-mode {
-            --primary: #60a5fa;
-            --primary-dark: #93c5fd;
-            --primary-light: #2563eb;
-            --primary-glow: rgba(96, 165, 250, 0.4);
-            --secondary: #22d3ee;
-            --secondary-dark: #67e8f9;
-            --accent: #a78bfa;
-            --success: #34d399;
-            --success-dark: #6ee7b7;
-            --warning: #fbbf24;
-            --danger: #f87171;
-            --light: #1e293b;
-            --dark: #f8fafc;
-            --gray-50: #0f172a;
-            --gray-100: #1e293b;
-            --gray-200: #334155;
-            --gray-300: #475569;
-            --gray-600: #94a3b8;
-            --gray-700: #cbd5e1;
-            --gray-800: #f1f5f9;
-
-            /* Dark Mode Component Colors */
-            --card-bg: #1e293b;
-            --card-border: #334155;
-            --text-main: #f1f5f9;
-            --text-muted: #cbd5e1;
-            --slide-bg: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-        }
-
-        /* Semantic Classes */
-        .nv-card {
-            background: var(--card-bg);
-            border-radius: 16px;
-            padding: 1.5rem;
-            border: 1px solid var(--card-border);
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-        }
-
-        .nv-icon-card {
-            background: var(--card-bg);
-            border-radius: 16px;
-            padding: 1.75rem;
-            text-align: center;
-            border: 1px solid var(--card-border);
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .nv-icon-card:hover {
-            transform: translateY(-6px) scale(1.02);
-            box-shadow: 0 20px 40px -15px var(--primary-glow), 0 0 0 2px var(--primary-light);
-            border-color: transparent;
-        }
-
-        /* Dark Mode Specific Styles */
-        .dark-mode .nv-card,
-        .dark-mode .nv-icon-card {
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
-        }
-
-        .dark-mode .header {
-            background: linear-gradient(135deg, #1e3a8a 0%, #0e7490 50%, #5b21b6 100%);
-        }
-
-        .nv-section-title {
-            color: var(--primary-dark);
-            font-size: clamp(1.25rem, 3.5vw, 1.75rem);
-            margin-bottom: 1.25rem;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .dark-mode .nv-section-title {
-            color: var(--primary);
-        }
-
-        /* Theme Toggle Button */
-        .theme-toggle-btn {
-            position: fixed;
-            top: auto;
-            bottom: 90px;
-            left: 24px;
-            right: auto;
-            width: 45px;
-            height: 45px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.9);
-            border: 1px solid var(--gray-200);
-            cursor: pointer;
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            transition: all 0.3s ease;
-            color: var(--gray-700);
-        }
-
-        .dark-mode .theme-toggle-btn {
-            background: rgba(30, 41, 59, 0.9);
-            border-color: var(--gray-700);
-            color: var(--yellow-400, #fbbf24);
-        }
-
-        .theme-toggle-btn:hover {
-            transform: rotate(15deg) scale(1.1);
-        }
-
-        /* =====================================================
-           BASE & TYPOGRAPHY
-           ===================================================== */
-        * {
-            box-sizing: border-box;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--slide-bg);
-            color: var(--text-main);
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-            -webkit-user-select: none;
-            -moz-user-select: none;
-            user-select: none;
-            min-height: 100vh;
-            margin: 0;
-            padding: 0;
-            transition: background 0.3s ease, color 0.3s ease;
-        }
-
-        /* =====================================================
-           SLIDE SYSTEM
-           ===================================================== */
-        .slide {
-            min-height: 100vh;
-            width: 100%;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 2rem 1rem 6rem;
-            animation: slideIn 0.5s ease-out;
-        }
-
-        .slide.active {
-            display: flex;
-        }
-
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .container {
-            max-width: 1100px;
-            width: 100%;
-            background: var(--card-bg);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-radius: 24px;
-            box-shadow:
-                0 25px 50px -12px rgba(0, 0, 0, 0.1),
-                0 0 0 1px rgba(255, 255, 255, 0.1),
-                inset 0 1px 0 rgba(255, 255, 255, 0.1);
-            overflow: hidden;
-            border: 1px solid var(--card-border);
-        }
-
-        /* =====================================================
-           HEADER - GRADIENT HERO
-           ===================================================== */
-        .header {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 50%, var(--accent) 100%);
-            background-size: 200% 200%;
-            animation: gradientShift 8s ease infinite;
-            color: white;
-            padding: 3rem 2.5rem;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .header::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
-            animation: shimmer 3s linear infinite;
-        }
-
-        @keyframes gradientShift {
-
-            0%,
-            100% {
-                background-position: 0% 50%;
-            }
-
-            50% {
-                background-position: 100% 50%;
-            }
-        }
-
-        @keyframes shimmer {
-            0% {
-                transform: rotate(0deg);
-            }
-
-            100% {
-                transform: rotate(360deg);
-            }
-        }
-
-        .header h1 {
-            font-size: clamp(1.75rem, 5vw, 2.5rem);
-            font-weight: 800;
-            margin-bottom: 0.5rem;
-            position: relative;
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-        }
-
-        .header p {
-            font-size: clamp(0.95rem, 2.5vw, 1.15rem);
-            opacity: 0.95;
-            position: relative;
-        }
-
-        /* =====================================================
-           CONTENT AREA
-           ===================================================== */
-        .content {
-            padding: clamp(1.5rem, 5vw, 2.5rem);
-        }
-
-        .section-title {
-            color: var(--primary-dark);
-            font-size: clamp(1.25rem, 3.5vw, 1.75rem);
-            margin-bottom: 1.25rem;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .section-title::before {
-            content: '';
-            width: 5px;
-            height: 1.5em;
-            background: linear-gradient(180deg, var(--primary), var(--secondary));
-            border-radius: 3px;
-        }
-
-        /* =====================================================
-           PREMIUM BUTTONS
-           ===================================================== */
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            padding: 0.875rem 1.75rem;
-            font-size: 0.95rem;
-            font-weight: 600;
-            border-radius: 12px;
-            border: none;
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-            overflow: hidden;
-            text-decoration: none;
-        }
-
-        .btn::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-            transition: left 0.5s;
-        }
-
-        .btn:hover::before {
-            left: 100%;
-        }
-
-        /* Primary Button - Gradient with Glow */
-        .btn-primary {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-            color: white;
-            box-shadow: 0 4px 15px var(--primary-glow), 0 1px 3px rgba(0, 0, 0, 0.1);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px var(--primary-glow), 0 4px 10px rgba(0, 0, 0, 0.15);
-        }
-
-        /* Secondary Button - Outlined with Fill on Hover */
-        .btn-secondary {
-            background: white;
-            color: var(--gray-700);
-            border: 2px solid var(--gray-200);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-        }
-
-        .btn-secondary:hover {
-            background: var(--gray-50);
-            border-color: var(--primary-light);
-            color: var(--primary-dark);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-        }
-
-        /* Success Button - For Completion */
-        .btn-success {
-            background: linear-gradient(135deg, var(--success) 0%, var(--success-dark) 100%);
-            color: white;
-            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
-        }
-
-        .btn-success:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.5);
-        }
-
-        .nav-buttons {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1rem;
-            justify-content: space-between;
-            margin-top: 2rem;
-            padding-top: 1.5rem;
-            border-top: 1px solid var(--gray-200);
-        }
-
-        /* =====================================================
-           PROGRESS BAR - PREMIUM
-           ===================================================== */
-        .progress-bar {
-            height: 4px;
-            background: var(--gray-200);
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            z-index: 1000;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
-            background-size: 200% 100%;
-            animation: progressGlow 2s ease infinite;
-            width: 0%;
-            transition: width 0.4s ease;
-            border-radius: 0 4px 4px 0;
-            box-shadow: 0 0 10px var(--primary-glow);
-        }
-
-        @keyframes progressGlow {
-
-            0%,
-            100% {
-                background-position: 0% 50%;
-            }
-
-            50% {
-                background-position: 100% 50%;
-            }
-        }
-
-        /* =====================================================
-           CARDS & HIGHLIGHTS
-           ===================================================== */
-        .card {
-            background: white;
-            border-radius: 16px;
-            padding: 1.5rem;
-            border: 1px solid var(--gray-200);
-            transition: all 0.3s ease;
-        }
-
-        .icon-card {
-            background: linear-gradient(135deg, var(--gray-50) 0%, white 100%);
-            border-radius: 16px;
-            padding: 1.75rem;
-            text-align: center;
-            border: 1px solid var(--gray-200);
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .icon-card:hover {
-            transform: translateY(-6px) scale(1.02);
-            box-shadow: 0 20px 40px -15px var(--primary-glow), 0 0 0 2px var(--primary-light);
-            border-color: transparent;
-        }
-
-        .icon-card i {
-            font-size: 2.5rem;
-            margin-bottom: 1rem;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .icon-card h3 {
-            font-weight: 700;
-            font-size: 1.1rem;
-            color: var(--gray-800);
-            margin-bottom: 0.5rem;
-        }
-
-        .highlight-box {
-            background: linear-gradient(135deg, #eff6ff 0%, #f0f9ff 100%);
-            border-left: 4px solid var(--primary);
-            padding: 1.25rem 1.5rem;
-            border-radius: 0 12px 12px 0;
-            margin: 1.5rem 0;
-        }
-
-        .highlight-box.warning {
-            background: linear-gradient(135deg, #fef3c7 0%, #fffbeb 100%);
-            border-left-color: var(--warning);
-        }
-
-        /* =====================================================
-           QUIZ STYLES - PREMIUM
-           ===================================================== */
-        .quiz-option {
-            background: white;
-            padding: 1rem 1.25rem;
-            margin: 0.75rem 0;
-            border-radius: 12px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            border: 2px solid var(--gray-200);
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .quiz-option:hover:not(.disabled) {
-            border-color: var(--primary);
-            background: var(--gray-50);
-            transform: translateX(4px);
-        }
-
-        .quiz-option.selected.correct {
-            background: linear-gradient(135deg, #d1fae5 0%, #ecfdf5 100%);
-            border-color: var(--success);
-            color: #065f46;
-        }
-
-        .quiz-option.selected.incorrect {
-            background: linear-gradient(135deg, #fee2e2 0%, #fef2f2 100%);
-            border-color: var(--danger);
-            color: #991b1b;
-        }
-
-        .quiz-option.disabled {
-            pointer-events: none;
-            opacity: 0.8;
-        }
-
-        .quiz-explanation {
-            margin-top: 1.5rem;
-            padding: 1.25rem;
-            background: linear-gradient(135deg, #eff6ff 0%, #f0f9ff 100%);
-            border-radius: 12px;
-            border-left: 4px solid var(--primary);
-        }
-
-        /* Complete Button - Compact */
-        .complete-btn {
-            position: fixed;
-            bottom: 24px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: linear-gradient(135deg, var(--success), var(--success-dark));
-            color: white;
-            padding: 0.6rem 1.25rem;
-            border-radius: 50px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            border: none;
-            cursor: pointer;
-            z-index: 1002;
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4), 0 0 0 2px rgba(255, 255, 255, 0.3);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .complete-btn:hover {
-            transform: translateX(-50%) translateY(-3px) scale(1.05);
-            box-shadow: 0 15px 40px rgba(16, 185, 129, 0.5), 0 0 0 4px rgba(255, 255, 255, 0.4);
-        }
-
-        .complete-btn:disabled {
-            background: linear-gradient(135deg, #9ca3af, #6b7280);
-            cursor: not-allowed;
-            opacity: 0.7;
-        }
-
-        .complete-btn::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-            animation: completeShine 3s infinite;
-        }
-
-        @keyframes completeShine {
-            0% {
-                left: -100%;
-            }
-
-            50%,
-            100% {
-                left: 100%;
-            }
-        }
-
-        /* Floating Buttons */
-        .home-btn,
-        .forum-btn,
-        .copyright-btn {
-            position: fixed;
-            right: 20px;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            text-decoration: none;
-            z-index: 1002;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            transition: all 0.3s ease;
-            color: white;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-            cursor: pointer;
-        }
-
-        .home-btn {
-            bottom: 20px;
-            background-color: var(--primary);
-            font-size: 1.5rem;
-        }
-
-        .forum-btn {
-            bottom: 80px;
-            background-color: var(--secondary);
-        }
-
-        .copyright-btn {
-            bottom: 140px;
-            background-color: var(--primary);
-        }
-
-        .home-btn:hover,
-        .forum-btn:hover,
-        .copyright-btn:hover {
-            transform: scale(1.1);
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-        }
-
-        .forum-btn:hover {
-            background: var(--primary);
-        }
-
-        .copyright-btn:hover {
-            background: var(--secondary);
-        }
-
-        .home-btn:hover {
-            background: var(--secondary);
-        }
-
-        /* Author Box */
-        .author-box {
-            position: fixed;
-            bottom: 24px;
-            left: 24px;
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 12px;
-            padding: 0.625rem 1rem;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-            z-index: 1001;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.8rem;
-            color: var(--gray-600);
-            border: 1px solid var(--gray-200);
-        }
-
-        .author-box a {
-            color: var(--primary);
-            text-decoration: none;
-            font-weight: 600;
-        }
-
-        .author-close-btn {
-            background: none;
-            border: none;
-            color: var(--gray-400);
-            cursor: pointer;
-            padding: 0;
-            font-size: 1.1rem;
-            line-height: 1;
-        }
-
-        /* Animations */
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes pulse {
-
-            0%,
-            100% {
-                opacity: 1;
-                transform: scale(1);
-            }
-
-            50% {
-                opacity: 0.8;
-                transform: scale(1.05);
-            }
-        }
-
-        .pulse {
-            animation: pulse 2s infinite ease-in-out;
-        }
-
-        /* Grid System */
-        .grid-2 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 1.5rem;
-        }
-
-        .grid-3 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 1.25rem;
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            .slide {
-                padding: 1rem 0.75rem 180px; /* Huge buffer to scroll past buttons */
-            }
-
-            .container {
-                border-radius: 20px;
-            }
-            .header { padding: 2rem 1.5rem; }
-            .content { padding: 1.25rem; }
-            .btn { width: 100%; justify-content: center; min-height: 52px; }
-            
-            .nav-buttons { flex-direction: column; gap: 0.75rem; }
-            .nav-buttons .btn-secondary { order: 2; }
-            .nav-buttons .btn-primary { order: 1; }
-
-            /* Standardize Floating Buttons */
-            .home-btn,
-            .forum-btn,
-            .copyright-btn,
-            .theme-toggle-btn,
-            .complete-btn {
-                width: 38px !important;
-                height: 38px !important;
-                font-size: 1rem !important;
-                border-radius: 50% !important;
-                display: flex !important;
-                align-items: center !important;
-                justify-content: center !important;
-                padding: 0 !important;
-                box-shadow: 0 4px 10px rgba(0,0,0,0.2) !important;
-                position: fixed !important;
-                z-index: 1010 !important;
-            }
-
-            /* Hide text in Complete button */
-            .complete-btn span { display: none; }
-            .complete-btn i { margin: 0 !important; font-size: 1.1rem; }
-
-            /* Right Stack */
-            .home-btn      { right: 15px; bottom: 15px; }
-            .forum-btn     { right: 15px; bottom: 65px; }
-            .copyright-btn { right: 15px; bottom: 115px; }
-            .complete-btn  { right: 15px; bottom: 165px; left: auto !important; transform: none !important; background: linear-gradient(135deg, #10b981, #059669) !important; color: white !important; }
-
-            /* Left Stack */
-            .author-box {
-                bottom: 15px;
-                left: 15px;
-                padding: 6px 10px;
-                font-size: 0.7rem;
-                max-width: 120px;
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
-                background: rgba(255, 255, 255, 0.9);
-                backdrop-filter: blur(4px);
-                border: 1px solid rgba(0,0,0,0.1);
-            }
-            
-            .theme-toggle-btn {
-                left: 15px;
-                right: auto;
-                bottom: 65px; /* Above Author Box */
-            }
-
-            .author-close-btn { display: none; }
-        }
-    
-        /* Dark Mode: Highlight Box Overrides */
-        .dark-mode .highlight-box {
-            background: rgba(30, 58, 138, 0.3);
-            color: var(--text-main);
-        }
-        
-        .dark-mode .highlight-box.success {
-            background: rgba(16, 185, 129, 0.2);
-        }
-        
-        .dark-mode .highlight-box.danger {
-            background: rgba(239, 68, 68, 0.2);
-        }
-        
-        .dark-mode .highlight-box.warning {
-            background: rgba(245, 158, 11, 0.2);
-        }
-        
-        /* Dark Mode: Text Color Overrides */
-        .dark-mode .text-gray-600,
-        .dark-mode .text-gray-700 {
-            color: var(--text-muted) !important;
-        }
-        
-        .dark-mode .text-gray-800,
-        .dark-mode .text-gray-900 {
-            color: var(--text-main) !important;
-        }
-        
-        .dark-mode .card h3,
-        .dark-mode .card h4,
-        .dark-mode .icon-card h3 {
-            color: var(--text-main);
-        }
-        
-        .dark-mode .quiz-option {
-            background: var(--card-bg);
-            border-color: var(--card-border);
-            color: var(--text-main);
-        }
-        
-        .dark-mode .quiz-option .option-letter {
-            background: rgba(96, 165, 250, 0.2);
-            color: var(--primary);
-        }
-        
-        .dark-mode .quiz-explanation {
-            background: rgba(30, 58, 138, 0.2);
-            color: var(--text-main);
-        }
-
-</style>
-    <link rel="stylesheet" href="../../css/style.css">
-    <link rel="stylesheet" href="../../css/course_style.css">
-
-    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/course_event_runtime.js?v=2" defer></script>
-</head>
-
-<body data-on-contextmenu="return false;">
-    <script nonce="<?php echo $cspNonce; ?>">
-        const CURRENT_COURSE_ID = Number(getComputedStyle(document.documentElement).getPropertyValue('--course-id')) || <?php echo (int) ($course_id ?? 0); ?>;
-
-        // Instant theme application
-        (function () {
-            const savedTheme = localStorage.getItem('theme');
-            if (savedTheme === 'dark') {
-                document.documentElement.classList.add('dark-mode');
-            }
-        })();
-
-    </script>
-    <div class="progress-bar">
-        <div class="progress-fill"></div>
+$nauseaVomitingSlides = [
+    [
+        'nav_title' => 'First 5 Minutes',
+        'title_html' => '<i class="fas fa-triangle-exclamation text-cyan-100"></i> Start With Risk, Not Symptom Relief Alone',
+        'subtitle' => 'Nausea and vomiting can signal shock, obstruction, pregnancy complications, DKA, intracranial disease, or toxin exposure',
+        'heading_html' => '<i class="fas fa-stopwatch"></i> The first ED job is sorting stable discomfort from unstable disease',
+        'content_html' => 'The emergency approach to nausea and vomiting starts with ABCs, volume status, bedside glucose, pregnancy consideration when relevant, and whether the patient has red flags for a dangerous cause. Repeated emesis may be the first visible sign of bowel obstruction, sepsis, DKA, increased intracranial pressure, ACS, toxic ingestion, or severe pregnancy-related disease. Symptom relief matters, but only after the team has decided whether the patient is sick, obstructed, bleeding, pregnant, or metabolically unstable.',
+        'extra_html' => <<<'HTML'
+<div class="grid-3 mt-6">
+    <div class="icon-card">
+        <i class="fas fa-droplet"></i>
+        <h3>Resuscitate First</h3>
+        <p>Hypotension, tachycardia, dehydration, severe electrolyte loss, or altered mental status change the room immediately.</p>
     </div>
-
-    <!-- Theme Toggle -->
-
-    <!-- Slide 1: Welcome -->
-    <div class="slide active" id="slide1">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-stethoscope pulse"></i> <?php echo htmlspecialchars($courseTitle); ?></h1>
-                <p><?php echo htmlspecialchars($courseSubtitle); ?> | <?php echo $courseYear; ?> Edition</p>
-                <p>Clinical Assessment & Management</p>
-                <p>A Core Concepts Guide</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">Educational Objectives</h2>
-                <p class="text-xl text-gray-600 mb-6">This comprehensive course covers the pathophysiology, evaluation,
-                    and evidence-based management of nausea and vomiting. By the end, you will be able to:</p>
-                <div class="grid-3">
-                    <div class="nv-icon-card">
-                        <i class="fas fa-brain text-blue-500"></i>
-                        <h3 class="font-bold text-xl mb-2">Pathophysiology</h3>
-                        <p class="text-lg">Understand the vomiting center, CTZ, and neurotransmitter pathways</p>
-                    </div>
-                    <div class="nv-icon-card">
-                        <i class="fas fa-search-plus text-green-500"></i>
-                        <h3 class="font-bold text-xl mb-2">Differential Diagnosis</h3>
-                        <p class="text-lg">Distinguish between life-threatening and benign causes using red flags</p>
-                    </div>
-                    <div class="nv-icon-card">
-                        <i class="fas fa-prescription-bottle-alt text-purple-500"></i>
-                        <h3 class="font-bold text-xl mb-2">Pharmacology</h3>
-                        <p class="text-lg">Select appropriate antiemetics based on the underlying mechanism</p>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <div></div>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Begin Course <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
+    <div class="icon-card">
+        <i class="fas fa-person-pregnant"></i>
+        <h3>Pregnancy Matters</h3>
+        <p>Pregnancy testing belongs early in reproductive-age patients because management and dangerous diagnoses change fast.</p>
+    </div>
+    <div class="icon-card">
+        <i class="fas fa-ban"></i>
+        <h3>Do Not Miss</h3>
+        <p>Bilious or feculent emesis, GI bleeding, severe abdominal pain, focal neurologic findings, chest pain, or toxic exposure should trigger escalation.</p>
+    </div>
+</div>
+<div class="nvx-interactive-block mt-6" data-nvx-triage-root>
+    <div class="nvx-choice-grid">
+        <button type="button" class="nvx-choice is-active" data-nvx-triage="unstable">
+            <span class="nvx-choice-icon"><i class="fas fa-bolt"></i></span>
+            <span class="nvx-choice-body">
+                <strong>Unstable</strong>
+                <span>Shock, dehydration, acid-base crisis, altered state</span>
+            </span>
+        </button>
+        <button type="button" class="nvx-choice" data-nvx-triage="pregnancy">
+            <span class="nvx-choice-icon"><i class="fas fa-person-pregnant"></i></span>
+            <span class="nvx-choice-body">
+                <strong>Pregnancy Branch</strong>
+                <span>Hyperemesis, ectopic, severe maternal disease</span>
+            </span>
+        </button>
+        <button type="button" class="nvx-choice" data-nvx-triage="obstruction">
+            <span class="nvx-choice-icon"><i class="fas fa-road-barrier"></i></span>
+            <span class="nvx-choice-body">
+                <strong>Obstruction / Bleed</strong>
+                <span>Bilious, feculent, distended, bleeding, severe pain</span>
+            </span>
+        </button>
+        <button type="button" class="nvx-choice" data-nvx-triage="central">
+            <span class="nvx-choice-icon"><i class="fas fa-brain"></i></span>
+            <span class="nvx-choice-body">
+                <strong>Central / Toxic</strong>
+                <span>Headache, focal deficits, toxin or metabolic clues</span>
+            </span>
+        </button>
+    </div>
+    <div class="nvx-detail-panel">
+        <div data-nvx-triage-detail="unstable">
+            <h4>Unstable vomiting patient</h4>
+            <p>The old course taught this well: if the patient is dry, acidotic, obtunded, or actively crashing, the vomiting is just the visible edge of a bigger emergency.</p>
+            <ul class="space-y-2 mt-4">
+                <li><strong>First move:</strong> ABCs, IV access, glucose, fluids, electrolytes, aspiration awareness</li>
+                <li><strong>Think of:</strong> DKA, sepsis, shock, toxic ingestion, severe electrolyte loss</li>
+                <li><strong>Disposition:</strong> observe or admit until physiology is truly corrected</li>
+            </ul>
+        </div>
+        <div data-nvx-triage-detail="pregnancy" hidden>
+            <h4>Pregnancy branch</h4>
+            <p>Pregnancy testing belongs early because it changes medications, imaging, differential, and the threshold for escalation. Hyperemesis is not the only dangerous pregnancy vomiting story.</p>
+            <ul class="space-y-2 mt-4">
+                <li><strong>First move:</strong> pregnancy test, hydration assessment, ketones/electrolytes when severe</li>
+                <li><strong>Think of:</strong> hyperemesis gravidarum, ectopic complications, hepatic or hypertensive pregnancy disease</li>
+                <li><strong>Disposition:</strong> admit or observe if dehydration, weight loss, ketonuria, or failed outpatient care are present</li>
+            </ul>
+        </div>
+        <div data-nvx-triage-detail="obstruction" hidden>
+            <h4>Obstruction or bleeding branch</h4>
+            <p>Bilious or feculent emesis, GI bleeding, abdominal distension, or severe focal pain should stop the team from treating this as a generic nausea complaint.</p>
+            <ul class="space-y-2 mt-4">
+                <li><strong>First move:</strong> NPO, targeted imaging, surgical thinking, hemodynamic reassessment</li>
+                <li><strong>Think of:</strong> SBO, gastric outlet disease, upper GI bleed, ischemia, perforation</li>
+                <li><strong>Disposition:</strong> symptom relief never replaces source identification here</li>
+            </ul>
+        </div>
+        <div data-nvx-triage-detail="central" hidden>
+            <h4>Central, toxic, or metabolic branch</h4>
+            <p>Vomiting with headache, focal deficits, confusion, ketotic breathing, chest pain, or toxic exposure is a diagnostic warning flare, not just a symptom-control problem.</p>
+            <ul class="space-y-2 mt-4">
+                <li><strong>First move:</strong> glucose, neuro exam, ECG, and cause-directed labs or imaging</li>
+                <li><strong>Think of:</strong> increased ICP, DKA, ACS, toxic ingestion, uremia, severe migraine syndromes</li>
+                <li><strong>Disposition:</strong> treat the pathway, not just the emesis</li>
+            </ul>
         </div>
     </div>
-
-    <!-- Slide 2: Pathophysiology -->
-    <div class="slide" id="slide2">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-flask"></i> Pathophysiology</h1>
-                <p>The Physiology of Emesis</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">The Vomiting Center</h2>
-                <div class="grid-2">
-                    <div class="nv-icon-card">
-                        <i class="fas fa-bullseye text-red-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Central Command</h3>
-                        <p class="text-lg">Located in the medulla oblongata, the "Vomiting Center" coordinates the
-                            complex act of emesis involving the diaphragm, stomach, and abdominal muscles.</p>
-                    </div>
-                    <div class="nv-icon-card">
-                        <i class="fas fa-network-wired text-blue-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Key Inputs</h3>
-                        <ul class="text-lg space-y-2 text-left">
-                            <li>• Chemoreceptor Trigger Zone (CTZ)</li>
-                            <li>• Vestibular System (Motion sickness)</li>
-                            <li>• GI Tract (Vagus nerve)</li>
-                            <li>• Higher CNS Centers (Anxiety, sights)</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="icon-card mt-6">
-                    <i class="fas fa-capsules text-purple-500"></i>
-                    <h3 class="font-bold text-xl mb-3">Neurotransmitters</h3>
-                    <p class="text-lg">Major receptors involved: Serotonin (5-HT3), Dopamine (D2), Histamine (H1),
-                        Acetylcholine (M1), and Substance P (NK1).</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
+</div>
+HTML,
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Early test',
+                'front_title' => 'One lab you should not forget',
+                'front_body' => 'In a vomiting patient with any reproductive potential, what bedside or lab test belongs early?',
+                'back_eyebrow' => 'Answer',
+                'back_title' => 'Pregnancy testing',
+                'back_body' => 'Pregnancy changes the differential, medication choices, imaging decisions, and disposition risk immediately.',
+            ],
+        ],
+        'pearl' => 'The nausea patient who is dry, pregnant, obstructed, acidotic, or neurologically abnormal is not a “simple antiemetic and discharge” case.',
+    ],
+    [
+        'nav_title' => 'Pattern Recognition',
+        'title_html' => '<i class="fas fa-compass text-blue-100"></i> Vomiting Pattern Often Points To The Cause',
+        'subtitle' => 'Quality, associated symptoms, and timing usually narrow the first-line differential fast',
+        'heading_html' => '<i class="fas fa-sitemap"></i> Bilious, bloody, morning, postprandial, cyclic, and neurologic patterns are not interchangeable',
+        'content_html' => 'Vomiting character and associated symptoms help the ED team localize the problem. Bilious vomiting suggests obstruction distal to the ampulla. Coffee-ground or frankly bloody emesis raises concern for upper GI bleeding. Early satiety and postprandial fullness may fit gastroparesis or gastric outlet disease. Morning vomiting or vomiting with headache and focal deficits can signal increased intracranial pressure. Cyclic episodes with hot-shower relief suggest cannabinoid hyperemesis syndrome, while persistent early-pregnancy symptoms raise concern for hyperemesis gravidarum.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Pattern Clues</h3>
+        <ul class="space-y-2">
+            <li>Bilious or feculent: bowel obstruction until proven otherwise</li>
+            <li>Bloody or coffee-ground: upper GI bleeding pathway</li>
+            <li>Postprandial fullness and retained food: delayed gastric emptying or outlet pathology</li>
+            <li>Headache, vision change, focal deficits, or morning vomiting: think central causes</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Context Clues</h3>
+        <ul class="space-y-2">
+            <li>Severe abdominal pain and distension: obstruction, ischemia, or surgical abdomen</li>
+            <li>Polyuria, polydipsia, abdominal pain, or Kussmaul breathing: DKA pathway</li>
+            <li>Daily cannabis use with recurrent hot bathing: CHS pattern</li>
+            <li>First-trimester pregnancy with weight loss or ketonuria: hyperemesis concern</li>
+        </ul>
+    </div>
+</div>
+<div class="nvx-interactive-block mt-6" data-nvx-pattern-root>
+    <div class="nvx-choice-grid">
+        <button type="button" class="nvx-choice is-active" data-nvx-pattern="bilious">
+            <span class="nvx-choice-icon"><i class="fas fa-road-barrier"></i></span>
+            <span class="nvx-choice-body">
+                <strong>Bilious / Feculent</strong>
+                <span>Distal bowel or outlet problem</span>
+            </span>
+        </button>
+        <button type="button" class="nvx-choice" data-nvx-pattern="bloody">
+            <span class="nvx-choice-icon"><i class="fas fa-droplet"></i></span>
+            <span class="nvx-choice-body">
+                <strong>Bloody / Coffee-Ground</strong>
+                <span>Upper GI bleeding pathway</span>
+            </span>
+        </button>
+        <button type="button" class="nvx-choice" data-nvx-pattern="central">
+            <span class="nvx-choice-icon"><i class="fas fa-brain"></i></span>
+            <span class="nvx-choice-body">
+                <strong>Morning / Neuro</strong>
+                <span>ICP, migraine, central cause</span>
+            </span>
+        </button>
+        <button type="button" class="nvx-choice" data-nvx-pattern="cyclic">
+            <span class="nvx-choice-icon"><i class="fas fa-repeat"></i></span>
+            <span class="nvx-choice-body">
+                <strong>Cyclic / Recurrent</strong>
+                <span>CHS, CVS, gastroparesis</span>
+            </span>
+        </button>
+    </div>
+    <div class="nvx-detail-panel">
+        <div data-nvx-pattern-detail="bilious">
+            <h4>Bilious or feculent emesis</h4>
+            <p>This is the old quick-reference logic worth keeping: bile plus distension, obstipation, or retained gastric contents should immediately push obstruction higher than benign gastroenteritis.</p>
+            <ul class="space-y-2 mt-4">
+                <li><strong>Ask:</strong> prior surgery, hernia, flatus/stool, severe colicky pain</li>
+                <li><strong>Do not miss:</strong> strangulation, ischemia, perforation</li>
+                <li><strong>Best next move:</strong> NPO, fluids, decompression when indicated, adult CT pathway</li>
+            </ul>
+        </div>
+        <div data-nvx-pattern-detail="bloody" hidden>
+            <h4>Bloody or coffee-ground emesis</h4>
+            <p>Now the pathway changes from antiemetics to bleeding severity, airway risk, hemodynamics, and upper GI source control.</p>
+            <ul class="space-y-2 mt-4">
+                <li><strong>Ask:</strong> melena, liver disease, anticoagulants, retching history</li>
+                <li><strong>Do not miss:</strong> variceal bleed or brisk upper GI hemorrhage</li>
+                <li><strong>Best next move:</strong> resuscitate, risk-stratify, and escalate GI/critical care workflow</li>
+            </ul>
+        </div>
+        <div data-nvx-pattern-detail="central" hidden>
+            <h4>Morning vomiting or neuro clues</h4>
+            <p>Vomiting with headache, vision change, gait change, focal deficits, or persistent altered mentation should reframe the case away from the gut.</p>
+            <ul class="space-y-2 mt-4">
+                <li><strong>Ask:</strong> headache timing, focal symptoms, recent trauma, toxic/metabolic clues</li>
+                <li><strong>Do not miss:</strong> increased ICP, posterior stroke, meningitis, toxic-metabolic crisis</li>
+                <li><strong>Best next move:</strong> neuro exam, glucose, imaging or lumbar pathway when indicated</li>
+            </ul>
+        </div>
+        <div data-nvx-pattern-detail="cyclic" hidden>
+            <h4>Cyclic or recurrent vomiting</h4>
+            <p>Repeated presentations are where pattern recognition saves time: hot showers point toward CHS, retained food suggests gastroparesis, and migraine-linked episodes fit cyclic vomiting syndrome.</p>
+            <ul class="space-y-2 mt-4">
+                <li><strong>Ask:</strong> cannabis use, diabetes, gastric surgery, migraine history, symptom-free intervals</li>
+                <li><strong>Do not miss:</strong> assuming every recurrent vomiting case is “viral” or “functional” without a pattern</li>
+                <li><strong>Best next move:</strong> sort the phenotype before reflex imaging or reflex discharge</li>
+            </ul>
         </div>
     </div>
-
-    <!-- Slide 3: Chemoreceptor Trigger Zone -->
-    <div class="slide" id="slide3">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-biohazard"></i> The CTZ</h1>
-                <p>Chemoreceptor Trigger Zone</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">Area Postrema</h2>
-                <div class="grid-2">
-                    <div class="nv-icon-card">
-                        <i class="fas fa-shield-alt text-orange-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Outside the BBB</h3>
-                        <p class="text-lg">The CTZ is located in the area postrema at the floor of the 4th ventricle,
-                            outside the Blood-Brain Barrier. This allows it to detect toxins in the blood and CSF.</p>
-                    </div>
-                    <div class="nv-icon-card">
-                        <i class="fas fa-exclamation-triangle text-red-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Common Triggers</h3>
-                        <ul class="text-lg space-y-2 text-left">
-                            <li>• Uremia & Electrolyte imbalances</li>
-                            <li>• Chemotherapy agents</li>
-                            <li>• Opioids</li>
-                            <li>• Bacterial toxins</li>
-                            <li>• Ketoacidosis</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
+</div>
+HTML,
+        'micro_check' => [
+            'tone' => 'danger',
+            'eyebrow' => 'Pattern check',
+            'title' => 'Quick Obstruction Signal',
+            'prompt' => 'Which vomiting pattern should push bowel obstruction high on the ED differential?',
+            'options' => [
+                'A' => 'Brief nausea after motion',
+                'B' => 'Bilious vomiting with abdominal distension and reduced stool or flatus',
+                'C' => 'Mild nausea during an anxiety episode',
+                'D' => 'Single episode after a bad smell',
+            ],
+            'answer' => 'B',
+            'explanation' => 'Bilious vomiting plus distension and obstructive bowel symptoms is a classic high-risk obstruction pattern.',
+            'success_message' => 'Correct. That is the obstructive pattern we should escalate quickly.',
+            'failure_message' => 'Look for bilious vomiting plus distension and obstructive bowel symptoms.',
+        ],
+        'pearl' => 'When the emesis pattern is specific, it saves the workup from becoming random.',
+    ],
+    [
+        'nav_title' => 'History and Exam',
+        'title_html' => '<i class="fas fa-clipboard-list text-emerald-100"></i> Focused History And Exam',
+        'subtitle' => 'Timing, abdominal findings, neurologic clues, medication exposure, and hydration status drive the next step',
+        'heading_html' => '<i class="fas fa-stethoscope"></i> The key questions are the ones that change imaging, antiemetics, and disposition',
+        'content_html' => 'A useful vomiting history asks when the symptoms started, whether the patient can keep liquids down, what the vomit looks like, whether there is abdominal pain, diarrhea, constipation, fever, headache, chest pain, cannabis use, pregnancy, or toxin exposure, and whether any high-risk comorbidity such as diabetes or renal disease is present. The exam should document hydration, orthostasis when safe, abdominal tenderness or distension, peritonitis, mental status, focal neurologic findings, and whether aspiration or airway risk is emerging.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">High-Yield Questions</h3>
+        <ul class="space-y-2">
+            <li>Can you keep fluids down or are you vomiting everything?</li>
+            <li>Is there abdominal pain, distension, diarrhea, constipation, melena, or hematemesis?</li>
+            <li>Any pregnancy possibility, diabetes, daily cannabis use, toxin exposure, or recent surgery?</li>
+            <li>Any headache, focal deficits, chest pain, or syncope?</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Exam Priorities</h3>
+        <ul class="space-y-2">
+            <li>Volume status, mucous membranes, capillary refill, and orthostatic stress</li>
+            <li>Abdominal tenderness, peritonitis, distension, hernias, and bowel sounds</li>
+            <li>Mental status and focused neurologic exam when central causes are possible</li>
+            <li>Weight loss, ketotic breath, or signs of severe pregnancy-related dehydration</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'pearl' => 'The vomiting history gets safer when we ask about pregnancy, cannabis, diabetes, surgery, and neurologic symptoms every time.',
+    ],
+    [
+        'nav_title' => 'Workup',
+        'title_html' => '<i class="fas fa-vials text-violet-100"></i> Order Tests To Answer Danger Questions',
+        'subtitle' => 'Pregnancy, glucose, electrolytes, ECG, and imaging should be targeted rather than automatic',
+        'heading_html' => '<i class="fas fa-magnifying-glass-chart"></i> The best workup clarifies instability, obstruction, and special pathways quickly',
+        'content_html' => 'Most vomiting patients need selective rather than indiscriminate testing. Pregnancy testing, glucose, electrolytes, renal function, and ECG are common early tools because dehydration, hypokalemia, QT risk, and metabolic crises are frequent ED problems. Imaging becomes more urgent when the patient has distension, peritonitis, focal abdominal findings, severe pain, GI bleeding, or neurologic features. Suspected obstruction deserves timely abdominal imaging, often CT in adults, because history and exam alone are not enough to guide management reliably.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Common Early Tests</h3>
+        <ul class="space-y-2">
+            <li>Pregnancy test and bedside glucose when appropriate</li>
+            <li>Electrolytes, renal function, and acid-base assessment for severe or persistent vomiting</li>
+            <li>ECG before or during QT-sensitive antiemetic use in higher-risk patients</li>
+            <li>Targeted lipase, ketones, liver tests, troponin, or toxicology when the story fits</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Imaging Triggers</h3>
+        <ul class="space-y-2">
+            <li>Distension, prior abdominal surgery, obstipation, or bilious emesis</li>
+            <li>Severe focal abdominal tenderness or peritonitis</li>
+            <li>Neurologic symptoms or signs of increased intracranial pressure</li>
+            <li>Diagnostic uncertainty in a high-risk or deteriorating patient</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Imaging pearl',
+                'front_title' => 'Suspected SBO',
+                'front_body' => 'What adult imaging pathway often becomes central when obstruction is suspected?',
+                'back_eyebrow' => 'Answer',
+                'back_title' => 'Timely CT-based evaluation',
+                'back_body' => 'In adults with suspected bowel obstruction, imaging does the real sorting because bedside findings alone are not sufficiently reliable.',
+            ],
+        ],
+        'pearl' => 'A vomiting patient does not need every test, but the wrong missing test can be expensive.',
+    ],
+    [
+        'nav_title' => 'Stabilization',
+        'title_html' => '<i class="fas fa-droplet text-sky-100"></i> Stabilize Volume, Electrolytes, And Aspiration Risk',
+        'subtitle' => 'Rehydration and cause-directed support come before reflex discharge',
+        'heading_html' => '<i class="fas fa-life-ring"></i> Symptom control works best when the physiology is being corrected too',
+        'content_html' => 'Initial treatment is usually built around IV or oral rehydration depending on severity, electrolyte correction, aspiration precautions when needed, and cause-directed management. Patients with ongoing losses or poor oral tolerance may need IV fluids and observation. If obstruction or a surgical abdomen is suspected, NPO status, decompression strategy when indicated, and early surgical input matter more than repeating antiemetics. If DKA, sepsis, ACS, or intracranial disease is driving the vomiting, the vomiting improves only when the underlying emergency is treated.',
+        'extra_html' => <<<'HTML'
+<div class="grid-3 mt-6">
+    <div class="card" style="border-top: 4px solid var(--info);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Fluids</h3>
+        <p style="margin: 0;">Use oral rehydration when feasible; move to IV fluids when oral intake fails or dehydration is clinically significant.</p>
+    </div>
+    <div class="card" style="border-top: 4px solid var(--warning);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Electrolytes</h3>
+        <p style="margin: 0;">Persistent vomiting commonly drives hypokalemia, hypochloremia, and metabolic alkalosis, but DKA and sepsis can reverse the acid-base picture.</p>
+    </div>
+    <div class="card" style="border-top: 4px solid var(--danger);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Aspiration Risk</h3>
+        <p style="margin: 0;">Ongoing emesis with reduced consciousness, severe distension, or poor airway reflexes changes monitoring and disposition immediately.</p>
+    </div>
+</div>
+HTML,
+        'pearl' => 'The patient who cannot hold down fluids has not passed the discharge test yet, even if the antiemetic briefly worked.',
+    ],
+    [
+        'nav_title' => 'Antiemetic Strategy',
+        'title_html' => '<i class="fas fa-pills text-amber-100"></i> Match The Antiemetic To The Likely Pathway',
+        'subtitle' => 'Use class strengths and adverse-effect profiles instead of treating every vomiting patient the same',
+        'heading_html' => '<i class="fas fa-syringe"></i> Antiemetics help most when they fit the physiology and the patient risk',
+        'content_html' => 'Ondansetron remains a common ED choice because it is effective and usually well tolerated, but QT risk and electrolyte abnormalities should stay on the radar. Dopamine antagonists such as metoclopramide or prochlorperazine are useful in migraine-associated nausea, gastroparesis-related symptoms, and some refractory cases, but dystonia, akathisia, and sedation must be anticipated. Antihistamine and anticholinergic approaches fit vestibular and motion-related syndromes better than diffuse abdominal emergencies. In pregnancy-related nausea and vomiting, pyridoxine with or without doxylamine remains the classic first-line pharmacologic option.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Useful Class Matching</h3>
+        <ul class="space-y-2">
+            <li>5-HT3 antagonist: broad ED use, post-op and general nausea patterns</li>
+            <li>Dopamine antagonists: migraine, gastroparesis-like symptoms, refractory nausea</li>
+            <li>Antihistamine / anticholinergic: vestibular or motion-triggered nausea</li>
+            <li>Pyridoxine with or without doxylamine: classic pregnancy-first-line pathway</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Safety Themes</h3>
+        <ul class="space-y-2">
+            <li>Check QT, electrolytes, and polypharmacy risk when using QT-active drugs</li>
+            <li>Watch for dystonia, akathisia, and sedation with dopamine antagonists</li>
+            <li>Do not mask a surgical abdomen with symptom relief alone</li>
+            <li>Reassess oral tolerance, vitals, and cause before discharge</li>
+        </ul>
+    </div>
+</div>
+<div class="nvx-interactive-block mt-6" data-nvx-antiemetic-root>
+    <div class="nvx-choice-grid">
+        <button type="button" class="nvx-choice is-active" data-nvx-antiemetic="ondansetron">
+            <span class="nvx-choice-icon"><i class="fas fa-wave-square"></i></span>
+            <span class="nvx-choice-body">
+                <strong>5-HT3</strong>
+                <span>General ED workhorse</span>
+            </span>
+        </button>
+        <button type="button" class="nvx-choice" data-nvx-antiemetic="dopamine">
+            <span class="nvx-choice-icon"><i class="fas fa-brain"></i></span>
+            <span class="nvx-choice-body">
+                <strong>Dopamine Antagonist</strong>
+                <span>Migraine, gastroparesis, refractory</span>
+            </span>
+        </button>
+        <button type="button" class="nvx-choice" data-nvx-antiemetic="vestibular">
+            <span class="nvx-choice-icon"><i class="fas fa-compass"></i></span>
+            <span class="nvx-choice-body">
+                <strong>Antihistamine / Anticholinergic</strong>
+                <span>Vestibular or motion-driven</span>
+            </span>
+        </button>
+        <button type="button" class="nvx-choice" data-nvx-antiemetic="pregnancy">
+            <span class="nvx-choice-icon"><i class="fas fa-baby"></i></span>
+            <span class="nvx-choice-body">
+                <strong>Pregnancy First-Line</strong>
+                <span>Pyridoxine pathway</span>
+            </span>
+        </button>
+    </div>
+    <div class="nvx-detail-panel">
+        <div data-nvx-antiemetic-detail="ondansetron">
+            <h4>5-HT3 antagonist pattern</h4>
+            <p>Ondansetron is still the broad emergency-medicine workhorse, but the old mechanism-matching style was helpful because it reminded learners not to use it mindlessly.</p>
+            <ul class="space-y-2 mt-4">
+                <li><strong>Best fit:</strong> broad undifferentiated nausea, post-op patterns, general symptomatic ED use</li>
+                <li><strong>Watch for:</strong> QT prolongation, electrolyte derangement, polypharmacy risk</li>
+                <li><strong>Teaching point:</strong> it treats symptoms well but does not clear a dangerous diagnosis</li>
+            </ul>
+        </div>
+        <div data-nvx-antiemetic-detail="dopamine" hidden>
+            <h4>Dopamine-antagonist pattern</h4>
+            <p>These agents fit migraine-associated nausea, suspected gastroparesis, and some refractory cases better than a generic one-size-fits-all approach.</p>
+            <ul class="space-y-2 mt-4">
+                <li><strong>Best fit:</strong> migraine, gastroparesis-like symptoms, refractory nausea</li>
+                <li><strong>Watch for:</strong> dystonia, akathisia, sedation, and the need for side-effect planning</li>
+                <li><strong>Teaching point:</strong> match the drug to the syndrome, not just the complaint</li>
+            </ul>
+        </div>
+        <div data-nvx-antiemetic-detail="vestibular" hidden>
+            <h4>Vestibular / motion pattern</h4>
+            <p>Motion and vestibular nausea often respond better to antihistamine or anticholinergic strategies than to repeating broad abdominal antiemetics.</p>
+            <ul class="space-y-2 mt-4">
+                <li><strong>Best fit:</strong> motion sickness, vestibular syndromes, vertigo-associated nausea</li>
+                <li><strong>Watch for:</strong> sedation and anticholinergic burden</li>
+                <li><strong>Teaching point:</strong> if the ear is driving the nausea, choose accordingly</li>
+            </ul>
+        </div>
+        <div data-nvx-antiemetic-detail="pregnancy" hidden>
+            <h4>Pregnancy first-line pattern</h4>
+            <p>The old course was right to anchor this explicitly: pregnancy-related nausea is its own medication pathway, not just general ED nausea with a pregnancy note tacked on.</p>
+            <ul class="space-y-2 mt-4">
+                <li><strong>Best fit:</strong> classic nausea and vomiting of pregnancy before escalation</li>
+                <li><strong>Watch for:</strong> dehydration, weight loss, ketonuria, failed outpatient therapy</li>
+                <li><strong>Teaching point:</strong> pyridoxine with or without doxylamine remains the classic first step</li>
+            </ul>
         </div>
     </div>
-
-    <!-- Slide 4: Etiology -->
-    <div class="slide" id="slide4">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-list-ul"></i> Etiology</h1>
-                <p>Differential Diagnosis</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">Categories of Causes</h2>
-                <div class="grid-3">
-                    <div class="nv-icon-card">
-                        <i class="fas fa-procedures text-blue-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Intra-abdominal</h3>
-                        <ul class="text-lg space-y-2 text-left">
-                            <li>• Obstruction</li>
-                            <li>• Gastroparesis</li>
-                            <li>• Pancreatitis</li>
-                            <li>• Cholecystitis</li>
-                            <li>• Appendicitis</li>
-                        </ul>
-                    </div>
-                    <div class="nv-icon-card">
-                        <i class="fas fa-brain text-purple-500"></i>
-                        <h3 class="font-bold text-xl mb-3">CNS & Metabolic</h3>
-                        <ul class="text-lg space-y-2 text-left">
-                            <li>• Increased ICP</li>
-                            <li>• Migraine</li>
-                            <li>• DKA / Uremia</li>
-                            <li>• Hypercalcemia</li>
-                            <li>• Meningitis</li>
-                        </ul>
-                    </div>
-                    <div class="nv-icon-card">
-                        <i class="fas fa-pills text-green-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Drugs & Toxins</h3>
-                        <ul class="text-lg space-y-2 text-left">
-                            <li>• Chemotherapy</li>
-                            <li>• Opioids</li>
-                            <li>• Antibiotics</li>
-                            <li>• Alcohol</li>
-                            <li>• Digoxin toxicity</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
+</div>
+HTML,
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Pregnancy pathway',
+                'front_title' => 'First-line pharmacologic option',
+                'front_body' => 'What classic medication approach is used first for nausea and vomiting of pregnancy?',
+                'back_eyebrow' => 'Answer',
+                'back_title' => 'Pyridoxine with or without doxylamine',
+                'back_body' => 'That remains the classic first pharmacologic step before escalating to additional antiemetic options in more severe disease.',
+            ],
+        ],
+        'pearl' => 'Choosing an antiemetic is easier when we ask what pathway is causing the vomiting, not just what drug is popular.',
+    ],
+    [
+        'nav_title' => 'CHS and Gastroparesis',
+        'title_html' => '<i class="fas fa-cannabis text-lime-100"></i> Special Syndromes: CHS And Gastroparesis',
+        'subtitle' => 'These high-return diagnoses are easy to miss when the team stays too generic',
+        'heading_html' => '<i class="fas fa-layer-group"></i> Recurrent vomiting deserves pattern-based special thinking',
+        'content_html' => 'Cannabinoid hyperemesis syndrome should be considered in recurrent vomiting with frequent cannabis use, abdominal discomfort, and repeated hot bathing or showering behavior. Long-term control depends on cannabis cessation; ED care is supportive and locally protocolized. Gastroparesis is a chronic delayed-emptying syndrome, often diabetic or postsurgical, and should be suspected in recurrent postprandial nausea and vomiting with retained food and early satiety after mechanical obstruction has been excluded.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card" style="border-left: 4px solid var(--success);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">CHS Clues</h3>
+        <ul class="space-y-2">
+            <li>Frequent cannabis exposure with recurrent episodic vomiting</li>
+            <li>Compulsive hot showers or baths for symptom relief</li>
+            <li>Return visits unless cannabis use stops</li>
+            <li>Supportive ED care plus clear cessation counseling</li>
+        </ul>
     </div>
-
-    <!-- Slide 5: Evaluation - History -->
-    <div class="slide" id="slide5">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-user-md"></i> Clinical Evaluation</h1>
-                <p>History Taking</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">Key Historical Features</h2>
-                <div class="grid-2">
-                    <div class="nv-icon-card">
-                        <i class="fas fa-clock text-blue-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Timing & Duration</h3>
-                        <p class="text-lg">Acute (&lt; 1 week) vs Chronic (> 1 month). Morning vomiting suggests pregnancy,
-                                uremia, or increased ICP. Post-prandial often indicates obstruction or gastroparesis.
-                        </p>
-                    </div>
-                    <div class="nv-icon-card">
-                        <i class="fas fa-tint text-red-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Vomitus Characteristics</h3>
-                        <ul class="text-lg space-y-2 text-left">
-                            <li>• <strong>Bilious:</strong> Distal obstruction (Green/Yellow)</li>
-                            <li>• <strong>Undigested food:</strong> Achalasia, Zenker's, Gastric outlet obstruction</li>
-                            <li>• <strong>Feculent:</strong> Distal bowel obstruction</li>
-                            <li>• <strong>Hematemesis:</strong> GI bleed (Ulcer, Mallory-Weiss)</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
+    <div class="card" style="border-left: 4px solid var(--info);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Gastroparesis Clues</h3>
+        <ul class="space-y-2">
+            <li>Postprandial fullness, early satiety, nausea, and retained food emesis</li>
+            <li>Diabetes, prior gastric surgery, or chronic motility history</li>
+            <li>Exclude mechanical obstruction first</li>
+            <li>Metoclopramide remains the only FDA-approved drug in the ACG guideline context</li>
+        </ul>
     </div>
-
-    <!-- Slide 6: Red Flags -->
-    <div class="slide" id="slide6">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-flag text-red-100"></i> Red Flags</h1>
-                <p>Signs of Serious Pathology</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">Warning Signs Requiring Urgent Workup</h2>
-                <div class="grid-2">
-                    <div class="nv-icon-card">
-                        <i class="fas fa-exclamation-circle text-red-600"></i>
-                        <h3 class="font-bold text-xl mb-3">Abdominal & Systemic</h3>
-                        <ul class="text-lg space-y-2 text-left">
-                            <li>• Acute severe abdominal pain (Surgical abdomen)</li>
-                            <li>• Hematemesis or melena</li>
-                            <li>• Feculent vomiting</li>
-                            <li>• Significant weight loss</li>
-                            <li>• Signs of dehydration/shock</li>
-                        </ul>
-                    </div>
-                    <div class="nv-icon-card">
-                        <i class="fas fa-brain text-red-600"></i>
-                        <h3 class="font-bold text-xl mb-3">Neurological</h3>
-                        <ul class="text-lg space-y-2 text-left">
-                            <li>• Headache alone with vomiting</li>
-                            <li>• Focal neurological deficits</li>
-                            <li>• Altered mental status</li>
-                            <li>• History of head trauma</li>
-                            <li>• Nuchal rigidity (Meningitis)</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
+</div>
+HTML,
+        'micro_check' => [
+            'tone' => 'warning',
+            'eyebrow' => 'Pattern check',
+            'title' => 'Quick CHS Next Step',
+            'prompt' => 'A patient has recurrent vomiting, daily cannabis use, and says hot showers temporarily help every episode. What is the most important long-term treatment theme?',
+            'options' => [
+                'A' => 'Unlimited ondansetron refills only',
+                'B' => 'Cannabis cessation counseling with supportive acute care',
+                'C' => 'Immediate bowel surgery',
+                'D' => 'Ignore the cannabis history',
+            ],
+            'answer' => 'B',
+            'explanation' => 'CHS may improve acutely with supportive care, but durable control depends on stopping cannabis exposure.',
+            'success_message' => 'Correct. CHS keeps coming back unless the exposure stops.',
+            'failure_message' => 'Think about the one intervention that changes recurrence risk, not just tonight’s symptom relief.',
+        ],
+        'pearl' => 'CHS and gastroparesis are both recurrent-vomiting diagnoses, but one is exposure-driven and the other requires proven delayed emptying without obstruction.',
+    ],
+    [
+        'nav_title' => 'Pregnancy and Disposition',
+        'title_html' => '<i class="fas fa-clipboard-check text-rose-100"></i> Pregnancy-Specific Care And Safe Disposition',
+        'subtitle' => 'The final decision depends on hydration, cause, oral tolerance, and whether a dangerous pathway is truly off the table',
+        'heading_html' => '<i class="fas fa-door-open"></i> Discharge only after the patient can safely leave the ED, not just after nausea briefly improves',
+        'content_html' => 'Hyperemesis gravidarum deserves escalation when nausea and vomiting in pregnancy produce dehydration, weight loss, ketonuria, electrolyte derangement, or failed outpatient treatment. More broadly, vomiting patients should be observed or admitted when they cannot tolerate fluids, remain tachycardic, have severe electrolyte derangement, GI bleeding, obstructive findings, severe pregnancy-related disease, or unresolved diagnostic uncertainty. Safe discharge requires improved symptoms, reassessed vitals, oral tolerance, a believable low-risk diagnosis, and clear return precautions.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card" style="border-left: 4px solid var(--success);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Safer Discharge Pattern</h3>
+        <ul class="space-y-2">
+            <li>Cause is low risk or appropriately addressed</li>
+            <li>Hydration improved and oral intake tolerated</li>
+            <li>No surgical, neurologic, metabolic, or pregnancy red flags remain</li>
+            <li>Reliable follow-up and return precautions are documented</li>
+        </ul>
     </div>
-
-    <!-- Slide 7: Physical Examination -->
-    <div class="slide" id="slide7">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-diagnoses"></i> Physical Exam</h1>
-                <p>Systematic Approach</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">Focused Examination</h2>
-                <div class="grid-3">
-                    <div class="nv-icon-card">
-                        <i class="fas fa-tint text-blue-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Volume Status</h3>
-                        <p class="text-lg">Assess skin turgor, mucous membranes, capillary refill, pulse rate, and
-                            orthostatic vitals to determine dehydration severity.</p>
-                    </div>
-                    <div class="nv-icon-card">
-                        <i class="fas fa-procedures text-green-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Abdominal Exam</h3>
-                        <p class="text-lg">Check for distension, bowel sounds (high-pitched vs silent), localized
-                            tenderness, organomegaly, and peritoneal signs.</p>
-                    </div>
-                    <div class="nv-icon-card">
-                        <i class="fas fa-eye text-purple-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Neurological</h3>
-                        <p class="text-lg">Evaluate for nystagmus (vestibular), papilledema (ICP), cranial nerve
-                            deficits, and cerebellar signs.</p>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
+    <div class="card" style="border-left: 4px solid var(--danger);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Admit / Escalate</h3>
+        <ul class="space-y-2">
+            <li>Persistent inability to tolerate fluids</li>
+            <li>Obstruction, GI bleeding, DKA, sepsis, ACS, or neurologic concern</li>
+            <li>Hyperemesis gravidarum with dehydration or metabolic complications</li>
+            <li>High-risk comorbidity or unresolved diagnostic uncertainty</li>
+        </ul>
     </div>
+</div>
+HTML,
+        'pearl' => 'The vomiting patient passes the discharge test only when the team has rechecked both physiology and diagnosis.',
+    ],
+];
 
-    <!-- Slide 8: Diagnostic Workup -->
-    <div class="slide" id="slide8">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-vials"></i> Diagnostic Workup</h1>
-                <p>Labs & Imaging</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">Targeted Investigations</h2>
-                <div class="grid-2">
-                    <div class="nv-icon-card">
-                        <i class="fas fa-flask text-blue-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Laboratory Tests</h3>
-                        <ul class="text-lg space-y-2 text-left">
-                            <li>• <strong>Electrolytes:</strong> Hypokalemia, metabolic alkalosis</li>
-                            <li>• <strong>Glucose:</strong> DKA / Hypoglycemia</li>
-                            <li>• <strong>Renal Function:</strong> Prerenal azotemia (BUN:Cr > 20)</li>
-                            <li>• <strong>Lipase:</strong> Pancreatitis</li>
-                            <li>• <strong>Pregnancy Test (Beta-hCG)</strong>: All women of childbearing age</li>
-                        </ul>
-                    </div>
-                    <div class="nv-icon-card">
-                        <i class="fas fa-x-ray text-gray-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Imaging</h3>
-                        <ul class="text-lg space-y-2 text-left">
-                            <li>• <strong>Abdominal X-ray:</strong> Obstruction (Air-fluid levels), Perforation (Free
-                                air)</li>
-                            <li>• <strong>CT Abdomen:</strong> Appendicitis, Diverticulitis, Masses</li>
-                            <li>• <strong>CT Head:</strong> Suspected increased ICP or hemorrhage</li>
-                            <li>• <strong>Ultrasound:</strong> Gallbladder, Ectopic pregnancy</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
+$quizData = [
+    [
+        'q' => 'Which feature should push bowel obstruction high on the ED differential in a vomiting patient?',
+        'opts' => [
+            'A' => 'Bilious vomiting with abdominal distension and reduced stool or flatus',
+            'B' => 'Mild nausea after motion',
+            'C' => 'One episode after a foul smell',
+            'D' => 'Transient nausea relieved by rest',
+        ],
+        'ans' => 'A',
+        'exp' => 'Bilious vomiting with distension and obstructive bowel symptoms is a classic obstruction pattern that deserves escalation.',
+    ],
+    [
+        'q' => 'In a vomiting patient with reproductive potential, which early test most directly changes differential and management?',
+        'opts' => [
+            'A' => 'Serum uric acid',
+            'B' => 'Pregnancy test',
+            'C' => 'D-dimer',
+            'D' => 'Creatine kinase in every case',
+        ],
+        'ans' => 'B',
+        'exp' => 'Pregnancy testing changes medication selection, imaging considerations, and the differential immediately.',
+    ],
+    [
+        'q' => 'Which medication class effect best matches ondansetron?',
+        'opts' => [
+            'A' => '5-HT3 antagonism',
+            'B' => 'H1 antagonism',
+            'C' => 'NK1 antagonism only',
+            'D' => 'Pure antacid therapy',
+        ],
+        'ans' => 'A',
+        'exp' => 'Ondansetron is a serotonin 5-HT3 antagonist and remains a common ED antiemetic.',
+    ],
+    [
+        'q' => 'What is the most important long-term management theme in cannabinoid hyperemesis syndrome?',
+        'opts' => [
+            'A' => 'Cannabis cessation plus supportive acute care',
+            'B' => 'Repeat CT scans only',
+            'C' => 'Ignoring the cannabis history',
+            'D' => 'Assuming it is always infection',
+        ],
+        'ans' => 'A',
+        'exp' => 'Supportive ED treatment may help the current episode, but long-term control depends on stopping cannabis exposure.',
+    ],
+    [
+        'q' => 'What is the classic first-line pharmacologic option for nausea and vomiting of pregnancy?',
+        'opts' => [
+            'A' => 'High-dose opioids',
+            'B' => 'Pyridoxine with or without doxylamine',
+            'C' => 'Routine antibiotics',
+            'D' => 'Immediate surgery',
+        ],
+        'ans' => 'B',
+        'exp' => 'Pyridoxine with or without doxylamine remains the classic first-line pharmacologic approach for nausea and vomiting of pregnancy.',
+    ],
+];
 
-    <!-- Slide 9: Management Principles -->
-    <div class="slide" id="slide9">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-heartbeat"></i> General Management</h1>
-                <p>Supportive Care</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">Initial Stabilization</h2>
-                <div class="grid-2">
-                    <div class="nv-icon-card">
-                        <i class="fas fa-tint text-blue-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Fluid Resuscitation</h3>
-                        <p class="text-lg">IV Normal Saline or Lactated Ringer's for signficant volume depletion.
-                            Consider maintenance fluids with KCl for ongoing losses (once renal function confirmed).</p>
-                    </div>
-                    <div class="nv-icon-card">
-                        <i class="fas fa-utensils text-green-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Dietary Modification</h3>
-                        <p class="text-lg">Bowel rest (NPO) for acute severe cases or obstruction. For mild cases: clear
-                            liquids, BRAT diet (Bananas, Rice, Applesauce, Toast).</p>
-                    </div>
-                </div>
-                <div class="icon-card mt-6">
-                    <i class="fas fa-tube text-red-500"></i>
-                    <h3 class="font-bold text-xl mb-3">Nasogastric Compresion</h3>
-                    <p class="text-lg">Indicated for bowel obstruction or intractable vomiting to relieve gastric
-                        distension and reduce aspiration risk.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
+$courseConfig = [
+    'title' => 'Nausea & Vomiting',
+    'subtitle' => 'Emergency Evaluation, Red Flags, Antiemetics, and Safe Disposition',
+    'author' => 'AAliMD',
+    'year' => '2026',
+    'theme' => 'theme-nausea-vomiting.css',
+    'estimated_minutes' => 22,
+    'hero' => [
+        'icon' => 'fas fa-hand-holding-medical',
+        'section_icon' => 'fas fa-notes-medical',
+        'headline' => 'A practical ED framework for one of the broadest symptom complaints in emergency medicine',
+        'body_html' => 'This course focuses on nausea and vomiting in the emergency department: recognizing danger patterns, choosing targeted workup, correcting dehydration and electrolyte loss, matching antiemetics to the likely pathway, identifying CHS and gastroparesis, handling pregnancy-specific disease, and making safer disposition decisions.',
+        'stats' => [
+            ['icon' => 'fas fa-book-open', 'title' => count($nauseaVomitingSlides) . ' Learning Slides', 'text' => 'From first-5-minute red flags to discharge criteria'],
+            ['icon' => 'fas fa-triangle-exclamation', 'title' => 'Red-Flag First', 'text' => 'Obstruction, pregnancy complications, DKA, bleeding, and central causes'],
+            ['icon' => 'fas fa-clipboard-check', 'title' => count($quizData) . ' Quiz Questions', 'text' => 'Rapid retention check before completion'],
+        ],
+        'callout_icon' => 'fas fa-ban',
+        'callout_title' => 'Core ED Theme',
+        'callout_tone' => 'danger',
+        'callout_body_html' => 'A vomiting patient is safe only after we answer four questions: is the patient unstable, is there a dangerous cause, can they tolerate fluids, and did our treatment improve the real problem rather than just the symptom.',
+    ],
+    'objectives' => [
+        [
+            'title' => 'Knowledge Goals',
+            'icon' => 'fas fa-lightbulb',
+            'tone' => 'warning',
+            'items' => [
+                'Use vomiting pattern recognition to narrow obstruction, bleeding, metabolic, neurologic, toxic, and pregnancy pathways quickly',
+                'Recognize when CHS, gastroparesis, DKA, hyperemesis gravidarum, or intracranial disease should move high on the ED list',
+                'Understand how antiemetic classes differ in use case and adverse-effect profile',
+            ],
+        ],
+        [
+            'title' => 'Clinical Skills',
+            'icon' => 'fas fa-hand-holding-medical',
+            'tone' => 'success',
+            'items' => [
+                'Perform a focused history and exam that identifies red flags, dehydration severity, and aspiration risk',
+                'Choose pregnancy testing, metabolic workup, ECG, and imaging in a targeted way rather than reflexively',
+                'Make safer observation, admission, and discharge decisions based on oral tolerance, physiology, and diagnostic confidence',
+            ],
+        ],
+    ],
+    'inline_style' => <<<'CSS'
+.nvx-interactive-block {
+    margin-top: 1.5rem;
+    border: 1px solid rgba(249, 115, 22, 0.14);
+    background:
+        radial-gradient(circle at top left, rgba(251, 146, 60, 0.18), transparent 42%),
+        linear-gradient(145deg, rgba(255, 251, 235, 0.95), rgba(255, 255, 255, 0.94));
+    border-radius: 24px;
+    padding: 1.2rem;
+    box-shadow: 0 20px 40px rgba(124, 45, 18, 0.08);
+}
 
-    <!-- Slide 10: Pharmacology - 5HT3 Antagonists -->
-    <div class="slide" id="slide10">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-pills"></i> 5-HT3 Antagonists</h1>
-                <p>Serotonin Receptor Blockers</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">Ondansetron (Zofran)</h2>
-                <div class="grid-2">
-                    <div class="nv-icon-card">
-                        <i class="fas fa-crosshairs text-blue-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Mechanism & Use</h3>
-                        <p class="text-lg">Blocks 5-HT3 receptors in the CTZ and GI tract. Highly effective for
-                            chemotherapy, radiation, postoperative, and general gastroenteritis.</p>
-                    </div>
-                    <div class="nv-icon-card">
-                        <i class="fas fa-exclamation-triangle text-orange-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Adverse Effects</h3>
-                        <ul class="text-lg space-y-2 text-left">
-                            <li>• Headache (Common)</li>
-                            <li>• Constipation</li>
-                            <li>• <strong>QT Prolongation:</strong> Monitor ECG in high risk patients</li>
-                            <li>• Serotonin syndrome (Rare, with other meds)</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
+.nvx-choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.85rem;
+}
 
-    <!-- Slide 11: Pharmacology - Dopamine Antagonists -->
-    <div class="slide" id="slide11">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-capsules"></i> Dopamine Antagonists</h1>
-                <p>Phenothiazines & Benzamides</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">Metoclopramide & Prochlorperazine</h2>
-                <div class="grid-2">
-                    <div class="nv-icon-card">
-                        <i class="fas fa-cogs text-gray-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Mechanism</h3>
-                        <p class="text-lg">Block D2 receptors in the CTZ. Metoclopramide also acts as a prokinetic
-                            (promotes gastric emptying).</p>
-                    </div>
-                    <div class="nv-icon-card">
-                        <i class="fas fa-bolt text-red-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Side Effects</h3>
-                        <ul class="text-lg space-y-2 text-left">
-                            <li>• <strong>Extrapyramidal Symptoms (EPS):</strong> Dystonia, akathisia</li>
-                            <li>• Sedation</li>
-                            <li>• Hypotension</li>
-                            <li>• Risk of Tardive Dyskinesia (Long term)</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box warning mt-4 p-4 bg-yellow-50 rounded border-l-4 border-yellow-500">
-                    <h4 class="font-bold text-lg"><i class="fas fa-exclamation-triangle"></i> Clinical Pearl</h4>
-                    <p>Routine pretreatment is not required. Consider diphenhydramine if the patient has a history of
-                        dystonia/akathisia or use it to treat EPS if symptoms develop.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
+.nvx-choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    width: 100%;
+    border: 1px solid rgba(249, 115, 22, 0.16);
+    border-radius: 18px;
+    padding: 0.95rem 1rem;
+    background: rgba(255, 255, 255, 0.86);
+    color: var(--text-main);
+    text-align: left;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
 
-    <!-- Slide 12: Pharmacology - Other Agents -->
-    <div class="slide" id="slide12">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-mortar-pestle"></i> Other Antiemetics</h1>
-                <p>Antihistamines & NK1 Antagonists</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">Alternative Classes</h2>
-                <div class="grid-3">
-                    <div class="nv-icon-card">
-                        <i class="fas fa-allergies text-purple-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Antihistamines</h3>
-                        <p class="text-lg"><strong>Promethazine, Meclizine.</strong> Mechanism: H1 & M1 blockade. Best
-                            for motion sickness and vertigo. Side effect: Sedation.</p>
-                    </div>
-                    <div class="nv-icon-card">
-                        <i class="fas fa-shield-virus text-green-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Corticosteroids</h3>
-                        <p class="text-lg"><strong>Dexamethasone.</strong> Mechanism unclear (likely anti-inflammatory).
-                            Used for CINV (Chemo-induced) and PONV (Post-op).</p>
-                    </div>
-                    <div class="nv-icon-card">
-                        <i class="fas fa-atom text-blue-500"></i>
-                        <h3 class="font-bold text-xl mb-3">NK1 Antagonists</h3>
-                        <p class="text-lg"><strong>Aprepitant.</strong> Blocks Substance P in the brainstem. Used
-                            primarily for highly emetogenic chemotherapy.</p>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
+.nvx-choice:hover,
+.nvx-choice:focus-visible {
+    transform: translateY(-2px);
+    border-color: rgba(234, 88, 12, 0.42);
+    box-shadow: 0 12px 24px rgba(249, 115, 22, 0.16);
+    outline: none;
+}
 
-    <!-- Slide 13: Special Populations - Pregnancy -->
-    <div class="slide" id="slide13">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-baby-carriage"></i> Pregnancy</h1>
-                <p>Nausea & Vomiting of Pregnancy (NVP)</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">Management Steps</h2>
-                <div class="grid-2">
-                    <div class="nv-icon-card">
-                        <i class="fas fa-leaf text-green-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Lifestyle & Diet</h3>
-                        <ul class="text-lg space-y-2 text-left">
-                            <li>• Small, frequent meals</li>
-                            <li>• Ginger supplements</li>
-                            <li>• Avoid triggers</li>
-                            <li>• Hydration</li>
-                        </ul>
-                    </div>
-                    <div class="nv-icon-card">
-                        <i class="fas fa-pills text-blue-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Pharmacotherapy</h3>
-                        <ul class="text-lg space-y-2 text-left">
-                            <li>• <strong>First Line:</strong> Pyridoxine (Vit B6) +/- Doxylamine</li>
-                            <li>• <strong>Second Line:</strong> H1 Antagonists (Dimenhydrinate), Metoclopramide</li>
-                            <li>• <strong>Third Line:</strong> Ondansetron (after 1st trimester ideally)</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="text-gray-600 mt-4 text-center italic text-lg">Hyperemesis Gravidarum: Severe NVP with
-                    weight loss >5% and ketonuria requires aggressive IV fluids and vitamins (Thiamine).</div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
+.nvx-choice.is-active {
+    background: linear-gradient(135deg, rgba(251, 146, 60, 0.18), rgba(251, 191, 36, 0.12));
+    border-color: rgba(234, 88, 12, 0.48);
+    box-shadow: 0 16px 30px rgba(249, 115, 22, 0.18);
+}
 
-    <!-- Slide 14: Special Pops - Chemotherapy -->
-    <div class="slide" id="slide14">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-radiation"></i> CINV</h1>
-                <p>Chemo-Induced Nausea & Vomiting</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">Types & Specific Therapy</h2>
-                <div class="grid-3">
-                    <div class="nv-icon-card">
-                        <i class="fas fa-bolt text-red-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Acute</h3>
-                        <p class="text-lg">
-                            &lt; 24 hours. Mediated by Serotonin. <br><strong>Rx:</strong> 5-HT3 Antagonist +
-                                Dexamethasone.
-                        </p>
-                    </div>
-                    <div class="nv-icon-card">
-                        <i class="fas fa-hourglass-half text-orange-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Delayed</h3>
-                        <p class="text-lg">24h - 5 days. Mediated by Substance P. <br><strong>Rx:</strong> NK1
-                            Antagonist (Aprepitant) + Dexamethasone.</p>
-                    </div>
-                    <div class="nv-icon-card">
-                        <i class="fas fa-brain text-purple-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Anticipatory</h3>
-                        <p class="text-lg">Conditioned response before chemo. <br><strong>Rx:</strong> Benzodiazepines
-                            (Lorazepam).</p>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
+.nvx-choice-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(251, 146, 60, 0.18), rgba(251, 191, 36, 0.14));
+    color: #c2410c;
+    flex-shrink: 0;
+}
 
-    
-    <!-- Slide 15: Anatomy - Chemoreceptor Trigger Zone (CTZ) -->
-    <div class="slide" id="slide15">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-brain"></i> Pathophysiology</h1>
-                <p>The Emetic Centers</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">Chemoreceptor Trigger Zone (CTZ)</h2>
-                <div class="grid-2">
-                    <div class="nv-icon-card">
-                        <i class="fas fa-map-marker-alt text-blue-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Location</h3>
-                        <p class="text-lg">Located in the <strong>Area Postrema</strong> at the floor of the 4th ventricle. Importantly, it lies <em>outside</em> the Blood-Brain Barrier (BBB).</p>
-                    </div>
-                    <div class="nv-icon-card">
-                        <i class="fas fa-satellite-dish text-purple-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Function</h3>
-                        <p class="text-lg">Samples systemic blood and cerebrospinal fluid for circulating toxins (drugs, uremia, ketones) and relays signals to the Vomiting Center in the medulla.</p>
-                    </div>
-                </div>
-                <div class="highlight-box">
-                    <strong>Receptor Profile:</strong> The CTZ is rich in Dopamine (D2) and Serotonin (5-HT3) receptors, making it a key primary target for antiemetics like Metoclopramide and Ondansetron.
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
+.nvx-choice-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+}
 
-    <!-- Slide 16: Antiemetic Pharmacology: Receptors -->
-    <div class="slide" id="slide16">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-vials"></i> Pharmacology</h1>
-                <p>Receptor Targets & Mechanisms</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">Receptor Mechanisms</h2>
-                <div class="grid-3">
-                    <div class="nv-card">
-                        <h3 class="font-bold text-xl mb-2 text-primary">5-HT3 Antagonists</h3>
-                        <p class="text-lg mb-2"><strong>Drug:</strong> Ondansetron<br><strong>Site:</strong> CTZ & GI Vagal afferents.<br><strong>Use:</strong> Broad-spectrum, highly effective for CINV, PONV, and vague ED presentations.</p>
-                    </div>
-                    <div class="nv-card">
-                        <h3 class="font-bold text-xl mb-2 text-primary">D2 Antagonists</h3>
-                        <p class="text-lg mb-2"><strong>Drugs:</strong> Metoclopramide, Prochlorperazine<br><strong>Site:</strong> CTZ.<br><strong>Use:</strong> Migraine, gastroparesis. <strong>Risk:</strong> EPS / Akathisia.</p>
-                    </div>
-                    <div class="nv-card">
-                        <h3 class="font-bold text-xl mb-2 text-primary">Antihistamines (H1)</h3>
-                        <p class="text-lg mb-2"><strong>Drugs:</strong> Promethazine, Meclizine<br><strong>Site:</strong> Vestibular system.<br><strong>Use:</strong> Motion sickness, vertigo. <strong>Risk:</strong> Sedation.</p>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
+.nvx-choice-body strong {
+    font-size: 0.98rem;
+    font-weight: 800;
+}
 
-    <!-- Slide 17: Cyclic Vomiting Syndrome -->
-    <div class="slide" id="slide17">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-redo-alt"></i> Chronic Syndromes</h1>
-                <p>Cyclic Vomiting Syndrome (CVS)</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">Cyclic Vomiting Syndrome</h2>
-                <p class="text-lg mb-4">A chronic disorder characterized by recurrent, predictable episodes of severe nausea and vomiting mixed with symptom-free periods. Highly associated with migraines.</p>
-                <div class="grid-2">
-                    <div class="nv-card">
-                        <h3 class="font-bold text-xl mb-3">Diagnostic Criteria</h3>
-                        <ul class="list-disc pl-5 text-lg space-y-2">
-                            <li>Stereotypical episodes regarding onset and duration.</li>
-                            <li>&ge; 3 episodes in the past year, &ge; 2 in the past 6 months.</li>
-                            <li>Complete absence of symptoms between attacks.</li>
-                        </ul>
-                    </div>
-                    <div class="nv-card">
-                        <h3 class="font-bold text-xl mb-3">ED Management</h3>
-                        <ul class="list-disc pl-5 text-lg space-y-2">
-                            <li>Fluid resuscitation (NS or LR).</li>
-                            <li>Abortive therapy: Triptans (if taken early) or antiemetics combined with Benzodiazepines (Lorazepam) for sedation.</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
+.nvx-choice-body span {
+    font-size: 0.83rem;
+    color: var(--text-muted);
+}
 
-    <!-- Slide 18: Cannabinoid Hyperemesis Syndrome -->
-    <div class="slide" id="slide18">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-cannabis"></i> Cannabinoid Hyperemesis</h1>
-                <p>CHS: The Modern Epidemic</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">Cannabinoid Hyperemesis Syndrome (CHS)</h2>
-                <div class="grid-2">
-                    <div class="nv-icon-card">
-                        <i class="fas fa-user-md text-red-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Presentation</h3>
-                        <p class="text-lg">Chronic, heavy cannabis use leading to cyclical bouts of profound vomiting and diffuse abdominal pain. Often unresponsive to standard antiemetics like Zofran.</p>
-                    </div>
-                    <div class="nv-icon-card">
-                        <i class="fas fa-hot-tub text-orange-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Classic Behavior</h3>
-                        <p class="text-lg">Patients often demonstrate compulsive, prolonged hot showers or baths, which provides temporary relief by altering cutaneous thermoreceptor signaling.</p>
-                    </div>
-                </div>
-                <div class="highlight-box warning">
-                    <strong>Treatment Approach:</strong> Standard antiemetics are often less effective. Topical
-                    capsaicin is a reasonable adjunct, and haloperidol or droperidol may work better in the ED than
-                    repeated ondansetron alone. Definitive cure is cannabis cessation.
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
+.nvx-detail-panel {
+    margin-top: 1rem;
+    border-radius: 20px;
+    padding: 1rem 1.1rem;
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(251, 146, 60, 0.16);
+}
 
-    <!-- Slide 19: Pregnancy-Related N/V -->
-    <div class="slide" id="slide19">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-baby"></i> Pregnancy & NVP</h1>
-                <p>Nausea and Vomiting of Pregnancy</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">Hyperemesis Gravidarum</h2>
-                <p class="text-lg mb-4">Differentiating routine Morning Sickness from <strong>Hyperemesis Gravidarum</strong> is an essential ED skill.</p>
-                <div class="grid-2">
-                    <div class="nv-card border-l-4 border-l-blue-500">
-                        <h3 class="font-bold text-xl mb-2">Hyperemesis Criteria</h3>
-                        <ul class="list-disc pl-5 text-lg">
-                            <li>Weight loss > 5% of pre-pregnancy weight.</li>
-                            <li>Ketonuria and electrolyte abnormalities (hypokalemia).</li>
-                            <li>Dehydration requiring IV fluids.</li>
-                        </ul>
-                    </div>
-                    <div class="nv-card border-l-4 border-l-green-500">
-                        <h3 class="font-bold text-xl mb-2">ED Rx Pathway</h3>
-                        <ul class="list-disc pl-5 text-lg">
-                            <li>1st Line: Vitamin B6 (Pyridoxine) +/- Doxylamine.</li>
-                            <li>2nd Line: Diphenhydramine, Meclizine, Promethazine.</li>
-                            <li>3rd Line: Ondansetron (weigh small potential cleft palate risk if &lt; 10 weeks) or Metoclopramide.</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
+.nvx-detail-panel h4 {
+    margin: 0 0 0.55rem;
+    font-size: 1rem;
+    font-weight: 800;
+    color: #7c2d12;
+}
 
-    <!-- Slide 20: PONV -->
-    <div class="slide" id="slide20">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-procedures"></i> PONV</h1>
-                <p>Post-Operative Nausea and Vomiting</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">Risk Stratification (Apfel Score)</h2>
-                <div class="grid-2 mb-4">
-                    <div class="nv-card">
-                        <h3 class="font-bold text-xl mb-3 text-secondary">4 Key Risk Factors</h3>
-                        <ol class="list-decimal pl-5 text-lg space-y-1">
-                            <li>Female gender.</li>
-                            <li>History of PONV or motion sickness.</li>
-                            <li>Non-smoker status.</li>
-                            <li>Post-operative use of opioids.</li>
-                        </ol>
-                    </div>
-                    <div class="nv-card">
-                        <h3 class="font-bold text-xl mb-3 text-secondary">Prophylaxis</h3>
-                        <p class="text-lg">Patients presenting with severe PONV post-discharge may need rescue therapy. If they failed prophylactic Zofran, switch entirely to a new class (e.g., Promethazine or Prochlorperazine) rather than redosing 5-HT3 antagonists.</p>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
+.nvx-detail-panel p {
+    margin: 0;
+    color: var(--text-main);
+}
 
-    <!-- Slide 21: Metabolic Causes Workup -->
-    <div class="slide" id="slide21">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-flask"></i> Metabolic Causes</h1>
-                <p>Beyond the GI Tract</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">Endocrine and Toxin Workup</h2>
-                <div class="grid-2">
-                    <div class="nv-icon-card border-l-4 border-l-red-500">
-                        <i class="fas fa-tint text-red-500"></i>
-                        <h3 class="font-bold text-xl mb-2">DKA & AKA</h3>
-                        <p class="text-lg">Ketosis alone directly triggers the CTZ. Nausea and vomiting may be the primary complaint in early Diabetic Ketoacidosis or Alcoholic Ketoacidosis. Always check a point-of-care glucose.</p>
-                    </div>
-                    <div class="nv-icon-card border-l-4 border-l-yellow-600">
-                        <i class="fas fa-kidneys text-yellow-600"></i>
-                        <h3 class="font-bold text-xl mb-2">Uremia</h3>
-                        <p class="text-lg">Progressive renal failure leads to accumulation of urea turning into ammonia. This circulating toxin intensely stimulates vagal pathways and the CTZ, presenting as intractable vomiting.</p>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
+.nvx-detail-panel ul {
+    margin: 0.9rem 0 0;
+    padding-left: 1.15rem;
+}
 
-    <!-- Slide 22: Fluid / Electrolyte Correction -->
-    <div class="slide" id="slide22">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-hand-holding-water"></i> Fluid Correction</h1>
-                <p>Volume and Electrolytes</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">The "Triple Threat" of Emesis</h2>
-                <div class="highlight-box text-lg font-medium mb-4">
-                    Persistent vomiting universally creates a <span class="text-red-600 font-bold">Hypokalemic, Hypochloremic, Metabolic Alkalosis.</span>
-                </div>
-                <div class="grid-3">
-                    <div class="nv-card">
-                        <h3 class="font-bold text-xl mb-2">Hypochloremia</h3>
-                        <p class="text-lg">Loss of gastric HCl drives primary chloride depletion. Resuscitation requires Normal Saline (0.9% NaCl) to replete the chloride ion.</p>
-                    </div>
-                    <div class="nv-card">
-                        <h3 class="font-bold text-xl mb-2">Hypokalemia</h3>
-                        <p class="text-lg">Lost in emesis, but also massively lost via kidneys as aldosterone secretion from hypovolemia wastes potassium to save sodium.</p>
-                    </div>
-                    <div class="nv-card">
-                        <h3 class="font-bold text-xl mb-2">Alkalosis</h3>
-                        <p class="text-lg">Driven by 'contraction alkalosis' and net acid loss. Correct the volume deficit and chloride depletion, and the kidneys will correct the alkalosis.</p>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-<!-- Slide 23: Summary -->
-    <div class="slide" id="slide23">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-clipboard-check"></i> Summary</h1>
-                <p>Key Takeaways</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">Course Recap</h2>
-                <div class="grid-2">
-                    <div class="nv-icon-card">
-                        <i class="fas fa-search text-blue-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Diagnosis</h3>
-                        <p class="text-lg">Differentiate central vs abdominal causes. Rule out life-threatening surgical
-                            abdomens, DKA, and neurological emergencies.</p>
-                    </div>
-                    <div class="nv-icon-card">
-                        <i class="fas fa-tint text-green-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Resuscitation</h3>
-                        <p class="text-lg">Assess volume status early. Replete fluids and electrolytes aggressively in
-                            severe cases.</p>
-                    </div>
-                    <div class="nv-icon-card">
-                        <i class="fas fa-capsules text-purple-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Treatment</h3>
-                        <p class="text-lg">Tailor antiemetics to the mechanism. Zofran (5-HT3) is the workhorse.
-                            Dopamine antagonists work but risk EPS. Antihistamines for motion sickness.</p>
-                    </div>
-                    <div class="nv-icon-card">
-                        <i class="fas fa-baby-carriage text-pink-500"></i>
-                        <h3 class="font-bold text-xl mb-3">Special Cases</h3>
-                        <p class="text-lg">Pregnancy: Pyridoxine/Doxylamine. Chemo: Multi-modal therapy. Always consider
-                            atypical presentations like ACS in women/elderly.</p>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
+.nvx-detail-panel li + li {
+    margin-top: 0.38rem;
+}
 
-    <!-- Slide 24: References -->
-    <div class="slide" id="slide24">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-book-medical"></i> References</h1>
-                <p>Evidence-Based Medicine</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">Sources</h2>
-                <div class="bg-gray-50 p-6 rounded-lg mb-4 text-left">
-                    <ul class="space-y-3 text-lg text-gray-700">
-                        <li><i class="fas fa-check text-green-500 mr-2"></i> <strong>ACOG Practice Bulletin No.
-                                189:</strong> Nausea and Vomiting of Pregnancy.</li>
-                        <li><i class="fas fa-check text-green-500 mr-2"></i> <strong>ASCO Guidelines:</strong>
-                            Antiemetics: American Society of Clinical Oncology Clinical Practice Guideline Update.</li>
-                        <li><i class="fas fa-check text-green-500 mr-2"></i> <strong>Rosen's Emergency
-                                Medicine:</strong> Concepts and Clinical Practice, 9th Edition.</li>
-                        <li><i class="fas fa-check text-green-500 mr-2"></i> <strong>Tintinalli's Emergency
-                                Medicine:</strong> A Comprehensive Study Guide, 9th Edition.</li>
-                    </ul>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Start Quiz <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
+body.dark-mode .nvx-interactive-block {
+    border-color: rgba(251, 146, 60, 0.2);
+    background:
+        radial-gradient(circle at top left, rgba(251, 146, 60, 0.16), transparent 42%),
+        linear-gradient(145deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.94));
+    box-shadow: 0 22px 42px rgba(15, 23, 42, 0.36);
+}
 
-    <!-- Slide 25: Quiz 1 -->
-    <div class="slide" id="slide25">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-question-circle"></i> Quiz Question 1</h1>
-                <p>Pathophysiology</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">Where is the Chemoreceptor Trigger Zone (CTZ) located?</h2>
-                <div class="quiz-options">
-                    <button class="quiz-option" data-on-click="selectOption(1, 'A', this)">A. Thalamus</button>
-                    <button class="quiz-option" data-on-click="selectOption(1, 'B', this)">B. Area Postrema (Floor of 4th
-                        Ventricle)</button>
-                    <button class="quiz-option" data-on-click="selectOption(1, 'C', this)">C. Cerebral Cortex</button>
-                    <button class="quiz-option" data-on-click="selectOption(1, 'D', this)">D. Vestibular Nucleus</button>
-                </div>
-                <div id="feedback-1" class="feedback quiz-explanation hidden">
-                    <p id="answer-text-1"></p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
+body.dark-mode .nvx-choice {
+    background: rgba(15, 23, 42, 0.78);
+    border-color: rgba(251, 146, 60, 0.2);
+}
 
-    <!-- Slide 26: Quiz 2 -->
-    <div class="slide" id="slide26">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-question-circle"></i> Quiz Question 2</h1>
-                <p>Pharmacology</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">What is the mechanism of action of Ondansetron (Zofran)?</h2>
-                <div class="quiz-options">
-                    <button class="quiz-option" data-on-click="selectOption(2, 'A', this)">A. Dopamine (D2)
-                        antagonist</button>
-                    <button class="quiz-option" data-on-click="selectOption(2, 'B', this)">B. Histamine (H1)
-                        antagonist</button>
-                    <button class="quiz-option" data-on-click="selectOption(2, 'C', this)">C. Serotonin (5-HT3)
-                        antagonist</button>
-                    <button class="quiz-option" data-on-click="selectOption(2, 'D', this)">D. Substance P antagonist</button>
-                </div>
-                <div id="feedback-2" class="feedback quiz-explanation hidden">
-                    <p id="answer-text-2"></p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
+body.dark-mode .nvx-choice.is-active {
+    background: linear-gradient(135deg, rgba(251, 146, 60, 0.28), rgba(217, 119, 6, 0.16));
+    border-color: rgba(251, 191, 36, 0.38);
+}
 
-    <!-- Slide 27: Quiz 3 -->
-    <div class="slide" id="slide27">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-question-circle"></i> Quiz Question 3</h1>
-                <p>Clinical Signs</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">Bilious vomiting in a patient most strongly suggests:</h2>
-                <div class="quiz-options">
-                    <button class="quiz-option" data-on-click="selectOption(3, 'A', this)">A. Gastric outlet
-                        obstruction</button>
-                    <button class="quiz-option" data-on-click="selectOption(3, 'B', this)">B. GI bleeding</button>
-                    <button class="quiz-option" data-on-click="selectOption(3, 'C', this)">C. Obstruction distal to the
-                        Ampulla of Vater</button>
-                    <button class="quiz-option" data-on-click="selectOption(3, 'D', this)">D. Esophageal stricture</button>
-                </div>
-                <div id="feedback-3" class="feedback quiz-explanation hidden">
-                    <p id="answer-text-3"></p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
+body.dark-mode .nvx-choice-icon {
+    color: #fdba74;
+    background: linear-gradient(135deg, rgba(251, 146, 60, 0.22), rgba(251, 191, 36, 0.18));
+}
 
-    <!-- Slide 28: Quiz 4 -->
-    <div class="slide" id="slide28">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-question-circle"></i> Quiz Question 4</h1>
-                <p>Side Effects</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">Which antiemetic carries the highest risk of Extrapyramidal Symptoms (EPS)?
-                </h2>
-                <div class="quiz-options">
-                    <button class="quiz-option" data-on-click="selectOption(4, 'A', this)">A. Ondansetron</button>
-                    <button class="quiz-option" data-on-click="selectOption(4, 'B', this)">B. Metoclopramide</button>
-                    <button class="quiz-option" data-on-click="selectOption(4, 'C', this)">C. Meclizine</button>
-                    <button class="quiz-option" data-on-click="selectOption(4, 'D', this)">D. Dexamethasone</button>
-                </div>
-                <div id="feedback-4" class="feedback quiz-explanation hidden">
-                    <p id="answer-text-4"></p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
+body.dark-mode .nvx-choice-body strong,
+body.dark-mode .nvx-detail-panel h4,
+body.dark-mode .nvx-detail-panel p,
+body.dark-mode .nvx-detail-panel li {
+    color: #f8fafc;
+}
 
-    <!-- Slide 29: Quiz 5 -->
-    <div class="slide" id="slide29">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-question-circle"></i> Quiz Question 5</h1>
-                <p>Management</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">What is the first-line pharmacologic treatment for Nausea and Vomiting of
-                    Pregnancy?</h2>
-                <div class="quiz-options">
-                    <button class="quiz-option" data-on-click="selectOption(5, 'A', this)">A. Ondansetron</button>
-                    <button class="quiz-option" data-on-click="selectOption(5, 'B', this)">B. Metoclopramide</button>
-                    <button class="quiz-option" data-on-click="selectOption(5, 'C', this)">C. Pyridoxine (Vit B6) +/-
-                        Doxylamine</button>
-                    <button class="quiz-option" data-on-click="selectOption(5, 'D', this)">D. Prochlorperazine</button>
-                </div>
-                <div id="feedback-5" class="feedback quiz-explanation hidden">
-                    <p id="answer-text-5"></p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
+body.dark-mode .nvx-choice-body span {
+    color: #cbd5e1;
+}
 
-    <!-- Slide 30: Completion -->
-    <div class="slide" id="slide30">
-        <div class="container">
-            <div class="header">
-                <h1>Course Completed!</h1>
-                <p>Nausea & Vomiting Management - References & Final Assessment</p>
-            </div>
-            <div class="content">
-                <h2 class="nv-section-title">Key Guidelines and Studies</h2>
-                <div class="grid grid-cols-2 gap-6 mb-8">
-                    <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-blue-800">Antiemetic Guidelines</h4>
-                        <ul class="space-y-1 text-sm">
-                            <li>• 5-HT3 Antagonists (Ondansetron)</li>
-                            <li>• Neurokinin-1 Antagonists</li>
-                            <li>• Corticosteroids</li>
-                        </ul>
-                    </div>
-                    <div class="bg-green-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-green-800">Hydration & Management</h4>
-                        <ul class="space-y-1 text-sm">
-                            <li>• Oral Rehydration Therapy</li>
-                            <li>• IV Fluids (Electrolytes)</li>
-                            <li>• Treat Underlying Cause</li>
-                        </ul>
-                    </div>
-                </div>
+body.dark-mode .nvx-detail-panel {
+    background: rgba(15, 23, 42, 0.74);
+    border-color: rgba(251, 146, 60, 0.18);
+}
+CSS,
+    'inline_script' => <<<'JS'
+(function () {
+    function initChoiceBlock(rootSelector, buttonAttr, detailAttr) {
+        document.querySelectorAll(rootSelector).forEach((root) => {
+            const buttons = Array.from(root.querySelectorAll('[' + buttonAttr + ']'));
+            const panels = Array.from(root.querySelectorAll('[' + detailAttr + ']'));
 
-                <div class="text-center">
-                    <div class="bg-green-50 p-8 rounded-lg mb-6">
-                        <i class="fas fa-trophy text-6xl text-green-600 mb-4"></i>
-                        <h2 class="text-2xl font-bold text-green-800 mb-2">Congratulations!</h2>
-                        <p class="text-lg text-green-700">You have successfully completed the Nausea and Vomiting
-                            Management course.</p>
-                    </div>
-                    <button class="btn" data-on-click="handleCourseCompletion()">Complete Course</button>
-                </div>
-                <div class="text-center mt-8 text-sm text-gray-500">
-                    <p>This course is based on current evidence-based guidelines (ACEP, ASGE, and emergency medicine best practices) as of 2026.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="showSlide(1)">Restart Course <i class="fas fa-redo"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script nonce="<?php echo $cspNonce; ?>">
-        // Initialize global variables
-        let currentSlide = 1;
-        let totalSlides = 0;
-
-        // Ensure everything is loaded before initializing
-        document.addEventListener('DOMContentLoaded', () => {
-            totalSlides = document.querySelectorAll('.slide').length;
-            // Ensure at least 1 slide exists to prevent errors
-            if (totalSlides > 0) {
-                showSlide(1);
-            }
-            console.log('Course loaded. Total slides:', totalSlides);
-        });
-
-        function updateProgress() {
-            const progressFill = document.querySelector('.progress-fill');
-            if (progressFill && totalSlides > 1) {
-                const percentage = ((currentSlide - 1) / (totalSlides - 1)) * 100;
-                progressFill.style.width = `${percentage}%`;
-            }
-        }
-
-        function showSlide(slideNumber) {
-            // Validate slideNumber
-            if (slideNumber < 1 || slideNumber > totalSlides) return;
-
-            document.querySelectorAll('.slide').forEach(slide => slide.classList.remove('active'));
-            const newSlide = document.getElementById(`slide${slideNumber}`);
-            if (newSlide) {
-                newSlide.classList.add('active');
-                currentSlide = slideNumber;
-                updateProgress();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-        }
-
-        function nextSlide() {
-            if (currentSlide < totalSlides) {
-                showSlide(currentSlide + 1);
-            }
-        }
-
-        function prevSlide() {
-            if (currentSlide > 1) {
-                showSlide(currentSlide - 1);
-            }
-        }
-
-        function selectOption(questionNumber, selectedAnswer, element) {
-            const options = element.parentElement.querySelectorAll('.quiz-option');
-
-            // Lock if already answered
-            for (let opt of options) {
-                if (opt.classList.contains('disabled')) return;
-            }
-
-            // Disable all options
-            options.forEach(opt => opt.classList.add('disabled'));
-            element.classList.add('selected');
-
-            // Define correct answers
-            const correctAnswers = {
-                1: 'B', // CTZ is in Area Postrema
-                2: 'C', // Zofran is 5-HT3 antagonist
-                3: 'C', // Bilious = distal to Ampulla of Vater
-                4: 'B', // Metoclopramide causes EPS
-                5: 'C'  // Pyridoxine/Doxylamine for NVP
-            };
-
-            const isCorrect = selectedAnswer === correctAnswers[questionNumber];
-            const feedbackDiv = document.getElementById(`feedback-${questionNumber}`);
-            const answerText = document.getElementById(`answer-text-${questionNumber}`);
-
-            if (isCorrect) {
-                element.classList.add('correct');
-                answerText.innerHTML = '<span class="text-green-600 font-bold">✓ Correct!</span> ' + getFeedbackText(questionNumber, true);
-            } else {
-                element.classList.add('incorrect');
-                answerText.innerHTML = '<span class="text-red-600 font-bold">✗ Incorrect.</span> ' + getFeedbackText(questionNumber, false);
-
-                // Highlight correct answer
-                options.forEach(opt => {
-                    const onClickAttr = opt.getAttribute('onclick');
-                    if (onClickAttr && onClickAttr.indexOf(`'${correctAnswers[questionNumber]}'`) !== -1) {
-                        opt.classList.add('correct');
-                    }
+            function activate(value) {
+                buttons.forEach((button) => {
+                    button.classList.toggle('is-active', button.getAttribute(buttonAttr) === value);
+                });
+                panels.forEach((panel) => {
+                    panel.hidden = panel.getAttribute(detailAttr) !== value;
                 });
             }
 
-            if (feedbackDiv) {
-                feedbackDiv.classList.remove('hidden');
-                feedbackDiv.style.display = 'block';
-            }
-        }
+            buttons.forEach((button) => {
+                button.addEventListener('click', function () {
+                    activate(this.getAttribute(buttonAttr));
+                });
+            });
 
-        function getFeedbackText(questionNumber, isCorrect) {
-            const feedback = {
-                1: { correct: "The CTZ is located in the Area Postrema at the floor of the 4th ventricle, outside the Blood-Brain Barrier.", incorrect: "The CTZ is located in the Area Postrema." },
-                2: { correct: "Ondansetron (Zofran) is a selective serotonin (5-HT3) receptor antagonist.", incorrect: "Ondansetron is a serotonin (5-HT3) antagonist." },
-                3: { correct: "Bilious vomiting implies the obstruction is distal to the Ampulla of Vater (where bile enters).", incorrect: "Bilious vomiting indicates obstruction distal to the Ampulla of Vater." },
-                4: { correct: "Metoclopramide is a Dopamine antagonist and carries a risk of EPS (dystonia, akathisia).", incorrect: "Metoclopramide (Dopamine antagonist) has the highest EPS risk." },
-                5: { correct: "Pyridoxine (Vit B6) alone or with Doxylamine is first-line for Nausea of Pregnancy.", incorrect: "First-line therapy is Pyridoxine (Vit B6) +/- Doxylamine." }
-            };
-            return feedback[questionNumber] ? feedback[questionNumber][isCorrect ? 'correct' : 'incorrect'] : '';
-        }
-
-        function handleCourseCompletion() {
-            // Get course ID from PHP variable
-            let courseId = <?php echo (int) ($course_id ?? 0); ?>;
-            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
-                '<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES); ?>';
-
-            // Validate course ID
-            if (!courseId) {
-                alert('Course ID not found. Please refresh the page and try again.');
-                return;
-            }
-
-            // Validate CSRF token
-            if (!csrfToken) {
-                alert('Security token not found. Please refresh the page and try again.');
-                return;
-            }
-
-            // Use the standardized completion function from script.js
-            window.markCourseAsCompleted(courseId, csrfToken);
-        }
-
-        function showSuccessMessage(message) {
-            alert("🎉 " + message + " \n\nYou can now view your progress in the dashboard!");
-            setTimeout(() => {
-                window.location.href = "../../student/courses.php";
-            }, 2000);
-        }
-
-        function closeAuthorBox() {
-            document.getElementById('author-box').style.display = 'none';
-        }
-
-        function showCopyrightInfo() {
-            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
-        }
-
-        // Keyboard navigation
-        document.addEventListener('keydown', function (e) {
-            // Don't interfere with input fields or textareas
-            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) {
-                return;
-            }
-
-            // Arrow keys for navigation
-            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-                e.preventDefault();
-                nextSlide();
-                return;
-            }
-            if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-                e.preventDefault();
-                prevSlide();
-                return;
-            }
-            if (e.key === 'Home') {
-                e.preventDefault();
-                showSlide(1);
-                return;
-            }
-            if (e.key === 'End') {
-                e.preventDefault();
-                showSlide(totalSlides);
-                return;
-            }
-
-            // Copy protection
-            if (e.ctrlKey || e.metaKey) {
-                switch (e.key) {
-                    case 'c':
-                    case 'C':
-                    case 's':
-                    case 'S':
-                    case 'u':
-                    case 'U':
-                        e.preventDefault();
-                        alert('Copying content is disabled.');
-                        break;
-                }
+            const initial = buttons.find((button) => button.classList.contains('is-active')) || buttons[0];
+            if (initial) {
+                activate(initial.getAttribute(buttonAttr));
             }
         });
+    }
 
+    document.addEventListener('DOMContentLoaded', function () {
+        initChoiceBlock('[data-nvx-triage-root]', 'data-nvx-triage', 'data-nvx-triage-detail');
+        initChoiceBlock('[data-nvx-pattern-root]', 'data-nvx-pattern', 'data-nvx-pattern-detail');
+        initChoiceBlock('[data-nvx-antiemetic-root]', 'data-nvx-antiemetic', 'data-nvx-antiemetic-detail');
+    });
+})();
+JS,
+    'slides' => $nauseaVomitingSlides,
+    'summary' => [
+        'core_points' => [
+            'Nausea and vomiting is a symptom cluster, not a diagnosis',
+            'Pattern recognition helps separate obstruction, GI bleeding, pregnancy disease, CHS, gastroparesis, and central causes',
+            'Early pregnancy testing, glucose, electrolytes, and selective imaging often change management fast',
+            'Discharge is safe only after reassessment of oral tolerance, vitals, and the likely underlying cause',
+        ],
+        'pearl_points' => [
+            'Bilious vomiting plus distension should trigger obstruction thinking',
+            'Do not let symptom relief hide a surgical or metabolic emergency',
+            'CHS keeps recurring unless cannabis exposure stops',
+            'Pregnancy changes the whole decision tree early',
+        ],
+        'callout_html' => 'Use the quiz to lock in obstruction pattern recognition, pregnancy-first thinking, antiemetic class matching, CHS management, and hyperemesis-safe escalation.',
+    ],
+    'quiz' => $quizData,
+    'references' => [
+        [
+            'title' => 'General And Motility Guidance',
+            'icon' => 'fas fa-stomach',
+            'tone' => 'primary',
+            'items' => [
+                [
+                    'text' => 'ACG Clinical Guideline: Gastroparesis (2022)',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/35926490/',
+                ],
+                [
+                    'text' => 'ACR Appropriateness Criteria: Suspected Small-Bowel Obstruction',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/32370974/',
+                ],
+            ],
+        ],
+        [
+            'title' => 'Special Populations And Syndromes',
+            'icon' => 'fas fa-layer-group',
+            'tone' => 'warning',
+            'items' => [
+                [
+                    'text' => 'ACOG Practice Bulletin No. 189: Nausea and Vomiting of Pregnancy',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/29266076/',
+                ],
+                [
+                    'text' => 'Managing Cannabinoid Hyperemesis Syndrome (Annals of Emergency Medicine, 2026)',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/41632059/',
+                ],
+            ],
+        ],
+    ],
+    'completion_cards' => [
+        [
+            'icon' => 'fas fa-book-medical',
+            'title' => 'Knowledge Acquired',
+            'text' => 'You reinforced the high-yield vomiting patterns, red flags, and special syndromes that change ED management.',
+        ],
+        [
+            'icon' => 'fas fa-user-md',
+            'title' => 'Clinical Skills',
+            'text' => 'You improved your ability to match workup, rehydration, and antiemetics to the likely ED pathway instead of treating all vomiting the same way.',
+        ],
+        [
+            'icon' => 'fas fa-award',
+            'title' => 'Operational Readiness',
+            'text' => 'You now have a stronger quick-reference framework for obstruction, pregnancy disease, CHS, gastroparesis, and safe discharge decisions.',
+        ],
+    ],
+    'completion_message' => 'You have successfully completed the Nausea & Vomiting course.',
+];
 
-    </script>
-</body>
-
-</html>
+require_once __DIR__ . '/../../includes/course_shell_renderer.php';

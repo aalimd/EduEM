@@ -1,5 +1,8 @@
 <?php
 // Enroll Existing User 'aaa' in Allergy Course
+require_once __DIR__ . '/install_access.php';
+requireCliForInstallScript();
+
 require_once __DIR__ . '/../config/env.php';
 require_once __DIR__ . '/../config/db.php';
 

@@ -1,0 +1,31 @@
+/**
+ * Course Theme: Weakness
+ * Palette: cobalt, teal, and amber for neurologic triage and pattern clarity
+ */
+
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1e3a8a;
+    --primary-light: #93c5fd;
+    --primary-glow: rgba(37, 99, 235, 0.34);
+
+    --secondary: #0f766e;
+    --secondary-dark: #134e4a;
+    --secondary-light: #5eead4;
+
+    --accent: #d97706;
+    --accent-dark: #9a3412;
+    --accent-light: #fcd34d;
+
+    --gradient-primary: linear-gradient(135deg, #2563eb 0%, #0f766e 52%, #d97706 100%);
+    --gradient-secondary: linear-gradient(135deg, #111827 0%, #1e3a8a 42%, #134e4a 100%);
+    --gradient-card: linear-gradient(135deg, rgba(255, 255, 255, 0.97) 0%, rgba(239, 246, 255, 0.97) 48%, rgba(240, 253, 250, 0.97) 100%);
+
+    --bg-page: linear-gradient(135deg, #eff6ff 0%, #ecfeff 48%, #fff7ed 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-page: linear-gradient(135deg, #111827 0%, #1e3a8a 42%, #134e4a 100%);
+    }
+}

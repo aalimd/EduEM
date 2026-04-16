@@ -184,7 +184,10 @@ try {
     $stmt = $db->prepare("
         UPDATE enrollments 
         SET progress_percentage = ?,
-            completion_status = CASE WHEN ? >= 50 THEN 'in_progress' ELSE completion_status END,
+            completion_status = CASE
+                WHEN ? > 0 THEN 'in_progress'
+                ELSE completion_status
+            END,
             last_accessed = NOW(),
             updated_at = NOW()
         WHERE id = ?

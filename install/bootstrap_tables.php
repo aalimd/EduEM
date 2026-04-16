@@ -5,10 +5,8 @@
  * This replaces the legacy runtime DDL behavior.
  */
 
-if (php_sapi_name() !== 'cli' && !defined('INSTALLER_RUNNING')) {
-    echo "This script must be run from the command line.";
-    exit(1);
-}
+require_once __DIR__ . '/install_access.php';
+requireCliForInstallScript(true, 'This script must be run from the command line or the installer.');
 
 require_once __DIR__ . '/../config/env.php';
 require_once __DIR__ . '/../config/db.php';

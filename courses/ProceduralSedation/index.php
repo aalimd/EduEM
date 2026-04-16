@@ -1,1580 +1,774 @@
 <?php
-// Protect this course content
-require_once '../../includes/course_auth.php';
+$sedationSlides = [
+    [
+        'nav_title' => 'Rescue Mindset',
+        'title_html' => '<i class="fas fa-syringe text-sky-100"></i> Procedural Sedation Starts With Rescue Capability, Not With Drug Choice Alone',
+        'subtitle' => 'Sedation is safe when the team can recognize and rescue a deeper-than-intended state.',
+        'heading_html' => '<i class="fas fa-lungs"></i> The real foundation is rescue readiness',
+        'content_html' => 'The American Society of Anesthesiologists definition of procedural sedation reminds us that sedation exists on a continuum. A patient can slide deeper than intended, so the clinician performing sedation must be prepared to rescue airway, breathing, circulation, and hemodynamics rather than assuming the chosen drug guarantees the depth will stay stable.',
+        'extra_html' => <<<'HTML'
+<div class="grid-3 mt-6">
+    <div class="icon-card">
+        <i class="fas fa-user-doctor"></i>
+        <h3>Assigned Roles</h3>
+        <p>One clinician should own the procedure and another should own sedation monitoring and rescue.</p>
+    </div>
+    <div class="icon-card">
+        <i class="fas fa-lungs"></i>
+        <h3>Airway Rescue</h3>
+        <p>Bag-mask skills, suction, oxygen, and escalation tools must be ready before medication is given.</p>
+    </div>
+    <div class="icon-card">
+        <i class="fas fa-heart-pulse"></i>
+        <h3>Continuous Monitoring</h3>
+        <p>Oxygenation, ventilation, perfusion, and mental status trends matter more than a one-time normal number.</p>
+    </div>
+</div>
+HTML,
+        'pearl' => 'Sedation safety is measured by rescue readiness, not by how confident the team feels about one favorite drug.',
+    ],
+    [
+        'nav_title' => 'Sedation Continuum',
+        'title_html' => '<i class="fas fa-layer-group text-indigo-100"></i> Minimal, Moderate, Deep, and General Anesthesia Are a Continuum, Not Separate Rooms',
+        'subtitle' => 'Patients drift. The team must think one step ahead.',
+        'heading_html' => '<i class="fas fa-arrow-right-arrow-left"></i> Sedation depth can change faster than the paperwork suggests',
+        'content_html' => 'Moderate sedation can deepen unexpectedly, especially when opioids and sedatives are combined, when doses stack, or when the patient is elderly or physiologically fragile. That is why procedural sedation standards focus on anticipatory monitoring and rescue capability, not only on intended depth labels.',
+        'flashcards' => [[
+            'tone' => 'warning',
+            'front_eyebrow' => 'Core concept',
+            'front_title' => 'Why does the sedation continuum matter?',
+            'front_body' => 'Answer before you flip so the concept stays operational.',
+            'back_eyebrow' => 'Answer',
+            'back_title' => 'Because patients can deepen unexpectedly',
+            'back_body' => 'A “moderate sedation” plan still requires readiness to rescue a patient who becomes deeply sedated or apneic.',
+        ]],
+        'pearl' => 'The drug plan should never outpace the rescue plan.',
+    ],
+    [
+        'nav_title' => 'Pre-Sedation Screen',
+        'title_html' => '<i class="fas fa-clipboard-check text-emerald-100"></i> The Pre-Sedation Evaluation Should Predict Trouble Before the First Milligram',
+        'subtitle' => 'Look for airway difficulty, aspiration risk, instability, drug interactions, and procedure urgency.',
+        'heading_html' => '<i class="fas fa-user-check"></i> Better patient selection means fewer airway surprises',
+        'content_html' => 'A pre-sedation assessment should cover airway risk, cardiopulmonary stability, baseline neurologic status, allergies, pregnancy status when relevant, current medications, substance use, last oral intake, prior sedation reactions, and the urgency of the procedure. The team should know whether this is an ideal sedation candidate or a patient who needs a modified plan or higher-level support.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Ask before sedation</h3>
+        <ul class="space-y-2">
+            <li>What are the airway and aspiration risks?</li>
+            <li>Is the patient hemodynamically stable?</li>
+            <li>What comorbidities or medications increase adverse-event risk?</li>
+            <li>How urgent is the procedure?</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Pause if unclear</h3>
+        <ul class="space-y-2">
+            <li>Unstable cardiopulmonary physiology</li>
+            <li>Anticipated difficult airway without a rescue plan</li>
+            <li>High aspiration risk when procedure urgency is low</li>
+            <li>No second clinician available to monitor sedation</li>
+        </ul>
+    </div>
+</div>
+<div class="psx-lab mt-6" data-psx-asa-root>
+    <div class="psx-lab__intro">
+        <span class="psx-lab__eyebrow">Restore the old risk-stratification habit</span>
+        <h3>Tap the ASA bucket that best matches your patient</h3>
+        <p>Use it to decide how much backup, pacing, and airway margin you need before the first dose.</p>
+    </div>
+    <div class="psx-chip-grid">
+        <button type="button" class="psx-chip is-active" data-key="asa12">
+            <span class="psx-chip__title">ASA I-II</span>
+            <span class="psx-chip__meta">Healthy or mild disease</span>
+        </button>
+        <button type="button" class="psx-chip" data-key="asa3">
+            <span class="psx-chip__title">ASA III</span>
+            <span class="psx-chip__meta">Severe systemic disease</span>
+        </button>
+        <button type="button" class="psx-chip" data-key="asa45">
+            <span class="psx-chip__title">ASA IV-V</span>
+            <span class="psx-chip__meta">Physiology already fragile</span>
+        </button>
+        <button type="button" class="psx-chip" data-key="asae">
+            <span class="psx-chip__title">Emergency modifier</span>
+            <span class="psx-chip__meta">Urgency changes tolerance for risk</span>
+        </button>
+    </div>
+    <div class="psx-panel">
+        <div class="psx-panel__eyebrow" data-role="eyebrow"></div>
+        <h3 data-role="title"></h3>
+        <p data-role="body"></p>
+        <div class="psx-panel__grid">
+            <div class="psx-panel__fact">
+                <span data-role="risk_label"></span>
+                <p data-role="risk"></p>
+            </div>
+            <div class="psx-panel__fact">
+                <span data-role="move_label"></span>
+                <p data-role="move"></p>
+            </div>
+        </div>
+    </div>
+</div>
+HTML,
+        'pearl' => 'The pre-sedation assessment is the moment to admit the plan needs modification before the room gets busy.',
+    ],
+    [
+        'nav_title' => 'Airway Risk',
+        'title_html' => '<i class="fas fa-wind text-cyan-100"></i> Airway Risk Assessment Matters Because Sedation Problems Usually Declare Themselves in Ventilation First',
+        'subtitle' => 'Difficult mask ventilation and airway obstruction deserve a high voice before the procedure begins.',
+        'heading_html' => '<i class="fas fa-face-mask"></i> Sedation airway trouble often begins as a ventilation problem, not as a dramatic crash',
+        'content_html' => 'Procedural sedation airway assessment should look at anatomy, obesity, OSA history, neck mobility, mouth opening, secretions, trauma, and whether bag-mask ventilation would be difficult if the patient slips deeper than planned. The team should know what the escalation sequence is before any sedative is pushed.',
+        'extra_html' => <<<'HTML'
+<div class="psx-lab mt-6" data-psx-airway-root>
+    <div class="psx-lab__intro">
+        <span class="psx-lab__eyebrow">Bring back the airway-risk drill</span>
+        <h3>Choose the finding that most changes the rescue setup</h3>
+        <p>The old course taught this well: sedation problems usually declare themselves in ventilation first.</p>
+    </div>
+    <div class="psx-chip-grid">
+        <button type="button" class="psx-chip is-active" data-key="mallampati">
+            <span class="psx-chip__title">Mallampati III-IV</span>
+            <span class="psx-chip__meta">Tight oral view, limited reserve</span>
+        </button>
+        <button type="button" class="psx-chip" data-key="osa">
+            <span class="psx-chip__title">OSA / obesity</span>
+            <span class="psx-chip__meta">Mask ventilation may be harder</span>
+        </button>
+        <button type="button" class="psx-chip" data-key="trauma">
+            <span class="psx-chip__title">Trauma / secretions</span>
+            <span class="psx-chip__meta">Obstruction and suction burden</span>
+        </button>
+        <button type="button" class="psx-chip" data-key="plan">
+            <span class="psx-chip__title">Rescue sequence</span>
+            <span class="psx-chip__meta">Know what happens if BVM is poor</span>
+        </button>
+    </div>
+    <div class="psx-panel">
+        <div class="psx-panel__eyebrow" data-role="eyebrow"></div>
+        <h3 data-role="title"></h3>
+        <p data-role="body"></p>
+        <div class="psx-panel__grid">
+            <div class="psx-panel__fact">
+                <span data-role="risk_label"></span>
+                <p data-role="risk"></p>
+            </div>
+            <div class="psx-panel__fact">
+                <span data-role="move_label"></span>
+                <p data-role="move"></p>
+            </div>
+        </div>
+    </div>
+</div>
+HTML,
+        'micro_check' => [
+            'tone' => 'warning',
+            'eyebrow' => 'Airway branch',
+            'title' => 'Quick Airway Decision',
+            'prompt' => 'Which pre-sedation finding most strongly changes the rescue plan?',
+            'options' => [
+                'A' => 'A patient asking many questions',
+                'B' => 'Predicted difficult mask ventilation and obstructive sleep apnea history',
+                'C' => 'A patient who dislikes IVs',
+                'D' => 'A short procedure duration',
+            ],
+            'answer' => 'B',
+            'explanation' => 'Predicted difficult ventilation changes equipment, staffing, and rescue planning before sedation starts.',
+            'success_message' => 'Correct. That is the airway-risk signal the team must act on before sedating.',
+            'failure_message' => 'Look for the factor that changes rescue strategy, not only comfort.',
+        ],
+        'pearl' => 'The airway exam is not a formality when sedation can become deep faster than expected.',
+    ],
+    [
+        'nav_title' => 'Fasting and Urgency',
+        'title_html' => '<i class="fas fa-clock text-amber-100"></i> Fasting Status Matters, but Urgency and Benefit Still Shape the Decision',
+        'subtitle' => 'Do not cancel emergency care casually, but also do not pretend aspiration risk disappears.',
+        'heading_html' => '<i class="fas fa-scale-balanced"></i> Sedation decisions live at the intersection of urgency and aspiration risk',
+        'content_html' => 'Modern emergency sedation guidance does not treat fasting status as an automatic stop sign for urgent painful procedures, but it does require honest risk discussion and planning. Aspiration risk should be balanced against the urgency of reduction, drainage, repair, or imaging. The safest decision is the one that acknowledges the risk and builds a mitigation plan rather than ignoring the question.',
+        'pearl' => 'Fasting is a risk modifier, not the sole determinant of whether an emergency procedure can happen.',
+    ],
+    [
+        'nav_title' => 'Monitoring',
+        'title_html' => '<i class="fas fa-chart-line text-purple-100"></i> Monitoring Must Track Oxygenation, Ventilation, Perfusion, and Sedation Depth in Real Time',
+        'subtitle' => 'Capnography helps because ventilation usually changes before desaturation appears.',
+        'heading_html' => '<i class="fas fa-wave-square"></i> The best monitor is the one that gives the team time to intervene',
+        'content_html' => 'Pulse oximetry, ECG as indicated, blood pressure, respiratory pattern, mental status, and capnography all strengthen the safety net during procedural sedation. Capnography is especially valuable because it can detect hypoventilation or apnea before oxygen saturation falls, giving the team a chance to intervene earlier.',
+        'flashcards' => [[
+            'tone' => 'success',
+            'front_eyebrow' => 'Monitoring pearl',
+            'front_title' => 'Why is capnography so useful during procedural sedation?',
+            'front_body' => 'Name the reason before you flip.',
+            'back_eyebrow' => 'Answer',
+            'back_title' => 'Ventilation changes appear before desaturation',
+            'back_body' => 'Capnography can reveal hypoventilation or apnea earlier than pulse oximetry alone.',
+        ]],
+        'pearl' => 'Sedation deterioration often shows up in the waveform before it shows up in the pulse oximeter.',
+    ],
+    [
+        'nav_title' => 'Drug Selection',
+        'title_html' => '<i class="fas fa-vials text-rose-100"></i> Drug Selection Should Follow the Physiology, the Procedure, and the Recovery Goal',
+        'subtitle' => 'Ketamine, propofol, etomidate, and combinations each have different strengths and liabilities.',
+        'heading_html' => '<i class="fas fa-pills"></i> Choose the drug for this patient and this procedure, not for habit alone',
+        'content_html' => 'Ketamine is useful when preserving respiratory drive and supporting painful procedures matter. Propofol offers fast on and fast off but can drop pressure and ventilation. Etomidate may help when hemodynamic instability is a concern. Opioid plus benzodiazepine combinations require special respect because dose stacking can deepen sedation and worsen ventilation.',
+        'extra_html' => <<<'HTML'
+<div class="grid-3 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Ketamine</h3>
+        <p style="margin: 0;">Analgesic and dissociative strengths, but still watch laryngospasm, emesis, and recovery behavior.</p>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Propofol</h3>
+        <p style="margin: 0;">Great for fast recovery, but apnea and hypotension deserve anticipation.</p>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Etomidate / Combinations</h3>
+        <p style="margin: 0;">Choose thoughtfully when stability, duration, and airway reserve are concerns.</p>
+    </div>
+</div>
+<div class="psx-lab mt-6" data-psx-agent-root>
+    <div class="psx-lab__intro">
+        <span class="psx-lab__eyebrow">Restore the old agent-selection teaching</span>
+        <h3>Pick the physiology that matters most</h3>
+        <p>The right sedative is the one that protects the problem you are most worried about in this patient.</p>
+    </div>
+    <div class="psx-chip-grid">
+        <button type="button" class="psx-chip is-active" data-key="ketamine">
+            <span class="psx-chip__title">Painful procedure</span>
+            <span class="psx-chip__meta">Want analgesia and dissociation</span>
+        </button>
+        <button type="button" class="psx-chip" data-key="propofol">
+            <span class="psx-chip__title">Fast on / fast off</span>
+            <span class="psx-chip__meta">Can tolerate apnea and hypotension risk</span>
+        </button>
+        <button type="button" class="psx-chip" data-key="etomidate">
+            <span class="psx-chip__title">Hemodynamic fragility</span>
+            <span class="psx-chip__meta">Blood pressure reserve is limited</span>
+        </button>
+        <button type="button" class="psx-chip" data-key="combo">
+            <span class="psx-chip__title">Mixed sedative plan</span>
+            <span class="psx-chip__meta">Respect stacking and synergy</span>
+        </button>
+    </div>
+    <div class="psx-panel">
+        <div class="psx-panel__eyebrow" data-role="eyebrow"></div>
+        <h3 data-role="title"></h3>
+        <p data-role="body"></p>
+        <div class="psx-panel__grid">
+            <div class="psx-panel__fact">
+                <span data-role="risk_label"></span>
+                <p data-role="risk"></p>
+            </div>
+            <div class="psx-panel__fact">
+                <span data-role="move_label"></span>
+                <p data-role="move"></p>
+            </div>
+        </div>
+    </div>
+</div>
+HTML,
+        'pearl' => 'The “best sedative” changes with the patient in front of you.',
+    ],
+    [
+        'nav_title' => 'Ketamine and Propofol',
+        'title_html' => '<i class="fas fa-shield-heart text-indigo-100"></i> Ketamine and Propofol Each Solve Different Problems in the ED',
+        'subtitle' => 'Their strengths are different enough that the wrong habit can create the wrong complication.',
+        'heading_html' => '<i class="fas fa-stethoscope"></i> Match the drug to the risk you are most trying to avoid',
+        'content_html' => 'Ketamine may be especially helpful when pain control and airway reflex preservation matter, though it does not eliminate airway vigilance. Propofol may be a good fit when rapid offset is valuable and the team can handle apnea or hypotension. “Ketofol” may reduce some extremes of each drug in selected settings, but it is not a substitute for monitoring and dose discipline.',
+        'pearl' => 'No sedation drug removes the need for airway rescue planning.',
+    ],
+    [
+        'nav_title' => 'Adverse Event Rescue',
+        'title_html' => '<i class="fas fa-triangle-exclamation text-red-100"></i> Hypoxia, Apnea, Hypotension, and Laryngospasm Need a Pre-Planned Rescue Sequence',
+        'subtitle' => 'The room should know the first rescue steps before the event happens.',
+        'heading_html' => '<i class="fas fa-life-ring"></i> Rescue is faster when it is scripted',
+        'content_html' => 'Most sedation complications are managed with early recognition, airway repositioning, jaw thrust, stimulation, bag-mask ventilation, oxygen escalation, suction, pressure support, and drug-specific reversal when appropriate. Hypotension needs fluid or vasopressor thinking based on the cause. Laryngospasm and apnea require immediate airway focus rather than diagnostic debate.',
+        'extra_html' => <<<'HTML'
+<div class="card mt-6" style="border-left: 4px solid var(--danger);">
+    <h3 style="font-weight: 700; margin-bottom: 1rem;"><i class="fas fa-person-circle-exclamation"></i> Rescue sequence habits</h3>
+    <ul class="space-y-2">
+        <li>Stop further sedative dosing</li>
+        <li>Reposition airway and apply jaw thrust</li>
+        <li>Use bag-mask ventilation early when needed</li>
+        <li>Escalate rapidly if oxygenation or ventilation does not recover</li>
+    </ul>
+</div>
+HTML,
+        'micro_check' => [
+            'tone' => 'danger',
+            'eyebrow' => 'Rescue sequence',
+            'title' => 'Quick Sedation Rescue Decision',
+            'prompt' => 'A sedated patient becomes apneic with falling chest motion. What is the most important immediate priority?',
+            'options' => [
+                'A' => 'Continue the procedure quickly',
+                'B' => 'Airway repositioning and ventilation support',
+                'C' => 'Wait for the oxygen saturation to fall further',
+                'D' => 'Start discharge paperwork',
+            ],
+            'answer' => 'B',
+            'explanation' => 'Sedation rescue begins with airway and ventilation support, not delayed response.',
+            'success_message' => 'Correct. Rescue the airway and ventilation first.',
+            'failure_message' => 'The right answer is airway and ventilation support now.',
+        ],
+        'pearl' => 'Sedation complications are usually survivable when the first rescue steps happen immediately.',
+    ],
+    [
+        'nav_title' => 'Recovery and Discharge',
+        'title_html' => '<i class="fas fa-door-open text-green-100"></i> Recovery and Discharge Need Function, Stability, and Reliable Supervision',
+        'subtitle' => 'Waking up is not the same as being discharge-ready.',
+        'heading_html' => '<i class="fas fa-house-medical"></i> The patient should leave only when the sedation risk has truly drifted back down',
+        'content_html' => 'Discharge after procedural sedation should require adequate mental status recovery, airway stability, hemodynamic stability, pain or procedure control, and reliable post-procedure supervision when needed. The team should document the sedative used, adverse events, recovery course, and discharge instructions rather than treating the case as “done” the moment the procedure is over.',
+        'pearl' => 'The safe end of sedation is documented recovery, not simply the end of the procedure.',
+    ],
+];
 
-// Set the content type to HTML
-header('Content-Type: text/html; charset=utf-8');
+$quizData = [
+    [
+        'q' => 'What is the most important procedural sedation principle?',
+        'opts' => [
+            'A' => 'The chosen drug guarantees the intended depth',
+            'B' => 'The team must be able to rescue a patient who becomes more deeply sedated than intended',
+            'C' => 'Monitoring is optional for short procedures',
+            'D' => 'Fasting status is the only decision factor',
+        ],
+        'ans' => 'B',
+        'exp' => 'Sedation safety centers on rescue capability because patients can drift deeper than intended.',
+    ],
+    [
+        'q' => 'Which monitoring tool is especially useful because ventilation changes often appear before desaturation?',
+        'opts' => [
+            'A' => 'Capnography',
+            'B' => 'Temperature strip only',
+            'C' => 'Urine dipstick',
+            'D' => 'Skin marker',
+        ],
+        'ans' => 'A',
+        'exp' => 'Capnography can reveal hypoventilation or apnea earlier than pulse oximetry alone.',
+    ],
+    [
+        'q' => 'Which pre-sedation finding should most strongly modify the rescue plan?',
+        'opts' => [
+            'A' => 'Predicted difficult mask ventilation',
+            'B' => 'A patient asking many questions',
+            'C' => 'A short procedure',
+            'D' => 'A fully normal airway and physiology',
+        ],
+        'ans' => 'A',
+        'exp' => 'Predicted difficult mask ventilation changes staffing, equipment, and rescue thinking before sedation starts.',
+    ],
+    [
+        'q' => 'What is the immediate priority when a sedated patient becomes apneic?',
+        'opts' => [
+            'A' => 'Continue the procedure',
+            'B' => 'Airway repositioning and ventilation support',
+            'C' => 'Delay action until saturations worsen',
+            'D' => 'Ignore the capnography change',
+        ],
+        'ans' => 'B',
+        'exp' => 'Sedation rescue starts with airway and ventilation support.',
+    ],
+    [
+        'q' => 'Which statement about discharge after procedural sedation is best?',
+        'opts' => [
+            'A' => 'The procedure finishing is enough',
+            'B' => 'Recovery requires stable airway, circulation, mental status, and appropriate supervision',
+            'C' => 'Documentation is optional',
+            'D' => 'Monitoring can stop as soon as the first eye opening occurs',
+        ],
+        'ans' => 'B',
+        'exp' => 'Safe discharge depends on documented recovery, not only the procedure being complete.',
+    ],
+];
 
-// Add security headers
-header('X-Frame-Options: DENY');
-header('X-Content-Type-Options: nosniff');
-header('X-XSS-Protection: 1; mode=block');
-header('Referrer-Policy: no-referrer');
+$courseConfig = [
+    'title' => 'Procedural Sedation in the Emergency Department',
+    'subtitle' => 'Rescue Readiness, Airway Risk, Monitoring, Drug Choice, Adverse Events, and Recovery',
+    'author' => 'AAliMD',
+    'year' => '2026',
+    'theme' => 'theme-procedural-sedation.css',
+    'estimated_minutes' => 22,
+    'inline_style' => <<<'CSS'
+.psx-lab {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+}
 
-$cspNonce = base64_encode(random_bytes(16));
-$cspHeader = "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; script-src 'self' 'nonce-{$cspNonce}'; object-src 'none'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self'";
-header('Content-Security-Policy: ' . $cspHeader);
+.psx-lab__intro {
+    padding: 1rem 1.1rem;
+    border-radius: 1.15rem;
+    border: 1px solid rgba(14, 165, 233, 0.18);
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.08), rgba(129, 140, 248, 0.12));
+}
 
+.psx-lab__eyebrow,
+.psx-panel__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 0.5rem;
+}
 
-// Course configuration
-$courseTitle = 'Procedural Sedation & Analgesia';
-$courseSubtitle = 'Clinical Excellence in Emergency Practice';
-$courseId = (int) ($course_id ?? 0);
-$authorName = 'AAliMD';
-$courseYear = '2026';
-?>
-<!DOCTYPE html>
-<html lang="en">
+.psx-lab__intro h3,
+.psx-panel h3 {
+    margin: 0 0 0.45rem;
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--text-main);
+}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo htmlspecialchars($courseTitle); ?></title>
-    <!-- Font Awesome 6.5.1 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../../css/tailwind.min.css">
-    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/script.js?v=2.4"></script>
-    <style>
-        :root {
-            --primary: #2563eb;
-            --primary-light: #60a5fa;
-            --primary-dark: #1e40af;
-            --secondary: #4f46e5;
-            --accent: #8b5cf6;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --danger: #ef4444;
-            --light: #f8fafc;
-            --dark: #0f172a;
-            --glass: rgba(255, 255, 255, 0.9);
-            --course-id:
-                <?php echo $courseId; ?>
-            ;
+.psx-lab__intro p,
+.psx-panel p {
+    margin: 0;
+    color: var(--text-muted);
+    line-height: 1.6;
+}
+
+.psx-chip-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 0.85rem;
+}
+
+.psx-chip {
+    appearance: none;
+    border: 1px solid rgba(99, 102, 241, 0.18);
+    border-radius: 1.05rem;
+    padding: 0.95rem 1rem;
+    text-align: left;
+    cursor: pointer;
+    color: var(--text-main);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(244, 247, 255, 0.96));
+    box-shadow: 0 18px 34px rgba(15, 23, 42, 0.06);
+    transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.psx-chip:hover,
+.psx-chip:focus-visible {
+    transform: translateY(-1px);
+    border-color: rgba(79, 70, 229, 0.44);
+    box-shadow: 0 20px 36px rgba(79, 70, 229, 0.15);
+    outline: none;
+}
+
+.psx-chip.is-active {
+    border-color: rgba(79, 70, 229, 0.76);
+    background: linear-gradient(180deg, rgba(99, 102, 241, 0.16), rgba(129, 140, 248, 0.09));
+    box-shadow: 0 22px 40px rgba(79, 70, 229, 0.18);
+}
+
+.psx-chip__title {
+    display: block;
+    font-size: 0.98rem;
+    font-weight: 800;
+    margin-bottom: 0.35rem;
+}
+
+.psx-chip__meta {
+    display: block;
+    font-size: 0.83rem;
+    color: var(--text-muted);
+}
+
+.psx-panel {
+    border-radius: 1.15rem;
+    border: 1px solid rgba(99, 102, 241, 0.18);
+    background: linear-gradient(160deg, rgba(248, 250, 252, 0.98), rgba(236, 242, 255, 0.98));
+    padding: 1.1rem 1.15rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 18px 34px rgba(15, 23, 42, 0.05);
+}
+
+.psx-panel__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.8rem;
+    margin-top: 1rem;
+}
+
+.psx-panel__fact {
+    padding: 0.9rem 0.95rem;
+    border-radius: 0.95rem;
+    background: rgba(255, 255, 255, 0.76);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.psx-panel__fact span {
+    display: block;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 800;
+    color: var(--text-muted);
+    margin-bottom: 0.45rem;
+}
+
+.dark-mode .psx-lab__intro,
+.dark-mode .psx-panel,
+.dark-mode .psx-chip,
+.dark-mode .psx-panel__fact {
+    color: var(--text-main);
+}
+
+.dark-mode .psx-lab__intro {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(99, 102, 241, 0.18));
+    border-color: rgba(96, 165, 250, 0.22);
+}
+
+.dark-mode .psx-chip {
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.92));
+}
+
+.dark-mode .psx-panel {
+    background: linear-gradient(160deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.96));
+}
+
+.dark-mode .psx-panel__fact {
+    background: rgba(15, 23, 42, 0.66);
+}
+CSS,
+    'inline_script' => <<<'JS'
+(() => {
+    const asaData = {
+        asa12: {
+            eyebrow: 'ASA risk',
+            title: 'ASA I-II',
+            body: 'Healthy patients and those with mild stable disease are the most forgiving ED sedation candidates when the airway and procedure are otherwise straightforward.',
+            riskLabel: 'What changes',
+            risk: 'The baseline cardiopulmonary reserve is usually favorable, so the main risk comes from the drug, airway, and team setup.',
+            moveLabel: 'Best first move',
+            move: 'Proceed with standard monitoring and rescue preparation, but do not let familiarity make you sloppy.'
+        },
+        asa3: {
+            eyebrow: 'ASA risk',
+            title: 'ASA III',
+            body: 'Severe systemic disease raises the odds that a routine sedative dose becomes a hemodynamic or ventilatory event.',
+            riskLabel: 'What changes',
+            risk: 'Heart failure, COPD, OSA, or major metabolic disease narrows the safety margin and makes stacking doses more dangerous.',
+            moveLabel: 'Best first move',
+            move: 'Slow the plan down, assign a dedicated airway watcher, and decide early whether a different drug or higher-acuity setting is wiser.'
+        },
+        asa45: {
+            eyebrow: 'ASA risk',
+            title: 'ASA IV-V',
+            body: 'This physiology is already unstable enough that ED procedural sedation can become an airway or shock problem very quickly.',
+            riskLabel: 'What changes',
+            risk: 'The procedure may still need to happen, but the tolerance for apnea, vasodilation, or aspiration is much lower.',
+            moveLabel: 'Best first move',
+            move: 'Escalate planning early: senior airway help, full rescue equipment, and an honest discussion about whether the OR, ICU, or different technique is safer.'
+        },
+        asae: {
+            eyebrow: 'ASA modifier',
+            title: 'Emergency modifier',
+            body: 'The “E” does not lower risk. It only explains why the team may accept risk because the painful or dangerous condition cannot wait.',
+            riskLabel: 'What changes',
+            risk: 'Urgency may justify sedation despite fasting or comorbidity, but it does not erase aspiration, airway, or hemodynamic concerns.',
+            moveLabel: 'Best first move',
+            move: 'Say the tradeoff out loud: why the procedure is urgent, which risks you are accepting, and how the team will mitigate them.'
         }
+    };
 
-        .dark-mode {
-            --light: #0f172a;
-            --dark: #f8fafc;
-            --glass: rgba(30, 41, 59, 0.9);
+    const airwayData = {
+        mallampati: {
+            eyebrow: 'Airway risk',
+            title: 'Mallampati III-IV',
+            body: 'Limited oropharyngeal view does not automatically forbid ED sedation, but it should raise concern for obstruction, difficult rescue, and limited room for complacency.',
+            riskLabel: 'What changes',
+            risk: 'If the patient drifts deeper, mask ventilation and rescue positioning may be harder than expected.',
+            moveLabel: 'Best first move',
+            move: 'Keep suction, BVM, oral/nasal airways, and escalation tools open and close. If multiple red flags cluster, get extra help before dosing.'
+        },
+        osa: {
+            eyebrow: 'Airway risk',
+            title: 'OSA / obesity',
+            body: 'These patients can lose upper-airway tone quickly and may desaturate later than their ventilation fails.',
+            riskLabel: 'What changes',
+            risk: 'Mask seal, jaw-thrust dependence, and hypoventilation risk all go up when sedation deepens.',
+            moveLabel: 'Best first move',
+            move: 'Pre-position well, keep capnography visible, and be ready to support ventilation early rather than waiting for the sat to drift.'
+        },
+        trauma: {
+            eyebrow: 'Airway risk',
+            title: 'Trauma / blood / secretions',
+            body: 'Facial trauma, oral bleeding, vomiting, or heavy secretions can turn a modest sedation problem into a suction-and-oxygenation emergency.',
+            riskLabel: 'What changes',
+            risk: 'Bag-mask effectiveness and visualization worsen when the airway is contaminated.',
+            moveLabel: 'Best first move',
+            move: 'Set up suction first, plan who owns airway contamination, and know when you would stop the procedure and convert to full airway control.'
+        },
+        plan: {
+            eyebrow: 'Rescue sequence',
+            title: 'Know the next three steps before dosing',
+            body: 'The team should not invent the rescue algorithm after apnea begins. Everyone should know the immediate airway sequence.',
+            riskLabel: 'What changes',
+            risk: 'Confusion costs seconds, and most sedation harm lives in those first rescue seconds.',
+            moveLabel: 'Best first move',
+            move: 'Name the sequence now: stop dosing, reposition, jaw thrust, BVM, suction, call for escalation if recovery is not immediate.'
         }
+    };
 
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--light);
-            color: var(--dark);
-            margin: 0;
-            padding: 0;
-            overflow-x: hidden;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    const agentData = {
+        ketamine: {
+            eyebrow: 'Agent fit',
+            title: 'Ketamine',
+            body: 'Ketamine is especially useful when the procedure is painful and you want dissociation plus analgesia with less hemodynamic collapse than propofol.',
+            riskLabel: 'Best fit',
+            risk: 'Fracture reduction, abscess drainage, and painful ED procedures when maintaining respiratory drive matters.',
+            moveLabel: 'Watch for',
+            move: 'Laryngospasm, emesis, and recovery agitation still require real monitoring and rescue planning.'
+        },
+        propofol: {
+            eyebrow: 'Agent fit',
+            title: 'Propofol',
+            body: 'Propofol is attractive when you want rapid onset and rapid recovery, but only if the team can absorb apnea and blood-pressure drops safely.',
+            riskLabel: 'Best fit',
+            risk: 'Short procedures or imaging-type goals when fast recovery matters and the patient has physiologic reserve.',
+            moveLabel: 'Watch for',
+            move: 'Apnea and hypotension. Push it gently and expect to rescue ventilation faster than your monitor alarms.'
+        },
+        etomidate: {
+            eyebrow: 'Agent fit',
+            title: 'Etomidate',
+            body: 'Etomidate earns its keep when blood-pressure reserve is poor and a brief hypnotic effect is enough for the procedure.',
+            riskLabel: 'Best fit',
+            risk: 'Cardioversion or unstable physiology where hypotension is the complication you most want to avoid.',
+            moveLabel: 'Watch for',
+            move: 'Myoclonus and the fact that etomidate gives hypnosis, not analgesia. Painful procedures may still need another plan.'
+        },
+        combo: {
+            eyebrow: 'Combination risk',
+            title: 'Opioid plus benzodiazepine / ketofol',
+            body: 'Combinations can be elegant or dangerous. Synergy is real, and so is dose stacking.',
+            riskLabel: 'Best fit',
+            risk: 'Selected patients where you intentionally want balanced effects, not when you are improvising around poor planning.',
+            moveLabel: 'Watch for',
+            move: 'Respect the “one plus one equals three” problem: mixed sedatives often deepen ventilation failure faster than teams expect.'
         }
+    };
 
-        /* Slide System */
-        .slide {
-            min-height: 100vh;
-            width: 100%;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 2.5rem 1rem;
-            position: relative;
-        }
+    function bindSedationLab(selector, data) {
+        document.querySelectorAll(selector).forEach((root) => {
+            const chips = Array.from(root.querySelectorAll('.psx-chip'));
+            const nodes = {
+                eyebrow: root.querySelector('[data-role="eyebrow"]'),
+                title: root.querySelector('[data-role="title"]'),
+                body: root.querySelector('[data-role="body"]'),
+                riskLabel: root.querySelector('[data-role="risk_label"]'),
+                risk: root.querySelector('[data-role="risk"]'),
+                moveLabel: root.querySelector('[data-role="move_label"]'),
+                move: root.querySelector('[data-role="move"]')
+            };
 
-        .slide.active {
-            display: flex;
-            animation: slideIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateY(30px) scale(0.98);
+            function render(key) {
+                const item = data[key];
+                if (!item) return;
+                chips.forEach((chip) => chip.classList.toggle('is-active', chip.dataset.key === key));
+                nodes.eyebrow.textContent = item.eyebrow;
+                nodes.title.textContent = item.title;
+                nodes.body.textContent = item.body;
+                nodes.riskLabel.textContent = item.riskLabel;
+                nodes.risk.textContent = item.risk;
+                nodes.moveLabel.textContent = item.moveLabel;
+                nodes.move.textContent = item.move;
             }
 
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
+            chips.forEach((chip) => {
+                chip.addEventListener('click', () => render(chip.dataset.key));
+            });
+
+            if (chips[0]) {
+                render(chips[0].dataset.key);
             }
-        }
-
-        .container {
-            max-width: 1150px;
-            width: 100%;
-            background: var(--glass);
-            backdrop-filter: blur(12px);
-            border-radius: 24px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-            overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            display: flex;
-            flex-direction: column;
-            min-height: 80vh;
-            margin: auto;
-        }
-
-        .dark-mode .container {
-            border-color: rgba(255, 255, 255, 0.05);
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-        }
-
-        .header {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            color: white;
-            padding: 4rem 2rem;
-            text-align: center;
-            position: relative;
-        }
-
-        .header h1 {
-            font-size: clamp(2rem, 5vw, 3.2rem);
-            font-weight: 800;
-            letter-spacing: -0.025em;
-            margin-bottom: 0.75rem;
-        }
-
-        .header p {
-            font-size: 1.25rem;
-            opacity: 0.9;
-            font-weight: 500;
-            font-style: italic;
-        }
-
-        .content {
-            padding: 4rem;
-            flex-grow: 1;
-        }
-
-        .section-title {
-            color: var(--primary);
-            font-size: 2rem;
-            font-weight: 700;
-            margin-bottom: 2rem;
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .section-title::after {
-            content: '';
-            flex: 1;
-            height: 2px;
-            background: linear-gradient(to right, var(--primary-light), transparent);
-        }
-
-        .grid-2 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
-        }
-
-        .grid-3 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 2rem;
-        }
-
-        .card {
-            background: white;
-            padding: 2.5rem;
-            border-radius: 20px;
-            border: 1px solid #e2e8f0;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .dark-mode .card {
-            background: #1e293b;
-            border-color: #334155;
-        }
-
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.05);
-        }
-
-        .icon-card {
-            background: white;
-            padding: 2.5rem;
-            border-radius: 20px;
-            border: 1px solid #e2e8f0;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            cursor: pointer;
-            position: relative;
-            overflow: hidden;
-            text-align: center;
-        }
-
-        .dark-mode .icon-card {
-            background: #1e293b;
-            border-color: #334155;
-        }
-
-        .icon-card:hover {
-            transform: translateY(-10px);
-            border-color: var(--primary);
-            box-shadow: 0 20px 40px -10px rgba(37, 99, 235, 0.2);
-        }
-
-        .icon-card i {
-            font-size: 3rem;
-            background: linear-gradient(135deg, var(--primary), var(--accent));
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 1.5rem;
-        }
-
-        .highlight-box {
-            background: #f8fafc;
-            border-radius: 12px;
-            padding: 1.5rem;
-            margin: 1.5rem 0;
-            border-left: 5px solid var(--primary);
-        }
-
-        .dark-mode .highlight-box {
-            background: #1e293b;
-            border-color: var(--primary-light);
-        }
-
-        .highlight-box.warning {
-            border-left-color: var(--warning);
-            background: #fffbeb;
-        }
-
-        .dark-mode .highlight-box.warning {
-            background: rgba(245, 158, 11, 0.1);
-        }
-
-        .highlight-box.danger {
-            border-left-color: var(--danger);
-            background: #fef2f2;
-        }
-
-        .dark-mode .highlight-box.danger {
-            background: rgba(239, 68, 68, 0.1);
-        }
-
-        .highlight-box.success {
-            border-left-color: var(--success);
-            background: #f0fdf4;
-        }
-
-        .dark-mode .highlight-box.success {
-            background: rgba(16, 185, 129, 0.1);
-        }
-
-        .nav-buttons {
-            display: flex;
-            justify-content: space-between;
-            padding: 2rem 4rem;
-            background: rgba(0, 0, 0, 0.02);
-            border-top: 1px solid rgba(0, 0, 0, 0.05);
-        }
-
-        .btn {
-            padding: 1rem 2.5rem;
-            border-radius: 14px;
-            font-weight: 700;
-            font-size: 1.1rem;
-            transition: all 0.3s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.75rem;
-            border: none;
-            cursor: pointer;
-            background: var(--primary);
-            color: white;
-        }
-
-        .btn:hover {
-            background: var(--primary-dark);
-            transform: scale(1.05);
-            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
-        }
-
-        .btn-secondary {
-            background: #64748b;
-        }
-
-        .progress-bar {
-            height: 8px;
-            background: rgba(0, 0, 0, 0.05);
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            z-index: 6000;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(to right, var(--primary), var(--accent));
-            width: 0%;
-            transition: width 0.5s ease;
-        }
-
-        /* Quiz */
-        .quiz-option {
-            background: #f1f5f9;
-            border: 2px solid transparent;
-            padding: 1.5rem;
-            margin: 1rem 0;
-            border-radius: 16px;
-            font-weight: 600;
-            transition: all 0.2s ease;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .dark-mode .quiz-option {
-            background: #334155;
-            border-color: #475569;
-        }
-
-        .quiz-option:hover {
-            border-color: var(--primary);
-            background: #e2e8f0;
-        }
-
-        .quiz-option.correct {
-            background: #10b981 !important;
-            color: white !important;
-        }
-
-        .quiz-option.incorrect {
-            background: #ef4444 !important;
-            color: white !important;
-        }
-
-        .option-letter {
-            width: 32px;
-            height: 32px;
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            flex-shrink: 0;
-        }
-    </style>
-
-    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/course_event_runtime.js?v=2" defer></script>
-</head>
-
-<body>
-    <div class="progress-bar">
-        <div class="progress-fill"></div>
-    </div>
-
-    <!-- Slide 1: Welcome -->
-    <div class="slide active" id="slide1">
-        <div class="container">
-            <div class="header">
-                <h1 class="animate-bounce"><i class="fas fa-syringe"></i> <?php echo htmlspecialchars($courseTitle); ?>
-                </h1>
-                <p><?php echo htmlspecialchars($courseSubtitle); ?></p>
-            </div>
-            <div class="content">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-                    <div>
-                        <h2 class="section-title">Mastering Sedation</h2>
-                        <p class="text-xl leading-relaxed text-gray-600 dark:text-gray-300">
-                            Effective procedural sedation is an art form that balances patient comfort with clinical
-                            safety.
-                            This course provides the essential toolkit for emergency and acute care practitioners.
-                        </p>
-                        <div class="mt-8 flex gap-4">
-                            <button class="btn" data-on-click="nextSlide()">Begin Training <i
-                                    class="fas fa-arrow-right"></i></button>
-                        </div>
-                    </div>
-                    <div class="icon-grid" style="margin: 0;">
-                        <div class="icon-card">
-                            <i class="fas fa-shield-halved"></i>
-                            <h3 class="text-xl font-bold">Safety First</h3>
-                            <p class="text-sm">Risk stratification & Prep</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 2: Objectives -->
-    <div class="slide" id="slide2">
-        <div class="container">
-            <div class="header">
-                <h1>Educational Objectives</h1>
-                <p>Learning Milestones</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Course Goals</h2>
-                <div class="grid-2">
-                    <div class="icon-card">
-                        <i class="fas fa-user-check"></i>
-                        <h3 class="font-bold text-xl mb-3">Risk Assessment</h3>
-                        <p class="text-sm text-gray-600">Master ASA and Mallampati stratification.</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-flask-vial"></i>
-                        <h3 class="font-bold text-xl mb-3">Pharmacology</h3>
-                        <p class="text-sm text-gray-600">Select the right agent for the right patient.</p>
-                    </div>
-                </div>
-                <div class="highlight-box mt-8">
-                    <p class="font-bold text-center"><i class="fas fa-award text-blue-500 mr-2"></i> Elevate your
-                        practice with evidence-based sedation strategies.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Continue <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 3: Definitions -->
-    <div class="slide" id="slide3">
-        <div class="container">
-            <div class="header">
-                <h1>Foundations: Definitions</h1>
-                <p>PSA vs. General Anesthesia</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Clarifying Key Terms</h2>
-                <div class="grid-2">
-                    <div class="icon-card">
-                        <i class="fas fa-book-medical"></i>
-                        <h3 class="font-bold text-xl mb-3">PSA Definition</h3>
-                        <p class="text-sm">A technique using sedatives to tolerate unpleasant procedures while
-                            maintaining cardiorespiratory function.</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-brain-circuit"></i>
-                        <h3 class="font-bold text-xl mb-3">Dissociative Sedation</h3>
-                        <p class="text-sm">A "trance-like" state (Ketamine) where the patient is detached from their
-                            environment without losing airway reflexes.</p>
-                    </div>
-                </div>
-                <div class="highlight-box success mt-8">
-                    <p class="font-bold"><i class="fas fa-check-double mr-2"></i> Goal: Analgesia & anxiolysis while
-                        preserving airway reflexes.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Continue <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 4: Continuum of Sedation -->
-    <div class="slide" id="slide4">
-        <div class="container">
-            <div class="header">
-                <h1>Continuum of Sedation</h1>
-                <p>ASA Physical Status Classification</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">The Four Stages</h2>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left bg-gray-50 rounded-lg">
-                        <thead class="bg-primary text-white">
-                            <tr>
-                                <th class="p-4">Level</th>
-                                <th class="p-4">Responsive</th>
-                                <th class="p-4">Airway</th>
-                                <th class="p-4">Ventilation</th>
-                            </tr>
-                        </thead>
-                        <tbody class="text-sm">
-                            <tr class="border-b">
-                                <td class="p-4 font-bold">Minimal (Anxiolysis)</td>
-                                <td class="p-4">Normal to voice</td>
-                                <td class="p-4">Unaffected</td>
-                                <td class="p-4">Unaffected</td>
-                            </tr>
-                            <tr class="border-b bg-white">
-                                <td class="p-4 font-bold">Moderate (Conscious)</td>
-                                <td class="p-4">Purposeful to touch</td>
-                                <td class="p-4">No intervention</td>
-                                <td class="p-4">Adequate</td>
-                            </tr>
-                            <tr class="border-b">
-                                <td class="p-4 font-bold text-warning">Deep Sedation</td>
-                                <td class="p-4">Purposeful to pain</td>
-                                <td class="p-4">May need help</td>
-                                <td class="p-4">May be impaired</td>
-                            </tr>
-                            <tr class="bg-red-50">
-                                <td class="p-4 font-bold text-danger">General Anesthesia</td>
-                                <td class="p-4">Unarousable</td>
-                                <td class="p-4">Frequent interventions</td>
-                                <td class="p-4">Frequently inadequate</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            <div class="nav-buttons">
-                <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                <button class="btn btn-primary" data-on-click="nextSlide()">Continue</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 5: Pre-Sedation Evaluation -->
-    <div class="slide" id="slide5">
-        <div class="container">
-            <div class="header">
-                <h1>Pre-Sedation Evaluation</h1>
-                <p>History & Physical (H&P) Essentials</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Patient Assessment</h2>
-                <div class="grid-2">
-                    <div class="icon-card">
-                        <i class="fas fa-list-check"></i>
-                        <h4 class="font-bold mb-3">AMPLE History</h4>
-                        <ul class="text-xs text-left space-y-2">
-                            <li>• <b>A:</b> Allergies</li>
-                            <li>• <b>M:</b> Medications (sedatives/opiates)</li>
-                            <li>• <b>P:</b> Past medical history (OSA, COPD)</li>
-                            <li>• <b>L:</b> Last oral intake (NPO)</li>
-                            <li>• <b>E:</b> Events leading to procedure</li>
-                        </ul>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-stethoscope"></i>
-                        <h4 class="font-bold mb-3">Focused Physical</h4>
-                        <ul class="text-xs text-left space-y-2">
-                            <li>• Baseline Vitals & SpO2</li>
-                            <li>• Heart and Lung auscultation</li>
-                            <li>• <b>Airway Assessment:</b> LEMON rule</li>
-                            <li>• Baseline Mental Status</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="nav-buttons mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Risk Strat <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 6: Risk Stratification - ASA -->
-    <div class="slide" id="slide6">
-        <div class="container">
-            <div class="header">
-                <h1>Risk Stratification</h1>
-                <p>ASA Physical Status Classification</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">ASA Classification System</h2>
-                <div class="grid-2">
-                    <div class="card bg-green-50 border-green-200">
-                        <h4 class="font-bold">ASA I & II</h4>
-                        <p class="text-sm text-gray-700 mt-1">Healthy or mild systemic disease. Safest for ED sedation.
-                        </p>
-                    </div>
-                    <div class="card bg-yellow-50 border-yellow-200">
-                        <h4 class="font-bold">ASA III</h4>
-                        <p class="text-sm text-gray-700 mt-1">Severe systemic disease. Risk significantly increases.
-                            Careful evaluation needed.</p>
-                    </div>
-                    <div class="card bg-red-50 border-red-200 col-span-2 mt-4">
-                        <h4 class="font-bold">ASA IV & V</h4>
-                        <p class="text-sm text-gray-700 mt-1">Life-threatening disease or moribund state. PSA is
-                            extremely high risk; consider alternate strategies or operating room context.</p>
-                    </div>
-                </div>
-                <div class="highlight-box warning mt-8">
-                    <p><b>Note:</b> Addition of "E" to any class indicates an Emergency procedure (e.g., ASA IIIE).</p>
-                </div>
-            </div>
-            <div class="nav-buttons">
-                <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                <button class="btn btn-primary" data-on-click="nextSlide()">Continue</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 7: Mallampati Score -->
-    <div class="slide" id="slide7">
-        <div class="container">
-            <div class="header">
-                <h1>Airway Assessment</h1>
-                <p>The Mallampati Classification</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Predicting Difficult Intubation/Ventilation</h2>
-                <center>
-                    <div class="grid-2 max-w-2xl">
-                        <div class="card text-center">
-                            <h3 class="font-bold text-2xl">Class I & II</h3>
-                            <p>Uvula visible. Generally simple to bag/intubate.</p>
-                        </div>
-                        <div class="card text-center border-orange-500">
-                            <h3 class="font-bold text-2xl text-orange-600">Class III & IV</h3>
-                            <p>Uvula partially or NOT visible. High risk for airway obstruction.</p>
-                        </div>
-                    </div>
-                </center>
-                <div class="highlight-box mt-8">
-                    <h4 class="font-bold mb-2">Remember: LEMON Mnemonic</h4>
-                    <p class="text-sm"><b>L</b>ook externally, <b>E</b>valuate 3-3-2 rule, <b>M</b>allampati,
-                        <b>O</b>bstruction, <b>N</b>eck mobility.
-                    </p>
-                </div>
-            </div>
-            <div class="nav-buttons">
-                <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                <button class="btn btn-primary" data-on-click="nextSlide()">Continue</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 8: Fasting Guidelines (NPO) -->
-    <div class="slide" id="slide8">
-        <div class="container">
-            <div class="header">
-                <h1>Fasting Guidelines</h1>
-                <p>NPO Status in the ED</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Risk of Aspiration vs. Procedure Urgency</h2>
-                <div class="card mb-6">
-                    <p class="text-lg">Modern ACEP guidelines state that <b>recent food intake is NOT a
-                            contraindication</b> to PSA, but it should be factored into the risk stratification.</p>
-                </div>
-                <div class="grid-2">
-                    <div class="icon-card"><i class="fas fa-glass-water"></i>
-                        <h4 class="font-bold">2 Hours</h4>
-                        <p>Clear liquids (Water, Juice no pulp)</p>
-                    </div>
-                    <div class="icon-card"><i class="fas fa-utensils"></i>
-                        <h4 class="font-bold">6 Hours</h4>
-                        <p>Light meal / Solids</p>
-                    </div>
-                </div>
-                <div class="highlight-box warning mt-8">
-                    <p>For emergence/critical procedures, do not delay PSA based solely on NPO status if the clinical
-                        benefits of sedation outweigh the aspiration risk.</p>
-                </div>
-                <div class="nav-buttons mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Preparation <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 9: Preparation - SOAP ME -->
-    <div class="slide" id="slide9">
-        <div class="container">
-            <div class="header">
-                <h1>Preparation Rituals</h1>
-                <p>The SOAP ME Mnemonic</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Standardized Setup</h2>
-                <div class="grid-2">
-                    <div class="space-y-3">
-                        <div class="card p-4 hover:shadow-md transition-shadow"><b>S - Suction:</b> Functional, under
-                            pillow</div>
-                        <div class="card p-4 hover:shadow-md transition-shadow"><b>O - Oxygen:</b> Mask, nasal cannula,
-                            BVM</div>
-                        <div class="card p-4 hover:shadow-md transition-shadow"><b>A - Airway:</b> OPA, NPA, LMA,
-                            ET-Tube</div>
-                    </div>
-                    <div class="space-y-3">
-                        <div class="card p-4 hover:shadow-md transition-shadow"><b>P - Pharmacy:</b> Sedative +
-                            Resuscitation meds</div>
-                        <div class="card p-4 hover:shadow-md transition-shadow"><b>M - Monitoring:</b> Pulse-ox, BP,
-                            EKG, CO2</div>
-                        <div class="card p-4 hover:shadow-md transition-shadow"><b>E - Equipment:</b> BVM, Laryngoscope,
-                            Monitor</div>
-                    </div>
-                </div>
-                <div class="nav-buttons mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Drug Selection <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 10: Pharmacology - Introduction -->
-    <div class="slide" id="slide10">
-        <div class="container">
-            <div class="header">
-                <h1>Pharmacology Toolbox</h1>
-                <p>Choosing the Right Agent</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">The Ideal Sedative</h2>
-                <div class="icon-grid">
-                    <div class="icon-card"><i class="fas fa-bolt"></i>
-                        <h4 class="font-bold">Onset</h4>
-                        <p class="text-xs">Rapid (&lt; 60s)</p>
-                    </div>
-                    <div class="icon-card"><i class="fas fa-hourglass-start"></i>
-                        <h4 class="font-bold">Duration</h4>
-                        <p class="text-xs">Short (10-15m)</p>
-                    </div>
-                    <div class="icon-card"><i class="fas fa-heart-circle-check"></i>
-                        <h4 class="font-bold">Stable</h4>
-                        <p class="text-xs">Hemodynamically neutral</p>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Ketamine <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 11: Agent Profile - Ketamine -->
-    <div class="slide" id="slide11">
-        <div class="container">
-            <div class="header">
-                <h1>The Specialist: Ketamine</h1>
-                <p>Dissociative Sedation King</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Mechanism: NMDA Antagonist</h2>
-                <div class="grid-2">
-                    <div class="icon-card">
-                        <i class="fas fa-syringe"></i>
-                        <h4 class="font-bold text-primary">Dosing (IV)</h4>
-                        <p class="text-3xl font-extrabold mb-1">1 - 1.5 mg/kg</p>
-                        <p class="text-xs text-gray-400">Onset: 60s | Duration: 15m</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-shield-heart"></i>
-                        <h4 class="font-bold text-success">Clinical Profile</h4>
-                        <ul class="text-xs text-left mt-2 space-y-1">
-                            <li>• Preserves Airway Reflexes</li>
-                            <li>• Spontaneous Ventilation</li>
-                            <li>• Hemodynamic stability (↑ BP)</li>
-                            <li>• Profound Analgesia</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box warning mt-8">
-                    <p class="text-sm"><b>Emergence:</b> Vivid dreams in 10-20% of adults. Manage with low-dose
-                        benzodiazepines if distressing.</p>
-                </div>
-                <div class="nav-buttons mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Propofol <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 12: Agent Profile - Propofol -->
-    <div class="slide" id="slide12">
-        <div class="container">
-            <div class="header">
-                <h1>The Fast Favorite: Propofol</h1>
-                <p>Ultra-Short Acting Hypnotic</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Mechanism: GABA Agonist</h2>
-                <div class="grid-2">
-                    <div class="icon-card">
-                        <i class="fas fa-clock-rotate-left"></i>
-                        <h4 class="font-bold text-primary">Dosing (IV)</h4>
-                        <p class="text-3xl font-extrabold mb-1">0.5 - 1 mg/kg</p>
-                        <p class="text-xs text-gray-400">Titrate 10-20mg every 60s</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-triangle-exclamation"></i>
-                        <h4 class="font-bold text-danger">High Maintenance</h4>
-                        <ul class="text-xs text-left mt-2 space-y-1">
-                            <li>• <b>Hypotension:</b> Vasodilator</li>
-                            <li>• <b>Apnea:</b> Respiratory depression</li>
-                            <li>• <b>No Analgesia:</b> Use for imaging/settings without pain</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box danger mt-8">
-                    <p class="text-sm"><b>Airway Warning:</b> Propofol has a narrow therapeutic window. Have BVM and
-                        Suction ready at the bedside.</p>
-                </div>
-                <div class="nav-buttons mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Etomidate <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 13: Agent Profile - Etomidate -->
-    <div class="slide" id="slide13">
-        <div class="container">
-            <div class="header">
-                <h1>The Stable Choice: Etomidate</h1>
-                <p>Hemodynamically Neutral Hypnotic</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Ideal for Unstable Patients</h2>
-                <div class="grid-2">
-                    <div class="icon-card">
-                        <i class="fas fa-heart-pulse"></i>
-                        <h4 class="font-bold">Dosing (IV)</h4>
-                        <p class="text-3xl font-extrabold">0.1 - 0.15 mg/kg</p>
-                        <p class="text-xs text-gray-400">Duration: 5-10m</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-star-of-life"></i>
-                        <h4 class="font-bold">Advantages</h4>
-                        <ul class="text-xs text-left mt-2 space-y-1">
-                            <li>• Zero Effect on Blood Pressure</li>
-                            <li>• No Histamine Release</li>
-                            <li>• Perfect for Cardioversions</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box warning mt-8">
-                    <p class="text-sm"><b>Myoclonus:</b> Brief muscle twitching occurs in 30%. Not a seizure, but warn
-                        the procedure team.</p>
-                </div>
-                <div class="nav-buttons mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Balanced Trio <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 14: Agent Profile - Midazolam/Fentanyl -->
-    <div class="slide" id="slide14">
-        <div class="container">
-            <div class="header">
-                <h1>Traditional Duo: Midaz & Fentanyl</h1>
-                <p>The "Balanced" Technique</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Synergistic Combination</h2>
-                <div class="grid-2">
-                    <div class="icon-card">
-                        <i class="fas fa-droplet text-red-500"></i>
-                        <h4 class="font-bold">Fentanyl (1 mcg/kg)</h4>
-                        <p class="text-xs text-left mt-2">• Rapid onset Analgesia<br>• Risk: Chest wall rigidity
-                            (rare)<br>• Profound respiratory depression</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-pills text-blue-500"></i>
-                        <h4 class="font-bold">Midazolam (0.02 mg/kg)</h4>
-                        <p class="text-xs text-left mt-2">• Amnesia & Anxiolysis<br>• Risk: Prolonged recovery<br>•
-                            Paradoxical agitation possible</p>
-                    </div>
-                </div>
-                <div class="highlight-box danger mt-8">
-                    <p class="text-sm"><b>The 1+1=3 Rule:</b> Combining benzodiazepines and opioids significantly
-                        increases the risk of respiratory depression compared to either drug alone.</p>
-                </div>
-                <div class="nav-buttons mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Ketofol <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 15: Agent Profile - Ketofol -->
-    <div class="slide" id="slide15">
-        <div class="container">
-            <div class="header">
-                <h1>The Hybrid: Ketofol</h1>
-                <p>Ketamine + Propofol Synergy</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Best of Both Worlds</h2>
-                <div class="card text-center mb-8">
-                    <p class="text-lg font-semibold">Combining <b>Ketamine</b> and <b>Propofol</b> to offset each
-                        other's side effects.</p>
-                </div>
-                <div class="icon-grid">
-                    <div class="icon-card"><i class="fas fa-arrow-up text-green-500"></i>
-                        <p class="text-xs">Ketamine keeps BP up</p>
-                    </div>
-                    <div class="icon-card"><i class="fas fa-arrow-down text-blue-500"></i>
-                        <p class="text-xs">Propofol reduces PONV</p>
-                    </div>
-                    <div class="icon-card"><i class="fas fa-face-smile text-amber-500"></i>
-                        <p class="text-xs">Smooth emergence</p>
-                    </div>
-                </div>
-                <div class="nav-buttons mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Monitoring <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 16: Monitoring -->
-    <div class="slide" id="slide16">
-        <div class="container">
-            <div class="header">
-                <h1>Vigilance Systems</h1>
-                <p>Monitoring Patient Safety</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Standard of Care</h2>
-                <div class="grid-2">
-                    <div class="icon-card">
-                        <i class="fas fa-heart-circle-check"></i>
-                        <h4 class="font-bold">Vital Signs</h4>
-                        <p class="text-xs">Q5 minute recording. Mandatory continuous pulse-oximetry.</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-user-doctor"></i>
-                        <h4 class="font-bold">Personnel</h4>
-                        <p class="text-xs">Dedicated person for airway monitoring only.</p>
-                    </div>
-                </div>
-                <div class="highlight-box success mt-8">
-                    <p class="text-sm"><b>Clinical Rule:</b> Watch the chest rise. Do not wait for the monitor to alarm.
-                    </p>
-                </div>
-                <div class="nav-buttons mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Capnography <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 17: Capnography (EtCO2) -->
-    <div class="slide" id="slide17">
-        <div class="container">
-            <div class="header">
-                <h1>The Early Warning</h1>
-                <p>Capnography (EtCO2) Essentials</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Gold Standard Ventilation Monitoring</h2>
-                <div class="icon-grid">
-                    <div class="icon-card">
-                        <i class="fas fa-wave-square text-blue-500"></i>
-                        <h4 class="font-bold">Real-Time Waveform</h4>
-                        <p class="text-xs">Breath-by-breath ventilation data.</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-bolt-lightning text-amber-500"></i>
-                        <h4 class="font-bold">Speed of Detection</h4>
-                        <p class="text-xs">Detects apnea 60s faster than SpO2.</p>
-                    </div>
-                </div>
-                <div class="highlight-box info mt-8">
-                    <p class="text-sm"><b>Waveform Pearl:</b> A flat line means immediate assessment is required (Apnea
-                        vs. Dislodged Cannula).</p>
-                </div>
-                <div class="nav-buttons mt-4">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Complications <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 18: Complications - Airway -->
-    <div class="slide" id="slide18">
-        <div class="container">
-            <div class="header">
-                <h1>Emergency Protocol</h1>
-                <p>Airway Obstruction & Apnea</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Step-Up Management</h2>
-                <div class="grid-2">
-                    <div class="icon-card">
-                        <i class="fas fa-hand-fist text-primary"></i>
-                        <h4 class="font-bold">1. Stimulation</h4>
-                        <p class="text-xs">Chest rub, loud call. Often breaks simple apnea.</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-user-plus text-secondary"></i>
-                        <h4 class="font-bold">2. Manuevers</h4>
-                        <p class="text-xs">Head-tilt, Chin-lift, Jaw-thrust.</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-mask-ventilator text-amber-600"></i>
-                        <h4 class="font-bold">3. Adjuncts</h4>
-                        <p class="text-xs">OPA, NPA, or LMA insertion.</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-lungs text-red-500"></i>
-                        <h4 class="font-bold">4. Bag-Mask</h4>
-                        <p class="text-xs">100% O2 with functional seal.</p>
-                    </div>
-                </div>
-                <div class="nav-buttons mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Laryngospasm <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 19: Complications - Laryngospasm -->
-    <div class="slide" id="slide19">
-        <div class="container">
-            <div class="header">
-                <h1>Critical Risk</h1>
-                <p>Laryngospasm: Recognize & Respond</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">The Silent Stranger</h2>
-                <div class="grid-2">
-                    <div class="icon-card">
-                        <i class="fas fa-triangle-exclamation text-danger"></i>
-                        <h4 class="font-bold">Recognition</h4>
-                        <p class="text-xs text-left mt-2">• Paradoxical chest movement<br>• High-pitched stridor<br>•
-                            Rapid SpO2 drop</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-kit-medical text-success"></i>
-                        <h4 class="font-bold">Response</h4>
-                        <p class="text-xs text-left mt-2">• 100% O2 with forceful CPAP<br>• Larson's Maneuver<br>•
-                            Succinylcholine (Low dose)</p>
-                    </div>
-                </div>
-                <div class="highlight-box danger mt-8">
-                    <p class="text-center font-bold">Laryngospasm during RSA is a medical emergency requiring aggressive
-                        airway management.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Discharge <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 20: Discharge Criteria -->
-    <div class="slide" id="slide20">
-        <div class="container">
-            <div class="header">
-                <h1>Ready for Home?</h1>
-                <p>Recovery & Discharge Criteria</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Safety Requirements</h2>
-                <div class="grid-2">
-                    <div class="icon-card">
-                        <i class="fas fa-person-walking text-primary"></i>
-                        <h4 class="font-bold">Clinical Prep</h4>
-                        <ul class="text-xs text-left mt-2 space-y-1">
-                            <li>• Vitals back to baseline</li>
-                            <li>• Mental status at baseline</li>
-                            <li>• Tolerating oral fluids</li>
-                            <li>• Adequate pain control</li>
-                        </ul>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-car-side text-secondary"></i>
-                        <h4 class="font-bold">Social Prep</h4>
-                        <ul class="text-xs text-left mt-2 space-y-1">
-                            <li>• Responsible adult escort</li>
-                            <li>• Written discharge instructions</li>
-                            <li>• No driving for 24 hours</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="nav-buttons mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Pearls <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 21: Clinical Pearls -->
-    <div class="slide" id="slide21">
-        <div class="container">
-            <div class="header">
-                <h1>Expert Wisdom</h1>
-                <p>Clinical Pearls for the ED</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">The Art of the Craft</h2>
-                <div class="icon-grid">
-                    <div class="icon-card"><i class="fas fa-lightbulb text-amber-500"></i>
-                        <h4 class="font-bold">Titrate</h4>
-                        <p class="text-xs">Go slow with Propofol; rapid with Ketamine.</p>
-                    </div>
-                    <div class="icon-card"><i class="fas fa-masks-theater text-blue-500"></i>
-                        <h4 class="font-bold">Position</h4>
-                        <p class="text-xs">Head-tilt is your best friend for apnea.</p>
-                    </div>
-                    <div class="icon-card"><i class="fas fa-comments text-green-500"></i>
-                        <h4 class="font-bold">Talk</h4>
-                        <p class="text-xs">Calm voices during Ketamine emergence.</p>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Final Quiz <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 22: Quiz Start -->
-    <div class="slide" id="slide22">
-        <div class="container">
-            <div class="header">
-                <h1 class="animate-pulse">Clinical Mastery Challenge</h1>
-                <p>Final Assessment - Case Studies</p>
-            </div>
-            <div class="content">
-                <div class="text-center p-8">
-                    <i class="fas fa-user-md text-8xl text-primary mb-6"></i>
-                    <h2 class="text-3xl font-bold mb-4">Are You Ready?</h2>
-                    <p class="text-gray-600 mb-8 max-w-xl mx-auto">This quiz covers 10 high-fidelity scenarios. You must
-                        apply clinical reasoning to pass.</p>
-                    <button class="btn btn-lg" data-on-click="startQuiz()">Start Assessment <i
-                            class="fas fa-play ml-2"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 23-32: Quiz Questions -->
-    <div class="slide" id="slide23" data-quiz="true">
-        <div class="container">
-            <div class="header">
-                <div class="flex justify-between items-center w-full mb-2">
-                    <span class="text-xs uppercase tracking-widest text-blue-400 font-bold">Assessment 01/10</span>
-                </div>
-                <h1>Question 1</h1>
-                <p>Agent Mechanics</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title text-xl font-bold mb-6" id="q1_text">Which agent provides "Dissociative
-                    Sedation" while preserving protective airway reflexes?</h2>
-                <div class="quiz-options grid gap-4" id="q1_options"></div>
-                <div id="q1_explanation" class="quiz-explanation hidden mt-6 p-4 rounded-xl glass"></div>
-            </div>
-            <div class="nav-buttons">
-                <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                <button class="btn hidden" id="q1_next" data-on-click="nextSlide()">Next Question <i
-                        class="fas fa-arrow-right"></i></button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slides 24-32 simplified for this block (logic handled by JS) -->
-    <div class="slide" id="slide24">
-        <div class="container">
-            <div class="header">
-                <div class="flex justify-between items-center w-full mb-2">
-                    <span class="text-xs uppercase tracking-widest text-blue-400 font-bold" id="q2_progress">Assessment
-                        02/10</span>
-                </div>
-                <h1>Question 2</h1>
-                <p>Monitoring</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title" id="q2_text"></h2>
-                <div class="quiz-options grid gap-4" id="q2_options"></div>
-                <div id="q2_explanation" class="quiz-explanation hidden mt-6 p-4 rounded-xl glass"></div>
-            </div>
-            <div class="nav-buttons"><button class="btn btn-secondary" data-on-click="prevSlide()">Back</button><button
-                    class="btn btn-primary hidden" id="q2_next" data-on-click="nextSlide()">Next Question</button></div>
-        </div>
-    </div>
-    <div class="slide" id="slide25">
-        <div class="container">
-            <div class="header">
-                <div class="flex justify-between items-center w-full mb-2">
-                    <span class="text-xs uppercase tracking-widest text-blue-400 font-bold" id="q3_progress">Assessment
-                        03/10</span>
-                </div>
-                <h1>Question 3</h1>
-                <p>Pharmacology</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title" id="q3_text"></h2>
-                <div class="quiz-options grid gap-4" id="q3_options"></div>
-                <div id="q3_explanation" class="quiz-explanation hidden mt-6 p-4 rounded-xl glass"></div>
-            </div>
-            <div class="nav-buttons"><button class="btn btn-secondary" data-on-click="prevSlide()">Back</button><button
-                    class="btn btn-primary hidden" id="q3_next" data-on-click="nextSlide()">Next Question</button></div>
-        </div>
-    </div>
-    <div class="slide" id="slide26">
-        <div class="container">
-            <div class="header">
-                <div class="flex justify-between items-center w-full mb-2">
-                    <span class="text-xs uppercase tracking-widest text-blue-400 font-bold" id="q4_progress">Assessment
-                        04/10</span>
-                </div>
-                <h1>Question 4</h1>
-                <p>Guidelines</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title" id="q4_text"></h2>
-                <div class="quiz-options grid gap-4" id="q4_options"></div>
-                <div id="q4_explanation" class="quiz-explanation hidden mt-6 p-4 rounded-xl glass"></div>
-            </div>
-            <div class="nav-buttons"><button class="btn btn-secondary" data-on-click="prevSlide()">Back</button><button
-                    class="btn btn-primary hidden" id="q4_next" data-on-click="nextSlide()">Next Question</button></div>
-        </div>
-    </div>
-    <div class="slide" id="slide27">
-        <div class="container">
-            <div class="header">
-                <div class="flex justify-between items-center w-full mb-2">
-                    <span class="text-xs uppercase tracking-widest text-blue-400 font-bold" id="q5_progress">Assessment
-                        05/10</span>
-                </div>
-                <h1>Question 5</h1>
-                <p>Emergency Management</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title" id="q5_text"></h2>
-                <div class="quiz-options grid gap-4" id="q5_options"></div>
-                <div id="q5_explanation" class="quiz-explanation hidden mt-6 p-4 rounded-xl glass"></div>
-            </div>
-            <div class="nav-buttons"><button class="btn btn-secondary" data-on-click="prevSlide()">Back</button><button
-                    class="btn btn-primary hidden" id="q5_next" data-on-click="nextSlide()">Next Question</button></div>
-        </div>
-    </div>
-    <div class="slide" id="slide28">
-        <div class="container">
-            <div class="header">
-                <div class="flex justify-between items-center w-full mb-2">
-                    <span class="text-xs uppercase tracking-widest text-blue-400 font-bold" id="q6_progress">Assessment
-                        06/10</span>
-                </div>
-                <h1>Question 6</h1>
-                <p>Definitions</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title" id="q6_text"></h2>
-                <div class="quiz-options grid gap-4" id="q6_options"></div>
-                <div id="q6_explanation" class="quiz-explanation hidden mt-6 p-4 rounded-xl glass"></div>
-            </div>
-            <div class="nav-buttons"><button class="btn btn-secondary" data-on-click="prevSlide()">Back</button><button
-                    class="btn btn-primary hidden" id="q6_next" data-on-click="nextSlide()">Next Question</button></div>
-        </div>
-    </div>
-    <div class="slide" id="slide29">
-        <div class="container">
-            <div class="header">
-                <div class="flex justify-between items-center w-full mb-2">
-                    <span class="text-xs uppercase tracking-widest text-blue-400 font-bold" id="q7_progress">Assessment
-                        07/10</span>
-                </div>
-                <h1>Question 7</h1>
-                <p>Preparation</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title" id="q7_text"></h2>
-                <div class="quiz-options grid gap-4" id="q7_options"></div>
-                <div id="q7_explanation" class="quiz-explanation hidden mt-6 p-4 rounded-xl glass"></div>
-            </div>
-            <div class="nav-buttons"><button class="btn btn-secondary" data-on-click="prevSlide()">Back</button><button
-                    class="btn btn-primary hidden" id="q7_next" data-on-click="nextSlide()">Next Question</button></div>
-        </div>
-    </div>
-    <div class="slide" id="slide30">
-        <div class="container">
-            <div class="header">
-                <div class="flex justify-between items-center w-full mb-2">
-                    <span class="text-xs uppercase tracking-widest text-blue-400 font-bold" id="q8_progress">Assessment
-                        08/10</span>
-                </div>
-                <h1>Question 8</h1>
-                <p>Synergy</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title" id="q8_text"></h2>
-                <div class="quiz-options grid gap-4" id="q8_options"></div>
-                <div id="q8_explanation" class="quiz-explanation hidden mt-6 p-4 rounded-xl glass"></div>
-            </div>
-            <div class="nav-buttons"><button class="btn btn-secondary" data-on-click="prevSlide()">Back</button><button
-                    class="btn btn-primary hidden" id="q8_next" data-on-click="nextSlide()">Next Question</button></div>
-        </div>
-    </div>
-    <div class="slide" id="slide31">
-        <div class="container">
-            <div class="header">
-                <div class="flex justify-between items-center w-full mb-2">
-                    <span class="text-xs uppercase tracking-widest text-blue-400 font-bold" id="q9_progress">Assessment
-                        09/10</span>
-                </div>
-                <h1>Question 9</h1>
-                <p>Risk Assessment</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title" id="q9_text"></h2>
-                <div class="quiz-options grid gap-4" id="q9_options"></div>
-                <div id="q9_explanation" class="quiz-explanation hidden mt-6 p-4 rounded-xl glass"></div>
-            </div>
-            <div class="nav-buttons"><button class="btn btn-secondary" data-on-click="prevSlide()">Back</button><button
-                    class="btn btn-primary hidden" id="q9_next" data-on-click="nextSlide()">Next Question</button></div>
-        </div>
-    </div>
-    <div class="slide" id="slide32">
-        <div class="container">
-            <div class="header">
-                <div class="flex justify-between items-center w-full mb-2">
-                    <span class="text-xs uppercase tracking-widest text-blue-400 font-bold" id="q10_progress">Assessment
-                        10/10</span>
-                </div>
-                <h1>Question 10</h1>
-                <p>Discharge</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title" id="q10_text"></h2>
-                <div class="quiz-options grid gap-4" id="q10_options"></div>
-                <div id="q10_explanation" class="quiz-explanation hidden mt-6 p-4 rounded-xl glass"></div>
-            </div>
-            <div class="nav-buttons"><button class="btn btn-secondary" data-on-click="prevSlide()">Back</button><button
-                    class="btn btn-primary hidden" id="q10_next" data-on-click="nextSlide()" id="finalQuizBtn">Finish
-                    Quiz</button></div>
-        </div>
-    </div>
-
-    <!-- Slide 33: Results -->
-    <div class="slide" id="slide33">
-        <div class="container">
-            <div class="header">
-                <h1>Performance Report</h1>
-                <p>Procedural Sedation Mastery</p>
-            </div>
-            <div class="content">
-                <div class="text-center py-10">
-                    <div class="inline-block p-1 rounded-full bg-gradient-to-tr from-primary to-accent mb-6 shadow-2xl">
-                        <div class="bg-white dark:bg-dark rounded-full p-8">
-                            <h2 class="text-6xl font-black text-primary" id="final-score">0%</h2>
-                        </div>
-                    </div>
-                    <div id="result-message" class="text-2xl font-bold mb-8 text-primary">Assessment Complete!</div>
-                    <div class="grid-2 max-w-lg mx-auto gap-4">
-                        <div class="icon-card text-left aspect-auto h-auto py-6">
-                            <i class="fas fa-check-circle text-success text-2xl mb-2"></i>
-                            <h4 class="font-bold">Correct</h4>
-                            <p id="correct-count" class="text-4xl font-black">0</p>
-                        </div>
-                        <div class="icon-card text-left aspect-auto h-auto py-6">
-                            <i class="fas fa-times-circle text-danger text-2xl mb-2"></i>
-                            <h4 class="font-bold">Incorrect</h4>
-                            <p id="incorrect-count" class="text-4xl font-black">0</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="nav-buttons mt-8">
-                    <button class="btn btn-secondary" data-on-click="restartQuiz()">Restart Quiz</button>
-                    <button class="btn btn-lg" data-on-click="nextSlide()">View Summary <i
-                            class="fas fa-arrow-right ml-2"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 34: Final Conclusion & References -->
-    <div class="slide" id="slide34">
-        <div class="container">
-            <div class="header">
-                <h1>Course Complete</h1>
-                <p>Clinical Excellence Achieved</p>
-            </div>
-            <div class="content text-center py-8">
-                <div class="max-w-3xl mx-auto glass p-8 rounded-3xl border border-white/20 shadow-2xl mb-8">
-                    <i class="fas fa-award text-7xl text-accent mb-6 drop-shadow-lg"></i>
-                    <h2 class="text-3xl font-black mb-4 text-primary">Mastery Certified</h2>
-                    <p class="text-gray-600 dark:text-gray-300 mb-8 leading-relaxed">
-                        You have successfully navigated the complexities of ED Procedural Sedation.
-                        Your practice is now aligned with current ACEP and ASA safety standards for ED procedural sedation.
-                    </p>
-
-                    <div class="text-left bg-dark/5 dark:bg-white/5 p-6 rounded-2xl border border-primary/10">
-                        <h4 class="text-xs uppercase tracking-widest text-primary font-bold mb-4"><i
-                                class="fas fa-book-open mr-2"></i> Clinical References</h4>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-[10px] font-mono opacity-80">
-                            <p>• ACEP Clinical Policy: Procedural Sedation and Analgesia in the Emergency Department</p>
-                            <p>• ACEP/ENA policy statement: Procedural Sedation in the Emergency Department (reaffirmed 2023)</p>
-                            <p>• ASA Practice Guidelines for Moderate Procedural Sedation and Analgesia (2018)</p>
-                            <p>• Current ketamine safety data, capnography, and airway management recommendations</p>
-                        </div>
-                    </div>
-                </div>
-                <button data-on-click="handleCourseCompletion()"
-                    class="btn btn-lg text-xl px-12 block w-full max-w-2xl mx-auto py-5 shadow-xl hover:scale-[1.02] transition-transform">Claim
-                    Mastery Credits <i class="fas fa-sign-out-alt ml-2"></i></button>
-            </div>
-        </div>
-    </div>
-
-    <script nonce="<?php echo $cspNonce; ?>">
-        let currentSlide = 1;
-        const totalSlides = 34;
-
-        function showSlide(n) {
-            const currentObj = document.getElementById(`slide${currentSlide}`);
-            if (currentObj) currentObj.classList.remove('active');
-
-            currentSlide = n;
-            const nextObj = document.getElementById(`slide${currentSlide}`);
-            if (nextObj) nextObj.classList.add('active');
-
-            document.querySelector('.progress-fill').style.width = `${(currentSlide / totalSlides) * 100}%`;
-            window.scrollTo(0, 0);
-        }
-
-        function nextSlide() { if (currentSlide < totalSlides) showSlide(currentSlide + 1); }
-        function prevSlide() { if (currentSlide > 1) showSlide(currentSlide - 1); }
-
-        // Home key handling
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowRight') nextSlide();
-            if (e.key === 'ArrowLeft') prevSlide();
         });
+    }
 
-        let score = 0;
-        let currentQuestionIndex = 0;
-        let selectedOpt = null;
+    bindSedationLab('[data-psx-asa-root]', asaData);
+    bindSedationLab('[data-psx-airway-root]', airwayData);
+    bindSedationLab('[data-psx-agent-root]', agentData);
+})();
+JS,
+    'hero' => [
+        'icon' => 'fas fa-syringe',
+        'eyebrow' => 'Resuscitation Skills Course',
+        'title' => 'Procedural sedation becomes safer when the team plans for rescue before the first medication is pushed.',
+        'description' => 'This shell course teaches the ED approach to procedural sedation: rescue mindset, pre-sedation assessment, airway risk, fasting and urgency, monitoring, drug selection, adverse-event rescue, and recovery.',
+        'highlights' => [
+            ['icon' => 'fas fa-book-open', 'title' => count($sedationSlides) . ' Learning Slides', 'text' => 'From pre-sedation screening to recovery'],
+            ['icon' => 'fas fa-lungs', 'title' => 'Rescue First', 'text' => 'Sedation safety is built on airway and ventilation rescue'],
+            ['icon' => 'fas fa-clipboard-check', 'title' => count($quizData) . ' Quiz Questions', 'text' => 'Rapid retention for safe sedation decisions'],
+        ],
+        'callout_title' => 'Clinical Theme',
+        'callout_html' => 'Use this course as the ED front-door map for safer procedural sedation, not only as a drug comparison sheet.',
+    ],
+    'objectives' => [
+        [
+            'title' => 'Knowledge Goals',
+            'icon' => 'fas fa-brain',
+            'items' => [
+                'Understand the sedation continuum and why rescue capability matters more than intended depth labels alone',
+                'Recognize airway, aspiration, monitoring, and drug-selection factors that change risk before the procedure starts',
+                'Identify early rescue steps for apnea, hypoxia, hypotension, and other sedation complications',
+            ],
+        ],
+        [
+            'title' => 'Clinical Skills',
+            'icon' => 'fas fa-stethoscope',
+            'items' => [
+                'Run a safer pre-sedation screen that changes staffing, equipment, and rescue planning',
+                'Choose monitoring and drug strategies that match the patient physiology and procedure needs',
+                'Make more reliable recovery and discharge decisions after ED sedation',
+            ],
+        ],
+    ],
+    'slides' => $sedationSlides,
+    'summary' => [
+        'core_points' => [
+            'Procedural sedation safety depends on rescue capability and continuous monitoring',
+            'Airway, aspiration, and hemodynamic risk should be assessed before the first sedative dose',
+            'Capnography helps because ventilation failure often appears before desaturation',
+            'Recovery and discharge require documented physiologic and functional recovery',
+        ],
+        'pearl_points' => [
+            'The best sedative changes with the patient and procedure',
+            'Airway rescue planning matters more than favorite-drug loyalty',
+            'Urgency can outweigh fasting, but only with honest risk planning',
+            'Most sedation complications are won or lost in the first rescue steps',
+        ],
+        'callout_html' => 'Use the quiz to lock in rescue readiness, capnography value, airway-risk thinking, adverse-event response, and safe discharge criteria.',
+    ],
+    'quiz' => $quizData,
+    'references' => [
+        [
+            'title' => 'Core Sedation Standards',
+            'icon' => 'fas fa-book-medical',
+            'tone' => 'primary',
+            'items' => [
+                ['text' => 'ASA Statement on Continuum of Depth of Sedation', 'url' => 'https://www.asahq.org/standards-and-practice-parameters/statement-on-continuum-of-depth-of-sedation-definition-of-general-anesthesia-and-levels-of-sedationanalgesia'],
+                ['text' => 'ASA Practice Guidelines for Moderate Procedural Sedation and Analgesia', 'url' => 'https://pubmed.ncbi.nlm.nih.gov/28114147/'],
+                ['text' => 'ACEP Clinical Policy / literature framing on ED procedural sedation and analgesia', 'url' => 'https://pubmed.ncbi.nlm.nih.gov/30777045/'],
+            ],
+        ],
+        [
+            'title' => 'Monitoring and Adverse Event Literature',
+            'icon' => 'fas fa-wave-square',
+            'tone' => 'warning',
+            'items' => [
+                ['text' => 'Systematic review of capnography during procedural sedation', 'url' => 'https://pubmed.ncbi.nlm.nih.gov/29317111/'],
+                ['text' => 'Ketamine, propofol, and adverse-event review in ED sedation practice', 'url' => 'https://pubmed.ncbi.nlm.nih.gov/36184183/'],
+                'Use these with local ED sedation, airway rescue, and discharge protocols.',
+            ],
+        ],
+    ],
+    'completion_cards' => [
+        ['icon' => 'fas fa-lungs', 'title' => 'Rescue Readiness', 'text' => 'You now have a stronger rescue-first mindset for ED procedural sedation.'],
+        ['icon' => 'fas fa-wave-square', 'title' => 'Monitoring Discipline', 'text' => 'You strengthened your use of capnography and physiologic monitoring during sedation.'],
+        ['icon' => 'fas fa-door-open', 'title' => 'Safer Recovery', 'text' => 'You can now make clearer recovery and discharge decisions after sedation events.'],
+    ],
+    'completion_message' => 'You have successfully completed the Procedural Sedation in the Emergency Department course.',
+];
 
-        const questions = [
-            { text: "Which agent provides 'Dissociative Sedation' while preserving protective airway reflexes?", category: "Agent Mechanics", options: ["Propofol", "Ketamine", "Etomidate", "Midazolam"], correct: 1, explanation: "Ketamine is a dissociative agent that maintains airway muscle tone and spontaneous ventilation while providing profound analgesia." },
-            { text: "Which monitoring tool provides the EARLIEST warning of hypoventilation/apnea during sedation?", category: "Monitoring", options: ["Pulse Oximetry", "EKG Monitoring", "Capnography (EtCO2)", "Blood Pressure"], correct: 2, explanation: "Capnography detects apnea breath-by-breath, often 60 seconds before oxygen saturation begins to drop." },
-            { text: "Which agent is historically avoided in patients with severe egg or soy allergies?", category: "Safety", options: ["Ketamine", "Fentanyl", "Etomidate", "Propofol"], correct: 3, explanation: "Propofol is formulated in a lipid emulsion containing egg lecithin and soybean oil." },
-            { text: "According to ACEP clinical policy, is current NPO status a contraindication to emergency PSA?", category: "Guidelines", options: ["Yes, mandatory 8-hour wait", "No, but risk must be stratified", "Only for ASA Class III patients", "Only if using Propofol"], correct: 1, explanation: "ACEP states that while fasting should be considered, it is not a prerequisite and should not delay urgent procedures." },
-            { text: "A patient develops stridor and paradoxical chest movement during PSA. What is the suspected condition?", category: "Emergency Management", options: ["Aspiration", "Laryngospasm", "Deep Sedation", "Opioid Toxicity"], correct: 1, explanation: "These are textbook signs of laryngospasm (closure of the vocal cords)." },
-            { text: "Which sedation level is defined by purposeful response to painful stimulation only?", category: "Definitions", options: ["Minimal", "Moderate", "Deep", "General Anesthesia"], correct: 2, explanation: "Deep sedation is characterized by purposeful response following repeated or painful stimulation." },
-            { text: "In the SOAP ME mnemonic, what does the 'S' stand for?", category: "Preparation", options: ["Sedation", "Staffing", "Suction", "Site Preparation"], correct: 2, explanation: "S stands for Suction - ensuring functional suction is immediately available at the bedside." },
-            { text: "What is a primary benefit of combining Ketamine and Propofol (Ketofol)?", category: "Synergy", options: ["Prolonged sedation", "Profound vomiting", "Hemodynamic stability synergy", "Reduced need for oxygen"], correct: 2, explanation: "Ketamine's sympathomimetic effect offsets Propofol's vasodilatory hypotension." },
-            { text: "An ASA III patient is defined as having:", category: "Risk Assessment", options: ["Mild systemic disease", "Normal health", "Severe systemic disease", "Near-death status"], correct: 2, explanation: "ASA III indicates a patient with severe systemic disease that may be limiting but not life-threatening." },
-            { text: "To be safely discharged, a patient's mental status must be:", category: "Discharge", options: ["Fully alert for 4 hours", "Better than arrival", "At or near their pre-sedation baseline", "Asleep but arousable"], correct: 2, explanation: "Patients must return to their baseline mentation and have stable vitals before discharge." }
-        ];
-
-        function startQuiz() {
-            score = 0;
-            currentQuestionIndex = 0;
-            showSlide(23);
-            loadQuestion(0);
-        }
-
-        function loadQuestion(index) {
-            currentQuestionIndex = index;
-            const q = questions[index];
-            const qText = document.getElementById(`q${index + 1}_text`);
-            const qOptions = document.getElementById(`q${index + 1}_options`);
-            const qExplanation = document.getElementById(`q${index + 1}_explanation`);
-            const qNext = document.getElementById(`q${index + 1}_next`);
-
-            if (qText) qText.innerText = q.text;
-            if (qExplanation) {
-                qExplanation.classList.add('hidden');
-                qExplanation.innerHTML = '';
-            }
-            if (qNext) {
-                qNext.classList.add('hidden');
-                qNext.onclick = nextSlide; // Default back to nextSlide
-            }
-
-            if (qOptions) {
-                qOptions.innerHTML = '';
-                q.options.forEach((opt, i) => {
-                    const btn = document.createElement('div');
-                    btn.className = 'quiz-option';
-                    btn.innerHTML = `<span class="option-letter">${String.fromCharCode(65 + i)}</span> <span>${opt}</span>`;
-                    btn.onclick = () => selectAnswer(index, i);
-                    qOptions.appendChild(btn);
-                });
-            }
-        }
-
-        function selectAnswer(qIndex, optIndex) {
-            const q = questions[qIndex];
-            const qOptions = document.getElementById(`q${qIndex + 1}_options`);
-            const qExplanation = document.getElementById(`q${qIndex + 1}_explanation`);
-            const qNext = document.getElementById(`q${qIndex + 1}_next`);
-
-            const options = qOptions.children;
-            for (let i = 0; i < options.length; i++) {
-                options[i].onclick = null;
-                if (i === q.correct) options[i].classList.add('correct');
-                else if (i === optIndex) options[i].classList.add('incorrect');
-            }
-
-            if (optIndex === q.correct) score++;
-
-            if (qExplanation) {
-                qExplanation.innerHTML = `<b>${optIndex === q.correct ? 'Correct!' : 'Incorrect.'}</b><br>${q.explanation}`;
-                qExplanation.classList.remove('hidden');
-            }
-
-            if (qNext) {
-                qNext.classList.remove('hidden');
-                if (qIndex === 9) {
-                    qNext.innerHTML = 'View Results <i class="fas fa-trophy ml-2"></i>';
-                    qNext.onclick = showResults;
-                } else {
-                    qNext.innerHTML = 'Next Question <i class="fas fa-arrow-right ml-2"></i>';
-                    qNext.onclick = () => {
-                        nextSlide();
-                        loadQuestion(qIndex + 1);
-                    };
-                }
-            }
-        }
-
-        function showResults() {
-            const finalScorePercent = Math.round((score / 10) * 100);
-            const scoreDisplay = document.getElementById('final-score');
-            const correctDisplay = document.getElementById('correct-count');
-            const incorrectDisplay = document.getElementById('incorrect-count');
-            const msgDisplay = document.getElementById('result-message');
-
-            if (scoreDisplay) scoreDisplay.innerText = `${finalScorePercent}%`;
-            if (correctDisplay) correctDisplay.innerText = score;
-            if (incorrectDisplay) incorrectDisplay.innerText = 10 - score;
-
-            if (msgDisplay) {
-                if (finalScorePercent >= 80) msgDisplay.innerText = "Mastery Achieved!";
-                else msgDisplay.innerText = "Keep Refining Your Practice.";
-            }
-
-            showSlide(33);
-        }
-
-        function restartQuiz() { startQuiz(); }
-
-        function handleCourseCompletion() {
-            if (typeof markCourseAsCompleted === 'function') {
-                markCourseAsCompleted();
-            } else {
-                window.location.href = '../../index.php';
-            }
-        }
-    </script>
-</body>
-
-</html>
+require_once __DIR__ . '/../../includes/course_shell_renderer.php';

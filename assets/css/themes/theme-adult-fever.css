@@ -1,0 +1,31 @@
+/**
+ * Course Theme: Adult Fever
+ * Palette: amber, rust, and deep slate for broad ED infectious triage
+ */
+
+:root {
+    --primary: #d97706;
+    --primary-dark: #9a3412;
+    --primary-light: #fbbf24;
+    --primary-glow: rgba(217, 119, 6, 0.34);
+
+    --secondary: #b91c1c;
+    --secondary-dark: #7f1d1d;
+    --secondary-light: #f87171;
+
+    --accent: #1d4ed8;
+    --accent-dark: #1e3a8a;
+    --accent-light: #93c5fd;
+
+    --gradient-primary: linear-gradient(135deg, #d97706 0%, #b91c1c 52%, #1d4ed8 100%);
+    --gradient-secondary: linear-gradient(135deg, #111827 0%, #7c2d12 50%, #1e3a8a 100%);
+    --gradient-card: linear-gradient(135deg, rgba(255, 255, 255, 0.97) 0%, rgba(255, 251, 235, 0.97) 48%, rgba(239, 246, 255, 0.97) 100%);
+
+    --bg-page: linear-gradient(135deg, #fff7ed 0%, #fef2f2 45%, #eff6ff 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-page: linear-gradient(135deg, #111827 0%, #451a03 42%, #172554 100%);
+    }
+}

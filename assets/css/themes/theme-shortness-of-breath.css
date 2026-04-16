@@ -1,0 +1,31 @@
+/**
+ * Course Theme: Shortness of Breath
+ * Palette: slate, sky, and amber for respiratory focus, oxygen strategy, and acute lung decision-making
+ */
+
+:root {
+    --primary: #0f766e;
+    --primary-dark: #134e4a;
+    --primary-light: #5eead4;
+    --primary-glow: rgba(15, 118, 110, 0.34);
+
+    --secondary: #0369a1;
+    --secondary-dark: #0c4a6e;
+    --secondary-light: #7dd3fc;
+
+    --accent: #d97706;
+    --accent-dark: #92400e;
+    --accent-light: #fdba74;
+
+    --gradient-primary: linear-gradient(135deg, #0f766e 0%, #0369a1 45%, #d97706 100%);
+    --gradient-secondary: linear-gradient(135deg, #0f172a 0%, #134e4a 42%, #0c4a6e 100%);
+    --gradient-card: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(240, 253, 250, 0.98) 48%, rgba(255, 247, 237, 0.98) 100%);
+
+    --bg-page: linear-gradient(135deg, #ecfeff 0%, #f0fdfa 45%, #fff7ed 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-page: linear-gradient(135deg, #0f172a 0%, #134e4a 42%, #0c4a6e 100%);
+    }
+}

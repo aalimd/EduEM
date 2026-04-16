@@ -5,6 +5,7 @@
  */
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../includes/course_bookmarks.php';
 require_once __DIR__ . '/../includes/error_handler.php';
 
 $pageTitle = 'Student Dashboard';
@@ -24,6 +25,8 @@ $upcomingAssessments = [];
 $learningStreak = 0;
 $weeklyProgress = [];
 $courseProgressData = [];
+$clinicalPearls = [];
+$bookmarkFeatureAvailable = false;
 
 if ($user) {
     try {
@@ -94,6 +97,11 @@ if ($user) {
             if (count($recentCourses) > 5) {
                 $recentCourses = array_slice($recentCourses, 0, 5);
             }
+        }
+
+        $bookmarkFeatureAvailable = courseBookmarksTableExists($db);
+        if ($bookmarkFeatureAvailable) {
+            $clinicalPearls = getCourseSlideBookmarks($db, (int) $user['id'], null, 6);
         }
 
         // Get certificates count
@@ -227,476 +235,7 @@ foreach ($courseProgressData as $item) {
 
 <script src="<?php echo $basePath; ?>assets/js/chart.umd.min.js"></script>
 
-<style>
-    /* Premium Student Dashboard Styles */
-    .dashboard-container {
-        max-width: 1400px;
-        margin: 0 auto;
-        padding: 1.5rem;
-    }
-
-    /* Gradient Welcome Banner - Softer green for less eye strain */
-    .welcome-banner {
-        background: linear-gradient(135deg, #059669 0%, #047857 50%, #065F46 100%);
-        border-radius: 1.5rem;
-        padding: 2rem;
-        color: white;
-        position: relative;
-        overflow: hidden;
-        box-shadow: 0 20px 40px rgba(5, 150, 105, 0.25);
-    }
-
-    .welcome-banner::before {
-        content: '';
-        position: absolute;
-        top: -50%;
-        right: -20%;
-        width: 400px;
-        height: 400px;
-        background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, transparent 70%);
-        animation: float 8s infinite ease-in-out;
-    }
-
-    .welcome-banner::after {
-        content: '';
-        position: absolute;
-        bottom: -30%;
-        left: -10%;
-        width: 300px;
-        height: 300px;
-        background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
-        animation: float 10s infinite ease-in-out reverse;
-    }
-
-    @keyframes float {
-
-        0%,
-        100% {
-            transform: translateY(0) rotate(0deg);
-        }
-
-        50% {
-            transform: translateY(-20px) rotate(10deg);
-        }
-    }
-
-    .welcome-banner h1 {
-        font-size: 2rem;
-        font-weight: 700;
-        margin-bottom: 0.5rem;
-        position: relative;
-        z-index: 1;
-    }
-
-    .welcome-banner p {
-        opacity: 0.9;
-        position: relative;
-        z-index: 1;
-    }
-
-    .welcome-stats {
-        display: flex;
-        gap: 1.5rem;
-        margin-top: 1.5rem;
-        position: relative;
-        z-index: 1;
-        flex-wrap: wrap;
-    }
-
-    .welcome-stat {
-        text-align: center;
-        padding: 1rem 1.5rem;
-        background: rgba(255, 255, 255, 0.2);
-        border-radius: 1rem;
-        backdrop-filter: blur(10px);
-        min-width: 120px;
-    }
-
-    .welcome-stat-value {
-        font-size: 1.75rem;
-        font-weight: 700;
-    }
-
-    .welcome-stat-label {
-        font-size: 0.875rem;
-        opacity: 0.9;
-    }
-
-    /* Statistics Cards */
-    .stat-card {
-        background: white;
-        border-radius: 1.25rem;
-        padding: 1.5rem;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-        transition: all 0.3s ease;
-        position: relative;
-        overflow: hidden;
-    }
-
-    .stat-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
-    }
-
-    .stat-card::after {
-        content: '';
-        position: absolute;
-        top: 0;
-        right: 0;
-        width: 80px;
-        height: 80px;
-        border-radius: 50%;
-        opacity: 0.1;
-        transform: translate(30%, -30%);
-    }
-
-    .stat-card.green::after {
-        background: #10B981;
-    }
-
-    .stat-card.blue::after {
-        background: #3B82F6;
-    }
-
-    .stat-card.purple::after {
-        background: #8B5CF6;
-    }
-
-    .stat-card.orange::after {
-        background: #F59E0B;
-    }
-
-    .stat-icon {
-        width: 56px;
-        height: 56px;
-        border-radius: 1rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.25rem;
-        margin-bottom: 1rem;
-    }
-
-    .stat-icon.green {
-        background: linear-gradient(135deg, #10B981, #059669);
-        color: white;
-    }
-
-    .stat-icon.blue {
-        background: linear-gradient(135deg, #3B82F6, #1D4ED8);
-        color: white;
-    }
-
-    .stat-icon.purple {
-        background: linear-gradient(135deg, #8B5CF6, #7C3AED);
-        color: white;
-    }
-
-    .stat-icon.orange {
-        background: linear-gradient(135deg, #F59E0B, #D97706);
-        color: white;
-    }
-
-    .stat-value {
-        font-size: 2rem;
-        font-weight: 700;
-        color: #1F2937;
-        line-height: 1;
-    }
-
-    .stat-label {
-        color: #6B7280;
-        font-size: 0.875rem;
-        margin-top: 0.25rem;
-    }
-
-    /* Chart Cards */
-    .chart-card {
-        background: white;
-        border-radius: 1.25rem;
-        padding: 1.5rem;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    }
-
-    .chart-card h3 {
-        font-size: 1.125rem;
-        font-weight: 600;
-        color: #1F2937;
-        margin-bottom: 1rem;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
-
-    /* Course Card */
-    .course-card {
-        background: white;
-        border-radius: 1rem;
-        padding: 1.25rem;
-        transition: all 0.3s ease;
-        border: 1px solid #F3F4F6;
-    }
-
-    .course-card:hover {
-        transform: translateX(5px);
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-        border-color: #10B981;
-    }
-
-    .course-progress-bar {
-        height: 8px;
-        background: #E5E7EB;
-        border-radius: 9999px;
-        overflow: hidden;
-        margin-top: 0.75rem;
-    }
-
-    .course-progress-fill {
-        height: 100%;
-        border-radius: 9999px;
-        transition: width 1s ease-out;
-    }
-
-    .course-progress-fill.green {
-        background: linear-gradient(90deg, #10B981, #059669);
-    }
-
-    .course-progress-fill.yellow {
-        background: linear-gradient(90deg, #F59E0B, #D97706);
-    }
-
-    .course-progress-fill.blue {
-        background: linear-gradient(90deg, #3B82F6, #1D4ED8);
-    }
-
-    /* Quick Actions */
-    .quick-action {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        padding: 1.5rem;
-        background: white;
-        border-radius: 1rem;
-        text-decoration: none;
-        color: #374151;
-        transition: all 0.3s ease;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-        text-align: center;
-    }
-
-    .quick-action:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-    }
-
-    .quick-action i {
-        font-size: 2rem;
-        margin-bottom: 0.75rem;
-        transition: transform 0.3s ease;
-    }
-
-    .quick-action:hover i {
-        transform: scale(1.2);
-    }
-
-    .quick-action.green:hover {
-        background: linear-gradient(135deg, #10B981, #059669);
-        color: white;
-    }
-
-    .quick-action.blue:hover {
-        background: linear-gradient(135deg, #3B82F6, #1D4ED8);
-        color: white;
-    }
-
-    .quick-action.purple:hover {
-        background: linear-gradient(135deg, #8B5CF6, #7C3AED);
-        color: white;
-    }
-
-    .quick-action.orange:hover {
-        background: linear-gradient(135deg, #F59E0B, #D97706);
-        color: white;
-    }
-
-    /* Streak Badge */
-    .streak-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        background: linear-gradient(135deg, #F59E0B, #D97706);
-        color: white;
-        padding: 0.5rem 1rem;
-        border-radius: 9999px;
-        font-weight: 600;
-        font-size: 0.875rem;
-        box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
-    }
-
-    .streak-badge i {
-        animation: flame 0.5s infinite alternate;
-    }
-
-    @keyframes flame {
-        0% {
-            transform: scale(1);
-        }
-
-        100% {
-            transform: scale(1.2);
-        }
-    }
-
-    /* Empty State */
-    .empty-state {
-        text-align: center;
-        padding: 3rem;
-        color: #6B7280;
-    }
-
-    .empty-state i {
-        font-size: 4rem;
-        margin-bottom: 1rem;
-        opacity: 0.5;
-    }
-
-    /* Chart Empty State */
-    .chart-empty-state {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        height: 100%;
-        min-height: 200px;
-        color: #9CA3AF;
-        text-align: center;
-        padding: 2rem;
-    }
-
-    .chart-empty-state i {
-        font-size: 3rem;
-        margin-bottom: 1rem;
-        opacity: 0.4;
-    }
-
-    .chart-empty-state p {
-        font-size: 0.875rem;
-        margin: 0;
-    }
-
-    /* Animated Counter */
-    .counter {
-        display: inline-block;
-    }
-
-    @media (max-width: 768px) {
-        .welcome-banner h1 {
-            font-size: 1.5rem;
-        }
-
-        .welcome-stat {
-            min-width: 100px;
-            padding: 0.75rem 1rem;
-        }
-    }
-
-    /* Chart Wrapper - CRITICAL for mobile responsiveness */
-    .chart-wrapper {
-        position: relative;
-        width: 100%;
-        height: 280px;
-        min-height: 200px;
-    }
-
-    @media (max-width: 768px) {
-        .chart-wrapper {
-            height: 220px;
-            min-height: 180px;
-        }
-    }
-
-    /* ========== DARK MODE FIXES ========== */
-    [data-theme="dark"] .stat-card {
-        background: #1e293b;
-        border: 1px solid #334155;
-    }
-
-    [data-theme="dark"] .stat-value {
-        color: #f1f5f9;
-    }
-
-    [data-theme="dark"] .stat-label {
-        color: #94a3b8;
-    }
-
-    [data-theme="dark"] .chart-card {
-        background: #1e293b;
-        border: 1px solid #334155;
-    }
-
-    [data-theme="dark"] .chart-card h3 {
-        color: #f1f5f9;
-    }
-
-    [data-theme="dark"] .chart-empty-state {
-        color: #64748b;
-    }
-
-    [data-theme="dark"] .chart-empty-state i {
-        color: #475569;
-    }
-
-    [data-theme="dark"] .course-card {
-        background: #1e293b;
-        border-color: #334155;
-    }
-
-    [data-theme="dark"] .course-card:hover {
-        border-color: #059669;
-    }
-
-    [data-theme="dark"] .course-card h4 {
-        color: #f1f5f9;
-    }
-
-    [data-theme="dark"] .course-card p {
-        color: #94a3b8;
-    }
-
-    [data-theme="dark"] .course-progress-bar {
-        background: #334155;
-    }
-
-    [data-theme="dark"] .quick-action {
-        background: #1e293b;
-        border: 1px solid #334155;
-        color: #e2e8f0;
-    }
-
-    [data-theme="dark"] .quick-action span {
-        color: #e2e8f0;
-    }
-
-    [data-theme="dark"] .empty-state {
-        background: #1e293b;
-        color: #94a3b8;
-    }
-
-    [data-theme="dark"] .empty-state h4 {
-        color: #f1f5f9;
-    }
-
-    [data-theme="dark"] .text-gray-700,
-    [data-theme="dark"] .text-gray-900 {
-        color: #f1f5f9 !important;
-    }
-
-    [data-theme="dark"] .text-gray-500,
-    [data-theme="dark"] .text-gray-600 {
-        color: #94a3b8 !important;
-    }
-</style>
+<link rel="stylesheet" href="<?php echo $basePath; ?>assets/css/dashboard.css?v=2">
 
 <div class="dashboard-container">
     <!-- Welcome Banner -->
@@ -889,6 +428,53 @@ foreach ($courseProgressData as $item) {
             <?php endif; ?>
         </div>
     </div>
+
+    <?php if ($bookmarkFeatureAvailable): ?>
+        <div class="chart-card pearl-library-card mb-8">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="mb-0"><i class="fas fa-bookmark text-blue-500"></i> My Clinical Pearls</h3>
+                <span class="text-sm text-slate-500">Saved reference slides</span>
+            </div>
+
+            <?php if (empty($clinicalPearls)): ?>
+                <div class="empty-state">
+                    <i class="fas fa-bookmark text-gray-300"></i>
+                    <h4 class="text-lg font-medium text-gray-700 mb-2">No Saved Pearls Yet</h4>
+                    <p class="mb-4">Save important slides from shell courses to build your own quick-reference library.</p>
+                </div>
+            <?php else: ?>
+                <div class="pearl-grid">
+                    <?php foreach ($clinicalPearls as $pearl): ?>
+                        <?php
+                        $savedAt = $pearl['updated_at'] ?: ($pearl['created_at'] ?? '');
+                        $savedLabel = $savedAt ? date('M j', strtotime($savedAt)) : 'Saved';
+                        ?>
+                        <article class="pearl-card">
+                            <div class="pearl-card__meta">
+                                <span class="pearl-kind"><?php echo htmlspecialchars((string) ($pearl['slide_kind_label'] ?? 'Clinical Pearl')); ?></span>
+                                <span class="pearl-date"><?php echo htmlspecialchars($savedLabel); ?></span>
+                            </div>
+                            <h4 class="pearl-title"><?php echo htmlspecialchars((string) ($pearl['nav_label'] ?? 'Saved Slide')); ?></h4>
+                            <p class="pearl-course"><?php echo htmlspecialchars((string) ($pearl['course_title'] ?? 'Course')); ?></p>
+                            <div class="pearl-card__footer">
+                                <span class="pearl-slide-index">
+                                    <?php if (!empty($pearl['slide_index'])): ?>
+                                        Slide <?php echo (int) $pearl['slide_index']; ?>
+                                    <?php else: ?>
+                                        Saved Slide
+                                    <?php endif; ?>
+                                </span>
+                                <a href="<?php echo htmlspecialchars((string) ($pearl['launch_url'] ?? 'courses.php')); ?>"
+                                    class="pearl-open-link">
+                                    Open Pearl <i class="fas fa-arrow-up-right-from-square"></i>
+                                </a>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
 
     <!-- Continue Learning Section -->
     <?php if (!empty($recentCourses) && isset($recentCourses[0]) && $recentCourses[0]['completion_status'] !== 'completed'):

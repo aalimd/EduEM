@@ -1,6 +1,7 @@
 <?php
 // Protect this course content
-require_once '../../includes/course_auth.php';
+require_once __DIR__ . '/../../includes/course_auth.php';
+require_once __DIR__ . '/../../includes/course_bookmarks.php';
 
 // Set the content type to HTML
 header('Content-Type: text/html; charset=utf-8');
@@ -24,6 +25,28 @@ $courseSubtitle = 'Clinical Assessment & Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
 $courseYear = '2026';
+$totalSlides = 26;
+$estimatedMinutes = 22;
+$backToCoursesUrl = rtrim(getBasePath(), '/') . '/student/courses.php';
+$bookmarkConfig = [
+    'enabled' => false,
+    'toggleUrl' => '../../api/toggle_slide_bookmark.php',
+    'listUrl' => '../../api/list_slide_bookmarks.php',
+    'initialSlideIds' => [],
+];
+
+try {
+    $currentUser = class_exists('SessionManager') ? SessionManager::getCurrentUser() : null;
+    if ($currentUser && strtolower((string) ($currentUser['role'] ?? '')) === 'student') {
+        $db = function_exists('getDB') ? getDB() : null;
+        if ($db instanceof PDO && courseBookmarksTableExists($db) && $courseId > 0) {
+            $bookmarkConfig['enabled'] = true;
+            $bookmarkConfig['initialSlideIds'] = getCourseBookmarkIdsForCourse($db, (int) $currentUser['id'], $courseId);
+        }
+    }
+} catch (Exception $e) {
+    error_log('Cyanosis bookmark init failed: ' . $e->getMessage());
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -33,13 +56,27 @@ $courseYear = '2026';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token"
         content="<?php echo isset($_SESSION['csrf_token']) ? htmlspecialchars($_SESSION['csrf_token']) : ''; ?>">
+    <meta name="course-id" content="<?php echo (int) $courseId; ?>">
+    <meta name="course-author" content="<?php echo htmlspecialchars($authorName, ENT_QUOTES); ?>">
+    <meta name="course-year" content="<?php echo htmlspecialchars($courseYear, ENT_QUOTES); ?>">
+    <meta name="course-estimated-minutes" content="<?php echo (int) $estimatedMinutes; ?>">
+    <meta name="course-total-slides" content="<?php echo (int) $totalSlides; ?>">
     <title><?php echo htmlspecialchars($courseTitle); ?></title>
     <!-- Font Awesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Using local production-ready Tailwind CSS -->
     <link rel="stylesheet" href="../../css/tailwind.min.css">
+    <link rel="stylesheet" href="../../assets/css/course-variables.css">
+    <link rel="stylesheet" href="../../assets/css/course-shell-ui.css?v=5">
+    <script nonce="<?php echo $cspNonce; ?>">
+        window.DISABLE_FLOATING_BUTTONS = true;
+        window.COURSE_ID = <?php echo (int) $courseId; ?>;
+        window.EDU_SHELL_COURSE = true;
+        window.EDU_SHELL_BOOKMARKS = <?php echo json_encode($bookmarkConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES); ?>;
+    </script>
     <script nonce="<?php echo $cspNonce; ?>" src="../../assets/script.js?v=2.4"></script>
+    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/js/course_shell.js?v=5"></script>
     <style>
         body {
             font-family: Inter, sans-serif;
@@ -136,14 +173,15 @@ $courseYear = '2026';
         }
 
         :root {
-            --primary: #0ea5e9;
-            --secondary: #0284c7;
+            --primary: #2563eb;
+            --secondary: #4338ca;
             --success: #22c55e;
             --warning: #f59e0b;
             --info: #06b6d4;
             --light: #fefefe;
             --dark: #0f172a;
-            --accent: #38bdf8;
+            --accent: #7c3aed;
+            --danger: #ef4444;
             --course-id:
                 <?php echo (int) ($course_id ?? 0); ?>
             ;
@@ -300,6 +338,30 @@ $courseYear = '2026';
             transition: background-color 0.3s ease, color 0.3s ease;
         }
 
+        body[data-course-shell] {
+            background:
+                radial-gradient(circle at top left, rgba(37, 99, 235, 0.14), transparent 30%),
+                radial-gradient(circle at top right, rgba(124, 58, 237, 0.12), transparent 28%),
+                linear-gradient(180deg, #eaf2ff 0%, #f8fbff 24%, #f7f9fc 100%);
+        }
+
+        body[data-course-shell].dark-mode {
+            background:
+                radial-gradient(circle at top left, rgba(37, 99, 235, 0.2), transparent 30%),
+                radial-gradient(circle at top right, rgba(124, 58, 237, 0.18), transparent 26%),
+                linear-gradient(180deg, #0b1220 0%, #111827 100%);
+        }
+
+        body[data-course-shell] .course-shell-drawer__title,
+        body[data-course-shell] .course-shell-topbar__title {
+            letter-spacing: -0.02em;
+        }
+
+        body[data-course-shell] .course-shell-chip i,
+        body[data-course-shell] .course-shell-drawer__item-kind {
+            color: var(--primary);
+        }
+
         .slide {
             min-height: 100vh;
             width: 100%;
@@ -318,14 +380,17 @@ $courseYear = '2026';
         .container {
             max-width: 1200px;
             width: 100%;
-            background: white;
-            border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 22px;
+            box-shadow: 0 22px 48px rgba(37, 99, 235, 0.08), 0 16px 32px rgba(15, 23, 42, 0.08);
+            border: 1px solid rgba(191, 219, 254, 0.6);
             overflow: hidden;
         }
 
         .header {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            background:
+                linear-gradient(140deg, rgba(15, 23, 42, 0.18), rgba(15, 23, 42, 0.04)),
+                linear-gradient(135deg, var(--primary), var(--secondary));
             color: white;
             padding: 2.5rem;
             text-align: center;
@@ -364,19 +429,20 @@ $courseYear = '2026';
         }
 
         .icon-card {
-            background: var(--light);
-            border-radius: 12px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(239, 246, 255, 0.95));
+            border-radius: 18px;
             padding: 1.5rem;
             text-align: center;
-            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, background 0.3s ease;
             cursor: pointer;
-            border: 2px solid transparent;
+            border: 1px solid rgba(147, 197, 253, 0.7);
         }
 
         .icon-card:hover {
-            box-shadow: 0 12px 24px rgba(14, 165, 233, 0.2);
-            border-color: var(--primary);
-            transform: translateY(-3px);
+            box-shadow: 0 18px 28px rgba(37, 99, 235, 0.16);
+            border-color: rgba(37, 99, 235, 0.6);
+            transform: translateY(-4px);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 1), rgba(224, 231, 255, 0.96));
         }
 
         .icon-card i {
@@ -388,6 +454,68 @@ $courseYear = '2026';
         .icon-card:hover i {
             color: var(--accent);
             transform: scale(1.1);
+        }
+
+        .icon-card.is-active {
+            border-color: rgba(124, 58, 237, 0.75);
+            box-shadow: 0 20px 36px rgba(124, 58, 237, 0.16);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 1), rgba(238, 242, 255, 0.98));
+        }
+
+        .overview-detail-panel {
+            margin-top: 1.75rem;
+        }
+
+        .overview-detail-card {
+            background: linear-gradient(140deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.94));
+            color: #e5eefb;
+            border-radius: 18px;
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            padding: 1.4rem 1.5rem;
+            box-shadow: 0 22px 44px rgba(15, 23, 42, 0.22);
+        }
+
+        .overview-detail-card h3 {
+            color: #ffffff;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.65rem;
+        }
+
+        .overview-detail-card p {
+            color: #cbd5e1;
+            margin-bottom: 0.85rem;
+        }
+
+        .overview-detail-card ul {
+            margin: 0;
+            padding-left: 1rem;
+            color: #dbeafe;
+        }
+
+        .overview-detail-card li + li {
+            margin-top: 0.35rem;
+        }
+
+        .clinical-flag-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 0.9rem;
+            margin-top: 1rem;
+        }
+
+        .clinical-flag {
+            border-radius: 16px;
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            padding: 1rem 1.1rem;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(248, 250, 252, 0.96));
+            box-shadow: 0 12px 24px rgba(15, 23, 42, 0.06);
+        }
+
+        .clinical-flag strong {
+            display: block;
+            margin-bottom: 0.35rem;
+            color: var(--dark);
         }
 
         .btn {
@@ -658,6 +786,16 @@ $courseYear = '2026';
             color: var(--text-main);
         }
 
+        .dark-mode .overview-detail-card {
+            background: linear-gradient(140deg, rgba(2, 6, 23, 0.96), rgba(15, 23, 42, 0.94));
+            border-color: rgba(96, 165, 250, 0.24);
+        }
+
+        .dark-mode .clinical-flag {
+            background: rgba(15, 23, 42, 0.9);
+            border-color: rgba(71, 85, 105, 0.8);
+        }
+
 </style>
     <link rel="stylesheet" href="../../css/style.css">
     <link rel="stylesheet" href="../../css/course_style.css">
@@ -665,13 +803,91 @@ $courseYear = '2026';
     <script nonce="<?php echo $cspNonce; ?>" src="../../assets/course_event_runtime.js?v=2" defer></script>
 </head>
 
-<body data-on-contextmenu="return false;">
+<body data-on-contextmenu="return false;" data-course-shell="1">
     <script nonce="<?php echo $cspNonce; ?>">
         const CURRENT_COURSE_ID = <?php echo $courseId; ?>;
     </script>
-    <div class="progress-bar">
-        <div class="progress-fill"></div>
-    </div>
+    <div class="course-shell-app" data-course-shell-app data-total-slides="<?php echo (int) $totalSlides; ?>">
+        <aside class="course-shell-drawer" id="course-shell-drawer" aria-label="Course map" aria-hidden="true">
+            <div class="course-shell-drawer__header">
+                <p class="course-shell-drawer__eyebrow">Course Map</p>
+                <h2 class="course-shell-drawer__title"><?php echo htmlspecialchars($courseTitle); ?></h2>
+                <p class="course-shell-drawer__subtitle"><?php echo htmlspecialchars($courseSubtitle); ?></p>
+                <div class="course-shell-drawer__meta">
+                    <span class="course-shell-chip" data-shell-meta="time">
+                        <i class="far fa-clock"></i>
+                        <span>Estimated <?php echo (int) $estimatedMinutes; ?> min</span>
+                    </span>
+                    <span class="course-shell-chip course-shell-chip--accent" data-shell-meta="progress">
+                        <i class="fas fa-route"></i>
+                        <span><?php echo (int) $totalSlides; ?> stops</span>
+                    </span>
+                </div>
+            </div>
+            <nav class="course-shell-drawer__nav" id="course-shell-drawer-nav" aria-label="Course sections"></nav>
+        </aside>
+
+        <button type="button" class="course-shell-backdrop" id="course-shell-backdrop" aria-hidden="true" hidden tabindex="-1"></button>
+
+        <div class="course-shell-main">
+            <header class="course-shell-topbar" id="course-shell-topbar">
+                <div class="course-shell-topbar__cluster">
+                    <button
+                        type="button"
+                        class="course-shell-icon-btn"
+                        id="course-shell-drawer-toggle"
+                        aria-label="Open course map"
+                        aria-controls="course-shell-drawer"
+                        aria-expanded="false"
+                    >
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <a href="<?php echo htmlspecialchars($backToCoursesUrl, ENT_QUOTES); ?>" class="course-shell-back-link">
+                        <i class="fas fa-arrow-left"></i>
+                        <span>Back to Courses</span>
+                    </a>
+                </div>
+
+                <div class="course-shell-topbar__center">
+                    <p class="course-shell-topbar__eyebrow">Edu EM Learning</p>
+                    <h1 class="course-shell-topbar__title"><?php echo htmlspecialchars($courseTitle); ?></h1>
+                    <p class="course-shell-topbar__section" id="course-shell-current-label" aria-live="polite" aria-atomic="true">Start Here</p>
+                </div>
+
+                <div class="course-shell-topbar__cluster course-shell-topbar__cluster--meta">
+                    <span class="course-shell-chip" data-shell-meta="time">
+                        <i class="far fa-clock"></i>
+                        <span id="course-shell-time-label">Estimated <?php echo (int) $estimatedMinutes; ?> min</span>
+                    </span>
+                    <span class="course-shell-chip course-shell-chip--accent" data-shell-meta="progress">
+                        <i class="fas fa-signal"></i>
+                        <span id="course-shell-progress-label">1 / <?php echo (int) $totalSlides; ?></span>
+                    </span>
+                    <?php if ($bookmarkConfig['enabled']): ?>
+                        <button
+                            type="button"
+                            class="course-shell-bookmark-btn"
+                            id="course-shell-bookmark-toggle"
+                            aria-pressed="false"
+                            aria-label="Save current slide"
+                        >
+                            <i class="far fa-bookmark"></i>
+                            <span>Save Slide</span>
+                        </button>
+                    <?php endif; ?>
+                    <button type="button" class="course-shell-focus-btn" id="course-shell-focus-toggle" aria-pressed="false">
+                        <i class="fas fa-expand"></i>
+                        <span>Focus</span>
+                    </button>
+                </div>
+            </header>
+
+            <p class="course-shell-sr-only" id="course-shell-announcer" aria-live="polite" aria-atomic="true"></p>
+
+            <main class="course-shell-stage" id="course-shell-stage">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
 
     <!-- Slide 1: Title Slide -->
     <div class="slide active" id="slide1">
@@ -687,7 +903,7 @@ $courseYear = '2026';
                     poor tissue perfusion. In the ED, it demands immediate assessment and intervention. Time is tissue -
                     act fast, think critically, save lives.</p>
                 <div class="icon-container">
-                    <div class="icon-card">
+                    <div class="icon-card" data-overview-trigger="central" data-on-click="showCyanosisOverview('central', this)">
                         <i class="fas fa-brain text-red-500"></i>
                         <h3 class="font-bold text-xl mb-2">Central Cyanosis</h3>
                         <p>Pulmonary/cardiac origin</p>
@@ -695,11 +911,11 @@ $courseYear = '2026';
                             <li>• Respiratory failure</li>
                             <li>• Cardiac emergencies</li>
                             <li>• Vascular obstruction</li>
-                            <li>• Severe anemia</li>
+                            <li>• Dyshemoglobinemia</li>
                             <li>• Methemoglobinemia</li>
                         </ul>
                     </div>
-                    <div class="icon-card">
+                    <div class="icon-card" data-overview-trigger="peripheral" data-on-click="showCyanosisOverview('peripheral', this)">
                         <i class="fas fa-hand-paper text-blue-500"></i>
                         <h3 class="font-bold text-xl mb-2">Peripheral Cyanosis</h3>
                         <p>Circulatory compromise</p>
@@ -710,7 +926,7 @@ $courseYear = '2026';
                             <li>• Raynaud's phenomenon</li>
                         </ul>
                     </div>
-                    <div class="icon-card">
+                    <div class="icon-card" data-overview-trigger="approach" data-on-click="showCyanosisOverview('approach', this)">
                         <i class="fas fa-exclamation-triangle text-purple-500"></i>
                         <h3 class="font-bold text-xl mb-2">ABCDE Approach</h3>
                         <p>Immediate stabilization</p>
@@ -721,6 +937,26 @@ $courseYear = '2026';
                             <li>• Disability & GCS</li>
                             <li>• Exposure & Exam</li>
                         </ul>
+                    </div>
+                </div>
+                <div class="overview-detail-panel" id="cyanosis-overview-details" aria-live="polite">
+                    <div class="overview-detail-card">
+                        <h3>Tap a triage lens before you move on</h3>
+                        <p>Use the cards above as a quick bedside sorter. The goal is to decide whether the patient is failing oxygenation, circulation, or both.</p>
+                        <div class="clinical-flag-list">
+                            <div class="clinical-flag">
+                                <strong>Start with the mouth</strong>
+                                Tongue and lips help separate central from peripheral cyanosis fast.
+                            </div>
+                            <div class="clinical-flag">
+                                <strong>Check the saturation story</strong>
+                                A low pulse ox with a normal PaO2 should push dyshemoglobinemia higher on the list.
+                            </div>
+                            <div class="clinical-flag">
+                                <strong>Reassess after first therapy</strong>
+                                Cyanosis that does not improve after oxygen needs a deeper search for shock, shunt, or hemoglobin trouble.
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="text-center mt-8">
@@ -913,18 +1149,18 @@ $courseYear = '2026';
                         <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-pills mr-2"></i>Specific
                             Treatments</h3>
                         <ul class="space-y-2">
-                            <li><strong>• Oxygen therapy:</strong> High-flow oxygen, titrate to SpO2 >94%</li>
+                            <li><strong>• Oxygen therapy:</strong> Start high if critically ill, then titrate to the safest clinical target rather than one universal number</li>
                             <li><strong>• Ventilation support:</strong> NIPPV for COPD/asthma, intubation if needed</li>
                             <li><strong>• Circulatory support:</strong> IV fluids, vasopressors, pericardiocentesis</li>
-                            <li><strong>• Anticoagulation:</strong> Heparin for suspected PE</li>
-                            <li><strong>• Methylene blue:</strong> For methemoglobinemia</li>
+                            <li><strong>• PE therapy:</strong> Anticoagulation after risk assessment unless unstable PE prompts reperfusion discussion immediately</li>
+                            <li><strong>• Methylene blue:</strong> For significant methemoglobinemia, with caution or alternatives in G6PD deficiency</li>
                         </ul>
                     </div>
                 </div>
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-brain"></i> Remember</h3>
                     <p>Cyanosis is a sign of severe underlying pathology. Treat the cause while supporting oxygenation
-                        and perfusion. Don't assume "it's just cyanosis" - investigate aggressively.</p>
+                        and perfusion. Most adults can be titrated once stabilized, while patients with chronic hypercapnia often need a lower saturation target such as 88-92%.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1056,7 +1292,7 @@ $courseYear = '2026';
                         </h3>
                         <ul class="space-y-2">
                             <li><strong>• Oxygen:</strong> High-flow supplementation</li>
-                            <li><strong>• Anticoagulation:</strong> Heparin bolus + infusion</li>
+                            <li><strong>• Anticoagulation:</strong> Begin when PE probability is high and bleeding risk is acceptable; do not delay reperfusion planning in shock</li>
                             <li><strong>• Thrombolytics:</strong> Alteplase if massive PE with shock</li>
                             <li><strong>• Vasopressors:</strong> Norepinephrine for hypotension</li>
                             <li><strong>• Thrombectomy:</strong> Surgical or catheter-based if available</li>
@@ -1212,19 +1448,71 @@ $courseYear = '2026';
                     <div class="bg-red-50 p-6 rounded-lg">
                         <h3 class="font-bold text-xl mb-3 text-red-800"><i class="fas fa-pills mr-2"></i>Treatment</h3>
                         <ul class="space-y-2">
-                            <li><strong>• Methylene blue:</strong> 1-2 mg/kg IV (first-line)</li>
+                            <li><strong>• Methylene blue:</strong> 1-2 mg/kg IV over 5 minutes for symptomatic or significant cases</li>
                             <li><strong>• Stop offending agent:</strong> Dapsone, benzocaine, etc.</li>
                             <li><strong>• Supportive care:</strong> Oxygen, monitor for complications</li>
-                            <li><strong>• Exchange transfusion:</strong> Severe cases (MetHb >40%)</li>
-                            <li><strong>• Ascorbic acid:</strong> Alternative therapy</li>
+                            <li><strong>• Exchange transfusion / hyperbaric oxygen:</strong> Consider for refractory or life-threatening cases</li>
+                            <li><strong>• Ascorbic acid:</strong> Consider when methylene blue is unsuitable, especially if G6PD deficiency is a concern</li>
                         </ul>
                     </div>
                 </div>
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-exclamation-triangle"></i> Common Causes</h3>
-                    <p>Dapsone, benzocaine (cetacaine spray), nitrates, sulfonamides, and aniline dyes. Pulse oximetry
-                        is unreliable - use co-oximetry for definitive diagnosis.</p>
+                    <p>Dapsone, benzocaine spray, nitrates, nitrites, and aniline dyes are common triggers. Pulse oximetry
+                        is unreliable and may hover near 85%; use co-oximetry for definitive diagnosis, and think twice before methylene blue in G6PD deficiency.</p>
                 </div>
+                <section class="course-shell-flashcards mt-6" aria-label="Methemoglobinemia quick recall">
+                    <button
+                        type="button"
+                        class="course-shell-flashcard course-shell-flashcard--warning"
+                        data-flashcard
+                        data-flashcard-front-label="Reveal flashcard: saturation gap clue"
+                        data-flashcard-back-label="Hide flashcard: saturation gap clue"
+                        aria-pressed="false"
+                        aria-expanded="false"
+                        aria-label="Reveal flashcard: saturation gap clue"
+                    >
+                        <span class="course-shell-flashcard__inner">
+                            <span class="course-shell-flashcard__face course-shell-flashcard__face--front">
+                                <span class="course-shell-flashcard__eyebrow">Clue</span>
+                                <span class="course-shell-flashcard__title">SpO2 stuck near 85%</span>
+                                <span class="course-shell-flashcard__body">The patient looks blue, the pulse ox is low, and the PaO2 is less alarming than expected.</span>
+                                <span class="course-shell-flashcard__action"><i class="fas fa-rotate"></i> Tap to reveal</span>
+                            </span>
+                            <span class="course-shell-flashcard__face course-shell-flashcard__face--back">
+                                <span class="course-shell-flashcard__eyebrow">Meaning</span>
+                                <span class="course-shell-flashcard__title">Think dyshemoglobinemia</span>
+                                <span class="course-shell-flashcard__body">A saturation gap plus chocolate-colored blood is a strong reason to order co-oximetry and review exposures.</span>
+                                <span class="course-shell-flashcard__action"><i class="fas fa-rotate-left"></i> Tap to hide</span>
+                            </span>
+                        </span>
+                    </button>
+                    <button
+                        type="button"
+                        class="course-shell-flashcard course-shell-flashcard--danger"
+                        data-flashcard
+                        data-flashcard-front-label="Reveal flashcard: methylene blue caution"
+                        data-flashcard-back-label="Hide flashcard: methylene blue caution"
+                        aria-pressed="false"
+                        aria-expanded="false"
+                        aria-label="Reveal flashcard: methylene blue caution"
+                    >
+                        <span class="course-shell-flashcard__inner">
+                            <span class="course-shell-flashcard__face course-shell-flashcard__face--front">
+                                <span class="course-shell-flashcard__eyebrow">Caution</span>
+                                <span class="course-shell-flashcard__title">Before you push methylene blue</span>
+                                <span class="course-shell-flashcard__body">The medication is first-line, but it is not harmless in every patient.</span>
+                                <span class="course-shell-flashcard__action"><i class="fas fa-rotate"></i> Tap to reveal</span>
+                            </span>
+                            <span class="course-shell-flashcard__face course-shell-flashcard__face--back">
+                                <span class="course-shell-flashcard__eyebrow">Why</span>
+                                <span class="course-shell-flashcard__title">Check for G6PD risk</span>
+                                <span class="course-shell-flashcard__body">G6PD deficiency can worsen hemolysis or make the response unreliable. Severe cases may need expert-guided alternatives.</span>
+                                <span class="course-shell-flashcard__action"><i class="fas fa-rotate-left"></i> Tap to hide</span>
+                            </span>
+                        </span>
+                    </button>
+                </section>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                         Previous</button>
@@ -1443,13 +1731,18 @@ $courseYear = '2026';
                         </ul>
                     </div>
                     <div class="bg-red-50 p-6 rounded-lg shadow-sm">
-                        <h3 class="font-bold text-red-800 mb-2">Hyperoxia Test</h3>
-                        <p class="text-sm text-gray-700">Administer 100% O2 for 10 minutes.</p>
+                        <h3 class="font-bold text-red-800 mb-2">Modern ED framing</h3>
+                        <p class="text-sm text-gray-700">A structured pulse-ox screening exam, pre/post-ductal comparison, bedside echo access, and urgent neonatal input are more useful than relying on an old hyperoxia test alone.</p>
                         <ul class="mt-2 text-sm text-gray-700 space-y-1">
-                            <li>• <strong>PaO2 > 150 mmHg:</strong> Likely pulmonary cause</li>
-                            <li>• <strong>PaO2 &lt; 150 mmHg:</strong> Highly suggestive of cyanotic heart disease (fixed intracardiac right-to-left shunt)</li>
+                            <li>• <strong>Pre/post-ductal difference:</strong> Supports ductal or pulmonary vascular pathology</li>
+                            <li>• <strong>Pulse-ox screen:</strong> Helps detect CCHD but does not replace echo or clinician concern</li>
+                            <li>• <strong>Hyperoxia test:</strong> Historical adjunct only when echo is not immediately available</li>
                         </ul>
                     </div>
+                </div>
+                <div class="highlight-box mt-6">
+                    <h3 class="font-bold text-lg"><i class="fas fa-baby"></i> Neonatal safety pearl</h3>
+                    <p>If a newborn is centrally cyanotic and a duct-dependent lesion is possible, involve neonatal and pediatric cardiology teams early and think about prostaglandin E1 support while definitive imaging is arranged.</p>
                 </div>
                 <div class="nav-buttons mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
@@ -1510,7 +1803,7 @@ $courseYear = '2026';
                 <div class="space-y-4">
                     <div class="card border-l-4 border-yellow-500">
                         <h3 class="font-bold text-yellow-700">Sulfhemoglobinemia</h3>
-                        <p class="text-sm text-gray-700">Rare condition similar to methemoglobinemia but caused by hydrogen sulfide or prolonged sulfonamide/SUMATRIPTAN abuse. Blood turns greenish-black. <strong>Crucial Difference:</strong> Does NOT respond to methylene blue.</p>
+                        <p class="text-sm text-gray-700">Rare condition similar to methemoglobinemia, usually linked to sulfur-containing drugs or hydrogen sulfide exposure. Blood may look greenish-black. <strong>Crucial difference:</strong> it does not respond to methylene blue.</p>
                     </div>
                     <div class="card border-l-4 border-gray-500">
                         <h3 class="font-bold text-gray-700">Amiodarone Toxicity</h3>
@@ -1576,11 +1869,11 @@ $courseYear = '2026';
                 <h2 class="section-title">Emergency Flowchart</h2>
                 <div class="bg-gray-100 p-6 rounded-lg border-2 border-gray-300">
                     <ol class="list-decimal pl-5 space-y-4 text-gray-800 font-medium">
-                        <li><strong>Step 1: ABCs & Oxygen.</strong> Apply 100% O2 via NRB. Assess airway and breathing.</li>
+                        <li><strong>Step 1: ABCs & oxygen.</strong> Start high if critically ill, then titrate once you understand the physiology.</li>
                         <li><strong>Step 2: Check ABG / Co-oximetry.</strong>
                             <ul class="list-disc pl-5 font-normal text-sm mt-1 space-y-1">
-                                <li>If PaO2 is low (&lt;60 mmHg) -> True Hypoxemia (Respiratory/Cardiac)</li>
-                                <li>If PaO2 is normal, but patient is cyanotic -> Think Methemoglobinemia or severe peripheral stasis</li>
+                                <li>If PaO2 is low (&lt;60 mmHg) -> true hypoxemia from respiratory, cardiac, or shunt physiology</li>
+                                <li>If PaO2 is normal but the patient remains blue -> think dyshemoglobinemia or severe peripheral stasis</li>
                             </ul>
                         </li>
                         <li><strong>Step 3: Central vs. Peripheral?</strong>
@@ -1598,6 +1891,39 @@ $courseYear = '2026';
                         </li>
                     </ol>
                 </div>
+                <section
+                    class="course-shell-microcheck course-shell-microcheck--primary mt-6"
+                    data-microcheck
+                    data-correct-answer="B"
+                    data-success-message="Correct. The normal PaO2 plus persistent cyanosis pattern should move co-oximetry up the list immediately."
+                    data-failure-message="Not yet. In a cyanotic patient with a normal PaO2, dyshemoglobinemia becomes a much more important possibility."
+                    aria-label="Quick cyanosis algorithm check"
+                >
+                    <div class="course-shell-microcheck__header">
+                        <span class="course-shell-microcheck__eyebrow">Knowledge Check</span>
+                        <h3 class="course-shell-microcheck__title">Quick cyanosis algorithm check</h3>
+                    </div>
+                    <p class="course-shell-microcheck__prompt">A patient remains visibly cyanotic, the pulse ox is stuck near 85%, and the PaO2 is not severely low. What should move up your next-step list?</p>
+                    <div class="course-shell-microcheck__options" role="group" aria-label="Quick cyanosis algorithm check options">
+                        <button type="button" class="course-shell-microcheck__option" data-microcheck-option="A" aria-pressed="false">
+                            <span class="course-shell-microcheck__option-key">A</span>
+                            <span class="course-shell-microcheck__option-text">Assume the monitor is broken and repeat only the pulse ox</span>
+                        </button>
+                        <button type="button" class="course-shell-microcheck__option" data-microcheck-option="B" aria-pressed="false">
+                            <span class="course-shell-microcheck__option-key">B</span>
+                            <span class="course-shell-microcheck__option-text">Order co-oximetry and review for dyshemoglobinemia exposures</span>
+                        </button>
+                        <button type="button" class="course-shell-microcheck__option" data-microcheck-option="C" aria-pressed="false">
+                            <span class="course-shell-microcheck__option-key">C</span>
+                            <span class="course-shell-microcheck__option-text">Delay further testing and observe for spontaneous improvement</span>
+                        </button>
+                    </div>
+                    <div class="course-shell-microcheck__feedback" data-microcheck-feedback hidden></div>
+                    <div class="course-shell-microcheck__explanation" data-microcheck-explanation hidden>
+                        <h4><i class="fas fa-info-circle"></i> Why</h4>
+                        <p>A normal or near-normal PaO2 with persistent cyanosis is a classic setup for thinking beyond ordinary hypoxemia. Co-oximetry is the quickest bedside-confirming test when methemoglobinemia or another dyshemoglobinemia is on the table.</p>
+                    </div>
+                </section>
                 <div class="nav-buttons mt-6">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i> Previous</button>
                     <!-- This button leads to the Quiz which is now Slide 21 -->
@@ -1818,19 +2144,19 @@ $courseYear = '2026';
                 <h2 class="section-title">Key Guidelines and Studies</h2>
                 <div class="grid grid-cols-2 gap-6 mb-8">
                     <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-blue-800">AHA & ACC Guidelines</h4>
+                        <h4 class="font-bold text-blue-800">Cardiac & neonatal references</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• Congenital Heart Disease Screening</li>
-                            <li>• Pulse Oximetry Screening (CCHD)</li>
-                            <li>• Management of Tetralogy of Fallot</li>
+                            <li>• AAP 2024 clinical report on critical congenital heart disease screening</li>
+                            <li>• Updated newborn CCHD screening endorsement literature (2025 commentary)</li>
+                            <li>• Contemporary congenital heart disease bedside recognition principles</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-green-800">Acute Oxygen & Hypoxemia Guidance</h4>
+                        <h4 class="font-bold text-green-800">Oxygen, dyshemoglobinemia, and environment</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• Oxygen therapy in acute illness</li>
-                            <li>• Evaluation of hypoxemia and dyshemoglobinemia</li>
-                            <li>• Patient-specific oxygen saturation targets</li>
+                            <li>• BTS oxygen-use guidance and current acute hypoxemic oxygen recommendations</li>
+                            <li>• Current methemoglobinemia review literature including G6PD cautions</li>
+                            <li>• Wilderness medicine altitude-illness guidance for HAPE</li>
                         </ul>
                     </div>
                 </div>
@@ -1842,11 +2168,11 @@ $courseYear = '2026';
                         <p class="text-lg text-green-700">You have successfully completed the Evaluation of Cyanosis
                             course.</p>
                     </div>
-                    <button class="btn" data-on-click="handleCourseCompletion()">Complete Course</button>
+                    <button class="btn js-complete-btn" data-on-click="handleCourseCompletion()">Complete Course</button>
                 </div>
                 <div class="text-center mt-8 text-sm text-gray-500">
                     <p>This course is based on current evidence-based guidelines and best practices in emergency
-                        medicine.</p>
+                        medicine, updated in 2026 for oxygen targets, dyshemoglobinemia, and neonatal screening practice.</p>
                 </div>
                                 <div class="card mt-4">
                     <h4 class="font-bold mb-3"><i class="fas fa-diagram-project"></i> Clinical algorithm table</h4>
@@ -1892,8 +2218,84 @@ $courseYear = '2026';
         </div>
     </div>
 
-    <script nonce="<?php echo $cspNonce; ?>">let currentSlide = 1;
-        const totalSlides = 25;
+            </main>
+        </div>
+    </div>
+
+    <script nonce="<?php echo $cspNonce; ?>">
+        const cyanosisSlideRegistry = [
+            { number: 1, id: 'intro', kind: 'intro', label: 'Start Here' },
+            { number: 2, id: 'pathophysiology', kind: 'content', label: 'Why Blue Happens' },
+            { number: 3, id: 'physical-exam', kind: 'content', label: 'Physical Exam' },
+            { number: 4, id: 'diagnostic-workup', kind: 'content', label: 'Diagnostics' },
+            { number: 5, id: 'stabilization', kind: 'content', label: 'Stabilization' },
+            { number: 6, id: 'respiratory-failure', kind: 'content', label: 'Respiratory Failure' },
+            { number: 7, id: 'cardiac-emergencies', kind: 'content', label: 'Cardiac Emergencies' },
+            { number: 8, id: 'pulmonary-embolism', kind: 'content', label: 'Pulmonary Embolism' },
+            { number: 9, id: 'case-copd', kind: 'content', label: 'Case: COPD' },
+            { number: 10, id: 'case-tamponade', kind: 'content', label: 'Case: Tamponade' },
+            { number: 11, id: 'methemoglobinemia', kind: 'content', label: 'Methemoglobinemia' },
+            { number: 12, id: 'shock-states', kind: 'content', label: 'Shock States' },
+            { number: 13, id: 'pediatric-cyanosis', kind: 'content', label: 'Pediatrics' },
+            { number: 14, id: 'quality-measures', kind: 'content', label: 'Quality Measures' },
+            { number: 15, id: 'key-takeaways', kind: 'summary', label: 'Core Takeaways' },
+            { number: 16, id: 'congenital-causes', kind: 'content', label: 'Congenital Causes' },
+            { number: 17, id: 'tet-spells', kind: 'content', label: 'Tet Spells' },
+            { number: 18, id: 'toxicology', kind: 'content', label: 'Toxicology' },
+            { number: 19, id: 'environmental-context', kind: 'content', label: 'Environmental' },
+            { number: 20, id: 'cyanosis-algorithm', kind: 'summary', label: 'Algorithm' },
+            { number: 21, id: 'quiz-1', kind: 'quiz', label: 'Quiz 1' },
+            { number: 22, id: 'quiz-2', kind: 'quiz', label: 'Quiz 2' },
+            { number: 23, id: 'quiz-3', kind: 'quiz', label: 'Quiz 3' },
+            { number: 24, id: 'quiz-4', kind: 'quiz', label: 'Quiz 4' },
+            { number: 25, id: 'quiz-5', kind: 'quiz', label: 'Quiz 5' },
+            { number: 26, id: 'completion', kind: 'completion', label: 'Finish' }
+        ];
+
+        function buildCyanosisShellChrome() {
+            const navContainer = document.getElementById('course-shell-drawer-nav');
+            if (!navContainer) {
+                return;
+            }
+
+            const kindLabels = {
+                intro: 'Start',
+                content: 'Module',
+                summary: 'Summary',
+                quiz: 'Quiz',
+                completion: 'Finish'
+            };
+
+            cyanosisSlideRegistry.forEach((entry) => {
+                const slide = document.getElementById(`slide${entry.number}`);
+                if (slide) {
+                    slide.setAttribute('data-slide-id', entry.id);
+                    slide.setAttribute('data-slide-kind', entry.kind);
+                    slide.setAttribute('data-nav-label', entry.label);
+                    slide.setAttribute('data-slide-index', String(entry.number));
+                    slide.setAttribute('aria-hidden', slide.classList.contains('active') ? 'false' : 'true');
+                }
+
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'course-shell-drawer__item';
+                button.setAttribute('data-slide-target', String(entry.number));
+                button.setAttribute('data-shell-nav-item', entry.id);
+                button.innerHTML = `
+                    <span class="course-shell-drawer__item-index">${String(entry.number).padStart(2, '0')}</span>
+                    <span class="course-shell-drawer__item-copy">
+                        <span class="course-shell-drawer__item-kind">${kindLabels[entry.kind] || 'Module'}</span>
+                        <span class="course-shell-drawer__item-label">${entry.label}</span>
+                    </span>
+                `;
+                navContainer.appendChild(button);
+            });
+        }
+
+        buildCyanosisShellChrome();
+
+        let currentSlide = 1;
+        const totalSlides = <?php echo (int) $totalSlides; ?>;
 
         function updateProgress() {
             const progressFill = document.querySelector('.progress-fill');
@@ -1902,6 +2304,10 @@ $courseYear = '2026';
         }
 
         function showSlide(slideNumber) {
+            if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_SHOW_SLIDE === 'function') {
+                window.__EDU_SHELL_SHOW_SLIDE(slideNumber);
+                return;
+            }
             // First hide all slides completely
             document.querySelectorAll('.slide').forEach(slide => {
                 slide.classList.remove('active');
@@ -1920,6 +2326,10 @@ $courseYear = '2026';
         }
 
         function nextSlide() {
+            if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_NEXT_SLIDE === 'function') {
+                window.__EDU_SHELL_NEXT_SLIDE();
+                return;
+            }
             try {
                 if (currentSlide < totalSlides) {
                     showSlide(currentSlide + 1);
@@ -1931,7 +2341,64 @@ $courseYear = '2026';
         }
 
         function prevSlide() {
+            if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_PREV_SLIDE === 'function') {
+                window.__EDU_SHELL_PREV_SLIDE();
+                return;
+            }
             if (currentSlide > 1) showSlide(currentSlide - 1);
+        }
+
+        function showCyanosisOverview(type, sourceElement) {
+            const detailContainer = document.getElementById('cyanosis-overview-details');
+            if (!detailContainer) {
+                return;
+            }
+
+            document.querySelectorAll('[data-overview-trigger]').forEach((card) => {
+                card.classList.remove('is-active');
+            });
+
+            if (sourceElement instanceof HTMLElement) {
+                sourceElement.classList.add('is-active');
+            }
+
+            const contentMap = {
+                central: `
+                    <div class="overview-detail-card">
+                        <h3>Central cyanosis means oxygenation or shunt physiology first</h3>
+                        <p>Look at the tongue, lips, and mucosa. Central cyanosis should push pulmonary failure, intracardiac shunt, PE, or dyshemoglobinemia high on your list.</p>
+                        <ul>
+                            <li>Low saturation plus respiratory distress: think lung or shunt pathology.</li>
+                            <li>Normal PaO2 with the patient still blue: think co-oximetry and exposure review.</li>
+                            <li>Anemia can hide cyanosis, not explain it away.</li>
+                        </ul>
+                    </div>
+                `,
+                peripheral: `
+                    <div class="overview-detail-card">
+                        <h3>Peripheral cyanosis is usually a perfusion problem</h3>
+                        <p>Cold, slow-flow, vasoconstricted extremities can look blue even when arterial oxygenation is not the main failure.</p>
+                        <ul>
+                            <li>Check capillary refill, pulse quality, skin temperature, and shock markers.</li>
+                            <li>Compare oral mucosa with fingers and toes before assuming central hypoxemia.</li>
+                            <li>If the patient is cool, mottled, or hypotensive, resuscitation takes priority.</li>
+                        </ul>
+                    </div>
+                `,
+                approach: `
+                    <div class="overview-detail-card">
+                        <h3>Use cyanosis as an ABCDE forcing function</h3>
+                        <p>Blue is a visible alarm bell. Stabilize first, then narrow the diagnosis with saturation pattern, gas results, ultrasound, and response to therapy.</p>
+                        <ul>
+                            <li>Airway and breathing: oxygen, ventilation, and waveform confirmation when escalating.</li>
+                            <li>Circulation: shock, tamponade, PE, and severe heart failure can all look blue.</li>
+                            <li>Exposure and reassessment: the cause often reveals itself after the first intervention.</li>
+                        </ul>
+                    </div>
+                `
+            };
+
+            detailContainer.innerHTML = contentMap[type] || contentMap.approach;
         }
 
 
@@ -2045,6 +2512,12 @@ $courseYear = '2026';
                     icon.classList.add('fa-sun');
                 }
             }
+            showCyanosisOverview('approach');
+
+            if (window.EDU_SHELL_COURSE) {
+                return;
+            }
+
             // Hide all slides first
             document.querySelectorAll('.slide').forEach(slide => {
                 slide.style.display = 'none';
@@ -2075,6 +2548,10 @@ $courseYear = '2026';
         });
 
         document.addEventListener('keydown', function (e) {
+            if (window.EDU_SHELL_COURSE) {
+                return;
+            }
+
             // Don't interfere with input fields or textareas
             if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) {
                 return;

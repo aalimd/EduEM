@@ -18,6 +18,10 @@
   }
 
   function showSlide(n) {
+    if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_SHOW_SLIDE === 'function') {
+      window.__EDU_SHELL_SHOW_SLIDE(n);
+      return;
+    }
     if (!state.totalSlides) return;
     if (n < 1) n = 1;
     if (n > state.totalSlides) n = state.totalSlides;
@@ -32,10 +36,18 @@
   }
 
   function nextSlide() {
+    if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_NEXT_SLIDE === 'function') {
+      window.__EDU_SHELL_NEXT_SLIDE();
+      return;
+    }
     showSlide(state.currentSlide + 1);
   }
 
   function prevSlide() {
+    if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_PREV_SLIDE === 'function') {
+      window.__EDU_SHELL_PREV_SLIDE();
+      return;
+    }
     showSlide(state.currentSlide - 1);
   }
 
@@ -116,6 +128,9 @@
 
   function bindUi() {
     document.addEventListener('keydown', function (e) {
+      if (window.EDU_SHELL_COURSE) {
+        return;
+      }
       if (['INPUT', 'TEXTAREA'].includes(e.target.tagName) || e.target.isContentEditable) return;
 
       switch (e.key) {
@@ -144,14 +159,16 @@
       }
     });
 
-    document.querySelectorAll('[data-nav="next"]').forEach((btn) => btn.addEventListener('click', nextSlide));
-    document.querySelectorAll('[data-nav="prev"]').forEach((btn) => btn.addEventListener('click', prevSlide));
-    document.querySelectorAll('[data-slide-target]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const target = parseInt(btn.getAttribute('data-slide-target') || '1', 10);
-        showSlide(target);
+    if (!window.EDU_SHELL_COURSE) {
+      document.querySelectorAll('[data-nav="next"]').forEach((btn) => btn.addEventListener('click', nextSlide));
+      document.querySelectorAll('[data-nav="prev"]').forEach((btn) => btn.addEventListener('click', prevSlide));
+      document.querySelectorAll('[data-slide-target]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = parseInt(btn.getAttribute('data-slide-target') || '1', 10);
+          showSlide(target);
+        });
       });
-    });
+    }
 
     document.querySelectorAll('.js-complete-btn').forEach((btn) => btn.addEventListener('click', handleCourseCompletion));
 

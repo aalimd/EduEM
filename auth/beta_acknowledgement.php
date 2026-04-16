@@ -90,7 +90,7 @@ if (!SessionManager::isLoggedIn()) {
     exit;
 }
 
-requireFullActivation();
+requireVerifiedActiveAccount();
 
 $user = getCurrentUser();
 if (!$user || empty($user['id'])) {

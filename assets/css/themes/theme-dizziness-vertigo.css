@@ -1,0 +1,31 @@
+/**
+ * Course Theme: Dizziness and Vertigo
+ * Palette: marine blue, teal, and coral for bedside navigation, vestibular pattern recognition, and posterior-circulation urgency
+ */
+
+:root {
+    --primary: #0f766e;
+    --primary-dark: #134e4a;
+    --primary-light: #5eead4;
+    --primary-glow: rgba(15, 118, 110, 0.32);
+
+    --secondary: #2563eb;
+    --secondary-dark: #1e3a8a;
+    --secondary-light: #93c5fd;
+
+    --accent: #ea580c;
+    --accent-dark: #9a3412;
+    --accent-light: #fdba74;
+
+    --gradient-primary: linear-gradient(135deg, #0f766e 0%, #2563eb 45%, #ea580c 100%);
+    --gradient-secondary: linear-gradient(135deg, #0f172a 0%, #134e4a 40%, #1e3a8a 100%);
+    --gradient-card: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(236, 253, 245, 0.98) 42%, rgba(239, 246, 255, 0.98) 100%);
+
+    --bg-page: linear-gradient(135deg, #ecfeff 0%, #eff6ff 46%, #fff7ed 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-page: linear-gradient(135deg, #0f172a 0%, #134e4a 40%, #1e3a8a 100%);
+    }
+}

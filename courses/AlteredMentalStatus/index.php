@@ -1,2382 +1,967 @@
 <?php
-// Protect this course content
-require_once '../../includes/course_auth.php';
-
-// Set the content type to HTML
-header('Content-Type: text/html; charset=utf-8');
-
-// Add security headers
-header('X-Frame-Options: DENY');
-header('X-Content-Type-Options: nosniff');
-header('X-XSS-Protection: 1; mode=block');
-header('Referrer-Policy: no-referrer');
-
-$cspNonce = base64_encode(random_bytes(16));
-$cspHeader = "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; script-src 'self' 'nonce-{$cspNonce}'; object-src 'none'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self'";
-header('Content-Security-Policy: ' . $cspHeader);
-
-
-// =====================================================
-// COURSE CONFIGURATION - CUSTOMIZE THESE
-// =====================================================
-$courseTitle = 'Approach to Altered Mental Status';
-$courseSubtitle = 'Clinical Assessment & Management';
-$courseId = (int) ($course_id ?? 0);
-$authorName = 'AAliMD';
-$courseYear = '2026';
-?><!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token"
-        content="<?php echo isset($_SESSION['csrf_token']) ? htmlspecialchars($_SESSION['csrf_token']) : ''; ?>">
-    <title><?php echo htmlspecialchars($courseTitle); ?></title>
-    <!-- Font Awesome 6 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS -->
-    <!-- Tailwind CSS --> <!-- Using local production-ready Tailwind CSS -->
-    <link rel="stylesheet" href="../../css/tailwind.min.css">
-    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/script.js?v=2.4"></script>
-    <style>
-        /* CSS Custom Properties for theming */
-        :root {
-            --primary: #7c3aed;
-            /* Purple for Altered Mental Status theme */
-            --secondary: #8b5cf6;
-            --success: #22c55e;
-            --warning: #f59e0b;
-            --info: #06b6d4;
-            --light: #fefefe;
-            --dark: #0f172a;
-            --accent: #ec4899;
-            --course-id:
-                <?php echo (int) ($course_id ?? 0); ?>
-            ;
-        }
-
-        /* Dark Mode Colors */
-        .dark-mode {
-            --light: #1e293b;
-            --dark: #f8fafc;
-        }
-
-        .dark-mode .container {
-            background-color: #1e293b;
-            color: #f8fafc;
-        }
-
-        .dark-mode .slide {
-            background-color: #0f172a;
-        }
-
-        .dark-mode .header {
-            background: linear-gradient(135deg, #0f172a, #7c3aed);
-        }
-
-        .dark-mode h1,
-        .dark-mode h2,
-        .dark-mode h3,
-        .dark-mode h4,
-        .dark-mode h5,
-        .dark-mode p {
-            color: #f8fafc !important;
-        }
-
-        .dark-mode .icon-card,
-        .dark-mode .quiz-option {
-            background-color: #334155;
-            border-color: #475569;
-            color: #f8fafc;
-        }
-
-        /* Quiz Option States in Dark Mode */
-        .dark-mode .quiz-option:hover {
-            background-color: #475569 !important;
-        }
-
-        .dark-mode .quiz-option.selected {
-            background-color: #3b82f6 !important;
-            border-color: #60a5fa !important;
-            color: #ffffff !important;
-        }
-
-        .dark-mode .quiz-option.correct {
-            background-color: #166534 !important;
-            border-color: #22c55e !important;
-            color: #ffffff !important;
-        }
-
-        .dark-mode .quiz-option.incorrect {
-            background-color: #991b1b !important;
-            border-color: #ef4444 !important;
-            color: #ffffff !important;
-        }
-
-        /* Ensure text visibility inside options */
-        .dark-mode .quiz-option span {
-            color: inherit !important;
-        }
-
-        .dark-mode .text-gray-600,
-        .dark-mode .text-gray-700,
-        .dark-mode .text-gray-800 {
-            color: #cbd5e1 !important;
-        }
-
-        .dark-mode .bg-blue-50,
-        .dark-mode .bg-green-50,
-        .dark-mode .bg-yellow-50,
-        .dark-mode .bg-red-50,
-        .dark-mode .bg-orange-50,
-        .dark-mode .bg-purple-50,
-        .dark-mode .bg-pink-50,
-        .dark-mode .bg-teal-50,
-        .dark-mode .bg-gray-50,
-        .dark-mode .bg-indigo-50,
-        .dark-mode .bg-gray-100,
-        .dark-mode .highlight-box,
-        .dark-mode .quiz-explanation,
-        .dark-mode .bg-green-100,
-        .dark-mode .bg-red-100 {
-            background-color: #334155 !important;
-            border-color: #475569 !important;
-            color: #f8fafc !important;
-        }
-
-        .dark-mode .text-blue-800,
-        .dark-mode .text-green-800,
-        .dark-mode .text-yellow-800,
-        .dark-mode .text-red-800,
-        .dark-mode .text-orange-800,
-        .dark-mode .text-purple-800,
-        .dark-mode .text-pink-800,
-        .dark-mode .text-teal-800,
-        .dark-mode .text-gray-800,
-        .dark-mode .text-blue-700,
-        .dark-mode .text-green-700,
-        .dark-mode .text-yellow-700,
-        .dark-mode .text-red-700,
-        .dark-mode .text-orange-700,
-        .dark-mode .text-purple-700,
-        .dark-mode .text-pink-700,
-        .dark-mode .text-teal-700,
-        .dark-mode .text-gray-700,
-        .dark-mode .text-green-600,
-        .dark-mode .text-red-600,
-        .dark-mode .text-indigo-700,
-        .dark-mode .text-indigo-500 {
-            color: #e2e8f0 !important;
-        }
-
-        /* Table Fixes */
-        .dark-mode table,
-        .dark-mode th,
-        .dark-mode td {
-            border-color: #475569 !important;
-            color: #f8fafc !important;
-            background-color: #1e293b !important;
-        }
-
-        .dark-mode tr.hover\:bg-gray-50:hover {
-            background-color: #334155 !important;
-        }
-
-        /* Toggle Button */
-        .theme-toggle-btn {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            bottom: auto;
-            left: auto;
-            width: 45px;
-            height: 45px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.9);
-            border: 1px solid var(--gray-200);
-            cursor: pointer;
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            transition: all 0.3s ease;
-            color: var(--gray-700);
-        }
-
-        .theme-toggle-btn:hover {
-            transform: scale(1.1);
-        }
-
-        /* Base styles */
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--light);
-            color: var(--dark);
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-            transition: background-color 0.3s ease, color 0.3s ease;
-        }
-
-        /* Slide container styles */
-        .slide {
-            min-height: 100vh;
-            width: 100%;
-            display: none;
-            /* Hidden by default */
-            align-items: center;
-            justify-content: center;
-            padding: 2rem 1rem;
-            transition: opacity 0.5s ease-in-out;
-        }
-
-        .slide.active {
-            display: flex;
-            /* Active slide is shown */
-            animation: fadeIn 0.6s ease-in-out;
-        }
-
-        /* Main content container */
-        .container {
-            max-width: 1200px;
-            width: 100%;
-            background: white;
-            border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-            overflow: hidden;
-        }
-
-        /* Header styles */
-        .header {
-            background: linear-gradient(135deg, var(--primary), var(--dark));
-            color: white;
-            padding: 2.5rem;
-            text-align: center;
-            position: relative;
-        }
-
-        .header h1 {
-            font-size: clamp(2rem, 5vw, 2.8rem);
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-        }
-
-        .header p {
-            font-size: clamp(1rem, 3vw, 1.3rem);
-            opacity: 0.9;
-        }
-
-        /* Content area styles */
-        .content {
-            padding: clamp(1.5rem, 5vw, 3rem);
-        }
-
-        .section-title {
-            color: var(--primary);
-            font-size: clamp(1.5rem, 4vw, 2rem);
-            margin-bottom: 1.5rem;
-            border-left: 5px solid var(--primary);
-            padding-left: 1rem;
-            font-weight: 600;
-        }
-
-        /* Interactive icon cards */
-        .icon-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1.5rem;
-            margin: 2rem 0;
-        }
-
-        .icon-card {
-            background: var(--light);
-            border-radius: 12px;
-            padding: 1.5rem;
-            text-align: center;
-            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-            cursor: pointer;
-            border: 2px solid transparent;
-        }
-
-        .icon-card:hover {
-            box-shadow: 0 12px 24px rgba(51, 65, 85, 0.15);
-            border-color: var(--primary);
-        }
-
-        .icon-card i {
-            font-size: 3rem;
-            margin-bottom: 1rem;
-            transition: color 0.3s ease;
-        }
-
-        .icon-card:hover i {
-            color: var(--accent);
-        }
-
-        /* General button styles */
-        .btn {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 0.85rem 1.75rem;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 1rem;
-            font-weight: 500;
-            transition: background 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .btn:hover {
-            background: #1e293b;
-            /* Slate-800 */
-            box-shadow: 0 4px 15px rgba(51, 65, 85, 0.3);
-        }
-
-        .btn-secondary {
-            background: #64748b;
-        }
-
-        .btn-secondary:hover {
-            background: #475569;
-            box-shadow: 0 4px 15px rgba(100, 116, 139, 0.3);
-        }
-
-        /* Progress bar */
-        .progress-bar {
-            height: 5px;
-            background: #e5e7eb;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            z-index: 1000;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: var(--primary);
-            width: 0%;
-            transition: width 0.4s ease-in-out;
-            border-radius: 0 2px 2px 0;
-        }
-
-        /* Highlight box for key info */
-        .highlight-box {
-            background: #ecfdf5;
-            border-left: 5px solid var(--primary);
-            padding: 1.5rem;
-            margin: 1.5rem 0;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-        }
-
-        /* Quiz styles */
-        .quiz-option {
-            background: var(--light);
-            padding: 1rem;
-            margin: 0.75rem 0;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            border: 2px solid #e2e8f0;
-            /* Default border */
-            display: flex;
-            align-items: center;
-        }
-
-        .quiz-option:hover {
-            border-color: var(--primary);
-        }
-
-        .quiz-option.selected.correct {
-            background-color: #dcfce7;
-            /* Green-100 */
-            border-color: var(--success);
-            color: #15803d;
-            /* Green-700 */
-            font-weight: 600;
-        }
-
-        .quiz-option.selected.incorrect {
-            background-color: #fee2e2;
-            /* Red-100 */
-            border-color: var(--secondary);
-            color: #b91c1c;
-            /* Red-700 */
-        }
-
-        .quiz-option.disabled {
-            cursor: not-allowed;
-            opacity: 0.7;
-        }
-
-        .quiz-explanation {
-            display: none;
-            margin-top: 1.5rem;
-            padding: 1.25rem;
-            background: #f0f9ff;
-            /* Blue-50 */
-            border-left: 5px solid var(--secondary);
-            border-radius: 8px;
-            animation: fadeIn 0.5s ease;
-        }
-
-        .quiz-explanation h4 {
-            font-weight: 700;
-            color: var(--secondary);
-            margin-bottom: 0.5rem;
-            font-size: 1.1rem;
-        }
-
-        /* Animations */
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-            }
-
-            to {
-                opacity: 1;
-            }
-        }
-
-        .pulse {
-            animation: pulse 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
-        }
-
-        @keyframes pulse {
-
-            0%,
-            100% {
-                opacity: 1;
-            }
-
-            50% {
-                opacity: 0.5;
-            }
-        }
-
-        /* Author Credit Box */
-        .author-box {
-            position: fixed;
-            bottom: 20px;
-            left: 20px;
-            top: auto;
-            right: auto;
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 12px;
-            padding: 0.75rem 1rem;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            z-index: 1001;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.875rem;
-            color: #374151;
-        }
-
-        .author-box a {
-            color: var(--primary);
-            text-decoration: none;
-            font-weight: 600;
-        }
-
-        .author-close-btn {
-            background: none;
-            border: none;
-            color: #6b7280;
-            cursor: pointer;
-            font-size: 1.25rem;
-            line-height: 1;
-            padding: 0;
-            width: 20px;
-            height: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .author-close-btn:hover {
-            color: #374151;
-        }
-
-        .home-btn {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background-color: var(--primary);
-            color: white;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-            transition: all 0.3s ease;
-            z-index: 1002;
-            text-decoration: none;
-        }
-
-        .home-btn:hover {
-            background: var(--secondary);
-            transform: scale(1.1);
-            box-shadow: 0 4px 12px rgba(var(--primary-rgb, 59, 130, 246), 0.4);
-        }
-
-        .forum-btn {
-            position: fixed;
-            bottom: 80px;
-            right: 20px;
-            background: var(--primary);
-            color: white;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            text-decoration: none;
-            z-index: 1002;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            transition: all 0.3s ease;
-        }
-
-        .forum-btn:hover {
-            background: var(--secondary);
-            transform: scale(1.1);
-            box-shadow: 0 4px 12px rgba(var(--primary-rgb, 59, 130, 246), 0.4);
-        }
-
-        /* Responsive adjustments */
-        @media (max-width: 768px) {
-            .icon-container {
-                grid-template-columns: 1fr;
-            }
-
-            .flex.justify-between {
-                flex-direction: column;
-                gap: 1rem;
-            }
-
-            .btn,
-            .btn-secondary {
-                width: 100%;
-                justify-content: center;
-            }
-        }
-
-        .icon-list {
-            list-style: none;
-            padding-left: 0;
-        }
-
-        .icon-list li {
-            display: flex;
-            align-items: flex-start;
-            margin-bottom: 0.75rem;
-            font-size: 0.95rem;
-        }
-
-        .icon-list i {
-            margin-right: 0.75rem;
-            margin-top: 4px;
-            width: 20px;
-            text-align: center;
-        }
-
-        /* Copy Protection */
-        body {
-            -webkit-user-select: none;
-            /* Safari */
-            -moz-user-select: none;
-            /* Firefox */
-            -ms-user-select: none;
-            /* IE10+/Edge */
-            user-select: none;
-            /* Standard */
-        }
-
-        .complete-btn {
-            position: fixed;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: linear-gradient(135deg, #10b981, #059669);
-            color: white;
-            width: 160px;
-            height: 45px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            border-radius: 22px;
-            cursor: pointer;
-            z-index: 1002;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35), 0 3px 8px rgba(0, 0, 0, 0.15);
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            overflow: hidden;
-            padding: 0 18px;
-        }
-
-        .complete-btn::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-            transition: left 0.5s;
-        }
-
-        .complete-btn:hover::before {
-            left: 100%;
-        }
-
-        .complete-btn:hover {
-            background: linear-gradient(135deg, #059669, #047857);
-            box-shadow: 0 12px 35px rgba(16, 185, 129, 0.6), 0 6px 15px rgba(0, 0, 0, 0.3);
-            transform: translateX(-50%) translateY(-2px);
-        }
-
-        .complete-btn:active {
-            transform: translateX(-50%) translateY(0);
-            transition: all 0.1s ease;
-        }
-
-        .complete-btn:disabled {
-            background: linear-gradient(135deg, #6b7280, #4b5563);
-            cursor: not-allowed;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-            opacity: 0.7;
-            transform: translateX(-50%);
-        }
-
-        .complete-btn i {
-            font-size: 0.9rem;
-            transition: transform 0.3s ease;
-        }
-
-        .complete-btn:hover i {
-            transform: scale(1.2) rotate(5deg);
-        }
-
-        .copyright-btn {
-            position: fixed;
-            bottom: 140px;
-            right: 20px;
-            background: var(--primary);
-            color: white;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            text-decoration: none;
-            z-index: 1002;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            transition: all 0.3s ease;
-        }
-
-        .copyright-btn:hover {
-            background: var(--secondary);
-            transform: scale(1.1);
-            box-shadow: 0 4px 12px rgba(var(--primary-rgb, 59, 130, 246), 0.4);
-        }
-    
-        /* Dark Mode: Highlight Box Overrides */
-        .dark-mode .highlight-box {
-            background: rgba(30, 58, 138, 0.3);
-            color: var(--text-main);
-        }
-        
-        .dark-mode .highlight-box.success {
-            background: rgba(16, 185, 129, 0.2);
-        }
-        
-        .dark-mode .highlight-box.danger {
-            background: rgba(239, 68, 68, 0.2);
-        }
-        
-        .dark-mode .highlight-box.warning {
-            background: rgba(245, 158, 11, 0.2);
-        }
-        
-        /* Dark Mode: Text Color Overrides */
-        .dark-mode .text-gray-600,
-        .dark-mode .text-gray-700 {
-            color: var(--text-muted) !important;
-        }
-        
-        .dark-mode .text-gray-800,
-        .dark-mode .text-gray-900 {
-            color: var(--text-main) !important;
-        }
-        
-        .dark-mode .card h3,
-        .dark-mode .card h4,
-        .dark-mode .icon-card h3 {
-            color: var(--text-main);
-        }
-        
-        .dark-mode .quiz-option {
-            background: var(--card-bg);
-            border-color: var(--card-border);
-            color: var(--text-main);
-        }
-        
-        .dark-mode .quiz-option .option-letter {
-            background: rgba(96, 165, 250, 0.2);
-            color: var(--primary);
-        }
-        
-        .dark-mode .quiz-explanation {
-            background: rgba(30, 58, 138, 0.2);
-            color: var(--text-main);
-        }
-
-</style>
-
-    <link rel="stylesheet" href="../../css/style.css">
-    <link rel="stylesheet" href="../../css/course_style.css">
-
-    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/course_event_runtime.js?v=2" defer></script>
-</head>
-
-<body data-on-contextmenu="return false;">
-    <script nonce="<?php echo $cspNonce; ?>">
-        const CURRENT_COURSE_ID = <?php echo $courseId; ?>;
-    </script>
-    <div class="progress-bar">
-        <div class="progress-fill"></div>
+$amsSlides = [
+    [
+        'nav_title' => 'First 60 Seconds',
+        'title_html' => '<i class="fas fa-stopwatch text-indigo-100"></i> Altered Mental Status Starts With Airway, Breathing, Circulation, and Immediate Reversible Causes',
+        'subtitle' => 'The first emergency task is not naming the syndrome. It is preventing the patient from dying while the differential is still wide.',
+        'heading_html' => '<i class="fas fa-bolt"></i> The first minute decides whether AMS stays diagnostic or becomes resuscitative',
+        'content_html' => 'Altered mental status is a symptom, not a diagnosis. The earliest priorities are airway protection, oxygenation, ventilation, pulse, perfusion, temperature, and a bedside glucose check. If opioid toxicity is plausible, naloxone belongs early in the breathing-focused pathway rather than at the end of the evaluation. Severe hypoxia, shock, hypercapnia, hypoglycemia, opioid overdose, or hyperthermia can all present as "just AMS" unless the first minute stays physiologic.',
+        'extra_html' => <<<'HTML'
+<div class="grid-3 mt-6">
+    <div class="icon-card">
+        <i class="fas fa-lungs"></i>
+        <h3>Airway / Ventilation</h3>
+        <p>Snoring respirations, apnea, aspiration risk, or poor airway reflexes change the entire pace of the case.</p>
     </div>
-
-    <!-- Slide 1: Title Slide -->
-    <div class="slide active" id="slide1">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-brain pulse"></i> <?php echo htmlspecialchars($courseTitle); ?></h1>
-                <p><?php echo htmlspecialchars($courseSubtitle); ?> | <?php echo $courseYear; ?> Edition</p>
-                <p>A Core Concepts Guide for Emergency Medicine | 2026 Update</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">The Ultimate Diagnostic Challenge</h2>
-                <p class="text-lg text-gray-600 mb-6">Altered Mental Status (AMS) is not a diagnosis, but a symptom of
-                    underlying pathology that can range from benign to life-threatening. A systematic and broad approach
-                    is crucial.</p>
-                <div class="icon-container">
-                    <div class="icon-card">
-                        <i class="fas fa-sitemap text-blue-500"></i>
-                        <h3 class="font-bold text-xl mb-2">Broad Differential</h3>
-                        <p>The causes span multiple organ systems, from metabolic and infectious to neurologic and
-                            toxicologic.</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-search text-red-500"></i>
-                        <h3 class="font-bold text-xl mb-2">Subtle Presentations</h3>
-                        <p>Especially in the elderly, AMS may be the only sign of a serious underlying condition like MI
-                            or sepsis.</p>
-                    </div>
-                </div>
-                <div class="text-center mt-8">
-                    <button class="btn" data-on-click="nextSlide()">Begin The Approach <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
+    <div class="icon-card">
+        <i class="fas fa-droplet"></i>
+        <h3>Glucose First</h3>
+        <p>A fingerstick glucose belongs in the opening minute because hypoglycemia is treatable and dangerous.</p>
+    </div>
+    <div class="icon-card">
+        <i class="fas fa-syringe"></i>
+        <h3>Reversal Path</h3>
+        <p>Suspected opioid toxicity should trigger naloxone plus breathing support, not passive observation.</p>
+    </div>
+</div>
+HTML,
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Immediate test',
+                'front_title' => 'What bedside test belongs in almost every AMS case right away?',
+                'front_body' => 'Do not wait for the broad lab panel to answer the fastest reversible question.',
+                'back_eyebrow' => 'Answer',
+                'back_title' => 'Fingerstick glucose',
+                'back_body' => 'A bedside glucose check is one of the fastest, highest-yield first-minute interventions in AMS.',
+            ],
+        ],
+        'pearl' => 'The first AMS mistake is treating the diagnosis name as more urgent than the physiology.',
+    ],
+    [
+        'nav_title' => 'Phenotype First',
+        'title_html' => '<i class="fas fa-brain text-cyan-100"></i> Name the Mental Status Pattern Before You Chase the Cause',
+        'subtitle' => 'Agitated delirium, lethargy, coma, focal deficit, post-ictal state, and psychiatric agitation do not behave the same way.',
+        'heading_html' => '<i class="fas fa-sitemap"></i> Phenotype keeps the differential organized when the room gets chaotic',
+        'content_html' => 'A helpful first split is not only altered versus normal, but how the patient is altered. Agitated delirium, hypoactive confusion, coma, fluctuating attention, focal neurologic deficit, post-ictal recovery, and intoxicated sedation point toward different high-risk branches. A psychiatric explanation should remain a diagnosis of exclusion when there is no convincing medical assessment yet.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">High-Risk Patterns</h3>
+        <ul class="space-y-2">
+            <li>Coma or near-coma</li>
+            <li>Fluctuating attention and delirium</li>
+            <li>Focal deficit or gaze deviation</li>
+            <li>Persistent post-ictal or recurrent seizure concern</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Common Traps</h3>
+        <ul class="space-y-2">
+            <li>Calling it intoxication before checking glucose and breathing</li>
+            <li>Calling it psychiatric before excluding neurologic or toxic-metabolic causes</li>
+            <li>Missing hypoactive delirium because the patient is quiet rather than violent</li>
+            <li>Assuming a brief improvement means the danger is over</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'pearl' => 'A quiet delirious patient can be more dangerous than the loud one because the room underreacts.',
+    ],
+    [
+        'nav_title' => 'History and Exam',
+        'title_html' => '<i class="fas fa-stethoscope text-emerald-100"></i> Focused History and Exam Should Hunt the Cause While Protecting the Brain',
+        'subtitle' => 'Last known normal, medications, toxins, trauma, fever, anticoagulation, and baseline cognition matter immediately.',
+        'heading_html' => '<i class="fas fa-clipboard-list"></i> Ask the questions that change imaging, antidotes, and escalation',
+        'content_html' => 'A focused AMS history asks for last known normal, baseline cognition, witnessed seizure activity, trauma, anticoagulants, insulin or sulfonylurea use, alcohol or sedative exposure, opioid exposure, fever, headache, neck stiffness, and access to medications. The exam should document airway reflexes, respiratory pattern, pupils, gaze, speech, motor asymmetry, meningismus, trauma signs, skin findings, and whether the patient is inattentive versus deeply obtunded.',
+        'extra_html' => <<<'HTML'
+<div class="grid-3 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">History That Moves Care</h3>
+        <p style="margin: 0;">Last known normal, medications, toxins, trauma, fever, seizure, anticoagulation, and baseline cognition.</p>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Exam Pearls</h3>
+        <p style="margin: 0;">Pupils, gaze, speech, motor asymmetry, meningismus, rash, temperature, and respiratory pattern all shift the branch.</p>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Do Not Forget</h3>
+        <p style="margin: 0;">Anticoagulated falls, subtle stroke, nonconvulsive seizure, and infection can all hide behind a vague mental-status change.</p>
+    </div>
+</div>
+HTML,
+        'pearl' => 'In AMS, “I do not know the baseline” is itself a high-risk finding, not neutral information.',
+    ],
+    [
+        'nav_title' => 'Differential Framework',
+        'title_html' => '<i class="fas fa-layer-group text-violet-100"></i> Use a Structured Differential So the Room Does Not Drift Toward One Favorite Diagnosis',
+        'subtitle' => 'Reversible, structural, infectious, toxic, metabolic, traumatic, and psychiatric branches all stay alive early.',
+        'heading_html' => '<i class="fas fa-arrows-to-circle"></i> Broad thinking is strongest when it is organized',
+        'content_html' => 'A practical AMS differential should move through immediate reversible causes first, then structural neurologic causes, infection, toxicology, metabolic failure, trauma, and psychiatric explanations. The framework matters because a single early clue can pull the case in the wrong direction if the team stops asking what else could still kill the patient now.',
+        'extra_html' => <<<'HTML'
+<section class="ams-interactive-block mt-6" aria-label="Interactive AMS differential">
+    <div class="ams-callout">
+        <i class="fas fa-hand-pointer"></i>
+        Tap each AEIOU TIPS bucket to expand the bedside pearl and keep the lethal branch visible.
+    </div>
+    <div class="ams-mnemonic-grid" role="group" aria-label="AEIOU TIPS differential">
+        <button type="button" class="ams-chip" data-ams-bucket="a">
+            <span class="ams-chip__key">A</span>
+            <span class="ams-chip__text">Alcohol, Acidosis, Ammonia</span>
+        </button>
+        <button type="button" class="ams-chip" data-ams-bucket="e">
+            <span class="ams-chip__key">E</span>
+            <span class="ams-chip__text">Electrolytes, Endocrine, Encephalopathy</span>
+        </button>
+        <button type="button" class="ams-chip" data-ams-bucket="i">
+            <span class="ams-chip__key">I</span>
+            <span class="ams-chip__text">Insulin: Hypoglycemia / Hyperglycemia</span>
+        </button>
+        <button type="button" class="ams-chip" data-ams-bucket="o">
+            <span class="ams-chip__key">O</span>
+            <span class="ams-chip__text">Oxygen, Opiates, Overdose</span>
+        </button>
+        <button type="button" class="ams-chip" data-ams-bucket="u">
+            <span class="ams-chip__key">U</span>
+            <span class="ams-chip__text">Uremia</span>
+        </button>
+        <button type="button" class="ams-chip" data-ams-bucket="t">
+            <span class="ams-chip__key">T</span>
+            <span class="ams-chip__text">Trauma, Temperature, Toxins</span>
+        </button>
+        <button type="button" class="ams-chip" data-ams-bucket="i2">
+            <span class="ams-chip__key">I</span>
+            <span class="ams-chip__text">Infection</span>
+        </button>
+        <button type="button" class="ams-chip" data-ams-bucket="p">
+            <span class="ams-chip__key">P</span>
+            <span class="ams-chip__text">Psychiatric, Polypharmacy</span>
+        </button>
+        <button type="button" class="ams-chip" data-ams-bucket="s">
+            <span class="ams-chip__key">S</span>
+            <span class="ams-chip__text">Stroke, Seizure, Shock, SAH</span>
+        </button>
+    </div>
+    <div class="ams-detail-panel" data-ams-bucket-panel aria-live="polite">
+        <div class="ams-detail-panel__placeholder">
+            <i class="fas fa-brain"></i>
+            <div>
+                <strong>Start with the mnemonic, then close the branch honestly.</strong>
+                <p>Choose a bucket to reveal the high-yield emergency pearl and the “do not miss” trap.</p>
             </div>
         </div>
     </div>
-
-    <!-- Slide 2: Initial Approach -->
-    <div class="slide" id="slide2">
-        <div class="container">
-            <div class="header">
-                <h1>Initial Approach: The First 60 Seconds</h1>
-                <p>Don't Miss, Don't Delay</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Immediate Bedside Priorities</h2>
-                <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
-                    <div class="bg-red-50 p-4 rounded-lg flex items-start"><i
-                            class="fas fa-book-medical text-2xl text-red-600 mr-4"></i>
-                        <div>
-                            <h3 class="font-bold text-red-800">1. ABCs & Vitals</h3>
-                            <p>Assess airway, breathing, circulation. Get a full set of vitals including temperature.
-                            </p>
-                        </div>
-                    </div>
-                    <div class="bg-yellow-50 p-4 rounded-lg flex items-start"><i
-                            class="fas fa-tint text-2xl text-yellow-600 mr-4"></i>
-                        <div>
-                            <h3 class="font-bold text-yellow-800">2. Fingerstick Glucose</h3>
-                            <p>Check a point-of-care glucose on every single AMS patient immediately.</p>
-                        </div>
-                    </div>
-                    <div class="bg-blue-50 p-4 rounded-lg flex items-start"><i
-                            class="fas fa-cocktail text-2xl text-blue-600 mr-4"></i>
-                        <div>
-                            <h3 class="font-bold text-blue-800">3. Consider "Coma Cocktail"</h3>
-                            <p>If indicated, give Naloxone for suspected opioid overdose and Thiamine for Wernicke's.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6 bg-yellow-100 border-l-4 border-yellow-500">
-                    <h3 class="font-bold text-lg text-yellow-800"><i class="fas fa-exclamation-triangle"></i> BIG PEARL
-                    </h3>
-                    <p class="text-yellow-700"><strong>ALL PATIENTS WITH AMS ARE HYPOGLYCEMIC UNTIL PROVEN
-                            OTHERWISE.</strong> If you cannot get a glucose reading quickly, just give D50. The benefits
-                        massively outweigh the risks.</p>
-                </div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next Step <i class="fas fa-arrow-right"></i></button>
-                </div>
+</section>
+<div class="card mt-6" style="border-left: 4px solid var(--primary);">
+    <h3 style="font-weight: 700; margin-bottom: 1rem;"><i class="fas fa-list-check"></i> Working AMS buckets</h3>
+    <ul class="space-y-2">
+        <li>Immediate reversible: hypoglycemia, hypoxia, opioid toxicity, hypercapnia, temperature extremes</li>
+        <li>Structural: stroke, intracranial hemorrhage, mass effect, hydrocephalus, traumatic brain injury</li>
+        <li>Infectious: sepsis, meningitis, encephalitis</li>
+        <li>Toxic / medication: alcohol, sedatives, opioids, anticholinergics, polypharmacy</li>
+        <li>Metabolic: renal failure, liver failure, sodium disorders, acid-base problems</li>
+        <li>Psychiatric only after medical danger has been assessed seriously</li>
+    </ul>
+</div>
+HTML,
+        'pearl' => 'The strongest AMS differential is not the longest list. It is the list that keeps the lethal branches visible.',
+    ],
+    [
+        'nav_title' => 'Immediate Reversible Causes',
+        'title_html' => '<i class="fas fa-bolt-lightning text-amber-100"></i> Immediate Reversible Causes Should Be Treated While the Rest of the Workup Is Still Loading',
+        'subtitle' => 'Hypoglycemia, opioid toxicity, hypoxia, hypercapnia, and temperature emergencies are time-sensitive and treatable.',
+        'heading_html' => '<i class="fas fa-triangle-exclamation"></i> The reversible branch is where minutes matter most',
+        'content_html' => 'Hypoglycemia, opioid toxicity, hypoxia, hypercapnia, Wernicke risk, and severe temperature abnormalities are high-yield early targets because treatment can begin at bedside. CDC naloxone guidance continues to emphasize that naloxone can restore breathing within minutes in opioid overdose and may require repeated dosing for potent opioids such as fentanyl. If the patient is malnourished or alcohol-dependent, thiamine should stay visible in the differential instead of becoming an afterthought.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card" style="border-top: 4px solid var(--warning);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Treat Early</h3>
+        <ul class="space-y-2">
+            <li>Fingerstick glucose and rapid correction if low</li>
+            <li>Oxygenation and ventilation support</li>
+            <li>Naloxone when opioid toxicity is plausible</li>
+            <li>Temperature-directed management</li>
+        </ul>
+    </div>
+    <div class="card" style="border-top: 4px solid var(--danger);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Do Not Miss</h3>
+        <ul class="space-y-2">
+            <li>Recurrent sedation after naloxone</li>
+            <li>Worsening hypercapnia despite oxygen</li>
+            <li>Persistent altered status after glucose correction</li>
+            <li>A mixed overdose hidden behind one obvious toxin</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'micro_check' => [
+            'tone' => 'warning',
+            'eyebrow' => 'Reversible cause',
+            'title' => 'Quick First-Test Decision',
+            'prompt' => 'What bedside test should be obtained immediately in essentially every undifferentiated AMS patient?',
+            'options' => [
+                'A' => 'Lumbar puncture',
+                'B' => 'Fingerstick glucose',
+                'C' => 'Chest CT',
+                'D' => 'EEG',
+            ],
+            'answer' => 'B',
+            'explanation' => 'A bedside glucose check is fast, inexpensive, and can immediately uncover a dangerous reversible cause.',
+            'success_message' => 'Correct. Glucose belongs in the opening minute.',
+            'failure_message' => 'Think about the fastest reversible cause you can diagnose right now at bedside.',
+        ],
+        'pearl' => 'If you skipped glucose, you have not really started the AMS workup yet.',
+    ],
+    [
+        'nav_title' => 'Stroke and Seizure',
+        'title_html' => '<i class="fas fa-brain text-red-100"></i> Stroke, Hemorrhage, and Seizure Stay Near the Top When AMS Has Focality or an Abrupt Neurologic Story',
+        'subtitle' => 'New focal deficit, gaze deviation, aphasia, seizure, or unexplained coma should trigger a neuro branch fast.',
+        'heading_html' => '<i class="fas fa-wave-square"></i> Structural and seizure causes demand speed, not passive observation',
+        'content_html' => 'AMS with focal deficit, gaze deviation, aphasia, severe headache, persistent post-ictal failure to recover, or unexplained depressed consciousness should prompt urgent neurologic evaluation. The January 26, 2026 AHA/ASA acute ischemic stroke guideline continues to emphasize rapid treatment windows, including thrombolysis within 4.5 hours in eligible patients. Seizure-related AMS can be post-ictal, but ongoing failure to awaken or recurrent events should keep status epilepticus and nonconvulsive seizure on the table.',
+        'extra_html' => <<<'HTML'
+<section class="ams-interactive-block mt-6" aria-label="Interactive neuro branch">
+    <div class="ams-callout">
+        <i class="fas fa-bolt"></i>
+        Use the buttons below like a quick bedside fork: stroke, hemorrhage, or seizure.
+    </div>
+    <div class="ams-neuro-grid" role="group" aria-label="Stroke, hemorrhage, and seizure pathways">
+        <button type="button" class="ams-neuro-card" data-ams-neuro="stroke">
+            <span class="ams-neuro-card__icon"><i class="fas fa-bolt"></i></span>
+            <span class="ams-neuro-card__title">Stroke</span>
+            <span class="ams-neuro-card__text">Focal deficit, aphasia, gaze deviation, cortical signs</span>
+        </button>
+        <button type="button" class="ams-neuro-card" data-ams-neuro="hemorrhage">
+            <span class="ams-neuro-card__icon"><i class="fas fa-burst"></i></span>
+            <span class="ams-neuro-card__title">ICH / SAH</span>
+            <span class="ams-neuro-card__text">Thunderclap headache, coma, vomiting, anticoagulation, abrupt collapse</span>
+        </button>
+        <button type="button" class="ams-neuro-card" data-ams-neuro="seizure">
+            <span class="ams-neuro-card__icon"><i class="fas fa-wave-square"></i></span>
+            <span class="ams-neuro-card__title">Seizure</span>
+            <span class="ams-neuro-card__text">Witnessed convulsion, tongue bite, recurrent events, delayed recovery</span>
+        </button>
+    </div>
+    <div class="ams-detail-panel" data-ams-neuro-panel aria-live="polite">
+        <div class="ams-detail-panel__placeholder">
+            <i class="fas fa-stethoscope"></i>
+            <div>
+                <strong>Pick the branch that best matches the room.</strong>
+                <p>The panel will surface the fast pearl, the top mimic, and the first action that should not wait.</p>
             </div>
         </div>
     </div>
-
-    <!-- Slide 3: History & Physical Exam -->
-    <div class="slide" id="slide3">
-        <div class="container">
-            <div class="header">
-                <h1>Step 2: History & Physical Exam</h1>
-                <p>Searching for Clues</p>
-            </div>
-            <div class="content">
-                <div class="grid grid-cols-2 gap-8">
-                    <div>
-                        <h2 class="section-title"><i class="fas fa-history mr-2"></i>Focused History</h2>
-                        <ul class="icon-list space-y-2">
-                            <li><i class="fas fa-clock text-blue-500"></i> Onset, duration, and fluctuation.</li>
-                            <li><i class="fas fa-pills text-green-500"></i> New medications or ingestions.</li>
-                            <li><i class="fas fa-procedures text-red-500"></i> Recent trauma or illness (fever, cough).
-                            </li>
-                            <li><i class="fas fa-user-friends text-purple-500"></i> Baseline mental status from
-                                family/EMS.</li>
-                            <li><i class="fas fa-book-medical text-gray-500"></i> Psychiatric and medical history.</li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h2 class="section-title"><i class="fas fa-stethoscope mr-2"></i>Physical Exam Pearls</h2>
-                        <ul class="icon-list space-y-2">
-                            <li><i class="fas fa-thermometer-half text-red-500"></i> Vitals: Don't miss fever or
-                                hypothermia.</li>
-                            <li><i class="fas fa-eye text-yellow-500"></i> Pupils: Pinpoint (opiates) vs. dilated
-                                (sympathomimetic).</li>
-                            <li><i class="fas fa-hand-paper text-orange-500"></i> Skin: Rashes, track marks, signs of
-                                trauma.</li>
-                            <li><i class="fas fa-shield-alt text-blue-500"></i> Neuro: Check for focal deficits
-                                (stroke), asterixis (hepatic).</li>
-                            <li><i class="fas fa-lungs text-green-500"></i> Lungs/Abd: Signs of pneumonia or
-                                peritonitis.</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next Step <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
+</section>
+HTML,
+        'flashcards' => [
+            [
+                'tone' => 'danger',
+                'front_eyebrow' => 'Seizure pearl',
+                'front_title' => 'When does seizure become status epilepticus?',
+                'front_body' => 'Answer before you flip so the treatment threshold stays automatic.',
+                'back_eyebrow' => 'Answer',
+                'back_title' => 'Five minutes or recurrent seizures without recovery',
+                'back_body' => 'Seizure lasting more than 5 minutes or recurrent seizures without return to baseline should be treated as status epilepticus.',
+            ],
+        ],
+        'pearl' => 'Post-ictal is common, but “still altered” stops being reassuring when the timeline stretches or focality appears.',
+    ],
+    [
+        'nav_title' => 'Infection and Sepsis',
+        'title_html' => '<i class="fas fa-bacteria text-emerald-100"></i> Infection, Sepsis, Meningitis, and Encephalitis Must Stay Visible Whenever Fever or Systemic Illness Joins AMS',
+        'subtitle' => 'Fever is important, but absence of fever does not safely exclude serious CNS infection or sepsis.',
+        'heading_html' => '<i class="fas fa-shield-virus"></i> The dangerous infection branch is defined by physiology, not by one perfect triad',
+        'content_html' => 'AMS plus infection clues should trigger a sepsis and CNS infection pathway. Neck stiffness, rash, severe headache, immunocompromise, shock, seizures, or focal deficits should widen concern for meningitis or encephalitis. The current official IDSA bacterial meningitis guideline remains the core reference here; the practical emergency lesson is not to delay empiric therapy when bacterial meningitis is strongly suspected. Sepsis, severe pneumonia, and urinary infection can also cause delirium or obtundation, especially in older adults.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card" style="border-left: 4px solid var(--danger);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">CNS Infection Signals</h3>
+        <ul class="space-y-2">
+            <li>Headache, fever, meningismus, rash</li>
+            <li>Seizure, photophobia, or focal neurologic change</li>
+            <li>Immunocompromise or rapidly progressive decline</li>
+        </ul>
     </div>
-
-    <!-- Slide 4: Differential Diagnosis -->
-    <div class="slide" id="slide4">
-        <div class="container">
-            <div class="header">
-                <h1>Step 3: Differential Diagnosis</h1>
-                <p>Using the AEIOU TIPS Mnemonic</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">A Structured Approach to a Broad Differential</h2>
-                <div class="text-center mb-6 text-gray-600 italic bg-gray-100 p-3 rounded-lg">
-                    <i class="fas fa-hand-pointer mr-2"></i>Click on each letter for a detailed breakdown.
-                </div>
-                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-                    <div class="icon-card" data-on-click="showDetails('a')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-wine-glass-alt"></i>A</div>
-                    <div class="icon-card" data-on-click="showDetails('e')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-bolt"></i>E</div>
-                    <div class="icon-card" data-on-click="showDetails('i')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-syringe"></i>I</div>
-                    <div class="icon-card" data-on-click="showDetails('o')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-lungs"></i>O</div>
-                    <div class="icon-card" data-on-click="showDetails('u')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-toilet"></i>U</div>
-                    <div class="icon-card" data-on-click="showDetails('t')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-user-injured"></i>T</div>
-                    <div class="icon-card" data-on-click="showDetails('i2')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-bacterium"></i>I</div>
-                    <div class="icon-card" data-on-click="showDetails('p')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-pills"></i>P</div>
-                    <div class="icon-card" data-on-click="showDetails('s')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-brain"></i>S</div>
-                </div>
-                <div id="details" class="mt-6 transition-all duration-500"></div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next Step <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
+    <div class="card" style="border-left: 4px solid var(--warning);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Systemic Infection Signals</h3>
+        <ul class="space-y-2">
+            <li>Hypotension, tachypnea, poor perfusion</li>
+            <li>Older adult with delirium and subtle infection signs</li>
+            <li>UTI, pneumonia, abdominal infection, or line source</li>
+        </ul>
     </div>
-
-    <!-- Slide 5: Essential Workup -->
-    <div class="slide" id="slide5">
-        <div class="container">
-            <div class="header">
-                <h1>Step 4: Essential Workup</h1>
-                <p>Casting a Wide Net</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Standardized Labs & Imaging</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="p-6 rounded-lg bg-gray-50">
-                        <h3 class="font-bold text-xl mb-3 text-gray-800"><i class="fas fa-flask mr-2"></i> Core Labs
-                            (For Everyone)</h3>
-                        <ul class="icon-list space-y-1">
-                            <li><i class="fas fa-tint text-purple-500"></i> Glucose (Bedside)</li>
-                            <li><i class="fas fa-file-medical-alt text-purple-500"></i> CBC, CMP, VBG w/ Lactate</li>
-                            <li><i class="fas fa-bacterium text-purple-500"></i> Blood Cultures x2, UA</li>
-                            <li><i class="fas fa-vial text-purple-500"></i> EtOH, Salicylate, Acetaminophen levels</li>
-                        </ul>
-                    </div>
-                    <div class="p-6 rounded-lg bg-gray-50">
-                        <h3 class="font-bold text-xl mb-3 text-gray-800"><i class="fas fa-x-ray mr-2"></i> Core Imaging
-                            & Procedures</h3>
-                        <ul class="icon-list space-y-1">
-                            <li><i class="fas fa-brain text-indigo-500"></i> Non-Contrast Head CT</li>
-                            <li><i class="fas fa-heartbeat text-indigo-500"></i> EKG</li>
-                            <li><i class="fas fa-lungs text-indigo-500"></i> Chest X-ray</li>
-                        </ul>
-                    </div>
-                </div>
-                <h2 class="section-title mt-8">Consider-If-Suspected Labs</h2>
-                <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
-                    <div class="bg-blue-50 p-4 rounded-lg">
-                        <h3 class="font-bold text-blue-800">LP</h3>
-                        <p>If meningitis/SAH suspected after negative CT.</p>
-                    </div>
-                    <div class="bg-green-50 p-4 rounded-lg">
-                        <h3 class="font-bold text-green-800">Ammonia</h3>
-                        <p>If signs of liver failure (jaundice, ascites).</p>
-                    </div>
-                    <div class="bg-yellow-50 p-4 rounded-lg">
-                        <h3 class="font-bold text-yellow-800">TSH</h3>
-                        <p>For myxedema coma or thyroid storm.</p>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next Step <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
+</div>
+HTML,
+        'micro_check' => [
+            'tone' => 'danger',
+            'eyebrow' => 'Infectious branch',
+            'title' => 'Quick Meningitis Decision',
+            'prompt' => 'AMS plus which combination should most strongly keep meningitis or encephalitis near the top?',
+            'options' => [
+                'A' => 'Fever, severe headache, and neck stiffness',
+                'B' => 'Mild isolated ankle pain',
+                'C' => 'A chronic rash with no acute symptoms',
+                'D' => 'Sleepiness after lunch only',
+            ],
+            'answer' => 'A',
+            'explanation' => 'Fever, severe headache, neck stiffness, or seizure should keep CNS infection highly visible in AMS.',
+            'success_message' => 'Correct. That pattern should rapidly widen the infection branch.',
+            'failure_message' => 'Look for the headache-fever-meningismus pattern and severe systemic clues.',
+        ],
+        'pearl' => 'The absence of a textbook triad does not make CNS infection safe to dismiss.',
+    ],
+    [
+        'nav_title' => 'Toxic-Metabolic',
+        'title_html' => '<i class="fas fa-flask text-sky-100"></i> Toxic and Metabolic Causes Are Common, But They Still Need Discipline and Pattern Recognition',
+        'subtitle' => 'Medication lists, toxidromes, renal failure, liver failure, sodium disorders, and acid-base problems all belong here.',
+        'heading_html' => '<i class="fas fa-vials"></i> Toxic-metabolic AMS is broad, but it becomes manageable when you pattern it',
+        'content_html' => 'Medication effects, alcohol, sedatives, opioids, anticholinergics, withdrawal states, renal failure, liver failure, sodium disorders, hypercapnia, and acid-base derangement all cause AMS. The right move is not ordering every test at random, but aligning the history and phenotype with targeted labs, ECG, tox evaluation, and serial reassessment. A psychiatric diagnosis should remain a last branch rather than the first assumption in an unexplained AMS patient.',
+        'extra_html' => <<<'HTML'
+<div class="card mt-6" style="border-top: 4px solid var(--info);">
+    <h3 style="font-weight: 700; margin-bottom: 1rem;"><i class="fas fa-notes-medical"></i> Common toxic-metabolic clues</h3>
+    <ul class="space-y-2">
+        <li>Pupil pattern, skin temperature, diaphoresis, dry mucosa, bowel sounds, and respirations can suggest a toxidrome</li>
+        <li>Uremia, liver failure, sodium disorders, and severe acid-base problems may look “psychiatric” until labs return</li>
+        <li>Alcohol and benzodiazepines do not protect a patient from also having trauma, stroke, or infection</li>
+    </ul>
+</div>
+HTML,
+        'pearl' => 'Intoxication is common in AMS, but it should never be allowed to become a diagnostic blindfold.',
+    ],
+    [
+        'nav_title' => 'Imaging and Tests',
+        'title_html' => '<i class="fas fa-camera text-cyan-100"></i> Imaging and Testing Should Follow the Branch You Are On, Not Panic Alone',
+        'subtitle' => 'CT is powerful, but the highest-yield imaging decisions come from neurologic suspicion and failure to improve.',
+        'heading_html' => '<i class="fas fa-magnifying-glass-chart"></i> Use imaging and tests to answer the next dangerous question',
+        'content_html' => 'The 2024 ACR Appropriateness Criteria update continues to support noncontrast head CT as usually appropriate when adult AMS suggests intracranial pathology or focal neurologic deficit. The same framework makes a useful distinction: imaging can be less urgent when a clear toxic-metabolic cause is identified and the patient responds, but becomes more appropriate again when AMS persists despite treatment. ECG, CBC, chemistry, renal and liver studies, tox testing, blood gas, lactate, cultures, and lumbar puncture should be used to answer the branch you actually suspect.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">CT Head Thresholds</h3>
+        <ul class="space-y-2">
+            <li>Focal deficit or suspected intracranial pathology</li>
+            <li>Persistent unexplained AMS</li>
+            <li>Trauma, anticoagulation, or severe headache concern</li>
+            <li>Failure to improve after treating a presumed medical cause</li>
+        </ul>
     </div>
-
-    <!-- Slide 6: Key Neurologic Causes -->
-    <div class="slide" id="slide6">
-        <div class="container">
-            <div class="header">
-                <h1>Key Neurologic Causes</h1>
-                <p>Time is Brain</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Recognizing Stroke & Seizure</h2>
-                <div class="icon-container">
-                    <div class="icon-card" data-on-click="showNeuroDetails('stroke')" role="button" tabindex="0"
-                        aria-label="View details">
-                        <i class="fas fa-bolt text-yellow-500"></i>
-                        <h3 class="font-bold text-xl">Stroke</h3>
-                        <p>Focal Deficits</p>
-                    </div>
-                    <div class="icon-card" data-on-click="showNeuroDetails('seizure')" role="button" tabindex="0"
-                        aria-label="View details">
-                        <i class="fas fa-brain text-purple-500"></i>
-                        <h3 class="font-bold text-xl">Seizure</h3>
-                        <p>Post-Ictal State</p>
-                    </div>
-                </div>
-                <div id="details-neuro" class="mt-6 transition-all duration-500"></div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next Step <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Targeted Tests</h3>
+        <ul class="space-y-2">
+            <li>ECG for arrhythmia, ischemia, or toxic clues</li>
+            <li>Labs for metabolic and infectious branches</li>
+            <li>LP when CNS infection or SAH remains in play</li>
+            <li>EEG when nonconvulsive seizure is a serious concern</li>
+        </ul>
     </div>
-
-    <!-- Slide 7: Infection & Sepsis -->
-    <div class="slide" id="slide7">
-        <div class="container">
-            <div class="header">
-                <h1>Infection & Sepsis</h1>
-                <p>A Common and Deadly Cause</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Look For The Source</h2>
-                <p class="mb-4">Infection is one of the most common causes of AMS, especially in the elderly. Maintain a
-                    high index of suspicion for sepsis.</p>
-                <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
-                    <div class="bg-blue-50 p-4 rounded-lg flex items-start"><i
-                            class="fas fa-lungs-virus text-2xl text-blue-600 mr-4"></i>
-                        <div>
-                            <h3 class="font-bold text-blue-800">Pneumonia</h3>
-                            <p>Listen for focal lung sounds, check a CXR.</p>
-                        </div>
-                    </div>
-                    <div class="bg-green-50 p-4 rounded-lg flex items-start"><i
-                            class="fas fa-bacterium text-2xl text-green-600 mr-4"></i>
-                        <div>
-                            <h3 class="font-bold text-green-800">UTI</h3>
-                            <p>Very common in the elderly. Always check a urinalysis.</p>
-                        </div>
-                    </div>
-                    <div class="bg-yellow-50 p-4 rounded-lg flex items-start"><i
-                            class="fas fa-brain text-2xl text-yellow-600 mr-4"></i>
-                        <div>
-                            <h3 class="font-bold text-yellow-800">Meningitis</h3>
-                            <p>Look for fever, neck stiffness, and photophobia. Consider LP.</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6">
-                    <h3 class="font-bold text-lg"><i class="fas fa-exclamation-triangle"></i> Time Zero is Triage</h3>
-                    <p>For suspected sepsis, aim to administer broad-spectrum antibiotics within 1 hour of recognition.
-                        Draw blood cultures before giving antibiotics, but do not delay antibiotics to obtain cultures.
-                    </p>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next Step <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
+</div>
+HTML,
+        'pearl' => 'A normal first story does not always cancel the CT; persistent unexplained AMS keeps imaging alive.',
+    ],
+    [
+        'nav_title' => 'Delirium and Special Groups',
+        'title_html' => '<i class="fas fa-user-group text-amber-100"></i> Older Adults, Delirium, Alcohol Use, and Special Populations Need Their Own Cognitive Guardrails',
+        'subtitle' => 'Delirium, withdrawal, pregnancy, and chronic disease change what “altered” means and how fast the patient can worsen.',
+        'heading_html' => '<i class="fas fa-users-medical"></i> Some AMS patients are missed because the room calls them “baseline difficult” or “just elderly”',
+        'content_html' => 'Older adults can present with infection, dehydration, stroke, or medication toxicity as delirium without dramatic focal deficits. Alcohol use adds withdrawal, Wernicke risk, trauma, and mixed intoxication. Pregnancy or postpartum status should widen concern for eclampsia, severe hypertension, or thrombotic disease. The canonical teaching is simple: special-population labels should widen the workup, not narrow it.',
+        'extra_html' => <<<'HTML'
+<div class="grid-3 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Older Adult</h3>
+        <p style="margin: 0;">Delirium may be infection, medication effect, stroke, dehydration, or multifactorial illness.</p>
     </div>
-
-    <!-- Slide 8: Toxicology -->
-    <div class="slide" id="slide8">
-        <div class="container">
-            <div class="header">
-                <h1>Toxicology Essentials</h1>
-                <p>Recognizing Toxidromes</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Common Overdoses Causing AMS</h2>
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <!-- Opioids Card -->
-                    <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500">
-                        <h3 class="font-bold text-xl text-blue-700 mb-2"><i class="fas fa-pills mr-2"></i>Opioids</h3>
-                        <p class="font-semibold">Key Signs:</p>
-                        <ul class="icon-list ml-4">
-                            <li><i class="fas fa-eye-slash text-blue-500"></i> Pinpoint Pupils (Miosis)</li>
-                            <li><i class="fas fa-lungs-virus text-blue-500"></i> Respiratory Depression</li>
-                            <li><i class="fas fa-bed text-blue-500"></i> CNS Depression / Coma</li>
-                        </ul>
-                        <p class="font-semibold mt-3">Treatment:</p>
-                        <p class="ml-4"><i class="fas fa-syringe text-blue-500 mr-2"></i>Naloxone (Narcan)</p>
-                    </div>
-                    <!-- Anticholinergic Card -->
-                    <div class="bg-orange-50 p-4 rounded-lg border-l-4 border-orange-500">
-                        <h3 class="font-bold text-xl text-orange-700 mb-2"><i
-                                class="fas fa-ban mr-2"></i>Anticholinergic</h3>
-                        <p class="font-semibold">Key Signs ("The Poem"):</p>
-                        <ul class="icon-list ml-4">
-                            <li><i class="fas fa-thermometer-full text-orange-500"></i> Hot as a Hare (Hyperthermia)
-                            </li>
-                            <li><i class="fas fa-eye text-orange-500"></i> Blind as a Bat (Mydriasis)</li>
-                            <li><i class="fas fa-tint-slash text-orange-500"></i> Dry as a Bone (Dry Skin/Mucosa)</li>
-                            <li><i class="fas fa-heartbeat text-orange-500"></i> Mad as a Hatter (Altered Mental Status)
-                            </li>
-                        </ul>
-                        <p class="font-semibold mt-3">Treatment:</p>
-                        <p class="ml-4"><i class="fas fa-pills text-orange-500 mr-2"></i>Supportive, Physostigmine</p>
-                    </div>
-                    <!-- Cholinergic Card -->
-                    <div class="bg-teal-50 p-4 rounded-lg border-l-4 border-teal-500">
-                        <h3 class="font-bold text-xl text-teal-700 mb-2"><i class="fas fa-tint mr-2"></i>Cholinergic
-                        </h3>
-                        <p class="font-semibold">Key Signs (DUMBBELS):</p>
-                        <ul class="icon-list ml-4">
-                            <li><i class="fas fa-poo text-teal-500"></i> Diarrhea / Diaphoresis</li>
-                            <li><i class="fas fa-toilet-paper text-teal-500"></i> Urination</li>
-                            <li><i class="fas fa-eye-slash text-teal-500"></i> Miosis</li>
-                            <li><i class="fas fa-heart-broken text-teal-500"></i> Bradycardia</li>
-                        </ul>
-                        <p class="font-semibold mt-3">Treatment:</p>
-                        <p class="ml-4"><i class="fas fa-syringe text-teal-500 mr-2"></i>Atropine, 2-PAM</p>
-                    </div>
-                    <!-- Sympathomimetics Card -->
-                    <div class="bg-red-50 p-4 rounded-lg border-l-4 border-red-500">
-                        <h3 class="font-bold text-xl text-red-700 mb-2"><i class="fas fa-bolt mr-2"></i>Sympathomimetics
-                        </h3>
-                        <p class="font-semibold">Key Signs:</p>
-                        <ul class="icon-list ml-4">
-                            <li><i class="fas fa-tachometer-alt text-red-500"></i> Tachycardia / Hypertension</li>
-                            <li><i class="fas fa-eye text-red-500"></i> Dilated Pupils (Mydriasis)</li>
-                            <li><i class="fas fa-fire-alt text-red-500"></i> Diaphoresis, Agitation</li>
-                        </ul>
-                        <p class="font-semibold mt-3">Treatment:</p>
-                        <p class="ml-4"><i class="fas fa-capsules text-red-500 mr-2"></i>Benzodiazepines</p>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next Step <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Alcohol / Malnutrition</h3>
+        <p style="margin: 0;">Withdrawal, trauma, thiamine deficiency, and mixed overdose all remain visible.</p>
     </div>
-
-    <!-- Slide 9: Special Populations -->
-    <div class="slide" id="slide9">
-        <div class="container">
-            <div class="header">
-                <h1>Special Populations</h1>
-                <p>Atypical Presentations & Pitfalls</p>
-            </div>
-            <div class="content">
-                <div class="grid grid-cols-2 gap-8">
-                    <div>
-                        <h2 class="section-title"><i class="fas fa-user-friends mr-2"></i>The Elderly Patient</h2>
-                        <ul class="icon-list space-y-2">
-                            <li><i class="fas fa-bacterium text-red-500"></i> AMS may be the ONLY sign of sepsis (UTI,
-                                PNA). They may not mount a fever.</li>
-                            <li><i class="fas fa-pills text-green-500"></i> Polypharmacy is a major contributor. Review
-                                the medication list carefully for sedating or anticholinergic drugs.</li>
-                            <li><i class="fas fa-user-injured text-blue-500"></i> Low mechanism falls can cause
-                                significant intracranial injury like subdural hematomas.</li>
-                            <li><i class="fas fa-heartbeat text-purple-500"></i> Consider "silent" MIs or other cardiac
-                                events presenting as delirium.</li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h2 class="section-title"><i class="fas fa-wine-glass-alt mr-2"></i>The Alcoholic Patient</h2>
-                        <ul class="icon-list space-y-2">
-                            <li><i class="fas fa-eye text-yellow-500"></i> Wernicke's Encephalopathy (Ataxia,
-                                Ophthalmoplegia, Confusion). Give Thiamine BEFORE glucose.</li>
-                            <li><i class="fas fa-user-clock text-orange-500"></i> Delirium Tremens (DTs) from withdrawal
-                                can cause severe agitation, hallucinations, and autonomic instability.</li>
-                            <li><i class="fas fa-brain text-red-500"></i> Increased risk of subdural hematomas from
-                                frequent falls.</li>
-                            <li><i class="fas fa-procedures text-blue-500"></i> Often have co-existing metabolic
-                                derangements or hepatic encephalopathy.</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next Step <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Pregnancy / Postpartum</h3>
+        <p style="margin: 0;">Think eclampsia, stroke, severe hypertension, hemorrhage, and toxic-metabolic complications.</p>
     </div>
-
-    <!-- Slide 10: Summary -->
-    <div class="slide" id="slide10">
-        <div class="container">
-            <div class="header">
-                <h1>Summary</h1>
-                <p>Key Takeaways</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">AMS Management Checklist</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="bg-green-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-green-800"><i class="fas fa-check-circle mr-2"></i> Core
-                            Principles</h3>
-                        <ul class="list-disc pl-5 space-y-2">
-                            <li><strong>Hypoglycemia First:</strong> All AMS is hypoglycemia until proven otherwise.
-                            </li>
-                            <li><strong>Broad Differential:</strong> Use a mnemonic like AEIOU TIPS.</li>
-                            <li><strong>Look Everywhere:</strong> AMS can be the only sign of serious systemic illness.
-                            </li>
-                            <li><strong>History is Key:</strong> Collateral information from EMS/family is vital.</li>
-                        </ul>
-                    </div>
-                    <div class="bg-blue-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-bolt mr-2"></i> Immediate
-                            Actions</h3>
-                        <ul class="list-disc pl-5 space-y-2">
-                            <li><strong>ABCs & Vitals:</strong> Don't forget temperature.</li>
-                            <li><strong>Fingerstick Glucose:</strong> The most important initial test.</li>
-                            <li><strong>Head CT:</strong> Have a low threshold for imaging.</li>
-                            <li><strong>Early Antibiotics:</strong> If sepsis is suspected, treat early.</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
+</div>
+HTML,
+        'pearl' => 'Delirium is a medical emergency, not a personality description.',
+    ],
+    [
+        'nav_title' => 'Disposition',
+        'title_html' => '<i class="fas fa-door-open text-teal-100"></i> Disposition Depends on Cause, Residual Risk, and Whether the Dangerous Branch Is Truly Closed',
+        'subtitle' => 'A patient who “looks better” after one intervention may still be unsafe for discharge or ward-level care.',
+        'heading_html' => '<i class="fas fa-clipboard-check"></i> AMS disposition is safer when it is based on residual uncertainty, not temporary calm',
+        'content_html' => 'Admission or escalation is appropriate for coma, persistent delirium, unresolved diagnosis, focal neurologic deficit, ongoing seizure concern, hypoxia, sepsis, need for repeated naloxone, major metabolic disturbance, CNS infection concern, or unsafe social support. Discharge is strongest only when the cause is clear, the patient has returned convincingly to baseline, the recurrence risk is acceptable, and the follow-up and supervision plan is real.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card" style="border-left: 4px solid var(--success);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Safer Discharge Pattern</h3>
+        <ul class="space-y-2">
+            <li>Clear diagnosis with clear treatment response</li>
+            <li>Return to baseline mental status</li>
+            <li>No hidden neurologic or respiratory concern</li>
+            <li>Reliable supervision and follow-up</li>
+        </ul>
     </div>
-
-    <!-- Slide 11: Neurologic Assessment -->
-    <div class="slide" id="slide11">
-        <div class="container">
-            <div class="header">
-                <h1>Neurologic Assessment</h1>
-                <p>Focal Findings & Localization</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Critical Neurologic Signs</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="bg-red-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-red-800"><i class="fas fa-brain mr-2"></i>Red Flags for
-                            Immediate Action</h3>
-                        <ul class="space-y-2 text-red-700">
-                            <li><strong>• Asymmetric pupil:</strong> Possible herniation, urgent CT</li>
-                            <li><strong>• Hemiparesis:</strong> Acute stroke, activate stroke protocol</li>
-                            <li><strong>• Meningismus:</strong> Bacterial meningitis until proven otherwise</li>
-                            <li><strong>• Papilledema:</strong> Increased ICP, emergent neurosurgery</li>
-                            <li><strong>• Seizure activity:</strong> Status epilepticus, rapid benzodiazepines</li>
-                        </ul>
-                    </div>
-                    <div class="bg-blue-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-search mr-2"></i>Localizing
-                            Signs</h3>
-                        <ul class="space-y-2">
-                            <li><strong>• Frontal lobe:</strong> Disinhibition, personality change</li>
-                            <li><strong>• Temporal lobe:</strong> Complex partial seizures, déjà vu</li>
-                            <li><strong>• Parietal lobe:</strong> Neglect, sensory changes</li>
-                            <li><strong>• Occipital lobe:</strong> Visual field deficits, hallucinations</li>
-                            <li><strong>• Cerebellum:</strong> Ataxia, nystagmus</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6 bg-yellow-50 border-yellow-500">
-                    <h3 class="font-bold text-lg text-yellow-800"><i class="fas fa-clock"></i> Time is Brain</h3>
-                    <p class="text-yellow-700">In patients with focal neurologic findings, assume stroke until proven
-                        otherwise. Door-to-CT time should be under 25 minutes for suspected acute stroke (AHA/ASA 2019).
-                    </p>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
+    <div class="card" style="border-left: 4px solid var(--danger);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Admit / Escalate</h3>
+        <ul class="space-y-2">
+            <li>Persistent or unexplained AMS</li>
+            <li>Stroke, seizure, infection, trauma, or major metabolic concern</li>
+            <li>Need for monitoring after overdose reversal</li>
+            <li>Unsafe social context or no reliable baseline confirmation</li>
+        </ul>
     </div>
+</div>
+HTML,
+        'pearl' => 'Disposition is unsafe whenever the cause is unclear and the brain is still behaving abnormally.',
+    ],
+];
 
-    <!-- Slide 12: Metabolic Causes -->
-    <div class="slide" id="slide12">
-        <div class="container">
-            <div class="header">
-                <h1>Metabolic Causes</h1>
-                <p>Endocrine & Electrolyte Disorders</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Common Metabolic AMS</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div>
-                        <h3 class="font-bold text-xl mb-3 text-purple-800"><i
-                                class="fas fa-balance-scale mr-2"></i>Electrolyte Abnormalities</h3>
-                        <div class="space-y-4">
-                            <div class="bg-gray-50 p-4 rounded">
-                                <h4 class="font-bold text-purple-700">Hyponatremia (&lt;135 mEq/L)</h4>
-                                        <p class="text-sm">Confusion, lethargy, seizures. Correct slowly (&lt;10 mEq/L/day)
-                                                to prevent central pontine myelinolysis.</p>
-                            </div>
-                            <div class="bg-gray-50 p-4 rounded">
-                                <h4 class="font-bold text-purple-700">Hypernatremia (>145 mEq/L)</h4>
-                                <p class="text-sm">Agitation, confusion, coma. Correct slowly with D5W or free water.
-                                    Avoid rapid correction.</p>
-                            </div>
-                            <div class="bg-gray-50 p-4 rounded">
-                                <h4 class="font-bold text-purple-700">Hypercalcemia (>10.5 mg/dL)</h4>
-                                <p class="text-sm">"Stones, bones, groans, psychiatric overtones." Confusion, lethargy,
-                                    coma.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-xl mb-3 text-green-800"><i
-                                class="fas fa-stethoscope mr-2"></i>Endocrine Emergencies</h3>
-                        <div class="space-y-4">
-                            <div class="bg-gray-50 p-4 rounded">
-                                <h4 class="font-bold text-green-700">Diabetic Ketoacidosis (DKA)</h4>
-                                <p class="text-sm">Sweet breath odor, dehydration, AMS. pH &lt;7.3, glucose>250, ketones
-                                        present.</p>
-                            </div>
-                            <div class="bg-gray-50 p-4 rounded">
-                                <h4 class="font-bold text-green-700">Hyperglycemic Hyperosmolar State (HHS)</h4>
-                                <p class="text-sm">Extreme hyperglycemia (>600), severe dehydration, coma. No ketones,
-                                    very high osmolality.</p>
-                            </div>
-                            <div class="bg-gray-50 p-4 rounded">
-                                <h4 class="font-bold text-green-700">Thyroid Storm</h4>
-                                <p class="text-sm">Fever, tachycardia, AMS, diarrhea. Precipitated by stress, infection,
-                                    or surgery.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
+$quizData = [
+    [
+        'q' => 'What bedside test belongs immediately in almost every undifferentiated AMS evaluation?',
+        'options' => [
+            'Urine culture',
+            'Fingerstick glucose',
+            'Lumbar puncture',
+            'MRI brain',
+        ],
+        'correct' => 1,
+        'exp' => 'Fingerstick glucose is a fast, high-yield bedside test that can reveal a dangerous reversible cause immediately.',
+    ],
+    [
+        'q' => 'Which pattern should keep stroke or other intracranial pathology high on the list?',
+        'options' => [
+            'Sudden AMS with focal neurologic deficit or gaze deviation',
+            'Stable chronic insomnia',
+            'Mild isolated ankle pain',
+            'Simple thirst after exercise',
+        ],
+        'correct' => 0,
+        'exp' => 'Sudden AMS with focal deficit or gaze deviation should rapidly widen concern for stroke, hemorrhage, or another structural neurologic emergency.',
+    ],
+    [
+        'q' => 'When should seizure be treated as status epilepticus?',
+        'options' => [
+            'Only after 30 minutes have passed',
+            'Only when intubation is required',
+            'After 5 minutes or recurrent seizures without return to baseline',
+            'Only when fever is present',
+        ],
+        'correct' => 2,
+        'exp' => 'Seizure lasting more than 5 minutes or recurrent seizures without recovery should be treated as status epilepticus.',
+    ],
+    [
+        'q' => 'AMS plus which combination should keep meningitis or encephalitis near the top?',
+        'options' => [
+            'Fever, severe headache, and neck stiffness',
+            'A chronic dry cough alone',
+            'Mild foot pain after walking',
+            'Sleepiness after a meal only',
+        ],
+        'correct' => 0,
+        'exp' => 'Fever, severe headache, neck stiffness, rash, seizure, or rapid decline should keep CNS infection highly visible in AMS.',
+    ],
+    [
+        'q' => 'According to the 2024 ACR AMS imaging framework, when is noncontrast head CT usually appropriate early?',
+        'options' => [
+            'When AMS suggests intracranial pathology or focal neurologic deficit',
+            'In every patient with a clearly corrected hypoglycemia and no neurologic concern',
+            'Only after psychiatric causes are excluded',
+            'Only if the patient requests imaging',
+        ],
+        'correct' => 0,
+        'exp' => 'ACR continues to support noncontrast head CT as usually appropriate when AMS raises concern for intracranial pathology or focal neurologic deficit.',
+    ],
+    [
+        'q' => 'Which patient is least safe for discharge after an AMS visit?',
+        'options' => [
+            'A patient with clear corrected hypoglycemia who is back to baseline with supervision',
+            'A patient with persistent delirium and no confirmed cause',
+            'A patient with a witnessed vasovagal event and normal mental status now',
+            'A patient with medication-related sedation that fully resolved and reliable family supervision',
+        ],
+        'correct' => 1,
+        'exp' => 'Persistent delirium or unexplained AMS is high risk and usually requires further monitored evaluation rather than discharge.',
+    ],
+];
 
-    <!-- Slide 13: Infectious Causes -->
-    <div class="slide" id="slide13">
-        <div class="container">
-            <div class="header">
-                <h1>Infectious Causes</h1>
-                <p>CNS & Systemic Infections</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Life-Threatening Infections</h2>
-                <div class="grid grid-cols-3 gap-4">
-                    <div class="bg-red-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-red-800"><i class="fas fa-bacteria mr-2"></i>Bacterial
-                            Meningitis</h3>
-                        <ul class="space-y-2 text-red-700 text-sm">
-                            <li><strong>Classic triad:</strong> Fever, headache, meningismus</li>
-                            <li><strong>LP findings:</strong> High WBC, low glucose, high protein</li>
-                            <li><strong>Empiric Rx:</strong> Ceftriaxone + vancomycin + dexamethasone</li>
-                            <li><strong>Prophylaxis:</strong> Rifampin for close contacts</li>
-                        </ul>
-                    </div>
-                    <div class="bg-orange-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-orange-800"><i class="fas fa-virus mr-2"></i>Viral
-                            Encephalitis</h3>
-                        <ul class="space-y-2 text-orange-700 text-sm">
-                            <li><strong>HSV most common:</strong> Fever, behavioral changes, seizures</li>
-                            <li><strong>Diagnosis:</strong> PCR on CSF, MRI brain</li>
-                            <li><strong>Treatment:</strong> Acyclovir 10mg/kg q8h</li>
-                            <li><strong>Prophylaxis:</strong> None routinely</li>
-                        </ul>
-                    </div>
-                    <div class="bg-blue-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-lungs mr-2"></i>Pneumonia &
-                            Sepsis</h3>
-                        <ul class="space-y-2 text-blue-700 text-sm">
-                            <li><strong>qSOFA criteria:</strong> AMS + tachycardia + tachypnea</li>
-                            <li><strong>Diagnosis:</strong> CXR, blood cultures, lactate</li>
-                            <li><strong>Treatment:</strong> Early antibiotics, IV fluids</li>
-                            <li><strong>Monitoring:</strong> Serial lactates, vasopressors</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6 bg-red-50 border-red-500">
-                    <h3 class="font-bold text-lg text-red-800"><i class="fas fa-exclamation-triangle"></i> Sepsis
-                        Recognition</h3>
-                    <p class="text-red-700">AMS is often the first sign of sepsis. qSOFA score ≥2 predicts poor
-                        outcomes. Start antibiotics within 1 hour of recognition (Surviving Sepsis Campaign 2021).</p>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
+$courseConfig = [
+    'title' => 'Approach to Altered Mental Status',
+    'subtitle' => 'First 60 Seconds, Reversible Causes, Neurologic Emergencies, Infection, Toxic-Metabolic Causes, and Safe Disposition',
+    'author' => 'AAliMD',
+    'year' => '2026',
+    'theme' => 'theme-ams.css',
+    'estimated_minutes' => 24,
+    'inline_style' => <<<'CSS'
+.ams-interactive-block {
+    display: grid;
+    gap: 1rem;
+}
 
-    <!-- Slide 14: Toxicology -->
-    <div class="slide" id="slide14">
-        <div class="container">
-            <div class="header">
-                <h1>Toxicology</h1>
-                <p>Overdose & Poisoning</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Common Toxicologic AMS</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div>
-                        <h3 class="font-bold text-xl mb-3 text-red-800"><i class="fas fa-pills mr-2"></i>Depressants
-                        </h3>
-                        <div class="space-y-4">
-                            <div class="bg-gray-50 p-4 rounded">
-                                <h4 class="font-bold text-red-700">Opioids</h4>
-                                <p class="text-sm">Pinpoint pupils, respiratory depression. Naloxone 0.4mg IV q2-3min.
-                                    Risk of precipitated withdrawal.</p>
-                            </div>
-                            <div class="bg-gray-50 p-4 rounded">
-                                <h4 class="font-bold text-red-700">Benzodiazepines</h4>
-                                <p class="text-sm">Slurred speech, ataxia, coma. Flumazenil 0.2mg IV (contraindicated in
-                                    seizures, chronic use).</p>
-                            </div>
-                            <div class="bg-gray-50 p-4 rounded">
-                                <h4 class="font-bold text-red-700">Alcohol</h4>
-                                <p class="text-sm">Disinhibition, ataxia, coma. Supportive care. Thiamine 100mg IV
-                                    before glucose.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-xl mb-3 text-green-800"><i
-                                class="fas fa-exclamation-triangle mr-2"></i>Stimulants & Others</h3>
-                        <div class="space-y-4">
-                            <div class="bg-gray-50 p-4 rounded">
-                                <h4 class="font-bold text-green-700">Anticholinergics</h4>
-                                <p class="text-sm">"Hot as a hare, blind as a bat, dry as a bone, mad as a hatter."
-                                    Physostigmine 1-2mg IV.</p>
-                            </div>
-                            <div class="bg-gray-50 p-4 rounded">
-                                <h4 class="font-bold text-green-700">Serotonin Syndrome</h4>
-                                <p class="text-sm">Agitation, hyperthermia, rigidity. Cyproheptadine 12mg PO,
-                                    benzodiazepines.</p>
-                            </div>
-                            <div class="bg-gray-50 p-4 rounded">
-                                <h4 class="font-bold text-green-700">Carbon Monoxide</h4>
-                                <p class="text-sm">Cherry red skin, headache, coma. 100% FiO₂, hyperbaric oxygen if
-                                    severe.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6">
-                    <h3 class="font-bold text-lg"><i class="fas fa-flask"></i> Toxicology Workup</h3>
-                    <p>Urine toxicology screen, acetaminophen/salicylate levels, and ethanol level. Consider
-                        co-ingestions. Always treat the patient, not the tox screen.</p>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
+.ams-callout {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1rem 1.1rem;
+    border-radius: 1rem;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(99, 102, 241, 0.12));
+    border: 1px solid rgba(99, 102, 241, 0.18);
+    color: var(--text-main);
+}
 
-    <!-- Slide 15: Trauma -->
-    <div class="slide" id="slide15">
-        <div class="container">
-            <div class="header">
-                <h1>Trauma</h1>
-                <p>Head Injury & AMS</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Traumatic Brain Injury</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="bg-red-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-red-800"><i class="fas fa-user-injured mr-2"></i>Mild TBI
-                            (Concussion)</h3>
-                        <ul class="space-y-2 text-red-700">
-                            <li><strong>GCS 13-15:</strong> Brief LOC or amnesia</li>
-                            <li><strong>CT not always needed:</strong> Canadian CT Head Rule</li>
-                            <li><strong>Management:</strong> Rest, analgesia, antiemetics</li>
-                            <li><strong>Follow-up:</strong> Monitor for deterioration</li>
-                        </ul>
-                    </div>
-                    <div class="bg-orange-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-orange-800"><i
-                                class="fas fa-brain mr-2"></i>Moderate/Severe TBI</h3>
-                        <ul class="space-y-2 text-orange-700">
-                            <li><strong>GCS &lt;13:</strong> Urgent CT, neurosurgery consult</li>
-                            <li><strong>ICP management:</strong> Head of bed 30°, normotension</li>
-                            <li><strong>Hypoxia/hypercarbia:</strong> Intubate if needed</li>
-                            <li><strong>Seizure prophylaxis:</strong> Phenytoin if indicated</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6 bg-yellow-50 border-yellow-500">
-                    <h3 class="font-bold text-lg text-yellow-800"><i class="fas fa-exclamation-triangle"></i> Pediatric
-                        Considerations</h3>
-                    <p class="text-yellow-700">Children have more brain water content and less skull protection. Same
-                        GCS scoring, but different CT thresholds. Consider non-accidental trauma.</p>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
+.ams-callout i {
+    color: var(--primary);
+    font-size: 1.05rem;
+    margin-top: 0.1rem;
+}
 
-    <!-- Slide 16: Stroke & Vascular -->
-    <div class="slide" id="slide16">
-        <div class="container">
-            <div class="header">
-                <h1>Stroke & Vascular</h1>
-                <p>Cerebrovascular Emergencies</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Acute Stroke Management</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="bg-blue-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-clock mr-2"></i>Ischemic
-                            Stroke</h3>
-                        <ul class="space-y-2">
-                            <li><strong>Time window:</strong>
-                                IV thrombolysis typically within 4.5 hours; thrombectomy can extend to 24 hours in
-                                selected large-vessel occlusions with imaging support</li>
-                            <li><strong>Imaging:</strong> Non-contrast CT, CTA, CTP if available</li>
-                            <li><strong>Thrombolytics:</strong> Alteplase or tenecteplase may be used in eligible
-                                patients, depending on protocol</li>
-                            <li><strong>Blood pressure:</strong>
-                                &lt;185 /110 before IV thrombolysis</li>
-                        </ul>
-                    </div>
-                    <div class="bg-red-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-red-800"><i class="fas fa-tint mr-2"></i>Hemorrhagic
-                            Stroke</h3>
-                        <ul class="space-y-2 text-red-700">
-                            <li><strong>Risk factors:</strong> Hypertension, anticoagulation, AVMs</li>
-                            <li><strong>Imaging:</strong> CT shows hyperdense blood</li>
-                            <li><strong>Blood pressure:</strong>
-                                &lt;140 /90 (INTERACT-2 trial)</li>
-                            <li><strong>Reversal:</strong> PCC for warfarin, andexanet for DOACs</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6">
-                    <h3 class="font-bold text-lg"><i class="fas fa-stethoscope"></i> Stroke Mimics</h3>
-                    <p>AMS can mimic stroke. Consider hypoglycemia, seizures, migraine, and toxic-metabolic causes.
-                        Always rule out hypoglycemia first!</p>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
+.ams-mnemonic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 0.9rem;
+}
 
-    <!-- Slide 17: Seizures -->
-    <div class="slide" id="slide17">
-        <div class="container">
-            <div class="header">
-                <h1>Seizures</h1>
-                <p>Status Epilepticus & Post-Ictal</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Seizure-Related AMS</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div>
-                        <h3 class="font-bold text-xl mb-3 text-orange-800"><i class="fas fa-bolt mr-2"></i>Status
-                            Epilepticus</h3>
-                        <div class="space-y-4">
-                            <div class="bg-gray-50 p-4 rounded">
-                                <h4 class="font-bold text-orange-700">Definition</h4>
-                                <p class="text-sm">Seizure >5 minutes or recurrent seizures without return to baseline
-                                    consciousness.</p>
-                            </div>
-                            <div class="bg-gray-50 p-4 rounded">
-                                <h4 class="font-bold text-orange-700">First-line: Benzodiazepines</h4>
-                                <p class="text-sm">Lorazepam 0.1mg/kg IV or diazepam 0.15mg/kg IV. IM midazolam 10mg if
-                                    no IV.</p>
-                            </div>
-                            <div class="bg-gray-50 p-4 rounded">
-                                <h4 class="font-bold text-orange-700">Second-line: Antiepileptics</h4>
-                                <p class="text-sm">Fosphenytoin 20mg/kg IV or levetiracetam 40-60mg/kg IV.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-brain mr-2"></i>Post-Ictal
-                            State</h3>
-                        <div class="space-y-4">
-                            <div class="bg-gray-50 p-4 rounded">
-                                <h4 class="font-bold text-blue-700">Todd's Paralysis</h4>
-                                <p class="text-sm">Transient weakness after seizure. Resolves over hours. Do not
-                                    misdiagnose as stroke!</p>
-                            </div>
-                            <div class="bg-gray-50 p-4 rounded">
-                                <h4 class="font-bold text-blue-700">Post-Ictal Confusion</h4>
-                                <p class="text-sm">AMS after seizure. Usually resolves within 30-60 minutes. Protect
-                                    airway.</p>
-                            </div>
-                            <div class="bg-gray-50 p-4 rounded">
-                                <h4 class="font-bold text-blue-700">Workup</h4>
-                                <p class="text-sm">Check glucose, electrolytes, tox screen. CT if first seizure or focal
-                                    findings.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
+.ams-chip,
+.ams-neuro-card {
+    appearance: none;
+    border: 1px solid rgba(99, 102, 241, 0.18);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(245, 247, 255, 0.96));
+    border-radius: 1.1rem;
+    padding: 1rem;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease, background 160ms ease;
+    box-shadow: 0 18px 34px rgba(15, 23, 42, 0.06);
+    color: var(--text-main);
+}
 
-    <!-- Slide 18: Psychiatric -->
-    <div class="slide" id="slide18">
-        <div class="container">
-            <div class="header">
-                <h1>Psychiatric Causes</h1>
-                <p>Organic vs Functional AMS</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Differentiating Psychiatric AMS</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="bg-purple-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-purple-800"><i class="fas fa-user-md mr-2"></i>Organic
-                            AMS</h3>
-                        <ul class="space-y-2">
-                            <li><strong>• Acute onset:</strong> Hours to days</li>
-                            <li><strong>• Fluctuating level:</strong> Waxes and wanes</li>
-                            <li><strong>• Disorganized thinking:</strong> Incoherent speech</li>
-                            <li><strong>• Autonomic instability:</strong> Vitals abnormal</li>
-                            <li><strong>• Abnormal exam:</strong> Focal findings, meningeal signs</li>
-                        </ul>
-                    </div>
-                    <div class="bg-blue-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-brain mr-2"></i>Functional
-                            Psychiatric</h3>
-                        <ul class="space-y-2">
-                            <li><strong>• Subacute onset:</strong> Days to weeks</li>
-                            <li><strong>• Stable level:</strong> Consistent presentation</li>
-                            <li><strong>• Organized thinking:</strong> Paranoid delusions, hallucinations</li>
-                            <li><strong>• Normal vitals:</strong> No autonomic instability</li>
-                            <li><strong>• Normal exam:</strong> No focal neurological findings</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6 bg-yellow-50 border-yellow-500">
-                    <h3 class="font-bold text-lg text-yellow-800"><i class="fas fa-balance-scale"></i> Rule Out Organic
-                        First</h3>
-                    <p class="text-yellow-700">Never diagnose "psychiatric" AMS without ruling out organic causes. Up to
-                        50% of "psychiatric" presentations have organic etiology. Always check glucose first!</p>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
+.ams-chip:hover,
+.ams-neuro-card:hover,
+.ams-chip:focus-visible,
+.ams-neuro-card:focus-visible {
+    transform: translateY(-1px);
+    border-color: rgba(99, 102, 241, 0.46);
+    box-shadow: 0 18px 34px rgba(79, 70, 229, 0.14);
+    outline: none;
+}
 
-    <!-- Slide 19: Special Populations -->
-    <div class="slide" id="slide19">
-        <div class="container">
-            <div class="header">
-                <h1>Special Populations</h1>
-                <p>Elderly, Pediatrics, Pregnancy</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Age-Specific Considerations</h2>
-                <div class="grid grid-cols-3 gap-4">
-                    <div class="bg-green-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-green-800"><i
-                                class="fas fa-user-friends mr-2"></i>Elderly (>65)</h3>
-                        <ul class="space-y-2 text-green-700 text-sm">
-                            <li><strong>Infection:</strong> UTI, pneumonia common causes</li>
-                            <li><strong>Medications:</strong> Polypharmacy increases risk</li>
-                            <li><strong>Atrial fibrillation:</strong> Cardioembolic stroke</li>
-                            <li><strong>Delirium:</strong> Often multifactorial</li>
-                        </ul>
-                    </div>
-                    <div class="bg-blue-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-child mr-2"></i>Pediatric</h3>
-                        <ul class="space-y-2 text-blue-700 text-sm">
-                            <li><strong>Febrile seizures:</strong> Common in 6mo-5yr</li>
-                            <li><strong>Meningitis:</strong> High mortality, low threshold for LP</li>
-                            <li><strong>Ingestion:</strong> Accidental poisonings</li>
-                            <li><strong>Non-accidental trauma:</strong> Always consider</li>
-                        </ul>
-                    </div>
-                    <div class="bg-pink-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-pink-800"><i class="fas fa-baby mr-2"></i>Pregnancy</h3>
-                        <ul class="space-y-2 text-pink-700 text-sm">
-                            <li><strong>Eclampsia:</strong> Seizures, hypertension</li>
-                            <li><strong>Wernicke encephalopathy:</strong> Thiamine deficiency</li>
-                            <li><strong>Amniotic fluid embolism:</strong> Sudden onset</li>
-                            <li><strong>Medications:</strong> Teratogenic considerations</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
+.ams-chip.is-active,
+.ams-neuro-card.is-active {
+    border-color: rgba(79, 70, 229, 0.75);
+    background: linear-gradient(180deg, rgba(99, 102, 241, 0.14), rgba(129, 140, 248, 0.08));
+    box-shadow: 0 22px 40px rgba(79, 70, 229, 0.18);
+}
 
-    <!-- Slide 20: Disposition -->
-    <div class="slide" id="slide20">
-        <div class="container">
-            <div class="header">
-                <h1>Disposition</h1>
-                <p>Admission vs Discharge</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Risk Stratification</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="bg-green-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-green-800"><i class="fas fa-home mr-2"></i>Safe for
-                            Discharge</h3>
-                        <ul class="space-y-2">
-                            <li><strong>• Resolved AMS:</strong> Back to baseline mental status</li>
-                            <li><strong>• No focal findings:</strong> Normal neurological exam</li>
-                            <li><strong>• Social support:</strong> Reliable caregiver available</li>
-                            <li><strong>• Follow-up arranged:</strong> Primary care or neurology</li>
-                            <li><strong>• No high-risk features:</strong> Age &lt;65, no comorbidities</li>
-                        </ul>
-                    </div>
-                    <div class="bg-red-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-red-800"><i class="fas fa-hospital mr-2"></i>Requires
-                            Admission</h3>
-                        <ul class="space-y-2 text-red-700">
-                            <li><strong>• Persistent AMS:</strong> Ongoing altered mental status</li>
-                            <li><strong>• Abnormal imaging:</strong> CT/MRI abnormalities</li>
-                            <li><strong>• Systemic illness:</strong> Sepsis, metabolic derangements</li>
-                            <li><strong>• Toxicology:</strong> Overdose requiring monitoring</li>
-                            <li><strong>• No social support:</strong> Unable to care for self</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6">
-                    <h3 class="font-bold text-lg"><i class="fas fa-users"></i> Observation Units</h3>
-                    <p>Consider observation admission for patients with resolved AMS but unclear etiology. 23-hour
-                        observation may be appropriate for ruling out serious causes.</p>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
+.ams-chip__key {
+    display: inline-flex;
+    width: 2rem;
+    height: 2rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: rgba(99, 102, 241, 0.14);
+    color: var(--primary);
+    font-weight: 800;
+    margin-bottom: 0.7rem;
+}
 
-    <!-- Slide 21: Advanced Considerations -->
-    <div class="slide" id="slide21">
-        <div class="container">
-            <div class="header">
-                <h1>Advanced Considerations</h1>
-                <p>Specialized Scenarios</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Complex AMS Presentations</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="bg-indigo-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-indigo-800"><i
-                                class="fas fa-brain mr-2"></i>Non-Convulsive Status Epilepticus</h3>
-                        <ul class="space-y-2">
-                            <li><strong>Presentation:</strong> Subtle AMS without obvious seizures</li>
-                            <li><strong>Diagnosis:</strong> EEG required for confirmation</li>
-                            <li><strong>Treatment:</strong> Benzodiazepines, then antiepileptics</li>
-                            <li><strong>Key:</strong> Consider in unexplained AMS with twitching</li>
-                        </ul>
-                    </div>
-                    <div class="bg-teal-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-teal-800"><i class="fas fa-user-md mr-2"></i>Autoimmune
-                            Encephalitis</h3>
-                        <ul class="space-y-2">
-                            <li><strong>Presentation:</strong> Subacute AMS with psychiatric symptoms</li>
-                            <li><strong>Diagnosis:</strong> Autoantibody panel, MRI changes</li>
-                            <li><strong>Treatment:</strong> Immunotherapy (steroids, IVIG)</li>
-                            <li><strong>Key:</strong> Consider in young patients with AMS</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
+.ams-chip__text,
+.ams-neuro-card__text {
+    display: block;
+    font-size: 0.95rem;
+    line-height: 1.45;
+}
 
-    <!-- Slide 22: Summary -->
-    <div class="slide" id="slide22">
-        <div class="container">
-            <div class="header">
-                <h1>Summary</h1>
-                <p>Mastering AMS Assessment</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Key Takeaways</h2>
-                <div class="grid grid-cols-3 gap-4 mb-6">
-                    <div class="bg-purple-50 p-4 rounded-lg text-center">
-                        <i class="fas fa-flask text-3xl text-purple-600 mb-2"></i>
-                        <h3 class="font-bold text-purple-800">Glucose First</h3>
-                        <p class="text-sm text-purple-700">Always check fingerstick glucose immediately</p>
-                    </div>
-                    <div class="bg-blue-50 p-4 rounded-lg text-center">
-                        <i class="fas fa-list text-3xl text-blue-600 mb-2"></i>
-                        <h3 class="font-bold text-blue-800">AEIOU TIPS</h3>
-                        <p class="text-sm text-blue-700">Systematic mnemonic for differential diagnosis</p>
-                    </div>
-                    <div class="bg-green-50 p-4 rounded-lg text-center">
-                        <i class="fas fa-stethoscope text-3xl text-green-600 mb-2"></i>
-                        <h3 class="font-bold text-green-800">Broad Workup</h3>
-                        <p class="text-sm text-green-700">AMS can be sign of serious systemic illness</p>
-                    </div>
-                </div>
-                <div class="bg-gray-50 p-6 rounded-lg">
-                    <h3 class="font-bold text-xl mb-4 text-gray-800"><i class="fas fa-graduation-cap mr-2"></i>Your AMS
-                        Mastery Checklist</h3>
-                    <div class="grid grid-cols-2 gap-4 text-sm">
-                        <ul class="space-y-1">
-                            <li><i class="fas fa-check text-green-600 mr-2"></i>Check glucose immediately</li>
-                            <li><i class="fas fa-check text-green-600 mr-2"></i>Assess ABCs and vital signs</li>
-                            <li><i class="fas fa-check text-green-600 mr-2"></i>Obtain collateral history</li>
-                            <li><i class="fas fa-check text-green-600 mr-2"></i>Consider head CT when indicated</li>
-                        </ul>
-                        <ul class="space-y-1">
-                            <li><i class="fas fa-check text-green-600 mr-2"></i>Use AEIOU TIPS mnemonic</li>
-                            <li><i class="fas fa-check text-green-600 mr-2"></i>Treat reversible causes early</li>
-                            <li><i class="fas fa-check text-green-600 mr-2"></i>Consider special populations</li>
-                            <li><i class="fas fa-check text-green-600 mr-2"></i>Appropriate disposition planning</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="text-center mt-8">
-                    <button class="btn" data-on-click="startQuiz()">Begin Quiz <i class="fas fa-question-circle"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
+.ams-neuro-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.9rem;
+}
 
-    <!-- Slide 23: MCQ 1 -->
-    <div class="slide" id="slide23">
-        <div class="container">
-            <div class="header">
-                <h1>Quiz Question 1</h1>
-                <p>Test Your Knowledge</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">What is the single most important bedside test to perform immediately on any
-                    patient with AMS?</h2>
-                <div class="space-y-3 mt-6">
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 1)">
-                        <span class="font-bold mr-3">A.</span>
-                        <div>Complete neurological examination</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 1)">
-                        <span class="font-bold mr-3">B.</span>
-                        <div>Fingerstick glucose measurement</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 1)">
-                        <span class="font-bold mr-3">C.</span>
-                        <div>Urine toxicology screen</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 1)">
-                        <span class="font-bold mr-3">D.</span>
-                        <div>CT scan of the head</div>
-                    </div>
-                </div>
-                <div id="quizExplanation1" class="quiz-explanation mt-6" style="display: none;">
-                    <h4>Correct! Fingerstick glucose measurement</h4>
-                    <p>Correct. All AMS is hypoglycemia until proven otherwise. Glucose is the most important and easily
-                        reversible cause of AMS. Always check glucose first!</p>
-                </div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()" id="nextBtn1" style="display: none;">Next Question <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
+.ams-neuro-card {
+    min-height: 170px;
+}
 
-    <!-- Slide 24: MCQ 2 -->
-    <div class="slide" id="slide24">
-        <div class="container">
-            <div class="header">
-                <h1>Quiz Question 2</h1>
-                <p>Test Your Knowledge</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Which of the following is NOT a component of the AEIOU TIPS mnemonic for AMS
-                    causes?</h2>
-                <div class="space-y-3 mt-6">
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 2)">
-                        <span class="font-bold mr-3">A.</span>
-                        <div>Alcohol</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 2)">
-                        <span class="font-bold mr-3">B.</span>
-                        <div>Epilepsy</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 2)">
-                        <span class="font-bold mr-3">C.</span>
-                        <div>Infection</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 2)">
-                        <span class="font-bold mr-3">D.</span>
-                        <div>Under-dosing</div>
-                    </div>
-                </div>
-                <div id="quizExplanation2" class="quiz-explanation mt-6" style="display: none;">
-                    <h4>Correct! Under-dosing</h4>
-                    <p>Correct. AEIOU TIPS stands for: Alcohol, Epilepsy, Insulin, Overdose, Uremia, Trauma, Infection,
-                        Psychiatric, Stroke. "Under-dosing" is not part of this mnemonic.</p>
-                </div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()" id="nextBtn2" style="display: none;">Next Question <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
+.ams-neuro-card__icon {
+    display: inline-flex;
+    width: 2.5rem;
+    height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: rgba(239, 68, 68, 0.12);
+    color: var(--danger);
+    font-size: 1rem;
+    margin-bottom: 0.9rem;
+}
 
-    <!-- Slide 25: MCQ 3 -->
-    <div class="slide" id="slide25">
-        <div class="container">
-            <div class="header">
-                <h1>Quiz Question 3</h1>
-                <p>Test Your Knowledge</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">In suspected bacterial meningitis, what is the most appropriate empiric
-                    antibiotic regimen?</h2>
-                <div class="space-y-3 mt-6">
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 3)">
-                        <span class="font-bold mr-3">A.</span>
-                        <div>Ciprofloxacin alone</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 3)">
-                        <span class="font-bold mr-3">B.</span>
-                        <div>Ceftriaxone + vancomycin + dexamethasone</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 3)">
-                        <span class="font-bold mr-3">C.</span>
-                        <div>Penicillin G alone</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 3)">
-                        <span class="font-bold mr-3">D.</span>
-                        <div>Azithromycin + metronidazole</div>
-                    </div>
-                </div>
-                <div id="quizExplanation3" class="quiz-explanation mt-6" style="display: none;">
-                    <h4>Correct! Ceftriaxone + vancomycin + dexamethasone</h4>
-                    <p>Correct. Empiric therapy for bacterial meningitis includes ceftriaxone (for most organisms) +
-                        vancomycin (for resistant pneumococcus) + dexamethasone (for pneumococcal meningitis).</p>
-                </div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()" id="nextBtn3" style="display: none;">Next Question <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
+.ams-neuro-card__title {
+    display: block;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+}
 
-    <!-- Slide 26: MCQ 4 -->
-    <div class="slide" id="slide26">
-        <div class="container">
-            <div class="header">
-                <h1>Quiz Question 4</h1>
-                <p>Test Your Knowledge</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">What is the standard time window for routine IV alteplase administration in acute
-                    ischemic stroke?</h2>
-                <div class="space-y-3 mt-6">
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 4)">
-                        <span class="font-bold mr-3">A.</span>
-                        <div>3 hours</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 4)">
-                        <span class="font-bold mr-3">B.</span>
-                        <div>4.5 hours</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 4)">
-                        <span class="font-bold mr-3">C.</span>
-                        <div>6 hours</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 4)">
-                        <span class="font-bold mr-3">D.</span>
-                        <div>12 hours</div>
-                    </div>
-                </div>
-                <div id="quizExplanation4" class="quiz-explanation mt-6" style="display: none;">
-                    <h4>Correct! 4.5 hours</h4>
-                    <p>Correct. The standard IV alteplase window is 4.5 hours from last known well in eligible
-                        patients. Selected patients may still qualify for imaging-guided extended thrombolysis or
-                        thrombectomy up to 24 hours.</p>
-                </div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()" id="nextBtn4" style="display: none;">Next Question <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
+.ams-detail-panel {
+    min-height: 170px;
+    border-radius: 1.2rem;
+    border: 1px solid rgba(99, 102, 241, 0.18);
+    background: linear-gradient(160deg, rgba(248, 250, 252, 0.98), rgba(238, 242, 255, 0.98));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 18px 34px rgba(15, 23, 42, 0.05);
+    padding: 1.15rem 1.2rem;
+}
 
-    <!-- Slide 27: MCQ 5 -->
-    <div class="slide" id="slide27">
-        <div class="container">
-            <div class="header">
-                <h1>Quiz Question 5</h1>
-                <p>Test Your Knowledge</p>
+.ams-detail-panel__placeholder {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    color: var(--text-muted);
+}
+
+.ams-detail-panel__placeholder i {
+    color: var(--primary);
+    font-size: 1.15rem;
+    margin-top: 0.15rem;
+}
+
+.ams-detail-card__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--primary);
+    margin-bottom: 0.7rem;
+}
+
+.ams-detail-card__title {
+    font-size: 1.12rem;
+    font-weight: 800;
+    margin-bottom: 0.7rem;
+    color: var(--text-main);
+}
+
+.ams-detail-card__body {
+    color: var(--text-main);
+    margin-bottom: 0.9rem;
+    line-height: 1.6;
+}
+
+.ams-detail-card__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.8rem;
+}
+
+.ams-detail-card__pill {
+    border-radius: 0.95rem;
+    padding: 0.8rem 0.85rem;
+    background: rgba(255, 255, 255, 0.74);
+    border: 1px solid rgba(99, 102, 241, 0.12);
+}
+
+.ams-detail-card__pill strong {
+    display: block;
+    font-size: 0.82rem;
+    margin-bottom: 0.28rem;
+    color: var(--primary);
+}
+
+.dark-mode .ams-callout {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.18), rgba(99, 102, 241, 0.18));
+    border-color: rgba(129, 140, 248, 0.28);
+}
+
+.dark-mode .ams-chip,
+.dark-mode .ams-neuro-card,
+.dark-mode .ams-detail-panel {
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.94));
+    border-color: rgba(129, 140, 248, 0.22);
+    box-shadow: 0 20px 40px rgba(2, 6, 23, 0.34);
+}
+
+.dark-mode .ams-chip.is-active,
+.dark-mode .ams-neuro-card.is-active {
+    background: linear-gradient(180deg, rgba(67, 56, 202, 0.34), rgba(30, 41, 59, 0.98));
+    border-color: rgba(165, 180, 252, 0.48);
+}
+
+.dark-mode .ams-chip__text,
+.dark-mode .ams-neuro-card__text,
+.dark-mode .ams-detail-card__body,
+.dark-mode .ams-detail-card__title,
+.dark-mode .ams-detail-panel__placeholder,
+.dark-mode .ams-detail-card__pill {
+    color: var(--text-main);
+}
+
+.dark-mode .ams-detail-card__pill {
+    background: rgba(30, 41, 59, 0.82);
+    border-color: rgba(129, 140, 248, 0.18);
+}
+CSS,
+    'inline_script' => <<<'JS'
+(() => {
+    const bucketCards = {
+        a: {
+            eyebrow: 'AEIOU TIPS',
+            title: 'Alcohol, Acidosis, Ammonia',
+            body: 'Alcohol intoxication and withdrawal, ketoacidosis, lactic acidosis, and hepatic failure all live here. Agitation and hallucinations can be alcohol withdrawal, not primary psychiatric disease.',
+            pearl: 'Do not miss',
+            pearlText: 'Withdrawal, Wernicke risk, and hepatic encephalopathy can overlap in the same patient.',
+            move: 'Best first move',
+            moveText: 'Check glucose, vitals, respiratory status, and look hard for withdrawal or liver-failure clues.'
+        },
+        e: {
+            eyebrow: 'AEIOU TIPS',
+            title: 'Electrolytes, Endocrine, Encephalopathy',
+            body: 'Sodium disorders, calcium extremes, thyroid emergencies, adrenal crisis, and hypertensive encephalopathy can all present as unexplained AMS.',
+            pearl: 'Do not miss',
+            pearlText: 'Quiet confusion can be severe hyponatremia or endocrine catastrophe before it becomes seizure or shock.',
+            move: 'Best first move',
+            moveText: 'Push chemistry, ECG, blood gas, and targeted endocrine labs when the phenotype fits.'
+        },
+        i: {
+            eyebrow: 'AEIOU TIPS',
+            title: 'Insulin: Hypoglycemia and Hyperglycemia',
+            body: 'Hypoglycemia can mimic stroke, seizure, intoxication, or coma. Severe hyperglycemia through DKA or HHS can do the same in the other direction.',
+            pearl: 'Do not miss',
+            pearlText: 'Glucose belongs in the opening minute of essentially every undifferentiated AMS case.',
+            move: 'Best first move',
+            moveText: 'Fingerstick glucose now. If low and you cannot safely wait, treat.'
+        },
+        o: {
+            eyebrow: 'AEIOU TIPS',
+            title: 'Oxygen, Opiates, and Overdose',
+            body: 'Hypoxia and hypercapnia are direct brain poisons. Opioids, sedatives, mixed overdose, and carbon monoxide can all hide behind “sleepiness.”',
+            pearl: 'Do not miss',
+            pearlText: 'A normal oxygen saturation does not exclude hypercapnia or overdose.',
+            move: 'Best first move',
+            moveText: 'Watch respirations, pupils, ETCO2 or blood gas when needed, and use naloxone early when opioid toxicity is plausible.'
+        },
+        u: {
+            eyebrow: 'AEIOU TIPS',
+            title: 'Uremia',
+            body: 'Renal failure can drive lethargy, delirium, asterixis, acidosis, hyperkalemia, and multisystem instability.',
+            pearl: 'Do not miss',
+            pearlText: 'Dialysis patients can still be toxic, volume overloaded, infected, or severely hyperkalemic at the same time.',
+            move: 'Best first move',
+            moveText: 'Check chemistry, ECG, acid-base status, and volume picture early.'
+        },
+        t: {
+            eyebrow: 'AEIOU TIPS',
+            title: 'Trauma, Temperature, Toxins',
+            body: 'Head trauma, intracranial bleed, hypothermia, hyperthermia, and environmental or toxic exposures are easy to miss when the history is poor.',
+            pearl: 'Do not miss',
+            pearlText: 'An anticoagulated older adult with a fall can have a dangerous bleed after apparently minor trauma.',
+            move: 'Best first move',
+            moveText: 'Expose, inspect, temperature-check, and keep CT alive when trauma or heat illness fits.'
+        },
+        i2: {
+            eyebrow: 'AEIOU TIPS',
+            title: 'Infection',
+            body: 'Sepsis, meningitis, encephalitis, pneumonia, urinary infection, and occult abdominal sources remain major AMS causes, especially in older adults.',
+            pearl: 'Do not miss',
+            pearlText: 'No fever does not safely exclude CNS infection or sepsis in a frail or immunocompromised patient.',
+            move: 'Best first move',
+            moveText: 'Look for physiology, source, cultures, antibiotics, and LP/CT decisions in parallel.'
+        },
+        p: {
+            eyebrow: 'AEIOU TIPS',
+            title: 'Psychiatric and Polypharmacy',
+            body: 'Psychiatric agitation is real, but primary psychiatric disease should narrow the case only after medical danger has been assessed honestly. Polypharmacy is a huge older-adult trap.',
+            pearl: 'Do not miss',
+            pearlText: 'A quiet sedated patient on many medications can be more dangerous than the dramatic agitated one.',
+            move: 'Best first move',
+            moveText: 'Review the medication list, tox branch, vitals, and collateral history before declaring the cause psychiatric.'
+        },
+        s: {
+            eyebrow: 'AEIOU TIPS',
+            title: 'Stroke, Seizure, Shock, SAH',
+            body: 'Structural brain emergencies and shock states can both cause profound mental-status change. The timeline and focality matter here.',
+            pearl: 'Do not miss',
+            pearlText: 'Persistent post-ictal failure to recover is not automatically benign, and thunderclap headache before collapse is a hemorrhage warning.',
+            move: 'Best first move',
+            moveText: 'Keep CT, stroke protocol, status epilepticus treatment, and shock resuscitation visible until one branch clearly wins.'
+        }
+    };
+
+    const neuroCards = {
+        stroke: {
+            eyebrow: 'Neuro branch',
+            title: 'Stroke Path',
+            body: 'Sudden focal deficit, aphasia, gaze deviation, neglect, or cortical signs should trigger rapid stroke thinking even when the patient is globally confused.',
+            pearl: 'Top mimic',
+            pearlText: 'Hypoglycemia still belongs near the top until checked.',
+            move: 'Best first move',
+            moveText: 'Activate the stroke pathway and move toward rapid noncontrast head CT and reperfusion eligibility review.'
+        },
+        hemorrhage: {
+            eyebrow: 'Neuro branch',
+            title: 'ICH / SAH Path',
+            body: 'Thunderclap headache, vomiting, abrupt collapse, coma, anticoagulation, or hypertensive emergency should widen concern for intracranial hemorrhage fast.',
+            pearl: 'Do not miss',
+            pearlText: 'A normal first exam does not erase the hemorrhage concern when the story is abrupt and severe.',
+            move: 'Best first move',
+            moveText: 'Get emergent head CT, control physiology, and escalate quickly when hemorrhage is plausible.'
+        },
+        seizure: {
+            eyebrow: 'Neuro branch',
+            title: 'Seizure / Post-Ictal Path',
+            body: 'Witnessed convulsion, tongue bite, incontinence, gaze preference, or delayed recovery should keep seizure and nonconvulsive status visible.',
+            pearl: 'Action threshold',
+            pearlText: 'Five minutes or recurrent seizures without recovery should be treated as status epilepticus.',
+            move: 'Best first move',
+            moveText: 'Protect airway and breathing, check glucose, and escalate seizure treatment if recovery is not convincing.'
+        }
+    };
+
+    function renderDetailCard(data) {
+        return `
+            <div class="ams-detail-card">
+                <div class="ams-detail-card__eyebrow"><i class="fas fa-layer-group"></i>${data.eyebrow}</div>
+                <div class="ams-detail-card__title">${data.title}</div>
+                <p class="ams-detail-card__body">${data.body}</p>
+                <div class="ams-detail-card__grid">
+                    <div class="ams-detail-card__pill">
+                        <strong>${data.pearl}</strong>
+                        <span>${data.pearlText}</span>
+                    </div>
+                    <div class="ams-detail-card__pill">
+                        <strong>${data.move}</strong>
+                        <span>${data.moveText}</span>
+                    </div>
+                </div>
             </div>
-            <div class="content">
-                <h2 class="section-title">What is the definition of status epilepticus?</h2>
-                <div class="space-y-3 mt-6">
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 5)">
-                        <span class="font-bold mr-3">A.</span>
-                        <div>Any seizure lasting more than 30 seconds</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 5)">
-                        <span class="font-bold mr-3">B.</span>
-                        <div>Seizure lasting more than 5 minutes or recurrent seizures without return to consciousness
-                        </div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 5)">
-                        <span class="font-bold mr-3">C.</span>
-                        <div>Multiple seizures in a 24-hour period</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 5)">
-                        <span class="font-bold mr-3">D.</span>
-                        <div>Seizure requiring endotracheal intubation</div>
-                    </div>
-                </div>
-                <div id="quizExplanation5" class="quiz-explanation mt-6" style="display: none;">
-                    <h4>Correct! Seizure lasting more than 5 minutes or recurrent seizures without return to
-                        consciousness</h4>
-                    <p>Correct. Status epilepticus is defined as a seizure lasting >5 minutes or recurrent seizures
-                        without return to baseline mental status. It requires immediate benzodiazepine therapy.</p>
-                </div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()" id="nextBtn5" style="display: none;">Finish Quiz <i
-                            class="fas fa-trophy"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
+        `;
+    }
 
-    <!-- Slide 28: Completion -->
-    <div class="slide" id="slide28">
-        <div class="container">
-            <div class="header">
-                <h1>Course Completed!</h1>
-                <p>Altered Mental Status - References & Final Assessment</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Key Guidelines and Studies</h2>
-                <div class="grid grid-cols-2 gap-6 mb-8">
-                    <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-blue-800">Current AMS Guidance (2026 review)</h4>
-                        <ul class="space-y-1 text-sm">
-                            <li>• AHA/ASA stroke and post-arrest neurologic care guidance</li>
-                            <li>• IDSA meningitis and encephalitis guidance</li>
-                            <li>• Toxic-metabolic, delirium, and toxidrome evaluation frameworks for the ED</li>
-                        </ul>
-                    </div>
-                    <div class="bg-green-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-green-800">IDSA & Epilepsy Society</h4>
-                        <ul class="space-y-1 text-sm">
-                            <li>• Bacterial Meningitis Management</li>
-                            <li>• Status Epilepticus Protocols</li>
-                            <li>• Benzodiazepine-first approach</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="text-center">
-                    <div class="bg-green-50 p-8 rounded-lg mb-6">
-                        <i class="fas fa-trophy text-6xl text-green-600 mb-4"></i>
-                        <h2 class="text-2xl font-bold text-green-800 mb-2">Congratulations!</h2>
-                        <p class="text-lg text-green-700">You have successfully completed the Altered Mental Status
-                            Evaluation course.</p>
-                    </div>
-                    <button class="btn" data-on-click="handleCourseCompletion()">Complete Course</button>
-                </div>
-                <div class="text-center mt-8 text-sm text-gray-500">
-                    <p>This course is based on current evidence-based guidelines and best practices in emergency
-                        medicine.</p>
-                </div>
-                                <div class="card mt-4">
-                    <h4 class="font-bold mb-3"><i class="fas fa-diagram-project"></i> Clinical algorithm table</h4>
-                    <table style="width:100%; border-collapse: collapse;">
-                        <tbody>
-                            <tr>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>Immediate reversible causes</strong></td>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Check airway, glucose, oxygenation, temperature, and naloxone need first</td>
-                            </tr>
-                            <tr>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>Focal deficit or seizure concern</strong></td>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Escalate to neuroimaging, seizure therapy, and stroke-style reassessment</td>
-                            </tr>
-                            <tr>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>Persistent unclear AMS</strong></td>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Broaden to toxin, infection, metabolic, and CNS workup</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    <table style="width:100%; border-collapse: collapse; margin-top: 1rem;">
-                        <tbody>
-                            <tr>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>red flag criteria</strong></td>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Escalate imaging, consultation, or resuscitation when the bedside picture suggests immediate risk.</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    <table style="width:100%; border-collapse: collapse; margin-top: 1rem;">
-                        <tbody>
-                            <tr>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>reassessment table</strong></td>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Repeat vitals, focused exam, and response to therapy before final disposition.</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-<div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="showSlide(1)">Restart Course <i class="fas fa-redo"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script nonce="<?php echo $cspNonce; ?>">
-        let currentSlide = 1;
-        const totalSlides = 28;
-        let currentQuestion = 0;
-
-
-        function updateProgress() {
-            const progressFill = document.querySelector('.progress-fill');
-            const percentage = ((currentSlide - 1) / (totalSlides - 1)) * 100;
-            progressFill.style.width = `${percentage}%`;
+    function wireInteractiveCards(selector, panelSelector, dataset, attrName) {
+        const buttons = Array.from(document.querySelectorAll(selector));
+        const panel = document.querySelector(panelSelector);
+        if (!buttons.length || !panel) {
+            return;
         }
 
-        function showSlide(slideNumber) {
-            document.querySelectorAll('.slide').forEach(slide => slide.classList.remove('active'));
-            const newSlide = document.getElementById(`slide${slideNumber}`);
-            if (newSlide) {
-                newSlide.classList.add('active');
-                currentSlide = slideNumber;
-                updateProgress();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-        }
-        function nextSlide() {
-            try {
-                if (currentSlide < totalSlides) {
-                    showSlide(currentSlide + 1);
+        buttons.forEach((button) => {
+            button.addEventListener('click', () => {
+                const key = button.getAttribute(attrName);
+                if (!key || !dataset[key]) {
+                    return;
                 }
-            } catch (error) {
-                console.error('Error in nextSlide:', error);
-                alert('Navigation error. Please refresh the page.');
-            }
-        }
-        function prevSlide() { if (currentSlide > 1) showSlide(currentSlide - 1); }
 
-        function showDetails(type) {
-            const detailsContainer = document.getElementById('details');
-            if (!detailsContainer) return;
-            let content = '';
-            switch (type) {
-                case 'a':
-                    content = `<div class="p-4 bg-blue-50 rounded-lg border-l-4 border-blue-500"><h3 class="font-bold text-xl text-blue-700 mb-2">A: Alcohol, Acidosis, Ammonia</h3><p class="mt-2 text-sm"><strong>Pearl:</strong> Don't forget alcohol withdrawal (delirium tremens) can present with agitation and hallucinations, not just somnolence.</p></div>`;
-                    break;
-                case 'e':
-                    content = `<div class="p-4 bg-green-50 rounded-lg border-l-4 border-green-500"><h3 class="font-bold text-xl text-green-700 mb-2">E: Electrolytes, Endocrine, Encephalopathy</h3><p class="mt-2 text-sm"><strong>Pearl:</strong> Extreme sodium (hyponatremia or hypernatremia) and calcium abnormalities are common culprits. Think myxedema coma (hypothyroid) or thyroid storm.</p></div>`;
-                    break;
-                case 'i':
-                    content = `<div class="p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-500"><h3 class="font-bold text-xl text-yellow-700 mb-2">I: Insulin (Hypo/Hyperglycemia)</h3><p class="mt-2 text-sm"><strong>Pearl:</strong> Hypoglycemia can perfectly mimic a stroke. Hyperglycemia in the form of DKA or HHS is a common cause of AMS.</p></div>`;
-                    break;
-                case 'o':
-                    content = `<div class="p-4 bg-red-50 rounded-lg border-l-4 border-red-500"><h3 class="font-bold text-xl text-red-700 mb-2">O: Oxygen (Hypoxia) & Opiates/Overdose</h3><p class="mt-2 text-sm"><strong>Pearl:</strong> Hypoxia is a direct brain poison. Also consider hypercarbia (CO₂ narcosis) in COPD patients.</p></div>`;
-                    break;
-                case 'u':
-                    content = `<div class="p-4 bg-purple-50 rounded-lg border-l-4 border-purple-500"><h3 class="font-bold text-xl text-purple-700 mb-2">U: Uremia</h3><p class="mt-2 text-sm"><strong>Pearl:</strong> Seen in end-stage renal disease. Patients often present with asterixis ("flapping" tremor of the hands).</p></div>`;
-                    break;
-                case 't':
-                    content = `<div class="p-4 bg-orange-50 rounded-lg border-l-4 border-orange-500"><h3 class="font-bold text-xl text-orange-700 mb-2">T: Trauma, Temperature, Toxins</h3><p class="mt-2 text-sm"><strong>Pearl:</strong> Suspect intracranial bleeding in any elderly or anticoagulated patient with a fall, even a minor one. Check core temperature.</p></div>`;
-                    break;
-                case 'i2':
-                    content = `<div class="p-4 bg-teal-50 rounded-lg border-l-4 border-teal-500"><h3 class="font-bold text-xl text-teal-700 mb-2">I: Infection</h3><p class="mt-2 text-sm"><strong>Pearl:</strong> UTI and pneumonia are the most common causes of delirium in the elderly. Suspect meningitis in patients with fever, headache, and neck stiffness.</p></div>`;
-                    break;
-                case 'p':
-                    content = `<div class="p-4 bg-pink-50 rounded-lg border-l-4 border-pink-500"><h3 class="font-bold text-xl text-pink-700 mb-2">P: Psychiatric & Polypharmacy</h3><p class="mt-2 text-sm"><strong>Pearl:</strong> Psychiatric is a diagnosis of exclusion. Always rule out organic causes first. Polypharmacy is a huge contributor in the elderly.</p></div>`;
-                    break;
-                case 's':
-                    content = `<div class="p-4 bg-gray-100 rounded-lg border-l-4 border-gray-500"><h3 class="font-bold text-xl text-gray-700 mb-2">S: Stroke, Seizure, SAH, Shock</h3><p class="mt-2 text-sm"><strong>Pearl:</strong> A post-ictal state after a seizure is a very common cause of AMS. Subarachnoid hemorrhage often presents with the "worst headache of life" before AMS develops.</p></div>`;
-                    break;
-            }
-            detailsContainer.innerHTML = content;
-            detailsContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-
-        function showNeuroDetails(type) {
-            const detailsContainer = document.getElementById('details-neuro');
-            if (!detailsContainer) return;
-            let content = '';
-            switch (type) {
-                case 'stroke':
-                    content = `<div class="p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-500">
-                                 <h3 class="font-bold text-xl text-yellow-700 mb-2">Stroke Mimics & Management</h3>
-                                 <p><strong>Top Mimic:</strong> Hypoglycemia! Always check a glucose first.</p>
-                                 <p><strong>Key Exam:</strong> Use the Cincinnati Prehospital Stroke Scale (Face, Arms, Speech).</p>
-                                 <p><strong>Action:</strong> If suspected, activate stroke protocol and get a non-contrast head CT immediately. Do not delay.</p>
-                               </div>`;
-                    break;
-                case 'seizure':
-                    content = `<div class="p-4 bg-purple-50 rounded-lg border-l-4 border-purple-500">
-                                 <h3 class="font-bold text-xl text-purple-700 mb-2">The Post-Ictal State</h3>
-                                 <p><strong>Hallmark:</strong> A period of confusion, agitation, or somnolence that follows a seizure and gradually improves.</p>
-                                 <p><strong>Workup:</strong> Check for causes like hypoglycemia or hyponatremia. In a patient with a known seizure disorder, check anti-epileptic drug levels.</p>
-                                 <p><strong>Action:</strong> Protect the patient, support ABCs, and allow them to recover unless they have repeated seizures (status epilepticus).</p>
-                               </div>`;
-                    break;
-            }
-            detailsContainer.innerHTML = content;
-            detailsContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-
-
-        function closeAuthorBox() {
-            document.getElementById('author-box').style.display = 'none';
-        }
-
-        function showCopyrightInfo() {
-            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
-        }
-
-        function selectQuizAnswer(element, selectedIndex, questionNumber) {
-            const options = element.parentNode.querySelectorAll('.quiz-option');
-            const correctAnswers = [1, 3, 1, 1, 1]; // Correct answers for questions 1-5 (0-indexed: B, D, B, B, B)
-            const correctIndex = correctAnswers[questionNumber - 1];
-            const explanationDiv = document.getElementById(`quizExplanation${questionNumber}`);
-            const nextBtn = document.getElementById(`nextBtn${questionNumber}`);
-            const isCorrect = selectedIndex === correctIndex;
-
-            // Disable all options
-            options.forEach(opt => {
-                opt.classList.add('disabled');
-                opt.onclick = null;
+                buttons.forEach((candidate) => candidate.classList.toggle('is-active', candidate === button));
+                panel.innerHTML = renderDetailCard(dataset[key]);
             });
-
-            // Mark selected answer
-            element.classList.add('selected');
-
-            // Create feedback message
-            let feedbackHtml = '';
-            if (isCorrect) {
-                element.classList.add('correct');
-                feedbackHtml = '<div class="mb-4 p-4 rounded-lg bg-green-100 border-l-4 border-green-500"><h4 class="font-bold text-green-700 flex items-center gap-2"><i class="fas fa-check-circle"></i> Correct!</h4><p class="text-green-600 mt-1">Well done! You selected the right answer.</p></div>';
-            } else {
-                element.classList.add('incorrect');
-                options[correctIndex].classList.add('correct');
-                feedbackHtml = '<div class="mb-4 p-4 rounded-lg bg-red-100 border-l-4 border-red-500"><h4 class="font-bold text-red-700 flex items-center gap-2"><i class="fas fa-times-circle"></i> Incorrect</h4><p class="text-red-600 mt-1">The correct answer is highlighted in green.</p></div>';
-            }
-
-            // Insert feedback before explanation and show both
-            if (explanationDiv) {
-                const originalContent = explanationDiv.innerHTML;
-                if (!explanationDiv.dataset.originalContent) {
-                    explanationDiv.dataset.originalContent = originalContent;
-                }
-                explanationDiv.innerHTML = feedbackHtml + explanationDiv.dataset.originalContent;
-                explanationDiv.style.display = 'block';
-            }
-
-            // Show next button
-            if (nextBtn) {
-                nextBtn.style.display = 'inline-flex';
-            }
-        }
-
-        function resetPresentation() {
-            document.getElementById('details').innerHTML = '';
-            document.getElementById('details-neuro').innerHTML = '';
-            document.getElementById('author-box').style.display = 'flex';
-            showSlide(1);
-        }
-
-        function handleCourseCompletion() {
-            // Get course ID from PHP variable
-            let courseId = <?php echo (int) ($course_id ?? 0); ?>;
-            const csrfToken = '<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES); ?>';
-
-            // Validate course ID
-            if (!courseId) {
-                alert('Course ID not found. Please refresh the page and try again.');
-                return;
-            }
-
-            // Validate CSRF token
-            if (!csrfToken) {
-                alert('Security token not found. Please refresh the page and try again.');
-                return;
-            }
-
-            // Use the standardized completion function
-            if (typeof window.markCourseAsCompleted === 'function') {
-                window.markCourseAsCompleted(courseId, csrfToken);
-            } else {
-                console.error('markCourseAsCompleted not defined');
-                alert('Error: Completion function missing.');
-            }
-        }
-
-
-
-        function startQuiz() {
-            // Navigate to first quiz slide (slide 23)
-            showSlide(23);
-        }
-
-        // Initialize course on page load and restore theme
-        document.addEventListener('DOMContentLoaded', () => {
-            // Theme Restoration
-            if (localStorage.getItem('theme') === 'dark') {
-                document.body.classList.add('dark-mode');
-                const icon = document.querySelector('.theme-toggle-btn i');
-                if (icon) {
-                    icon.classList.remove('fa-moon');
-                    icon.classList.add('fa-sun');
-                }
-            }
-            showSlide(1);
         });
+    }
 
-        document.addEventListener('keydown', function (e) {
-            // Don't interfere with input fields or textareas
-            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) {
-                return;
-            }
+    document.addEventListener('DOMContentLoaded', () => {
+        wireInteractiveCards('[data-ams-bucket]', '[data-ams-bucket-panel]', bucketCards, 'data-ams-bucket');
+        wireInteractiveCards('[data-ams-neuro]', '[data-ams-neuro-panel]', neuroCards, 'data-ams-neuro');
+    });
+})();
+JS,
+    'hero' => [
+        'icon' => 'fas fa-brain',
+        'eyebrow' => 'Canonical Neuro Symptom Course',
+        'title' => 'Altered mental status becomes safer when the team treats physiology first and keeps the lethal branches visible.',
+        'description' => 'This shell course is the front-door emergency approach to AMS: first-minute stabilization, immediate reversible causes, structured differential, imaging thresholds, stroke and seizure, infection, toxic-metabolic causes, delirium, and disposition.',
+        'highlights' => [
+            ['icon' => 'fas fa-book-open', 'title' => count($amsSlides) . ' Learning Slides', 'text' => 'From first-minute stabilization to final disposition'],
+            ['icon' => 'fas fa-bolt', 'title' => 'Reversible First', 'text' => 'Glucose, oxygenation, naloxone, temperature, and ventilation before drift'],
+            ['icon' => 'fas fa-clipboard-check', 'title' => count($quizData) . ' Quiz Questions', 'text' => 'Rapid retention check for high-risk AMS decisions'],
+        ],
+        'callout_title' => 'Clinical Theme',
+        'callout_html' => 'Use this course as the umbrella ED approach to AMS. It is meant to sit above the more focused delirium and depressed-consciousness modules, not duplicate them.',
+    ],
+    'objectives' => [
+        [
+            'title' => 'Knowledge Goals',
+            'icon' => 'fas fa-brain',
+            'items' => [
+                'Separate immediate reversible causes from structural, infectious, toxic, metabolic, traumatic, and psychiatric AMS branches',
+                'Recognize when focal deficit, seizure timeline, meningismus, or intoxication clues move the case rapidly toward a specific high-risk path',
+                'Use current imaging and emergency-treatment logic more deliberately in stroke, overdose, and persistent unexplained AMS',
+            ],
+        ],
+        [
+            'title' => 'Clinical Skills',
+            'icon' => 'fas fa-stethoscope',
+            'items' => [
+                'Run a first-minute AMS assessment that prioritizes airway, breathing, circulation, glucose, and immediate antidote decisions',
+                'Choose labs, CT, LP, ECG, and escalation based on the active branch rather than ordering randomly',
+                'Make safer admission and discharge decisions based on residual risk and return to baseline, not temporary calm',
+            ],
+        ],
+    ],
+    'slides' => $amsSlides,
+    'summary' => [
+        'core_points' => [
+            'AMS is a symptom that should first be approached as a physiologic emergency, not a label',
+            'Glucose, oxygenation, ventilation, naloxone need, and temperature are first-minute priorities',
+            'Stroke, hemorrhage, seizure, CNS infection, toxicology, and metabolic failure all stay near the top until the branch closes clearly',
+            'Disposition is unsafe whenever the patient remains altered or the diagnosis remains uncertain',
+        ],
+        'pearl_points' => [
+            'Hypoactive delirium is easy to miss and still dangerous',
+            'Intoxication does not protect a patient from trauma, stroke, or infection',
+            'Persistent unexplained AMS keeps imaging and escalation alive',
+            'A psychiatric explanation should narrow the case only after medical danger has been assessed honestly',
+        ],
+        'callout_html' => 'Use the quiz to lock in first-minute glucose testing, seizure timing, CNS infection red flags, CT thresholds, and the safest discharge standard for AMS.',
+    ],
+    'quiz' => $quizData,
+    'references' => [
+        [
+            'title' => 'Imaging and Neuro Emergency Guidance',
+            'icon' => 'fas fa-brain',
+            'tone' => 'primary',
+            'items' => [
+                [
+                    'text' => 'ACR Appropriateness Criteria: Altered Mental Status, Coma, Delirium, and Psychosis (2024 update)',
+                    'url' => 'https://acsearch.acr.org/docs/3102409/Narrative/',
+                ],
+                [
+                    'text' => 'AHA/ASA 2026 Guideline for the Early Management of Patients With Acute Ischemic Stroke',
+                    'url' => 'https://professional.heart.org/en/science-news/2026-guideline-for-the-early-management-of-patients-with-acute-ischemic-stroke',
+                ],
+            ],
+        ],
+        [
+            'title' => 'Reversible Causes and Infection Guidance',
+            'icon' => 'fas fa-syringe',
+            'tone' => 'warning',
+            'items' => [
+                [
+                    'text' => 'CDC Lifesaving Naloxone (updated June 11, 2025)',
+                    'url' => 'https://www.cdc.gov/stop-overdose/caring/naloxone.html',
+                ],
+                [
+                    'text' => 'IDSA Clinical Practice Guideline for Bacterial Meningitis',
+                    'url' => 'https://www.idsociety.org/practice-guideline/bacterial-meningitis/',
+                ],
+                'Use these principles alongside your local stroke alert, overdose, sepsis, meningitis, and toxicology pathways.',
+            ],
+        ],
+    ],
+    'completion_cards' => [
+        [
+            'icon' => 'fas fa-bolt-lightning',
+            'title' => 'First-Minute Discipline',
+            'text' => 'You now have a clearer first-minute framework for airway, breathing, circulation, glucose, naloxone, and temperature emergencies.',
+        ],
+        [
+            'icon' => 'fas fa-brain',
+            'title' => 'Branch Recognition',
+            'text' => 'You strengthened your ability to separate stroke, seizure, infection, toxicology, and metabolic AMS pathways faster.',
+        ],
+        [
+            'icon' => 'fas fa-user-doctor',
+            'title' => 'Safer Disposition',
+            'text' => 'You can now make more reliable admission and discharge decisions when the mental-status story is still uncertain.',
+        ],
+    ],
+    'completion_message' => 'You have successfully completed the Approach to Altered Mental Status course.',
+];
 
-            // Arrow keys for navigation
-            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-                e.preventDefault();
-                nextSlide();
-                return;
-            }
-            if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-                e.preventDefault();
-                prevSlide();
-                return;
-            }
-            if (e.key === 'Home') {
-                e.preventDefault();
-                showSlide(1);
-                return;
-            }
-            if (e.key === 'End') {
-                e.preventDefault();
-                showSlide(totalSlides);
-                return;
-            }
-
-            // Copy protection
-            if (e.ctrlKey || e.metaKey) {
-                switch (e.key) {
-                    case 'c':
-                    case 'C':
-                    case 's':
-                    case 'S':
-                    case 'u':
-                    case 'U':
-                        e.preventDefault();
-                        alert('Copying content is disabled.');
-                        break;
-                }
-            }
-        });
-    </script>
-</body>
-
-</html>
+require_once __DIR__ . '/../../includes/course_shell_renderer.php';

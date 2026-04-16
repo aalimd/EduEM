@@ -6,6 +6,9 @@
 
 require_once '../includes/cors_helper.php';
 setSecureCORSHeaders();
+require_once '../includes/health_auth.php';
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
 
 // Handle preflight requests
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -16,10 +19,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 require_once '../includes/auth.php';
 SessionManager::initialize();
 
-// Simple authorization guard: allow only logged-in admins or a valid token
-$providedToken = $_SERVER['HTTP_X_HEALTH_TOKEN'] ?? ($_GET['token'] ?? '');
+// Simple authorization guard: allow only logged-in admins or a valid header token
+$tokenCheck = validateHealthRequestToken(
+    EnvLoader::get('HEALTH_API_TOKEN', ''),
+    ['HTTP_X_HEALTH_TOKEN', 'HTTP_X_HEALTH_CHECK_TOKEN']
+);
+$providedToken = (string) ($tokenCheck['token'] ?? '');
 $expectedToken = EnvLoader::get('HEALTH_API_TOKEN', '');
-$isTokenValid = !empty($expectedToken) && !empty($providedToken) && hash_equals($expectedToken, $providedToken);
+$isTokenValid = (bool) ($tokenCheck['valid'] ?? false);
+
+if (!empty($tokenCheck['query_token_supplied'])) {
+    http_response_code(400);
+    echo json_encode([
+        'success' => false,
+        'message' => 'Health tokens must be supplied in the Authorization header or X-Health-Token header.',
+        'timestamp' => date('c')
+    ]);
+    exit;
+}
 
 $isAdmin = SessionManager::isLoggedIn() && function_exists('isUserAdmin') && isUserAdmin();
 

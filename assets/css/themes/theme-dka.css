@@ -1,0 +1,31 @@
+/**
+ * Course Theme: DKA
+ * Palette: teal, cobalt, and amber for metabolic-emergency clarity
+ */
+
+:root {
+    --primary: #0f766e;
+    --primary-dark: #134e4a;
+    --primary-light: #2dd4bf;
+    --primary-glow: rgba(15, 118, 110, 0.36);
+
+    --secondary: #2563eb;
+    --secondary-dark: #1d4ed8;
+    --secondary-light: #93c5fd;
+
+    --accent: #d97706;
+    --accent-dark: #9a3412;
+    --accent-light: #fcd34d;
+
+    --gradient-primary: linear-gradient(135deg, #0f766e 0%, #2563eb 52%, #d97706 100%);
+    --gradient-secondary: linear-gradient(135deg, #0f172a 0%, #134e4a 44%, #7c2d12 100%);
+    --gradient-card: linear-gradient(135deg, rgba(255, 255, 255, 0.97) 0%, rgba(240, 253, 250, 0.97) 48%, rgba(239, 246, 255, 0.97) 100%);
+
+    --bg-page: linear-gradient(135deg, #ecfeff 0%, #eff6ff 48%, #fff7ed 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-page: linear-gradient(135deg, #0f172a 0%, #134e4a 42%, #7c2d12 100%);
+    }
+}

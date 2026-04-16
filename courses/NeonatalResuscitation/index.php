@@ -1,1467 +1,720 @@
 <?php
-// Protect this course content
-require_once '../../includes/course_auth.php';
+$nrpSlides = [
+    [
+        'nav_title' => 'Preparation',
+        'title_html' => '<i class="fas fa-baby text-sky-100"></i> Neonatal Resuscitation Starts Before the Baby Arrives',
+        'subtitle' => 'The safest resuscitation team is already briefed, warmed, equipped, and role-assigned.',
+        'heading_html' => '<i class="fas fa-people-group"></i> Preparation is the first resuscitation step',
+        'content_html' => 'Neonatal resuscitation outcomes depend heavily on preparation. The team should know gestational age, expected number of babies, amniotic fluid concerns, maternal risk factors, and whether extra airway or vascular support may be needed. Warmth, ventilation equipment, oxygen blending, pulse oximetry, and medication readiness should be confirmed before delivery.',
+        'extra_html' => <<<'HTML'
+<div class="grid-3 mt-6">
+    <div class="icon-card">
+        <i class="fas fa-temperature-high"></i>
+        <h3>Warmth</h3>
+        <p>Thermal control matters immediately, especially in preterm infants.</p>
+    </div>
+    <div class="icon-card">
+        <i class="fas fa-lungs"></i>
+        <h3>Ventilation Gear</h3>
+        <p>Mask, T-piece or bag, suction, alternative airway tools, and oxygen strategy must be checked first.</p>
+    </div>
+    <div class="icon-card">
+        <i class="fas fa-user-nurse"></i>
+        <h3>Clear Roles</h3>
+        <p>One person leads, one ventilates, one tracks heart rate and timing, and one prepares escalation.</p>
+    </div>
+</div>
+HTML,
+        'pearl' => 'In neonatal resuscitation, equipment confusion is a clinical problem, not only an operational problem.',
+    ],
+    [
+        'nav_title' => 'Initial Questions',
+        'title_html' => '<i class="fas fa-clipboard-list text-indigo-100"></i> The Opening Questions Quickly Sort Who Needs Routine Care and Who Needs Intervention',
+        'subtitle' => 'Term? Good tone? Breathing or crying? These are high-value first seconds.',
+        'heading_html' => '<i class="fas fa-list-check"></i> First assessment is about vigor, breathing, and transition',
+        'content_html' => 'The initial neonatal assessment asks whether the infant is term, has good tone, and is breathing or crying. A vigorous newborn with reassuring answers moves toward routine care and observation. A baby who is apneic, gasping, limp, or clearly not transitioning well needs active resuscitation and the team must move without delay.',
+        'extra_html' => <<<'HTML'
+<div class="nrx-lab mt-6" data-nrx-vigor-root>
+    <div class="nrx-lab__intro">
+        <span class="nrx-lab__eyebrow">Bring back the opening assessment drill</span>
+        <h3>Tap the bedside question you are asking out loud</h3>
+        <p>The first branch in newborn resuscitation is not abstract. It is built from term status, tone, and breathing.</p>
+    </div>
+    <div class="nrx-chip-grid">
+        <button type="button" class="nrx-chip is-active" data-key="term">
+            <span class="nrx-chip__title">Term?</span>
+            <span class="nrx-chip__meta">How much transition reserve should you expect?</span>
+        </button>
+        <button type="button" class="nrx-chip" data-key="tone">
+            <span class="nrx-chip__title">Tone?</span>
+            <span class="nrx-chip__meta">Is the baby vigorous or depressed?</span>
+        </button>
+        <button type="button" class="nrx-chip" data-key="breathing">
+            <span class="nrx-chip__title">Breathing?</span>
+            <span class="nrx-chip__meta">Crying, gasping, or apnea?</span>
+        </button>
+        <button type="button" class="nrx-chip" data-key="branch">
+            <span class="nrx-chip__title">Decision branch</span>
+            <span class="nrx-chip__meta">Routine care or radiant warmer?</span>
+        </button>
+    </div>
+    <div class="nrx-panel">
+        <div class="nrx-panel__eyebrow" data-role="eyebrow"></div>
+        <h3 data-role="title"></h3>
+        <p data-role="body"></p>
+        <div class="nrx-panel__grid">
+            <div class="nrx-panel__fact">
+                <span data-role="signal_label"></span>
+                <p data-role="signal"></p>
+            </div>
+            <div class="nrx-panel__fact">
+                <span data-role="move_label"></span>
+                <p data-role="move"></p>
+            </div>
+        </div>
+    </div>
+</div>
+HTML,
+        'pearl' => 'The first neonatal branch is vigor and breathing, not memorizing the entire algorithm before acting.',
+    ],
+    [
+        'nav_title' => 'Golden Minute',
+        'title_html' => '<i class="fas fa-stopwatch text-amber-100"></i> The Golden Minute Is About Starting Effective Ventilation Fast When It Is Needed',
+        'subtitle' => 'Ventilation remains the main life-saving intervention in newborn resuscitation.',
+        'heading_html' => '<i class="fas fa-clock"></i> In neonatal resuscitation, time to effective breaths matters more than theatrical speed',
+        'content_html' => 'The golden minute concept emphasizes that if the infant is apneic, gasping, or has a low heart rate due to failed transition, effective positive-pressure ventilation should begin promptly. The focus is on effective chest movement and response, not merely on rushing through motions.',
+        'flashcards' => [[
+            'tone' => 'warning',
+            'front_eyebrow' => 'Core principle',
+            'front_title' => 'What is the central life-saving intervention in most neonatal resuscitations?',
+            'front_body' => 'Answer before flipping.',
+            'back_eyebrow' => 'Answer',
+            'back_title' => 'Effective ventilation',
+            'back_body' => 'Most newborn resuscitation failures are ventilation failures before they are medication failures.',
+        ]],
+        'pearl' => 'The newborn who is not ventilated effectively will not be rescued by compressions alone.',
+    ],
+    [
+        'nav_title' => 'Initial Steps',
+        'title_html' => '<i class="fas fa-hand-holding-medical text-cyan-100"></i> Warm, Position, Clear Only When Needed, Dry, Stimulate, and Reassess',
+        'subtitle' => 'Routine suctioning is not a reflex action for vigorous newborns.',
+        'heading_html' => '<i class="fas fa-baby-carriage"></i> The early steps are simple, but they work only if the reassessment is honest',
+        'content_html' => 'Initial neonatal steps include warming, positioning the airway, clearing secretions only when they obstruct breathing or ventilation, drying, stimulation, and reassessing breathing and heart rate. Routine suctioning in a vigorous newborn is not recommended. The room should pause to reassess after the initial steps rather than assuming they worked.',
+        'pearl' => 'The point of the initial steps is to improve breathing and heart rate, not to perform a ritual unchanged in every baby.',
+    ],
+    [
+        'nav_title' => 'PPV',
+        'title_html' => '<i class="fas fa-mask-ventilator text-emerald-100"></i> Positive-Pressure Ventilation Is the Critical Skill in Neonatal Resuscitation',
+        'subtitle' => 'Chest movement and heart-rate response tell you whether the ventilation is effective.',
+        'heading_html' => '<i class="fas fa-lungs"></i> Effective PPV is judged by the baby, not by the confidence of the operator',
+        'content_html' => 'When PPV is started, the team should look for visible chest movement and improvement in heart rate. If the baby is not responding, the priority is to improve ventilation quality rather than jumping too quickly to downstream steps. A falling or persistently low heart rate usually means the ventilation still is not effective enough.',
+        'micro_check' => [
+            'tone' => 'danger',
+            'eyebrow' => 'Critical branch',
+            'title' => 'Quick NRP Decision',
+            'prompt' => 'A newborn remains bradycardic after ventilation begins. What should the team think first?',
+            'options' => [
+                'A' => 'The baby definitely needs epinephrine immediately',
+                'B' => 'Ventilation may still be ineffective and should be optimized',
+                'C' => 'Skip to discharge planning',
+                'D' => 'Heart rate does not matter in newborn resuscitation',
+            ],
+            'answer' => 'B',
+            'explanation' => 'Persistent bradycardia after starting PPV often means ventilation quality is still inadequate and must be corrected first.',
+            'success_message' => 'Correct. Optimize ventilation first.',
+            'failure_message' => 'In neonatal resuscitation, persistent bradycardia usually points back to ventilation quality first.',
+        ],
+        'pearl' => 'The heart rate is often the report card for your ventilation.',
+    ],
+    [
+        'nav_title' => 'MR SOPA',
+        'title_html' => '<i class="fas fa-screwdriver-wrench text-violet-100"></i> MR SOPA Is a Ventilation Correction Sequence, Not a Memory Game',
+        'subtitle' => 'Use it when chest movement is poor and the baby is not responding.',
+        'heading_html' => '<i class="fas fa-toolbox"></i> Structured troubleshooting prevents wasted seconds',
+        'content_html' => 'When PPV is not producing chest movement, the NRP corrective sequence MR SOPA should be used: mask adjustment, reposition airway, suction if needed, open mouth, pressure increase, and alternative airway. The purpose is not simply recitation. It is to achieve effective ventilation fast.',
+        'extra_html' => <<<'HTML'
+<div class="card mt-6" style="border-left: 4px solid var(--primary);">
+    <h3 style="font-weight: 700; margin-bottom: 1rem;"><i class="fas fa-list-ol"></i> MR SOPA sequence</h3>
+    <ul class="space-y-2">
+        <li>Mask adjustment</li>
+        <li>Reposition airway</li>
+        <li>Suction mouth and nose only when needed</li>
+        <li>Open mouth</li>
+        <li>Pressure increase</li>
+        <li>Alternative airway</li>
+    </ul>
+</div>
+<div class="nrx-lab mt-6" data-nrx-mrsopa-root>
+    <div class="nrx-lab__intro">
+        <span class="nrx-lab__eyebrow">Restore the old corrective-steps interaction</span>
+        <h3>Choose the MR SOPA step you are using right now</h3>
+        <p>This should feel like a rescue sequence, not a memorization test. Each step exists to create real chest movement.</p>
+    </div>
+    <div class="nrx-chip-grid">
+        <button type="button" class="nrx-chip is-active" data-key="mask">
+            <span class="nrx-chip__title">M</span>
+            <span class="nrx-chip__meta">Mask adjustment</span>
+        </button>
+        <button type="button" class="nrx-chip" data-key="reposition">
+            <span class="nrx-chip__title">R</span>
+            <span class="nrx-chip__meta">Reposition airway</span>
+        </button>
+        <button type="button" class="nrx-chip" data-key="suction">
+            <span class="nrx-chip__title">S / O</span>
+            <span class="nrx-chip__meta">Suction and open mouth</span>
+        </button>
+        <button type="button" class="nrx-chip" data-key="pressure">
+            <span class="nrx-chip__title">P</span>
+            <span class="nrx-chip__meta">Pressure increase</span>
+        </button>
+        <button type="button" class="nrx-chip" data-key="airway">
+            <span class="nrx-chip__title">A</span>
+            <span class="nrx-chip__meta">Alternative airway</span>
+        </button>
+    </div>
+    <div class="nrx-panel">
+        <div class="nrx-panel__eyebrow" data-role="eyebrow"></div>
+        <h3 data-role="title"></h3>
+        <p data-role="body"></p>
+        <div class="nrx-panel__grid">
+            <div class="nrx-panel__fact">
+                <span data-role="signal_label"></span>
+                <p data-role="signal"></p>
+            </div>
+            <div class="nrx-panel__fact">
+                <span data-role="move_label"></span>
+                <p data-role="move"></p>
+            </div>
+        </div>
+    </div>
+</div>
+HTML,
+        'pearl' => 'MR SOPA is only useful if it ends with effective chest movement.',
+    ],
+    [
+        'nav_title' => 'Compressions',
+        'title_html' => '<i class="fas fa-heart-circle-bolt text-red-100"></i> Chest Compressions Enter Only After Effective Ventilation Is Established',
+        'subtitle' => 'Most neonatal bradycardia is respiratory in origin until proven otherwise.',
+        'heading_html' => '<i class="fas fa-heart-pulse"></i> Compressions do not replace poor ventilation',
+        'content_html' => 'Chest compressions are indicated when the heart rate remains below the threshold despite effective ventilation. This is why the team must be confident the ventilation is actually effective before declaring the baby a compressions problem. Coordination, correct technique, and reassessment remain critical.',
+        'pearl' => 'If the ventilation is poor, compressions can become a false escalation.',
+    ],
+    [
+        'nav_title' => 'Epinephrine and Volume',
+        'title_html' => '<i class="fas fa-syringe text-pink-100"></i> Medications and Volume Come After Ventilation and Compressions Are Already Working Well',
+        'subtitle' => 'Epinephrine is not the opening act in newborn resuscitation.',
+        'heading_html' => '<i class="fas fa-vials"></i> Medication timing is safest when the basic physiology is already being supported well',
+        'content_html' => 'Epinephrine and volume expansion should be considered only after the team has established effective ventilation and appropriate compressions, and when the infant still is not responding as expected. Umbilical venous access may be required. Volume expansion becomes especially relevant when blood loss or shock is suspected.',
+        'extra_html' => <<<'HTML'
+<div class="nrx-lab mt-6" data-nrx-escalation-root>
+    <div class="nrx-lab__intro">
+        <span class="nrx-lab__eyebrow">Restore the escalation-threshold drill</span>
+        <h3>Pick the heart-rate branch and see the next move</h3>
+        <p>The algorithm gets easier when the team links each heart-rate bucket to one specific action.</p>
+    </div>
+    <div class="nrx-chip-grid">
+        <button type="button" class="nrx-chip is-active" data-key="routine">
+            <span class="nrx-chip__title">HR ≥ 100</span>
+            <span class="nrx-chip__meta">Breathing and transition improving</span>
+        </button>
+        <button type="button" class="nrx-chip" data-key="ppv">
+            <span class="nrx-chip__title">HR &lt; 100</span>
+            <span class="nrx-chip__meta">Ventilation problem until proven otherwise</span>
+        </button>
+        <button type="button" class="nrx-chip" data-key="compressions">
+            <span class="nrx-chip__title">HR &lt; 60 after effective PPV</span>
+            <span class="nrx-chip__meta">Start coordinated compressions</span>
+        </button>
+        <button type="button" class="nrx-chip" data-key="epi">
+            <span class="nrx-chip__title">Persistent HR &lt; 60</span>
+            <span class="nrx-chip__meta">After ventilation + compressions</span>
+        </button>
+    </div>
+    <div class="nrx-panel">
+        <div class="nrx-panel__eyebrow" data-role="eyebrow"></div>
+        <h3 data-role="title"></h3>
+        <p data-role="body"></p>
+        <div class="nrx-panel__grid">
+            <div class="nrx-panel__fact">
+                <span data-role="signal_label"></span>
+                <p data-role="signal"></p>
+            </div>
+            <div class="nrx-panel__fact">
+                <span data-role="move_label"></span>
+                <p data-role="move"></p>
+            </div>
+        </div>
+    </div>
+</div>
+HTML,
+        'pearl' => 'If the basics are weak, the medication sequence will look worse than it really is.',
+    ],
+    [
+        'nav_title' => 'Post-Resuscitation',
+        'title_html' => '<i class="fas fa-temperature-three-quarters text-teal-100"></i> Post-Resuscitation Care Matters Because Survival Is Not the End of the Case',
+        'subtitle' => 'Temperature, glucose, seizures, oxygenation, and transfer planning all matter after initial stabilization.',
+        'heading_html' => '<i class="fas fa-bed-pulse"></i> The next phase is stabilization and neuroprotection',
+        'content_html' => 'After return of adequate breathing and circulation, the infant still needs careful support: temperature control, glucose monitoring, oxygen and ventilation reassessment, seizure monitoring, blood pressure attention, and transfer or NICU coordination when appropriate. Therapeutic hypothermia considerations may arise in eligible infants with hypoxic-ischemic injury pathways.',
+        'pearl' => 'A baby who survives the first minutes can still deteriorate if the stabilization phase is handled casually.',
+    ],
+    [
+        'nav_title' => 'Ethics and Communication',
+        'title_html' => '<i class="fas fa-comments text-indigo-100"></i> Team Communication, Family Communication, and Ethical Decision-Making Still Belong in the Resuscitation Room',
+        'subtitle' => 'The technical algorithm is only part of the work.',
+        'heading_html' => '<i class="fas fa-scale-balanced"></i> The team should know when to continue, escalate, transfer, and communicate honestly',
+        'content_html' => 'Neonatal resuscitation care includes shared language, documentation, family communication, and thoughtful handling of prolonged unsuccessful resuscitation. Ethical decisions should follow current NRP and institutional frameworks rather than being improvised under stress.',
+        'pearl' => 'A technically strong resuscitation still needs clear leadership and communication.',
+    ],
+];
 
-// Set the content type to HTML
-header('Content-Type: text/html; charset=utf-8');
+$quizData = [
+    [
+        'q' => 'What is the most important life-saving intervention in most neonatal resuscitations?',
+        'opts' => [
+            'A' => 'Immediate epinephrine',
+            'B' => 'Effective ventilation',
+            'C' => 'Immediate chest compressions for every infant',
+            'D' => 'Routine suctioning',
+        ],
+        'ans' => 'B',
+        'exp' => 'Ventilation is the core intervention in most neonatal resuscitation events.',
+    ],
+    [
+        'q' => 'What should the team think first when heart rate remains low after PPV begins?',
+        'opts' => [
+            'A' => 'Ventilation may still be ineffective',
+            'B' => 'Skip directly to discharge',
+            'C' => 'Heart rate is not relevant',
+            'D' => 'Stop monitoring',
+        ],
+        'ans' => 'A',
+        'exp' => 'Persistent bradycardia often means ventilation still needs correction.',
+    ],
+    [
+        'q' => 'What is the purpose of MR SOPA?',
+        'opts' => [
+            'A' => 'A medication checklist',
+            'B' => 'A ventilation corrective sequence when chest movement is poor',
+            'C' => 'A discharge score',
+            'D' => 'A family communication script',
+        ],
+        'ans' => 'B',
+        'exp' => 'MR SOPA is the structured corrective sequence for ineffective ventilation.',
+    ],
+    [
+        'q' => 'When do chest compressions belong in neonatal resuscitation?',
+        'opts' => [
+            'A' => 'Before trying ventilation',
+            'B' => 'Only after effective ventilation has been established and the heart rate remains critically low',
+            'C' => 'For every apneic baby automatically',
+            'D' => 'Only after discharge',
+        ],
+        'ans' => 'B',
+        'exp' => 'Compressions come after effective ventilation has been established and the heart rate remains low.',
+    ],
+    [
+        'q' => 'Which statement about post-resuscitation care is best?',
+        'opts' => [
+            'A' => 'The case ends once the baby cries',
+            'B' => 'Post-resuscitation care includes temperature, glucose, oxygenation, neurologic monitoring, and transfer planning',
+            'C' => 'Monitoring is unnecessary after initial stabilization',
+            'D' => 'Family communication is optional',
+        ],
+        'ans' => 'B',
+        'exp' => 'Post-resuscitation stabilization remains a critical part of neonatal care.',
+    ],
+];
 
-// Add security headers
-header('X-Frame-Options: DENY');
-header('X-Content-Type-Options: nosniff');
-header('X-XSS-Protection: 1; mode=block');
-header('Referrer-Policy: no-referrer');
+$courseConfig = [
+    'title' => 'Neonatal Resuscitation',
+    'subtitle' => 'Preparation, Golden Minute, Effective Ventilation, MR SOPA, Compressions, Medications, and Post-Resuscitation Care',
+    'author' => 'AAliMD',
+    'year' => '2026',
+    'theme' => 'theme-neonatal-resuscitation.css',
+    'estimated_minutes' => 22,
+    'inline_style' => <<<'CSS'
+.nrx-lab {
+    display: grid;
+    gap: 1rem;
+}
 
-$cspNonce = base64_encode(random_bytes(16));
-$cspHeader = "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; script-src 'self' 'nonce-{$cspNonce}'; object-src 'none'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self'";
-header('Content-Security-Policy: ' . $cspHeader);
+.nrx-lab__intro {
+    padding: 1rem 1.1rem;
+    border-radius: 1.15rem;
+    border: 1px solid rgba(14, 165, 233, 0.18);
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.08), rgba(16, 185, 129, 0.1));
+}
 
+.nrx-lab__eyebrow,
+.nrx-panel__eyebrow {
+    display: inline-flex;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--primary);
+    margin-bottom: 0.5rem;
+}
 
-// Course Info
-$courseTitle = 'Neonatal Resuscitation Program';
-$courseSubtitle = 'NRP 9th Edition - Premium Curriculum';
-$courseId = (int) ($course_id ?? 0);
-$authorName = 'AAliMD';
-$courseYear = '2026';
-?>
-<!DOCTYPE html>
-<html lang="en">
+.nrx-lab__intro h3,
+.nrx-panel h3 {
+    margin: 0 0 0.45rem;
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--text-main);
+}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token"
-        content="<?php echo isset($_SESSION['csrf_token']) ? htmlspecialchars($_SESSION['csrf_token']) : ''; ?>">
-    <title><?php echo htmlspecialchars($courseTitle); ?></title>
+.nrx-lab__intro p,
+.nrx-panel p {
+    margin: 0;
+    color: var(--text-muted);
+    line-height: 1.6;
+}
 
-    <!-- External Dependencies -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="../../css/tailwind.min.css">
+.nrx-chip-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 0.85rem;
+}
 
-    <!-- Theme Engine & Core Script -->
-    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/script.js?v=2.4"></script>
+.nrx-chip {
+    appearance: none;
+    border: 1px solid rgba(14, 116, 144, 0.18);
+    border-radius: 1.05rem;
+    padding: 0.95rem 1rem;
+    text-align: left;
+    cursor: pointer;
+    color: var(--text-main);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(240, 253, 250, 0.96));
+    box-shadow: 0 18px 34px rgba(15, 23, 42, 0.06);
+    transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease, background 160ms ease;
+}
 
-    <style>
-        :root {
-            --primary: #2563eb;
-            --primary-light: #60a5fa;
-            --primary-dark: #1e40af;
-            --secondary: #4f46e5;
-            --accent: #8b5cf6;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --danger: #ef4444;
-            --light: #f8fafc;
-            --dark: #0f172a;
-            --glass: rgba(255, 255, 255, 0.9);
-            --course-id:
-                <?php echo $courseId; ?>
-            ;
+.nrx-chip:hover,
+.nrx-chip:focus-visible {
+    transform: translateY(-1px);
+    border-color: rgba(14, 116, 144, 0.44);
+    box-shadow: 0 20px 36px rgba(8, 145, 178, 0.16);
+    outline: none;
+}
+
+.nrx-chip.is-active {
+    border-color: rgba(13, 148, 136, 0.7);
+    background: linear-gradient(180deg, rgba(45, 212, 191, 0.16), rgba(20, 184, 166, 0.08));
+    box-shadow: 0 22px 40px rgba(20, 184, 166, 0.18);
+}
+
+.nrx-chip__title {
+    display: block;
+    font-size: 0.98rem;
+    font-weight: 800;
+    margin-bottom: 0.35rem;
+}
+
+.nrx-chip__meta {
+    display: block;
+    font-size: 0.83rem;
+    color: var(--text-muted);
+}
+
+.nrx-panel {
+    border-radius: 1.15rem;
+    border: 1px solid rgba(14, 116, 144, 0.16);
+    background: linear-gradient(160deg, rgba(248, 250, 252, 0.98), rgba(236, 253, 245, 0.98));
+    padding: 1.1rem 1.15rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 18px 34px rgba(15, 23, 42, 0.05);
+}
+
+.nrx-panel__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.8rem;
+    margin-top: 1rem;
+}
+
+.nrx-panel__fact {
+    padding: 0.9rem 0.95rem;
+    border-radius: 0.95rem;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.nrx-panel__fact span {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.45rem;
+}
+
+.dark-mode .nrx-lab__intro,
+.dark-mode .nrx-panel,
+.dark-mode .nrx-chip,
+.dark-mode .nrx-panel__fact {
+    color: var(--text-main);
+}
+
+.dark-mode .nrx-lab__intro {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(20, 184, 166, 0.18));
+}
+
+.dark-mode .nrx-chip {
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(22, 78, 99, 0.88));
+}
+
+.dark-mode .nrx-panel {
+    background: linear-gradient(160deg, rgba(15, 23, 42, 0.95), rgba(19, 78, 74, 0.92));
+}
+
+.dark-mode .nrx-panel__fact {
+    background: rgba(15, 23, 42, 0.66);
+}
+CSS,
+    'inline_script' => <<<'JS'
+(() => {
+    const vigorData = {
+        term: {
+            eyebrow: 'Initial assessment',
+            title: 'Term?',
+            body: 'A term infant usually has more transition reserve, but prematurity should immediately widen concern about temperature loss, respiratory failure, and the need for extra support.',
+            signalLabel: 'What the answer means',
+            signal: 'Preterm does not guarantee resuscitation, but it lowers the margin for delay and error.',
+            moveLabel: 'Best next move',
+            move: 'If preterm or high risk, keep the warmer, ventilation gear, and escalation help mentally “closer” from the first second.'
+        },
+        tone: {
+            eyebrow: 'Initial assessment',
+            title: 'Tone?',
+            body: 'Good flexed tone points toward better transition. A limp baby should push you toward active support instead of watchful optimism.',
+            signalLabel: 'What the answer means',
+            signal: 'Poor tone is a vigor red flag and often pairs with ineffective breathing or poor perfusion.',
+            moveLabel: 'Best next move',
+            move: 'Bring the infant to the warmer, start the initial steps, and reassess breathing and heart rate without delay.'
+        },
+        breathing: {
+            eyebrow: 'Initial assessment',
+            title: 'Breathing or crying?',
+            body: 'A vigorous cry is reassuring. Gasping or apnea is not partial success; it is a ventilation problem until corrected.',
+            signalLabel: 'What the answer means',
+            signal: 'Breathing quality is one of the fastest clues to whether this baby will need PPV.',
+            moveLabel: 'Best next move',
+            move: 'If the baby is apneic or gasping, move toward effective ventilation fast rather than waiting for spontaneous recovery.'
+        },
+        branch: {
+            eyebrow: 'Decision branch',
+            title: 'Routine care or radiant warmer?',
+            body: 'If the baby is term, has good tone, and is breathing or crying, routine care is reasonable. A “no” to any of those questions moves the infant into active assessment and support.',
+            signalLabel: 'What the answer means',
+            signal: 'This branch turns the first three observations into action instead of letting the team hover indecisively.',
+            moveLabel: 'Best next move',
+            move: 'Say the branch aloud so the whole room moves together: routine care versus active resuscitation steps.'
         }
+    };
 
-        .dark-mode {
-            --light: #0f172a;
-            --dark: #f8fafc;
-            --glass: rgba(30, 41, 59, 0.9);
+    const mrsopaData = {
+        mask: {
+            eyebrow: 'MR SOPA',
+            title: 'Mask adjustment',
+            body: 'The fastest fix is often seal-related. Re-seat the mask and make the interface honest before assuming the baby needs a bigger intervention.',
+            signalLabel: 'Use this when',
+            signal: 'You have poor chest rise and suspect leak around the mask or poor hand position.',
+            moveLabel: 'Goal',
+            move: 'Get visible chest movement before advancing down the sequence.'
+        },
+        reposition: {
+            eyebrow: 'MR SOPA',
+            title: 'Reposition airway',
+            body: 'The sniffing position is not cosmetic. A small head tilt change can rescue ineffective ventilation fast.',
+            signalLabel: 'Use this when',
+            signal: 'Seal seems acceptable but the airway still looks closed or the chest is not rising.',
+            moveLabel: 'Goal',
+            move: 'Restore alignment and reassess chest motion and heart-rate response immediately.'
+        },
+        suction: {
+            eyebrow: 'MR SOPA',
+            title: 'Suction and open mouth',
+            body: 'Secretions, a closed mouth, or upper-airway obstruction can make decent pressure look ineffective.',
+            signalLabel: 'Use this when',
+            signal: 'You suspect secretions or a blocked oral passage are preventing airflow.',
+            moveLabel: 'Goal',
+            move: 'Clear only what matters and create a patent path for the next assisted breath.'
+        },
+        pressure: {
+            eyebrow: 'MR SOPA',
+            title: 'Pressure increase',
+            body: 'If the interface and airway are optimized but the chest still barely moves, increase pressure thoughtfully rather than endlessly repeating weak breaths.',
+            signalLabel: 'Use this when',
+            signal: 'You have a good seal and position but inadequate chest rise.',
+            moveLabel: 'Goal',
+            move: 'Deliver effective ventilation, not just a prettier rhythm.'
+        },
+        airway: {
+            eyebrow: 'MR SOPA',
+            title: 'Alternative airway',
+            body: 'If mask ventilation is still not working, the team has to stop pretending the mask is enough and move to a more definitive airway.',
+            signalLabel: 'Use this when',
+            signal: 'The chest is still not moving after the earlier corrective steps.',
+            moveLabel: 'Goal',
+            move: 'Place an advanced airway promptly so the resuscitation can progress on a real ventilatory foundation.'
         }
+    };
 
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--light);
-            color: var(--dark);
-            margin: 0;
-            padding: 0;
-            overflow-x: hidden;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    const escalationData = {
+        routine: {
+            eyebrow: 'Heart-rate branch',
+            title: 'HR at or above 100',
+            body: 'If the baby is breathing effectively and the heart rate is up, the pathway shifts toward observation, support, and ongoing reassessment.',
+            signalLabel: 'What this means',
+            signal: 'The transition is improving and the immediate rescue phase may be ending.',
+            moveLabel: 'Best next move',
+            move: 'Continue thermal control, monitor, and decide whether the infant needs routine care or post-resuscitation support.'
+        },
+        ppv: {
+            eyebrow: 'Heart-rate branch',
+            title: 'HR below 100',
+            body: 'This is a ventilation problem until proven otherwise. PPV belongs early and the team should judge success by chest movement and heart-rate response.',
+            signalLabel: 'What this means',
+            signal: 'Do not jump to compressions just because the heart rate is low.',
+            moveLabel: 'Best next move',
+            move: 'Start or optimize PPV and reassess quickly.'
+        },
+        compressions: {
+            eyebrow: 'Heart-rate branch',
+            title: 'HR below 60 after effective PPV',
+            body: 'Now the algorithm truly widens. Chest compressions belong only after the team is confident the ventilation is effective.',
+            signalLabel: 'What this means',
+            signal: 'Poor PPV still masquerades as a compressions indication, so be sure the basics are real.',
+            moveLabel: 'Best next move',
+            move: 'Start coordinated 3:1 compressions with 100% oxygen while maintaining effective ventilation.'
+        },
+        epi: {
+            eyebrow: 'Heart-rate branch',
+            title: 'Persistent HR below 60 after compressions and ventilation',
+            body: 'Epinephrine is a late escalation step in neonatal resuscitation, not the first rescue move.',
+            signalLabel: 'What this means',
+            signal: 'The team has already established effective ventilation and coordinated compressions, yet the heart rate remains critically low.',
+            moveLabel: 'Best next move',
+            move: 'Give epinephrine by the preferred route, think about access and possible blood loss, and keep the fundamentals strong.'
         }
+    };
 
-        /* Slide System */
-        .slide {
-            min-height: 100vh;
-            width: 100%;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 2.5rem 1rem;
-            position: relative;
-        }
+    function bindNrpLab(selector, data) {
+        document.querySelectorAll(selector).forEach((root) => {
+            const chips = Array.from(root.querySelectorAll('.nrx-chip'));
+            const nodes = {
+                eyebrow: root.querySelector('[data-role="eyebrow"]'),
+                title: root.querySelector('[data-role="title"]'),
+                body: root.querySelector('[data-role="body"]'),
+                signalLabel: root.querySelector('[data-role="signal_label"]'),
+                signal: root.querySelector('[data-role="signal"]'),
+                moveLabel: root.querySelector('[data-role="move_label"]'),
+                move: root.querySelector('[data-role="move"]')
+            };
 
-        .slide.active {
-            display: flex;
-            animation: slideIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateY(30px) scale(0.98);
+            function render(key) {
+                const item = data[key];
+                if (!item) return;
+                chips.forEach((chip) => chip.classList.toggle('is-active', chip.dataset.key === key));
+                nodes.eyebrow.textContent = item.eyebrow;
+                nodes.title.textContent = item.title;
+                nodes.body.textContent = item.body;
+                nodes.signalLabel.textContent = item.signalLabel;
+                nodes.signal.textContent = item.signal;
+                nodes.moveLabel.textContent = item.moveLabel;
+                nodes.move.textContent = item.move;
             }
 
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
+            chips.forEach((chip) => chip.addEventListener('click', () => render(chip.dataset.key)));
+
+            if (chips[0]) {
+                render(chips[0].dataset.key);
             }
-        }
-
-        .container {
-            max-width: 1150px;
-            width: 100%;
-            background: var(--glass);
-            backdrop-filter: blur(12px);
-            border-radius: 24px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-            overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        }
-
-        .dark-mode .container {
-            border-color: rgba(255, 255, 255, 0.05);
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-        }
-
-        .header {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            color: white;
-            padding: 4rem 2rem;
-            text-align: center;
-            position: relative;
-        }
-
-        .header h1 {
-            font-size: clamp(2rem, 5vw, 3.2rem);
-            font-weight: 800;
-            letter-spacing: -0.025em;
-            margin-bottom: 0.75rem;
-        }
-
-        .header p {
-            font-size: 1.25rem;
-            opacity: 0.9;
-            font-weight: 500;
-            font-style: italic;
-        }
-
-        .content {
-            padding: 4rem;
-        }
-
-        .section-title {
-            color: var(--primary);
-            font-size: 2rem;
-            font-weight: 700;
-            margin-bottom: 2rem;
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .section-title::after {
-            content: '';
-            flex: 1;
-            height: 2px;
-            background: linear-gradient(to right, var(--primary-light), transparent);
-        }
-
-        /* Image Modules */
-        .media-module {
-            border-radius: 20px;
-            overflow: hidden;
-            margin: 2rem 0;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-            border: 1px solid rgba(0, 0, 0, 0.05);
-            background: white;
-            max-width: 100%;
-            display: block;
-        }
-
-        .media-module img {
-            width: 100%;
-            height: auto;
-            max-height: 450px;
-            object-fit: contain;
-            background: #f8fafc;
-        }
-
-        /* Icon Cards */
-        .icon-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 2rem;
-            margin: 3rem 0;
-        }
-
-        .icon-card {
-            background: white;
-            padding: 2.5rem;
-            border-radius: 20px;
-            border: 1px solid #e2e8f0;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            cursor: pointer;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .dark-mode .icon-card {
-            background: #1e293b;
-            border-color: #334155;
-        }
-
-        .icon-card:hover {
-            transform: translateY(-10px);
-            border-color: var(--primary);
-            box-shadow: 0 20px 40px -10px rgba(37, 99, 235, 0.2);
-        }
-
-        .icon-card i {
-            font-size: 3rem;
-            background: linear-gradient(135deg, var(--primary), var(--accent));
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 1.5rem;
-        }
-
-        /* Interaction Panel (Slide-in) */
-        .detail-panel {
-            position: fixed;
-            top: 0;
-            right: -100%;
-            width: 500px;
-            height: 100%;
-            background: white;
-            z-index: 5000;
-            transition: right 0.5s cubic-bezier(0.8, 0, 0.2, 1);
-            box-shadow: -20px 0 50px rgba(0, 0, 0, 0.2);
-            padding: 5rem 3rem;
-        }
-
-        .dark-mode .detail-panel {
-            background: #0f172a;
-            border-left: 1px solid #334155;
-        }
-
-        .detail-panel.active {
-            right: 0;
-        }
-
-        .panel-close {
-            position: absolute;
-            top: 2rem;
-            left: 2rem;
-            font-size: 2rem;
-            cursor: pointer;
-            color: var(--danger);
-        }
-
-        /* Buttons & Progress */
-        .btn {
-            background: var(--primary);
-            color: white;
-            padding: 1rem 2.5rem;
-            border-radius: 14px;
-            font-weight: 700;
-            font-size: 1.1rem;
-            transition: all 0.3s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.75rem;
-            border: none;
-            cursor: pointer;
-        }
-
-        .btn:hover {
-            background: var(--primary-dark);
-            transform: scale(1.05);
-            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
-        }
-
-        .btn-secondary {
-            background: #64748b;
-        }
-
-        .progress-bar {
-            height: 8px;
-            background: rgba(0, 0, 0, 0.05);
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            z-index: 6000;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(to right, var(--primary), var(--accent));
-            width: 0%;
-            transition: width 0.5s ease;
-        }
-
-        /* Quiz */
-        .quiz-option {
-            background: #f1f5f9;
-            border: 2px solid transparent;
-            padding: 1.5rem;
-            margin: 1rem 0;
-            border-radius: 16px;
-            font-weight: 600;
-            transition: all 0.2s ease;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-        }
-
-        .dark-mode .quiz-option {
-            background: #334155;
-            border-color: #475569;
-        }
-
-        .quiz-option:hover {
-            border-color: var(--primary);
-            background: #e2e8f0;
-        }
-
-        .quiz-option.correct {
-            background: #10b981 !important;
-            color: white !important;
-        }
-
-        .quiz-option.incorrect {
-            background: #ef4444 !important;
-            color: white !important;
-        }
-
-        .info-box {
-            background: #eff6ff;
-            border-left: 5px solid var(--primary);
-            padding: 2rem;
-            border-radius: 12px;
-            margin: 2rem 0;
-        }
-
-        .dark-mode .info-box {
-            background: #1e293b;
-            border-color: var(--primary-light);
-        }
-
-        .timeline-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 2rem 0;
-        }
-
-        .timeline-table th,
-        .timeline-table td {
-            padding: 1.25rem;
-            border: 1px solid #e2e8f0;
-            text-align: center;
-        }
-
-        .dark-mode .timeline-table th,
-        .dark-mode .timeline-table td {
-            border-color: #334155;
-        }
-
-        .timeline-table th {
-            background: #f8fafc;
-            font-weight: 800;
-            color: var(--primary);
-        }
-
-        .dark-mode .timeline-table th {
-            background: #1e293b;
-        }
-
-        /* Responsive Mobile */
-        @media (max-width: 768px) {
-            .detail-panel {
-                width: 100%;
-            }
-
-            .content {
-                padding: 2rem;
-            }
-
-            .icon-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
-
-    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/course_event_runtime.js?v=2" defer></script>
-</head>
-
-<body data-on-contextmenu="return false;">
-    <div class="progress-bar">
-        <div class="progress-fill"></div>
-    </div>
-
-    <!-- Detail Panel -->
-    <div id="detailPanel" class="detail-panel">
-        <div class="panel-close" data-on-click="closePanel()">&times;</div>
-        <div id="panelContent"></div>
-    </div>
-
-    <!-- Slide 1: Welcome -->
-    <div class="slide active" id="slide1">
-        <div class="container">
-            <div class="header">
-                <h1 class="animate-bounce"><i class="fas fa-baby"></i> Neonatal Resuscitation</h1>
-                <p>NRP 9th Edition Specialist Course | 2026</p>
-            </div>
-            <div class="content">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-                    <div>
-                        <h2 class="section-title">The First Breath</h2>
-                        <p class="text-xl leading-relaxed text-gray-600 dark:text-gray-300">
-                            The transition from womb to world is a biological masterpiece. However, 1 in 10 babies need
-                            help starting their engine. This course will turn you into the bridge between life and
-                            breath.
-                        </p>
-                        <div class="mt-12 flex gap-4">
-                            <button class="btn" data-on-click="nextSlide()">Enter Training <i
-                                    class="fas fa-arrow-right"></i></button>
-                        </div>
-                    </div>
-                    <div class="media-module">
-                        <img src="../../assets/images/courses/NeonatalResuscitation/nrp_warmer.png"
-                            alt="Resuscitation Bed">
-                        <div
-                            class="p-4 bg-gray-50 dark:bg-slate-800 text-center text-sm font-bold text-gray-500 italic">
-                            Target: The Newborn Intensive Zone</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 2: Equipment (Photos) -->
-    <div class="slide" id="slide2">
-        <div class="container">
-            <div class="header">
-                <h1>Resuscitation Armory</h1>
-                <p>Knowing Your Tools</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Essential Airway Arsenal</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-                    <div class="media-module cursor-pointer" data-on-click="showDetails('airway')">
-                        <img src="../../assets/images/courses/NeonatalResuscitation/nrp_airway.png" alt="Airway Tools">
-                        <div class="p-4 bg-blue-600 text-white font-bold flex justify-between">
-                            <span>The T-Piece & Mask</span>
-                            <i class="fas fa-info-circle"></i>
-                        </div>
-                    </div>
-                    <div class="media-module cursor-pointer" data-on-click="showDetails('intubation')">
-                        <img src="../../assets/images/courses/NeonatalResuscitation/nrp_intubation.png"
-                            alt="Intubation Set">
-                        <div class="p-4 bg-indigo-600 text-white font-bold flex justify-between">
-                            <span>Intubation Kit</span>
-                            <i class="fas fa-info-circle"></i>
-                        </div>
-                    </div>
-                </div>
-                <div class="flex justify-between">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Monitoring <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 3: Monitoring (Photo) -->
-    <div class="slide" id="slide3">
-        <div class="container">
-            <div class="header">
-                <h1>Digital Oversight</h1>
-                <p>Tracking Vital Response</p>
-            </div>
-            <div class="content">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-                    <div class="media-module">
-                        <img src="../../assets/images/courses/NeonatalResuscitation/nrp_monitoring.png"
-                            alt="HR Monitor">
-                    </div>
-                    <div>
-                        <h2 class="section-title">The Heart of Data</h2>
-                        <ul class="space-y-6">
-                            <li
-                                class="flex gap-4 p-4 border rounded-xl hover:bg-blue-50 dark:hover:bg-slate-800 transition">
-                                <i class="fas fa-heart-pulse text-2xl text-red-500"></i>
-                                <div><strong>Pre-ductal Monitoring:</strong> Always right hand or wrist.</div>
-                            </li>
-                            <li
-                                class="flex gap-4 p-4 border rounded-xl hover:bg-blue-50 dark:hover:bg-slate-800 transition">
-                                <i class="fas fa-wave-square text-2xl text-blue-500"></i>
-                                <div><strong>ECG Leads:</strong> The fastest way to detect HR during CPR.</div>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-12">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Initial Assessment <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 4: Interactive Assessment -->
-    <div class="slide" id="slide4">
-        <div class="container">
-            <div class="header">
-                <h1>Initial Assessment</h1>
-                <p>Criteria for Immediate Action</p>
-            </div>
-            <div class="content">
-                <div class="icon-grid">
-                    <div class="icon-card" data-on-click="showDetails('term')">
-                        <i class="fas fa-clock"></i>
-                        <h3 class="text-2xl font-bold mb-2">Term?</h3>
-                        <p class="text-gray-500">Was the baby born at term gestation?</p>
-                    </div>
-                    <div class="icon-card" data-on-click="showDetails('tone')">
-                        <i class="fas fa-dumbbell"></i>
-                        <h3 class="text-2xl font-bold mb-2">Tone?</h3>
-                        <p class="text-gray-500">Does the baby have good muscle tone?</p>
-                    </div>
-                    <div class="icon-card" data-on-click="showDetails('breathing')">
-                        <i class="fas fa-lungs"></i>
-                        <h3 class="text-2xl font-bold mb-2">Breathing?</h3>
-                        <p class="text-gray-500">Is the baby crying or breathing well?</p>
-                    </div>
-                </div>
-                <div class="info-box">
-                    <p class="text-lg font-bold"><i class="fas fa-exclamation-triangle text-amber-500 mr-2"></i> If "NO"
-                        to any: Bring to the radiant warmer for the Initial Steps.</p>
-                </div>
-                <div class="flex justify-between">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Preparation <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 5: Preparation -->
-    <div class="slide" id="slide5">
-        <div class="container">
-            <div class="header">
-                <h1>Mission Briefing</h1>
-                <p>Preparation & Equipment Check</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">The 4 Pre-birth Questions</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
-                    <div class="p-6 bg-blue-50 dark:bg-slate-800 rounded-2xl border border-blue-200">
-                        <ul class="space-y-4">
-                            <li class="flex items-center gap-3"><span
-                                    class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold">1</span>
-                                What is the expected gestational age?</li>
-                            <li class="flex items-center gap-3"><span
-                                    class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold">2</span>
-                                Is the amniotic fluid clear?</li>
-                            <li class="flex items-center gap-3"><span
-                                    class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold">3</span>
-                                Are there additional risk factors?</li>
-                            <li class="flex items-center gap-3"><span
-                                    class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold">4</span>
-                                What is our umbilical cord management plan?</li>
-                        </ul>
-                    </div>
-                    <div class="p-6 bg-indigo-50 dark:bg-slate-800 rounded-2xl border border-indigo-200">
-                        <h3 class="font-bold mb-4 text-indigo-600"><i class="fas fa-clipboard-check mr-2"></i> Equipment
-                            Check</h3>
-                        <p class="text-sm">Verify Warmth, Airway, Ventilation, Oxygen, and Intubation components BEFORE
-                            every delivery.</p>
-                    </div>
-                </div>
-                <div class="flex justify-between">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">The Golden Minute <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 6: The Golden Minute -->
-    <div class="slide" id="slide6">
-        <div class="container">
-            <div class="header">
-                <h1>The Golden Minute</h1>
-                <p>A Life-Saving Deadline</p>
-            </div>
-            <div class="content text-center">
-                <div class="mb-8"><i class="fas fa-stopwatch text-9xl text-amber-500 animate-pulse"></i></div>
-                <h2 class="text-4xl font-black mb-6">60 Seconds to Success</h2>
-                <p class="text-2xl text-gray-500 max-w-3xl mx-auto leading-relaxed">
-                    The interval from birth to the initiation of positive-pressure ventilation (PPV) is known as the
-                    <strong>Golden Minute</strong>. By 1 minute, the baby should have been assessed, warmed, and if
-                    necessary, have started receiving PPV.
-                </p>
-                <div class="mt-12 flex justify-center gap-8">
-                    <div class="p-8 border-4 border-amber-500 rounded-3xl">
-                        <span class="text-5xl font-black">01:00</span>
-                        <p class="font-bold mt-2 uppercase">Deadline for PPV</p>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-12">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Warm, Dry, Stimulate <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 7: Warm, Dry, Stimulate -->
-    <div class="slide" id="slide7">
-        <div class="container">
-            <div class="header">
-                <h1>Physical Preparation</h1>
-                <p>Warmth and Awakening</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Initial Steps of Care</h2>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div class="p-8 bg-orange-50 dark:bg-slate-800 rounded-2xl text-center">
-                        <i class="fas fa-fire-alt text-4xl text-orange-500 mb-4"></i>
-                        <h3 class="font-bold text-xl mb-2">Warm</h3>
-                        <p class="text-sm">Provide warmth under a radiant warmer. Keep towels pre-heated.</p>
-                    </div>
-                    <div class="p-8 bg-blue-50 dark:bg-slate-800 rounded-2xl text-center">
-                        <i class="fas fa-tint-slash text-4xl text-blue-500 mb-4"></i>
-                        <h3 class="font-bold text-xl mb-2">Dry</h3>
-                        <p class="text-sm">Vigorously dry to prevent evaporative heat loss. Replace wet linen.</p>
-                    </div>
-                    <div class="p-8 bg-green-50 dark:bg-slate-800 rounded-2xl text-center">
-                        <i class="fas fa-hand-sparkles text-4xl text-green-500 mb-4"></i>
-                        <h3 class="font-bold text-xl mb-2">Stimulate</h3>
-                        <p class="text-sm">Gently rub back or flick soles to encourage the first breath.</p>
-                    </div>
-                </div>
-                <div class="info-box bg-slate-50 border-slate-300">
-                    <p><strong>Positioning:</strong> Ensure the head is in the "sniffing" position to open the airway.
-                        Suction the mouth then nose if obstructed by secretions.</p>
-                </div>
-                <div class="flex justify-between">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Heart Rate Assessment <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 8: Heart Rate Assessment -->
-    <div class="slide" id="slide8">
-        <div class="container">
-            <div class="header">
-                <h1>The Vital Pulse</h1>
-                <p>Measuring Real Response</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">How to Assess Heart Rate</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
-                    <div class="icon-card">
-                        <i class="fas fa-stethoscope"></i>
-                        <h3 class="text-2xl font-bold mb-4">Auscultation</h3>
-                        <p>Listen over the left side of the chest for 6 seconds, then multiply by 10. This is the most
-                            accurate manual method.</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-bolt"></i>
-                        <h3 class="text-2xl font-bold mb-4">ECG / Pulse Ox</h3>
-                        <p>Use electronic monitoring if HR is not easily audible or if the baby requires PPV. ECG
-                            provides the fastest feedback.</p>
-                    </div>
-                </div>
-                <div class="mt-8 p-6 bg-red-600 text-white rounded-2xl font-black text-center text-2xl">
-                    TARGET HR > 100 BPM
-                </div>
-                <div class="flex justify-between mt-12">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">PPV Initiation <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 9: PPV Initiation -->
-    <div class="slide" id="slide9">
-        <div class="container">
-            <div class="header">
-                <h1>Ventilation First</h1>
-                <p>Starting Positive Pressure</p>
-            </div>
-            <div class="content">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-                    <div>
-                        <h2 class="section-title">Initiating PPV</h2>
-                        <ul class="space-y-6 text-lg">
-                            <li class="flex gap-4"><i class="fas fa-check-circle text-success"></i>
-                                <strong>Indications:</strong> Apnea, Gasping, or HR &lt; 100 bpm.</li>
-                            <li class="flex gap-4"><i class="fas fa-check-circle text-success"></i> <strong>Initial
-                                    PIP:</strong> 20-25 cm H2O.</li>
-                            <li class="flex gap-4"><i class="fas fa-check-circle text-success"></i>
-                                <strong>Rate:</strong> 40-60 breaths per minute ("Breathe-two-three").</li>
-                        </ul>
-                        <div class="mt-8 p-4 bg-yellow-100 dark:bg-yellow-900 border-l-4 border-yellow-500 italic">
-                            The most important step in neonatal resuscitation is effective ventilation of the lungs.
-                        </div>
-                    </div>
-                    <div class="media-module">
-                        <img src="../../assets/images/courses/NeonatalResuscitation/nrp_airway.png" alt="PPV Setup">
-                        <div class="p-3 text-center text-sm font-bold bg-blue-600 text-white">T-Piece Resuscitator Setup
-                        </div>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-12">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Corrective Steps <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 10: MR. SOPA -->
-    <div class="slide" id="slide10">
-        <div class="container">
-            <div class="header">
-                <h1>MR. SOPA</h1>
-                <p>Ventilation Corrective Steps</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">The Corrective Sequence</h2>
-                <p class="mb-8">If the chest is not rising with PPV, perform these steps in order:</p>
-                <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-                    <div class="p-4 border-2 border-primary rounded-xl text-center bg-white dark:bg-slate-800 cursor-pointer hover:bg-blue-50 transition"
-                        data-on-click="showDetails('mask')">
-                        <span class="text-3xl font-black block text-primary">M</span> <strong>Mask Adjustment</strong>
-                    </div>
-                    <div class="p-4 border-2 border-primary rounded-xl text-center bg-white dark:bg-slate-800 cursor-pointer hover:bg-blue-50 transition"
-                        data-on-click="showDetails('reposition')">
-                        <span class="text-3xl font-black block text-primary">R</span> <strong>Reposition Head</strong>
-                    </div>
-                    <div class="p-4 border-2 border-primary rounded-xl text-center bg-white dark:bg-slate-800 cursor-pointer hover:bg-blue-50 transition"
-                        data-on-click="showDetails('suction')">
-                        <span class="text-3xl font-black block text-primary">S</span> <strong>Suction Airway</strong>
-                    </div>
-                    <div class="p-4 border-2 border-primary rounded-xl text-center bg-white dark:bg-slate-800 cursor-pointer hover:bg-blue-50 transition"
-                        data-on-click="showDetails('open')">
-                        <span class="text-3xl font-black block text-primary">O</span> <strong>Open Mouth</strong>
-                    </div>
-                    <div class="p-4 border-2 border-primary rounded-xl text-center bg-white dark:bg-slate-800 cursor-pointer hover:bg-blue-50 transition"
-                        data-on-click="showDetails('pressure')">
-                        <span class="text-3xl font-black block text-primary">P</span> <strong>Pressure Increase</strong>
-                    </div>
-                    <div class="p-4 border-2 border-primary rounded-xl text-center bg-white dark:bg-slate-800 cursor-pointer hover:bg-blue-50 transition"
-                        data-on-click="showDetails('airway_alt')">
-                        <span class="text-3xl font-black block text-primary">A</span> <strong>Alternative
-                            Airway</strong>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-12">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Alternative Airways <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 11: Alternative Airways -->
-    <div class="slide" id="slide11">
-        <div class="container">
-            <div class="header">
-                <h1>Securing the Path</h1>
-                <p>LMA and Intubation</p>
-            </div>
-            <div class="content">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
-                    <div class="media-module">
-                        <img src="../../assets/images/courses/NeonatalResuscitation/nrp_intubation.png"
-                            alt="Intubation">
-                    </div>
-                    <div>
-                        <h2 class="section-title">Beyond the Mask</h2>
-                        <div class="space-y-6">
-                            <div class="p-4 bg-indigo-50 dark:bg-slate-800 rounded-xl">
-                                <h3 class="font-bold text-indigo-600 mb-2">Laryngeal Mask (LMA)</h3>
-                                <p class="text-sm">Quick to insert. Excellent for "cannot intubate, cannot ventilate"
-                                    scenarios in babies >34 weeks or >2000g.</p>
-                            </div>
-                            <div class="p-4 bg-blue-50 dark:bg-slate-800 rounded-xl">
-                                <h3 class="font-bold text-blue-600 mb-2">Endotracheal Tube (ETT)</h3>
-                                <p class="text-sm">The definitive airway. Required for chest compressions and prolonged
-                                    ventilation. Size matches gestational age.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-12">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Targeted SpO2 <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 12: Targeted SpO2 -->
-    <div class="slide" id="slide12">
-        <div class="container">
-            <div class="header">
-                <h1>Oxygen Evolution</h1>
-                <p>Targeted SpO2 Timeline</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Post-natal Oxygen Targets</h2>
-                <p class="mb-4">It is normal for oxygen saturation to be low initially. Do NOT over-oxygenate.</p>
-                <table class="timeline-table">
-                    <thead>
-                        <tr>
-                            <th>Time Post-Birth</th>
-                            <th>Target Pre-ductal SpO₂</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>1 min</td>
-                            <td>60% - 65%</td>
-                        </tr>
-                        <tr>
-                            <td>2 min</td>
-                            <td>65% - 70%</td>
-                        </tr>
-                        <tr>
-                            <td>3 min</td>
-                            <td>70% - 75%</td>
-                        </tr>
-                        <tr>
-                            <td>4 min</td>
-                            <td>75% - 80%</td>
-                        </tr>
-                        <tr>
-                            <td>5 min</td>
-                            <td>80% - 85%</td>
-                        </tr>
-                        <tr>
-                            <td>10 min</td>
-                            <td>85% - 95%</td>
-                        </tr>
-                    </tbody>
-                </table>
-                <div class="info-box bg-red-50 border-red-500">
-                    <p class="text-red-700 font-bold">CAUTION: Supplemental oxygen should be titrated using air/oxygen
-                        blender based on these targets to avoid oxidative injury.</p>
-                </div>
-                <div class="flex justify-between">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Chest Compressions <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 13: Chest Compressions -->
-    <div class="slide" id="slide13">
-        <div class="container">
-            <div class="header">
-                <h1>Critical Support</h1>
-                <p>Chest Compressions (HR &lt; 60)</p>
-            </div>
-            <div class="content">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-                    <div>
-                        <h2 class="section-title">The Call to Compress</h2>
-                        <ul class="space-y-6">
-                            <li class="p-4 bg-red-50 dark:bg-slate-800 rounded-xl border-l-4 border-red-600">
-                                <strong>Indication:</strong> Heart Rate &lt; 60 bpm after at least 30 seconds of EFFECTIVE
-                                    ventilation. </li>
-                            <li class="p-4 bg-gray-50 dark:bg-slate-800 rounded-xl">
-                                <strong>Preparation:</strong> FiO2 should be increased to 100% immediately when
-                                compressions start.
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="media-module">
-                        <img src="../../assets/images/courses/NeonatalResuscitation/nrp_compressions.png"
-                            alt="Compressions">
-                    </div>
-                </div>
-                <div class="flex justify-between mt-12">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Compression Technique <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 14: Compression Mechanics -->
-    <div class="slide" id="slide14">
-        <div class="container">
-            <div class="header">
-                <h1>The Rhythm of Life</h1>
-                <p>2-Thumb Technique & 3:1 Ratio</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Mechanical Precision</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
-                    <div class="space-y-6">
-                        <div class="icon-card">
-                            <i class="fas fa-hand-holding-heart"></i>
-                            <h3 class="font-bold">2-Thumb Technique</h3>
-                            <p>Encircle the chest with both hands. Place thumbs on the lower third of the sternum.
-                                Compress 1/3 of the AP diameter.</p>
-                        </div>
-                        <div class="icon-card">
-                            <i class="fas fa-sync"></i>
-                            <h3 class="font-bold">3:1 Coordination</h3>
-                            <p>3 compressions and 1 breath every 2 seconds. "One-and-two-and-three-and-Breathe-and..."
-                            </p>
-                        </div>
-                    </div>
-                    <div
-                        class="p-8 bg-blue-600 text-white rounded-3xl flex flex-col justify-center items-center text-center">
-                        <span class="text-6xl font-black mb-4">90 / 30</span>
-                        <p class="text-xl">90 Compressions and 30 Breaths per minute.</p>
-                        <p class="mt-4 opacity-75">Total of 120 events per minute.</p>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-12">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Medications <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 15: Medications -->
-    <div class="slide" id="slide15">
-        <div class="container">
-            <div class="header">
-                <h1>Adrenergic Support</h1>
-                <p>Epinephrine Integration</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">The Power of Epinephrine</h2>
-                <div class="info-box border-red-600 bg-red-50">
-                    <p class="text-red-800"><strong>Indication:</strong> HR remains &lt; 60 bpm after 60 seconds of
-                            coordinated compressions and ventilation with 100% O2.</p>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <div class="p-6 border rounded-2xl">
-                        <h3 class="font-bold text-lg mb-4 text-primary">IV / IO Route (Preferred)</h3>
-                        <p class="text-2xl font-black mb-2">0.01 - 0.03 mg/kg</p>
-                        <p class="text-sm opacity-75">(0.1 - 0.3 mL/kg of 1:10,000 concentration)</p>
-                    </div>
-                    <div class="p-6 border rounded-2xl">
-                        <h3 class="font-bold text-lg mb-4 text-secondary">Endotracheal Route</h3>
-                        <p class="text-2xl font-black mb-2">0.05 - 0.1 mg/kg</p>
-                        <p class="text-sm opacity-75">(0.5 - 1.0 mL/kg of 1:10,000 concentration)</p>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-12">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Volume Expansion <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 16: Volume Expansion -->
-    <div class="slide" id="slide16">
-        <div class="container">
-            <div class="header">
-                <h1>Circulatory Restore</h1>
-                <p>Fluids and Blood</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Managing Shock</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-                    <div>
-                        <p class="text-xl mb-6">Consider volume expansion if there is suspected blood loss or the baby
-                            appears in shock (pale, delayed capillary refill).</p>
-                        <div class="p-6 bg-slate-100 dark:bg-slate-800 rounded-2xl">
-                            <h3 class="font-bold mb-4">Recommended Fluids</h3>
-                            <ul class="space-y-3">
-                                <li class="flex items-center gap-2"><i class="fas fa-tint text-blue-500"></i> Normal
-                                    Saline (0.9% NaCl)</li>
-                                <li class="flex items-center gap-2"><i class="fas fa-vial text-red-500"></i> O-Negative
-                                    Emergency Blood</li>
-                            </ul>
-                            <div class="mt-4 font-black text-xl text-primary">DOSE: 10 mL/kg over 5-10 mins</div>
-                        </div>
-                    </div>
-                    <div class="media-module">
-                        <i class="fas fa-faucet-drip text-[150px] text-blue-200 block text-center my-12"></i>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-12">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Post-Resus Care <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 17: Post-Resuscitation Care -->
-    <div class="slide" id="slide17">
-        <div class="container">
-            <div class="header">
-                <h1>Stabilization Phase</h1>
-                <p>The STABLE Protocol</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Beyond Resuscitation</h2>
-                <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-center">
-                    <div class="p-4 bg-orange-100 dark:bg-orange-900 rounded-xl font-bold">SUGAR (Glucose)</div>
-                    <div class="p-4 bg-blue-100 dark:bg-blue-900 rounded-xl font-bold">TEMPERATURE</div>
-                    <div class="p-4 bg-green-100 dark:bg-green-900 rounded-xl font-bold">AIRWAY</div>
-                    <div class="p-4 bg-red-100 dark:bg-red-900 rounded-xl font-bold">BLOOD PRESSURE</div>
-                    <div class="p-4 bg-purple-100 dark:bg-purple-900 rounded-xl font-bold">LAB WORK</div>
-                    <div class="p-4 bg-indigo-100 dark:bg-indigo-900 rounded-xl font-bold">EMOTIONAL SUPPORT</div>
-                </div>
-                <p class="mt-12 text-center text-lg italic text-gray-500">"Stabilization is just as important as the
-                    initial resuscitation."</p>
-                <div class="flex justify-between mt-12">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Umbilical Access <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 18: Umbilical Access -->
-    <div class="slide" id="slide18">
-        <div class="container">
-            <div class="header">
-                <h1>Vascular Gateway</h1>
-                <p>Umbilical Venous Catheter (UVC)</p>
-            </div>
-            <div class="content">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-                    <div class="media-module">
-                        <img src="../../assets/images/courses/NeonatalResuscitation/nrp_uvc.png" alt="UVC Insertion">
-                    </div>
-                    <div>
-                        <h2 class="section-title">Emergency Access</h2>
-                        <p class="text-lg leading-relaxed">The umbilical vein is the fastest route for medications and
-                            fluids during a neonatal emergency.</p>
-                        <div class="mt-8 space-y-4">
-                            <div class="p-4 border-l-4 border-blue-500 bg-blue-50 dark:bg-slate-800">
-                                <h4 class="font-bold">Insertion Depth</h4>
-                                <p class="text-sm">Insert only until flashback of blood (usually 2-4 cm). Do NOT insert
-                                    too deep to avoid hepatic injury.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-12">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Special Circumstances <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 19: Special Circumstances -->
-    <div class="slide" id="slide19">
-        <div class="container">
-            <div class="header">
-                <h1>Unique Challenges</h1>
-                <p>Complexity in Care</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Anatomical Anomalies</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <div class="icon-card">
-                        <i class="fas fa-bacteria"></i>
-                        <h3 class="font-bold">Choanal Atresia</h3>
-                        <p>Obstruction of nasal passages. Baby is pink when crying, blue when quiet. Use oral airway or
-                            ETT.</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-lungs-virus"></i>
-                        <h3 class="font-bold">Diaphragmatic Hernia (CDH)</h3>
-                        <p>Avoid mask ventilation (inflates stomach and compresses lungs). Intubate immediately at
-                            birth.</p>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-12">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Ethics <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 20: Ethics -->
-    <div class="slide" id="slide20">
-        <div class="container">
-            <div class="header">
-                <h1>The Moral Compass</h1>
-                <p>Ethics & Resuscitative Limits</p>
-            </div>
-            <div class="content text-center">
-                <h2 class="text-3xl font-bold mb-8">When to Stop?</h2>
-                <div
-                    class="max-w-3xl mx-auto p-12 bg-slate-50 dark:bg-slate-800 rounded-3xl border-2 border-dashed border-slate-300">
-                    <p class="text-xl italic leading-relaxed">
-                        Current NRP guidance suggests that if there is no detectable heart rate after <strong>20
-                            minutes</strong> of high-quality, effective resuscitation efforts (including ventilation,
-                        compressions, and medications), the team should discuss the discontinuation of efforts.
-                    </p>
-                </div>
-                <p class="mt-8 text-danger font-bold uppercase"><i class="fas fa-hands-helping mr-2"></i> Always involve
-                    the parents in the decision-making process.</p>
-                <div class="flex justify-between mt-12">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Therapeutic Hypothermia <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 21: Therapeutic Hypothermia -->
-    <div class="slide" id="slide21">
-        <div class="container">
-            <div class="header">
-                <h1>Neuro Protection</h1>
-                <p>Cooling for Recovery</p>
-            </div>
-            <div class="content">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-                    <div>
-                        <h2 class="section-title">Therapeutic Cooling</h2>
-                        <p class="text-lg">For babies ≥36 weeks with moderate-to-severe HIE (Hypoxic-Ischemic
-                            Encephalopathy), cooling reduces death and disability.</p>
-                        <div class="info-box border-blue-400">
-                            <ul class="space-y-4">
-                                <li><strong>Target Temp:</strong> 33.5°C</li>
-                                <li><strong>Duration:</strong> 72 Hours</li>
-                                <li><strong>Start:</strong> Within 6 hours of birth</li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="media-module">
-                        <i
-                            class="fas fa-snowflake text-[150px] text-blue-100 block text-center my-12 animate-spin-slow"></i>
-                    </div>
-                </div>
-                <div class="flex justify-between">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Final Evaluation <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 22: Key Takeaways -->
-    <div class="slide" id="slide22">
-        <div class="container">
-            <div class="header">
-                <h1>NRP Mastery</h1>
-                <p>Key Takeaways & Clinical Pearls</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Critical Success Factors</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <div class="p-6 bg-blue-50 dark:bg-slate-800 rounded-2xl border-l-4 border-blue-600">
-                        <h3 class="font-bold text-blue-800 dark:text-blue-300 mb-2">1. Ventilation is King</h3>
-                        <p class="text-sm">Effective PPV is the single most important step. If HR doesn't rise, go back
-                            to MR. SOPA immediately.</p>
-                    </div>
-                    <div class="p-6 bg-green-50 dark:bg-slate-800 rounded-2xl border-l-4 border-green-600">
-                        <h3 class="font-bold text-green-800 dark:text-green-300 mb-2">2. Team Coordination</h3>
-                        <p class="text-sm">Resuscitation is a team sport. Clear communication and role assignment are as
-                            vital as technical skills.</p>
-                    </div>
-                    <div class="p-6 bg-amber-50 dark:bg-slate-800 rounded-2xl border-l-4 border-amber-600">
-                        <h3 class="font-bold text-amber-800 dark:text-amber-300 mb-2">3. Thermal Protection</h3>
-                        <p class="text-sm">Cold stress increases oxygen consumption and metabolic rate. Keep the "Warm"
-                            in NRP.</p>
-                    </div>
-                    <div class="p-6 bg-red-50 dark:bg-slate-800 rounded-2xl border-l-4 border-red-600">
-                        <h3 class="font-bold text-red-800 dark:text-red-300 mb-2">4. Targeted Oxygen</h3>
-                        <p class="text-sm">Avoid hyperoxia. Titrate FiO2 to meet pre-ductal SpO2 targets over the first
-                            10 minutes.</p>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-12">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Board Exam <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 23: References -->
-    <div class="slide" id="slide23">
-        <div class="container">
-            <div class="header">
-                <h1>Clinical Evidence</h1>
-                <p>References and Guidelines</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Evidence-Based Practice</h2>
-                <div class="grid grid-cols-1 gap-6">
-                    <div class="p-6 bg-slate-50 border border-slate-200 rounded-2xl">
-                        <h3 class="font-bold text-lg text-primary mb-2"><i class="fas fa-book-medical mr-2"></i>Primary
-                            Guidelines</h3>
-                        <ul class="space-y-4 text-gray-700">
-                            <li><strong>AAP & AHA:</strong> Neonatal Resuscitation Program (NRP) 9th Edition</li>
-                            <li><strong>AAP/AHA:</strong> 2025 Neonatal Resuscitation Guidelines for CPR and ECC</li>
-                            <li><strong>ERC/RCUK:</strong> Newborn resuscitation guidance 2025</li>
-                            <li><strong>ILCOR/AAP:</strong> Updated cord management, oxygenation, and epinephrine dosing</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-12">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Board Exam <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Quiz Intro -->
-    <div class="slide" id="slide24">
-        <div class="container">
-            <div class="header">
-                <h1>Knowledge Verdict</h1>
-                <p>Board Exam Simulation</p>
-            </div>
-            <div class="content text-center">
-                <i class="fas fa-user-md text-9xl text-blue-500 mb-8 animate-pulse"></i>
-                <h2 class="text-4xl font-black mb-4">Board Certification Ready?</h2>
-                <p class="text-xl text-gray-500 mb-12">You've seen the tools and internalised the algorithm. Now prove
-                    it.</p>
-                <button class="btn text-2xl px-12 py-5" data-on-click="startQuiz()">Launch Quiz</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Quiz Display -->
-    <div class="slide" id="slide25">
-        <div class="container">
-            <div class="header">
-                <h1>Question <span id="q-num">1</span></h1>
-                <p id="q-category">NRP Board Simulation</p>
-            </div>
-            <div class="content">
-                <p id="q-text" class="text-3xl font-bold mb-12"></p>
-                <div id="q-options"></div>
-                <div class="flex justify-between mt-12">
-                    <button class="btn hidden" id="q-next" data-on-click="nextQuestion()">Next Question <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Results -->
-    <div class="slide" id="slide26">
-        <div class="container">
-            <div class="header">
-                <h1>Specialist Status</h1>
-                <p>Final Performance Metric</p>
-            </div>
-            <div class="content text-center">
-                <h2 id="score-msg" class="text-5xl font-black mb-8">Performance Score</h2>
-                <div id="score-circle"
-                    class="w-64 h-64 rounded-full border-[15px] border-blue-500 flex items-center justify-center mx-auto mb-12">
-                    <span id="score-num" class="text-7xl font-black">0%</span>
-                </div>
-                <button class="btn" data-on-click="nextSlide()">Final Validation <i
-                        class="fas fa-check-circle"></i></button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Final -->
-    <div class="slide" id="slide27">
-        <div class="container">
-            <div class="header">
-                <h1>Course Complete</h1>
-                <p>Official Validation Signature</p>
-            </div>
-            <div class="content text-center">
-                <div class="bg-blue-600 text-white p-12 rounded-3xl shadow-2xl relative overflow-hidden">
-                    <div class="absolute -top-10 -right-10 w-40 h-40 bg-white opacity-10 rounded-full"></div>
-                    <i class="fas fa-certificate text-8xl mb-6"></i>
-                    <h2 class="text-4xl font-bold mb-4">Certification Accomplished</h2>
-                    <p class="text-xl mb-12">You are now proficient in the NRP 9th Edition core algorithms.</p>
-                    <button
-                        class="bg-white text-blue-600 font-black px-12 py-5 rounded-2xl text-2xl hover:bg-gray-100 transition"
-                        data-on-click="handleCourseCompletion()">FINISH MISSION</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script nonce="<?php echo $cspNonce; ?>">
-        let currentSlideNum = 1;
-        const totalSlides = 27;
-        let score = 0;
-        let currentQ = 0;
-
-        const quizData = [
-            { q: "What is the targeted pre-ductal SpO₂ at 1 minute?", options: ["60-65%", "70-75%", "85-95%", "100%"], correct: 0 },
-            { q: "In MR. SOPA, the 'S' stands for?", options: ["Stimulation", "Suction", "Specialist", "Supply"], correct: 1 },
-            { q: "What is the compression ratio?", options: ["2:1", "15:2", "30:2", "3:1"], correct: 3 },
-            { q: "First step if HR is < 100?", options: ["CPR", "PPV", "Epinephrine", "Admit"], correct: 1 },
-            { q: "Where to place Pulse-Ox probe?", options: ["Right Hand", "Left Foot", "Ear", "Forehead"], correct: 0 },
-            { q: "What is the initial PIP for a term baby?", options: ["10-15 cm H2O", "20-25 cm H2O", "30-35 cm H2O", "40-45 cm H2O"], correct: 1 },
-            { q: "When should chest compressions begin?", options: ["HR < 100", "HR < 80", "HR < 60", "HR < 40"], correct: 2 },
-            { q: "Recommended Epinephrine dose (IV/IO)?", options: ["0.01-0.03 mg/kg", "0.05-0.1 mg/kg", "0.5-1.0 mg/kg", "1.0 mg/kg"], correct: 0 },
-            { q: "Target temperature for Therapeutic Hypothermia?", options: ["32.0°C", "33.5°C", "35.0°C", "37.0°C"], correct: 1 },
-            { q: "How long should resuscitation effort continue if no HR?", options: ["5 mins", "10 mins", "15 mins", "20 mins"], correct: 3 }
-        ];
-
-        // NAVIGATION ENGINE
-        function showSlide(n) {
-            document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
-            const target = document.getElementById('slide' + n);
-            if (target) {
-                target.classList.add('active');
-                currentSlideNum = n;
-                updateProgress();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-        }
-
-        function updateProgress() {
-            document.querySelector('.progress-fill').style.width = ((currentSlideNum - 1) / (totalSlides - 1)) * 100 + '%';
-        }
-
-        function nextSlide() { if (currentSlideNum < totalSlides) showSlide(currentSlideNum + 1); }
-        function prevSlide() { if (currentSlideNum > 1) showSlide(currentSlideNum - 1); }
-
-        // KEYBOARD ENGINE
-        document.addEventListener('keydown', (e) => {
-            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-            if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); nextSlide(); }
-            if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); prevSlide(); }
         });
+    }
 
-        // INTERACTION ENGINE
-        function showDetails(type) {
-            const panel = document.getElementById('detailPanel');
-            const content = document.getElementById('panelContent');
-            let html = '';
+    bindNrpLab('[data-nrx-vigor-root]', vigorData);
+    bindNrpLab('[data-nrx-mrsopa-root]', mrsopaData);
+    bindNrpLab('[data-nrx-escalation-root]', escalationData);
+})();
+JS,
+    'hero' => [
+        'icon' => 'fas fa-baby',
+        'eyebrow' => 'Resuscitation Skills Course',
+        'title' => 'Neonatal resuscitation becomes safer when the team treats preparation and effective ventilation as the center of the algorithm.',
+        'description' => 'This shell course teaches the newborn resuscitation approach: pre-delivery preparation, initial assessment, golden minute, effective PPV, MR SOPA, compressions, medications, post-resuscitation stabilization, and ethical communication.',
+        'highlights' => [
+            ['icon' => 'fas fa-book-open', 'title' => count($nrpSlides) . ' Learning Slides', 'text' => 'From pre-brief to post-resuscitation care'],
+            ['icon' => 'fas fa-lungs', 'title' => 'Ventilation First', 'text' => 'Most neonatal resuscitation problems are solved through effective ventilation'],
+            ['icon' => 'fas fa-clipboard-check', 'title' => count($quizData) . ' Quiz Questions', 'text' => 'Rapid retention for NRP-critical decisions'],
+        ],
+        'callout_title' => 'Clinical Theme',
+        'callout_html' => 'Use this course as a neonatal resuscitation map anchored to preparation, effective breaths, honest reassessment, and team clarity.',
+    ],
+    'objectives' => [
+        [
+            'title' => 'Knowledge Goals',
+            'icon' => 'fas fa-brain',
+            'items' => [
+                'Recognize the opening NRP questions and why effective ventilation dominates the early pathway',
+                'Understand when MR SOPA, compressions, medications, and post-resuscitation support belong',
+                'Identify the role of preparation, communication, and stabilization after initial recovery',
+            ],
+        ],
+        [
+            'title' => 'Clinical Skills',
+            'icon' => 'fas fa-stethoscope',
+            'items' => [
+                'Run a clearer team-based newborn resuscitation sequence from preparation through reassessment',
+                'Use heart-rate response to judge ventilation quality more accurately',
+                'Make safer escalation and post-resuscitation support decisions for compromised infants',
+            ],
+        ],
+    ],
+    'slides' => $nrpSlides,
+    'summary' => [
+        'core_points' => [
+            'Preparation is the first step in neonatal resuscitation',
+            'Effective ventilation is the key life-saving intervention in most newborn resuscitations',
+            'Persistent bradycardia often points back to inadequate ventilation first',
+            'Post-resuscitation stabilization is part of the resuscitation, not an afterthought',
+        ],
+        'pearl_points' => [
+            'MR SOPA only matters if it leads to better chest movement and heart-rate response',
+            'Compressions should not outrun ventilation quality',
+            'Medication decisions come after the fundamentals are working well',
+            'Family and team communication are part of expert neonatal care',
+        ],
+        'callout_html' => 'Use the quiz to lock in the golden-minute mindset, PPV priorities, MR SOPA purpose, compression timing, and post-resuscitation care.',
+    ],
+    'quiz' => $quizData,
+    'references' => [
+        [
+            'title' => 'NRP and AHA Guidance',
+            'icon' => 'fas fa-book-medical',
+            'tone' => 'primary',
+            'items' => [
+                ['text' => 'AHA / ILCOR Neonatal Resuscitation Highlights (2025 update pathway)', 'url' => 'https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/neonatal-resuscitation'],
+                ['text' => 'Neonatal Resuscitation: 2020 AHA Guidelines for CPR and ECC', 'url' => 'https://www.ahajournals.org/doi/10.1161/CIR.0000000000000902'],
+                ['text' => 'Neonatal Resuscitation: Updated Guidelines from the AHA (AAFP summary)', 'url' => 'https://www.aafp.org/pubs/afp/issues/2021/1000/p425.html'],
+            ],
+        ],
+        [
+            'title' => 'Operational Support',
+            'icon' => 'fas fa-temperature-three-quarters',
+            'tone' => 'warning',
+            'items' => [
+                'Use these references alongside local NRP training standards, delivery-room checklists, and NICU transfer pathways.',
+            ],
+        ],
+    ],
+    'completion_cards' => [
+        ['icon' => 'fas fa-baby', 'title' => 'Preparation Mindset', 'text' => 'You now have a stronger pre-brief and equipment-readiness approach to neonatal resuscitation.'],
+        ['icon' => 'fas fa-lungs', 'title' => 'Ventilation First', 'text' => 'You strengthened the central role of effective PPV and heart-rate response in newborn rescue.'],
+        ['icon' => 'fas fa-bed-pulse', 'title' => 'Beyond the First Minute', 'text' => 'You can now think more clearly about escalation, stabilization, and post-resuscitation support.'],
+    ],
+    'completion_message' => 'You have successfully completed the Neonatal Resuscitation course.',
+];
 
-            switch (type) {
-                case 'airway':
-                    html = '<h2 class="text-3xl font-black mb-6">Ventilation Tools</h2><p class="text-xl">The T-Piece resuscitator is the gold standard for delivering controlled PIP and PEEP. The mask must cover the chin, mouth, and nose without pressing on the eyes.</p>';
-                    break;
-                case 'intubation':
-                    html = '<h2 class="text-3xl font-black mb-6">Intubation Mastery</h2><p class="text-xl">Standard Miller 0 or 1 blades are used. ETT should be marked for depth based on gestational age or nasal-tragus length + 1cm.</p>';
-                    break;
-                case 'term':
-                    html = '<h2 class="text-3xl font-black mb-6">Gestation Check</h2><p class="text-xl">Term babies (>37 weeks) have better lung surfactant levels and physiological resilience compared to preterm infants.</p>';
-                    break;
-                case 'tone':
-                    html = '<h2 class="text-3xl font-black mb-6">Muscle Tone</h2><p class="text-xl">Active movement and flexed extremities indicate good muscle tone. A limp baby requires immediate intervention.</p>';
-                    break;
-                case 'breathing':
-                    html = '<h2 class="text-3xl font-black mb-6">Respiratory Effort</h2><p class="text-xl">A vigorous cry is the best sign of effective breathing. Gasping or apnea indicates the need for PPV.</p>';
-                    break;
-                case 'mask':
-                    html = '<h2 class="text-3xl font-black mb-6">Mask Adjustment</h2><p class="text-xl">Ensure a tight seal between the mask and face. Lift the jaw forward into the mask; do not press the mask onto the face.</p>';
-                    break;
-                case 'reposition':
-                    html = '<h2 class="text-3xl font-black mb-6">Reposition Head</h2><p class="text-xl">Ensure the head is in the "sniffing" position. Placing a small towel under the shoulders can help maintain this position in newborns.</p>';
-                    break;
-                case 'suction':
-                    html = '<h2 class="text-3xl font-black mb-6">Suction Airway</h2><p class="text-xl">Suction only if secretions are obstructing the airway or interfering with ventilation. Routine mouth-and-nose suctioning is not required for a vigorous newborn.</p>';
-                    break;
-                case 'open':
-                    html = '<h2 class="text-3xl font-black mb-6">Open Mouth</h2><p class="text-xl">Gently open the baby\'s mouth and lift the jaw forward to ensure the airway is not obstructed by the tongue.</p>';
-                    break;
-                case 'pressure':
-                    html = '<h2 class="text-3xl font-black mb-6">Pressure Increase</h2><p class="text-xl">Increase pressure in increments of 5 cm H2O until chest rise is achieved, up to a maximum of 40 cm H2O.</p>';
-                    break;
-                case 'airway_alt':
-                    html = '<h2 class="text-3xl font-black mb-6">Alternative Airway</h2><p class="text-xl">If chest rise is not achieved after all steps, consider a laryngeal mask or endotracheal intubation.</p>';
-                    break;
-            }
-
-            if (html) {
-                content.innerHTML = html;
-                panel.classList.add('active');
-            }
-        }
-
-        function closePanel() { document.getElementById('detailPanel').classList.remove('active'); }
-
-        // QUIZ ENGINE
-        function startQuiz() { currentQ = 0; score = 0; showSlide(25); loadQuestion(); }
-        function loadQuestion() {
-            const data = quizData[currentQ];
-            document.getElementById('q-num').innerText = currentQ + 1;
-            document.getElementById('q-text').innerText = data.q;
-            document.getElementById('q-next').classList.add('hidden');
-            const optDiv = document.getElementById('q-options');
-            optDiv.innerHTML = '';
-            data.options.forEach((opt, idx) => {
-                const b = document.createElement('div');
-                b.className = 'quiz-option';
-                b.innerText = opt;
-                b.onclick = () => selectOption(b, idx);
-                optDiv.appendChild(b);
-            });
-        }
-
-        function selectOption(el, idx) {
-            const data = quizData[currentQ];
-            const opts = document.querySelectorAll('.quiz-option');
-            opts.forEach(o => o.onclick = null);
-            if (idx === data.correct) { el.classList.add('correct'); score++; }
-            else { el.classList.add('incorrect'); opts[data.correct].classList.add('correct'); }
-            document.getElementById('q-next').classList.remove('hidden');
-        }
-
-        function nextQuestion() {
-            currentQ++;
-            if (currentQ < quizData.length) loadQuestion();
-            else showResults();
-        }
-
-        function showResults() {
-            showSlide(26);
-            const p = Math.round((score / quizData.length) * 100);
-            document.getElementById('score-num').innerText = p + '%';
-        }
-
-        function handleCourseCompletion() {
-            const courseId = <?php echo $courseId; ?>;
-            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-            if (typeof window.markCourseAsCompleted === 'function') {
-                window.markCourseAsCompleted(courseId, csrfToken);
-            } else {
-                window.location.href = "../../student/courses.php";
-            }
-        }
-    </script>
-</body>
-
-</html>
+require_once __DIR__ . '/../../includes/course_shell_renderer.php';

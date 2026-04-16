@@ -1,0 +1,31 @@
+/**
+ * Course Theme: Headache
+ * Palette: indigo, cyan, and coral for neuro triage and red-flag clarity
+ */
+
+:root {
+    --primary: #4f46e5;
+    --primary-dark: #312e81;
+    --primary-light: #a5b4fc;
+    --primary-glow: rgba(79, 70, 229, 0.34);
+
+    --secondary: #0f766e;
+    --secondary-dark: #134e4a;
+    --secondary-light: #5eead4;
+
+    --accent: #dc2626;
+    --accent-dark: #991b1b;
+    --accent-light: #fca5a5;
+
+    --gradient-primary: linear-gradient(135deg, #4f46e5 0%, #0f766e 52%, #dc2626 100%);
+    --gradient-secondary: linear-gradient(135deg, #111827 0%, #1e3a8a 42%, #7f1d1d 100%);
+    --gradient-card: linear-gradient(135deg, rgba(255, 255, 255, 0.97) 0%, rgba(238, 242, 255, 0.97) 48%, rgba(236, 254, 255, 0.97) 100%);
+
+    --bg-page: linear-gradient(135deg, #eef2ff 0%, #ecfeff 45%, #fff1f2 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-page: linear-gradient(135deg, #111827 0%, #1e3a8a 44%, #7f1d1d 100%);
+    }
+}

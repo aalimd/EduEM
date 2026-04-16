@@ -1,4 +1,8 @@
 <?php
+$courseContentSource = __DIR__ . '/../courses/BurnManagement/content_source.php';
+if (is_file($courseContentSource)) {
+    require_once $courseContentSource;
+}
 // Insert "Burn Management" Course - V2 (Expanded & Polished)
 if (!function_exists('getBurnManagementCourseHtml')) {
     function getBurnManagementCourseHtml()
@@ -1094,6 +1098,9 @@ HTML;
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') !== __FILE__) {
     return;
 }
+
+require_once __DIR__ . '/install_access.php';
+requireCliForInstallScript();
 
 require_once __DIR__ . '/../config/env.php';
 require_once __DIR__ . '/../config/db.php';

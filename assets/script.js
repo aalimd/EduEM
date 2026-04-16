@@ -73,6 +73,21 @@
 
 (function () {
     const head = document.head || document.getElementsByTagName('head')[0];
+    if (!head || document.getElementById('edu-course-runtime-styles')) return;
+
+    const style = document.createElement('style');
+    style.id = 'edu-course-runtime-styles';
+    style.textContent = `
+        .quiz-option.disabled,
+        .quiz-option[aria-disabled="true"] {
+            pointer-events: none !important;
+        }
+    `;
+    head.appendChild(style);
+})();
+
+(function () {
+    const head = document.head || document.getElementsByTagName('head')[0];
     if (!head) return;
 
     const detectBasePath = () => {
@@ -1054,8 +1069,8 @@ window.markCourseAsCompleted = function (courseId, csrfToken) {
     formData.append('course_id', courseId);
     formData.append('csrf_token', csrfToken);
 
-    // Show loading state on any completion button
-    const completionButtons = document.querySelectorAll('.complete-btn');
+    // Support both legacy completion buttons and the newer shell-based course buttons.
+    const completionButtons = document.querySelectorAll('.complete-btn, .js-complete-btn');
     const originalTexts = [];
     completionButtons.forEach((button, index) => {
         originalTexts[index] = button.innerHTML;
@@ -1212,6 +1227,7 @@ function toggleTheme() {
 function initThemeToggle() {
     const isCourse = window.location.pathname.includes('/courses/');
     const buttons = Array.from(document.querySelectorAll('.theme-toggle-btn'));
+    const shellMetaCluster = document.querySelector('body[data-course-shell] .course-shell-topbar__cluster--meta');
     if (!isCourse) {
         buttons.forEach((el) => el.remove());
         return;
@@ -1222,16 +1238,38 @@ function initThemeToggle() {
         buttons.slice(1).forEach((el) => el.remove());
     }
     if (btn) {
+        btn.type = 'button';
         btn.onclick = toggleTheme;
+    }
+
+    if (!btn && shellMetaCluster) {
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'theme-toggle-btn course-shell-theme-btn course-shell-icon-btn';
+        btn.onclick = toggleTheme;
+        btn.setAttribute('aria-label', 'Switch to dark mode');
+        btn.setAttribute('title', 'Switch to dark mode');
+        btn.innerHTML = '<i class="fas fa-moon"></i>';
+        shellMetaCluster.appendChild(btn);
     }
 
     if (!btn && !window.DISABLE_FLOATING_BUTTONS) {
         btn = document.createElement('button');
+        btn.type = 'button';
         btn.className = 'theme-toggle-btn';
         btn.onclick = toggleTheme;
-        btn.setAttribute('aria-label', 'Toggle Dark Mode');
+        btn.setAttribute('aria-label', 'Switch to dark mode');
+        btn.setAttribute('title', 'Switch to dark mode');
         btn.innerHTML = '<i class="fas fa-moon"></i>';
         document.body.appendChild(btn);
+    }
+
+    if (btn && shellMetaCluster) {
+        btn.classList.add('course-shell-theme-btn');
+        btn.classList.add('course-shell-icon-btn');
+        if (!shellMetaCluster.contains(btn)) {
+            shellMetaCluster.appendChild(btn);
+        }
     }
 
     const applyIcon = () => {
@@ -1242,9 +1280,13 @@ function initThemeToggle() {
         if (isDark) {
             icon.classList.remove('fa-moon');
             icon.classList.add('fa-sun');
+            btn.setAttribute('aria-label', 'Switch to light mode');
+            btn.setAttribute('title', 'Switch to light mode');
         } else {
             icon.classList.remove('fa-sun');
             icon.classList.add('fa-moon');
+            btn.setAttribute('aria-label', 'Switch to dark mode');
+            btn.setAttribute('title', 'Switch to dark mode');
         }
     };
 

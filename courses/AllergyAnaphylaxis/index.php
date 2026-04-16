@@ -1,1541 +1,854 @@
 <?php
-require_once '../../includes/course_auth.php';
-header('Content-Type: text/html; charset=utf-8');
-header('X-Frame-Options: DENY');
-header('X-Content-Type-Options: nosniff');
-header('X-XSS-Protection: 1; mode=block');
-header('Referrer-Policy: no-referrer');
-$cspNonce = base64_encode(random_bytes(16));
-$cspHeader = "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; script-src 'self' 'nonce-{$cspNonce}'; object-src 'none'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self'";
-header('Content-Security-Policy: ' . $cspHeader);
-$courseTitle = 'Allergy & Anaphylaxis';
-$courseSubtitle = 'Recognition and Immediate Management';
-$courseId = (int) ($course_id ?? 0);
-$authorName = 'AAliMD';
-$courseYear = '2026';
-?><!DOCTYPE html>
-<html lang="en">
+$allergySlides = [
+    [
+        'nav_title' => 'Pathophysiology',
+        'title_html' => '<i class="fas fa-dna text-teal-300"></i> Pathophysiology',
+        'subtitle' => 'The Immune Storm',
+        'heading_html' => '<i class="fas fa-microscope"></i> IgE-Mediated Reaction',
+        'content_html' => 'Anaphylaxis usually begins when a previously sensitized patient encounters the trigger again. IgE antibodies on mast cells and basophils cross-link, driving rapid mediator release. The result is systemic vasodilation, capillary leak, bronchoconstriction, mucosal edema, and the potential for sudden shock.',
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Step 1',
+                'front_title' => 'Sensitization',
+                'front_body' => 'What happens during the first meaningful exposure?',
+                'back_eyebrow' => 'Answer',
+                'back_title' => 'IgE antibodies are formed',
+                'back_body' => 'The immune system creates allergen-specific IgE that primes mast cells for future reactions.',
+            ],
+            [
+                'tone' => 'danger',
+                'front_eyebrow' => 'Step 2',
+                'front_title' => 'Re-exposure',
+                'front_body' => 'What turns a trigger into a life-threatening event?',
+                'back_eyebrow' => 'Answer',
+                'back_title' => 'Mediator release from mast cells and basophils',
+                'back_body' => 'Histamine and other mediators drive shock, bronchospasm, edema, and multi-system collapse.',
+            ],
+        ],
+        'pearl' => 'Systemic vasodilation and bronchoconstriction can progress within minutes. The physiology is moving faster than the documentation.',
+    ],
+    [
+        'nav_title' => 'Common Triggers',
+        'title_html' => '<i class="fas fa-exclamation-circle text-amber-400"></i> Common Triggers',
+        'subtitle' => 'Know the Culprits',
+        'heading_html' => '<i class="fas fa-list-check"></i> Frequent Allergens',
+        'extra_html' => '<div class="grid-2 mt-6"><div class="card" style="border-top: 4px solid #fb923c;"><h3 style="font-weight:700; margin-bottom:0.75rem;"><i class="fas fa-utensils text-warning"></i> Foods</h3><ul class="space-y-2"><li>Peanuts and tree nuts</li><li>Shellfish and fish</li><li>Milk, eggs, soy, and wheat</li></ul></div><div class="card" style="border-top: 4px solid #34d399;"><h3 style="font-weight:700; margin-bottom:0.75rem;"><i class="fas fa-pills text-success"></i> Medications</h3><ul class="space-y-2"><li>Penicillins and cephalosporins</li><li>NSAIDs such as aspirin or ibuprofen</li><li>Radiocontrast media</li></ul></div><div class="card" style="border-top: 4px solid #fbbf24;"><h3 style="font-weight:700; margin-bottom:0.75rem;"><i class="fas fa-spider text-warning"></i> Insect Stings</h3><ul class="space-y-2"><li>Bees, wasps, and hornets</li><li>Fire ants</li></ul></div><div class="card" style="border-top: 4px solid #818cf8;"><h3 style="font-weight:700; margin-bottom:0.75rem;"><i class="fas fa-hand-holding-medical text-primary"></i> Other Triggers</h3><ul class="space-y-2"><li>Latex</li><li>Exercise-associated reactions</li><li>Idiopathic reactions with no clear trigger</li></ul></div></div>',
+        'content_html' => 'The trigger history matters because it supports diagnosis, future avoidance, and discharge counseling. Foods, medications, insect stings, latex, and exercise-related exposure are the major categories to review early.',
+        'pearl' => 'A strong trigger story supports the diagnosis, but the bedside decision to treat is driven by the reaction in front of you.',
+    ],
+    [
+        'nav_title' => 'Clinical Presentation',
+        'title_html' => '<i class="fas fa-stethoscope text-blue-400"></i> Clinical Presentation',
+        'subtitle' => 'Recognizing Anaphylaxis',
+        'heading_html' => '<i class="fas fa-notes-medical"></i> Multi-System Involvement',
+        'content_html' => 'Anaphylaxis is a clinical diagnosis. Cutaneous findings are common, but respiratory compromise, hypotension, GI symptoms, or rapidly progressive throat symptoms may dominate. Acute onset over minutes to hours with skin or mucosal involvement plus respiratory compromise or reduced blood pressure is enough to justify treatment.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card" style="border-top: 4px solid #db2777;">
+        <h3 style="font-weight:700; margin-bottom:0.75rem;">Cutaneous</h3>
+        <p>Hives, flushing, pruritus, angioedema.</p>
+    </div>
+    <div class="card" style="border-top: 4px solid #2563eb;">
+        <h3 style="font-weight:700; margin-bottom:0.75rem;">Respiratory</h3>
+        <p>Dyspnea, wheeze, stridor, cough, throat tightness.</p>
+    </div>
+    <div class="card" style="border-top: 4px solid #dc2626;">
+        <h3 style="font-weight:700; margin-bottom:0.75rem;">Cardiovascular</h3>
+        <p>Hypotension, dizziness, syncope, tachycardia, shock.</p>
+    </div>
+    <div class="card" style="border-top: 4px solid #d97706;">
+        <h3 style="font-weight:700; margin-bottom:0.75rem;">Gastrointestinal</h3>
+        <p>Nausea, vomiting, abdominal pain, diarrhea.</p>
+    </div>
+</div>
+<div class="highlight-box danger mt-6">
+    <h4 style="font-weight:700; margin-bottom:0.5rem;"><i class="fas fa-clipboard-check"></i> Diagnostic shortcut</h4>
+    <p style="margin:0;">Acute onset plus skin or mucosal involvement and either respiratory compromise or reduced blood pressure is enough to act.</p>
+</div>
+<div class="aax-lab mt-6" data-aax-severity-root>
+    <div class="aax-lab__intro">
+        <span class="aax-lab__eyebrow">Restore the old severity drill</span>
+        <h3>Tap the presentation that best matches the patient in front of you</h3>
+        <p>This keeps the bedside decision anchored to physiology instead of waiting for a perfect textbook picture.</p>
+    </div>
+    <div class="aax-chip-grid">
+        <button type="button" class="aax-chip is-active" data-key="allergy">
+            <span class="aax-chip__title">Likely allergy only</span>
+            <span class="aax-chip__meta">Skin symptoms without systemic compromise</span>
+        </button>
+        <button type="button" class="aax-chip" data-key="anaphylaxis">
+            <span class="aax-chip__title">Likely anaphylaxis</span>
+            <span class="aax-chip__meta">Multi-system or airway involvement</span>
+        </button>
+        <button type="button" class="aax-chip" data-key="shock">
+            <span class="aax-chip__title">Anaphylactic shock</span>
+            <span class="aax-chip__meta">Hypotension or collapse</span>
+        </button>
+        <button type="button" class="aax-chip" data-key="mimic">
+            <span class="aax-chip__title">Possible mimic</span>
+            <span class="aax-chip__meta">Still unsafe to dismiss casually</span>
+        </button>
+    </div>
+    <div class="aax-panel">
+        <div class="aax-panel__eyebrow" data-role="eyebrow"></div>
+        <h3 data-role="title"></h3>
+        <p data-role="body"></p>
+        <div class="aax-panel__grid">
+            <div class="aax-panel__fact">
+                <span data-role="signal_label"></span>
+                <p data-role="signal"></p>
+            </div>
+            <div class="aax-panel__fact">
+                <span data-role="move_label"></span>
+                <p data-role="move"></p>
+            </div>
+        </div>
+    </div>
+</div>
+HTML,
+        'pearl' => 'Do not wait for every body system to declare itself. A patient can die from anaphylaxis before the rash becomes dramatic.',
+    ],
+    [
+        'nav_title' => 'ABCDE Approach',
+        'title_html' => '<i class="fas fa-truck-medical text-red-400"></i> Immediate Management',
+        'subtitle' => 'Act Fast, Save Life',
+        'heading_html' => '<i class="fas fa-list-ol"></i> The ABCDE Approach',
+        'content_html' => 'Anaphylaxis is a first-minutes emergency. Airway, breathing, circulation, trigger removal, and ongoing evaluation all happen rapidly, but the team must stay anchored on the one intervention that reverses the deadly physiology: epinephrine.',
+        'extra_html' => '<div class="space-y-3 mt-6"><div class="card" style="padding:12px; border-left: 4px solid #2563eb;"><h4 style="font-weight:700; color:#1d4ed8;">Airway</h4><p>Look for tongue swelling, stridor, hoarseness, and a threatened airway. Intubate early if deterioration is coming.</p></div><div class="card" style="padding:12px; border-left: 4px solid #4f46e5;"><h4 style="font-weight:700; color:#4338ca;">Breathing</h4><p>Give oxygen when needed and use bronchodilators for persistent bronchospasm, but remember these are adjuncts.</p></div><div class="card" style="padding:12px; border-left: 4px solid #16a34a;"><h4 style="font-weight:700; color:#15803d;">Circulation</h4><p>Get IV access, start fluid resuscitation for hypotension, and place the patient on continuous monitoring.</p></div><div class="card" style="padding:12px; border-left: 4px solid #dc2626;"><h4 style="font-weight:700; color:#b91c1c;">Discontinue Trigger and Drugs</h4><p>Stop the suspected exposure or infusion and give IM epinephrine immediately.</p></div><div class="card" style="padding:12px; border-left: 4px solid #7c3aed;"><h4 style="font-weight:700; color:#6d28d9;">Evaluate Response</h4><p>Reassess airway, vitals, perfusion, and the need for repeat epinephrine every few minutes.</p></div></div>',
+        'pearl' => 'The ABCDE frame is helpful only if it accelerates epinephrine rather than delaying it.',
+    ],
+    [
+        'nav_title' => 'Epinephrine',
+        'title_html' => '<i class="fas fa-syringe text-green-400"></i> Epinephrine',
+        'subtitle' => 'The Life-Saving Intervention',
+        'heading_html' => '<i class="fas fa-bolt"></i> IM Epinephrine Dosing',
+        'content_html' => 'IM epinephrine is the first-line treatment for anaphylaxis. Adults receive 0.3 to 0.5 mg IM of the 1 mg/mL concentration into the mid-anterolateral thigh. Pediatric patients receive 0.01 mg/kg IM, usually with a maximum single pediatric dose of 0.3 mg. Repeat dosing every 5 to 15 minutes may be needed if symptoms persist or recur.',
+        'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Adult dose',
+                'front_title' => 'What is the adult IM dose?',
+                'front_body' => 'Pause before you flip.',
+                'back_eyebrow' => 'Answer',
+                'back_title' => '0.3 to 0.5 mg IM',
+                'back_body' => 'Use the 1 mg/mL concentration and inject into the mid-anterolateral thigh.',
+            ],
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Pediatric dose',
+                'front_title' => 'What is the pediatric IM dose?',
+                'front_body' => 'Think weight-based.',
+                'back_eyebrow' => 'Answer',
+                'back_title' => '0.01 mg/kg IM',
+                'back_body' => 'The usual maximum single pediatric dose is 0.3 mg before puberty.',
+            ],
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Repeat dosing',
+                'front_title' => 'How often can you repeat it?',
+                'front_body' => 'This interval matters in unstable patients.',
+                'back_eyebrow' => 'Answer',
+                'back_title' => 'Every 5 to 15 minutes as needed',
+                'back_body' => 'Repeat if symptoms persist or recur while reassessing response closely.',
+            ],
+        ],
+        'pearl' => 'There are effectively no meaningful contraindications to IM epinephrine in true anaphylaxis. Delay is the bigger danger.',
+    ],
+    [
+        'nav_title' => 'Adjunct Therapies',
+        'title_html' => '<i class="fas fa-prescription-bottle-medical text-purple-400"></i> Adjunct Therapies',
+        'subtitle' => 'Supportive and Secondary Treatments',
+        'heading_html' => '<i class="fas fa-ban"></i> Adjuncts Do Not Replace Epinephrine',
+        'content_html' => 'Antihistamines help itching and hives. Bronchodilators can support wheezing. Fluids support distributive shock. Steroids have delayed onset and are not reliable rescue therapy for the crashing patient. Use adjuncts after epinephrine, not instead of it.',
+        'extra_html' => '<div class="grid-2 mt-6"><div class="card" style="border-top: 4px solid #3b82f6;"><h3 style="font-weight:700; margin-bottom:0.75rem;">Antihistamines</h3><p>Helpful for cutaneous symptoms only. They do not reverse shock or airway edema.</p></div><div class="card" style="border-top: 4px solid #f59e0b;"><h3 style="font-weight:700; margin-bottom:0.75rem;">Steroids</h3><p>Delayed onset. Consider them for refractory reactions, asthma, or specialist-directed care, not as the primary rescue drug.</p></div><div class="card" style="border-top: 4px solid #10b981;"><h3 style="font-weight:700; margin-bottom:0.75rem;">Bronchodilators</h3><p>Useful for wheeze and bronchospasm, but still secondary to epinephrine.</p></div><div class="card" style="border-top: 4px solid #6b7280;"><h3 style="font-weight:700; margin-bottom:0.75rem;">Fluids</h3><p>Normal saline boluses support hypotension and distributive shock.</p></div></div>',
+        'micro_check' => [
+            'tone' => 'danger',
+            'eyebrow' => 'Bedside decision',
+            'title' => 'Quick First-Line Choice',
+            'prompt' => 'A patient has urticaria, throat tightness, wheezing, and hypotension after a medication exposure. What is the first-line medication?',
+            'options' => [
+                'A' => 'Diphenhydramine',
+                'B' => 'IM epinephrine',
+                'C' => 'Methylprednisolone',
+                'D' => 'Nebulized albuterol only',
+            ],
+            'answer' => 'B',
+            'explanation' => 'Only epinephrine reverses the airway edema, vasodilation, and shock physiology of anaphylaxis. The others are adjuncts.',
+            'success_message' => 'Correct. This is an epinephrine-first emergency.',
+            'failure_message' => 'Adjuncts may help symptoms, but they do not replace epinephrine in life-threatening anaphylaxis.',
+        ],
+        'pearl' => 'If you find yourself giving multiple adjuncts before epinephrine, the sequence has already gone wrong.',
+    ],
+    [
+        'nav_title' => 'Observation',
+        'title_html' => '<i class="fas fa-rotate-right text-amber-400"></i> Biphasic Reaction',
+        'subtitle' => 'Danger After Improvement',
+        'heading_html' => '<i class="fas fa-eye"></i> Monitoring and Observation',
+        'content_html' => 'Biphasic reactions can occur after apparent improvement. Many patients need at least 4 to 6 hours of observation, and longer monitoring is reasonable after severe, refractory, or recurrent reactions or when multiple epinephrine doses were required.',
+        'extra_html' => <<<'HTML'
+<div class="glass-card mt-6">
+    <h3 style="font-weight:700; margin-bottom:0.75rem;"><i class="fas fa-exclamation-triangle text-warning"></i> Higher-risk features for prolonged observation</h3>
+    <ul class="space-y-2">
+        <li>Severe initial reaction</li>
+        <li>Delayed epinephrine administration</li>
+        <li>History of asthma</li>
+        <li>Recurrent symptoms or multiple epinephrine doses</li>
+    </ul>
+</div>
+<div class="aax-lab mt-6" data-aax-disposition-root>
+    <div class="aax-lab__intro">
+        <span class="aax-lab__eyebrow">Restore the observation and discharge drill</span>
+        <h3>Pick the recovery pattern and see the safest disposition</h3>
+        <p>This is where many learners need structure: better now does not always mean ready to leave.</p>
+    </div>
+    <div class="aax-chip-grid">
+        <button type="button" class="aax-chip is-active" data-key="brief">
+            <span class="aax-chip__title">Single-dose response</span>
+            <span class="aax-chip__meta">Rapid improvement, stable vitals</span>
+        </button>
+        <button type="button" class="aax-chip" data-key="longer">
+            <span class="aax-chip__title">Severe or recurrent</span>
+            <span class="aax-chip__meta">Needs longer watch</span>
+        </button>
+        <button type="button" class="aax-chip" data-key="icu">
+            <span class="aax-chip__title">Infusion / airway / shock</span>
+            <span class="aax-chip__meta">Critical-care territory</span>
+        </button>
+        <button type="button" class="aax-chip" data-key="discharge">
+            <span class="aax-chip__title">Safe discharge package</span>
+            <span class="aax-chip__meta">What must leave with the patient</span>
+        </button>
+    </div>
+    <div class="aax-panel">
+        <div class="aax-panel__eyebrow" data-role="eyebrow"></div>
+        <h3 data-role="title"></h3>
+        <p data-role="body"></p>
+        <div class="aax-panel__grid">
+            <div class="aax-panel__fact">
+                <span data-role="signal_label"></span>
+                <p data-role="signal"></p>
+            </div>
+            <div class="aax-panel__fact">
+                <span data-role="move_label"></span>
+                <p data-role="move"></p>
+            </div>
+        </div>
+    </div>
+</div>
+HTML,
+        'pearl' => 'Discharge decisions are risk-stratified. “Looks better now” is not enough if the early course was severe.',
+    ],
+    [
+        'nav_title' => 'Severity Grading',
+        'title_html' => '<i class="fas fa-layer-group text-blue-400"></i> Severity Grading',
+        'subtitle' => 'Classifying the Reaction',
+        'heading_html' => '<i class="fas fa-chart-column"></i> World Allergy Organization Grading',
+        'extra_html' => '<div class="space-y-3 mt-6"><div class="card" style="border-left:6px solid #22c55e; padding:12px 16px;"><h4 style="font-weight:700; color:#15803d;">Grade 1</h4><p>Mild cutaneous symptoms without systemic involvement.</p></div><div class="card" style="border-left:6px solid #f59e0b; padding:12px 16px;"><h4 style="font-weight:700; color:#b45309;">Grade 2</h4><p>Multi-system symptoms such as GI involvement or mild respiratory symptoms.</p></div><div class="card" style="border-left:6px solid #ef4444; padding:12px 16px;"><h4 style="font-weight:700; color:#b91c1c;">Grade 3</h4><p>Life-threatening features such as bronchospasm, stridor, hypotension, arrhythmia, or altered consciousness.</p></div><div class="card" style="border-left:6px solid #7c3aed; padding:12px 16px;"><h4 style="font-weight:700; color:#6d28d9;">Grade 4</h4><p>Cardiac or respiratory arrest requiring immediate resuscitation.</p></div></div>',
+        'content_html' => 'Severity grading helps teams communicate urgency, but the practical emergency threshold is simple: respiratory compromise, hypotension, or rapid progression means act now.',
+        'pearl' => 'Useful grading systems support communication. They should never delay a treatment decision that is already obvious.',
+    ],
+    [
+        'nav_title' => 'Positioning',
+        'title_html' => '<i class="fas fa-bed text-green-400"></i> Patient Positioning',
+        'subtitle' => 'A Life-Saving Maneuver',
+        'heading_html' => '<i class="fas fa-person-arrow-down-to-line"></i> Critical Positioning Decisions',
+        'content_html' => 'Positioning is not a minor comfort choice in anaphylaxis. Hypotensive patients should generally remain supine with legs elevated to optimize venous return. Semi-recumbent positioning may help a patient with respiratory distress if blood pressure is stable. Pregnant patients should be placed in the left lateral position.',
+        'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Default',
+                'front_title' => 'What is the default hypotension position?',
+                'front_body' => 'Think venous return.',
+                'back_eyebrow' => 'Answer',
+                'back_title' => 'Supine with legs elevated',
+                'back_body' => 'This supports preload in the vasodilated patient.',
+            ],
+            [
+                'tone' => 'danger',
+                'front_eyebrow' => 'Warning',
+                'front_title' => 'What should you avoid?',
+                'front_body' => 'There is one dangerous posture error here.',
+                'back_eyebrow' => 'Answer',
+                'back_title' => 'Do not sit or stand a hypotensive patient upright',
+                'back_body' => 'Abrupt upright positioning can worsen venous collapse and precipitate cardiovascular arrest.',
+            ],
+        ],
+        'pearl' => 'Do not let a frightened patient sit bolt upright if they are already hypotensive and vasodilated.',
+    ],
+    [
+        'nav_title' => 'Refractory Cases',
+        'title_html' => '<i class="fas fa-rotate text-red-400"></i> Refractory Anaphylaxis',
+        'subtitle' => 'When Standard Therapy Fails',
+        'heading_html' => '<i class="fas fa-triangle-exclamation"></i> Escalation Strategies',
+        'content_html' => 'Refractory anaphylaxis is uncommon but dangerous. Persistent hypotension or bronchospasm after repeated IM epinephrine, fluids, and adjunctive support should trigger escalation, airway planning, and critical care involvement. IV epinephrine infusion is the classic next step. Glucagon is helpful when beta-blockade blunts epinephrine response.',
+        'extra_html' => <<<'HTML'
+<div class="space-y-3 mt-6">
+    <div class="card" style="border-left: 6px solid #ef4444;">
+        <h4 style="font-weight:700; color:#b91c1c;">IV Epinephrine Infusion</h4>
+        <p><strong>0.1 to 1 mcg/kg/min</strong> for persistent hypotension after multiple IM doses and aggressive resuscitation.</p>
+    </div>
+    <div class="card" style="border-left: 6px solid #f59e0b;">
+        <h4 style="font-weight:700; color:#b45309;">Glucagon</h4>
+        <p><strong>1 to 5 mg IV</strong> for patients on beta-blockers who are poorly responsive to epinephrine.</p>
+    </div>
+    <div class="card" style="border-left: 6px solid #10b981;">
+        <h4 style="font-weight:700; color:#15803d;">Additional Vasopressors</h4>
+        <p>Consider vasopressin or other advanced shock strategies when the patient remains catecholamine resistant.</p>
+    </div>
+</div>
+<div class="aax-lab mt-6" data-aax-escalation-root>
+    <div class="aax-lab__intro">
+        <span class="aax-lab__eyebrow">Restore the escalation logic</span>
+        <h3>Choose the refractory scenario and see the next support layer</h3>
+        <p>IM epinephrine is still the center of the case, but some patients need a clearer escalation branch.</p>
+    </div>
+    <div class="aax-chip-grid">
+        <button type="button" class="aax-chip is-active" data-key="repeat">
+            <span class="aax-chip__title">Still unstable after first IM dose</span>
+            <span class="aax-chip__meta">Repeat, reassess, reposition</span>
+        </button>
+        <button type="button" class="aax-chip" data-key="shock">
+            <span class="aax-chip__title">Persistent hypotension</span>
+            <span class="aax-chip__meta">Think fluids + IV epi infusion</span>
+        </button>
+        <button type="button" class="aax-chip" data-key="beta">
+            <span class="aax-chip__title">On a beta-blocker</span>
+            <span class="aax-chip__meta">Blunted response is common</span>
+        </button>
+        <button type="button" class="aax-chip" data-key="airway">
+            <span class="aax-chip__title">Airway worsening</span>
+            <span class="aax-chip__meta">Do not let the tube become a surprise</span>
+        </button>
+    </div>
+    <div class="aax-panel">
+        <div class="aax-panel__eyebrow" data-role="eyebrow"></div>
+        <h3 data-role="title"></h3>
+        <p data-role="body"></p>
+        <div class="aax-panel__grid">
+            <div class="aax-panel__fact">
+                <span data-role="signal_label"></span>
+                <p data-role="signal"></p>
+            </div>
+            <div class="aax-panel__fact">
+                <span data-role="move_label"></span>
+                <p data-role="move"></p>
+            </div>
+        </div>
+    </div>
+</div>
+HTML,
+        'pearl' => 'Escalation is not a sign that epinephrine failed. It means the reaction is severe enough to need the next layer of support.',
+    ],
+    [
+        'nav_title' => 'Special Populations',
+        'title_html' => '<i class="fas fa-users text-purple-400"></i> Special Populations',
+        'subtitle' => 'Unique Considerations',
+        'heading_html' => '<i class="fas fa-user-shield"></i> Modified Approaches',
+        'extra_html' => '<div class="grid-2 mt-6"><div class="card"><h3 style="font-weight:700; margin-bottom:0.75rem;">Pregnancy</h3><ul class="space-y-2"><li>Epinephrine is still indicated and should not be delayed.</li><li>Use the left lateral position.</li><li>Reassess fetal status after stabilization.</li></ul></div><div class="card"><h3 style="font-weight:700; margin-bottom:0.75rem;">Pediatrics</h3><ul class="space-y-2"><li>Use weight-based dosing.</li><li>Auto-injectors simplify emergency use.</li><li>The lateral thigh remains the preferred IM site.</li></ul></div><div class="card"><h3 style="font-weight:700; margin-bottom:0.75rem;">Beta-Blockers</h3><ul class="space-y-2"><li>Expect resistance to epinephrine and possible bradycardia.</li><li>Glucagon is the classic workaround.</li></ul></div><div class="card"><h3 style="font-weight:700; margin-bottom:0.75rem;">Cardiac Disease</h3><ul class="space-y-2"><li>Epinephrine is still indicated.</li><li>Monitor carefully for ischemia and arrhythmia.</li></ul></div></div>',
+        'content_html' => 'Special populations change tactics, not the diagnosis. Pregnancy, pediatrics, beta-blockade, and underlying cardiac disease all require nuance, but none should create hesitation about epinephrine when true anaphylaxis is present.',
+        'pearl' => 'The common error in special populations is under-treatment. The correct move is usually careful treatment, not delayed treatment.',
+    ],
+    [
+        'nav_title' => 'Mimics',
+        'title_html' => '<i class="fas fa-stethoscope text-blue-400"></i> Differential Diagnosis',
+        'subtitle' => 'What Else Could It Be?',
+        'heading_html' => '<i class="fas fa-shuffle"></i> Mimics of Anaphylaxis',
+        'extra_html' => '<div class="grid-2 mt-6"><div class="card" style="border-top: 4px solid #ef4444;"><h3 style="font-weight:700; margin-bottom:0.75rem;">Vasovagal Syncope</h3><p>Bradycardia, pallor, and no urticaria. Often looks very different from distributive shock.</p></div><div class="card" style="border-top: 4px solid #f59e0b;"><h3 style="font-weight:700; margin-bottom:0.75rem;">Asthma Attack</h3><p>Wheezing without skin findings or hypotension. Prior asthma history often dominates.</p></div><div class="card" style="border-top: 4px solid #3b82f6;"><h3 style="font-weight:700; margin-bottom:0.75rem;">Panic Attack</h3><p>Hyperventilation and paresthesias without objective findings or hemodynamic change.</p></div><div class="card" style="border-top: 4px solid #10b981;"><h3 style="font-weight:700; margin-bottom:0.75rem;">Scombroid Poisoning</h3><p>Histamine syndrome after spoiled fish. Often improves with antihistamines alone.</p></div></div><div class="highlight-box info mt-6"><h4 style="font-weight:700; margin-bottom:0.5rem;"><i class="fas fa-lightbulb"></i> Key Pearl</h4><p style="margin:0;">When the diagnosis is uncertain but the patient may have anaphylaxis, treating for anaphylaxis is usually the safer error.</p></div>',
+        'content_html' => 'The differential matters, but the emergency threshold remains practical. If the patient may be dying from anaphylaxis, epinephrine is safer than overconfidence in a mimic.',
+        'pearl' => 'The risk of undertreating real anaphylaxis is often greater than the risk of treating a mimic.',
+    ],
+    [
+        'nav_title' => 'Auto-Injectors',
+        'title_html' => '<i class="fas fa-syringe text-green-400"></i> Auto-Injectors',
+        'subtitle' => 'EpiPen and Alternatives',
+        'heading_html' => '<i class="fas fa-box-open"></i> Available Devices',
+        'content_html' => 'Discharge planning must include device access and training. EpiPen, Auvi-Q, generic auto-injectors, and prefilled syringe approaches all exist, but the bedside teaching point is the same: the patient must leave knowing how and when to use epinephrine.',
+        'extra_html' => '<div class="grid-2 mt-6"><div class="card"><h3 style="font-weight:700; margin-bottom:0.75rem;">EpiPen</h3><p>Standard adult and pediatric dosing. Inject into the outer thigh.</p></div><div class="card"><h3 style="font-weight:700; margin-bottom:0.75rem;">Auvi-Q</h3><p>Audio prompts support correct use under stress.</p></div><div class="card"><h3 style="font-weight:700; margin-bottom:0.75rem;">Generic Devices</h3><p>Lower-cost options with similar emergency value.</p></div><div class="card"><h3 style="font-weight:700; margin-bottom:0.75rem;">Prefilled Syringe</h3><p>Lower-cost but more training dependent.</p></div></div><div class="highlight-box warning mt-6"><h4 style="font-weight:700; margin-bottom:0.5rem;"><i class="fas fa-prescription-bottle"></i> Prescription rule</h4><p style="margin:0;">Prescribe two auto-injectors whenever possible because some patients need a second dose.</p></div>',
+        'pearl' => 'A patient who leaves with a prescription but without real device teaching is still under-prepared.',
+    ],
+    [
+        'nav_title' => 'Case and Prevention',
+        'title_html' => '<i class="fas fa-user-injured text-red-400"></i> Case and Prevention',
+        'subtitle' => 'Apply the reaction and plan the future',
+        'heading_html' => '<i class="fas fa-shield-heart"></i> From acute case to safe discharge',
+        'content_html' => 'A classic emergency scenario is the patient with hives, throat tightness, tachycardia, and hypotension minutes after a food exposure. The bedside answer is IM epinephrine first, then positioning, airway reassessment, oxygen when needed, fluids, and escalation. After stabilization, the work continues: allergist referral, avoidance education, device teaching, medical alert planning, and clear return precautions.',
+        'micro_check' => [
+            'tone' => 'danger',
+            'eyebrow' => 'Case scenario',
+            'title' => 'Quick First Action',
+            'prompt' => 'A 28-year-old patient develops diffuse hives, throat tightness, tachycardia, and BP 78/50 ten minutes after eating shrimp. What is your first action?',
+            'options' => [
+                'A' => 'Check the airway and wait for more information',
+                'B' => 'Give IM epinephrine immediately',
+                'C' => 'Give diphenhydramine first',
+                'D' => 'Lay the patient flat and reassess later',
+            ],
+            'answer' => 'B',
+            'explanation' => 'This is classic anaphylactic shock. Airway and positioning matter, but the first treatment priority is immediate IM epinephrine.',
+            'success_message' => 'Correct. Epinephrine comes first in this shock physiology.',
+            'failure_message' => 'The case already meets a life-threatening threshold. Waiting on epinephrine is the dangerous mistake.',
+        ],
+        'pearl' => 'The acute case is only half the job. Safe discharge requires trigger education, two auto-injectors when possible, and clear emergency-care instructions.',
+    ],
+];
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token"
-        content="<?php echo isset($_SESSION['csrf_token']) ? htmlspecialchars($_SESSION['csrf_token']) : ''; ?>">
-    <meta name="course-id" content="<?php echo (int) $courseId; ?>">
-    <meta name="course-author" content="<?php echo htmlspecialchars($authorName, ENT_QUOTES, 'UTF-8'); ?>">
-    <meta name="course-year" content="<?php echo htmlspecialchars($courseYear, ENT_QUOTES, 'UTF-8'); ?>">
-    <title><?php echo htmlspecialchars($courseTitle); ?></title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="../../css/tailwind.min.css">
-    <link rel="stylesheet" href="../../css/style.css">
-    <link rel="stylesheet" href="../../css/course_style.css">
-    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/script.js?v=2.4"></script>
-    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/course_event_runtime.js?v=2" defer></script>
+$quizData = [
+    [
+        'q' => 'What is the first-line medication for anaphylaxis?',
+        'opts' => [
+            'A' => 'Diphenhydramine',
+            'B' => 'Methylprednisolone',
+            'C' => 'Epinephrine',
+            'D' => 'Albuterol',
+        ],
+        'ans' => 'C',
+        'exp' => 'Epinephrine is the only medication that rapidly reverses the airway and shock physiology of anaphylaxis.',
+    ],
+    [
+        'q' => 'Which finding most strongly represents dangerous respiratory compromise in anaphylaxis?',
+        'opts' => [
+            'A' => 'Runny nose',
+            'B' => 'Sneezing',
+            'C' => 'Stridor or wheezing',
+            'D' => 'Itchy throat alone',
+        ],
+        'ans' => 'C',
+        'exp' => 'Stridor and wheeze point to airway or bronchospastic compromise and should move the case into immediate emergency treatment.',
+    ],
+    [
+        'q' => 'What is the correct adult IM epinephrine dose?',
+        'opts' => [
+            'A' => '0.1 mg',
+            'B' => '0.3 to 0.5 mg',
+            'C' => '1 mg',
+            'D' => '0.01 mg/kg',
+        ],
+        'ans' => 'B',
+        'exp' => 'The standard adult IM dose is 0.3 to 0.5 mg of the 1 mg/mL concentration into the anterolateral thigh.',
+    ],
+    [
+        'q' => 'Why should a hypotensive anaphylaxis patient not sit or stand upright suddenly?',
+        'opts' => [
+            'A' => 'It may increase nausea',
+            'B' => 'It can worsen venous collapse and precipitate arrest',
+            'C' => 'It causes tachycardia only',
+            'D' => 'It lowers oxygen saturation in every case',
+        ],
+        'ans' => 'B',
+        'exp' => 'Abrupt upright posture can worsen venous return failure in severe vasodilation and contribute to cardiovascular collapse.',
+    ],
+    [
+        'q' => 'How often may IM epinephrine be repeated if symptoms persist or recur?',
+        'opts' => [
+            'A' => 'Every 5 to 15 minutes',
+            'B' => 'Every hour',
+            'C' => 'Only once',
+            'D' => 'Every 2 minutes',
+        ],
+        'ans' => 'A',
+        'exp' => 'Repeat dosing every 5 to 15 minutes may be needed in ongoing or recurrent anaphylaxis while the patient is reassessed closely.',
+    ],
+];
 
-    <!-- Design System CSS -->
-    <link rel="stylesheet" href="../../assets/css/course-variables.css">
-    <link rel="stylesheet" href="../../assets/css/themes/theme-allergy.css">
-    <link rel="stylesheet" href="../../assets/css/course-base.css">
-    <link rel="stylesheet" href="../../assets/css/course-components.css">
-    <link rel="stylesheet" href="../../assets/css/course-animations.css">
-    <link rel="stylesheet" href="../../assets/css/course-dark-mode.css">
-</head>
+$courseConfig = [
+    'title' => 'Allergy & Anaphylaxis',
+    'subtitle' => 'Recognition and Immediate Management',
+    'author' => 'AAliMD',
+    'year' => '2026',
+    'theme' => 'theme-allergy.css',
+    'estimated_minutes' => 20,
+    'inline_style' => <<<'CSS'
+.aax-lab {
+    display: grid;
+    gap: 1rem;
+}
 
-<body data-on-contextmenu="return false;">
-    <script nonce="<?php echo $cspNonce; ?>">
-        const CURRENT_COURSE_ID = <?php echo (int) $courseId; ?>;
-        const COURSE_ID = CURRENT_COURSE_ID;
-        const CSRF_TOKEN = '<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES); ?>';
-    </script>
-    <div class="progress-bar">
-        <div class="progress-fill"></div>
-    </div>
-    <div class="slide active" id="slide1">
-        <div class="container">
-            <div class="header">
-                <h1 class="animate-bounce"><i class="fas fa-allergies"></i> Allergy & Anaphylaxis</h1>
-                <p>Recognition and Immediate Management</p>
-            </div>
-            <div class="content">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-                    <div>
-                        <h2 class="section-title">Course Overview</h2>
-                        <p class="text-xl leading-relaxed text-gray-600 dark:text-gray-300">
-                            Anaphylaxis is a severe, potentially life-threatening allergic reaction.
-                            Rapid recognition and immediate intervention with Epinephrine are critical for survival.
-                            This course covers pathophysiology, triggers, clinical presentation, and emergency
-                            management.
-                        </p>
-                        <div class="mt-8 flex gap-4">
-                            <button class="btn" data-on-click="nextSlide()">Start Course <i
-                                    class="fas fa-arrow-right"></i></button>
-                        </div>
-                    </div>
-                    <div class="icon-grid" style="margin: 0;">
-                        <div class="icon-card">
-                            <i class="fas fa-syringe"></i>
-                            <h3 class="text-xl font-bold">Epinephrine First</h3>
-                            <p class="text-sm">The only life-saving medication</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="slide" id="slide2">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-dna icon-pulse" style="margin-right: 12px;"></i>Pathophysiology</h1>
-                <p>The Immune Storm ⚡</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title"><i class="fas fa-microscope mr-2"></i>IgE-Mediated Reaction</h2>
-                <div class="grid-2 stagger-container">
-                    <!-- Card 1: Sensitization -->
-                    <div class="flip-card" style="height: 180px;">
-                        <div class="flip-card-inner">
-                            <div class="flip-card-front"
-                                style="background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);">
-                                <i class="fas fa-shield-virus fa-3x float-slow" style="margin-bottom: 12px;"></i>
-                                <h3 class="font-bold text-xl">Sensitization</h3>
-                                <p class="text-xs" style="opacity: 0.9;">Hover to learn more</p>
-                            </div>
-                            <div class="flip-card-back">
-                                <i class="fas fa-shield-virus fa-2x"
-                                    style="color: var(--primary); margin-bottom: 8px;"></i>
-                                <h4 class="font-bold text-lg" style="color: var(--primary);">First Exposure</h4>
-                                <p class="text-sm">Immune system creates specific <strong>IgE antibodies</strong>
-                                    against the allergen.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Card 2: Degranulation -->
-                    <div class="flip-card" style="height: 180px;">
-                        <div class="flip-card-inner">
-                            <div class="flip-card-front"
-                                style="background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);">
-                                <i class="fas fa-bomb fa-3x float-slow" style="margin-bottom: 12px;"></i>
-                                <h3 class="font-bold text-xl">Degranulation</h3>
-                                <p class="text-xs" style="opacity: 0.9;">Hover to learn more</p>
-                            </div>
-                            <div class="flip-card-back">
-                                <i class="fas fa-bomb fa-2x" style="color: var(--danger); margin-bottom: 8px;"></i>
-                                <h4 class="font-bold text-lg" style="color: var(--danger);">Re-exposure</h4>
-                                <p class="text-sm">IgE triggers <strong>Mast cells & Basophils</strong> to release
-                                    Histamine and other mediators.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <!-- Result Box with Pulse Animation -->
-                <div class="highlight-box danger mt-6" style="position: relative; overflow: hidden;">
-                    <div
-                        style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent); animation: shimmerLoad 2s linear infinite;">
-                    </div>
-                    <div class="flex items-center gap-4">
-                        <div class="icon-pulse" style="font-size: 2rem;">⚠️</div>
-                        <div>
-                            <h4 class="font-bold text-lg" style="color: #991b1b;">Critical Result</h4>
-                            <p><strong>Systemic vasodilation</strong> → Shock 💔 | <strong>Bronchoconstriction</strong>
-                                → Respiratory Distress 🫁</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="nav-buttons mt-6">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Triggers <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="slide" id="slide3">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-exclamation-circle icon-bounce"
-                        style="margin-right: 12px; color: #f59e0b;"></i>Common Triggers</h1>
-                <p>Know the Culprits 🔍</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title"><i class="fas fa-list-check mr-2"></i>Frequent Allergens</h2>
-                <div class="grid-2 stagger-container">
-                    <!-- Foods -->
-                    <div class="gradient-card" style="background: linear-gradient(135deg, #f97316 0%, #fb923c 100%);">
-                        <div class="flex items-center gap-3 mb-3">
-                            <i class="fas fa-utensils fa-2x float-slow"></i>
-                            <h4 class="font-bold text-xl">Foods</h4>
-                        </div>
-                        <ul class="list-disc pl-5 space-y-1" style="opacity: 0.95;">
-                            <li>🥜 Peanuts & Tree Nuts</li>
-                            <li>🦐 Shellfish & Fish</li>
-                            <li>🥛 Milk, Eggs, Soy, Wheat</li>
-                        </ul>
-                    </div>
-                    <!-- Medications -->
-                    <div class="gradient-card" style="background: linear-gradient(135deg, #10b981 0%, #34d399 100%);">
-                        <div class="flex items-center gap-3 mb-3">
-                            <i class="fas fa-pills fa-2x float-slow"></i>
-                            <h4 class="font-bold text-xl">Medications</h4>
-                        </div>
-                        <ul class="list-disc pl-5 space-y-1" style="opacity: 0.95;">
-                            <li>💊 Penicillins, Cephalosporins</li>
-                            <li>🩹 NSAIDs (Aspirin, Ibuprofen)</li>
-                            <li>🔬 Radiocontrast Media</li>
-                        </ul>
-                    </div>
-                    <!-- Insect Stings -->
-                    <div class="gradient-card" style="background: linear-gradient(135deg, #eab308 0%, #fbbf24 100%);">
-                        <div class="flex items-center gap-3 mb-3">
-                            <i class="fas fa-spider fa-2x float-slow"></i>
-                            <h4 class="font-bold text-xl">Insect Stings</h4>
-                        </div>
-                        <ul class="list-disc pl-5 space-y-1" style="opacity: 0.95;">
-                            <li>🐝 Bees, Wasps, Hornets</li>
-                            <li>🐜 Fire Ants</li>
-                        </ul>
-                    </div>
-                    <!-- Others -->
-                    <div class="gradient-card" style="background: linear-gradient(135deg, #6366f1 0%, #818cf8 100%);">
-                        <div class="flex items-center gap-3 mb-3">
-                            <i class="fas fa-hand-holding-medical fa-2x float-slow"></i>
-                            <h4 class="font-bold text-xl">Others</h4>
-                        </div>
-                        <ul class="list-disc pl-5 space-y-1" style="opacity: 0.95;">
-                            <li>🧤 Latex</li>
-                            <li>🏃 Exercise-induced</li>
-                            <li>❓ Idiopathic (Unknown)</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="nav-buttons mt-6">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Symptoms <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="slide" id="slide4">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-stethoscope icon-pulse" style="margin-right: 12px; color: #3b82f6;"></i>Clinical
-                    Presentation</h1>
-                <p>Recognizing Anaphylaxis 👀</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title"><i class="fas fa-notes-medical mr-2"></i>Multi-System Involvement</h2>
-                <div class="grid-2 stagger-container">
-                    <!-- Cutaneous -->
-                    <div class="gradient-card" style="background: linear-gradient(135deg, #f472b6 0%, #db2777 100%);">
-                        <div class="flex items-center gap-3 mb-2">
-                            <i class="fas fa-hand-dots fa-2x float-slow" style="color: white;"></i>
-                            <h3 class="font-bold text-xl text-white">Cutaneous (80-90%)</h3>
-                        </div>
-                        <p class="text-white text-sm opacity-90">Hives (Urticaria), Itching (Pruritus), Flushing,
-                            Swelling (Angioedema).</p>
-                    </div>
-                    <!-- Respiratory -->
-                    <div class="gradient-card" style="background: linear-gradient(135deg, #60a5fa 0%, #2563eb 100%);">
-                        <div class="flex items-center gap-3 mb-2">
-                            <i class="fas fa-lungs fa-2x float-slow" style="color: white;"></i>
-                            <h3 class="font-bold text-xl text-white">Respiratory (70%)</h3>
-                        </div>
-                        <p class="text-white text-sm opacity-90">Shortness of breath, Wheezing, Stridor (Upper airway),
-                            Cough.</p>
-                    </div>
-                    <!-- Cardiovascular -->
-                    <div class="gradient-card" style="background: linear-gradient(135deg, #f87171 0%, #dc2626 100%);">
-                        <div class="flex items-center gap-3 mb-2">
-                            <i class="fas fa-heart-crack fa-2x float-slow" style="color: white;"></i>
-                            <h3 class="font-bold text-xl text-white">Cardiovascular (10-45%)</h3>
-                        </div>
-                        <p class="text-white text-sm opacity-90">Hypotension (Shock), Tachycardia, Dizziness, Syncope.
-                        </p>
-                    </div>
-                    <!-- Gastrointestinal -->
-                    <div class="gradient-card" style="background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);">
-                        <div class="flex items-center gap-3 mb-2">
-                            <i class="fas fa-stomach-sick fa-2x float-slow" style="color: white;"></i>
-                            <h3 class="font-bold text-xl text-white">Gastrointestinal (30-45%)</h3>
-                        </div>
-                        <p class="text-white text-sm opacity-90">Nausea, Vomiting, Abdominal Pain, Diarrhea.</p>
-                    </div>
-                </div>
-                <div class="highlight-box danger mt-6" style="border-left: 5px solid #dc2626;">
-                    <p class="font-bold text-center text-lg"><i class="fas fa-clipboard-check mr-2"></i>Diagnostic
-                        Criteria</p>
-                    <p class="text-sm text-center mt-1">Acute onset (minutes to hours) with skin/mucosal involvement
-                        <strong>AND</strong> either Respiratory compromise <strong>OR</strong> Reduced BP.
-                    </p>
-                </div>
-                <div class="nav-buttons mt-4">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Management <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="slide" id="slide5">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-truck-medical icon-bounce"
-                        style="margin-right: 12px; color: #ef4444;"></i>Immediate Management</h1>
-                <p>Act Fast, Save Life 🚑</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">The ABCDE Approach</h2>
-                <div class="space-y-3 stagger-container">
-                    <!-- A -->
-                    <div class="card flex items-center gap-4 hover-lift" style="padding: 12px;">
-                        <div
-                            class="bg-blue-100 p-3 rounded-full text-blue-600 font-bold text-xl w-12 h-12 flex items-center justify-center icon-pulse">
-                            A</div>
-                        <div>
-                            <h4 class="font-bold text-blue-700">Airway</h4>
-                            <p class="text-sm text-gray-600">Assess for patency. Look for stridor/tongue swelling. Early
-                                intubation if threatened.</p>
-                        </div>
-                    </div>
-                    <!-- B -->
-                    <div class="card flex items-center gap-4 hover-lift" style="padding: 12px;">
-                        <div class="bg-indigo-100 p-3 rounded-full text-indigo-600 font-bold text-xl w-12 h-12 flex items-center justify-center icon-pulse"
-                            style="animation-delay: 0.2s;">B</div>
-                        <div>
-                            <h4 class="font-bold text-indigo-700">Breathing</h4>
-                            <p class="text-sm text-gray-600">High-flow oxygen (15L/min NRB). Nebulized Albuterol for
-                                wheezing.</p>
-                        </div>
-                    </div>
-                    <!-- C -->
-                    <div class="card flex items-center gap-4 hover-lift" style="padding: 12px;">
-                        <div class="bg-green-100 p-3 rounded-full text-green-600 font-bold text-xl w-12 h-12 flex items-center justify-center icon-pulse"
-                            style="animation-delay: 0.4s;">C</div>
-                        <div>
-                            <h4 class="font-bold text-green-700">Circulation</h4>
-                            <p class="text-sm text-gray-600">IV Access. Fluid bolus (20ml/kg) for hypotension. Cardiac
-                                monitoring.</p>
-                        </div>
-                    </div>
-                    <!-- D -->
-                    <div class="card flex items-center gap-4 hover-lift"
-                        style="padding: 12px; border-left: 4px solid #dc2626;">
-                        <div class="bg-red-100 p-3 rounded-full text-red-600 font-bold text-xl w-12 h-12 flex items-center justify-center icon-pulse"
-                            style="animation-delay: 0.6s;">D</div>
-                        <div>
-                            <h4 class="font-bold text-red-600">Discontinue Trigger & DRUGS</h4>
-                            <p class="text-sm font-bold text-gray-700">Stop any infusion if suspected. <span
-                                    class="text-red-600">GIVE EPINEPHRINE IMMEDIATELY.</span></p>
-                        </div>
-                    </div>
-                    <!-- E -->
-                    <div class="card flex items-center gap-4 hover-lift" style="padding: 12px;">
-                        <div class="bg-purple-100 p-3 rounded-full text-purple-600 font-bold text-xl w-12 h-12 flex items-center justify-center icon-pulse"
-                            style="animation-delay: 0.8s;">E</div>
-                        <div>
-                            <h4 class="font-bold text-purple-700">Evaluate Response</h4>
-                            <p class="text-sm text-gray-600">Reassess vitals every 5 minutes. Prepare for repeat
-                                epinephrine.</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="nav-buttons mt-6">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Epinephrine <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="slide" id="slide6">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-syringe icon-pulse" style="margin-right: 12px; color: #10b981;"></i>Epinephrine
-                </h1>
-                <p>The Life-Saving Intervention ⚡</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">IM Epinephrine Dosing</h2>
-                <div class="grid-2 stagger-container">
-                    <div class="gradient-card" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%);">
-                        <div class="flex items-center gap-3 mb-3">
-                            <i class="fas fa-user fa-2x float-slow" style="color: white;"></i>
-                            <h4 class="font-bold text-xl text-white">Adult</h4>
-                        </div>
-                        <p class="text-3xl font-bold text-white mt-2 mb-1">0.3 - 0.5 mg IM</p>
-                        <p class="text-white text-sm opacity-90">Use <strong>1:1,000</strong> concentration (1
-                            mg/mL).<br>Inject into mid-anterolateral thigh.</p>
-                    </div>
-                    <div class="gradient-card" style="background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%);">
-                        <div class="flex items-center gap-3 mb-3">
-                            <i class="fas fa-child fa-2x float-slow" style="color: white;"></i>
-                            <h4 class="font-bold text-xl text-white">Pediatric</h4>
-                        </div>
-                        <p class="text-3xl font-bold text-white mt-2 mb-1">0.01 mg/kg IM</p>
-                        <p class="text-white text-sm opacity-90">Max single dose <strong>0.3 mg</strong> in
-                            children.<br>Use auto-injector if available.</p>
-                    </div>
-                </div>
-                <div class="highlight-box warning mt-6" style="border-left: 5px solid #f59e0b;">
-                    <div class="flex items-center gap-3">
-                        <i class="fas fa-clock fa-2x text-warning icon-bounce"></i>
-                        <div>
-                            <p class="font-bold text-lg">Repeat Dosing</p>
-                            <p class="text-sm">Repeat every <strong>5-15 minutes</strong> if symptoms persist or recur.
-                                Most patients respond to 1-2 doses.</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="nav-buttons mt-6">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Adjuncts <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="slide" id="slide7">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-prescription-bottle-medical icon-pulse"
-                        style="margin-right: 12px; color: #8b5cf6;"></i>Adjunct Therapies</h1>
-                <p>Supportive & Secondary Treatments 💊</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title text-danger"><i class="fas fa-ban mr-2"></i>Adjuncts Do NOT Replace Epinephrine
-                </h2>
-                <div class="grid-2 stagger-container">
-                    <!-- Antihistamines -->
-                    <div class="card hover-lift" style="border-top: 4px solid #3b82f6;">
-                        <h4 class="font-bold text-primary mb-2"><i class="fas fa-pills mr-2"></i>Antihistamines</h4>
-                        <p class="text-sm text-gray-600">Diphenhydramine or cetirizine for hives/itching only. <strong
-                                class="text-danger">Does not reverse shock.</strong></p>
-                    </div>
-                    <!-- Steroids -->
-                    <div class="card hover-lift" style="border-top: 4px solid #f59e0b;">
-                        <h4 class="font-bold text-warning mb-2"><i class="fas fa-vial mr-2"></i>Steroids</h4>
-                        <p class="text-sm text-gray-600">Methylprednisolone/Prednisone has <strong>delayed onset</strong>
-                            and is <strong>not recommended routinely</strong> to prevent biphasic reactions. Consider it
-                            mainly for refractory reactions, ongoing asthma, or specialist-directed care.</p>
-                    </div>
-                    <!-- Bronchodilators -->
-                    <div class="card hover-lift" style="border-top: 4px solid #10b981;">
-                        <h4 class="font-bold text-success mb-2"><i class="fas fa-lungs mr-2"></i>Bronchodilators</h4>
-                        <p class="text-sm text-gray-600">Albuterol nebulizer helps with wheezing/bronchospasm. Secondary
-                            to Epinephrine.</p>
-                    </div>
-                    <!-- Fluids -->
-                    <div class="card hover-lift" style="border-top: 4px solid #6b7280;">
-                        <h4 class="font-bold text-gray-600 mb-2"><i class="fas fa-water mr-2"></i>Fluids</h4>
-                        <p class="text-sm text-gray-600">Normal saline boluses (20ml/kg) for hypotension and
-                            distributive shock.</p>
-                    </div>
-                </div>
-                <div class="nav-buttons mt-6">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Biphasic Rxn <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="slide" id="slide8">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-rotate-right icon-spin-slow"
-                        style="margin-right: 12px; color: #f59e0b;"></i>Biphasic Reaction</h1>
-                <p>Danger After Improvement ⚠️</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Monitoring & Observation</h2>
-                <div class="glass-card mb-6">
-                    <div class="flex items-start gap-4">
-                        <i class="fas fa-eye fa-2x text-primary mt-1"></i>
-                        <div>
-                            <p class="text-lg font-bold">Observation Period</p>
-                            <p class="text-sm mt-1">Biphasic reactions can occur hours after initial resolution. Observe
-                                patients for at least <strong>4-6 hours</strong> (longer if severe reaction or required
-                                multiple epinephrine doses).</p>
-                        </div>
-                    </div>
-                    <hr class="my-4" style="border-color: rgba(255,255,255,0.1);">
-                    <h4 class="font-bold mb-2">High Risk Factors:</h4>
-                    <ul class="list-disc pl-6 space-y-2 stagger-container">
-                        <li><i class="fas fa-arrow-up text-danger mr-2"></i>Severe initial reaction</li>
-                        <li><i class="fas fa-clock text-warning mr-2"></i>Delayed epinephrine administration</li>
-                        <li><i class="fas fa-lungs text-primary mr-2"></i>History of Asthma</li>
-                    </ul>
-                </div>
-                <div class="highlight-box warning mt-6" style="border-left: 5px solid #f59e0b;">
-                    <p class="font-bold text-lg"><i class="fas fa-prescription-bottle mr-2"></i>Discharge Plan</p>
-                    <p class="mt-1">Always discharge with <strong>Epi auto-injector</strong> and clear return
-                        instructions.</p>
-                </div>
-                <div class="nav-buttons mt-6">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Severity <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- NEW SLIDE 9: Severity Grading -->
-    <div class="slide" id="slide9">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-layer-group" style="margin-right: 12px; color: #3b82f6;"></i> Severity Grading</h1>
-                <p>Classifying the Reaction 📊</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">World Allergy Organization Grading</h2>
-                <div class="space-y-3 stagger-container">
-                    <!-- Grade 1 -->
-                    <div class="glass-card hover-lift" style="border-left:6px solid #22c55e; padding: 12px 16px;">
-                        <div class="flex items-center gap-4">
-                            <div class="text-3xl font-bold text-success">1</div>
-                            <div>
-                                <h4 class="font-bold text-success">Mild - Cutaneous Only</h4>
-                                <p class="text-sm text-gray-600">Generalized urticaria, angioedema, or pruritus without
-                                    systemic symptoms.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Grade 2 -->
-                    <div class="glass-card hover-lift" style="border-left:6px solid #f59e0b; padding: 12px 16px;">
-                        <div class="flex items-center gap-4">
-                            <div class="text-3xl font-bold text-warning">2</div>
-                            <div>
-                                <h4 class="font-bold text-warning">Moderate - Multi-system</h4>
-                                <p class="text-sm text-gray-600">GI symptoms (nausea, vomiting), mild respiratory
-                                    symptoms (rhinorrhea, cough).</p>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Grade 3 -->
-                    <div class="glass-card hover-lift" style="border-left:6px solid #ef4444; padding: 12px 16px;">
-                        <div class="flex items-center gap-4">
-                            <div class="text-3xl font-bold text-danger">3</div>
-                            <div>
-                                <h4 class="font-bold text-danger">Severe - Life-threatening</h4>
-                                <p class="text-sm text-gray-600">Bronchospasm, stridor, hypotension, arrhythmia, altered
-                                    consciousness.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Grade 4 -->
-                    <div class="glass-card hover-lift" style="border-left:6px solid #7c3aed; padding: 12px 16px;">
-                        <div class="flex items-center gap-4">
-                            <div class="text-3xl font-bold" style="color:#7c3aed">4</div>
-                            <div>
-                                <h4 class="font-bold" style="color:#7c3aed">Cardiac/Respiratory Arrest</h4>
-                                <p class="text-sm text-gray-600">Requires immediate CPR and ACLS protocol with
-                                    epinephrine.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="nav-buttons mt-6">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Positioning <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- NEW SLIDE 10: Patient Positioning -->
-    <div class="slide" id="slide10">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-bed icon-pulse" style="margin-right: 12px; color: #10b981;"></i> Patient
-                    Positioning</h1>
-                <p>Life-Saving Maneuver 🛌</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Critical Positioning Decisions</h2>
-                <div class="grid-2 stagger-container">
-                    <!-- Supine -->
-                    <div class="gradient-card" style="background: linear-gradient(135deg, #10b981 0%, #34d399 100%);">
-                        <div class="flex items-center gap-3 mb-2">
-                            <i class="fas fa-person-arrow-down-to-line fa-2x text-white"></i>
-                            <h3 class="font-bold text-lg text-white">Supine + Legs Up</h3>
-                        </div>
-                        <p class="text-sm text-white opacity-95">Default position for hypotension. Improves venous
-                            return to heart.</p>
-                    </div>
-                    <!-- Semi-Recumbent -->
-                    <div class="gradient-card" style="background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);">
-                        <div class="flex items-center gap-3 mb-2">
-                            <i class="fas fa-couch fa-2x text-white"></i>
-                            <h3 class="font-bold text-lg text-white">Semi-Recumbent</h3>
-                        </div>
-                        <p class="text-sm text-white opacity-95">For respiratory distress with adequate BP. Easier
-                            breathing.</p>
-                    </div>
-                    <!-- Left Lateral -->
-                    <div class="gradient-card" style="background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);">
-                        <div class="flex items-center gap-3 mb-2">
-                            <i class="fas fa-person-pregnant fa-2x text-white"></i>
-                            <h3 class="font-bold text-lg text-white">Left Lateral</h3>
-                        </div>
-                        <p class="text-sm text-white opacity-95">For pregnant patients to avoid IVC compression.</p>
-                    </div>
-                    <!-- Warning -->
-                    <div class="gradient-card" style="background: linear-gradient(135deg, #ef4444 0%, #f87171 100%);">
-                        <div class="flex items-center gap-3 mb-2">
-                            <i class="fas fa-skull-crossbones fa-2x text-white icon-shudder"></i>
-                            <h3 class="font-bold text-lg text-white">Avoid Upright</h3>
-                        </div>
-                        <p class="text-sm text-white opacity-95"><strong>NEVER</strong> sit/stand a hypotensive patient.
-                            Risk of empty ventricle syndrome (Death).</p>
-                    </div>
-                </div>
-                <div class="nav-buttons mt-6">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Refractory <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- NEW SLIDE 11: Refractory Anaphylaxis -->
-    <div class="slide" id="slide11">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-rotate icon-spin-slow" style="margin-right: 12px; color: #ef4444;"></i> Refractory
-                    Anaphylaxis</h1>
-                <p>When Standard Therapy Fails 🛑</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Escalation Strategies</h2>
-                <div class="space-y-3 stagger-container">
-                    <!-- IV Epi -->
-                    <div class="glass-card hover-lift" style="border-left: 6px solid #ef4444;">
-                        <h4 class="font-bold text-danger mb-1"><i class="fas fa-syringe mr-2"></i>IV Epinephrine
-                            Infusion</h4>
-                        <p class="text-sm text-gray-700"><strong>0.1-1 mcg/kg/min</strong> continuous infusion. <span
-                                class="text-xs text-gray-500">(For persistent hypotension after multiple IM
-                                doses)</span></p>
-                    </div>
-                    <!-- Glucagon -->
-                    <div class="glass-card hover-lift" style="border-left: 6px solid #f59e0b;">
-                        <h4 class="font-bold text-warning mb-1"><i class="fas fa-prescription-bottle mr-2"></i>Glucagon
-                        </h4>
-                        <p class="text-sm text-gray-700"><strong>1-5 mg IV</strong> over 5 mins. <span
-                                class="text-xs text-gray-500">(For patients on beta-blockers, bypasses blocked
-                                receptors)</span></p>
-                    </div>
-                    <!-- Vasopressin -->
-                    <div class="glass-card hover-lift" style="border-left: 6px solid #10b981;">
-                        <h4 class="font-bold text-success mb-1"><i class="fas fa-droplet mr-2"></i>Vasopressin</h4>
-                        <p class="text-sm text-gray-700"><strong>0.01-0.04 units/min</strong>. <span
-                                class="text-xs text-gray-500">(For catecholamine-resistant shock)</span></p>
-                    </div>
-                    <!-- Methylene Blue -->
-                    <div class="glass-card hover-lift" style="border-left: 6px solid #3b82f6;">
-                        <h4 class="font-bold text-primary mb-1"><i class="fas fa-heart-pulse mr-2"></i>Methylene Blue
-                        </h4>
-                        <p class="text-sm text-gray-700"><strong>1-2 mg/kg IV</strong>. <span
-                                class="text-xs text-gray-500">(Last resort for refractory distributive shock)</span></p>
-                    </div>
-                </div>
-                <div class="nav-buttons mt-6">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Special Cases <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- NEW SLIDE 12: Special Populations -->
-    <div class="slide" id="slide12">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-users icon-pulse" style="margin-right: 12px; color: #8b5cf6;"></i> Special
-                    Populations</h1>
-                <p>Unique Considerations 👥</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Modified Approaches</h2>
-                <div class="grid-2 stagger-container">
-                    <!-- Pregnancy -->
-                    <div class="glass-card hover-lift">
-                        <h4 class="font-bold text-pink-500 mb-2"><i class="fas fa-person-pregnant mr-2"></i>Pregnancy
-                        </h4>
-                        <ul class="text-sm list-disc pl-5 text-gray-700">
-                            <li><strong>Epinephrine is SAFE</strong> <span class="text-xs">- do not delay!</span></li>
-                            <li>Left lateral position to prevent compression.</li>
-                            <li>Monitor fetus after stabilization.</li>
-                        </ul>
-                    </div>
-                    <!-- Pediatrics -->
-                    <div class="glass-card hover-lift">
-                        <h4 class="font-bold text-blue-500 mb-2"><i class="fas fa-baby mr-2"></i>Pediatrics</h4>
-                        <ul class="text-sm list-disc pl-5 text-gray-700">
-                            <li><strong>0.01 mg/kg IM</strong> <span class="text-xs">(max 0.3mg pre-pubertal)</span>
-                            </li>
-                            <li>Use weight-based auto-injector.</li>
-                            <li>Lateral thigh injection preferred.</li>
-                        </ul>
-                    </div>
-                    <!-- Beta-Blockers -->
-                    <div class="glass-card hover-lift">
-                        <h4 class="font-bold text-warning mb-2"><i class="fas fa-pills mr-2"></i>Beta-Blockers</h4>
-                        <ul class="text-sm list-disc pl-5 text-gray-700">
-                            <li>May have <strong>paradoxical bradycardia</strong>.</li>
-                            <li>Resistant to Epinephrine?</li>
-                            <li>Consider <strong>Glucagon</strong> 1-5mg IV.</li>
-                        </ul>
-                    </div>
-                    <!-- Cardiac -->
-                    <div class="glass-card hover-lift">
-                        <h4 class="font-bold text-purple-500 mb-2"><i class="fas fa-heart-pulse mr-2"></i>Cardiac
-                            Disease</h4>
-                        <ul class="text-sm list-disc pl-5 text-gray-700">
-                            <li>Epinephrine is <strong>still indicated!</strong></li>
-                            <li>Benefits outweigh risks of ischemia.</li>
-                            <li>Monitor for arrhythmias.</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="nav-buttons mt-6">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Diagnosis <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- SLIDE 13: Differential Diagnosis -->
-    <div class="slide" id="slide13">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-stethoscope icon-pulse" style="margin-right: 12px; color: #3b82f6;"></i>
-                    Differential Diagnosis</h1>
-                <p>What Else Could It Be? 🤔</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Mimics of Anaphylaxis</h2>
-                <div class="grid-2 stagger-container">
-                    <!-- Vasovagal -->
-                    <div class="glass-card hover-lift" style="border-top: 4px solid #ef4444;">
-                        <h4 class="font-bold text-danger mb-2"><i class="fas fa-face-flushed mr-2"></i>Vasovagal Syncope
-                        </h4>
-                        <p class="text-sm text-gray-600">Bradycardia + pale skin (vs tachycardia + flushing in
-                            anaphylaxis). <strong>No urticaria</strong>.</p>
-                    </div>
-                    <!-- Asthma -->
-                    <div class="glass-card hover-lift" style="border-top: 4px solid #f59e0b;">
-                        <h4 class="font-bold text-warning mb-2"><i class="fas fa-wind mr-2"></i>Asthma Attack</h4>
-                        <p class="text-sm text-gray-600">Wheezing without skin findings. No hypotension. History of
-                            asthma.</p>
-                    </div>
-                    <!-- Panic Attack -->
-                    <div class="glass-card hover-lift" style="border-top: 4px solid #3b82f6;">
-                        <h4 class="font-bold text-primary mb-2"><i class="fas fa-brain mr-2"></i>Panic Attack</h4>
-                        <p class="text-sm text-gray-600">Hyperventilation, paresthesias. No objective findings. Normal
-                            vitals.</p>
-                    </div>
-                    <!-- Scombroid -->
-                    <div class="glass-card hover-lift" style="border-top: 4px solid #10b981;">
-                        <h4 class="font-bold text-success mb-2"><i class="fas fa-fish mr-2"></i>Scombroid Poisoning</h4>
-                        <p class="text-sm text-gray-600">Histamine in spoiled fish. Flushing, urticaria. Usually
-                            responds to antihistamines alone.</p>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6"
-                    style="background: rgba(59, 130, 246, 0.1); border-left: 5px solid #3b82f6;">
-                    <p class="font-bold text-lg text-primary"><i class="fas fa-lightbulb icon-bounce mr-2"></i>Key Pearl
-                    </p>
-                    <p class="text-sm">When in doubt, <strong>treat for anaphylaxis!</strong> The risk of NOT treating
-                        is far greater than the risk of epinephrine.</p>
-                </div>
-                <div class="nav-buttons mt-6">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Auto-Injectors <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- SLIDE 14: Auto-Injectors -->
-    <div class="slide" id="slide14">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-syringe icon-pulse" style="margin-right: 12px; color: #10b981;"></i> Auto-Injectors
-                </h1>
-                <p>EpiPen & Alternatives 💉</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Available Devices</h2>
-                <div class="grid-2 stagger-container">
-                    <!-- EpiPen -->
-                    <div class="glass-card hover-lift">
-                        <div class="flex items-center gap-3 mb-2">
-                            <i class="fas fa-syringe fa-2x text-primary"></i>
-                            <h3 class="font-bold text-lg text-primary">EpiPen®</h3>
-                        </div>
-                        <p class="text-sm text-gray-600">0.3mg (adult) or 0.15mg (pediatric). <br><strong>Inject into
-                                outer thigh. Hold 10 seconds.</strong></p>
-                    </div>
-                    <!-- Auvi-Q -->
-                    <div class="glass-card hover-lift">
-                        <div class="flex items-center gap-3 mb-2">
-                            <i class="fas fa-volume-up fa-2x text-success"></i>
-                            <h3 class="font-bold text-lg text-success">Auvi-Q®</h3>
-                        </div>
-                        <p class="text-sm text-gray-600">Audio instructions guide you through injection. Same dosing as
-                            EpiPen.</p>
-                    </div>
-                    <!-- Generic -->
-                    <div class="glass-card hover-lift">
-                        <div class="flex items-center gap-3 mb-2">
-                            <i class="fas fa-tag fa-2x text-warning"></i>
-                            <h3 class="font-bold text-lg text-warning">Generic</h3>
-                        </div>
-                        <p class="text-sm text-gray-600">Authorized generic versions available at lower cost. Same
-                            efficacy.</p>
-                    </div>
-                    <!-- Syringe -->
-                    <div class="glass-card hover-lift">
-                        <div class="flex items-center gap-3 mb-2">
-                            <i class="fas fa-prescription fa-2x text-danger"></i>
-                            <h3 class="font-bold text-lg text-danger">Prefilled Syringe</h3>
-                        </div>
-                        <p class="text-sm text-gray-600">Manual syringe with 1:1000 epinephrine. Requires training but
-                            cheapest option.</p>
-                    </div>
-                </div>
-                <div class="highlight-box warning mt-6" style="border-left: 5px solid #f59e0b;">
-                    <p class="font-bold text-lg"><i
-                            class="fas fa-exclamation-triangle mr-2 text-warning icon-bounce"></i>Prescription Rule</p>
-                    <p class="text-sm mt-1">Always prescribe <strong>TWO</strong> auto-injectors! ~20% of reactions
-                        require a second dose.</p>
-                </div>
-                <div class="nav-buttons mt-6">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Case Study <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- SLIDE 15: Interactive Case Study 1 -->
-    <div class="slide" id="slide15">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-user-injured icon-pulse" style="margin-right: 12px; color: #ef4444;"></i> Case
-                    Study</h1>
-                <p>Apply Your Knowledge 🧠</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Case: 28-year-old Female</h2>
-                <div class="glass-card mb-6" style="border-left: 6px solid #3b82f6;">
-                    <p class="text-lg"><strong>Scenario:</strong> A 28-year-old woman develops diffuse hives, throat
-                        tightness, and feels "like she's going to pass out" 10 minutes after eating shrimp at a
-                        restaurant.</p>
-                    <div class="mt-3 flex gap-4 text-sm font-bold text-gray-700">
-                        <span class="bg-red-100 text-red-700 px-3 py-1 rounded-full">BP 78/50 📉</span>
-                        <span class="bg-red-100 text-red-700 px-3 py-1 rounded-full">HR 120 📈</span>
-                        <span class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full">O2 sat 94%</span>
-                    </div>
-                </div>
-                <div class="highlight-box danger mb-6 icon-bounce-slow">
-                    <p class="font-bold text-xl text-center"><i class="fas fa-question-circle mr-2"></i>What is your
-                        FIRST action?</p>
-                </div>
-                <div class="grid-2 stagger-container">
-                    <div class="glass-card hover-lift interactive-card cursor-pointer"
-                        data-on-click="showCaseAnswer(1)">
-                        <h4 class="font-bold text-center"><i class="fas fa-stethoscope mr-2 text-blue-500"></i>Check
-                            airway</h4>
-                    </div>
-                    <div class="glass-card hover-lift interactive-card cursor-pointer"
-                        data-on-click="showCaseAnswer(2)">
-                        <h4 class="font-bold text-center"><i class="fas fa-syringe mr-2 text-red-500"></i>Give
-                            Epinephrine IM</h4>
-                    </div>
-                    <div class="glass-card hover-lift interactive-card cursor-pointer"
-                        data-on-click="showCaseAnswer(3)">
-                        <h4 class="font-bold text-center"><i class="fas fa-pills mr-2 text-yellow-500"></i>Give Benadryl
-                        </h4>
-                    </div>
-                    <div class="glass-card hover-lift interactive-card cursor-pointer"
-                        data-on-click="showCaseAnswer(4)">
-                        <h4 class="font-bold text-center"><i class="fas fa-bed mr-2 text-purple-500"></i>Lay patient
-                            flat</h4>
-                    </div>
-                </div>
-                <div id="case1-answer"
-                    class="hidden mt-4 p-4 bg-green-50 rounded-lg border-l-4 border-green-500 shadow-md transition-all duration-300">
-                </div>
-                <div class="nav-buttons mt-6">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Prevention <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- SLIDE 16: Prevention & Long-term Management -->
-    <div class="slide" id="slide16">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-shield-heart icon-pulse" style="margin-right: 12px; color: #10b981;"></i>
-                    Prevention</h1>
-                <p>Long-term Management 🛡️</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">After the ED Visit</h2>
-                <div class="space-y-4 stagger-container">
-                    <!-- Step 1 -->
-                    <div class="glass-card hover-lift flex items-center gap-4">
-                        <div
-                            class="bg-blue-100 p-3 rounded-full text-blue-600 font-bold w-12 h-12 flex items-center justify-center text-xl shadow-sm">
-                            1</div>
-                        <div>
-                            <h4 class="font-bold text-blue-700">Allergist Referral</h4>
-                            <p class="text-sm text-gray-600">Skin testing, specific IgE testing to identify triggers.
-                            </p>
-                        </div>
-                    </div>
-                    <!-- Step 2 -->
-                    <div class="glass-card hover-lift flex items-center gap-4">
-                        <div
-                            class="bg-green-100 p-3 rounded-full text-green-600 font-bold w-12 h-12 flex items-center justify-center text-xl shadow-sm">
-                            2</div>
-                        <div>
-                            <h4 class="font-bold text-green-700">Avoidance Education</h4>
-                            <p class="text-sm text-gray-600">Teach patient to read labels, recognize hidden allergens.
-                            </p>
-                        </div>
-                    </div>
-                    <!-- Step 3 -->
-                    <div class="glass-card hover-lift flex items-center gap-4">
-                        <div
-                            class="bg-yellow-100 p-3 rounded-full text-yellow-600 font-bold w-12 h-12 flex items-center justify-center text-xl shadow-sm">
-                            3</div>
-                        <div>
-                            <h4 class="font-bold text-yellow-700">Auto-injector Training</h4>
-                            <p class="text-sm text-gray-600">Demonstrate use. Prescribe 2 devices. Review expiration
-                                dates.</p>
-                        </div>
-                    </div>
-                    <!-- Step 4 -->
-                    <div class="glass-card hover-lift flex items-center gap-4">
-                        <div
-                            class="bg-red-100 p-3 rounded-full text-red-600 font-bold w-12 h-12 flex items-center justify-center text-xl shadow-sm">
-                            4</div>
-                        <div>
-                            <h4 class="font-bold text-red-700">Medical Alert</h4>
-                            <p class="text-sm text-gray-600">Bracelet/necklace indicating allergy.</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="nav-buttons mt-6">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Discharge <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- SLIDE 17: Discharge Planning -->
-    <div class="slide" id="slide17">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-clipboard-list icon-pulse" style="margin-right: 12px; color: #3b82f6;"></i>
-                    Discharge Planning</h1>
-                <p>Essential Instructions 📝</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Before Leaving the ED</h2>
-                <div class="grid-2 stagger-container">
-                    <div class="highlight-box"
-                        style="border-left: 5px solid #10b981; background: rgba(16, 185, 129, 0.1);">
-                        <h4 class="font-bold mb-2 text-success"><i class="fas fa-syringe mr-2"></i>Prescriptions</h4>
-                        <ul class="text-sm list-disc pl-5 text-gray-700 font-medium">
-                            <li>Epinephrine auto-injector <strong>x2</strong></li>
-                            <li>Oral antihistamine PRN</li>
-                            <li>Consider steroids only for refractory symptoms, asthma, or specialist-directed care</li>
-                        </ul>
-                    </div>
-                    <div class="highlight-box warning"
-                        style="border-left: 5px solid #ef4444; background: rgba(239, 68, 68, 0.1);">
-                        <h4 class="font-bold mb-2 text-danger"><i class="fas fa-hospital mr-2"></i>Return Precautions
-                        </h4>
-                        <ul class="text-sm list-disc pl-5 text-gray-700 font-medium">
-                            <li>Return if symptoms recur</li>
-                            <li>Watch for biphasic reaction</li>
-                            <li>Observation is risk-stratified: many need at least 4-6h, longer if severe or recurrent</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="glass-card mt-6" style="border-left: 6px solid #8b5cf6;">
-                    <h4 class="font-bold text-purple-600 mb-2"><i class="fas fa-graduation-cap mr-2"></i>Patient
-                        Education</h4>
-                    <p class="text-sm text-gray-700">Teach signs of anaphylaxis, proper auto-injector technique, and when
-                        to seek emergency care after self-administration of epinephrine, especially if symptoms persist,
-                        recur, are severe, or a second dose is needed.</p>
-                </div>
-                <div class="nav-buttons mt-6">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Key Points <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- SLIDE 18: Key Takeaways -->
-    <div class="slide" id="slide18">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-star icon-spin-slow" style="margin-right: 12px; color: #fbbf24;"></i> Key Takeaways
-                </h1>
-                <p>Summary 🌟</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Remember These Points</h2>
-                <div class="space-y-3 stagger-container">
-                    <div class="glass-card hover-lift flex items-center gap-3">
-                        <i class="fas fa-check-circle text-success text-2xl"></i>
-                        <p class="font-bold text-gray-800">Epinephrine is FIRST-LINE - no contraindications in
-                            anaphylaxis!</p>
-                    </div>
-                    <div class="glass-card hover-lift flex items-center gap-3">
-                        <i class="fas fa-check-circle text-success text-2xl"></i>
-                        <p class="font-bold text-gray-800">IM injection into anterolateral thigh - 0.3-0.5mg adult.</p>
-                    </div>
-                    <div class="glass-card hover-lift flex items-center gap-3">
-                        <i class="fas fa-check-circle text-success text-2xl"></i>
-                        <p class="font-bold text-gray-800">Position supine with legs elevated - avoid sitting/standing!
-                        </p>
-                    </div>
-                    <div class="glass-card hover-lift flex items-center gap-3">
-                        <i class="fas fa-check-circle text-success text-2xl"></i>
-                        <p class="font-bold text-gray-800">Antihistamines are adjuncts, and steroids are not routine rescue therapy.</p>
-                    </div>
-                    <div class="glass-card hover-lift flex items-center gap-3">
-                        <i class="fas fa-check-circle text-success text-2xl"></i>
-                        <p class="font-bold text-gray-800">Observation should be risk-stratified: many need at least 4-6 hours, with longer monitoring for severe, refractory, or recurrent reactions.</p>
-                    </div>
-                    <div class="glass-card hover-lift flex items-center gap-3">
-                        <i class="fas fa-check-circle text-success text-2xl"></i>
-                        <p class="font-bold text-gray-800">Discharge with 2 auto-injectors and clear emergency-care instructions if symptoms persist, recur, or a second dose is needed.</p>
-                    </div>
-                </div>
-                <div class="nav-buttons mt-6">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Interactive Check <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- SLIDE 19: Interactive Medication Order -->
-    <div class="slide" id="slide19">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-list-ol icon-pulse" style="margin-right: 12px; color: #3b82f6;"></i> Priority Check
-                </h1>
-                <p>Test Your Understanding 🧠</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Drag to Order: Anaphylaxis Treatment</h2>
-                <p class="text-sm mb-4">Click items in the correct order of priority:</p>
-                <div id="priority-items" class="space-y-2 stagger-container">
-                    <div class="glass-card hover-lift priority-item cursor-pointer" data-order="2"
-                        data-on-click="selectPriority(this)">
-                        <h4 class="font-bold"><i class="fas fa-bed mr-2 text-primary"></i>Position patient supine</h4>
-                    </div>
-                    <div class="glass-card hover-lift priority-item cursor-pointer" data-order="1"
-                        data-on-click="selectPriority(this)">
-                        <h4 class="font-bold"><i class="fas fa-syringe mr-2 text-danger"></i>Give Epinephrine IM</h4>
-                    </div>
-                    <div class="glass-card hover-lift priority-item cursor-pointer" data-order="4"
-                        data-on-click="selectPriority(this)">
-                        <h4 class="font-bold"><i class="fas fa-pills mr-2 text-warning"></i>Antihistamine</h4>
-                    </div>
-                    <div class="glass-card hover-lift priority-item cursor-pointer" data-order="3"
-                        data-on-click="selectPriority(this)">
-                        <h4 class="font-bold"><i class="fas fa-wind mr-2 text-success"></i>High-flow O2</h4>
-                    </div>
-                </div>
-                <div id="priority-result" class="hidden mt-4 p-4 rounded-lg shadow-md transition-all"></div>
-                <div id="priority-selected" class="mt-4 p-3 bg-gray-50 rounded-lg min-h-[50px] border border-gray-200">
-                    <span class="text-sm text-gray-500">Click items above in order...</span>
-                </div>
-                <div class="nav-buttons mt-6">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                    <button class="btn" data-on-click="nextSlide()">Quiz <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- SLIDE 20: Interactive Algorithm -->
-    <div class="slide" id="slide20">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-sitemap"></i> Treatment Algorithm</h1>
-                <p>Visual Guide</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Anaphylaxis Management Flow</h2>
-                <div class="card p-4">
-                    <div class="text-center space-y-3">
-                        <div
-                            style="background: linear-gradient(135deg, #ef4444, #dc2626); color: white; padding: 12px; border-radius: 8px; font-weight: bold;">
-                            <i class="fas fa-triangle-exclamation mr-2"></i>Recognize Anaphylaxis
-                        </div>
-                        <div style="font-size: 1.5rem; color: var(--text-secondary);">↓</div>
-                        <div
-                            style="background: linear-gradient(135deg, #22c55e, #16a34a); color: white; padding: 12px; border-radius: 8px; font-weight: bold;">
-                            <i class="fas fa-syringe mr-2"></i>EPINEPHRINE IM (0.3-0.5mg)
-                        </div>
-                        <div style="font-size: 1.5rem; color: var(--text-secondary);">↓</div>
-                        <div class="grid-2 gap-2">
-                            <div
-                                style="background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; padding: 8px; border-radius: 8px; font-size: 0.875rem;">
-                                <i class="fas fa-bed mr-1"></i>Supine + Legs Up
-                            </div>
-                            <div
-                                style="background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; padding: 8px; border-radius: 8px; font-size: 0.875rem;">
-                                <i class="fas fa-phone mr-1"></i>Call for Help
-                            </div>
-                        </div>
-                        <div style="font-size: 1.5rem; color: var(--text-secondary);">↓</div>
-                        <div class="grid-2 gap-2">
-                            <div
-                                style="background: linear-gradient(135deg, #f59e0b, #d97706); color: white; padding: 8px; border-radius: 8px; font-size: 0.875rem;">
-                                <i class="fas fa-wind mr-1"></i>O2 + Albuterol
-                            </div>
-                            <div
-                                style="background: linear-gradient(135deg, #f59e0b, #d97706); color: white; padding: 8px; border-radius: 8px; font-size: 0.875rem;">
-                                <i class="fas fa-droplet mr-1"></i>IV Fluids
-                            </div>
-                        </div>
-                        <div style="font-size: 1.5rem; color: var(--text-secondary);">↓</div>
-                        <div
-                            style="background: linear-gradient(135deg, #a855f7, #7c3aed); color: white; padding: 12px; border-radius: 8px;">
-                            <i class="fas fa-rotate mr-2"></i>Repeat
-                            Epi q5-15min PRN
-                        </div>
-                    </div>
-                </div>
-                <!-- SLIDE 21: References -->
-                <div class="slide" id="slide21">
-                    <div class="container">
-                        <div class="header">
-                            <h1>Clinical Evidence</h1>
-                            <p>References and Guidelines</p>
-                        </div>
-                        <div class="content">
-                            <h2 class="section-title">Evidence-Based Practice</h2>
-                            <div class="grid grid-cols-1 gap-6">
-                                <div class="p-6 bg-slate-50 border border-slate-200 rounded-2xl">
-                                    <h3 class="font-bold text-lg text-primary mb-2"><i
-                                            class="fas fa-book-medical mr-2"></i>Primary Guidelines</h3>
-                                    <ul class="space-y-4 text-gray-700">
-                                        <li><strong>World Allergy Organization (WAO):</strong> Anaphylaxis Guidance 2020</li>
-                                        <li><strong>AAAAI/ACAAI:</strong> Anaphylaxis practice parameter update (2023)</li>
-                                        <li><strong>Resuscitation Council UK:</strong> 2025 Resuscitation Guidelines</li>
-                                    </ul>
-                                </div>
-                            </div>
-                            <div class="nav-buttons mt-6">
-                                <button class="btn btn-secondary" data-on-click="prevSlide()">Back</button>
-                                <button class="btn" data-on-click="nextSlide()">Start Quiz <i
-                                        class="fas fa-arrow-right"></i></button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <!-- Quiz Section -->
-                <div class="slide" id="slide22">
-                    <div class="container">
-                        <div class="header">
-                            <h1>Question 1</h1>
-                        </div>
-                        <div class="content">
-                            <h3 class="text-xl font-bold mb-6" id="q1_text">What is the FIRST-LINE medication for
-                                Anaphylaxis?</h3>
-                            <div class="space-y-3" id="q1_options"></div>
-                            <div id="q1_explanation"
-                                class="hidden mt-6 p-4 bg-blue-50 rounded-lg text-sm border-l-4 border-blue-500"></div>
-                            <div class="mt-8 flex justify-end">
-                                <button id="q1_next" class="btn hidden">Next</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="slide" id="slide23">
-                    <div class="container">
-                        <div class="header">
-                            <h1>Question 2</h1>
-                        </div>
-                        <div class="content">
-                            <h3 class="text-xl font-bold mb-6" id="q2_text">Which symptom involves the cutoff for
-                                Respiratory system
-                                compromise?</h3>
-                            <div class="space-y-3" id="q2_options"></div>
-                            <div id="q2_explanation"
-                                class="hidden mt-6 p-4 bg-blue-50 rounded-lg text-sm border-l-4 border-blue-500"></div>
-                            <div class="mt-8 flex justify-end">
-                                <button id="q2_next" class="btn hidden">Next</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="slide" id="slide24">
-                    <div class="container">
-                        <div class="header">
-                            <h1>Question 3</h1>
-                        </div>
-                        <div class="content">
-                            <h3 class="text-xl font-bold mb-6" id="q3_text">What is the correct IM Epinephrine dose for
-                                an adult?
-                            </h3>
-                            <div class="space-y-3" id="q3_options"></div>
-                            <div id="q3_explanation"
-                                class="hidden mt-6 p-4 bg-blue-50 rounded-lg text-sm border-l-4 border-blue-500"></div>
-                            <div class="mt-8 flex justify-end">
-                                <button id="q3_next" class="btn hidden">Next</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="slide" id="slide25">
-                    <div class="container">
-                        <div class="header">
-                            <h1>Question 4</h1>
-                        </div>
-                        <div class="content">
-                            <h3 class="text-xl font-bold mb-6" id="q4_text">Why should an anaphylactic patient NOT sit
-                                or stand up
-                                suddenly?</h3>
-                            <div class="space-y-3" id="q4_options"></div>
-                            <div id="q4_explanation"
-                                class="hidden mt-6 p-4 bg-blue-50 rounded-lg text-sm border-l-4 border-blue-500"></div>
-                            <div class="mt-8 flex justify-end">
-                                <button id="q4_next" class="btn hidden">Next</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="slide" id="slide26">
-                    <div class="container">
-                        <div class="header">
-                            <h1>Question 5</h1>
-                        </div>
-                        <div class="content">
-                            <h3 class="text-xl font-bold mb-6" id="q5_text">How often can you repeat Epinephrine dosing?
-                            </h3>
-                            <div class="space-y-3" id="q5_options"></div>
-                            <div id="q5_explanation"
-                                class="hidden mt-6 p-4 bg-blue-50 rounded-lg text-sm border-l-4 border-blue-500"></div>
-                            <div class="mt-8 flex justify-end">
-                                <button id="q5_next" class="btn hidden">Next</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="slide" id="slide27">
-                    <div class="container">
-                        <div class="header">
-                            <h1><i class="fas fa-trophy icon-bounce"
-                                    style="margin-right: 12px; color: #f59e0b;"></i>Results</h1>
-                            <p>Quiz Summary 🎯</p>
-                        </div>
-                        <div class="content text-center">
-                            <h2 class="section-title">Your Score</h2>
-                            <!-- Animated Score Circle -->
-                            <div style="position: relative; width: 150px; height: 150px; margin: 0 auto 20px;">
-                                <svg class="progress-ring" viewBox="0 0 100 100"
-                                    style="width: 100%; height: 100%; transform: rotate(-90deg);">
-                                    <circle class="bg" cx="50" cy="50" r="45"
-                                        style="fill: none; stroke: #e5e7eb; stroke-width: 8;">
-                                    </circle>
-                                    <circle id="score-circle" cx="50" cy="50" r="45"
-                                        style="fill: none; stroke: var(--primary); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 283; stroke-dashoffset: 283; transition: stroke-dashoffset 1.5s ease;">
-                                    </circle>
-                                </svg>
-                                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
-                                    <div class="text-4xl font-bold" style="color: var(--primary);" id="final-score">0%
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="text-lg mb-6" id="result-message" style="font-size: 1.25rem;">Complete the quiz
-                                to see your
-                                results.</div>
-                            <div
-                                style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 300px; margin: 0 auto 24px;">
-                                <div class="gradient-card"
-                                    style="background: linear-gradient(135deg, #10b981 0%, #34d399 100%); padding: 16px;">
-                                    <i class="fas fa-check fa-2x" style="margin-bottom: 8px;"></i>
-                                    <div class="font-bold">Correct</div>
-                                    <div style="font-size: 2rem;" id="correct-count">0</div>
-                                </div>
-                                <div class="gradient-card"
-                                    style="background: linear-gradient(135deg, #ef4444 0%, #f87171 100%); padding: 16px;">
-                                    <i class="fas fa-times fa-2x" style="margin-bottom: 8px;"></i>
-                                    <div class="font-bold">Incorrect</div>
-                                    <div style="font-size: 2rem;" id="incorrect-count">0</div>
-                                </div>
-                            </div>
-                            <button class="btn btn-secondary mr-4" data-on-click="restartQuiz()"><i
-                                    class="fas fa-rotate-left mr-2"></i> Retry Quiz</button>
-                            <button id="finish-btn" class="btn hidden" data-on-click="handleCourseCompletion()"><i
-                                    class="fas fa-check-circle mr-2"></i> Complete Course</button>
-                        </div>
-                    </div>
-                </div>
-                <!-- Confetti Container -->
-                <div id="confetti-container" class="confetti-container"></div>
-                <script nonce="<?php echo $cspNonce; ?>">
-                    let currentSlide = 1;
-                    const totalSlides = 27;
-                    function showSlide(n) {
-                        const currentObj = document.getElementById(`slide${currentSlide}`);
-                        if (currentObj) currentObj.classList.remove('active');
-                        currentSlide = n;
-                        const nextObj = document.getElementById(`slide${currentSlide}`);
-                        if (nextObj) nextObj.classList.add('active');
-                        document.querySelector('.progress-fill').style.width = `${(currentSlide / totalSlides) * 100}%`;
-                        window.scrollTo(0, 0);
+.aax-lab__intro {
+    padding: 1rem 1.1rem;
+    border-radius: 1.15rem;
+    border: 1px solid rgba(239, 68, 68, 0.18);
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.08), rgba(249, 115, 22, 0.08));
+}
 
-                        // Trigger Quiz Logic based on slide number
-                        if (currentSlide >= 22 && currentSlide <= 26) {
-                            loadQuestion(currentSlide - 22);
-                        } else if (currentSlide === 27) {
-                            showResults();
-                        }
-                    }
-                    function nextSlide() { if (currentSlide < totalSlides) showSlide(currentSlide + 1); }
-                    function prevSlide() { if (currentSlide > 1) showSlide(currentSlide - 1); }
-                    document.addEventListener('keydown', (e) => {
-                        if (e.key === 'ArrowRight') nextSlide();
-                        if (e.key === 'ArrowLeft') prevSlide();
-                    });
-                    let score = 0;
-                    const passingScore = 4;
-                    const questions = [
-                        { text: "What is the FIRST-LINE medication for Anaphylaxis?", options: ["Benadryl (Diphenhydramine)", "Solu-Medrol (Steroids)", "Epinephrine", "Albuterol"], correct: 2, explanation: "Epinephrine is the ONLY medication that reverses shock and airway edema. Antihistamines and Steroids are adjuncts and do not treat life-threatening symptoms." },
-                        { text: "Which symptom involves the cutoff for Respiratory system compromise?", options: ["Runny nose", "Sneezing", "Stridor / Wheezing", "Itchy throat"], correct: 2, explanation: "Stridor and Wheezing indicate airway obstruction or bronchoconstriction, hallmarks of severe anaphylaxis." },
-                        { text: "What is the correct IM Epinephrine dose for an adult?", options: ["0.1 mg", "0.3 - 0.5 mg", "1 mg", "0.01 mg/kg"], correct: 1, explanation: "The standard adult dose is 0.3 to 0.5 mg of 1:1,000 concentration IM." },
-                        { text: "Why should an anaphylactic patient NOT sit or stand up suddenly?", options: ["Risk of dizziness", "Risk of Empty Ventricle Syndrome (Cardiac Arrest)", "It increases heart rate too much", "It causes nausea"], correct: 1, explanation: "Upright posture can lead to fatal 'Empty Ventricle Syndrome' due to profound vasodilation and lack of venous return." },
-                        { text: "How often can you repeat Epinephrine dosing?", options: ["Every 5-15 minutes", "Every hour", "Only once", "Every 2 minutes"], correct: 0, explanation: "Epinephrine can be repeated every 5-15 minutes if symptoms persist or recur." }
-                    ];
-                    function startQuiz() {
-                        score = 0;
-                        showSlide(22);
-                        loadQuestion(0);
-                    }
-                    function loadQuestion(index) {
-                        const q = questions[index];
-                        const qText = document.getElementById(`q${index + 1}_text`);
-                        const qOptions = document.getElementById(`q${index + 1}_options`);
-                        const qExplanation = document.getElementById(`q${index + 1}_explanation`);
-                        const qNext = document.getElementById(`q${index + 1}_next`);
-                        if (qText) qText.innerText = q.text;
-                        if (qExplanation) {
-                            qExplanation.classList.add('hidden');
-                            qExplanation.innerHTML = '';
-                        }
-                        if (qNext) {
-                            qNext.classList.add('hidden');
-                            qNext.onclick = nextSlide;
-                        }
-                        if (qOptions) {
-                            qOptions.innerHTML = '';
-                            q.options.forEach((opt, i) => {
-                                const btn = document.createElement('div');
-                                btn.className = 'quiz-option';
-                                btn.innerHTML = `<span class="option-letter">${String.fromCharCode(65 + i)}</span> <span>${opt}</span>`;
-                                btn.onclick = () => selectAnswer(index, i);
-                                qOptions.appendChild(btn);
-                            });
-                        }
-                    }
-                    function selectAnswer(qIndex, optIndex) {
-                        const q = questions[qIndex];
-                        const qOptions = document.getElementById(`q${qIndex + 1}_options`);
-                        const qExplanation = document.getElementById(`q${qIndex + 1}_explanation`);
-                        const qNext = document.getElementById(`q${qIndex + 1}_next`);
-                        const options = qOptions.children;
-                        const isCorrect = optIndex === q.correct;
+.aax-lab__eyebrow,
+.aax-panel__eyebrow {
+    display: inline-flex;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--danger);
+    margin-bottom: 0.5rem;
+}
 
-                        for (let i = 0; i < options.length; i++) {
-                            options[i].onclick = null;
-                            options[i].classList.add('disabled');
-                            if (i === q.correct) {
-                                options[i].classList.add('correct');
-                                options[i].classList.add('selected');
-                            } else if (i === optIndex && !isCorrect) {
-                                options[i].classList.add('incorrect');
-                                options[i].classList.add('selected');
-                                options[i].classList.add('shake');
-                            }
-                        }
+.aax-lab__intro h3,
+.aax-panel h3 {
+    margin: 0 0 0.45rem;
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--text-main);
+}
 
-                        if (isCorrect) {
-                            score++;
-                            triggerConfetti();
-                        }
+.aax-lab__intro p,
+.aax-panel p {
+    margin: 0;
+    color: var(--text-muted);
+    line-height: 1.6;
+}
 
-                        if (qExplanation) {
-                            const icon = isCorrect ? '✅' : '❌';
-                            const bgColor = isCorrect ? 'linear-gradient(135deg, #d1fae5, #ecfdf5)' : 'linear-gradient(135deg, #fee2e2, #fef2f2)';
-                            const borderColor = isCorrect ? '#10b981' : '#ef4444';
-                            qExplanation.innerHTML = `<div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;"><span style="font-size: 1.5rem;">${icon}</span><strong style="font-size: 1.1rem;">${isCorrect ? 'Correct!' : 'Incorrect'}</strong></div><p>${q.explanation}</p>`;
-                            qExplanation.style.background = bgColor;
-                            qExplanation.style.borderLeftColor = borderColor;
-                            qExplanation.classList.remove('hidden');
-                            qExplanation.style.display = 'block';
-                        }
+.aax-chip-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 0.85rem;
+}
 
-                        if (qNext) {
-                            qNext.classList.remove('hidden');
-                            if (qIndex === 4) {
-                                qNext.innerHTML = 'View Results <i class="fas fa-trophy ml-2"></i>';
-                                qNext.onclick = showResults;
-                            } else {
-                                qNext.innerHTML = 'Next Question <i class="fas fa-arrow-right ml-2"></i>';
-                                qNext.onclick = () => {
-                                    nextSlide();
-                                    loadQuestion(qIndex + 1);
-                                };
-                            }
-                        }
-                    }
+.aax-chip {
+    appearance: none;
+    border: 1px solid rgba(239, 68, 68, 0.16);
+    border-radius: 1.05rem;
+    padding: 0.95rem 1rem;
+    text-align: left;
+    cursor: pointer;
+    color: var(--text-main);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 247, 237, 0.96));
+    box-shadow: 0 18px 34px rgba(15, 23, 42, 0.06);
+    transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease, background 160ms ease;
+}
 
-                    // Confetti Animation Function
-                    function triggerConfetti() {
-                        const container = document.getElementById('confetti-container');
-                        if (!container) return;
-                        const colors = ['#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ef4444', '#ec4899'];
-                        for (let i = 0; i < 50; i++) {
-                            const confetti = document.createElement('div');
-                            confetti.className = 'confetti';
-                            confetti.style.left = Math.random() * 100 + '%';
-                            confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
-                            confetti.style.animationDelay = Math.random() * 0.5 + 's';
-                            confetti.style.animationDuration = (Math.random() * 1 + 2) + 's';
-                            container.appendChild(confetti);
-                            setTimeout(() => confetti.remove(), 3500);
-                        }
-                    }
-                    function showResults() {
-                        const finalScorePercent = Math.round((score / 5) * 100);
-                        const scoreDisplay = document.getElementById('final-score');
-                        const correctDisplay = document.getElementById('correct-count');
-                        const incorrectDisplay = document.getElementById('incorrect-count');
-                        const msgDisplay = document.getElementById('result-message');
-                        const finishBtn = document.getElementById('finish-btn');
-                        const scoreCircle = document.getElementById('score-circle');
+.aax-chip:hover,
+.aax-chip:focus-visible {
+    transform: translateY(-1px);
+    border-color: rgba(239, 68, 68, 0.42);
+    box-shadow: 0 20px 36px rgba(239, 68, 68, 0.14);
+    outline: none;
+}
 
-                        showSlide(26);
+.aax-chip.is-active {
+    border-color: rgba(220, 38, 38, 0.76);
+    background: linear-gradient(180deg, rgba(254, 226, 226, 0.9), rgba(255, 237, 213, 0.92));
+    box-shadow: 0 22px 40px rgba(220, 38, 38, 0.16);
+}
 
-                        // Animate the score circle
-                        if (scoreCircle) {
-                            const circumference = 283; // 2 * π * 45
-                            const offset = circumference - (circumference * finalScorePercent / 100);
-                            setTimeout(() => {
-                                scoreCircle.style.strokeDashoffset = offset;
-                                // Change color based on score
-                                if (score >= passingScore) {
-                                    scoreCircle.style.stroke = '#10b981';
-                                } else {
-                                    scoreCircle.style.stroke = '#ef4444';
-                                }
-                            }, 300);
-                        }
+.aax-chip__title {
+    display: block;
+    font-size: 0.98rem;
+    font-weight: 800;
+    margin-bottom: 0.35rem;
+}
 
-                        // Animate score count up
-                        if (scoreDisplay) {
-                            let current = 0;
-                            const increment = finalScorePercent / 30;
-                            const timer = setInterval(() => {
-                                current += increment;
-                                if (current >= finalScorePercent) {
-                                    current = finalScorePercent;
-                                    clearInterval(timer);
-                                }
-                                scoreDisplay.innerText = `${Math.round(current)}%`;
-                            }, 30);
-                        }
+.aax-chip__meta {
+    display: block;
+    font-size: 0.83rem;
+    color: var(--text-muted);
+}
 
-                        if (correctDisplay) correctDisplay.innerText = score;
-                        if (incorrectDisplay) incorrectDisplay.innerText = 5 - score;
+.aax-panel {
+    border-radius: 1.15rem;
+    border: 1px solid rgba(239, 68, 68, 0.18);
+    background: linear-gradient(160deg, rgba(255, 251, 235, 0.96), rgba(255, 237, 213, 0.96));
+    padding: 1.1rem 1.15rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 18px 34px rgba(15, 23, 42, 0.05);
+}
 
-                        if (msgDisplay) {
-                            if (score >= passingScore) {
-                                msgDisplay.innerHTML = '🎉 <strong>Mastery Achieved!</strong> You can now complete the course.';
-                                msgDisplay.style.color = '#10b981';
-                                // Trigger celebration confetti
-                                setTimeout(() => {
-                                    triggerConfetti();
-                                    setTimeout(triggerConfetti, 500);
-                                }, 800);
-                                if (finishBtn) {
-                                    finishBtn.classList.remove('hidden');
-                                    finishBtn.style.display = 'inline-flex';
-                                }
-                            } else {
-                                msgDisplay.innerHTML = '📚 Below passing score (80%). <strong>Review and try again!</strong>';
-                                msgDisplay.style.color = '#ef4444';
-                                if (finishBtn) finishBtn.classList.add('hidden');
-                            }
-                        }
-                    }
-                    function restartQuiz() { startQuiz(); }
-                    function handleCourseCompletion() {
-                        if (typeof markCourseAsCompleted === 'function') {
-                            markCourseAsCompleted();
-                        } else {
-                            alert('Completion function not found. Please contact support.');
-                        }
-                    }
-                    // Interactive Case Study function
-                    function showCaseAnswer(choice) {
-                        const answerDiv = document.getElementById('case1-answer');
-                        if (!answerDiv) return;
-                        answerDiv.classList.remove('hidden');
-                        if (choice === 2) {
-                            answerDiv.innerHTML = '<b class="text-green-600">Correct!</b> Epinephrine IM is always the FIRST action in anaphylaxis. While positioning and airway assessment are important, epinephrine should not be delayed.';
-                            answerDiv.className = 'mt-4 p-4 bg-green-50 rounded-lg border-l-4 border-green-500';
-                        } else {
-                            answerDiv.innerHTML = '<b class="text-red-600">Not quite.</b> While that is important, the FIRST action should always be giving Epinephrine IM. Every minute of delay increases mortality.';
-                            answerDiv.className = 'mt-4 p-4 bg-red-50 rounded-lg border-l-4 border-red-500';
-                        }
-                    }
-                    // Priority ordering interactive
-                    let priorityOrder = [];
-                    function selectPriority(elem) {
-                        if (elem.classList.contains('selected')) return;
-                        elem.classList.add('selected', 'bg-blue-100');
-                        priorityOrder.push(parseInt(elem.dataset.order));
-                        const selectedDiv = document.getElementById('priority-selected');
-                        if (selectedDiv) {
-                            const items = document.querySelectorAll('.priority-item.selected');
-                            selectedDiv.innerHTML = Array.from(items).map((el, i) => `<span class="inline-block bg-blue-500 text-white px-2 py-1 rounded mr-1 text- s m">${i + 1}. ${el.innerText}</span>`).join('');
-                        }
-                        if (priorityOrder.length === 4) {
-                            checkPriorityOrder();
-                        }
-                    }
-                    function checkPriorityOrder() {
-                        const correct = [1, 2, 3, 4];
-                        const isCorrect = JSON.stringify(priorityOrder) === JSON.stringify(correct);
-                        const resultDiv = document.getElementById('priority-result');
-                        if (resultDiv) {
-                            resultDiv.classList.remove('hidden');
-                            if (isCorrect) {
-                                resultDiv.innerHTML = '<b class="text-green-600">Perfect!</b> Correct order: 1) Epinephrine, 2) Position, 3) Oxygen, 4) Antihistamine';
-                                resultDiv.className = 'mt-4 p-4 bg-green-50 rounded-lg border-l-4 border-green-500';
-                            } else {
-                                resultDiv.innerHTML = '<b class="text-red-600">Try again!</b> Correct order: 1) Epinephrine, 2) Position, 3) Oxygen, 4) Antihistamine. Refresh to retry.';
-                                resultDiv.className = 'mt-4 p-4 bg-red-50 rounded-lg border-l-4 border-red-500';
-                            }
-                        }
-                    }
-                </script>
-</body>
+.aax-panel__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.8rem;
+    margin-top: 1rem;
+}
 
-</html>
+.aax-panel__fact {
+    padding: 0.9rem 0.95rem;
+    border-radius: 0.95rem;
+    background: rgba(255, 255, 255, 0.76);
+    border: 1px solid rgba(251, 146, 60, 0.18);
+}
+
+.aax-panel__fact span {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.45rem;
+}
+
+.dark-mode .aax-lab__intro,
+.dark-mode .aax-panel,
+.dark-mode .aax-chip,
+.dark-mode .aax-panel__fact {
+    color: var(--text-main);
+}
+
+.dark-mode .aax-lab__intro {
+    background: linear-gradient(135deg, rgba(153, 27, 27, 0.24), rgba(194, 65, 12, 0.24));
+}
+
+.dark-mode .aax-chip {
+    background: linear-gradient(180deg, rgba(31, 41, 55, 0.96), rgba(69, 26, 3, 0.9));
+}
+
+.dark-mode .aax-panel {
+    background: linear-gradient(160deg, rgba(31, 41, 55, 0.96), rgba(120, 53, 15, 0.9));
+}
+
+.dark-mode .aax-panel__fact {
+    background: rgba(31, 41, 55, 0.7);
+}
+CSS,
+    'inline_script' => <<<'JS'
+(() => {
+    const severityData = {
+        allergy: {
+            eyebrow: 'Severity sort',
+            title: 'Likely allergic reaction only',
+            body: 'Cutaneous symptoms alone without respiratory compromise, hypotension, or rapid progression may still be uncomfortable, but they are not automatically anaphylaxis.',
+            signalLabel: 'What matters',
+            signal: 'Do not overcall the physiology, but keep watching for progression if the story is evolving.',
+            moveLabel: 'Best next move',
+            move: 'Treat symptoms, reassess frequently, and escalate fast if airway, breathing, circulation, or rapid multi-system involvement appears.'
+        },
+        anaphylaxis: {
+            eyebrow: 'Severity sort',
+            title: 'Likely anaphylaxis',
+            body: 'Acute exposure plus respiratory compromise, throat symptoms, or multi-system involvement is enough to act even before the picture becomes dramatic.',
+            signalLabel: 'What matters',
+            signal: 'You do not need every organ system or a perfect rash to justify treatment.',
+            moveLabel: 'Best next move',
+            move: 'Give IM epinephrine promptly and manage the patient like an unstable emergency until they prove otherwise.'
+        },
+        shock: {
+            eyebrow: 'Severity sort',
+            title: 'Anaphylactic shock',
+            body: 'Hypotension, syncope, collapse, or rapidly worsening perfusion means the distributive shock physiology is already here.',
+            signalLabel: 'What matters',
+            signal: 'This is no longer a watch-and-see case. Delayed epinephrine becomes dangerous fast.',
+            moveLabel: 'Best next move',
+            move: 'IM epinephrine now, supine positioning, fluids, monitoring, and escalation for infusion-level support if needed.'
+        },
+        mimic: {
+            eyebrow: 'Severity sort',
+            title: 'Possible mimic',
+            body: 'Vasovagal syncope, panic, asthma, or scombroid can mimic anaphylaxis, but the safer error is usually to treat when true anaphylaxis remains plausible.',
+            signalLabel: 'What matters',
+            signal: 'Diagnostic uncertainty does not protect the patient from airway edema or shock if you guess wrong.',
+            moveLabel: 'Best next move',
+            move: 'Keep mimics in mind, but do not let them become a reason to delay epinephrine when the patient may be dying from anaphylaxis.'
+        }
+    };
+
+    const escalationData = {
+        repeat: {
+            eyebrow: 'Escalation branch',
+            title: 'Still unstable after the first IM dose',
+            body: 'One dose is often enough, but not always. Persistent symptoms mean the physiology is still active and the team needs to repeat treatment while reassessing airway and perfusion.',
+            signalLabel: 'What matters',
+            signal: 'Repeated IM epinephrine is normal in ongoing anaphylaxis; it is not a sign that the diagnosis was wrong.',
+            moveLabel: 'Best next move',
+            move: 'Repeat IM epinephrine, keep the patient positioned safely, and add oxygen, fluids, and monitoring as indicated.'
+        },
+        shock: {
+            eyebrow: 'Escalation branch',
+            title: 'Persistent hypotension',
+            body: 'This is where distributive shock support becomes more aggressive and the bedside team should stop pretending this is still a routine allergy room case.',
+            signalLabel: 'What matters',
+            signal: 'Multiple IM doses plus fluids may still not fully reverse profound vasodilation.',
+            moveLabel: 'Best next move',
+            move: 'Prepare an IV epinephrine infusion, continue fluid resuscitation, and bring critical-care-level support into the room.'
+        },
+        beta: {
+            eyebrow: 'Escalation branch',
+            title: 'Patient on a beta-blocker',
+            body: 'Beta-blockade can blunt the usual adrenergic response and make anaphylaxis look strangely resistant to epinephrine.',
+            signalLabel: 'What matters',
+            signal: 'Do not interpret poor response as proof the diagnosis is wrong if the presentation still fits.',
+            moveLabel: 'Best next move',
+            move: 'Continue epinephrine-based care, but add glucagon early when the response is inadequate.'
+        },
+        airway: {
+            eyebrow: 'Escalation branch',
+            title: 'Airway worsening',
+            body: 'Hoarseness, stridor, progressive swelling, or increased work of breathing should move the team toward a planned airway rather than a panicked one.',
+            signalLabel: 'What matters',
+            signal: 'Waiting until the anatomy disappears is the wrong airway strategy in anaphylaxis.',
+            moveLabel: 'Best next move',
+            move: 'Call for skilled airway help early and prepare for a difficult airway while continuing epinephrine and supportive care.'
+        }
+    };
+
+    const dispositionData = {
+        brief: {
+            eyebrow: 'Observation branch',
+            title: 'Single-dose response with stable recovery',
+            body: 'Many patients who respond promptly to one IM dose and stay stable can be observed for a shorter period, but they still need real reassessment.',
+            signalLabel: 'What matters',
+            signal: 'Improvement is reassuring, but observation should still be deliberate rather than rushed.',
+            moveLabel: 'Best next move',
+            move: 'Observe for an appropriate period, confirm symptom resolution, and prepare a strong discharge package before release.'
+        },
+        longer: {
+            eyebrow: 'Observation branch',
+            title: 'Severe or recurrent reaction',
+            body: 'The more dramatic the reaction or the more repeat epinephrine it required, the longer the team should hesitate before discharge.',
+            signalLabel: 'What matters',
+            signal: 'These patients carry more risk of rebound or delayed deterioration.',
+            moveLabel: 'Best next move',
+            move: 'Extend observation and keep admission thresholds lower when the early course was severe or unstable.'
+        },
+        icu: {
+            eyebrow: 'Observation branch',
+            title: 'Infusion, airway, or shock-level support',
+            body: 'Once the patient needs infusion support, advanced airway management, or remains hemodynamically unstable, this is no longer an ED observation case.',
+            signalLabel: 'What matters',
+            signal: 'Disposition now follows critical-care needs, not how much the rash improved.',
+            moveLabel: 'Best next move',
+            move: 'Admit to a monitored or ICU setting and continue aggressive reassessment.'
+        },
+        discharge: {
+            eyebrow: 'Discharge branch',
+            title: 'Safe discharge package',
+            body: 'The patient should leave with more than reassurance: two auto-injectors when possible, device teaching, trigger guidance, follow-up, and return precautions.',
+            signalLabel: 'What matters',
+            signal: 'A prescription without teaching is an incomplete discharge.',
+            moveLabel: 'Best next move',
+            move: 'Teach when to use epinephrine, when to call EMS, and why persistent or recurrent symptoms mean immediate emergency care.'
+        }
+    };
+
+    function bindAaxLab(selector, data) {
+        document.querySelectorAll(selector).forEach((root) => {
+            const chips = Array.from(root.querySelectorAll('.aax-chip'));
+            const nodes = {
+                eyebrow: root.querySelector('[data-role="eyebrow"]'),
+                title: root.querySelector('[data-role="title"]'),
+                body: root.querySelector('[data-role="body"]'),
+                signalLabel: root.querySelector('[data-role="signal_label"]'),
+                signal: root.querySelector('[data-role="signal"]'),
+                moveLabel: root.querySelector('[data-role="move_label"]'),
+                move: root.querySelector('[data-role="move"]')
+            };
+
+            function render(key) {
+                const item = data[key];
+                if (!item) return;
+                chips.forEach((chip) => chip.classList.toggle('is-active', chip.dataset.key === key));
+                nodes.eyebrow.textContent = item.eyebrow;
+                nodes.title.textContent = item.title;
+                nodes.body.textContent = item.body;
+                nodes.signalLabel.textContent = item.signalLabel;
+                nodes.signal.textContent = item.signal;
+                nodes.moveLabel.textContent = item.moveLabel;
+                nodes.move.textContent = item.move;
+            }
+
+            chips.forEach((chip) => chip.addEventListener('click', () => render(chip.dataset.key)));
+
+            if (chips[0]) {
+                render(chips[0].dataset.key);
+            }
+        });
+    }
+
+    bindAaxLab('[data-aax-severity-root]', severityData);
+    bindAaxLab('[data-aax-escalation-root]', escalationData);
+    bindAaxLab('[data-aax-disposition-root]', dispositionData);
+})();
+JS,
+    'hero' => [
+        'icon' => 'fas fa-allergies',
+        'section_icon' => 'fas fa-syringe',
+        'headline' => 'Epinephrine First, Every Time the Physiology Demands It',
+        'body_html' => 'Anaphylaxis is a severe, potentially life-threatening allergic reaction. Rapid recognition and immediate intervention with epinephrine are critical for survival. This course covers pathophysiology, triggers, clinical presentation, emergency management, and safe discharge planning.',
+        'stats' => [
+            ['icon' => 'fas fa-book-open', 'title' => count($allergySlides) . ' Learning Slides', 'text' => 'Recognition, treatment, escalation, and discharge planning'],
+            ['icon' => 'fas fa-brain', 'title' => count($quizData) . ' Quiz Questions', 'text' => 'High-yield retention before completion'],
+            ['icon' => 'fas fa-syringe', 'title' => 'Core Drug', 'text' => 'Built around epinephrine-first emergency care'],
+        ],
+        'callout_icon' => 'fas fa-bolt',
+        'callout_title' => 'Critical Theme',
+        'callout_tone' => 'danger',
+        'callout_body_html' => 'When anaphylaxis is real or strongly possible, delayed epinephrine is more dangerous than decisive treatment.',
+    ],
+    'objectives' => [
+        [
+            'title' => 'Knowledge Goals',
+            'icon' => 'fas fa-lightbulb',
+            'tone' => 'warning',
+            'items' => [
+                'Recognize the physiology, triggers, and diagnostic pattern of anaphylaxis',
+                'Differentiate first-line rescue therapy from supportive adjuncts',
+                'Identify refractory presentations, special populations, and dangerous mimics',
+            ],
+        ],
+        [
+            'title' => 'Practice Goals',
+            'icon' => 'fas fa-hand-holding-medical',
+            'tone' => 'success',
+            'items' => [
+                'Give the correct IM epinephrine dose without delay',
+                'Position, monitor, and escalate unstable patients safely',
+                'Build a safe discharge plan with device teaching and clear return precautions',
+            ],
+        ],
+    ],
+    'slides' => $allergySlides,
+    'summary' => [
+        'core_points' => [
+            'Epinephrine is first-line therapy and should not be delayed in true anaphylaxis',
+            'Respiratory compromise, hypotension, and rapid progression are enough to act',
+            'Adjunct therapies may help symptoms but do not replace epinephrine',
+            'Observation and discharge planning should be risk-stratified',
+        ],
+        'pearl_points' => [
+            'Treat the physiology you see, not the uncertainty you wish would disappear',
+            'Do not sit or stand a hypotensive patient upright',
+            'Glucagon matters when beta-blockade blunts epinephrine response',
+            'Every discharge needs device education and return instructions',
+        ],
+        'callout_html' => 'Use the quiz to lock in the bedside rules that matter most: epinephrine first, correct positioning, correct dosing, and safe follow-through.',
+    ],
+    'quiz' => $quizData,
+    'references' => [
+        [
+            'title' => 'Primary Guidelines',
+            'icon' => 'fas fa-book-medical',
+            'tone' => 'primary',
+            'items' => [
+                'World Allergy Organization anaphylaxis guidance',
+                'AAAAI/ACAAI anaphylaxis practice parameter updates',
+                'Resuscitation Council UK anaphylaxis guidance',
+            ],
+        ],
+        [
+            'title' => 'Clinical Use',
+            'icon' => 'fas fa-stethoscope',
+            'tone' => 'success',
+            'items' => [
+                'Use this module alongside your local airway, shock, and emergency medication pathways.',
+                'Device training and discharge instructions should be practiced, not just prescribed.',
+            ],
+        ],
+    ],
+    'completion_cards' => [
+        [
+            'icon' => 'fas fa-syringe',
+            'title' => 'First-Line Recognition',
+            'text' => 'You can now identify when epinephrine must be given immediately.',
+        ],
+        [
+            'icon' => 'fas fa-bed',
+            'title' => 'Safer Positioning',
+            'text' => 'You have a clearer approach to hypotension, airway risk, and post-treatment observation.',
+        ],
+        [
+            'icon' => 'fas fa-shield-heart',
+            'title' => 'Safer Discharge',
+            'text' => 'You can now close the loop with device teaching, follow-up, and return precautions.',
+        ],
+    ],
+    'completion_message' => 'You have successfully completed the Allergy & Anaphylaxis course.',
+];
+
+require_once __DIR__ . '/../../includes/course_shell_renderer.php';

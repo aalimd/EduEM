@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../../includes/legacy_course_shell.php';
+
 // Public demo course for visitors. This intentionally bypasses auth and
 // tracking so guests can preview course quality without a student account.
 
@@ -28,6 +30,16 @@ $courseYear = '2026';
 $registerUrl = '../../auth/register.php?demo=true&course=AbdominalPain';
 $loginUrl = '../../auth/login.php';
 $homeUrl = '../../index.html';
+$totalSlides = 28;
+$estimatedMinutes = 22;
+$backToCoursesUrl = $homeUrl;
+$backLinkLabel = 'Back Home';
+$bookmarkConfig = [
+    'enabled' => false,
+    'toggleUrl' => '../../api/toggle_slide_bookmark.php',
+    'listUrl' => '../../api/list_slide_bookmarks.php',
+    'initialSlideIds' => [],
+];
 ?><!DOCTYPE html>
 <html lang="en">
 
@@ -35,6 +47,12 @@ $homeUrl = '../../index.html';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="">
+    <meta name="course-id" content="<?php echo (int) $courseId; ?>">
+    <meta name="course-author" content="<?php echo htmlspecialchars($authorName, ENT_QUOTES); ?>">
+    <meta name="course-year" content="<?php echo htmlspecialchars($courseYear, ENT_QUOTES); ?>">
+    <meta name="course-estimated-minutes" content="<?php echo (int) $estimatedMinutes; ?>">
+    <meta name="course-total-slides" content="<?php echo (int) $totalSlides; ?>">
+
     <title><?php echo htmlspecialchars($courseTitle); ?></title>
     <!-- Font Awesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -42,7 +60,16 @@ $homeUrl = '../../index.html';
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Tailwind CSS --> <!-- Using local production-ready Tailwind CSS -->
     <link rel="stylesheet" href="../../css/tailwind.min.css">
+    <link rel="stylesheet" href="../../assets/css/course-variables.css">
+    <link rel="stylesheet" href="../../assets/css/course-shell-ui.css?v=5">
+    <script nonce="<?php echo $cspNonce; ?>">
+        window.DISABLE_FLOATING_BUTTONS = true;
+        window.COURSE_ID = <?php echo (int) $courseId; ?>;
+        window.EDU_SHELL_COURSE = true;
+        window.EDU_SHELL_BOOKMARKS = <?php echo json_encode($bookmarkConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES); ?>;
+    </script>
     <script nonce="<?php echo $cspNonce; ?>" src="../../assets/script.js?v=2.4"></script>
+    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/js/course_shell.js?v=5"></script>
     <style>
         /* CSS Custom Properties for theming */
         :root {
@@ -864,7 +891,7 @@ $homeUrl = '../../index.html';
     <script nonce="<?php echo $cspNonce; ?>" src="../../assets/course_event_runtime.js?v=2" defer></script>
 </head>
 
-<body data-on-contextmenu="return false;">
+<body data-on-contextmenu="return false;" data-course-shell="1">
     <script nonce="<?php echo $cspNonce; ?>">
         const CURRENT_COURSE_ID = <?php echo $courseId; ?>;
 
@@ -873,6 +900,9 @@ $homeUrl = '../../index.html';
         });
 
         document.addEventListener('keydown', function (e) {
+            if (window.EDU_SHELL_COURSE) {
+                return;
+            }
             // Don't interfere with input fields or textareas
             if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) {
                 return;
@@ -962,11 +992,17 @@ $homeUrl = '../../index.html';
             }
         });
     </script>
-    <div class="progress-bar">
-        <div class="progress-fill"></div>
-    </div>
+    <?php renderLegacyCourseShellStart(
+        $courseTitle,
+        $courseSubtitle,
+        $estimatedMinutes,
+        $totalSlides,
+        $backToCoursesUrl,
+        $bookmarkConfig,
+        $backLinkLabel
+    ); ?>
 
-    <!-- Slide 1: Title Slide -->
+<!-- Slide 1: Title Slide -->
     <div class="slide active" id="slide1">
         <div class="container">
             <div class="header">
@@ -2503,45 +2539,11 @@ $homeUrl = '../../index.html';
     <button class="complete-btn" type="button" data-on-click="goToDemoRegistration()" aria-label="Register for free">
         <i class="fas fa-user-plus"></i> Register Free
     </button>
+    <?php renderLegacyCourseShellEnd(); ?>
 
     <script nonce="<?php echo $cspNonce; ?>">
         let currentSlide = 1;
         const totalSlides = 28;
-        let currentQuestion = 0;
-
-        const questions = [
-            {
-                question: "An elderly patient with atrial fibrillation presents with severe abdominal pain, but their physical exam is relatively benign. What diagnosis must be considered?",
-                options: ["Diverticulitis", "Mesenteric Ischemia", "Appendicitis", "Gastritis"],
-                correct: 1,
-                explanation: "Correct. 'Pain out of proportion to the exam' is the classic presentation for acute mesenteric ischemia. Atrial fibrillation is a major risk factor due to the potential for emboli to the mesenteric arteries."
-            },
-            {
-                question: "What is the most appropriate initial imaging modality for a 28-year-old female with RLQ pain and a positive pregnancy test?",
-                options: ["CT Abdomen/Pelvis with contrast", "Abdominal X-ray", "Transvaginal Ultrasound", "MRI Abdomen"],
-                correct: 2,
-                explanation: "Correct. In a pregnant patient with abdominal pain, the primary goal is to rule out a life-threatening ectopic pregnancy. A transvaginal ultrasound is the test of choice as it can visualize an intrauterine pregnancy and identify potential adnexal masses or free fluid, without using ionizing radiation."
-            },
-            {
-                question: "A patient presents with RUQ pain, fever, and jaundice. Which lab finding would be most expected?",
-                options: ["Lipase > 3x ULN", "Elevated Alk Phos & Bilirubin", "Large blood on urinalysis", "Normal WBC count"],
-                correct: 1,
-                explanation: "Correct. This presentation (Charcot's triad) is classic for acute cholangitis, an infection of the biliary tree. This causes a cholestatic pattern of liver injury, leading to a significant elevation in alkaline phosphatase and total bilirubin."
-            },
-            {
-                question: "Which of the following is the primary role of a plain abdominal X-ray in the workup of abdominal pain?",
-                options: ["Diagnosing appendicitis", "Diagnosing cholecystitis", "Detecting free air or bowel obstruction", "Detecting kidney stones"],
-                correct: 2,
-                explanation: "Correct. Plain films have very limited utility in the modern ED. Their main roles are to look for signs of a perforated viscus (free intraperitoneal air) or significant bowel dilation concerning for a high-grade obstruction."
-            },
-            {
-                question: "In a stable patient with suspected renal colic, which analgesic is a good opioid-sparing option?",
-                options: ["Meperidine", "Ketorolac", "Acetaminophen", "Ondansetron"],
-                correct: 1,
-                explanation: "Correct. Ketorolac (Toradol) is an effective NSAID for renal colic, providing pain relief comparable to opioids while reducing the need for narcotics. It's supported by multiple studies as a first-line agent in appropriate patients without contraindications."
-            }
-        ];
-
         function updateProgress() {
             const progressFill = document.querySelector('.progress-fill');
             const percentage = ((currentSlide - 1) / (totalSlides - 1)) * 100;
@@ -2549,6 +2551,10 @@ $homeUrl = '../../index.html';
         }
 
         function showSlide(slideNumber) {
+            if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_SHOW_SLIDE === 'function') {
+                window.__EDU_SHELL_SHOW_SLIDE(slideNumber);
+                return;
+            }
             document.querySelectorAll('.slide').forEach(slide => slide.classList.remove('active'));
             const newSlide = document.getElementById(`slide${slideNumber}`);
             if (newSlide) {
@@ -2559,6 +2565,10 @@ $homeUrl = '../../index.html';
             }
         }
         function nextSlide() {
+            if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_NEXT_SLIDE === 'function') {
+                window.__EDU_SHELL_NEXT_SLIDE();
+                return;
+            }
             try {
                 if (currentSlide < totalSlides) {
                     showSlide(currentSlide + 1);

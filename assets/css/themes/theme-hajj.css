@@ -1,0 +1,242 @@
+/**
+ * Course Theme: Hajj Readiness Series
+ * Palette: Saudi Emerald Green, Pilgrimage Vibrant Gold, and Deep Teal
+ */
+
+:root {
+    /* Base Light Mode Palette - Rich and Premium */
+    --primary: #047857; /* Emerald-700 */
+    --primary-dark: #064e3b; /* Emerald-900 */
+    --primary-light: #10b981; /* Emerald-500 */
+    --primary-glow: rgba(4, 120, 87, 0.25);
+
+    --secondary: #d97706; /* Amber-600 */
+    --secondary-dark: #92400e; /* Amber-800 */
+    --secondary-light: #f59e0b; /* Amber-500 */
+    --secondary-glow: rgba(217, 119, 6, 0.25);
+
+    --accent: #0f766e; /* Teal-700 */
+    --accent-dark: #134e4a; /* Teal-900 */
+    --accent-light: #14b8a6; /* Teal-500 */
+
+    /* Typography Defaults */
+    --font-family: 'Tajawal', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    
+    /* Backgrounds */
+    --bg-page: radial-gradient(circle at top right, rgba(252, 246, 232, 0.98) 0%, rgba(247, 239, 219, 0.96) 30%, rgba(238, 248, 239, 0.98) 70%, rgba(242, 247, 244, 1) 100%);
+    --bg-card: rgba(255, 255, 255, 0.85); /* Frosty */
+    --bg-card-hover: rgba(255, 255, 255, 0.98);
+    --border-card: rgba(4, 120, 87, 0.15);
+    
+    /* Text */
+    --text-primary: #1f2937;
+    --text-secondary: #4b5563;
+    --text-tertiary: #6b7280;
+
+    /* Theme-specific tones for highlight boxes */
+    --highlight-warning-bg: linear-gradient(135deg, rgba(254, 252, 232, 0.9) 0%, rgba(254, 249, 195, 0.9) 100%);
+    --highlight-warning-border: var(--secondary);
+    --highlight-warning-text: var(--text-primary);
+
+    --highlight-info-bg: linear-gradient(135deg, rgba(240, 253, 250, 0.9) 0%, rgba(204, 251, 241, 0.9) 100%);
+    --highlight-info-border: var(--accent);
+    --highlight-info-text: var(--text-primary);
+
+    --highlight-success-bg: linear-gradient(135deg, rgba(236, 253, 245, 0.9) 0%, rgba(209, 250, 229, 0.9) 100%);
+    --highlight-success-border: var(--primary);
+    --highlight-success-text: var(--text-primary);
+
+    --highlight-danger-bg: linear-gradient(135deg, rgba(254, 242, 242, 0.9) 0%, rgba(254, 226, 226, 0.9) 100%);
+    --highlight-danger-border: #dc2626;
+    --highlight-danger-text: var(--text-primary);
+}
+
+body.course-hajj {
+    background: var(--bg-page);
+    color: var(--text-primary);
+}
+
+/* Base Decorative Pattern */
+body.course-hajj::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+        radial-gradient(circle at 10% 20%, rgba(217, 119, 6, 0.08), transparent 30%),
+        radial-gradient(circle at 90% 10%, rgba(15, 118, 110, 0.06), transparent 30%),
+        radial-gradient(circle at 50% 80%, rgba(4, 120, 87, 0.07), transparent 30%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+body.course-hajj .slide {
+    position: relative;
+    z-index: 1;
+}
+
+/* Premium Container */
+body.course-hajj .container {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(252, 250, 247, 0.95) 100%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 24px 50px -12px rgba(4, 120, 87, 0.15);
+    border-radius: 1.5rem;
+}
+
+/* Header Gradient Override */
+body.course-hajj .header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 40%, var(--secondary-dark) 80%, var(--secondary) 100%);
+    box-shadow: 0 10px 30px var(--primary-glow);
+    position: relative;
+    overflow: hidden;
+}
+
+body.course-hajj .header::after {
+    content: '';
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    right: -50px;
+    bottom: -150px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.15), transparent 70%);
+    pointer-events: none;
+}
+
+body.course-hajj .progress-fill {
+    background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+    box-shadow: 0 0 15px var(--secondary-glow);
+}
+
+/* Glossy Cards */
+body.course-hajj .icon-card,
+body.course-hajj .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 1rem;
+}
+
+body.course-hajj .card:hover,
+body.course-hajj .icon-card:hover {
+    background: var(--bg-card-hover);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(4, 120, 87, 0.1);
+    border-color: rgba(4, 120, 87, 0.3);
+}
+
+/* Dynamic Highlight Boxes base styles */
+body.course-hajj .highlight-box {
+    background: var(--highlight-success-bg);
+    border-left: 4px solid var(--highlight-success-border);
+    color: var(--highlight-success-text);
+    padding: 1.5rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);
+    backdrop-filter: blur(5px);
+}
+
+body.course-hajj .highlight-box.warning {
+    background: var(--highlight-warning-bg);
+    border-color: var(--highlight-warning-border);
+    color: var(--highlight-warning-text);
+}
+
+body.course-hajj .highlight-box.info {
+    background: var(--highlight-info-bg);
+    border-color: var(--highlight-info-border);
+    color: var(--highlight-info-text);
+}
+
+body.course-hajj .highlight-box.danger {
+    background: var(--highlight-danger-bg);
+    border-color: var(--highlight-danger-border);
+    color: var(--highlight-danger-text);
+}
+
+body.course-hajj .highlight-box.success {
+    background: var(--highlight-success-bg);
+    border-color: var(--highlight-success-border);
+    color: var(--highlight-success-text);
+}
+
+/* Quiz option interactions */
+body.course-hajj .quiz-option {
+    border: 1px solid var(--border-card);
+    border-radius: 0.75rem;
+    transition: all 0.2s;
+    background: var(--bg-card);
+}
+
+body.course-hajj .quiz-option:hover:not(.disabled) {
+    transform: translateX(8px);
+    border-color: var(--primary);
+    background: rgba(4, 120, 87, 0.03);
+    box-shadow: 0 4px 12px rgba(4, 120, 87, 0.08);
+}
+
+
+/* ==============================================================
+   DARK MODE FLAWLESS OVERRIDES
+   ============================================================== */
+/* ==============================================================
+   DARK MODE FLAWLESS OVERRIDES
+   ============================================================== */
+body.dark-mode {
+    /* Brighter, more vivid colors for dark mode contrast */
+    --primary: #10b981; /* Emerald-500 */
+    --primary-dark: #047857; /* Emerald-700 */
+    --primary-light: #34d399; /* Emerald-400 */
+    --primary-glow: rgba(16, 185, 129, 0.25);
+
+    --secondary: #fbbf24; /* Amber-400 */
+    --secondary-dark: #b45309; /* Amber-700 */
+    --secondary-light: #fcd34d; /* Amber-300 */
+    --secondary-glow: rgba(251, 191, 36, 0.2);
+
+    --accent: #2dd4bf; /* Teal-400 */
+    --accent-dark: #0f766e; /* Teal-700 */
+    --accent-light: #5eead4; /* Teal-300 */
+
+    /* Deep, beautiful dark backgrounds */
+    --bg-page: radial-gradient(circle at top right, #022c22 0%, #064e3b 40%, #175e53 80%, #022c22 100%);
+    --bg-card: rgba(15, 23, 42, 0.7);
+    --bg-card-hover: rgba(30, 41, 59, 0.85);
+    --border-card: rgba(16, 185, 129, 0.2);
+    
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-tertiary: #94a3b8;
+
+    /* Deep, readable highlight boxes (Crucial fix!) */
+    --highlight-warning-bg: linear-gradient(135deg, rgba(69, 26, 3, 0.6) 0%, rgba(120, 53, 15, 0.4) 100%);
+    --highlight-warning-border: var(--secondary);
+    --highlight-warning-text: #fdf6e3;
+
+    --highlight-info-bg: linear-gradient(135deg, rgba(19, 78, 74, 0.6) 0%, rgba(15, 118, 110, 0.3) 100%);
+    --highlight-info-border: var(--accent);
+    --highlight-info-text: #f0fdfa;
+
+    --highlight-success-bg: linear-gradient(135deg, rgba(6, 78, 59, 0.6) 0%, rgba(4, 120, 87, 0.3) 100%);
+    --highlight-success-border: var(--primary);
+    --highlight-success-text: #ecfdf5;
+
+    --highlight-danger-bg: linear-gradient(135deg, rgba(127, 29, 29, 0.6) 0%, rgba(153, 27, 27, 0.3) 100%);
+    --highlight-danger-border: #ef4444;
+    --highlight-danger-text: #fef2f2;
+}
+
+/* Container Glassmorphism for Dark Mode */
+body.dark-mode.course-hajj .container {
+    background: linear-gradient(180deg, rgba(2, 6, 23, 0.85) 0%, rgba(15, 23, 42, 0.9) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(16, 185, 129, 0.1 inset);
+}
+
+body.dark-mode.course-hajj .header {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, #022c22 40%, #451a03 80%, var(--secondary-dark) 100%);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}

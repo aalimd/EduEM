@@ -1,0 +1,30 @@
+/**
+ * Course Theme: Monitoring
+ * Palette: blue, cyan, teal, and amber for physiologic trend reading and signal clarity
+ */
+
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1e3a8a;
+    --primary-light: #93c5fd;
+    --primary-glow: rgba(37, 99, 235, 0.28);
+
+    --secondary: #0891b2;
+    --secondary-dark: #164e63;
+    --secondary-light: #67e8f9;
+
+    --accent: #0f766e;
+    --accent-dark: #134e4a;
+    --accent-light: #99f6e4;
+
+    --gradient-primary: linear-gradient(135deg, #1e3a8a 0%, #0891b2 45%, #0f766e 100%);
+    --gradient-secondary: linear-gradient(135deg, #0f172a 0%, #1d4ed8 42%, #115e59 100%);
+    --gradient-card: linear-gradient(135deg, rgba(255,255,255,0.98) 0%, rgba(239,246,255,0.98) 44%, rgba(240,253,250,0.98) 100%);
+    --bg-page: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 44%, #ecfdf5 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-page: linear-gradient(135deg, #0f172a 0%, #1e3a8a 42%, #134e4a 100%);
+    }
+}

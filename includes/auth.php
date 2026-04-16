@@ -432,6 +432,144 @@ if (!function_exists('enforceBetaAcknowledgementGate')) {
     }
 }
 
+if (!function_exists('resolveActivationRedirectTarget')) {
+    function resolveActivationRedirectTarget($userId, $requireSubscription = true)
+    {
+        $userId = (int) $userId;
+        if ($userId <= 0) {
+            return '../auth/login.php';
+        }
+
+        try {
+            $db = getDB();
+            if (!$db) {
+                $_SESSION['verification_user_id'] = $userId;
+                if (EnvLoader::isDebug()) {
+                    error_log("resolveActivationRedirectTarget: Database connection failed for user $userId");
+                }
+                return '../auth/verify_email.php';
+            }
+
+            $stmt = $db->prepare("SELECT email_verified, admin_approved, is_active, role FROM users WHERE id = ? LIMIT 1");
+            $stmt->execute([$userId]);
+            $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if (!$user) {
+                $_SESSION['verification_user_id'] = $userId;
+                if (EnvLoader::isDebug()) {
+                    error_log("resolveActivationRedirectTarget: User $userId not found");
+                }
+                return '../auth/verify_email.php';
+            }
+
+            $_SESSION['email_verified'] = (int) ($user['email_verified'] ?? 0);
+            $_SESSION['admin_approved'] = (int) ($user['admin_approved'] ?? 0);
+            $_SESSION['is_active'] = (int) ($user['is_active'] ?? 0);
+            if (!empty($user['role'])) {
+                $_SESSION['role'] = $user['role'];
+            }
+
+            if (!(int) ($user['email_verified'] ?? 0)) {
+                $_SESSION['verification_user_id'] = $userId;
+                unset($_SESSION['pending_admin_approval']);
+                return '../auth/verify_email.php';
+            }
+
+            unset($_SESSION['verification_user_id']);
+
+            if (!(int) ($user['admin_approved'] ?? 0)) {
+                $_SESSION['pending_admin_approval'] = true;
+                return '../auth/pending_approval.php';
+            }
+
+            unset($_SESSION['pending_admin_approval']);
+
+            if (!(int) ($user['is_active'] ?? 0)) {
+                return '../auth/account_deactivated.php';
+            }
+
+            if (!$requireSubscription) {
+                return null;
+            }
+
+            $role = strtolower((string) ($user['role'] ?? ''));
+            if ($role !== 'student') {
+                return null;
+            }
+
+            if (!function_exists('isSubscriptionSystemEnabled')) {
+                $subscriptionFunctions = __DIR__ . '/subscription_functions.php';
+                if (file_exists($subscriptionFunctions)) {
+                    require_once $subscriptionFunctions;
+                }
+            }
+
+            $subscriptionSystemEnabled = function_exists('isSubscriptionSystemEnabled') ? isSubscriptionSystemEnabled() : false;
+            $activationRequired = getSystemSetting('subscription_activation_required', 'false') === 'true';
+            if (!$subscriptionSystemEnabled || !$activationRequired) {
+                return null;
+            }
+
+            $stmt = $db->prepare("SELECT COUNT(*) FROM user_subscriptions WHERE user_id = ? AND status = 'active' AND end_date >= CURDATE()");
+            $stmt->execute([$userId]);
+            $hasActiveSubscription = (int) $stmt->fetchColumn() > 0;
+            $_SESSION['has_active_subscription'] = $hasActiveSubscription ? 1 : 0;
+
+            return $hasActiveSubscription ? null : '../student/subscription.php?error=subscription_required';
+        } catch (Exception $e) {
+            $_SESSION['verification_user_id'] = $userId;
+            if (EnvLoader::isDebug()) {
+                error_log("resolveActivationRedirectTarget: Error for user $userId: " . $e->getMessage());
+            }
+            return '../auth/verify_email.php';
+        }
+    }
+}
+
+if (!function_exists('requireVerifiedActiveAccount')) {
+    function requireVerifiedActiveAccount()
+    {
+        checkMaintenanceMode();
+
+        $isAjax = !empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) == 'xmlhttprequest';
+
+        if (!SessionManager::isLoggedIn()) {
+            if ($isAjax) {
+                header('Content-Type: application/json');
+                http_response_code(401);
+                echo json_encode(['success' => false, 'message' => 'Session expired. Please login again.', 'redirect' => '../auth/login.php']);
+                exit;
+            }
+
+            header('Location: ../auth/login.php');
+            exit;
+        }
+
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && function_exists('requireCSRFToken')) {
+            requireCSRFToken();
+        }
+
+        $redirectTarget = resolveActivationRedirectTarget($_SESSION['user_id'] ?? 0, false);
+        if ($redirectTarget === null) {
+            return;
+        }
+
+        if ($isAjax) {
+            header('Content-Type: application/json');
+            http_response_code(403);
+            echo json_encode([
+                'success' => false,
+                'message' => 'Account verification required.',
+                'redirect' => $redirectTarget
+            ]);
+            exit;
+        }
+
+        header('Location: ' . $redirectTarget);
+        exit;
+    }
+}
+
 function requireLogin()
 {
     // Check maintenance mode first (before login check)
@@ -512,76 +650,10 @@ function requireFullActivation()
         // CRITICAL: If NOT fully activated, ALWAYS redirect to verification
         if (!$isActivated) {
             // Store current URL for redirect after activation
-            $_SESSION['redirect_after_activation'] = $_SERVER['REQUEST_URI'];
+            $_SESSION['redirect_after_activation'] = $_SERVER['REQUEST_URI'] ?? '';
 
-            // Determine redirect target and perform necessary session updates
-            $redirectTarget = '../auth/verify_email.php'; // Default fallback
-            $userId = $_SESSION['user_id'];
-            $db = getDB();
-
-            if ($db) {
-                $stmt = $db->prepare("SELECT email_verified, admin_approved, is_active, role FROM users WHERE id = ?");
-                $stmt->execute([$userId]);
-                $user = $stmt->fetch();
-
-                if ($user) {
-                    if (!$user['email_verified']) {
-                        // Email verification required
-                        $_SESSION['verification_user_id'] = $userId;
-                        if (EnvLoader::isDebug()) {
-                            error_log("requireFullActivation: Redirecting user $userId to email verification");
-                        }
-                        $redirectTarget = '../auth/verify_email.php';
-                    } elseif (!$user['admin_approved']) {
-                        // Admin approval required
-                        $_SESSION['pending_admin_approval'] = true;
-                        if (EnvLoader::isDebug()) {
-                            error_log("requireFullActivation: Redirecting user $userId to pending approval");
-                        }
-                        $redirectTarget = '../auth/pending_approval.php';
-                    } elseif (!$user['is_active']) {
-                        // Account activation required
-                        if (EnvLoader::isDebug()) {
-                            error_log("requireFullActivation: Redirecting user $userId to account deactivated");
-                        }
-                        $redirectTarget = '../auth/account_deactivated.php';
-                    } else {
-                        $role = $user['role'] ?? null;
-                        if ($role === 'student') {
-                            if (!function_exists('isSubscriptionSystemEnabled')) {
-                                $subscriptionFunctions = __DIR__ . '/subscription_functions.php';
-                                if (file_exists($subscriptionFunctions)) {
-                                    require_once $subscriptionFunctions;
-                                }
-                            }
-                            $subscriptionSystemEnabled = function_exists('isSubscriptionSystemEnabled') ? isSubscriptionSystemEnabled() : false;
-                            $activationRequired = getSystemSetting('subscription_activation_required', 'false') === 'true';
-                            if ($subscriptionSystemEnabled && $activationRequired) {
-                                $stmt = $db->prepare("SELECT COUNT(*) FROM user_subscriptions WHERE user_id = ? AND status = 'active' AND end_date >= CURDATE()");
-                                $stmt->execute([$userId]);
-                                $hasActiveSubscription = (int) $stmt->fetchColumn() > 0;
-                                if (!$hasActiveSubscription) {
-                                    $redirectTarget = '../student/subscription.php?error=subscription_required';
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    // User not found - force verification
-                    $_SESSION['verification_user_id'] = $userId;
-                    if (EnvLoader::isDebug()) {
-                        error_log("requireFullActivation: User $userId not found in database - forcing verification");
-                    }
-                    $redirectTarget = '../auth/verify_email.php';
-                }
-            } else {
-                // Database connection failed - force verification
-                $_SESSION['verification_user_id'] = $_SESSION['user_id'];
-                if (EnvLoader::isDebug()) {
-                    error_log("requireFullActivation: Database connection failed - forcing verification for user " . $_SESSION['user_id']);
-                }
-                $redirectTarget = '../auth/verify_email.php';
-            }
+            $userId = $_SESSION['user_id'] ?? 0;
+            $redirectTarget = resolveActivationRedirectTarget($userId, true);
 
             // Perform redirection or JSON response
             if ($isAjax) {
@@ -628,8 +700,9 @@ function requireFullActivation()
 
 // Auto-redirect logged in users from home page to their dashboard
 if (SessionManager::isLoggedIn() && isset($_SESSION['role'])) {
-    $currentScript = basename($_SERVER['PHP_SELF']);
-    $currentDir = dirname($_SERVER['PHP_SELF']);
+    $currentPath = (string) ($_SERVER['PHP_SELF'] ?? ($_SERVER['SCRIPT_NAME'] ?? ''));
+    $currentScript = basename($currentPath);
+    $currentDir = dirname($currentPath !== '' ? $currentPath : '/');
 
     // Only redirect if on home page
     if (($currentScript === 'index.php' || $currentScript === 'index.html') && $currentDir === '/') {

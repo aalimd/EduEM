@@ -1,0 +1,30 @@
+/**
+ * Course Theme: Confusion
+ * Palette: indigo, blue, mint, and soft amber for calm delirium-focused assessment
+ */
+
+:root {
+    --primary: #4f46e5;
+    --primary-dark: #312e81;
+    --primary-light: #a5b4fc;
+    --primary-glow: rgba(79, 70, 229, 0.28);
+
+    --secondary: #0f766e;
+    --secondary-dark: #115e59;
+    --secondary-light: #99f6e4;
+
+    --accent: #d97706;
+    --accent-dark: #92400e;
+    --accent-light: #fdba74;
+
+    --gradient-primary: linear-gradient(135deg, #312e81 0%, #4f46e5 48%, #0f766e 100%);
+    --gradient-secondary: linear-gradient(135deg, #172554 0%, #1d4ed8 42%, #115e59 100%);
+    --gradient-card: linear-gradient(135deg, rgba(255,255,255,0.98) 0%, rgba(238,242,255,0.98) 46%, rgba(240,253,250,0.98) 100%);
+    --bg-page: linear-gradient(135deg, #eef2ff 0%, #dbeafe 46%, #ecfdf5 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-page: linear-gradient(135deg, #172554 0%, #1e1b4b 45%, #0f3f3a 100%);
+    }
+}

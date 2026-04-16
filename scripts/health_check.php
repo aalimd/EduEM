@@ -7,14 +7,47 @@
 require_once __DIR__ . '/../config/env.php';
 require_once __DIR__ . '/../includes/session_manager.php';
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/health_auth.php';
 
 SessionManager::initialize();
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
+header('X-Robots-Tag: noindex, nofollow');
 
 // Restrict access: only admins or requests with a valid token can view health details
-$providedToken = $_SERVER['HTTP_X_HEALTH_TOKEN'] ?? ($_GET['token'] ?? '');
+$tokenCheck = validateHealthRequestToken(
+    EnvLoader::get('HEALTH_PAGE_TOKEN', EnvLoader::get('HEALTH_API_TOKEN', '')),
+    ['HTTP_X_HEALTH_TOKEN', 'HTTP_X_HEALTH_CHECK_TOKEN']
+);
+$providedToken = (string) ($tokenCheck['token'] ?? '');
 $expectedToken = EnvLoader::get('HEALTH_PAGE_TOKEN', EnvLoader::get('HEALTH_API_TOKEN', ''));
-$isTokenValid = !empty($expectedToken) && !empty($providedToken) && hash_equals($expectedToken, $providedToken);
+$isTokenValid = (bool) ($tokenCheck['valid'] ?? false);
 $isAdmin = SessionManager::isLoggedIn() && function_exists('isUserAdmin') && isUserAdmin();
+
+if (!empty($tokenCheck['query_token_supplied'])) {
+    http_response_code(400);
+    echo '<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bad Request</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f8f9fa; margin: 0; padding: 40px; }
+        .card { max-width: 600px; margin: 0 auto; background: #fff; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); padding: 24px; }
+        h1 { color: #b45309; font-size: 24px; margin-bottom: 12px; }
+        p { color: #374151; line-height: 1.5; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Bad Request</h1>
+        <p>Health tokens must be supplied in headers, not the query string.</p>
+    </div>
+</body>
+</html>';
+    exit;
+}
 
 if (!$isAdmin && !$isTokenValid) {
     http_response_code(403);

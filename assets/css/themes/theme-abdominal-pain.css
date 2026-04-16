@@ -1,0 +1,31 @@
+/**
+ * Course Theme: Abdominal Pain
+ * Palette: teal, cyan, and amber for broad triage, imaging, and surgical urgency
+ */
+
+:root {
+    --primary: #0f766e;
+    --primary-dark: #134e4a;
+    --primary-light: #5eead4;
+    --primary-glow: rgba(15, 118, 110, 0.34);
+
+    --secondary: #0891b2;
+    --secondary-dark: #164e63;
+    --secondary-light: #67e8f9;
+
+    --accent: #d97706;
+    --accent-dark: #92400e;
+    --accent-light: #fcd34d;
+
+    --gradient-primary: linear-gradient(135deg, #0f766e 0%, #0891b2 50%, #d97706 100%);
+    --gradient-secondary: linear-gradient(135deg, #111827 0%, #134e4a 42%, #164e63 100%);
+    --gradient-card: linear-gradient(135deg, rgba(255, 255, 255, 0.97) 0%, rgba(236, 254, 255, 0.97) 45%, rgba(255, 247, 237, 0.97) 100%);
+
+    --bg-page: linear-gradient(135deg, #ecfeff 0%, #f0fdfa 50%, #fff7ed 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-page: linear-gradient(135deg, #111827 0%, #134e4a 42%, #164e63 100%);
+    }
+}

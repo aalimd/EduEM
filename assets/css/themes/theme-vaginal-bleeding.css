@@ -1,0 +1,31 @@
+/**
+ * Course Theme: Vaginal Bleeding
+ * Palette: crimson, rose, and indigo for hemorrhage-first triage and pregnancy-aware care
+ */
+
+:root {
+    --primary: #be123c;
+    --primary-dark: #881337;
+    --primary-light: #fda4af;
+    --primary-glow: rgba(190, 18, 60, 0.34);
+
+    --secondary: #7c3aed;
+    --secondary-dark: #5b21b6;
+    --secondary-light: #c4b5fd;
+
+    --accent: #0f766e;
+    --accent-dark: #134e4a;
+    --accent-light: #5eead4;
+
+    --gradient-primary: linear-gradient(135deg, #be123c 0%, #7c3aed 52%, #0f766e 100%);
+    --gradient-secondary: linear-gradient(135deg, #111827 0%, #881337 42%, #5b21b6 100%);
+    --gradient-card: linear-gradient(135deg, rgba(255, 255, 255, 0.97) 0%, rgba(255, 241, 242, 0.97) 45%, rgba(238, 242, 255, 0.97) 100%);
+
+    --bg-page: linear-gradient(135deg, #fff1f2 0%, #fdf2f8 48%, #eef2ff 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-page: linear-gradient(135deg, #111827 0%, #881337 42%, #5b21b6 100%);
+    }
+}

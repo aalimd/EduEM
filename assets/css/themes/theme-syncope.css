@@ -1,0 +1,31 @@
+/**
+ * Course Theme: Syncope
+ * Palette: cool blue, teal, and violet for triage clarity
+ */
+
+:root {
+    --primary: #0f766e;
+    --primary-dark: #134e4a;
+    --primary-light: #2dd4bf;
+    --primary-glow: rgba(15, 118, 110, 0.34);
+
+    --secondary: #2563eb;
+    --secondary-dark: #1d4ed8;
+    --secondary-light: #60a5fa;
+
+    --accent: #7c3aed;
+    --accent-dark: #5b21b6;
+    --accent-light: #c4b5fd;
+
+    --gradient-primary: linear-gradient(135deg, #0f766e 0%, #2563eb 52%, #7c3aed 100%);
+    --gradient-secondary: linear-gradient(135deg, #0f172a 0%, #164e63 48%, #312e81 100%);
+    --gradient-card: linear-gradient(135deg, rgba(255, 255, 255, 0.97) 0%, rgba(240, 253, 250, 0.97) 50%, rgba(239, 246, 255, 0.97) 100%);
+
+    --bg-page: linear-gradient(135deg, #ecfeff 0%, #eff6ff 48%, #f5f3ff 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-page: linear-gradient(135deg, #0f172a 0%, #0f4c5c 46%, #2e1065 100%);
+    }
+}

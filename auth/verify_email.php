@@ -10,6 +10,7 @@ $files_to_include = [
     __DIR__ . '/../includes/hostinger_compatibility.php',
     __DIR__ . '/../includes/session_manager.php',
     __DIR__ . '/../includes/csrf.php',
+    __DIR__ . '/../includes/security.php',
     __DIR__ . '/../config/db.php',
     __DIR__ . '/../includes/subscription_functions.php',
     __DIR__ . '/../includes/email_functions.php'
@@ -29,7 +30,6 @@ foreach ($files_to_include as $file) {
 
 // Initialize session manager EARLY to prevent undefined $_SESSION warnings
 SessionManager::initialize();
-error_log("DEBUG: Session initialized. Session ID: " . session_id());
 
 // Log all session data for debugging AFTER session is initialized
 // error_log("[VERIFY_EMAIL] Session data at start: " . print_r($_SESSION, true));
@@ -77,6 +77,133 @@ if (!function_exists('buildVerificationLifecycleMessage')) {
     }
 }
 
+if (!function_exists('logVerifyEmailDebug')) {
+    function logVerifyEmailDebug($message)
+    {
+        if (class_exists('EnvLoader') && EnvLoader::isDebug()) {
+            error_log('[VERIFY_EMAIL] ' . $message);
+        }
+    }
+}
+
+if (!function_exists('buildStoredVerificationCodeValue')) {
+    function buildStoredVerificationCodeValue($verificationCode)
+    {
+        return 'hash:' . password_hash((string) $verificationCode, PASSWORD_DEFAULT);
+    }
+}
+
+if (!function_exists('storedVerificationCodeMatches')) {
+    function storedVerificationCodeMatches($storedCode, $submittedCode)
+    {
+        $storedCode = trim((string) $storedCode);
+        $submittedCode = trim((string) $submittedCode);
+
+        if ($storedCode === '' || $submittedCode === '') {
+            return false;
+        }
+
+        if (strncmp($storedCode, 'hash:', 5) === 0) {
+            $hash = substr($storedCode, 5);
+            return $hash !== '' && password_verify($submittedCode, $hash);
+        }
+
+        return hash_equals($storedCode, $submittedCode);
+    }
+}
+
+if (!function_exists('getEmailVerificationRateLimitConfig')) {
+    function getEmailVerificationRateLimitConfig($pendingMode, $pendingRegistrationId, $userId)
+    {
+        $scope = $pendingMode
+            ? 'pending_' . (int) $pendingRegistrationId
+            : 'user_' . (int) $userId;
+        $clientIp = function_exists('getClientIP')
+            ? getClientIP()
+            : (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+        $clientFingerprint = hash('sha256', $scope . '|' . $clientIp);
+
+        return [
+            'scope_key' => 'verify_email_scope_' . $scope,
+            'source_key' => 'verify_email_source_' . $clientFingerprint,
+            'scope_limit' => 5,
+            'source_limit' => 10,
+            'window' => 900,
+        ];
+    }
+}
+
+if (!function_exists('consumeEmailVerificationAttempt')) {
+    function consumeEmailVerificationAttempt($pendingMode, $pendingRegistrationId, $userId)
+    {
+        $config = getEmailVerificationRateLimitConfig($pendingMode, $pendingRegistrationId, $userId);
+        $retryAfterMinutes = (int) ceil($config['window'] / 60);
+
+        if (!function_exists('checkRateLimit')) {
+            return [
+                'allowed' => true,
+                'remaining_attempts' => null,
+                'retry_after_minutes' => $retryAfterMinutes,
+            ];
+        }
+
+        if (!checkRateLimit($config['scope_key'], $config['scope_limit'], $config['window'])) {
+            return [
+                'allowed' => false,
+                'remaining_attempts' => 0,
+                'retry_after_minutes' => $retryAfterMinutes,
+            ];
+        }
+
+        if (!checkRateLimit($config['source_key'], $config['source_limit'], $config['window'])) {
+            return [
+                'allowed' => false,
+                'remaining_attempts' => 0,
+                'retry_after_minutes' => $retryAfterMinutes,
+            ];
+        }
+
+        $remainingAttempts = function_exists('getRateLimitRemaining')
+            ? getRateLimitRemaining($config['scope_key'], $config['scope_limit'], $config['window'])
+            : null;
+
+        return [
+            'allowed' => true,
+            'remaining_attempts' => $remainingAttempts,
+            'retry_after_minutes' => $retryAfterMinutes,
+        ];
+    }
+}
+
+if (!function_exists('resetEmailVerificationAttemptLimits')) {
+    function resetEmailVerificationAttemptLimits($pendingMode, $pendingRegistrationId, $userId)
+    {
+        if (!function_exists('resetRateLimit')) {
+            return;
+        }
+
+        $config = getEmailVerificationRateLimitConfig($pendingMode, $pendingRegistrationId, $userId);
+        resetRateLimit($config['scope_key']);
+        resetRateLimit($config['source_key']);
+    }
+}
+
+if (!function_exists('buildInvalidVerificationCodeMessage')) {
+    function buildInvalidVerificationCodeMessage($remainingAttempts)
+    {
+        if ($remainingAttempts === null) {
+            return 'Invalid verification code. Please try again.';
+        }
+
+        if ($remainingAttempts <= 0) {
+            return 'Too many verification attempts. Please request a new code or wait 15 minutes before trying again.';
+        }
+
+        $attemptLabel = $remainingAttempts === 1 ? 'attempt' : 'attempts';
+        return 'Invalid verification code. ' . $remainingAttempts . ' ' . $attemptLabel . ' remaining before temporary lockout.';
+    }
+}
+
 // Reset resend flag on non-resend requests.
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || (($_POST['action'] ?? '') !== 'resend_verification_code')) {
     unset($_SESSION['resend_requested']);
@@ -104,20 +231,19 @@ try {
 if (!$pendingMode) {
     if (isset($_SESSION['verification_user_id']) && !empty($_SESSION['verification_user_id'])) {
         $userId = (int) $_SESSION['verification_user_id'];
-        error_log("DEBUG: Using verification_user_id from session: $userId");
+        logVerifyEmailDebug('Using verification user from dedicated session context.');
     } elseif (SessionManager::isLoggedIn()) {
         $userId = (int) $_SESSION['user_id'];
-        error_log("DEBUG: Using user_id from session: $userId");
+        logVerifyEmailDebug('Using currently authenticated session for verification.');
         $_SESSION['verification_user_id'] = $userId;
     } else {
-        error_log("DEBUG: No valid session found");
+        logVerifyEmailDebug('No valid verification session was found.');
         header('Location: login.php');
         exit;
     }
 
-    error_log("DEBUG: Validating user ID: $userId");
     if (!is_numeric($userId) || $userId <= 0) {
-        error_log("DEBUG: Invalid user ID, redirecting to login");
+        logVerifyEmailDebug('Invalid verification user identifier encountered.');
         header('Location: login.php');
         exit;
     }
@@ -177,10 +303,10 @@ try {
 }
 
 if (!$db) {
-    error_log("DEBUG: Database connection failed");
+    logVerifyEmailDebug('Database connection failed during verification flow.');
     $error = 'Database connection unavailable. Please try again later.';
 } else {
-    error_log("DEBUG: Database connection successful");
+    logVerifyEmailDebug('Database connection established for verification flow.');
 }
 
 // Check if user exists in database (only if DB connection is available)
@@ -198,7 +324,6 @@ if ($db) {
                 $showVerificationForm = false;
             }
         } else {
-            error_log("DEBUG: Checking if user $userId exists in database");
             $userCheckStmt = $db->prepare("SELECT id, username, email_verified, admin_approved, is_active, subscription_status FROM users WHERE id = ?");
             $userCheckStmt->execute([$userId]);
             $userExists = $userCheckStmt->fetch();
@@ -263,15 +388,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $showVerificationForm && empty($erro
                 if ($user) {
                     $verificationCode = str_pad(random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
                     $expiryTime = date('Y-m-d H:i:s', strtotime('+24 hours'));
+                    $storedVerificationValue = buildStoredVerificationCodeValue($verificationCode);
 
                     $deleteStmt = $db->prepare("DELETE FROM user_activation_logs WHERE user_id = ? AND action = 'email_sent'");
                     $deleteStmt->execute([$userId]);
 
-                    $deleteStmt2 = $db->prepare("DELETE FROM user_activation_logs WHERE user_id = ? AND notes REGEXP '^[0-9]{6}\\|'");
+                    $deleteStmt2 = $db->prepare("DELETE FROM user_activation_logs WHERE user_id = ? AND notes REGEXP '^(hash:[^|]+|[0-9]{6})\\|'");
                     $deleteStmt2->execute([$userId]);
 
                     $insertStmt = $db->prepare("INSERT INTO user_activation_logs (user_id, action, notes, created_at) VALUES (?, 'email_sent', ?, NOW())");
-                    if ($insertStmt->execute([$userId, $verificationCode . '|' . $expiryTime])) {
+                    if ($insertStmt->execute([$userId, $storedVerificationValue . '|' . $expiryTime])) {
+                        resetEmailVerificationAttemptLimits(false, null, $userId);
                         if (function_exists('sendEmail')) {
                             $emailSent = sendEmail(
                                 $user['email'],
@@ -341,11 +468,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $showVerificationForm && (($_POST['
         } elseif (!preg_match('/^[0-9]{6}$/', $verificationCode)) {
             $error = 'Verification code must be exactly 6 digits';
         } else {
-            if ($pendingMode) {
+            $attemptState = consumeEmailVerificationAttempt($pendingMode, $pendingRegistrationId, $userId);
+            if (!($attemptState['allowed'] ?? true)) {
+                $error = 'Too many verification attempts. Please request a new code or wait '
+                    . (int) ($attemptState['retry_after_minutes'] ?? 15)
+                    . ' minutes before trying again.';
+            } elseif ($pendingMode) {
                 if (!$pendingRegistration) {
                     $error = 'Pending registration not found. Please register again.';
-                } elseif (trim((string) $pendingRegistration['verification_code']) !== $verificationCode) {
-                    $error = 'Invalid verification code.';
+                } elseif (!hash_equals(trim((string) $pendingRegistration['verification_code']), $verificationCode)) {
+                    $error = buildInvalidVerificationCodeMessage($attemptState['remaining_attempts'] ?? null);
                 } elseif (strtotime($pendingRegistration['verification_expires_at']) < time()) {
                     $error = 'Verification code expired. Please register again.';
                 } else {
@@ -463,6 +595,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $showVerificationForm && (($_POST['
                                 'currency' => $promotionRedemption ? (string) ($promotionRedemption['currency'] ?? ($planRow['currency'] ?? 'SAR')) : ($planRow['currency'] ?? 'SAR')
                             ];
                             $db->commit();
+                            resetEmailVerificationAttemptLimits(true, $pendingRegistrationId, null);
                             unset($_SESSION['pending_registration_id']);
                             header('Location: payment.php?plan=' . $planId . '&user=' . $newUserId);
                             exit;
@@ -486,6 +619,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $showVerificationForm && (($_POST['
                         }
 
                         $db->commit();
+                        resetEmailVerificationAttemptLimits(true, $pendingRegistrationId, null);
                         unset($_SESSION['pending_registration_id']);
                         $_SESSION['login_message'] = buildVerificationLifecycleMessage(
                             $adminApprovalRequired,
@@ -507,43 +641,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $showVerificationForm && (($_POST['
             } else {
                 try {
                     // Get the latest verification code for the user
-                    error_log("[VERIFY_EMAIL] Looking for verification code for user ID: $userId");
-
                     // First try to find records with the correct action
                     $stmt = $db->prepare("SELECT notes FROM user_activation_logs WHERE user_id = ? AND action = 'email_sent' ORDER BY created_at DESC LIMIT 1");
-                    error_log("[VERIFY_EMAIL] Executing primary query with user ID: $userId");
                     $stmt->execute([$userId]);
                     $result = $stmt->fetch();
 
                     // If no records found with action, try to find any records with notes that look like verification codes
                     if (!$result) {
-                        error_log("[VERIFY_EMAIL] No records found with action, trying fallback query");
                         // Get all records for this user and check which ones have the right format
                         $stmt = $db->prepare("SELECT notes, created_at FROM user_activation_logs WHERE user_id = ? ORDER BY created_at DESC");
                         $stmt->execute([$userId]);
                         $allRecords = $stmt->fetchAll();
 
-                        error_log("[VERIFY_EMAIL] Checking " . count($allRecords) . " records for user $userId");
                         foreach ($allRecords as $record) {
-                            // error_log("[VERIFY_EMAIL] Checking record: " . print_r($record, true));
-                            // Check if notes contain a 6-digit code followed by a pipe
-                            if (preg_match('/^\d{6}\|/', $record['notes'])) {
+                            if (preg_match('/^(?:hash:[^|]+|[0-9]{6})\|/', (string) $record['notes'])) {
                                 $result = $record;
-                                // error_log("[VERIFY_EMAIL] Found valid verification code record: " . print_r($result, true));
                                 break;
-                            } else {
-                                error_log("[VERIFY_EMAIL] Record does not match pattern. Notes: " . $record['notes']);
                             }
                         }
                     }
-
-                    // error_log("[VERIFY_EMAIL] Final query result: " . print_r($result, true));
 
                     if (!$result) {
                         $error = 'No active verification code was found. Please use Resend Code to request a new one.';
                     } else {
                         // Extract verification code and expiry time from notes
-                        $notesData = explode('|', $result['notes']);
+                        $notesData = explode('|', (string) $result['notes'], 2);
                         if (count($notesData) < 2) {
                             $error = 'Invalid verification data. Please request a new code.';
                         } else {
@@ -554,27 +676,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $showVerificationForm && (($_POST['
                             if (strtotime($expiryTime) < time()) {
                                 $error = 'Verification code has expired. Please request a new code.';
                             } else {
-                                // Check if the code matches (ensure both are strings)
-                                // FIXED: Use direct comparison with trimming for better reliability
-                                // Additional debugging to see exact values
-                                error_log("DEBUG: Comparing codes. Stored: '$storedCode' (length: " . strlen($storedCode) . "), Entered: '$verificationCode' (length: " . strlen($verificationCode) . ")");
-
-                                // Convert both to strings and trim whitespace
-                                $cleanStoredCode = trim((string) $storedCode);
-                                $cleanEnteredCode = trim((string) $verificationCode);
-
-                                error_log("DEBUG: After cleaning. Stored: '$cleanStoredCode' (length: " . strlen($cleanStoredCode) . "), Entered: '$cleanEnteredCode' (length: " . strlen($cleanEnteredCode) . ")");
-
-                                // Additional check - convert both to integers for numeric comparison
-                                $numericStoredCode = (int) $cleanStoredCode;
-                                $numericEnteredCode = (int) $cleanEnteredCode;
-
-                                error_log("DEBUG: Numeric comparison. Stored: '$numericStoredCode', Entered: '$numericEnteredCode'");
-
-                                // Check if codes match either as strings or as numbers
-                                if ($cleanStoredCode !== $cleanEnteredCode && $numericStoredCode !== $numericEnteredCode) {
-                                    error_log("Verification code mismatch. Stored: '$cleanStoredCode', Entered: '$cleanEnteredCode'");
-                                    $error = 'Invalid verification code. Please try again.';
+                                if (!storedVerificationCodeMatches($storedCode, $verificationCode)) {
+                                    $error = buildInvalidVerificationCodeMessage($attemptState['remaining_attempts'] ?? null);
                                 } else {
                                     // Mark email as verified
                                     $stmt = $db->prepare("UPDATE users SET email_verified = 1 WHERE id = ?");
@@ -613,6 +716,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $showVerificationForm && (($_POST['
                                         // Clear verification session to prevent reuse
                                         unset($_SESSION['verification_user_id']);
                                         unset($_SESSION['verification_form_submitted']);
+                                        resetEmailVerificationAttemptLimits(false, null, $userId);
 
                                         // Ensure session data is saved before redirect
                                         session_write_close();
@@ -660,6 +764,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? '') === 'rese
             $expiryTime = date('Y-m-d H:i:s', strtotime('+24 hours'));
             $stmt = $db->prepare("UPDATE pending_registrations SET verification_code = ?, verification_expires_at = ? WHERE id = ?");
             $stmt->execute([$verificationCode, $expiryTime, (int) $pendingRegistrationId]);
+            resetEmailVerificationAttemptLimits(true, $pendingRegistrationId, null);
 
             if (function_exists('getPromotionRedemptionByPendingRegistration')) {
                 $promotionRedemption = getPromotionRedemptionByPendingRegistration($db, (int) $pendingRegistrationId);
@@ -720,23 +825,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? '') === 'rese
                     // Generate new verification code
                     $verificationCode = str_pad(random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
                     $expiryTime = date('Y-m-d H:i:s', strtotime('+24 hours'));
+                    $storedVerificationValue = buildStoredVerificationCodeValue($verificationCode);
 
                     // Delete any existing email verification records for this user
-                    error_log("[VERIFY_EMAIL] Deleting existing verification records for user $userId");
                     $deleteStmt = $db->prepare("DELETE FROM user_activation_logs WHERE user_id = ? AND action = 'email_sent'");
                     $deleteStmt->execute([$userId]);
-                    error_log("[VERIFY_EMAIL] Deleted " . $deleteStmt->rowCount() . " records with action");
 
                     // Also delete any records that look like verification codes (fallback for records without action)
-                    $deleteStmt2 = $db->prepare("DELETE FROM user_activation_logs WHERE user_id = ? AND notes REGEXP '^[0-9]{6}\\|'");
+                    $deleteStmt2 = $db->prepare("DELETE FROM user_activation_logs WHERE user_id = ? AND notes REGEXP '^(hash:[^|]+|[0-9]{6})\\|'");
                     $deleteStmt2->execute([$userId]);
-                    error_log("[VERIFY_EMAIL] Deleted " . $deleteStmt2->rowCount() . " records with verification code pattern");
 
                     // Store verification code in database
-                    error_log("[VERIFY_EMAIL] Storing verification code for user ID: $userId, Code: $verificationCode, Expiry: $expiryTime");
                     $stmt = $db->prepare("INSERT INTO user_activation_logs (user_id, action, notes, created_at) VALUES (?, 'email_sent', ?, NOW())");
-                    if ($stmt->execute([$userId, $verificationCode . '|' . $expiryTime])) {
-                        error_log("[VERIFY_EMAIL] Verification code stored successfully for user $userId");
+                    if ($stmt->execute([$userId, $storedVerificationValue . '|' . $expiryTime])) {
+                        resetEmailVerificationAttemptLimits(false, null, $userId);
                         // Send email with verification code
                         if (function_exists('sendEmail')) {
                             $emailSent = sendEmail(

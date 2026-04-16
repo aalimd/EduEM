@@ -1,0 +1,31 @@
+/**
+ * Course Theme: Nausea & Vomiting
+ * Palette: cobalt, teal, and amber for triage clarity and hydration-focused care
+ */
+
+:root {
+    --primary: #0f766e;
+    --primary-dark: #134e4a;
+    --primary-light: #67e8f9;
+    --primary-glow: rgba(15, 118, 110, 0.34);
+
+    --secondary: #1d4ed8;
+    --secondary-dark: #1e3a8a;
+    --secondary-light: #93c5fd;
+
+    --accent: #d97706;
+    --accent-dark: #9a3412;
+    --accent-light: #fcd34d;
+
+    --gradient-primary: linear-gradient(135deg, #0f766e 0%, #1d4ed8 50%, #d97706 100%);
+    --gradient-secondary: linear-gradient(135deg, #0f172a 0%, #134e4a 42%, #1e3a8a 100%);
+    --gradient-card: linear-gradient(135deg, rgba(255, 255, 255, 0.97) 0%, rgba(236, 254, 255, 0.97) 46%, rgba(255, 247, 237, 0.97) 100%);
+
+    --bg-page: linear-gradient(135deg, #ecfeff 0%, #eff6ff 50%, #fff7ed 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-page: linear-gradient(135deg, #0f172a 0%, #134e4a 42%, #1e3a8a 100%);
+    }
+}

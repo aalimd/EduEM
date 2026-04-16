@@ -1,0 +1,31 @@
+/**
+ * Course Theme: Jaundice
+ * Palette: gold, forest, and slate for hepatic, biliary, and severity-focused triage
+ */
+
+:root {
+    --primary: #b45309;
+    --primary-dark: #92400e;
+    --primary-light: #fcd34d;
+    --primary-glow: rgba(180, 83, 9, 0.34);
+
+    --secondary: #166534;
+    --secondary-dark: #14532d;
+    --secondary-light: #86efac;
+
+    --accent: #334155;
+    --accent-dark: #0f172a;
+    --accent-light: #cbd5e1;
+
+    --gradient-primary: linear-gradient(135deg, #b45309 0%, #166534 48%, #334155 100%);
+    --gradient-secondary: linear-gradient(135deg, #0f172a 0%, #92400e 42%, #14532d 100%);
+    --gradient-card: linear-gradient(135deg, rgba(255, 255, 255, 0.97) 0%, rgba(255, 251, 235, 0.97) 46%, rgba(240, 253, 244, 0.97) 100%);
+
+    --bg-page: linear-gradient(135deg, #fffbeb 0%, #f8fafc 50%, #f0fdf4 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-page: linear-gradient(135deg, #0f172a 0%, #92400e 42%, #14532d 100%);
+    }
+}

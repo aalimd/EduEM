@@ -1,6 +1,7 @@
 <?php
 // Protect this course content
-require_once '../../includes/course_auth.php';
+require_once __DIR__ . '/../../includes/course_auth.php';
+require_once __DIR__ . '/../../includes/course_bookmarks.php';
 
 // Set the content type to HTML
 header('Content-Type: text/html; charset=utf-8');
@@ -24,6 +25,28 @@ $courseSubtitle = 'Clinical Assessment & Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
 $courseYear = '2026';
+$totalSlides = 26;
+$estimatedMinutes = 24;
+$backToCoursesUrl = rtrim(getBasePath(), '/') . '/student/courses.php';
+$bookmarkConfig = [
+    'enabled' => false,
+    'toggleUrl' => '../../api/toggle_slide_bookmark.php',
+    'listUrl' => '../../api/list_slide_bookmarks.php',
+    'initialSlideIds' => [],
+];
+
+try {
+    $currentUser = class_exists('SessionManager') ? SessionManager::getCurrentUser() : null;
+    if ($currentUser && strtolower((string) ($currentUser['role'] ?? '')) === 'student') {
+        $db = function_exists('getDB') ? getDB() : null;
+        if ($db instanceof PDO && courseBookmarksTableExists($db) && $courseId > 0) {
+            $bookmarkConfig['enabled'] = true;
+            $bookmarkConfig['initialSlideIds'] = getCourseBookmarkIdsForCourse($db, (int) $currentUser['id'], $courseId);
+        }
+    }
+} catch (Exception $e) {
+    error_log('BrainResuscitation bookmark init failed: ' . $e->getMessage());
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -33,21 +56,28 @@ $courseYear = '2026';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token"
         content="<?php echo isset($_SESSION['csrf_token']) ? htmlspecialchars($_SESSION['csrf_token']) : ''; ?>">
+    <meta name="course-id" content="<?php echo (int) $courseId; ?>">
+    <meta name="course-author" content="<?php echo htmlspecialchars($authorName, ENT_QUOTES); ?>">
+    <meta name="course-year" content="<?php echo htmlspecialchars($courseYear, ENT_QUOTES); ?>">
+    <meta name="course-estimated-minutes" content="<?php echo (int) $estimatedMinutes; ?>">
+    <meta name="course-total-slides" content="<?php echo (int) $totalSlides; ?>">
     <title><?php echo htmlspecialchars($courseTitle); ?></title>
     <!-- Font Awesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Using local production-ready Tailwind CSS -->
     <link rel="stylesheet" href="../../css/tailwind.min.css">
+    <link rel="stylesheet" href="../../assets/css/course-variables.css">
+    <link rel="stylesheet" href="../../assets/css/course-shell-ui.css?v=5">
+    <script nonce="<?php echo $cspNonce; ?>">
+        window.DISABLE_FLOATING_BUTTONS = true;
+        window.COURSE_ID = <?php echo (int) $courseId; ?>;
+        window.EDU_SHELL_COURSE = true;
+        window.EDU_SHELL_BOOKMARKS = <?php echo json_encode($bookmarkConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES); ?>;
+    </script>
     <script nonce="<?php echo $cspNonce; ?>" src="../../assets/script.js?v=2.4"></script>
+    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/js/course_shell.js?v=5"></script>
     <style>
-        body {
-            font-family: Inter, sans-serif;
-            margin: 0;
-            padding: 0;
-            background: #f8fafc;
-        }
-
         .progress-bar {
             height: 4px;
             background: #e5e7eb;
@@ -60,7 +90,7 @@ $courseYear = '2026';
 
         .progress-fill {
             height: 100%;
-            background: #8b5cf6;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
             width: 0%;
             transition: width 0.3s;
         }
@@ -186,21 +216,32 @@ $courseYear = '2026';
         }
 
         :root {
-            --primary: #8b5cf6;
-            --secondary: #7c3aed;
+            --primary: #4338ca;
+            --primary-dark: #312e81;
+            --primary-light: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.36);
+            --secondary: #0891b2;
+            --secondary-dark: #0e7490;
             --success: #22c55e;
             --warning: #f59e0b;
             --info: #06b6d4;
             --light: #fefefe;
             --dark: #0f172a;
-            --accent: #a78bfa;
+            --accent: #ec4899;
             --course-id:
-                <?php echo (int) ($course_id ?? 0); ?>
+                <?php echo (int) $courseId; ?>
             ;
         }
 
         /* Dark Mode Colors */
         .dark-mode {
+            --primary: #818cf8;
+            --primary-dark: #c7d2fe;
+            --primary-light: #4338ca;
+            --primary-glow: rgba(129, 140, 248, 0.28);
+            --secondary: #38bdf8;
+            --secondary-dark: #7dd3fc;
+            --accent: #f472b6;
             --light: #1e293b;
             --dark: #f8fafc;
         }
@@ -215,7 +256,7 @@ $courseYear = '2026';
         }
 
         .dark-mode .header {
-            background: linear-gradient(135deg, #0f172a, #8b5cf6);
+            background: linear-gradient(135deg, #111827 0%, #312e81 52%, #0e7490 100%);
         }
 
         .dark-mode h1,
@@ -914,6 +955,40 @@ $courseYear = '2026';
             color: var(--text-main);
         }
 
+        body {
+            font-family: Inter, sans-serif;
+            margin: 0;
+            padding: 0;
+            background:
+                radial-gradient(circle at top left, rgba(99, 102, 241, 0.14), transparent 30%),
+                radial-gradient(circle at top right, rgba(14, 165, 233, 0.12), transparent 28%),
+                #f8fafc;
+        }
+
+        body[data-course-shell] {
+            background:
+                radial-gradient(circle at top left, rgba(99, 102, 241, 0.14), transparent 30%),
+                radial-gradient(circle at top right, rgba(14, 165, 233, 0.12), transparent 28%),
+                linear-gradient(180deg, #eef2ff 0%, #f8fafc 56%, #ecfeff 100%);
+        }
+
+        body[data-course-shell].dark-mode {
+            background:
+                radial-gradient(circle at top left, rgba(129, 140, 248, 0.14), transparent 32%),
+                radial-gradient(circle at top right, rgba(56, 189, 248, 0.12), transparent 30%),
+                linear-gradient(180deg, #0f172a 0%, #111827 50%, #0b1120 100%);
+        }
+
+        body[data-course-shell] .course-shell-drawer__title,
+        body[data-course-shell] .course-shell-topbar__title {
+            color: var(--primary-dark);
+        }
+
+        body[data-course-shell] .course-shell-chip i,
+        body[data-course-shell] .course-shell-drawer__item-kind {
+            color: var(--secondary);
+        }
+
 </style>
     <link rel="stylesheet" href="../../css/style.css">
     <link rel="stylesheet" href="../../css/course_style.css">
@@ -921,13 +996,91 @@ $courseYear = '2026';
     <script nonce="<?php echo $cspNonce; ?>" src="../../assets/course_event_runtime.js?v=2" defer></script>
 </head>
 
-<body data-on-contextmenu="return false;">
+<body data-on-contextmenu="return false;" data-course-shell="1">
     <script nonce="<?php echo $cspNonce; ?>">
         const CURRENT_COURSE_ID = <?php echo $courseId; ?>;
     </script>
-    <div class="progress-bar">
-        <div class="progress-fill"></div>
-    </div>
+    <div class="course-shell-app" data-course-shell-app data-total-slides="<?php echo (int) $totalSlides; ?>">
+        <aside class="course-shell-drawer" id="course-shell-drawer" aria-label="Course map" aria-hidden="true">
+            <div class="course-shell-drawer__header">
+                <p class="course-shell-drawer__eyebrow">Course Map</p>
+                <h2 class="course-shell-drawer__title"><?php echo htmlspecialchars($courseTitle); ?></h2>
+                <p class="course-shell-drawer__subtitle"><?php echo htmlspecialchars($courseSubtitle); ?></p>
+                <div class="course-shell-drawer__meta">
+                    <span class="course-shell-chip" data-shell-meta="time">
+                        <i class="far fa-clock"></i>
+                        <span>Estimated <?php echo (int) $estimatedMinutes; ?> min</span>
+                    </span>
+                    <span class="course-shell-chip course-shell-chip--accent" data-shell-meta="progress">
+                        <i class="fas fa-route"></i>
+                        <span><?php echo (int) $totalSlides; ?> stops</span>
+                    </span>
+                </div>
+            </div>
+            <nav class="course-shell-drawer__nav" id="course-shell-drawer-nav" aria-label="Course sections"></nav>
+        </aside>
+
+        <button type="button" class="course-shell-backdrop" id="course-shell-backdrop" aria-hidden="true" hidden tabindex="-1"></button>
+
+        <div class="course-shell-main">
+            <header class="course-shell-topbar" id="course-shell-topbar">
+                <div class="course-shell-topbar__cluster">
+                    <button
+                        type="button"
+                        class="course-shell-icon-btn"
+                        id="course-shell-drawer-toggle"
+                        aria-label="Open course map"
+                        aria-controls="course-shell-drawer"
+                        aria-expanded="false"
+                    >
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <a href="<?php echo htmlspecialchars($backToCoursesUrl, ENT_QUOTES); ?>" class="course-shell-back-link">
+                        <i class="fas fa-arrow-left"></i>
+                        <span>Back to Courses</span>
+                    </a>
+                </div>
+
+                <div class="course-shell-topbar__center">
+                    <p class="course-shell-topbar__eyebrow">Edu EM Learning</p>
+                    <h1 class="course-shell-topbar__title"><?php echo htmlspecialchars($courseTitle); ?></h1>
+                    <p class="course-shell-topbar__section" id="course-shell-current-label" aria-live="polite" aria-atomic="true">Start Here</p>
+                </div>
+
+                <div class="course-shell-topbar__cluster course-shell-topbar__cluster--meta">
+                    <span class="course-shell-chip" data-shell-meta="time">
+                        <i class="far fa-clock"></i>
+                        <span id="course-shell-time-label">Estimated <?php echo (int) $estimatedMinutes; ?> min</span>
+                    </span>
+                    <span class="course-shell-chip course-shell-chip--accent" data-shell-meta="progress">
+                        <i class="fas fa-signal"></i>
+                        <span id="course-shell-progress-label">1 / <?php echo (int) $totalSlides; ?></span>
+                    </span>
+                    <?php if ($bookmarkConfig['enabled']): ?>
+                        <button
+                            type="button"
+                            class="course-shell-bookmark-btn"
+                            id="course-shell-bookmark-toggle"
+                            aria-pressed="false"
+                            aria-label="Save current slide"
+                        >
+                            <i class="far fa-bookmark"></i>
+                            <span>Save Slide</span>
+                        </button>
+                    <?php endif; ?>
+                    <button type="button" class="course-shell-focus-btn" id="course-shell-focus-toggle" aria-pressed="false">
+                        <i class="fas fa-expand"></i>
+                        <span>Focus</span>
+                    </button>
+                </div>
+            </header>
+
+            <p class="course-shell-sr-only" id="course-shell-announcer" aria-live="polite" aria-atomic="true"></p>
+
+            <main class="course-shell-stage" id="course-shell-stage">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
 
     <!-- Slide 1: Title Slide -->
     <div class="slide active" id="slide1">
@@ -1199,7 +1352,7 @@ $courseYear = '2026';
                         <h3 class="font-bold text-xl mb-3 text-green-800"><i class="fas fa-heart mr-2"></i>Immediate
                             Priorities</h3>
                         <ul class="space-y-2">
-                            <li><strong>• Optimize hemodynamics:</strong> MAP 65-100 mmHg</li>
+                            <li><strong>• Optimize hemodynamics:</strong> Maintain MAP at least 65 mmHg and individualize higher targets if cerebral perfusion seems threatened</li>
                             <li><strong>• Temperature control:</strong> Start active fever prevention early after ROSC</li>
                             <li><strong>• Control seizures:</strong> EEG monitoring</li>
                             <li><strong>• Identify etiology:</strong> Coronary angiogram if indicated</li>
@@ -1210,7 +1363,7 @@ $courseYear = '2026';
                         <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-chart-bar mr-2"></i>Neurologic
                             Prognostication</h3>
                         <ul class="space-y-2">
-                            <li><strong>• Timing:</strong> ≥72 hours after ROSC</li>
+                            <li><strong>• Timing:</strong> ≥72 hours after ROSC or after rewarming/sedative clearance</li>
                             <li><strong>• Multimodal approach:</strong> Clinical exam + tests</li>
                             <li><strong>• Poor prognostic signs:</strong> Absent pupillary reflex, seizures</li>
                             <li><strong>• False positives:</strong> Sedatives, hypothermia</li>
@@ -1400,7 +1553,7 @@ $courseYear = '2026';
                                 class="fas fa-thermometer-half mr-2"></i>Management Strategies</h3>
                         <ul class="space-y-2">
                             <li><strong>• Prevent secondary injury:</strong> Optimize perfusion</li>
-                            <li><strong>• TTM consideration:</strong> For comatose survivors</li>
+                            <li><strong>• Temperature protocol:</strong> Prioritize fever prevention; deeper hypothermia is individualized</li>
                             <li><strong>• Seizure management:</strong> Common complication</li>
                             <li><strong>• Supportive care:</strong> Nutrition, skin care</li>
                             <li><strong>• Rehabilitation planning:</strong> Early involvement</li>
@@ -2067,19 +2220,19 @@ $courseYear = '2026';
                 <h2 class="section-title">Key Guidelines and Studies</h2>
                 <div class="grid grid-cols-2 gap-6 mb-8">
                     <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-blue-800">AHA/ASA Guidelines (2020)</h4>
+                        <h4 class="font-bold text-blue-800">AHA Neurocritical Updates</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• Advanced Cardiac Life Support</li>
-                            <li>• Stroke Management Guidelines</li>
-                            <li>• Post-Cardiac Arrest Care</li>
+                            <li>• 2025 post-cardiac arrest care guidance</li>
+                            <li>• Temperature, oxygen, ventilation, and seizure targets</li>
+                            <li>• 2026 acute ischemic stroke guidance</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-green-800">Brain Trauma Foundation</h4>
+                        <h4 class="font-bold text-green-800">Brain Trauma & Neurocritical Care</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• Guidelines for Management of Severe TBI</li>
-                            <li>• ICP Monitoring Guidelines</li>
-                            <li>• Prehospital Management</li>
+                            <li>• Brain Trauma Foundation severe TBI guidance</li>
+                            <li>• Neurocritical Care neuroprognostication after cardiac arrest</li>
+                            <li>• ICP, cerebral edema, and multimodal monitoring principles</li>
                         </ul>
                     </div>
                 </div>
@@ -2091,7 +2244,7 @@ $courseYear = '2026';
                         <p class="text-lg text-green-700">You have successfully completed the Brain Resuscitation
                             course.</p>
                     </div>
-                    <button class="btn" data-on-click="handleCourseCompletion()">Complete Course</button>
+                    <button class="btn js-complete-btn" data-on-click="handleCourseCompletion()">Complete Course</button>
                 </div>
                 <div class="text-center mt-8 text-sm text-gray-500">
                     <p>This course is based on current evidence-based guidelines and best practices in emergency
@@ -2106,8 +2259,103 @@ $courseYear = '2026';
         </div>
     </div>
 
+            </main>
+        </div>
+    </div>
+
     <script nonce="<?php echo $cspNonce; ?>">let currentSlide = 1;
-        const totalSlides = 26;
+        const totalSlides = <?php echo (int) $totalSlides; ?>;
+        const brainResuscitationSlideRegistry = [
+            { number: 1, id: 'intro', kind: 'intro', label: 'Start Here' },
+            { number: 2, id: 'objectives', kind: 'content', label: 'Objectives' },
+            { number: 3, id: 'pathophysiology', kind: 'content', label: 'Pathophysiology' },
+            { number: 4, id: 'cpp', kind: 'content', label: 'CPP' },
+            { number: 5, id: 'temperature', kind: 'content', label: 'Temperature' },
+            { number: 6, id: 'icp', kind: 'content', label: 'ICP Management' },
+            { number: 7, id: 'post-arrest', kind: 'content', label: 'Post-Arrest Care' },
+            { number: 8, id: 'tbi', kind: 'content', label: 'TBI' },
+            { number: 9, id: 'stroke', kind: 'content', label: 'Stroke' },
+            { number: 10, id: 'status-epilepticus', kind: 'content', label: 'Status Epilepticus' },
+            { number: 11, id: 'anoxic-injury', kind: 'content', label: 'Anoxic Injury' },
+            { number: 12, id: 'sedation', kind: 'content', label: 'Sedation' },
+            { number: 13, id: 'electrolytes', kind: 'content', label: 'Electrolytes' },
+            { number: 14, id: 'monitoring', kind: 'content', label: 'Monitoring' },
+            { number: 15, id: 'neuroprotection', kind: 'content', label: 'Neuroprotection' },
+            { number: 16, id: 'pediatrics', kind: 'content', label: 'Pediatrics' },
+            { number: 17, id: 'prognostication', kind: 'content', label: 'Prognostication' },
+            { number: 18, id: 'rehabilitation', kind: 'content', label: 'Rehabilitation' },
+            { number: 19, id: 'quality', kind: 'content', label: 'Quality Improvement' },
+            { number: 20, id: 'case-study', kind: 'content', label: 'Case Study' },
+            { number: 21, id: 'quiz-1', kind: 'quiz', label: 'Quiz 1' },
+            { number: 22, id: 'quiz-2', kind: 'quiz', label: 'Quiz 2' },
+            { number: 23, id: 'quiz-3', kind: 'quiz', label: 'Quiz 3' },
+            { number: 24, id: 'quiz-4', kind: 'quiz', label: 'Quiz 4' },
+            { number: 25, id: 'quiz-5', kind: 'quiz', label: 'Quiz 5' },
+            { number: 26, id: 'completion', kind: 'completion', label: 'Finish' }
+        ];
+
+        function buildBrainResuscitationShellChrome() {
+            const navContainer = document.getElementById('course-shell-drawer-nav');
+            if (!navContainer) {
+                return;
+            }
+
+            const kindLabels = {
+                intro: 'Start',
+                content: 'Module',
+                quiz: 'Quiz',
+                completion: 'Finish'
+            };
+
+            brainResuscitationSlideRegistry.forEach((entry) => {
+                const slide = document.getElementById(`slide${entry.number}`);
+                if (slide) {
+                    slide.setAttribute('data-slide-id', entry.id);
+                    slide.setAttribute('data-slide-kind', entry.kind);
+                    slide.setAttribute('data-nav-label', entry.label);
+                    slide.setAttribute('data-slide-index', String(entry.number));
+                    slide.setAttribute('aria-hidden', slide.classList.contains('active') ? 'false' : 'true');
+                }
+
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'course-shell-drawer__item';
+                button.setAttribute('data-slide-target', String(entry.number));
+                button.setAttribute('data-shell-nav-item', entry.id);
+                button.innerHTML = `
+                    <span class="course-shell-drawer__item-index">${String(entry.number).padStart(2, '0')}</span>
+                    <span class="course-shell-drawer__item-copy">
+                        <span class="course-shell-drawer__item-kind">${kindLabels[entry.kind] || 'Module'}</span>
+                        <span class="course-shell-drawer__item-label">${entry.label}</span>
+                    </span>
+                `;
+                navContainer.appendChild(button);
+            });
+
+            document.querySelectorAll('.quiz-option').forEach((option) => {
+                if (!(option instanceof HTMLElement)) {
+                    return;
+                }
+
+                option.setAttribute('role', 'button');
+                option.setAttribute('tabindex', '0');
+                if (option.dataset.brainQuizKeybound === '1') {
+                    return;
+                }
+
+                option.dataset.brainQuizKeybound = '1';
+                option.addEventListener('keydown', (event) => {
+                    if (event.key !== 'Enter' && event.key !== ' ') {
+                        return;
+                    }
+
+                    event.preventDefault();
+                    option.click();
+                });
+            });
+        }
+
+        buildBrainResuscitationShellChrome();
 
         function selectQuizAnswer(element, selectedIndex, questionNumber) {
             const options = element.parentNode.querySelectorAll('.quiz-option');
@@ -2156,10 +2404,17 @@ $courseYear = '2026';
         function updateProgress() {
             const progressFill = document.querySelector('.progress-fill');
             const percentage = ((currentSlide - 1) / (totalSlides - 1)) * 100;
-            progressFill.style.width = `${percentage}%`;
+            if (progressFill) {
+                progressFill.style.width = `${percentage}%`;
+            }
         }
 
         function showSlide(slideNumber) {
+            if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_SHOW_SLIDE === 'function') {
+                window.__EDU_SHELL_SHOW_SLIDE(slideNumber);
+                return;
+            }
+
             // First hide all slides completely
             document.querySelectorAll('.slide').forEach(slide => {
                 slide.classList.remove('active');
@@ -2178,6 +2433,10 @@ $courseYear = '2026';
         }
 
         function nextSlide() {
+            if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_NEXT_SLIDE === 'function') {
+                window.__EDU_SHELL_NEXT_SLIDE();
+                return;
+            }
             try {
                 if (currentSlide < totalSlides) {
                     showSlide(currentSlide + 1);
@@ -2189,6 +2448,10 @@ $courseYear = '2026';
         }
 
         function prevSlide() {
+            if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_PREV_SLIDE === 'function') {
+                window.__EDU_SHELL_PREV_SLIDE();
+                return;
+            }
             if (currentSlide > 1) showSlide(currentSlide - 1);
         }
 
@@ -2240,6 +2503,10 @@ $courseYear = '2026';
                     icon.classList.add('fa-sun');
                 }
             }
+            if (window.EDU_SHELL_COURSE) {
+                return;
+            }
+
             // Hide all slides first
             document.querySelectorAll('.slide').forEach(slide => {
                 slide.style.display = 'none';
@@ -2270,6 +2537,10 @@ $courseYear = '2026';
         });
 
         document.addEventListener('keydown', function (e) {
+            if (window.EDU_SHELL_COURSE) {
+                return;
+            }
+
             // Don't interfere with input fields or textareas
             if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) {
                 return;

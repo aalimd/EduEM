@@ -1,0 +1,30 @@
+/**
+ * Course Theme: Diplopia
+ * Palette: blue, cyan, violet, and alert amber for neuro-ophthalmic urgency
+ */
+
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1e3a8a;
+    --primary-light: #93c5fd;
+    --primary-glow: rgba(37, 99, 235, 0.28);
+
+    --secondary: #0891b2;
+    --secondary-dark: #164e63;
+    --secondary-light: #67e8f9;
+
+    --accent: #7c3aed;
+    --accent-dark: #5b21b6;
+    --accent-light: #c4b5fd;
+
+    --gradient-primary: linear-gradient(135deg, #1e3a8a 0%, #0891b2 45%, #7c3aed 100%);
+    --gradient-secondary: linear-gradient(135deg, #0f172a 0%, #1e40af 42%, #0f766e 100%);
+    --gradient-card: linear-gradient(135deg, rgba(255,255,255,0.98) 0%, rgba(239,246,255,0.98) 44%, rgba(245,243,255,0.98) 100%);
+    --bg-page: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 44%, #f5f3ff 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-page: linear-gradient(135deg, #0f172a 0%, #1e3a8a 42%, #312e81 100%);
+    }
+}

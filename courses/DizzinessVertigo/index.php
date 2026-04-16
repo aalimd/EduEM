@@ -1,2334 +1,931 @@
 <?php
-// Protect this course content
-require_once '../../includes/course_auth.php';
+$dizzinessSlides = [
+    [
+        'nav_title' => 'Danger First',
+        'title_html' => '<i class="fas fa-triangle-exclamation text-rose-100"></i> Dizziness Starts With Instability, Not With Fine Vestibular Labels',
+        'subtitle' => 'The first branch is whether the patient is unstable, unable to walk safely, or showing stroke, bleed, or cardiac danger.',
+        'heading_html' => '<i class="fas fa-bolt"></i> The opening question is whether this patient needs a resuscitation lens',
+        'content_html' => 'Dizziness can hide posterior circulation stroke, arrhythmia, GI bleeding, sepsis, dissection, intoxication, and severe metabolic disease. The first steps are vital signs, glucose when indicated, ECG when presyncope or cardiogenic risk is plausible, gait safety, neurologic exam, and whether the patient can protect themselves from a fall while the workup begins.',
+        'extra_html' => <<<'HTML'
+<div class="grid-3 mt-6">
+    <div class="icon-card">
+        <i class="fas fa-heart-pulse"></i>
+        <h3>Do Not Miss Instability</h3>
+        <p>Syncope-like dizziness, hypotension, chest pain, hypoxia, or severe pallor shifts the case away from a pure vestibular pathway.</p>
+    </div>
+    <div class="icon-card">
+        <i class="fas fa-person-walking"></i>
+        <h3>Watch the Gait</h3>
+        <p>Inability to stand or walk safely is a central red flag until the case proves otherwise.</p>
+    </div>
+    <div class="icon-card">
+        <i class="fas fa-brain"></i>
+        <h3>Stroke Still Counts</h3>
+        <p>Dizziness with focal deficit, severe ataxia, or a central eye movement pattern deserves urgent stroke thinking.</p>
+    </div>
+</div>
+HTML,
+        'flashcards' => [
+            [
+                'tone' => 'danger',
+                'front_eyebrow' => 'First priority',
+                'front_title' => 'What is the first split in a dizzy patient?',
+                'front_body' => 'Answer before flipping so your opening workflow stays disciplined.',
+                'back_eyebrow' => 'Answer',
+                'back_title' => 'Stable versus dangerous',
+                'back_body' => 'Start with instability, stroke signs, gait failure, cardiogenic clues, and immediate safety, not symptom adjectives alone.',
+            ],
+        ],
+        'pearl' => 'A patient who cannot safely sit, stand, or walk is not a casual vertigo workup.',
+    ],
+    [
+        'nav_title' => 'Timing and Triggers',
+        'title_html' => '<i class="fas fa-clock text-cyan-100"></i> Timing and Triggers Work Better Than Asking “What Do You Mean by Dizzy?”',
+        'subtitle' => 'Modern emergency dizziness care organizes the case by pattern: acute vestibular syndrome, spontaneous episodic syndrome, or triggered episodic syndrome.',
+        'heading_html' => '<i class="fas fa-diagram-project"></i> Pattern recognition keeps the differential useful and the testing focused',
+        'content_html' => 'The Society for Academic Emergency Medicine GRACE-3 guideline recommends a timing-and-triggers framework rather than relying on symptom quality alone. Acute vestibular syndrome means continuous dizziness lasting longer than 24 hours. Spontaneous episodic vestibular syndrome means recurring episodes without a clear trigger. Triggered episodic vestibular syndrome means brief episodes reliably brought on by head movement or position change.',
+        'extra_html' => <<<'HTML'
+<div class="dv-interactive mt-6" data-dv-pattern-root>
+    <div class="dv-interactive__intro">
+        <p class="dv-interactive__eyebrow">Restore the old bedside sorter</p>
+        <h3 class="dv-interactive__title">Tap the dizziness story first, then connect it to the modern syndrome pathway</h3>
+        <p class="dv-interactive__copy">This keeps the old “what does the patient really mean by dizzy?” teaching, but ties it to the newer ED framework so the learner can move from symptom language to action.</p>
+    </div>
+    <div class="dv-choice-grid" role="tablist" aria-label="Dizziness type sorter">
+        <button type="button" class="dv-choice is-active" data-dv-pattern="vertigo" aria-selected="true">
+            <span class="dv-choice__label">Vertigo</span>
+            <span class="dv-choice__sub">Room spinning or motion illusion</span>
+        </button>
+        <button type="button" class="dv-choice" data-dv-pattern="presyncope" aria-selected="false">
+            <span class="dv-choice__label">Presyncope</span>
+            <span class="dv-choice__sub">About to pass out</span>
+        </button>
+        <button type="button" class="dv-choice" data-dv-pattern="disequilibrium" aria-selected="false">
+            <span class="dv-choice__label">Disequilibrium</span>
+            <span class="dv-choice__sub">Off balance when standing or walking</span>
+        </button>
+        <button type="button" class="dv-choice" data-dv-pattern="lightheaded" aria-selected="false">
+            <span class="dv-choice__label">Lightheadedness</span>
+            <span class="dv-choice__sub">Vague floating or woozy feeling</span>
+        </button>
+    </div>
+    <div class="dv-panel" data-dv-pattern-panel aria-live="polite"></div>
+    <div class="grid-3 mt-6">
+        <div class="card">
+            <h3 style="font-weight: 700; margin-bottom: 0.75rem;">AVS</h3>
+            <p style="margin: 0;">Persistent continuous dizziness or vertigo, often with nausea, nystagmus, head-motion intolerance, and gait difficulty.</p>
+        </div>
+        <div class="card">
+            <h3 style="font-weight: 700; margin-bottom: 0.75rem;">s-EVS</h3>
+            <p style="margin: 0;">Self-limited spontaneous episodes that raise concern for vestibular migraine, Meniere disease, or posterior circulation TIA.</p>
+        </div>
+        <div class="card">
+            <h3 style="font-weight: 700; margin-bottom: 0.75rem;">t-EVS</h3>
+            <p style="margin: 0;">Brief triggered episodes, especially with head movement or rolling in bed, that fit posterior canal BPPV when the exam matches.</p>
+        </div>
+    </div>
+</div>
+HTML,
+        'micro_check' => [
+            'tone' => 'primary',
+            'eyebrow' => 'Pattern recognition',
+            'title' => 'Quick Syndrome Sort',
+            'prompt' => 'A patient has continuous vertigo, nausea, and gait difficulty for the last 30 hours. Which pattern fits best?',
+            'options' => [
+                'A' => 'Acute vestibular syndrome',
+                'B' => 'Triggered episodic vestibular syndrome',
+                'C' => 'Spontaneous episodic vestibular syndrome',
+                'D' => 'Only a psychiatric syndrome',
+            ],
+            'answer' => 'A',
+            'explanation' => 'Continuous symptoms lasting longer than 24 hours fit acute vestibular syndrome.',
+            'success_message' => 'Correct. This is the AVS branch.',
+            'failure_message' => 'Use duration and trigger pattern first, not the adjective “spinning.”',
+        ],
+        'pearl' => 'The symptom adjective matters less than whether the dizziness is continuous, spontaneous episodic, or triggered.',
+    ],
+    [
+        'nav_title' => 'AVS Bedside Exam',
+        'title_html' => '<i class="fas fa-eye text-indigo-100"></i> In Acute Vestibular Syndrome, Bedside Eye Findings Matter More Than a Reflex CT',
+        'subtitle' => 'GRACE-3 strongly favors trained bedside examination over routine first-line imaging in the right AVS patient.',
+        'heading_html' => '<i class="fas fa-wave-square"></i> Use HINTS only when the syndrome fits and the examiner is trained',
+        'content_html' => 'In acute vestibular syndrome with nystagmus, a trained clinician should use HINTS to distinguish central from peripheral causes, and should also assess hearing. In AVS without nystagmus, severity of gait unsteadiness becomes an important discriminator. GRACE-3 recommends against routine non-contrast CT or CTA in AVS and also against routine first-line MRI or MRA if a trained HINTS examiner is available; MRI or MRA becomes appropriate when the bedside exam is central or equivocal.',
+        'extra_html' => <<<'HTML'
+<div class="card mt-6" style="border-left: 4px solid var(--primary);">
+    <h3 style="font-weight: 700; margin-bottom: 1rem;"><i class="fas fa-check-double"></i> Safe HINTS framing</h3>
+    <ul class="space-y-2">
+        <li>Only apply it in a true acute vestibular syndrome patient, not in every dizzy patient</li>
+        <li>Use it only if the examiner is trained in bedside eye movement assessment</li>
+        <li>If the result is central or equivocal, escalate to MRI or MRA rather than talking yourself into reassurance</li>
+        <li>If the patient has severe gait failure or additional neurologic signs, central causes stay high risk</li>
+    </ul>
+</div>
+HTML,
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'HINTS caveat',
+                'front_title' => 'When is HINTS appropriate?',
+                'front_body' => 'Do not use it as a generic dizziness shortcut.',
+                'back_eyebrow' => 'Answer',
+                'back_title' => 'Only in true AVS and only by a trained examiner',
+                'back_body' => 'A mismatched syndrome or untrained exam turns HINTS into false reassurance rather than protection.',
+            ],
+        ],
+        'pearl' => 'HINTS is powerful in the right hands and dangerous in the wrong context.',
+    ],
+    [
+        'nav_title' => 'Stroke Red Flags',
+        'title_html' => '<i class="fas fa-burst text-rose-100"></i> Posterior Circulation Stroke Can Present as “Just Vertigo,” So Red Flags Need a High Voice',
+        'subtitle' => 'Isolated dizziness does not guarantee a benign vestibular diagnosis.',
+        'heading_html' => '<i class="fas fa-triangle-exclamation"></i> Posterior circulation danger is usually missed by underestimating the neurologic story',
+        'content_html' => 'Posterior circulation stroke can present with isolated dizziness or vertigo, especially early. Severe gait instability, inability to walk, focal neurologic findings, new headache or neck pain, central or equivocal HINTS, skew deviation, severe truncal ataxia, dysarthria, diplopia, hearing loss in the wrong pattern, or vascular risk factors should keep the stroke pathway open. A recent 2024 Annals review also emphasizes that transient isolated dizziness can represent posterior circulation TIA.',
+        'extra_html' => <<<'HTML'
+<div class="dv-interactive mt-6" data-dv-flag-root>
+    <div class="dv-interactive__intro">
+        <p class="dv-interactive__eyebrow dv-interactive__eyebrow--danger">Bring back the old red-flag drill</p>
+        <h3 class="dv-interactive__title">Tap the dangerous branch that fits the story and see what should change immediately</h3>
+        <p class="dv-interactive__copy">This restores the old high-yield danger teaching: stroke, hemorrhage, dissection, and cardiac presyncope deserve very different next moves even when the complaint is simply “dizzy.”</p>
+    </div>
+    <div class="dv-choice-grid dv-choice-grid--danger" role="tablist" aria-label="Dizziness red flags">
+        <button type="button" class="dv-choice dv-choice--danger is-active" data-dv-flag="stroke" aria-selected="true">
+            <span class="dv-choice__label">Stroke / TIA</span>
+            <span class="dv-choice__sub">Central eye signs, unsafe gait, focality</span>
+        </button>
+        <button type="button" class="dv-choice dv-choice--danger" data-dv-flag="hemorrhage" aria-selected="false">
+            <span class="dv-choice__label">Hemorrhage</span>
+            <span class="dv-choice__sub">Headache, vomiting, rapid decline</span>
+        </button>
+        <button type="button" class="dv-choice dv-choice--danger" data-dv-flag="dissection" aria-selected="false">
+            <span class="dv-choice__label">Dissection</span>
+            <span class="dv-choice__sub">Neck pain, younger stroke-risk trap</span>
+        </button>
+        <button type="button" class="dv-choice dv-choice--danger" data-dv-flag="cardiac" aria-selected="false">
+            <span class="dv-choice__label">Cardiac / Presyncope</span>
+            <span class="dv-choice__sub">Arrhythmia, exertional collapse, perfusion risk</span>
+        </button>
+    </div>
+    <div class="dv-panel dv-panel--danger" data-dv-flag-panel aria-live="polite"></div>
+    <div class="grid-2 mt-6">
+        <div class="card" style="border-left: 4px solid var(--danger);">
+            <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Think Stroke / TIA</h3>
+            <ul class="space-y-2">
+                <li>Central or equivocal bedside eye findings</li>
+                <li>Severe gait or truncal ataxia</li>
+                <li>Diplopia, dysarthria, limb ataxia, weakness, sensory change</li>
+                <li>New headache, neck pain, or dissection concern</li>
+            </ul>
+        </div>
+        <div class="card" style="border-left: 4px solid var(--warning);">
+            <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Do Not Over-Reassure</h3>
+            <ul class="space-y-2">
+                <li>A normal CT does not rule out posterior circulation ischemia</li>
+                <li>Transient dizziness episodes can still be vascular</li>
+                <li>Older age and vascular risk raise the stakes, but younger dissection patients can stroke too</li>
+            </ul>
+        </div>
+    </div>
+</div>
+HTML,
+        'micro_check' => [
+            'tone' => 'danger',
+            'eyebrow' => 'Stroke branch',
+            'title' => 'Quick Posterior Stroke Decision',
+            'prompt' => 'Which dizzy patient should keep posterior circulation stroke high on the list?',
+            'options' => [
+                'A' => 'Brief vertigo only when rolling in bed with a classic positive Dix-Hallpike',
+                'B' => 'Continuous vertigo with inability to walk and a central or equivocal bedside eye exam',
+                'C' => 'Mild lightheadedness after skipping lunch',
+                'D' => 'Anxiety symptoms with a normal neurologic exam and normal gait',
+            ],
+            'answer' => 'B',
+            'explanation' => 'Continuous vertigo plus severe gait impairment and central or equivocal exam findings should be treated as a stroke workup until proven otherwise.',
+            'success_message' => 'Correct. That patient belongs in a stroke-focused pathway.',
+            'failure_message' => 'Look for the patient with continuous symptoms, bad gait, and central bedside findings.',
+        ],
+        'pearl' => 'If the gait scares you, the stroke pathway should still be open.',
+    ],
+    [
+        'nav_title' => 'Triggered Vertigo',
+        'title_html' => '<i class="fas fa-arrows-rotate text-emerald-100"></i> Triggered Episodic Vertigo Needs a Positional Exam, Not an Automatic Brain Scan',
+        'subtitle' => 'A short, clearly positional syndrome belongs in a Dix-Hallpike and maneuver pathway when the rest of the story fits.',
+        'heading_html' => '<i class="fas fa-bed"></i> Posterior canal BPPV is diagnosed at the bedside and treated at the bedside',
+        'content_html' => 'For triggered episodic vestibular syndrome, GRACE-3 recommends the Dix-Hallpike test to diagnose posterior canal BPPV. In patients with a positive Dix-Hallpike that fits posterior canal BPPV, routine CT, CTA, MRI, or MRA is not recommended. The AAO-HNS BPPV guideline emphasizes reducing inappropriate imaging and vestibular-suppressant overuse, while increasing the use of therapeutic repositioning maneuvers such as Epley.',
+        'extra_html' => <<<'HTML'
+<div class="grid-3 mt-6">
+    <div class="icon-card">
+        <i class="fas fa-bed"></i>
+        <h3>Dix-Hallpike</h3>
+        <p>Use it when symptoms are brief, clearly positional, and the patient is not telling a stroke story.</p>
+    </div>
+    <div class="icon-card">
+        <i class="fas fa-hand-sparkles"></i>
+        <h3>Epley</h3>
+        <p>Posterior canal BPPV is treated, not merely labeled. A successful repositioning maneuver is part of the care plan.</p>
+    </div>
+    <div class="icon-card">
+        <i class="fas fa-ban"></i>
+        <h3>Avoid Routine Imaging</h3>
+        <p>Classic posterior canal BPPV with a matching bedside exam does not need reflex brain imaging.</p>
+    </div>
+</div>
+HTML,
+        'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'BPPV pearl',
+                'front_title' => 'Best bedside treatment for posterior canal BPPV?',
+                'front_body' => 'Think action, not just diagnosis.',
+                'back_eyebrow' => 'Answer',
+                'back_title' => 'Epley maneuver',
+                'back_body' => 'A positive Dix-Hallpike with a fitting posterior canal BPPV story should lead to therapeutic repositioning rather than routine imaging.',
+            ],
+        ],
+        'pearl' => 'A positive positional test should move you toward treatment, not toward unnecessary imaging.',
+    ],
+    [
+        'nav_title' => 'Spontaneous Episodes',
+        'title_html' => '<i class="fas fa-bell text-sky-100"></i> Spontaneous Episodic Dizziness Needs You to Separate Migraine and Meniere From Vascular Events',
+        'subtitle' => 'Episodes without a clear trigger can be benign, but they can also be TIA.',
+        'heading_html' => '<i class="fas fa-route"></i> The spontaneous episodic branch depends on the whole neurologic and vascular story',
+        'content_html' => 'In spontaneous episodic vestibular syndrome, the history and exam should emphasize cranial nerves, visual fields, eye movements, limb coordination, and gait. GRACE-3 recommends against CT for distinguishing central from peripheral causes in this setting. If TIA is a real concern, CTA or MRA should be used to evaluate large vessel pathology. Vestibular migraine and Meniere disease remain common nonvascular diagnoses, but the job is to avoid mistaking a transient vascular event for a benign dizziness syndrome.',
+        'extra_html' => <<<'HTML'
+<div class="card mt-6" style="border-top: 4px solid var(--info);">
+    <h3 style="font-weight: 700; margin-bottom: 1rem;"><i class="fas fa-list-check"></i> Questions that move the branch</h3>
+    <ul class="space-y-2">
+        <li>Are the episodes spontaneous or clearly positional?</li>
+        <li>Was there focal neurologic change, diplopia, dysarthria, or gait collapse during the episode?</li>
+        <li>Does the patient have migraine history, fluctuating hearing symptoms, or vascular risk?</li>
+        <li>Is the neurologic exam and gait truly normal now, or just briefly improved?</li>
+    </ul>
+</div>
+HTML,
+        'pearl' => 'Self-limited dizziness is not automatically benign if the vascular story is plausible.',
+    ],
+    [
+        'nav_title' => 'Imaging Choices',
+        'title_html' => '<i class="fas fa-camera text-violet-100"></i> Imaging Should Follow the Syndrome and the Risk, Not the Clinician’s Anxiety',
+        'subtitle' => 'Routine CT for dizziness has low yield in many vestibular patterns, but imaging matters when the central branch stays open.',
+        'heading_html' => '<i class="fas fa-magnifying-glass-chart"></i> The safest imaging strategy is targeted, not indiscriminate',
+        'content_html' => 'The 2024 ACR Appropriateness Criteria update supports imaging choices based on definable dizziness variants rather than vague symptom labels. Routine CT is low yield in many isolated vestibular presentations, especially classic BPPV and well-matched peripheral AVS, but MRI or vascular imaging becomes important when bedside findings are central, stroke or TIA remains plausible, or dissection or hemorrhage is being considered.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Usually Low Yield</h3>
+        <ul class="space-y-2">
+            <li>Routine CT for classic posterior canal BPPV</li>
+            <li>Routine CT for well-matched peripheral AVS</li>
+            <li>Imaging ordered only because the symptom sounds dramatic</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Imaging Becomes Important</h3>
+        <ul class="space-y-2">
+            <li>Central or equivocal HINTS in a trained exam</li>
+            <li>Posterior circulation TIA or stroke concern</li>
+            <li>Dissection, hemorrhage, focal deficit, or severe atypical headache</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'micro_check' => [
+            'tone' => 'warning',
+            'eyebrow' => 'Imaging logic',
+            'title' => 'Quick Imaging Decision',
+            'prompt' => 'Which dizziness presentation most clearly supports targeted MRI or vascular imaging rather than reassurance alone?',
+            'options' => [
+                'A' => 'Classic positional vertigo with a positive Dix-Hallpike and no other red flags',
+                'B' => 'AVS with a central or equivocal trained bedside eye exam',
+                'C' => 'Single brief dizzy spell after standing up too quickly',
+                'D' => 'Mild chronic imbalance with no acute change',
+            ],
+            'answer' => 'B',
+            'explanation' => 'A central or equivocal bedside exam in true AVS should push toward MRI or vascular imaging for a central cause.',
+            'success_message' => 'Correct. That bedside result is not a reassurance signal.',
+            'failure_message' => 'Look for the AVS patient whose bedside exam fails to support a peripheral story.',
+        ],
+        'pearl' => 'Imaging should answer an active central question, not compensate for a missing clinical framework.',
+    ],
+    [
+        'nav_title' => 'Vestibular Neuritis',
+        'title_html' => '<i class="fas fa-ear-listen text-amber-100"></i> Vestibular Neuritis Is Common, but the Diagnosis Is Safe Only After the Central Branch Shrinks',
+        'subtitle' => 'Short-term steroids are a shared decision, not a mandatory emergency prescription.',
+        'heading_html' => '<i class="fas fa-prescription-bottle-medical"></i> Treat symptoms, protect mobility, and avoid overstating certainty',
+        'content_html' => 'When the story fits a peripheral acute vestibular syndrome and the bedside exam supports it, vestibular neuritis becomes a leading diagnosis. GRACE-3 recommends shared decision-making about short-term steroids within the first three days of symptoms because the supporting evidence is low certainty. Rescue antiemetics or vestibular suppressants can help briefly, but prolonged use may slow vestibular compensation and should not become the whole plan.',
+        'extra_html' => <<<'HTML'
+<div class="grid-3 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">What Fits</h3>
+        <p style="margin: 0;">Continuous vertigo, nausea, head-motion intolerance, peripheral bedside findings, and no better central explanation.</p>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">What Helps</h3>
+        <p style="margin: 0;">Hydration, nausea control, short-term symptom rescue, mobility guidance, and follow-up if recovery drags.</p>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">What Not To Do</h3>
+        <p style="margin: 0;">Do not let a presumed neuritis label cancel central reassessment when the exam or course becomes atypical.</p>
+    </div>
+</div>
+HTML,
+        'pearl' => 'Vestibular neuritis is a positive peripheral diagnosis, not the name we give undifferentiated dizziness.',
+    ],
+    [
+        'nav_title' => 'Non-Vestibular Mimics',
+        'title_html' => '<i class="fas fa-heart text-red-100"></i> Many “Dizzy” Patients Are Not Vestibular At All',
+        'subtitle' => 'Presyncope, arrhythmia, orthostasis, anemia, hypoglycemia, medication effects, and anxiety all live outside the vestibular box.',
+        'heading_html' => '<i class="fas fa-stethoscope"></i> A safe dizziness approach still checks the non-neuro front door',
+        'content_html' => 'Not every dizzy patient belongs in the vestibular syndromes. Presyncope should trigger cardiovascular thinking with ECG and hemodynamic assessment. Orthostatic symptoms, dehydration, bleeding, medication effects, anemia, hypoglycemia, panic, or toxic exposure may explain the complaint better than any inner-ear diagnosis. That is why the first branch starts with stability and why the history should ask about chest pain, palpitations, dyspnea, bleeding, diarrhea, and medication change.',
+        'extra_html' => <<<'HTML'
+<div class="card mt-6" style="border-left: 4px solid var(--danger);">
+    <h3 style="font-weight: 700; margin-bottom: 1rem;"><i class="fas fa-heart-pulse"></i> Non-vestibular clues</h3>
+    <ul class="space-y-2">
+        <li>Palpitations, exertional near-syncope, chest pain, or ECG abnormality</li>
+        <li>GI bleeding, severe dehydration, or orthostatic symptoms</li>
+        <li>Medication changes, intoxication, hypoglycemia, or toxic exposure</li>
+        <li>Chronic disequilibrium from neuropathy, vision loss, or parkinsonism rather than acute vertigo</li>
+    </ul>
+</div>
+HTML,
+        'pearl' => 'If the story sounds like presyncope, do not trap the patient in a vertigo workup.',
+    ],
+    [
+        'nav_title' => 'Disposition',
+        'title_html' => '<i class="fas fa-door-open text-emerald-100"></i> Disposition Depends on Residual Risk, Safe Ambulation, and Diagnostic Honesty',
+        'subtitle' => 'The goal is not to make every dizzy patient “look fine,” but to know who is safe to leave.',
+        'heading_html' => '<i class="fas fa-clipboard-check"></i> Discharge requires a believable benign diagnosis and a stable functional exam',
+        'content_html' => 'Safe discharge usually requires stable vitals, safe ambulation, a convincing benign diagnosis such as posterior canal BPPV or a peripheral syndrome with reassuring expert bedside findings, symptom control, and a follow-up plan. Admission or observation is more appropriate when the gait is unsafe, the diagnosis remains uncertain, a central cause still lives, the patient has recurrent high-risk episodes, or comorbidity makes home failure likely.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card" style="border-left: 4px solid var(--success);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Safer Discharge</h3>
+        <ul class="space-y-2">
+            <li>Stable vitals and safe gait</li>
+            <li>Diagnosis matches the syndrome and bedside exam</li>
+            <li>Symptoms controlled enough for home function</li>
+            <li>Clear return precautions and follow-up</li>
+        </ul>
+    </div>
+    <div class="card" style="border-left: 4px solid var(--warning);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Observation / Admission</h3>
+        <ul class="space-y-2">
+            <li>Unsafe ambulation or persistent severe vomiting</li>
+            <li>Central cause not convincingly excluded</li>
+            <li>Recurrent spontaneous episodes with vascular concern</li>
+            <li>Frailty, anticoagulation, or home support concerns</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'pearl' => 'A patient with unresolved gait danger is not ready for a reassuring discharge speech.',
+    ],
+];
 
-// Set the content type to HTML
-header('Content-Type: text/html; charset=utf-8');
+$quizData = [
+    [
+        'q' => 'Which framework is most useful for emergency dizziness evaluation?',
+        'opts' => [
+            'A' => 'Symptom adjective alone',
+            'B' => 'Timing, triggers, and associated exam findings',
+            'C' => 'Imaging every dizzy patient first',
+            'D' => 'Diagnosing anxiety before examination',
+        ],
+        'ans' => 'B',
+        'exp' => 'Current guidance favors timing, triggers, and associated findings over asking only what the dizziness “feels like.”',
+    ],
+    [
+        'q' => 'In a true AVS patient with nystagmus, what does GRACE-3 support when an examiner is trained?',
+        'opts' => [
+            'A' => 'Routine CT for everyone',
+            'B' => 'Routine CTA for everyone',
+            'C' => 'HINTS plus hearing assessment',
+            'D' => 'No examination at all',
+        ],
+        'ans' => 'C',
+        'exp' => 'In AVS with nystagmus, trained clinicians should use HINTS and assess hearing rather than reflexively ordering routine CT or CTA.',
+    ],
+    [
+        'q' => 'Which bedside test is recommended for suspected posterior canal BPPV in triggered episodic vertigo?',
+        'opts' => [
+            'A' => 'Dix-Hallpike',
+            'B' => 'Romberg only',
+            'C' => 'Lumbar puncture',
+            'D' => 'Carotid massage',
+        ],
+        'ans' => 'A',
+        'exp' => 'Dix-Hallpike is the recommended bedside diagnostic test for posterior canal BPPV when the syndrome fits.',
+    ],
+    [
+        'q' => 'Which finding should most strongly keep posterior circulation stroke high on the list?',
+        'opts' => [
+            'A' => 'Classic positive Dix-Hallpike with brief positional episodes only',
+            'B' => 'Continuous vertigo with severe gait unsteadiness and central eye findings',
+            'C' => 'Lightheadedness after standing in the heat',
+            'D' => 'Mild chronic imbalance with no acute change',
+        ],
+        'ans' => 'B',
+        'exp' => 'Continuous symptoms plus severe gait difficulty and central or equivocal eye findings should trigger a stroke-focused workup.',
+    ],
+    [
+        'q' => 'What is the preferred bedside treatment for posterior canal BPPV after a positive matching exam?',
+        'opts' => [
+            'A' => 'Long-term vestibular suppressants',
+            'B' => 'Epley maneuver',
+            'C' => 'Routine MRI',
+            'D' => 'Observation only',
+        ],
+        'ans' => 'B',
+        'exp' => 'Posterior canal BPPV should be treated with a therapeutic repositioning maneuver such as Epley.',
+    ],
+];
 
-// Add security headers
-header('X-Frame-Options: DENY');
-header('X-Content-Type-Options: nosniff');
-header('X-XSS-Protection: 1; mode=block');
-header('Referrer-Policy: no-referrer');
-
-$cspNonce = base64_encode(random_bytes(16));
-$cspHeader = "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; script-src 'self' 'nonce-{$cspNonce}'; object-src 'none'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self'";
-header('Content-Security-Policy: ' . $cspHeader);
-
-
-// =====================================================
-// COURSE CONFIGURATION - CUSTOMIZE THESE
-// =====================================================
-$courseTitle = 'Emergency Dizziness & Vertigo Evaluation';
-$courseSubtitle = 'Clinical Assessment & Management';
-$courseId = (int) ($course_id ?? 0);
-$authorName = 'AAliMD';
-$courseYear = '2026';
-?>
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token"
-        content="<?php echo isset($_SESSION['csrf_token']) ? htmlspecialchars($_SESSION['csrf_token']) : ''; ?>">
-    <title><?php echo htmlspecialchars($courseTitle); ?></title>
-    <!-- Font Awesome 6 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS --> <!-- Using local production-ready Tailwind CSS -->
-    <link rel="stylesheet" href="../../css/tailwind.min.css">
-    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/script.js?v=2.4"></script>
-    <style>
-        /* CSS Custom Properties for theming */
-        
-        :root {
-            /* Light Mode (Default) */
-            --primary: #2563eb;
-            --primary-dark: #1e40af;
-            --primary-light: #3b82f6;
-            --primary-glow: rgba(37, 99, 235, 0.5);
-            --secondary: #06b6d4;
-            --secondary-dark: #0891b2;
-            --accent: #8b5cf6;
-            --success: #10b981;
-            --success-dark: #059669;
-            --warning: #f59e0b;
-            --danger: #ef4444;
-            --light: #f8fafc;
-            --dark: #0f172a;
-            --gray-50: #f9fafb;
-            --gray-100: #f3f4f6;
-            --gray-200: #e5e7eb;
-            --gray-300: #d1d5db;
-            --gray-600: #4b5563;
-            --gray-700: #374151;
-            --gray-800: #1f2937;
-            
-            /* Component Colors */
-            --card-bg: #ffffff;
-            --card-border: var(--gray-200);
-            --text-main: var(--dark);
-            --text-muted: var(--gray-600);
-            --slide-bg: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #f0fdf4 100%);
-            --course-id: <?php echo (int) ($course_id ?? 0); ?>;
-        }
-
-        /* Dark Mode Overrides */
-        .dark-mode {
-            --primary: #60a5fa;
-            --primary-dark: #93c5fd;
-            --primary-light: #2563eb;
-            --primary-glow: rgba(96, 165, 250, 0.4);
-            --secondary: #22d3ee;
-            --secondary-dark: #67e8f9;
-            --accent: #a78bfa;
-            --success: #34d399;
-            --success-dark: #6ee7b7;
-            --warning: #fbbf24;
-            --danger: #f87171;
-            --light: #1e293b;
-            --dark: #f8fafc;
-            --gray-50: #0f172a;
-            --gray-100: #1e293b;
-            --gray-200: #334155;
-            --gray-300: #475569;
-            --gray-600: #94a3b8;
-            --gray-700: #cbd5e1;
-            --gray-800: #f1f5f9;
-            
-            /* Dark Mode Component Colors */
-            --card-bg: #1e293b;
-            --card-border: #334155;
-            --text-main: #f1f5f9;
-            --text-muted: #cbd5e1;
-            --slide-bg: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            --course-id: <?php echo (int) ($course_id ?? 0); ?>;
-        }
-        
-        /* Dark Mode Specific Styles */
-        .dark-mode .card, 
-        .dark-mode .icon-card {
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
-            border-color: var(--card-border);
-        }
-
-        .dark-mode .header {
-            background: linear-gradient(135deg, #1e3a8a 0%, #0e7490 50%, #5b21b6 100%);
-        }
-
-        .dark-mode .section-title {
-            color: var(--primary);
-        }
-        /* Dark Mode: Highlight Box Overrides */
-        .dark-mode .highlight-box {
-            background: rgba(30, 58, 138, 0.3);
-            color: var(--text-main);
-        }
-        
-        .dark-mode .highlight-box.success {
-            background: rgba(16, 185, 129, 0.2);
-        }
-        
-        .dark-mode .highlight-box.danger {
-            background: rgba(239, 68, 68, 0.2);
-        }
-        
-        .dark-mode .highlight-box.warning {
-            background: rgba(245, 158, 11, 0.2);
-        }
-        
-        /* Dark Mode: Text Color Overrides */
-        .dark-mode .text-gray-600,
-        .dark-mode .text-gray-700 {
-            color: var(--text-muted) !important;
-        }
-        
-        .dark-mode .text-gray-800,
-        .dark-mode .text-gray-900 {
-            color: var(--text-main) !important;
-        }
-        
-        .dark-mode .card h3,
-        .dark-mode .card h4,
-        .dark-mode .icon-card h3 {
-            color: var(--text-main);
-        }
-        
-        .dark-mode .quiz-option {
-            background: var(--card-bg);
-            border-color: var(--card-border);
-            color: var(--text-main);
-        }
-        
-        .dark-mode .quiz-option .option-letter {
-            background: rgba(96, 165, 250, 0.2);
-            color: var(--primary);
-        }
-        
-        .dark-mode .quiz-explanation {
-            background: rgba(30, 58, 138, 0.2);
-            color: var(--text-main);
-        }
-
-
-
-        /* Theme Toggle Button */
-        .theme-toggle-btn {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            bottom: auto;
-            left: auto;
-            width: 45px;
-            height: 45px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.9);
-            border: 1px solid var(--gray-200);
-            cursor: pointer;
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            transition: all 0.3s ease;
-            color: var(--gray-700);
-        }
-
-        .dark-mode .theme-toggle-btn {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            bottom: auto;
-            left: auto;
-            width: 45px;
-            height: 45px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.9);
-            border: 1px solid var(--gray-200);
-            cursor: pointer;
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            transition: all 0.3s ease;
-            color: var(--gray-700);
-        }
-
-        .theme-toggle-btn:hover {
-            transform: rotate(15deg) scale(1.1);
-        }
-
-
-        /* Pass the current course ID to JavaScript */
-
-        /* Base styles */
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--text-main);
-            color: var(--dark);
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
-
-        /* Slide container styles */
-        .slide {
-            min-height: 100vh;
-            width: 100%;
-            display: none;
-            /* Hidden by default */
-            align-items: center;
-            justify-content: center;
-            padding: 2rem 1rem;
-            transition: opacity 0.5s ease-in-out;
-        }
-
-        .slide.active {
-            display: flex;
-            /* Active slide is shown */
-            animation: fadeIn 0.6s ease-in-out;
-        }
-
-        /* Main content container */
-        .container {
-            max-width: 1200px;
-            width: 100%;
-            background: var(--card-bg);
-            border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-            overflow: hidden;
-            border: 1px solid var(--card-border);
+$courseConfig = [
+    'title' => 'Emergency Dizziness & Vertigo Evaluation',
+    'subtitle' => 'Timing and Triggers, Bedside Eye Findings, Posterior Stroke Red Flags, BPPV, Imaging, and Safe Disposition',
+    'author' => 'AAliMD',
+    'year' => '2026',
+    'theme' => 'theme-dizziness-vertigo.css',
+    'estimated_minutes' => 22,
+    'inline_style' => <<<'CSS'
+.dv-interactive {
+    margin-top: 1.5rem;
+    padding: 1.35rem;
+    border: 1px solid rgba(96, 165, 250, 0.18);
+    border-radius: 1.4rem;
+    background:
+        radial-gradient(circle at top left, rgba(56, 189, 248, 0.18), transparent 38%),
+        linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(241, 245, 249, 0.96));
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
 }
 
-        /* Header styles */
-        .header {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            color: white;
-            padding: 2.5rem;
-            text-align: center;
-            position: relative;
+.dark-mode .dv-interactive {
+    border-color: rgba(56, 189, 248, 0.2);
+    background:
+        radial-gradient(circle at top left, rgba(14, 165, 233, 0.18), transparent 38%),
+        linear-gradient(145deg, rgba(15, 23, 42, 0.94), rgba(30, 41, 59, 0.96));
+    box-shadow: 0 20px 40px rgba(2, 6, 23, 0.45);
+}
+
+.dv-interactive__intro {
+    margin-bottom: 1rem;
+}
+
+.dv-interactive__eyebrow {
+    margin: 0 0 0.4rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 800;
+    color: #0f766e;
+}
+
+.dv-interactive__eyebrow--danger {
+    color: #be123c;
+}
+
+.dark-mode .dv-interactive__eyebrow {
+    color: #5eead4;
+}
+
+.dark-mode .dv-interactive__eyebrow--danger {
+    color: #fda4af;
+}
+
+.dv-interactive__title {
+    margin: 0 0 0.5rem;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+
+.dv-interactive__copy {
+    margin: 0;
+    color: var(--text-secondary);
+    line-height: 1.7;
+}
+
+.dv-choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.9rem;
+    margin-top: 1.15rem;
+}
+
+.dv-choice {
+    appearance: none;
+    border: 1px solid rgba(37, 99, 235, 0.16);
+    border-radius: 1.15rem;
+    background: rgba(255, 255, 255, 0.84);
+    padding: 1rem 1rem 0.95rem;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.08);
+}
+
+.dv-choice:hover,
+.dv-choice:focus-visible {
+    transform: translateY(-2px);
+    border-color: rgba(37, 99, 235, 0.34);
+    box-shadow: 0 18px 30px rgba(37, 99, 235, 0.14);
+    outline: none;
+}
+
+.dv-choice.is-active {
+    border-color: rgba(8, 145, 178, 0.55);
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.12), rgba(16, 185, 129, 0.12));
+    box-shadow: 0 18px 34px rgba(8, 145, 178, 0.16);
+}
+
+.dv-choice--danger {
+    border-color: rgba(225, 29, 72, 0.16);
+    box-shadow: 0 10px 24px rgba(190, 24, 93, 0.08);
+}
+
+.dv-choice--danger:hover,
+.dv-choice--danger:focus-visible {
+    border-color: rgba(225, 29, 72, 0.34);
+    box-shadow: 0 18px 30px rgba(190, 24, 93, 0.14);
+}
+
+.dv-choice--danger.is-active {
+    border-color: rgba(190, 24, 93, 0.5);
+    background: linear-gradient(135deg, rgba(251, 113, 133, 0.12), rgba(251, 191, 36, 0.12));
+    box-shadow: 0 18px 34px rgba(190, 24, 93, 0.16);
+}
+
+.dark-mode .dv-choice {
+    background: rgba(15, 23, 42, 0.78);
+    border-color: rgba(96, 165, 250, 0.2);
+    box-shadow: 0 16px 28px rgba(2, 6, 23, 0.4);
+}
+
+.dark-mode .dv-choice.is-active {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.24), rgba(16, 185, 129, 0.2));
+}
+
+.dark-mode .dv-choice--danger.is-active {
+    background: linear-gradient(135deg, rgba(244, 63, 94, 0.22), rgba(251, 191, 36, 0.18));
+}
+
+.dv-choice__label {
+    display: block;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+}
+
+.dv-choice__sub {
+    display: block;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    color: var(--text-secondary);
+}
+
+.dv-panel {
+    margin-top: 1rem;
+    padding: 1.1rem 1.15rem;
+    border-radius: 1.2rem;
+    border: 1px solid rgba(8, 145, 178, 0.16);
+    background: rgba(248, 250, 252, 0.92);
+}
+
+.dv-panel--danger {
+    border-color: rgba(190, 24, 93, 0.18);
+}
+
+.dark-mode .dv-panel {
+    background: rgba(15, 23, 42, 0.9);
+}
+
+.dv-panel__headline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.7rem;
+    margin-bottom: 0.9rem;
+}
+
+.dv-panel__title {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+
+.dv-panel__pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.33rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: rgba(14, 165, 233, 0.12);
+    color: #0f766e;
+}
+
+.dv-panel--danger .dv-panel__pill {
+    background: rgba(251, 113, 133, 0.14);
+    color: #be123c;
+}
+
+.dark-mode .dv-panel__pill {
+    color: #99f6e4;
+}
+
+.dark-mode .dv-panel--danger .dv-panel__pill {
+    color: #fecdd3;
+}
+
+.dv-panel__copy {
+    margin: 0 0 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.75;
+}
+
+.dv-panel__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.9rem;
+}
+
+.dv-panel__card {
+    padding: 0.9rem;
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.dark-mode .dv-panel__card {
+    background: rgba(30, 41, 59, 0.82);
+    border-color: rgba(148, 163, 184, 0.14);
+}
+
+.dv-panel__card h4 {
+    margin: 0 0 0.45rem;
+    font-size: 0.86rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 800;
+    color: var(--text-secondary);
+}
+
+.dv-panel__card p,
+.dv-panel__card ul {
+    margin: 0;
+    color: var(--text-primary);
+    line-height: 1.65;
+}
+
+.dv-panel__card ul {
+    padding-left: 1.1rem;
+}
+
+@media (max-width: 720px) {
+    .dv-choice-grid,
+    .dv-panel__grid {
+        grid-template-columns: 1fr;
+    }
+}
+CSS,
+    'hero' => [
+        'icon' => 'fas fa-compass-drafting',
+        'eyebrow' => 'High-Yield Neuro Front Door',
+        'title' => 'Dizziness gets safer when we sort the syndrome early, respect stroke red flags, and stop ordering reflex low-yield imaging.',
+        'description' => 'This shell course teaches a modern emergency approach to dizziness and vertigo: instability first, timing and triggers, AVS bedside assessment, posterior circulation danger, BPPV, targeted imaging, vestibular neuritis, non-vestibular mimics, and disposition.',
+        'highlights' => [
+            ['icon' => 'fas fa-book-open', 'title' => count($dizzinessSlides) . ' Learning Slides', 'text' => 'From danger-first triage to final disposition'],
+            ['icon' => 'fas fa-route', 'title' => 'Pattern First', 'text' => 'AVS, spontaneous episodic, and triggered episodic pathways'],
+            ['icon' => 'fas fa-clipboard-check', 'title' => count($quizData) . ' Quiz Questions', 'text' => 'Rapid retention on HINTS, BPPV, stroke, and imaging logic'],
+        ],
+        'callout_title' => 'Clinical Theme',
+        'callout_html' => 'Use this course as the symptom-first ED map for dizziness and vertigo. It is designed to reduce missed stroke and reduce low-yield imaging at the same time.',
+    ],
+    'objectives' => [
+        [
+            'title' => 'Knowledge Goals',
+            'icon' => 'fas fa-brain',
+            'items' => [
+                'Separate dizziness syndromes using timing, triggers, and associated findings rather than symptom adjectives alone',
+                'Recognize when central causes remain high risk despite a common peripheral-looking complaint',
+                'Choose bedside testing, imaging, and BPPV treatment more deliberately using current guidance',
+            ],
+        ],
+        [
+            'title' => 'Clinical Skills',
+            'icon' => 'fas fa-stethoscope',
+            'items' => [
+                'Run an instability-first dizziness assessment that respects gait safety, stroke clues, and non-vestibular mimics',
+                'Use the AVS, s-EVS, and t-EVS framework to organize the differential and testing strategy',
+                'Make safer discharge decisions based on function, risk, and diagnostic honesty rather than temporary improvement',
+            ],
+        ],
+    ],
+    'slides' => $dizzinessSlides,
+    'summary' => [
+        'core_points' => [
+            'Dizziness should be organized by timing, triggers, and associated findings rather than symptom adjectives alone',
+            'In true AVS, trained bedside eye examination is more useful than reflex CT in many cases',
+            'Posterior stroke and TIA remain live threats whenever gait, focality, or the bedside exam looks wrong',
+            'Posterior canal BPPV is a bedside diagnosis and bedside treatment problem, not a routine imaging problem',
+        ],
+        'pearl_points' => [
+            'HINTS belongs only in true AVS and only for trained examiners',
+            'A normal CT does not safely close the posterior circulation stroke branch',
+            'Presyncope and cardiogenic dizziness should not be trapped in a vestibular workup',
+            'Discharge requires safe gait, stable physiology, and a believable benign diagnosis',
+        ],
+        'callout_html' => 'Use the quiz to lock in timing-and-triggers thinking, AVS bedside logic, BPPV treatment, posterior stroke red flags, and smarter imaging choices.',
+    ],
+    'quiz' => $quizData,
+    'references' => [
+        [
+            'title' => 'Emergency Dizziness Guidance',
+            'icon' => 'fas fa-book-medical',
+            'tone' => 'primary',
+            'items' => [
+                [
+                    'text' => 'SAEM GRACE-3: Acute Dizziness and Vertigo in the Emergency Department',
+                    'url' => 'https://www.saem.org/publications/grace/grace-3',
+                ],
+                [
+                    'text' => 'GRACE-3 guideline publication in Academic Emergency Medicine (2023)',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/37166022/',
+                ],
+                [
+                    'text' => 'ACR Appropriateness Criteria: Dizziness and Ataxia (2024 update)',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/38823940/',
+                ],
+            ],
+        ],
+        [
+            'title' => 'BPPV and Posterior Circulation Risk',
+            'icon' => 'fas fa-ear-listen',
+            'tone' => 'warning',
+            'items' => [
+                [
+                    'text' => 'AAO-HNS Clinical Practice Guideline: Benign Paroxysmal Positional Vertigo (Update)',
+                    'url' => 'https://www.entnet.org/BPPVCPG',
+                ],
+                [
+                    'text' => 'Recognizing Posterior Circulation TIAs Presenting as Episodic Isolated Dizziness (Ann Emerg Med 2024)',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/38795083/',
+                ],
+                [
+                    'text' => 'Corticosteroids for Vestibular Neuritis: Evidence Synthesis for GRACE Guidelines',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/35975654/',
+                ],
+            ],
+        ],
+    ],
+    'completion_cards' => [
+        [
+            'icon' => 'fas fa-route',
+            'title' => 'Pattern Recognition',
+            'text' => 'You now have a clearer timing-and-triggers framework for dizzy patients in the ED.',
+        ],
+        [
+            'icon' => 'fas fa-brain',
+            'title' => 'Stroke Protection',
+            'text' => 'You strengthened the bedside cues that should keep posterior circulation stroke and TIA visible.',
+        ],
+        [
+            'icon' => 'fas fa-hand-sparkles',
+            'title' => 'BPPV Treatment',
+            'text' => 'You can now move more confidently from bedside diagnosis to Epley maneuver when the posterior canal story fits.',
+        ],
+    ],
+    'completion_message' => 'You have successfully completed the Emergency Dizziness & Vertigo Evaluation course.',
+    'inline_script' => <<<'JS'
+document.addEventListener('DOMContentLoaded', function () {
+    const patternDetails = {
+        vertigo: {
+            pill: 'Vestibular story',
+            title: 'Vertigo means an illusion of motion, not just “I feel bad.”',
+            copy: 'True vertigo points you toward vestibular and central neurologic causes, but it does not automatically mean a benign ear diagnosis. The ED job is to decide whether the pattern is peripheral, central, or still dangerous.',
+            first: 'Sort the pattern into AVS, spontaneous episodic, or triggered episodic before you choose tests.',
+            doNotMiss: 'Posterior stroke, AICA ischemia, and cerebellar hemorrhage can all sound like isolated vertigo early on.',
+            nextMove: 'Check gait, eye movements, hearing pattern when relevant, and whether the story fits BPPV, neuritis, or a central syndrome.'
+        },
+        presyncope: {
+            pill: 'Perfusion story',
+            title: 'Presyncope should pull you toward circulation before vestibular labels.',
+            copy: '“I felt like I was about to black out” is a perfusion warning until proven otherwise. These patients may have arrhythmia, orthostasis, bleeding, dehydration, ACS, PE, or sepsis rather than a vestibular disorder.',
+            first: 'Get vitals, ECG, glucose when appropriate, orthostatic thinking, and a rapid review of bleeding and cardiopulmonary clues.',
+            doNotMiss: 'Exertional symptoms, palpitations, chest pain, dyspnea, GI bleeding, or hypotension should move the case out of the vertigo lane.',
+            nextMove: 'Treat this as a hemodynamic and cardiac workup first, then reassess whether anything vestibular remains.'
+        },
+        disequilibrium: {
+            pill: 'Gait story',
+            title: 'Disequilibrium means imbalance while standing or walking, not always vertigo.',
+            copy: 'This pattern often points toward gait systems: cerebellum, sensory loss, vision, neuropathy, parkinsonism, medications, or deconditioning. In the ED, new severe imbalance still has to keep central causes visible.',
+            first: 'Watch the patient sit, stand, turn, and walk if it is safe. A frightening gait is itself a red flag.',
+            doNotMiss: 'Acute cerebellar stroke, posterior circulation ischemia, intoxication, and severe metabolic disturbance can all present as “I cannot keep my balance.”',
+            nextMove: 'Use neurologic exam, gait severity, medication review, and systemic illness clues to decide whether this is central, toxic, or chronic multifactorial imbalance.'
+        },
+        lightheaded: {
+            pill: 'Vague symptom story',
+            title: 'Lightheadedness is a weak word, so the history has to become more precise.',
+            copy: 'Some patients use “lightheaded” for anxiety, hyperventilation, medication effects, dehydration, hypoglycemia, or very early presyncope. The answer is not to dismiss it; the answer is to force the story into a safer branch.',
+            first: 'Ask what the patient was doing, whether they felt motion, whether they nearly fainted, and whether there are metabolic, toxic, or emotional triggers.',
+            doNotMiss: 'Do not let a vague descriptor hide hypoglycemia, intoxication, orthostatic collapse, or a subtle cardiogenic story.',
+            nextMove: 'Reframe the symptom into vertigo, presyncope, disequilibrium, or a systemic/metabolic complaint before you settle the differential.'
+        }
+    };
+
+    const redFlagDetails = {
+        stroke: {
+            pill: 'Posterior circulation branch',
+            title: 'Stroke and TIA stay live when the bedside story feels central.',
+            copy: 'Continuous vertigo, severe gait failure, dysarthria, diplopia, skew, limb ataxia, new hearing loss in the wrong pattern, or a central/equivocal trained HINTS result should keep posterior circulation stroke open.',
+            first: 'Escalate to a stroke-focused pathway and do not let a normal CT close the case.',
+            doNotMiss: 'Transient isolated dizziness can still represent posterior circulation TIA, especially when the vascular story is believable.',
+            nextMove: 'Use MRI or vascular imaging when the central branch remains open, and keep the bedside exam honest instead of reassuring yourself too early.'
+        },
+        hemorrhage: {
+            pill: 'Bleed / mass-effect branch',
+            title: 'Severe headache plus vertigo should make you think hemorrhage, not just a bad vestibular spell.',
+            copy: 'Cerebellar hemorrhage can present with abrupt vertigo, vomiting, headache, inability to walk, and rapid deterioration from posterior fossa mass effect. This branch behaves differently from ischemic stroke and can crash fast.',
+            first: 'Treat severe headache, repeated vomiting, or rapid worsening as a bleed warning and image urgently.',
+            doNotMiss: 'A deteriorating posterior fossa bleed can compress the brainstem even if the initial complaint sounded like isolated dizziness.',
+            nextMove: 'Urgent CT is appropriate here, with early neurosurgical awareness if the clinical picture or imaging supports hemorrhage.'
+        },
+        dissection: {
+            pill: 'Neck pain branch',
+            title: 'Vertebral artery dissection is the younger-patient trap in dizziness care.',
+            copy: 'A patient with new neck pain, recent manipulation or trauma, occipital headache, or focal posterior symptoms can have vertebral artery dissection even without the classic older-stroke profile.',
+            first: 'Keep dissection visible when the age feels “too young” for stroke but the neck/head story is wrong.',
+            doNotMiss: 'Do not dismiss the case just because the patient is younger or initially lacks dramatic weakness.',
+            nextMove: 'Escalate to vascular imaging when dissection stays plausible and do not bury the diagnosis under “vertigo” alone.'
+        },
+        cardiac: {
+            pill: 'Cardiogenic branch',
+            title: 'Some dizzy patients are actually pre-syncopal because the heart is failing them.',
+            copy: 'Arrhythmia, ACS, PE, structural heart disease, severe anemia, or hemodynamic collapse can all present as dizziness. These patients often need ECG-driven, perfusion-driven thinking rather than any vestibular pathway.',
+            first: 'Look for palpitations, exertional symptoms, chest pain, dyspnea, hypotension, pallor, or abnormal rhythm.',
+            doNotMiss: 'A patient who feels “dizzy” when walking and almost collapses may be one step away from syncope, not one Epley maneuver away from discharge.',
+            nextMove: 'Move immediately into cardiac monitoring, ECG, targeted labs, and hemodynamic stabilization if that story is present.'
+        }
+    };
+
+    function renderPanel(panel, detail, danger) {
+        if (!panel || !detail) {
+            return;
         }
 
-        .header h1 {
-            font-size: clamp(2rem, 5vw, 2.8rem);
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-        }
+        panel.innerHTML = `
+            <div class="dv-panel__headline">
+                <span class="dv-panel__pill">${detail.pill}</span>
+                <h4 class="dv-panel__title">${detail.title}</h4>
+            </div>
+            <p class="dv-panel__copy">${detail.copy}</p>
+            <div class="dv-panel__grid">
+                <div class="dv-panel__card">
+                    <h4>High-yield first move</h4>
+                    <p>${detail.first}</p>
+                </div>
+                <div class="dv-panel__card">
+                    <h4>Do not miss</h4>
+                    <p>${detail.doNotMiss}</p>
+                </div>
+                <div class="dv-panel__card">
+                    <h4>ED next step</h4>
+                    <p>${detail.nextMove}</p>
+                </div>
+            </div>
+        `;
 
-        .header p {
-            font-size: clamp(1rem, 3vw, 1.3rem);
-            opacity: 0.9;
-        }
+        panel.classList.toggle('dv-panel--danger', Boolean(danger));
+    }
 
-        /* Content area styles */
-        .content {
-            padding: clamp(1.5rem, 5vw, 3rem);
-        }
+    function bindInteractive(rootSelector, buttonSelector, panelSelector, contentMap, defaultKey, danger) {
+        document.querySelectorAll(rootSelector).forEach(function (root) {
+            const panel = root.querySelector(panelSelector);
+            const buttons = Array.from(root.querySelectorAll(buttonSelector));
 
-        .section-title {
-            color: var(--primary);
-            font-size: clamp(1.5rem, 4vw, 2rem);
-            margin-bottom: 1.5rem;
-            border-left: 5px solid var(--primary);
-            padding-left: 1rem;
-            font-weight: 600;
-        }
-
-        /* Interactive icon cards */
-        .icon-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1.5rem;
-            margin: 2rem 0;
-        }
-
-        .icon-card {
-            background: var(--card-bg);
-            border-radius: 12px;
-            padding: 1.5rem;
-            text-align: center;
-            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-            cursor: pointer;
-            border: 1px solid var(--card-border);
-        }
-
-        .icon-card:hover {
-            box-shadow: 0 12px 24px rgba(13, 148, 136, 0.15);
-            border-color: var(--primary);
-        }
-
-        .icon-card i {
-            font-size: 3rem;
-            margin-bottom: 1rem;
-            transition: color 0.3s ease;
-        }
-
-        .icon-card:hover i {
-            color: var(--accent);
-        }
-
-        /* General button styles */
-        .btn {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 0.85rem 1.75rem;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 1rem;
-            font-weight: 500;
-            transition: background 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .btn:hover {
-            background: var(--secondary);
-            box-shadow: 0 4px 15px rgba(13, 148, 136, 0.3);
-        }
-
-        .btn-secondary {
-            background: #64748b;
-        }
-
-        .btn-secondary:hover {
-            background: #475569;
-            box-shadow: 0 4px 15px rgba(100, 116, 139, 0.3);
-        }
-
-        /* Progress bar */
-        .progress-bar {
-            height: 5px;
-            background: #e5e7eb;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            z-index: 1000;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: var(--primary);
-            width: 0%;
-            transition: width 0.4s ease-in-out;
-            border-radius: 0 2px 2px 0;
-        }
-
-        /* Highlight box for key info */
-        .highlight-box {
-            background: #f0fdfa;
-            border-left: 5px solid var(--primary);
-            padding: 1.5rem;
-            margin: 1.5rem 0;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-        }
-
-        /* Quiz styles */
-        .quiz-option {
-            background: var(--light);
-            padding: 1rem;
-            margin: 0.75rem 0;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            border: 2px solid #e2e8f0;
-            /* Default border */
-            display: flex;
-            align-items: center;
-        }
-
-        .quiz-option:hover {
-            border-color: var(--primary);
-        }
-
-        .quiz-option.selected.correct {
-            background-color: #dcfce7;
-            /* Green-100 */
-            border-color: var(--success);
-            color: #15803d;
-            /* Green-700 */
-            font-weight: 600;
-        }
-
-        .quiz-option.selected.incorrect {
-            background-color: #fee2e2;
-            /* Red-100 */
-            border-color: #dc2626;
-            color: #b91c1c;
-            /* Red-700 */
-        }
-
-        .quiz-option.disabled {
-            cursor: not-allowed;
-            opacity: 0.7;
-        }
-
-        .quiz-explanation {
-            display: none;
-            margin-top: 1.5rem;
-            padding: 1.25rem;
-            background: #f0f9ff;
-            /* Blue-50 */
-            border-left: 5px solid var(--secondary);
-            border-radius: 8px;
-            animation: fadeIn 0.5s ease;
-        }
-
-        .quiz-explanation h4 {
-            font-weight: 700;
-            color: var(--secondary);
-            margin-bottom: 0.5rem;
-            font-size: 1.1rem;
-        }
-
-        /* Animations */
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
+            function activate(key) {
+                buttons.forEach(function (button) {
+                    const isActive = button.getAttribute(buttonSelector.includes('pattern') ? 'data-dv-pattern' : 'data-dv-flag') === key;
+                    button.classList.toggle('is-active', isActive);
+                    button.setAttribute('aria-selected', isActive ? 'true' : 'false');
+                });
+                renderPanel(panel, contentMap[key], danger);
             }
 
-            to {
-                opacity: 1;
-            }
-        }
-
-        @keyframes pulse {
-
-            0%,
-            100% {
-                opacity: 1;
-            }
-
-            50% {
-                opacity: 0.5;
-            }
-        }
-
-        .pulse {
-            animation: pulse 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
-        }
-
-        .author-box {
-            position: fixed;
-            bottom: 20px;
-            left: 20px;
-            top: auto;
-            right: auto;
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 12px;
-            padding: 0.75rem 1rem;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            z-index: 1001;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.875rem;
-            color: #374151;
-        }
-
-        .author-box a {
-            color: var(--primary);
-            text-decoration: none;
-            font-weight: 600;
-        }
-
-        .author-close-btn {
-            background: none;
-            border: none;
-            color: #6b7280;
-            cursor: pointer;
-            font-size: 1.25rem;
-            line-height: 1;
-            padding: 0;
-            width: 20px;
-            height: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .author-close-btn:hover {
-            color: #374151;
-        }
-
-        .home-btn {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background-color: var(--primary);
-            color: white;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-            transition: all 0.3s ease;
-            z-index: 1002;
-            text-decoration: none;
-        }
-
-        .home-btn:hover {
-            background: var(--secondary);
-            transform: scale(1.1);
-            box-shadow: 0 4px 12px rgba(var(--primary-rgb, 59, 130, 246), 0.4);
-        }
-
-        .copyright-btn {
-            position: fixed;
-            bottom: 140px;
-            right: 20px;
-            background: var(--primary);
-            color: white;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            text-decoration: none;
-            z-index: 1002;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            transition: all 0.3s ease;
-        }
-
-        .copyright-btn:hover {
-            background: var(--secondary);
-            transform: scale(1.1);
-            box-shadow: 0 4px 12px rgba(var(--primary-rgb, 59, 130, 246), 0.4);
-        }
-
-        .forum-btn {
-            position: fixed;
-            bottom: 80px;
-            right: 20px;
-            background: var(--primary);
-            color: white;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            text-decoration: none;
-            z-index: 1002;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            transition: all 0.3s ease;
-        }
-
-        .forum-btn:hover {
-            background: var(--secondary);
-            transform: scale(1.1);
-            box-shadow: 0 4px 12px rgba(var(--primary-rgb, 59, 130, 246), 0.4);
-        }
-
-        /* Responsive adjustments */
-        @media (max-width: 768px) {
-            .icon-container {
-                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            }
-
-            .flex.justify-between {
-                flex-direction: column;
-                gap: 1rem;
-            }
-
-            .btn,
-            .btn-secondary {
-                width: 100%;
-                justify-content: center;
-                min-height: 48px;
-                padding: 12px 16px;
-                touch-action: manipulation;
-                -webkit-tap-highlight-color: transparent;
-            }
-
-            /* Improve link handling for mobile */
-            a {
-                display: inline-block;
-                padding: 8px 12px;
-                min-height: 44px;
-                min-width: 44px;
-                touch-action: manipulation;
-                -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
-                text-decoration: none;
-                position: relative;
-                z-index: 1;
-            }
-
-            /* Special handling for icon cards to make them more touch-friendly */
-            .icon-card {
-                padding: 16px;
-                min-height: 120px;
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-                align-items: center;
-                cursor: pointer;
-                touch-action: manipulation;
-            }
-
-            /* Make quiz options larger for mobile */
-            .quiz-option {
-                padding: 16px;
-                min-height: 60px;
-                display: flex;
-                align-items: center;
-                touch-action: manipulation;
-            }
-
-            /* Make home button larger for mobile */
-            .home-btn {
-                width: 60px;
-                height: 60px;
-                min-width: 60px;
-                min-height: 60px;
-            }
-
-            /* Make author box links larger */
-            .author-box a {
-                display: inline-block;
-                padding: 8px 12px;
-                min-height: 44px;
-                min-width: 44px;
-            }
-        }
-
-        .complete-btn {
-            position: fixed;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: linear-gradient(135deg, #10b981, #059669);
-            color: white;
-            width: 160px;
-            height: 45px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            border-radius: 22px;
-            cursor: pointer;
-            z-index: 1002;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35), 0 3px 8px rgba(0, 0, 0, 0.15);
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            overflow: hidden;
-            padding: 0 18px;
-        }
-
-        .complete-btn::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-            transition: left 0.5s;
-        }
-
-        .complete-btn:hover::before {
-            left: 100%;
-        }
-
-        .complete-btn:hover {
-            background: linear-gradient(135deg, #059669, #047857);
-            box-shadow: 0 12px 35px rgba(16, 185, 129, 0.6), 0 6px 15px rgba(0, 0, 0, 0.3);
-            transform: translateX(-50%) translateY(-2px);
-        }
-
-        .complete-btn:active {
-            transform: translateX(-50%) translateY(0);
-            transition: all 0.1s ease;
-        }
-
-        .complete-btn:disabled {
-            background: linear-gradient(135deg, #6b7280, #4b5563);
-            cursor: not-allowed;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-            opacity: 0.7;
-            transform: translateX(-50%);
-        }
-
-        .complete-btn i {
-            font-size: 0.9rem;
-            transition: transform 0.3s ease;
-        }
-
-        .complete-btn:hover i {
-            transform: scale(1.2) rotate(5deg);
-        }
-    </style>
-
-    <link rel="stylesheet" href="../../css/style.css">
-    <link rel="stylesheet" href="../../css/course_style.css">
-
-    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/course_event_runtime.js?v=2" defer></script>
-</head>
-
-<body data-on-contextmenu="return false;">
-    <script nonce="<?php echo $cspNonce; ?>">
-        const CURRENT_COURSE_ID = <?php echo $courseId; ?>;
-        // Instant theme application
-        (function() {
-            const savedTheme = localStorage.getItem('theme');
-            if (savedTheme === 'dark') {
-                document.documentElement.classList.add('dark-mode');
-            }
-        })();
-
-        document.addEventListener('DOMContentLoaded', () => {
-            showSlide(1);
-        });
-
-        document.addEventListener('keydown', function (e) {
-            // Don't interfere with input fields or textareas
-            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) {
-                return;
-            }
-
-            // Arrow keys for navigation
-            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-                e.preventDefault();
-                nextSlide();
-                return;
-            }
-            if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-                e.preventDefault();
-                prevSlide();
-                return;
-            }
-            if (e.key === 'Home') {
-                e.preventDefault();
-                showSlide(1);
-                return;
-            }
-            if (e.key === 'End') {
-                e.preventDefault();
-                showSlide(totalSlides);
-                return;
-            }
-
-            // Copy protection
-            if (e.ctrlKey || e.metaKey) {
-                switch (e.key) {
-                    case 'c':
-                    case 'C':
-                    case 's':
-                    case 'S':
-                    case 'u':
-                    case 'U':
-                        e.preventDefault();
-                        alert('Copying content is disabled.');
-                        break;
-                }
-            }
-        });
-
-        // Function to close the author box
-        function closeAuthorBox() {
-            document.getElementById('author-box').style.display = 'none';
-        }
-
-        // Wrapper function to handle course completion
-        function showCopyrightInfo() {
-            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
-        }
-
-        function handleCourseCompletion() {
-            // Get course ID from PHP variable
-            let courseId = <?php echo (int) ($course_id ?? 0); ?>;
-            const csrfToken = '<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES); ?>';
-
-            // Validate course ID
-            if (!courseId) {
-                alert('Course ID not found. Please refresh the page and try again.');
-                return;
-            }
-
-            // Validate CSRF token
-            if (!csrfToken) {
-                alert('Security token not found. Please refresh the page and try again.');
-                return;
-            }
-
-            // Use the standardized completion function
-            window.markCourseAsCompleted(courseId, csrfToken);
-        }
-    </script>
-    <div class="progress-bar">
-        <div class="progress-fill"></div>
-    </div>
-
-    <!-- Slide 1: Title Slide -->
-    
-    <!-- Theme Toggle -->
-
-    <div class="slide active" id="slide1">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-brain pulse"></i> <?php echo htmlspecialchars($courseTitle); ?></h1>
-                <p><?php echo htmlspecialchars($courseSubtitle); ?> | <?php echo $courseYear; ?> Edition</p>
-                <p>A Core Concepts Guide for Emergency Medicine | 2026 Update</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">The Dizzy Patient: A Diagnostic Challenge</h2>
-                <p class="text-lg text-gray-600 mb-6">Dizziness is one of the most common ED presentations, but
-                    "dizziness" means different things to different patients. The key is distinguishing benign
-                    peripheral causes from life-threatening central pathology.</p>
-                <div class="icon-container">
-                    <div class="icon-card">
-                        <i class="fas fa-sync-alt text-purple-600"></i>
-                        <h3 class="font-bold text-xl mb-2">True Vertigo</h3>
-                        <p>Illusion of movement - the room spinning or the patient spinning. Always vestibular.</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-exclamation-triangle text-red-500"></i>
-                        <h3 class="font-bold text-xl mb-2">Central vs Peripheral</h3>
-                        <p>The critical distinction. Central causes (stroke) require immediate intervention.</p>
-                    </div>
-                </div>
-                <div class="text-center mt-8">
-                    <button class="btn" data-on-click="nextSlide()">Begin Evaluation <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 2: Definitions & Terminology -->
-    <div class="slide" id="slide2">
-        <div class="container">
-            <div class="header">
-                <h1>Definitions & Terminology</h1>
-                <p>Understanding Dizziness vs Vertigo</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Click to Reveal Key Differences</h2>
-                <div class="icon-container">
-                    <div class="icon-card" data-on-click="showDetails('vertigo')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-sync-alt text-purple-600"></i>
-                        <h3 class="font-bold text-xl">TRUE VERTIGO</h3>
-                        <p>Illusion of Movement</p>
-                    </div>
-                    <div class="icon-card" data-on-click="showDetails('presyncope')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-heartbeat text-red-500"></i>
-                        <h3 class="font-bold text-xl">PRESYNCOPE</h3>
-                        <p>Near-Fainting</p>
-                    </div>
-                    <div class="icon-card" data-on-click="showDetails('disequilibrium')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-walking text-blue-500"></i>
-                        <h3 class="font-bold text-xl">DISEQUILIBRIUM</h3>
-                        <p>Off-Balance</p>
-                    </div>
-                    <div class="icon-card" data-on-click="showDetails('lightheaded')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-head-side-virus text-gray-500"></i>
-                        <h3 class="font-bold text-xl">LIGHTHEADEDNESS</h3>
-                        <p>Vague, Non-specific</p>
-                    </div>
-                </div>
-                <div id="details" class="mt-6 transition-all duration-500"></div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 3: Central vs Peripheral -->
-    <div class="slide" id="slide3">
-        <div class="container">
-            <div class="header">
-                <h1>Central vs Peripheral</h1>
-                <p>The Critical Distinction</p>
-            </div>
-            <div class="content">
-                <div class="grid grid-cols-2 gap-6">
-                    <div>
-                        <h2 class="section-title"><i class="fas fa-check-circle mr-2 text-green-500"></i>Peripheral
-                            (Benign)</h2>
-                        <ul class="list-disc pl-5 space-y-2">
-                            <li><strong>BPPV:</strong> Brief episodes with position changes, positive Dix-Hallpike</li>
-                            <li><strong>Vestibular Neuritis:</strong> Sudden onset, constant vertigo, unidirectional
-                                nystagmus</li>
-                            <li><strong>Meniere's Disease:</strong> Vertigo + hearing loss + tinnitus + ear fullness
-                            </li>
-                            <li><strong>Labyrinthitis:</strong> Similar to neuritis but with hearing loss</li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h2 class="section-title"><i class="fas fa-exclamation-circle mr-2 text-red-500"></i>Central
-                            (Dangerous)</h2>
-                        <ul class="list-disc pl-5 space-y-2">
-                            <li><strong>Posterior Stroke:</strong> The "can't miss" diagnosis. Often presents with
-                                vertigo alone!</li>
-                            <li><strong>Cerebellar Hemorrhage:</strong> Severe vertigo, headache, ataxia</li>
-                            <li><strong>Vertebral Dissection:</strong> Young patient, neck pain, trauma history</li>
-                            <li><strong>MS/Tumors:</strong> Progressive symptoms, other neuro findings</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6 bg-red-50 border-red-500">
-                    <h3 class="font-bold text-lg text-red-800"><i class="fas fa-exclamation-triangle"></i> RED FLAG:
-                        Posterior Stroke</h3>
-                    <p class="text-red-700">A substantial minority of posterior circulation strokes can present with
-                        isolated vertigo or dizziness. A normal CT does NOT rule out posterior stroke!</p>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 4: The HINTS Exam -->
-    <div class="slide" id="slide4">
-        <div class="container">
-            <div class="header">
-                <h1>The HINTS Exam</h1>
-                <p>A Targeted Bedside Exam for Acute Vestibular Syndrome</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Head Impulse - Nystagmus - Test of Skew</h2>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div class="bg-purple-50 p-4 rounded-lg text-center">
-                        <i class="fas fa-sync text-3xl text-purple-600 mb-2"></i>
-                        <h3 class="font-bold text-xl mb-2">Head Impulse (HI)</h3>
-                        <p class="text-sm"><strong>NORMAL = DANGEROUS</strong></p>
-                        <p class="text-sm">Patient fixes on your nose during rapid head turn. Normal test suggests
-                            CENTRAL cause.</p>
-                    </div>
-                    <div class="bg-blue-50 p-4 rounded-lg text-center">
-                        <i class="fas fa-eye text-3xl text-blue-600 mb-2"></i>
-                        <h3 class="font-bold text-xl mb-2">Nystagmus (N)</h3>
-                        <p class="text-sm"><strong>Direction-Changing = DANGEROUS</strong></p>
-                        <p class="text-sm">Peripheral = unidirectional, fast phase away from lesion. Central =
-                            bidirectional/vertical.</p>
-                    </div>
-                    <div class="bg-green-50 p-4 rounded-lg text-center">
-                        <i class="fas fa-arrows-alt-v text-3xl text-green-600 mb-2"></i>
-                        <h3 class="font-bold text-xl mb-2">Test of Skew (TS)</h3>
-                        <p class="text-sm"><strong>Vertical Skew = DANGEROUS</strong></p>
-                        <p class="text-sm">Cover-uncover test - vertical correction suggests brainstem lesion.</p>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6">
-                    <h3 class="font-bold text-lg"><i class="fas fa-lightbulb"></i> HINTS "Plus" - Add Hearing Test</h3>
-                    <p>New unilateral hearing loss with vertigo = AICA stroke until proven otherwise. Check finger rub
-                        at each ear.</p>
-                </div>
-                <div class="highlight-box mt-4 bg-yellow-50 border-yellow-500">
-                    <h3 class="font-bold text-lg text-yellow-800"><i class="fas fa-exclamation-circle"></i> BIG PEARL
-                    </h3>
-                    <p class="text-yellow-700">Use HINTS/HINTS+ only in the correct patient: acute vestibular syndrome
-                        with spontaneous nystagmus, performed by a trained clinician. Outside that setting, the exam can
-                        mislead.</p>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 5: BPPV - Benign Paroxysmal Positional Vertigo -->
-    <div class="slide" id="slide5">
-        <div class="container">
-            <div class="header">
-                <h1>BPPV: The Most Common Cause</h1>
-                <p>Benign Paroxysmal Positional Vertigo</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Recognizing & Treating BPPV</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div>
-                        <h3 class="font-bold text-xl mb-3 text-purple-800"><i
-                                class="fas fa-stethoscope mr-2"></i>Clinical Features</h3>
-                        <ul class="list-disc pl-5 space-y-2">
-                            <li><strong>Brief episodes:</strong> Vertigo lasts &lt;60 seconds, typically 10-30 seconds</li>
-                            <li><strong>Position-triggered:</strong> Rolling over in bed, looking up, bending forward
-                            </li>
-                            <li><strong>No hearing loss:</strong> Unlike Meniere's or labyrinthitis</li>
-                            <li><strong>Recurrent:</strong> Often happens repeatedly with same movements</li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i
-                                class="fas fa-microscope mr-2"></i>Pathophysiology</h3>
-                        <ul class="list-disc pl-5 space-y-2">
-                            <li><strong>Otoconia (ear crystals):</strong> Dislodged from utricle into semicircular canal
-                            </li>
-                            <li><strong>Posterior canal:</strong> Most common location (90%)</li>
-                            <li><strong>Causes:</strong> Head trauma, viral illness, age-related degeneration</li>
-                            <li><strong>Prognosis:</strong> Self-limited but can recur in 15% within 1 year</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6 bg-purple-50 border-purple-500">
-                    <h3 class="font-bold text-lg text-purple-800"><i class="fas fa-check-circle"></i> Dix-Hallpike Test
-                    </h3>
-                    <p>Patient sits on bed. Turn head 45° to one side. Rapidly lay patient back with head hanging 20°
-                        off bed edge. Positive = delayed (2-5 sec) torsional nystagmus lasting &lt;60 sec that fatigues
-                            with repetition.</p>
-                </div>
-                <div class="highlight-box mt-4 bg-yellow-50 border-yellow-500">
-                    <h3 class="font-bold text-lg text-yellow-800"><i class="fas fa-exclamation-circle"></i> Key
-                        Distinction</h3>
-                    <p class="text-yellow-700">BPPV nystagmus: Delayed onset, fatigable, torsional. Central nystagmus:
-                        Immediate, doesn't fatigue, may be purely vertical.</p>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 6: The Epley Maneuver -->
-    <div class="slide" id="slide6">
-        <div class="container">
-            <div class="header">
-                <h1>The Epley Maneuver</h1>
-                <p>Treating BPPV in the ED</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Canalith Repositioning Procedure</h2>
-                <div class="grid grid-cols-1 md:grid-cols-5 gap-4 text-center mb-6">
-                    <div class="bg-purple-50 p-4 rounded-lg">
-                        <div class="text-3xl font-bold text-purple-600 mb-2">1</div>
-                        <p class="text-sm"><strong>Dix-Hallpike Position</strong><br>Head turned 45° to affected side,
-                            lay back with head hanging</p>
-                    </div>
-                    <div class="bg-blue-50 p-4 rounded-lg">
-                        <div class="text-3xl font-bold text-blue-600 mb-2">2</div>
-                        <p class="text-sm"><strong>Wait 30-60 seconds</strong><br>Until nystagmus and vertigo resolve
-                        </p>
-                    </div>
-                    <div class="bg-green-50 p-4 rounded-lg">
-                        <div class="text-3xl font-bold text-green-600 mb-2">3</div>
-                        <p class="text-sm"><strong>Turn head 90°</strong><br>To the opposite side (still hanging)</p>
-                    </div>
-                    <div class="bg-yellow-50 p-4 rounded-lg">
-                        <div class="text-3xl font-bold text-yellow-600 mb-2">4</div>
-                        <p class="text-sm"><strong>Roll onto side</strong><br>Looking down at floor, wait 30-60 sec</p>
-                    </div>
-                    <div class="bg-red-50 p-4 rounded-lg">
-                        <div class="text-3xl font-bold text-red-600 mb-2">5</div>
-                        <p class="text-sm"><strong>Sit up slowly</strong><br>Keep head tilted down 45°</p>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6 bg-green-50 border-green-500">
-                    <h3 class="font-bold text-lg text-green-800"><i class="fas fa-check-circle"></i> Success Rates</h3>
-                    <p>Single Epley maneuver: 70-80% effective. Repeat up to 3 times if symptoms persist. 90%+ cure rate
-                        with multiple attempts.</p>
-                </div>
-                <div class="highlight-box mt-4 bg-yellow-50 border-yellow-500">
-                    <h3 class="font-bold text-lg text-yellow-800"><i class="fas fa-exclamation-circle"></i>
-                        Post-Procedure Instructions</h3>
-                    <p class="text-yellow-700">Old teaching: sleep upright for 48 hours. New evidence: No restrictions
-                        needed. May have mild residual unsteadiness for 1-2 days.</p>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 7: Vertigo Red Flags -->
-    <div class="slide" id="slide7">
-        <div class="container">
-            <div class="header">
-                <h1>Vertigo Red Flags</h1>
-                <p>When to Worry About Stroke</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">"Can't Miss" Central Causes</h2>
-                <div class="icon-container">
-                    <div class="icon-card" data-on-click="showRedFlagDetails('stroke')" role="button" tabindex="0"><i
-                            class="fas fa-brain text-red-700 text-3xl mb-2"></i>
-                        <h3 class="font-bold">Posterior Stroke</h3>
-                    </div>
-                    <div class="icon-card" data-on-click="showRedFlagDetails('hemorrhage')" role="button" tabindex="0"><i
-                            class="fas fa-tint text-red-700 text-3xl mb-2"></i>
-                        <h3 class="font-bold">Cerebellar Bleed</h3>
-                    </div>
-                    <div class="icon-card" data-on-click="showRedFlagDetails('dissection')" role="button" tabindex="0"><i
-                            class="fas fa-bolt text-red-700 text-3xl mb-2"></i>
-                        <h3 class="font-bold">Vertebral Dissection</h3>
-                    </div>
-                    <div class="icon-card" data-on-click="showRedFlagDetails('cardiac')" role="button" tabindex="0"><i
-                            class="fas fa-heartbeat text-red-700 text-3xl mb-2"></i>
-                        <h3 class="font-bold">Cardiac Cause</h3>
-                    </div>
-                </div>
-                <div id="redflag-details" class="mt-6 transition-all duration-500"></div>
-                <div class="highlight-box mt-6 bg-red-50 border-red-500">
-                    <h3 class="font-bold text-lg text-red-800"><i class="fas fa-exclamation-triangle"></i> The 5 D's +
-                        Ataxia</h3>
-                    <p class="text-red-700"><strong>Dizziness, Diplopia, Dysarthria, Dysphagia, Dysmetria +
-                            Ataxia</strong> = Posterior circulation ischemia until proven otherwise</p>
-                </div>
-                <div class="highlight-box mt-4 bg-yellow-50 border-yellow-500">
-                    <h3 class="font-bold text-lg text-yellow-800"><i class="fas fa-user-md"></i> High-Risk Features</h3>
-                    <p class="text-yellow-700">Age >60, HTN, DM, Afib, recent neck trauma or manipulation, new headache,
-                        can't walk unassisted, acute-onset continuous vertigo (not episodic)</p>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 8: Treatment Approach -->
-    <div class="slide" id="slide8">
-        <div class="container">
-            <div class="header">
-                <h1>Treatment Approach</h1>
-                <p>Managing Vertigo in the ED</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Symptomatic Treatment</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="bg-purple-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-purple-800"><i class="fas fa-pills mr-2"></i>Vestibular
-                            Suppressants</h3>
-                        <ul class="space-y-2">
-                            <li><strong>Meclizine (Antivert):</strong> 25mg PO - first-line, mild sedation</li>
-                            <li><strong>Dimenhydrinate (Dramamine):</strong> 50mg PO/IV</li>
-                            <li><strong>Promethazine (Phenergan):</strong> 12.5-25mg IV - watch for akathisia</li>
-                            <li><strong>Ondansetron (Zofran):</strong> 4-8mg IV for nausea</li>
-                        </ul>
-                    </div>
-                    <div class="bg-blue-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-clock mr-2"></i>Duration
-                            Guidelines</h3>
-                        <ul class="space-y-2">
-                            <li><strong>BPPV:</strong> No meds needed long-term if Epley works</li>
-                            <li><strong>Vestibular Neuritis:</strong> 2-3 days only, then taper</li>
-                            <li><strong>Avoid prolonged use:</strong> Delays vestibular compensation</li>
-                            <li><strong>Steroids:</strong> Use shared decision-making for a short course in selected
-                                vestibular neuritis patients after central causes are excluded</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6 bg-yellow-50 border-yellow-500">
-                    <h3 class="font-bold text-lg text-yellow-800"><i class="fas fa-exclamation-circle"></i> Key Pearl
-                    </h3>
-                    <p class="text-yellow-700">Vestibular suppressants delay recovery! Use minimally and for shortest
-                        duration possible. Encourage early mobilization for vestibular rehabilitation.</p>
-                </div>
-                <div class="highlight-box mt-4">
-                    <h3 class="font-bold text-lg"><i class="fas fa-file-medical-alt"></i> Discharge Instructions</h3>
-                    <p>Fall precautions, avoid driving until symptoms resolve, return for new headache, weakness,
-                        numbness, slurred speech, or if not improving in 1-2 days.</p>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 9: Common Pitfalls -->
-    <div class="slide" id="slide9">
-        <div class="container">
-            <div class="header">
-                <h1>Common Pitfalls</h1>
-                <p>Avoid These Critical Mistakes</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Diagnostic Errors in Dizziness</h2>
-                <div class="space-y-6">
-                    <div class="bg-red-50 p-6 rounded-lg border-l-4 border-red-500">
-                        <h3 class="font-bold text-xl mb-3 text-red-800"><i
-                                class="fas fa-exclamation-triangle mr-2"></i>Trusting a Negative CT</h3>
-                        <p class="text-red-700">A negative non-contrast CT does NOT rule out cerebellar or brainstem
-                            stroke early. Posterior fossa ischemia has poor CT sensitivity, so persistent concern should
-                            trigger MRI/MRA or specialist-guided evaluation.</p>
-                    </div>
-                    <div class="bg-orange-50 p-6 rounded-lg border-l-4 border-orange-500">
-                        <h3 class="font-bold text-xl mb-3 text-orange-800"><i class="fas fa-brain mr-2"></i>Labeling
-                            Everything as BPPV</h3>
-                        <p class="text-orange-700">BPPV causes brief episodes (seconds) triggered by position changes.
-                            Constant vertigo lasting hours is NOT BPPV - consider vestibular neuritis or central causes.
-                        </p>
-                    </div>
-                    <div class="bg-yellow-50 p-6 rounded-lg border-l-4 border-yellow-500">
-                        <h3 class="font-bold text-xl mb-3 text-yellow-800"><i class="fas fa-eye mr-2"></i>Not Performing
-                            HINTS</h3>
-                        <p class="text-yellow-700">Skipping a structured bedside eye exam in the correct AVS patient is a
-                            mistake. Use HINTS/HINTS+ when continuous AVS with spontaneous nystagmus is present and the
-                            examiner is trained; otherwise escalate to imaging and specialist review.</p>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 10: Case Studies -->
-    <div class="slide" id="slide10">
-        <div class="container">
-            <div class="header">
-                <h1>Case Studies</h1>
-                <p>Real-World Application</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Clinical Scenarios</h2>
-                <div class="space-y-6">
-                    <div class="bg-red-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-red-800"><i class="fas fa-brain mr-2"></i>Case 1: The
-                            Missed Stroke</h3>
-                        <p class="mb-3"><strong>Presentation:</strong> 62-year-old with HTN, sudden onset vertigo,
-                            nausea. CT head negative.</p>
-                        <p class="mb-3"><strong>Mistake:</strong> Discharged as "viral labyrinthitis" without HINTS exam
-                            or MRI.</p>
-                        <p class="text-red-700"><strong>Outcome:</strong> Returned next day with new ataxia. MRI showed
-                            lateral medullary (Wallenberg) stroke.</p>
-                        <p class="text-blue-700 font-semibold">Lesson: Use HINTS/HINTS+ in the correct AVS patient, and
-                            do not let a negative CT falsely reassure you if central signs or risk factors are present.</p>
-                    </div>
-                    <div class="bg-green-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-green-800"><i class="fas fa-check-circle mr-2"></i>Case
-                            2: The BPPV Success</h3>
-                        <p class="mb-3"><strong>Presentation:</strong> 45-year-old with 10-second episodes of vertigo
-                            when rolling in bed. Positive Dix-Hallpike.</p>
-                        <p class="mb-3"><strong>Correct Action:</strong> Performed Epley maneuver in ED. Symptoms
-                            resolved immediately.</p>
-                        <p class="text-green-700"><strong>Outcome:</strong> Discharged home, fully recovered. No
-                            medications needed.</p>
-                        <p class="text-blue-700 font-semibold">Lesson: BPPV can be diagnosed and cured in one ED visit
-                            with proper exam and treatment.</p>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 11: Special Considerations -->
-    <div class="slide" id="slide11">
-        <div class="container">
-            <div class="header">
-                <h1>Special Considerations</h1>
-                <p>Unique Patient Populations</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">High-Risk Groups for Dizziness</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="bg-purple-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-purple-800"><i class="fas fa-user-clock mr-2"></i>Elderly
-                            Patients</h3>
-                        <ul class="space-y-2">
-                            <li><strong>Higher Stroke Risk:</strong> Older/high-risk patients need careful central-cause
-                                assessment; use HINTS only in the correct AVS context</li>
-                            <li><strong>Multifactorial:</strong> Often medications, orthostasis, neuropathy combined
-                            </li>
-                            <li><strong>Fall Risk:</strong> Dizziness is major cause of falls and hip fractures</li>
-                            <li><strong>Polypharmacy:</strong> Review all medications for vestibulotoxic agents</li>
-                        </ul>
-                    </div>
-                    <div class="bg-pink-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-pink-800"><i class="fas fa-heart mr-2"></i>Cardiac
-                            Patients</h3>
-                        <ul class="space-y-2">
-                            <li><strong>Atrial Fibrillation:</strong> High risk for cardioembolic posterior stroke</li>
-                            <li><strong>Presyncope vs Vertigo:</strong> Critical distinction - ECG on all!</li>
-                            <li><strong>Orthostatic Hypotension:</strong> Common in patients on antihypertensives</li>
-                            <li><strong>Pacemaker Issues:</strong> Can cause presyncope</li>
-                        </ul>
-                    </div>
-                    <div class="bg-indigo-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-indigo-800"><i class="fas fa-headache mr-2"></i>Migraine
-                            History</h3>
-                        <ul class="space-y-2">
-                            <li><strong>Vestibular Migraine:</strong> Common cause of recurrent vertigo</li>
-                            <li><strong>May Lack Headache:</strong> Can present as isolated vertigo</li>
-                            <li><strong>Diagnosis of Exclusion:</strong> Rule out central causes first</li>
-                            <li><strong>Treatment:</strong> Migraine prophylaxis often helps</li>
-                        </ul>
-                    </div>
-                    <div class="bg-teal-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-teal-800"><i class="fas fa-procedures mr-2"></i>Recent
-                            Neck Manipulation</h3>
-                        <ul class="space-y-2">
-                            <li><strong>Vertebral Dissection:</strong> Can occur after chiropractic manipulation</li>
-                            <li><strong>Young Patients:</strong> Higher risk with connective tissue disorders</li>
-                            <li><strong>Neck Pain + Vertigo:</strong> Red flag combination</li>
-                            <li><strong>Imaging:</strong> CTA neck for diagnosis</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 12: Diagnostic Algorithm -->
-    <div class="slide" id="slide12">
-        <div class="container">
-            <div class="header">
-                <h1>Diagnostic Algorithm</h1>
-                <p>Systematic Approach to Dizziness</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Decision-Making Framework</h2>
-                <div class="space-y-6">
-                    <div class="bg-purple-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-4 text-purple-800"><i class="fas fa-sitemap mr-2"></i>Step 1:
-                            Classify the Dizziness</h3>
-                        <div class="space-y-2 text-sm">
-                            <p><strong>Ask first:</strong> When did it start, is it continuous or episodic, and what
-                                triggers it?</p>
-                            <p><strong>If near-blackout/lightheaded:</strong> → Presyncope/medical dizziness → ECG,
-                                orthostatics, medication review</p>
-                            <p><strong>If clearly positional brief episodes:</strong> → Triggered episodic vestibular
-                                syndrome → Go to Step 2</p>
-                            <p><strong>If continuous vertigo/dizziness with nystagmus, nausea, or gait issues:</strong>
-                                → Acute vestibular syndrome → Go to Step 3</p>
-                        </div>
-                    </div>
-                    <div class="bg-blue-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-4 text-blue-800"><i class="fas fa-sitemap mr-2"></i>Step 2:
-                            Episodic vs Continuous?</h3>
-                        <div class="space-y-2 text-sm">
-                            <p><strong>Episodic (seconds):</strong> → BPPV → Dix-Hallpike → If positive, Epley maneuver
-                            </p>
-                            <p><strong>Episodic (hours):</strong> → Meniere's (with hearing loss) or Vestibular Migraine
-                            </p>
-                            <p><strong>Continuous (days):</strong> → Acute Vestibular Syndrome → Go to Step 3</p>
-                        </div>
-                    </div>
-                    <div class="bg-red-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-4 text-red-800"><i class="fas fa-sitemap mr-2"></i>Step 3: HINTS
-                            Exam for AVS</h3>
-                        <div class="space-y-2 text-sm">
-                            <p><strong>All 3 PERIPHERAL:</strong> → Vestibular Neuritis → Symptomatic treatment,
-                                follow-up</p>
-                            <p><strong>ANY 1 CENTRAL:</strong> → Stroke until proven otherwise → MRI, Neuro consult,
-                                admit</p>
-                            <p><strong>Remember:</strong> A negative CT does not safely exclude early posterior fossa
-                                stroke.</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 13: When to Consult -->
-    <div class="slide" id="slide13">
-        <div class="container">
-            <div class="header">
-                <h1>When to Consult</h1>
-                <p>Know When to Ask for Help</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Consultation Triggers for Dizziness</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="bg-red-50 p-6 rounded-lg border-l-4 border-red-500">
-                        <h3 class="font-bold text-xl mb-3 text-red-800"><i class="fas fa-phone mr-2"></i>Immediate
-                            Neurology/Stroke</h3>
-                        <ul class="space-y-2 text-red-700">
-                            <li>Central HINTS findings</li>
-                            <li>New focal neurologic deficits</li>
-                            <li>Severe headache with vertigo</li>
-                            <li>Ataxia - cannot walk unassisted</li>
-                            <li>Vertebral/basilar artery dissection</li>
-                            <li>Cerebellar hemorrhage on CT</li>
-                        </ul>
-                    </div>
-                    <div class="bg-yellow-50 p-6 rounded-lg border-l-4 border-yellow-500">
-                        <h3 class="font-bold text-xl mb-3 text-yellow-800"><i class="fas fa-clock mr-2"></i>Urgent
-                            Consultation</h3>
-                        <ul class="space-y-2 text-yellow-700">
-                            <li>HINTS inconclusive - MRI needed</li>
-                            <li>Elderly + new vertigo + stroke risk</li>
-                            <li>Vertigo + new hearing loss</li>
-                            <li>Failed Epley maneuver (multiple attempts)</li>
-                            <li>Prolonged vertigo >1 week</li>
-                        </ul>
-                    </div>
-                    <div class="bg-blue-50 p-6 rounded-lg border-l-4 border-blue-500">
-                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i
-                                class="fas fa-stethoscope mr-2"></i>Specialty Consultation</h3>
-                        <ul class="space-y-2 text-blue-700">
-                            <li>ENT/Otology: Meniere's, hearing loss</li>
-                            <li>Cardiology: Presyncope, arrhythmia</li>
-                            <li>Neurology: Vestibular migraine, MS</li>
-                            <li>PT/Vestibular Rehab: Persistent disequilibrium</li>
-                        </ul>
-                    </div>
-                    <div class="bg-green-50 p-6 rounded-lg border-l-4 border-green-500">
-                        <h3 class="font-bold text-xl mb-3 text-green-800"><i class="fas fa-home mr-2"></i>Safe for
-                            Discharge</h3>
-                        <ul class="space-y-2 text-green-700">
-                            <li>BPPV resolved with Epley</li>
-                            <li>Vestibular neuritis with improving symptoms</li>
-                            <li>Benign HINTS with peripheral pattern</li>
-                            <li>Reliable follow-up within 48-72 hours</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 14: Vestibular Neuritis -->
-    <div class="slide" id="slide14">
-        <div class="container">
-            <div class="header">
-                <h1>Vestibular Neuritis</h1>
-                <p>The Most Common Acute Vestibular Syndrome</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Diagnosis and Management</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div>
-                        <h3 class="font-bold text-xl mb-3 text-purple-800"><i
-                                class="fas fa-virus mr-2"></i>Pathophysiology</h3>
-                        <ul class="list-disc pl-5 space-y-2">
-                            <li><strong>Cause:</strong> Viral inflammation of vestibular nerve (HSV reactivation)</li>
-                            <li><strong>Onset:</strong> Sudden severe vertigo, often upon waking</li>
-                            <li><strong>Duration:</strong> Days to weeks (improves gradually)</li>
-                            <li><strong>Key Feature:</strong> NO hearing loss (distinguishes from labyrinthitis)</li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-xl mb-3 text-teal-800"><i class="fas fa-stethoscope mr-2"></i>Clinical
-                            Findings</h3>
-                        <ul class="list-disc pl-5 space-y-2">
-                            <li><strong>HINTS:</strong> All 3 peripheral (abnormal HI, uni-directional nystagmus, no
-                                skew)</li>
-                            <li><strong>Nystagmus:</strong> Horizontal, fast phase away from lesion</li>
-                            <li><strong>Gait:</strong> Falls toward affected side</li>
-                            <li><strong>Hearing:</strong> NORMAL (check with finger rub test)</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6 bg-purple-50 border-purple-500">
-                    <h3 class="font-bold text-lg text-purple-800"><i class="fas fa-prescription"></i> Treatment Protocol
-                    </h3>
-                    <p class="text-purple-700"><strong>Acute Phase (Days 1-3):</strong> Vestibular suppressants
-                        (meclizine, dimenhydrinate). <strong>Early Mobilization:</strong> Begin vestibular exercises as
-                        soon as tolerated. <strong>Consider:</strong> a short steroid course only through shared
-                        decision-making in selected patients within 72 hours, after central causes are excluded.
-                        <strong>Stop suppressants after 2-3 days</strong> to allow compensation.</p>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 15: Meniere's Disease -->
-    <div class="slide" id="slide15">
-        <div class="container">
-            <div class="header">
-                <h1>Meniere's Disease</h1>
-                <p>The Triad of Episodic Vertigo</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Diagnosis and ED Management</h2>
-                <div class="grid grid-cols-3 gap-4 mb-6">
-                    <div class="bg-purple-50 p-4 rounded-lg text-center">
-                        <i class="fas fa-sync-alt text-3xl text-purple-600 mb-2"></i>
-                        <h3 class="font-bold text-purple-800">Episodic Vertigo</h3>
-                        <p class="text-sm text-purple-700">20 min to 12 hours</p>
-                    </div>
-                    <div class="bg-blue-50 p-4 rounded-lg text-center">
-                        <i class="fas fa-deaf text-3xl text-blue-600 mb-2"></i>
-                        <h3 class="font-bold text-blue-800">Hearing Loss</h3>
-                        <p class="text-sm text-blue-700">Low frequency, fluctuating</p>
-                    </div>
-                    <div class="bg-green-50 p-4 rounded-lg text-center">
-                        <i class="fas fa-volume-up text-3xl text-green-600 mb-2"></i>
-                        <h3 class="font-bold text-green-800">Tinnitus + Fullness</h3>
-                        <p class="text-sm text-green-700">Roaring, ear pressure</p>
-                    </div>
-                </div>
-                <div class="bg-gray-50 p-6 rounded-lg">
-                    <h3 class="font-bold text-xl mb-4 text-gray-800"><i class="fas fa-stethoscope mr-2"></i>ED Role</h3>
-                    <ul class="space-y-2">
-                        <li><strong>Acute Episode:</strong> Treat with vestibular suppressants + antiemetics</li>
-                        <li><strong>Key Distinction:</strong> Unlike BPPV, episodes last hours (not seconds)</li>
-                        <li><strong>Hearing Test:</strong> Check for unilateral hearing loss (finger rub)</li>
-                        <li><strong>Refer:</strong> ENT/Otology for formal audiogram and long-term management</li>
-                    </ul>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 16: Vestibular Migraine -->
-    <div class="slide" id="slide16">
-        <div class="container">
-            <div class="header">
-                <h1>Vestibular Migraine</h1>
-                <p>The Hidden Cause of Recurrent Vertigo</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Diagnosis of Exclusion</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="bg-indigo-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-indigo-800"><i
-                                class="fas fa-head-side-virus mr-2"></i>Diagnostic Criteria</h3>
-                        <ul class="space-y-2">
-                            <li>≥5 episodes of vestibular symptoms (5 min to 72 hours)</li>
-                            <li>History of migraine (with or without aura)</li>
-                            <li>≥50% of episodes have migrainous features</li>
-                            <li>No better explanation for symptoms</li>
-                        </ul>
-                    </div>
-                    <div class="bg-pink-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-pink-800"><i
-                                class="fas fa-exclamation-circle mr-2"></i>Key Points</h3>
-                        <ul class="space-y-2">
-                            <li><strong>May NOT have headache!</strong> 30% present with isolated vertigo</li>
-                            <li>Look for photo/phonophobia, visual aura</li>
-                            <li>More common in women</li>
-                            <li>Triggers: stress, sleep deprivation, certain foods</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6 bg-yellow-50 border-yellow-500">
-                    <h3 class="font-bold text-lg text-yellow-800"><i class="fas fa-exclamation-triangle"></i> ED
-                        Approach</h3>
-                        <p class="text-yellow-700">This is a diagnosis of exclusion in the ED. First rule out central
-                        causes with a targeted AVS bedside exam when the syndrome fits and the examiner is trained.
-                        Treat acutely with antiemetics + migraine abortives (triptans if no contraindications). Refer
-                        for outpatient migraine prophylaxis.</p>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 17: Medication-Induced Dizziness -->
-    <div class="slide" id="slide17">
-        <div class="container">
-            <div class="header">
-                <h1>Medication-Induced Dizziness</h1>
-                <p>Iatrogenic Causes to Consider</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Common Offending Medications</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="bg-red-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-red-800"><i class="fas fa-pills mr-2"></i>Vestibulotoxic
-                            Agents</h3>
-                        <ul class="space-y-2 text-red-700">
-                            <li><strong>Aminoglycosides:</strong> Gentamicin, streptomycin (permanent)</li>
-                            <li><strong>Loop Diuretics:</strong> Furosemide (especially IV, high dose)</li>
-                            <li><strong>Chemotherapy:</strong> Cisplatin, carboplatin</li>
-                            <li><strong>Aspirin:</strong> High doses (tinnitus is warning sign)</li>
-                        </ul>
-                    </div>
-                    <div class="bg-orange-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-orange-800"><i class="fas fa-brain mr-2"></i>CNS Effects
-                        </h3>
-                        <ul class="space-y-2 text-orange-700">
-                            <li><strong>Antihypertensives:</strong> Orthostatic hypotension</li>
-                            <li><strong>Sedatives/Benzos:</strong> Central dizziness, ataxia</li>
-                            <li><strong>Anticonvulsants:</strong> Phenytoin, carbamazepine</li>
-                            <li><strong>Antipsychotics:</strong> Extrapyramidal effects</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6 bg-purple-50 border-purple-500">
-                    <h3 class="font-bold text-lg text-purple-800"><i class="fas fa-stethoscope"></i> Clinical Approach
-                    </h3>
-                    <p class="text-purple-700"><strong>Always review medication list!</strong> Ask about recent
-                        medication changes, new prescriptions, or dosage adjustments. Many cases of "unexplained
-                        dizziness" in elderly are polypharmacy-related.</p>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 18: Discharge Instructions -->
-    <div class="slide" id="slide18">
-        <div class="container">
-            <div class="header">
-                <h1>Discharge Instructions</h1>
-                <p>Setting Up for Success</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Safe Discharge Planning for Vertigo</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div>
-                        <h3 class="font-bold text-xl mb-3 text-green-800"><i class="fas fa-file-medical mr-2"></i>Return
-                            Precautions</h3>
-                        <ul class="list-disc pl-5 space-y-2">
-                            <li><strong>Immediate return:</strong> New weakness, slurred speech, vision changes</li>
-                            <li><strong>Same-day return:</strong> Worsening headache, neck pain, ataxia</li>
-                            <li><strong>24-48 hours:</strong> Symptoms not improving or getting worse</li>
-                            <li><strong>Specify:</strong> Do NOT drive until vertigo resolves</li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i
-                                class="fas fa-prescription-bottle mr-2"></i>Medication Guidelines</h3>
-                        <ul class="list-disc pl-5 space-y-2">
-                            <li><strong>Meclizine:</strong> 12.5-25mg TID PRN for 2-3 days ONLY</li>
-                            <li><strong>Ondansetron:</strong> For nausea if needed</li>
-                            <li><strong>Avoid:</strong> Benzodiazepines (delay compensation)</li>
-                            <li><strong>Encourage:</strong> Early mobilization and vestibular exercises</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6 bg-yellow-50 border-yellow-500">
-                    <h3 class="font-bold text-lg text-yellow-800"><i class="fas fa-notes-medical"></i> Follow-Up
-                        Recommendations</h3>
-                    <p class="text-yellow-700"><strong>BPPV:</strong> ENT or vestibular PT if Epley unsuccessful.
-                        <strong>Vestibular Neuritis:</strong> PCP in 1 week, consider PT referral. <strong>Recurrent
-                            Vertigo:</strong> Neurology for possible vestibular migraine. <strong>Hearing Loss:</strong>
-                        Urgent ENT referral (r/o sudden SNHL).
-                    </p>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 19: Vestibular Rehabilitation -->
-    <div class="slide" id="slide19">
-        <div class="container">
-            <div class="header">
-                <h1>Vestibular Rehabilitation</h1>
-                <p>Recovery and Compensation</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Promoting Recovery from Vestibular Disorders</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="bg-purple-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-4 text-purple-800"><i class="fas fa-running mr-2"></i>Vestibular
-                            Exercises</h3>
-                        <ul class="space-y-2">
-                            <li><strong>Gaze Stabilization:</strong> Focus on target while moving head</li>
-                            <li><strong>Balance Training:</strong> Standing on foam, tandem walking</li>
-                            <li><strong>Habituation:</strong> Repeated movements to reduce sensitivity</li>
-                            <li><strong>General Conditioning:</strong> Walking, safe mobility</li>
-                        </ul>
-                    </div>
-                    <div class="bg-blue-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-4 text-blue-800"><i class="fas fa-check-circle mr-2"></i>Key
-                            Principles</h3>
-                        <ul class="space-y-2">
-                            <li><strong>Early Mobilization:</strong> Begin as soon as acute symptoms subside</li>
-                            <li><strong>Consistent Practice:</strong> 10-20 minutes, 2-3x daily</li>
-                            <li><strong>Symptom Provocation:</strong> Exercises should provoke mild dizziness</li>
-                            <li><strong>Stop Suppressants:</strong> Meclizine delays compensation</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6 bg-green-50 border-green-500">
-                    <h3 class="font-bold text-lg text-green-800"><i class="fas fa-user-md"></i> Referral for Vestibular
-                        PT</h3>
-                    <p class="text-green-700">Consider vestibular physical therapy referral for: persistent symptoms >2
-                        weeks, failed Epley maneuver, recurrent BPPV, or chronic disequilibrium. PT is evidence-based
-                        and effective!</p>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 20: Differential Diagnosis Summary -->
-    <div class="slide" id="slide20">
-        <div class="container">
-            <div class="header">
-                <h1>Differential Diagnosis</h1>
-                <p>Quick Reference Table</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Comparing Common Causes of Vertigo</h2>
-                <div class="overflow-x-auto">
-                    <table class="w-full border-collapse border border-gray-300 bg-white text-sm">
-                        <thead class="bg-purple-100">
-                            <tr>
-                                <th class="border border-gray-300 p-2 text-left font-bold">Condition</th>
-                                <th class="border border-gray-300 p-2 text-left font-bold">Duration</th>
-                                <th class="border border-gray-300 p-2 text-left font-bold">Trigger</th>
-                                <th class="border border-gray-300 p-2 text-left font-bold">Key Features</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr class="hover:bg-gray-50">
-                                <td class="border border-gray-300 p-2 font-bold text-blue-700">BPPV</td>
-                                <td class="border border-gray-300 p-2">Seconds</td>
-                                <td class="border border-gray-300 p-2">Head position</td>
-                                <td class="border border-gray-300 p-2">+ Dix-Hallpike, treatable with Epley</td>
-                            </tr>
-                            <tr class="hover:bg-gray-50">
-                                <td class="border border-gray-300 p-2 font-bold text-green-700">Vestibular Neuritis</td>
-                                <td class="border border-gray-300 p-2">Days to weeks</td>
-                                <td class="border border-gray-300 p-2">Continuous</td>
-                                <td class="border border-gray-300 p-2">Peripheral HINTS, no hearing loss</td>
-                            </tr>
-                            <tr class="hover:bg-gray-50">
-                                <td class="border border-gray-300 p-2 font-bold text-purple-700">Meniere's</td>
-                                <td class="border border-gray-300 p-2">20 min - 12 hr</td>
-                                <td class="border border-gray-300 p-2">Spontaneous</td>
-                                <td class="border border-gray-300 p-2">Hearing loss, tinnitus, fullness</td>
-                            </tr>
-                            <tr class="hover:bg-gray-50">
-                                <td class="border border-gray-300 p-2 font-bold text-indigo-700">Vestibular Migraine
-                                </td>
-                                <td class="border border-gray-300 p-2">5 min - 72 hr</td>
-                                <td class="border border-gray-300 p-2">Variable</td>
-                                <td class="border border-gray-300 p-2">Migraine history, photo/phonophobia</td>
-                            </tr>
-                            <tr class="bg-red-50">
-                                <td class="border border-gray-300 p-2 font-bold text-red-700">Posterior Stroke</td>
-                                <td class="border border-gray-300 p-2">Continuous</td>
-                                <td class="border border-gray-300 p-2">Sudden onset</td>
-                                <td class="border border-gray-300 p-2">CENTRAL HINTS, ataxia, 5 D's</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 21: HINTS Summary -->
-    <div class="slide" id="slide21">
-        <div class="container">
-            <div class="header">
-                <h1>HINTS Exam: Quick Reference</h1>
-                <p>The Critical Bedside Tool</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Central vs Peripheral at a Glance</h2>
-                <div class="overflow-x-auto mb-6">
-                    <table class="w-full border-collapse border border-gray-300 bg-white">
-                        <thead class="bg-purple-100">
-                            <tr>
-                                <th class="border border-gray-300 p-3 text-left font-bold">Component</th>
-                                <th class="border border-gray-300 p-3 text-left font-bold text-green-700">PERIPHERAL
-                                    (Safe)</th>
-                                <th class="border border-gray-300 p-3 text-left font-bold text-red-700">CENTRAL
-                                    (Dangerous)</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td class="border border-gray-300 p-3 font-bold">Head Impulse</td>
-                                <td class="border border-gray-300 p-3 bg-green-50">ABNORMAL (corrective saccade)</td>
-                                <td class="border border-gray-300 p-3 bg-red-50">NORMAL (no saccade) ⚠️</td>
-                            </tr>
-                            <tr>
-                                <td class="border border-gray-300 p-3 font-bold">Nystagmus</td>
-                                <td class="border border-gray-300 p-3 bg-green-50">Unidirectional, horizontal</td>
-                                <td class="border border-gray-300 p-3 bg-red-50">Direction-changing, vertical ⚠️</td>
-                            </tr>
-                            <tr>
-                                <td class="border border-gray-300 p-3 font-bold">Test of Skew</td>
-                                <td class="border border-gray-300 p-3 bg-green-50">ABSENT (no vertical misalignment)
-                                </td>
-                                <td class="border border-gray-300 p-3 bg-red-50">PRESENT (skew deviation) ⚠️</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-                <div class="highlight-box bg-red-50 border-red-500">
-                    <h3 class="font-bold text-lg text-red-800"><i class="fas fa-exclamation-triangle mr-2"></i>Remember:
-                        Any ONE Central Finding = Stroke Until Proven Otherwise</h3>
-                    <p class="text-red-700">If any HINTS component is central or equivocal in the correct AVS patient,
-                        treat it as stroke until proven otherwise. Get emergent MRI/MRA and consult neurology; do not use
-                        HINTS outside the appropriate syndrome.</p>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 22: Final Review -->
-    <div class="slide" id="slide22">
-        <div class="container">
-            <div class="header">
-                <h1>Final Review</h1>
-                <p>Mastering Dizziness & Vertigo</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Essential Takeaways</h2>
-                <div class="grid grid-cols-3 gap-4 mb-6">
-                    <div class="bg-purple-50 p-4 rounded-lg text-center">
-                        <i class="fas fa-brain text-3xl text-purple-600 mb-2"></i>
-                        <h3 class="font-bold text-purple-800">Central vs Peripheral</h3>
-                        <p class="text-sm text-purple-700">The critical first question</p>
-                    </div>
-                    <div class="bg-blue-50 p-4 rounded-lg text-center">
-                        <i class="fas fa-eye text-3xl text-blue-600 mb-2"></i>
-                        <h3 class="font-bold text-blue-800">Use HINTS Correctly</h3>
-                        <p class="text-sm text-blue-700">Only in the right AVS patient</p>
-                    </div>
-                    <div class="bg-green-50 p-4 rounded-lg text-center">
-                        <i class="fas fa-sync-alt text-3xl text-green-600 mb-2"></i>
-                        <h3 class="font-bold text-green-800">Treat BPPV</h3>
-                        <p class="text-sm text-green-700">Epley is 80%+ effective</p>
-                    </div>
-                </div>
-                <div class="bg-gray-50 p-6 rounded-lg">
-                    <h3 class="font-bold text-xl mb-4 text-gray-800"><i class="fas fa-graduation-cap mr-2"></i>Dizziness
-                        Mastery Checklist</h3>
-                    <div class="grid grid-cols-2 gap-4 text-sm">
-                        <ul class="space-y-1">
-                            <li><i class="fas fa-check text-green-600 mr-2"></i>Classify dizziness type</li>
-                            <li><i class="fas fa-check text-green-600 mr-2"></i>Use HINTS/HINTS+ in the correct AVS patient</li>
-                            <li><i class="fas fa-check text-green-600 mr-2"></i>Recognize central red flags</li>
-                            <li><i class="fas fa-check text-green-600 mr-2"></i>Diagnose and treat BPPV</li>
-                        </ul>
-                        <ul class="space-y-1">
-                            <li><i class="fas fa-check text-green-600 mr-2"></i>Know when MRI is needed</li>
-                            <li><i class="fas fa-check text-green-600 mr-2"></i>Use suppressants sparingly</li>
-                            <li><i class="fas fa-check text-green-600 mr-2"></i>Clear discharge instructions</li>
-                            <li><i class="fas fa-check text-green-600 mr-2"></i>Refer for vestibular rehab</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="text-center mt-8">
-                    <button class="btn" data-on-click="startQuiz()">Begin Quiz <i class="fas fa-question-circle"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 23: MCQ 1 -->
-    <div class="slide" id="slide23">
-        <div class="container">
-            <div class="header">
-                <h1>Quiz Question 1</h1>
-                <p>Test Your Knowledge</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">A 65-year-old with atrial fibrillation presents with acute onset continuous
-                    vertigo. CT head is negative. Which finding on HINTS exam suggests stroke?</h2>
-                <div class="space-y-3 mt-6">
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 1)">
-                        <span class="font-bold mr-3">A.</span>
-                        <div>Abnormal head impulse test (corrective saccade)</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 1)">
-                        <span class="font-bold mr-3">B.</span>
-                        <div>Normal head impulse test</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 1)">
-                        <span class="font-bold mr-3">C.</span>
-                        <div>Unidirectional nystagmus</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 1)">
-                        <span class="font-bold mr-3">D.</span>
-                        <div>Nystagmus that suppresses with fixation</div>
-                    </div>
-                </div>
-                <div id="quizExplanation1" class="quiz-explanation mt-6" style="display: none;">
-                    <h4>Correct! Normal Head Impulse Test</h4>
-                    <p>A NORMAL head impulse test (no corrective saccade) is DANGEROUS and suggests a central cause. In
-                        peripheral lesions (like vestibular neuritis), the VOR is disrupted and you see a corrective
-                        saccade. A normal test means the brainstem pathways are intact but the problem is central.</p>
-                </div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()" id="nextBtn1" style="display: none;">Next Question <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 24: MCQ 2 -->
-    <div class="slide" id="slide24">
-        <div class="container">
-            <div class="header">
-                <h1>Quiz Question 2</h1>
-                <p>Test Your Knowledge</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">A 50-year-old reports 20-second episodes of vertigo when rolling over in bed.
-                    The Dix-Hallpike test is positive. What is the first-line treatment?</h2>
-                <div class="space-y-3 mt-6">
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 2)">
-                        <span class="font-bold mr-3">A.</span>
-                        <div>Meclizine 25mg TID for 1 week</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 2)">
-                        <span class="font-bold mr-3">B.</span>
-                        <div>MRI brain with contrast</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 2)">
-                        <span class="font-bold mr-3">C.</span>
-                        <div>Epley maneuver (canalith repositioning)</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 2)">
-                        <span class="font-bold mr-3">D.</span>
-                        <div>Prednisone taper</div>
-                    </div>
-                </div>
-                <div id="quizExplanation2" class="quiz-explanation mt-6" style="display: none;">
-                    <h4>Correct! Epley Maneuver</h4>
-                    <p>The Epley maneuver is the first-line treatment for posterior canal BPPV and is 70-80% effective
-                        with a single attempt. Vestibular suppressants like meclizine are not needed if the Epley works,
-                        and they can delay vestibular compensation if used long-term.</p>
-                </div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()" id="nextBtn2" style="display: none;">Next Question <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 25: MCQ 3 -->
-    <div class="slide" id="slide25">
-        <div class="container">
-            <div class="header">
-                <h1>Quiz Question 3</h1>
-                <p>Test Your Knowledge</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Why does a negative non-contrast head CT not safely exclude posterior circulation
-                    stroke early in acute vestibular syndrome?</h2>
-                <div class="space-y-3 mt-6">
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 3)">
-                        <span class="font-bold mr-3">A.</span>
-                        <div>CT cannot visualize the cerebellum</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 3)">
-                        <span class="font-bold mr-3">B.</span>
-                        <div>Early posterior fossa ischemia may be missed on CT</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 3)">
-                        <span class="font-bold mr-3">C.</span>
-                        <div>CT is only useful after 7 days</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 3)">
-                        <span class="font-bold mr-3">D.</span>
-                        <div>CT is contraindicated in dizzy patients</div>
-                    </div>
-                </div>
-                <div id="quizExplanation3" class="quiz-explanation mt-6" style="display: none;">
-                    <h4>Correct! Early posterior fossa ischemia may be missed on CT</h4>
-                    <p>Non-contrast CT has poor early sensitivity for posterior circulation ischemia. If HINTS is central
-                        or equivocal, or if concern remains high, obtain MRI/MRA and involve neurology rather than relying
-                        on a negative CT.</p>
-                </div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()" id="nextBtn3" style="display: none;">Next Question <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 26: MCQ 4 -->
-    <div class="slide" id="slide26">
-        <div class="container">
-            <div class="header">
-                <h1>Quiz Question 4</h1>
-                <p>Test Your Knowledge</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">A patient presents with vertigo, horizontal nystagmus that changes direction
-                    when looking left vs right, and no corrective saccade on head impulse. What is the most likely
-                    diagnosis?</h2>
-                <div class="space-y-3 mt-6">
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 4)">
-                        <span class="font-bold mr-3">A.</span>
-                        <div>BPPV</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 4)">
-                        <span class="font-bold mr-3">B.</span>
-                        <div>Vestibular Neuritis</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 4)">
-                        <span class="font-bold mr-3">C.</span>
-                        <div>Posterior Circulation Stroke</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 4)">
-                        <span class="font-bold mr-3">D.</span>
-                        <div>Meniere's Disease</div>
-                    </div>
-                </div>
-                <div id="quizExplanation4" class="quiz-explanation mt-6" style="display: none;">
-                    <h4>Correct! Posterior Circulation Stroke</h4>
-                    <p>Direction-changing nystagmus (bidirectional) is a central sign. Combined with a normal head
-                        impulse test (no saccade), this is highly concerning for a central cause like posterior stroke.
-                        In peripheral lesions, nystagmus is unidirectional and the head impulse test is abnormal.</p>
-                </div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()" id="nextBtn4" style="display: none;">Next Question <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 27: MCQ 5 -->
-    <div class="slide" id="slide27">
-        <div class="container">
-            <div class="header">
-                <h1>Quiz Question 5</h1>
-                <p>Test Your Knowledge</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">How long should vestibular suppressants (like meclizine) typically be used for
-                    peripheral vertigo?</h2>
-                <div class="space-y-3 mt-6">
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 5)">
-                        <span class="font-bold mr-3">A.</span>
-                        <div>2-3 days only</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 5)">
-                        <span class="font-bold mr-3">B.</span>
-                        <div>1-2 weeks</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 5)">
-                        <span class="font-bold mr-3">C.</span>
-                        <div>1 month</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 5)">
-                        <span class="font-bold mr-3">D.</span>
-                        <div>Indefinitely until symptoms resolve</div>
-                    </div>
-                </div>
-                <div id="quizExplanation5" class="quiz-explanation mt-6" style="display: none;">
-                    <h4>Correct! 2-3 days only</h4>
-                    <p>Vestibular suppressants should only be used for 2-3 days maximum. Prolonged use delays vestibular
-                        compensation and can actually prolong recovery. Encourage early mobilization and vestibular
-                        rehabilitation exercises instead.</p>
-                </div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()" id="nextBtn5" style="display: none;">Finish Quiz <i
-                            class="fas fa-trophy"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 28: References -->
-    <!-- Slide 28: Completion -->
-    <div class="slide" id="slide28">
-        <div class="container">
-            <div class="header">
-                <h1>Course Completed!</h1>
-                <p>Dizziness Evaluation - References & Final Assessment</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Key Guidelines and Studies</h2>
-                <div class="grid grid-cols-2 gap-6 mb-8">
-                    <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-blue-800">Bárány Society Classification</h4>
-                        <ul class="space-y-1 text-sm">
-                            <li>• Acute Vestibular Syndrome (AVS)</li>
-                            <li>• Episodic Vestibular Syndrome (EVS)</li>
-                            <li>• Timing-and-triggers classification of dizziness syndromes</li>
-                        </ul>
-                    </div>
-                    <div class="bg-green-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-green-800">GRACE-3 Guideline (2023)</h4>
-                        <ul class="space-y-1 text-sm">
-                            <li>• Trained bedside eye examination in AVS</li>
-                            <li>• When to avoid routine CT / use MRI selectively</li>
-                            <li>• Dix-Hallpike & Epley maneuvers</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="text-center">
-                    <div class="bg-green-50 p-8 rounded-lg mb-6">
-                        <i class="fas fa-trophy text-6xl text-green-600 mb-4"></i>
-                        <h2 class="text-2xl font-bold text-green-800 mb-2">Congratulations!</h2>
-                        <p class="text-lg text-green-700">You have successfully completed the Dizziness & Vertigo
-                            Evaluation course.</p>
-                    </div>
-                    <button class="btn" data-on-click="handleCourseCompletion()">Complete Course</button>
-                </div>
-                <div class="text-center mt-8 text-sm text-gray-500">
-                    <p>This course is based on current evidence-based guidelines and best practices in emergency
-                        medicine.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="showSlide(1)">Restart Course <i class="fas fa-redo"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script nonce="<?php echo $cspNonce; ?>">
-        let currentSlide = 1;
-        const totalSlides = 28;
-
-        function updateProgress() {
-            const progressFill = document.querySelector('.progress-fill');
-            const percentage = ((currentSlide - 1) / (totalSlides - 1)) * 100;
-            progressFill.style.width = `${percentage}%`;
-        }
-
-        function showSlide(slideNumber) {
-            document.querySelectorAll('.slide').forEach(slide => slide.classList.remove('active'));
-            const newSlide = document.getElementById(`slide${slideNumber}`);
-            if (newSlide) {
-                newSlide.classList.add('active');
-                currentSlide = slideNumber;
-                updateProgress();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-        }
-        function nextSlide() {
-            try {
-                if (currentSlide < totalSlides) {
-                    showSlide(currentSlide + 1);
-                }
-            } catch (error) {
-                console.error('Error in nextSlide:', error);
-                alert('Navigation error. Please refresh the page.');
-            }
-        }
-        function prevSlide() { if (currentSlide > 1) showSlide(currentSlide - 1); }
-
-        function showDetails(type) {
-            const detailsContainer = document.getElementById('details');
-            let content = '';
-            switch (type) {
-                case 'vertigo':
-                    content = `<div class="p-4 bg-purple-50 rounded-lg border-l-4 border-purple-500">
-                                <h3 class="font-bold text-xl text-purple-700 mb-2">True Vertigo</h3>
-                                <p><strong>Definition:</strong> Illusion of movement - the room is spinning or the patient feels like they are spinning.</p>
-                                <p><strong>Key Point:</strong> Usually reflects vestibular dysfunction, but always assess for central red flags and non-vestibular mimics.</p>
-                                <p class="mt-2"><strong>Clinical Pearl:</strong> Severe gait unsteadiness or inability to walk in the acute vestibular syndrome patient is a central red flag until proven otherwise.</p></div>`;
-                    break;
-                case 'presyncope':
-                    content = `<div class="p-4 bg-red-50 rounded-lg border-l-4 border-red-500">
-                                <h3 class="font-bold text-xl text-red-700 mb-2">Presyncope</h3>
-                                <p><strong>Definition:</strong> The feeling of almost passing out or fainting. "Like I'm about to black out."</p>
-                                <p><strong>Key Point:</strong> Think CARDIOVASCULAR causes - arrhythmia, orthostatic hypotension, aortic stenosis, hypovolemia.</p>
-                                <p class="mt-2"><strong>Workup:</strong> ECG, orthostatic vitals, consider echo. This is NOT vestibular!</p></div>`;
-                    break;
-                case 'disequilibrium':
-                    content = `<div class="p-4 bg-blue-50 rounded-lg border-l-4 border-blue-500">
-                                <h3 class="font-bold text-xl text-blue-700 mb-2">Disequilibrium</h3>
-                                <p><strong>Definition:</strong> Sense of imbalance or unsteadiness, particularly when walking. "I feel off-balance."</p>
-                                <p><strong>Key Point:</strong> Often multifactorial in elderly - peripheral neuropathy, Parkinsonism, medications, visual impairment.</p>
-                                <p class="mt-2"><strong>Approach:</strong> Review medications, check gait, assess for neuropathy. Consider PT referral.</p></div>`;
-                    break;
-                case 'lightheaded':
-                    content = `<div class="p-4 bg-gray-50 rounded-lg border-l-4 border-gray-500">
-                                <h3 class="font-bold text-xl text-gray-700 mb-2">Non-Specific Lightheadedness</h3>
-                                <p><strong>Definition:</strong> Vague, hard to describe sensation. Patient may struggle to explain what they feel.</p>
-                                <p><strong>Key Point:</strong> Consider anxiety, hyperventilation, medication side effects, metabolic causes (hypoglycemia, anemia).</p>
-                                <p class="mt-2"><strong>Tip:</strong> Ask about timing, triggers, orthostasis, and gait rather than relying on symptom descriptors alone.</p></div>`;
-                    break;
-            }
-            detailsContainer.innerHTML = content;
-            detailsContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-
-        function selectQuizAnswer(element, selectedIndex, questionNumber) {
-            const options = element.parentNode.querySelectorAll('.quiz-option');
-            const correctAnswers = [1, 2, 1, 2, 0]; // Correct answers for questions 1-5 (0-indexed: B, C, B, C, A)
-            const correctIndex = correctAnswers[questionNumber - 1];
-            const explanationDiv = document.getElementById(`quizExplanation${questionNumber}`);
-            const nextBtn = document.getElementById(`nextBtn${questionNumber}`);
-            const isCorrect = selectedIndex === correctIndex;
-
-            // Disable all options
-            options.forEach(opt => {
-                opt.classList.add('disabled');
-                opt.onclick = null;
+            buttons.forEach(function (button) {
+                button.addEventListener('click', function () {
+                    activate(button.getAttribute(buttonSelector.includes('pattern') ? 'data-dv-pattern' : 'data-dv-flag'));
+                });
             });
 
-            // Mark selected answer
-            element.classList.add('selected');
+            activate(defaultKey);
+        });
+    }
 
-            // Create feedback message
-            let feedbackHtml = '';
-            if (isCorrect) {
-                element.classList.add('correct');
-                feedbackHtml = '<div class="mb-4 p-4 rounded-lg bg-green-100 border-l-4 border-green-500"><h4 class="font-bold text-green-700 flex items-center gap-2"><i class="fas fa-check-circle"></i> Correct!</h4><p class="text-green-600 mt-1">Well done! You selected the right answer.</p></div>';
-            } else {
-                element.classList.add('incorrect');
-                options[correctIndex].classList.add('correct');
-                feedbackHtml = '<div class="mb-4 p-4 rounded-lg bg-red-100 border-l-4 border-red-500"><h4 class="font-bold text-red-700 flex items-center gap-2"><i class="fas fa-times-circle"></i> Incorrect</h4><p class="text-red-600 mt-1">The correct answer is highlighted in green.</p></div>';
-            }
+    bindInteractive('[data-dv-pattern-root]', '[data-dv-pattern]', '[data-dv-pattern-panel]', patternDetails, 'vertigo', false);
+    bindInteractive('[data-dv-flag-root]', '[data-dv-flag]', '[data-dv-flag-panel]', redFlagDetails, 'stroke', true);
+});
+JS,
+];
 
-            // Insert feedback before explanation and show both
-            if (explanationDiv) {
-                const originalContent = explanationDiv.innerHTML;
-                if (!explanationDiv.dataset.originalContent) {
-                    explanationDiv.dataset.originalContent = originalContent;
-                }
-                explanationDiv.innerHTML = feedbackHtml + explanationDiv.dataset.originalContent;
-                explanationDiv.style.display = 'block';
-            }
-
-            // Show next button
-            if (nextBtn) {
-                nextBtn.style.display = 'inline-flex';
-            }
-        }
-
-
-        function startQuiz() {
-            // Navigate to first quiz slide (slide 23)
-            showSlide(23);
-        }
-
-        function resetPresentation() {
-            document.getElementById('details').innerHTML = '';
-            const authorBox = document.getElementById('author-box');
-            if (authorBox) authorBox.style.display = 'flex';
-            showSlide(1);
-        }
-
-        function showRedFlagDetails(type) {
-            const detailsContainer = document.getElementById('redflag-details');
-            let content = '';
-            switch (type) {
-                case 'stroke':
-                    content = `<div class="p-4 bg-red-100 rounded-lg border-l-4 border-red-500"><h3 class="font-bold text-xl text-red-700 mb-2">Posterior Circulation Stroke</h3><p>Some posterior circulation strokes present with isolated vertigo. If HINTS is central or equivocal in the correct AVS patient, obtain urgent MRI/MRA and do not let a negative CT falsely reassure you.</p></div>`;
-                    break;
-                case 'hemorrhage':
-                    content = `<div class="p-4 bg-red-100 rounded-lg border-l-4 border-red-500"><h3 class="font-bold text-xl text-red-700 mb-2">Cerebellar Hemorrhage</h3><p>Severe vertigo, headache, vomiting, ataxia. Can deteriorate rapidly due to brainstem compression. CT head will show hemorrhage. May need emergent neurosurgery.</p></div>`;
-                    break;
-                case 'dissection':
-                    content = `<div class="p-4 bg-red-100 rounded-lg border-l-4 border-red-500"><h3 class="font-bold text-xl text-red-700 mb-2">Vertebral Artery Dissection</h3><p>Young patient, neck pain, recent trauma or chiropractic manipulation. May have Horner's syndrome. CTA neck for diagnosis. Urgent stroke-team evaluation is needed, and the antithrombotic strategy is individualized.</p></div>`;
-                    break;
-                case 'cardiac':
-                    content = `<div class="p-4 bg-red-100 rounded-lg border-l-4 border-red-500"><h3 class="font-bold text-xl text-red-700 mb-2">Cardiac Causes (Presyncope)</h3><p>Arrhythmia (Afib, VT, heart block), orthostatic hypotension, PE, aortic stenosis. Get ECG on all "dizzy" patients. Check orthostatic vitals. Remember: this is NOT vestibular!</p></div>`;
-                    break;
-            }
-            detailsContainer.innerHTML = content;
-            detailsContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-    
-
-</script>
-</body>
-
-</html>
+require_once __DIR__ . '/../../includes/course_shell_renderer.php';

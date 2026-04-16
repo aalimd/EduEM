@@ -1,2136 +1,766 @@
 <?php
-// Protect this course content
-require_once '../../includes/course_auth.php';
+$seizureSlides = [
+    [
+        'nav_title' => 'Danger First',
+        'title_html' => '<i class="fas fa-bolt text-amber-100"></i> A Seizing Patient Is an Airway, Ventilation, and Time-Critical Emergency',
+        'subtitle' => 'The opening move is physiologic control and injury prevention, not a perfect neurologic label.',
+        'heading_html' => '<i class="fas fa-triangle-exclamation"></i> The first five minutes shape the entire seizure case',
+        'content_html' => 'Any seizure lasting longer than 5 minutes, or recurrent seizures without recovery, should be treated as status epilepticus. The first priorities are safety, airway protection, oxygenation, bedside glucose, IV or IO access when possible, and deciding quickly whether this is convulsive status rather than a self-limited event.',
+        'extra_html' => <<<'HTML'
+<div class="grid-3 mt-6">
+    <div class="icon-card">
+        <i class="fas fa-lungs"></i>
+        <h3>Protect Breathing</h3>
+        <p>Jaw support, oxygen, suction readiness, and aspiration awareness matter early.</p>
+    </div>
+    <div class="icon-card">
+        <i class="fas fa-stopwatch"></i>
+        <h3>Watch the Clock</h3>
+        <p>Seizure duration changes treatment. Long seizures are not “wait and see” problems.</p>
+    </div>
+    <div class="icon-card">
+        <i class="fas fa-droplet"></i>
+        <h3>Check Glucose</h3>
+        <p>Hypoglycemia remains one of the fastest dangerous reversible causes.</p>
+    </div>
+</div>
+HTML,
+        'flashcards' => [[
+            'tone' => 'danger',
+            'front_eyebrow' => 'Status threshold',
+            'front_title' => 'When should a generalized convulsive seizure be treated as status epilepticus?',
+            'front_body' => 'Lock in the action threshold before you flip.',
+            'back_eyebrow' => 'Answer',
+            'back_title' => 'At 5 minutes or with recurrent seizures without recovery',
+            'back_body' => 'Do not wait for prolonged damage. Treat early once the operational threshold is crossed.',
+        ]],
+        'pearl' => 'A seizure that is still going at 5 minutes is a treatment problem, not an observation problem.',
+    ],
+    [
+        'nav_title' => 'Classification',
+        'title_html' => '<i class="fas fa-sitemap text-cyan-100"></i> Classification Helps, but It Should Never Slow the First-Line Response',
+        'subtitle' => 'Distinguish generalized, focal, provoked, unprovoked, and psychogenic possibilities while the patient is stabilizing.',
+        'heading_html' => '<i class="fas fa-brain"></i> Use classification to refine the workup, not delay the rescue plan',
+        'content_html' => 'After the first emergency moves, the seizure story should branch into generalized versus focal onset, provoked versus unprovoked, first seizure versus known epilepsy, and convulsive versus possible nonconvulsive status. Witness history, baseline neurologic function, medication adherence, fever, trauma, intoxication, pregnancy status, and metabolic triggers all matter.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Provoked Clues</h3>
+        <ul class="space-y-2">
+            <li>Hypoglycemia, sodium disorder, alcohol withdrawal, infection, trauma, toxic exposure</li>
+            <li>Medication nonadherence or abrupt antiseizure drug interruption</li>
+            <li>Eclampsia or pregnancy-related hypertension concern</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">High-Risk History</h3>
+        <ul class="space-y-2">
+            <li>First seizure with no explanation</li>
+            <li>Persistent focal deficit or failure to recover</li>
+            <li>Head trauma, anticoagulation, or immunocompromise</li>
+        </ul>
+    </div>
+</div>
+<div class="sz-interactive-block mt-6" data-sz-class-root>
+    <div class="sz-choice-grid">
+        <button type="button" class="sz-choice is-active" data-sz-class="focal">
+            <span class="sz-choice-icon"><i class="fas fa-crosshairs"></i></span>
+            <span class="sz-choice-body">
+                <strong>Focal onset</strong>
+                <span>Aura, asymmetric motor activity, gaze deviation, or post-ictal focal deficit.</span>
+            </span>
+        </button>
+        <button type="button" class="sz-choice" data-sz-class="generalized">
+            <span class="sz-choice-icon"><i class="fas fa-expand"></i></span>
+            <span class="sz-choice-body">
+                <strong>Generalized onset</strong>
+                <span>Bilateral tonic-clonic or absence-style events with faster global involvement.</span>
+            </span>
+        </button>
+        <button type="button" class="sz-choice" data-sz-class="status">
+            <span class="sz-choice-icon"><i class="fas fa-stopwatch"></i></span>
+            <span class="sz-choice-body">
+                <strong>Status pattern</strong>
+                <span>Time threshold crossed or repeated seizures without a real wake-up.</span>
+            </span>
+        </button>
+    </div>
+    <div class="sz-detail-panel">
+        <div class="sz-detail is-visible" data-sz-class-detail="focal">
+            <h3><i class="fas fa-location-crosshairs"></i> Focal onset clues</h3>
+            <p>Think focal when the story starts with a rising epigastric feeling, unilateral jerking, head or eye deviation, aphasia, or a Todd paralysis pattern after the event.</p>
+            <ul>
+                <li>Structural lesions and prior stroke matter more here</li>
+                <li>Persistent focal deficits should lower the threshold for urgent imaging</li>
+                <li>Witness details often separate focal-to-bilateral seizure from syncope or PNES</li>
+            </ul>
+        </div>
+        <div class="sz-detail" data-sz-class-detail="generalized" hidden>
+            <h3><i class="fas fa-brain"></i> Generalized onset clues</h3>
+            <p>Generalized onset is more likely when both sides are involved from the start and the witness describes a truly bilateral tonic-clonic event without a clear focal beginning.</p>
+            <ul>
+                <li>Metabolic, toxic, and medication triggers stay high on the list</li>
+                <li>Not every bilateral convulsion is primary generalized epilepsy</li>
+                <li>Recovery pattern and trigger history still shape the workup</li>
+            </ul>
+        </div>
+        <div class="sz-detail" data-sz-class-detail="status" hidden>
+            <h3><i class="fas fa-bolt"></i> Status epilepticus pattern</h3>
+            <p>Status is a treatment branch, not just a label. Once the patient crosses the five-minute threshold, or keeps seizing without recovery, the team should already be escalating beyond observation.</p>
+            <ul>
+                <li>Airway, glucose, benzodiazepine, and next-line planning happen in parallel</li>
+                <li>Do not let classification delay first-line treatment</li>
+                <li>Persistent coma after convulsions stop should keep nonconvulsive status visible</li>
+            </ul>
+        </div>
+    </div>
+</div>
+HTML,
+        'pearl' => 'The best seizure history often comes from witnesses, medication bottles, and family, not from the patient in the first minutes.',
+    ],
+    [
+        'nav_title' => 'First-Line Treatment',
+        'title_html' => '<i class="fas fa-syringe text-violet-100"></i> Benzodiazepines Are Still the First-Line Move for Convulsive Status',
+        'subtitle' => 'Treat early with an adequate dose rather than repeated tiny doses that waste time.',
+        'heading_html' => '<i class="fas fa-prescription-bottle-medical"></i> Early effective benzodiazepine treatment remains the core first-line action',
+        'content_html' => 'The American Epilepsy Society guideline continues to support intramuscular midazolam, intravenous lorazepam, or intravenous diazepam as effective first-line therapy for convulsive status epilepticus. Route depends on access and speed. The main operational rule is simple: give an effective first dose fast and be ready for airway support rather than underdosing repeatedly.',
+        'extra_html' => <<<'HTML'
+<div class="card mt-6" style="border-left: 4px solid var(--primary);">
+    <h3 style="font-weight: 700; margin-bottom: 1rem;"><i class="fas fa-check-double"></i> First-line treatment principles</h3>
+    <ul class="space-y-2">
+        <li>If IV access is delayed, IM midazolam is often faster than waiting</li>
+        <li>Underdosing delays seizure control and can increase complications</li>
+        <li>Prepare suction, bag-mask support, and monitoring before the sedative lands</li>
+    </ul>
+</div>
+HTML,
+        'micro_check' => [
+            'tone' => 'danger',
+            'eyebrow' => 'Immediate treatment',
+            'title' => 'Quick First-Line Decision',
+            'prompt' => 'A patient is still convulsing at 6 minutes and IV access is not ready. What is the best next move?',
+            'options' => [
+                'A' => 'Wait for CT first',
+                'B' => 'Give an effective first-line benzodiazepine by an available route such as IM midazolam',
+                'C' => 'Delay treatment until the seizure stops spontaneously',
+                'D' => 'Order EEG before medication',
+            ],
+            'answer' => 'B',
+            'explanation' => 'Status treatment should not wait for perfect IV access if IM benzodiazepine therapy is available.',
+            'success_message' => 'Correct. Treat first, image later.',
+            'failure_message' => 'The right move is immediate first-line therapy, not diagnostic delay.',
+        ],
+        'pearl' => 'The fastest adequate route beats the ideal route you do not have yet.',
+    ],
+    [
+        'nav_title' => 'Second-Line Therapy',
+        'title_html' => '<i class="fas fa-pills text-sky-100"></i> If the Seizure Persists, Move Cleanly Into Established Status Therapy',
+        'subtitle' => 'Do not live forever in the benzodiazepine phase.',
+        'heading_html' => '<i class="fas fa-arrow-right-arrow-left"></i> Status care gets safer when the team knows exactly when to escalate',
+        'content_html' => 'Once first-line benzodiazepine therapy has failed, established status epilepticus treatment should move toward a loading antiseizure medication such as fosphenytoin or phenytoin, valproate, or levetiracetam, depending on the patient context and local protocol. The goal is not endless repetition of the first step, but rapid escalation with monitoring and preparation for airway management.',
+        'extra_html' => <<<'HTML'
+<div class="grid-3 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Levetiracetam</h3>
+        <p style="margin: 0;">Commonly chosen for broad usability and fewer interaction concerns.</p>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Valproate</h3>
+        <p style="margin: 0;">Useful in many cases, but not a casual choice in pregnancy or severe liver disease.</p>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Fosphenytoin / Phenytoin</h3>
+        <p style="margin: 0;">Still relevant, but watch rhythm, pressure, and contraindication details.</p>
+    </div>
+</div>
+HTML,
+        'flashcards' => [[
+            'tone' => 'warning',
+            'front_eyebrow' => 'Escalation habit',
+            'front_title' => 'What is the mistake after an adequate first benzodiazepine fails?',
+            'front_body' => 'Name the bad habit before you flip.',
+            'back_eyebrow' => 'Answer',
+            'back_title' => 'Repeating the same phase without escalation',
+            'back_body' => 'After first-line failure, the team should move promptly into established status therapy and airway planning.',
+        ]],
+        'pearl' => 'If the seizure is still active, the team should already be saying what the second-line agent is.',
+    ],
+    [
+        'nav_title' => 'Refractory Status',
+        'title_html' => '<i class="fas fa-exclamation-triangle text-rose-100"></i> Refractory Status Epilepticus Demands ICU Thinking and Continuous Monitoring',
+        'subtitle' => 'This is where airway control, anesthetic infusions, EEG, and neurocritical care coordination matter most.',
+        'heading_html' => '<i class="fas fa-wave-square"></i> Refractory seizures are a systems problem, not just a medication problem',
+        'content_html' => 'Refractory convulsive status epilepticus should trigger ICU-level care, continuous EEG planning, and consideration of anesthetic infusions guided by local neurocritical care practice. The American Epilepsy Society refractory status review emphasizes the importance of structured escalation and recognition that success rates fall as delays accumulate.',
+        'extra_html' => <<<'HTML'
+<div class="card mt-6" style="border-top: 4px solid var(--danger);">
+    <h3 style="font-weight: 700; margin-bottom: 1rem;"><i class="fas fa-hospital"></i> Refractory status priorities</h3>
+    <ul class="space-y-2">
+        <li>Airway and ventilation control</li>
+        <li>Continuous EEG or urgent EEG access</li>
+        <li>Hemodynamic support during sedative infusions</li>
+        <li>Search for infection, autoimmune, toxic, and structural causes in parallel</li>
+    </ul>
+</div>
+HTML,
+        'pearl' => 'The later the escalation, the harder seizure control becomes.',
+    ],
+    [
+        'nav_title' => 'First Seizure Workup',
+        'title_html' => '<i class="fas fa-magnifying-glass text-emerald-100"></i> A First Seizure Needs a Cause Hunt, Not Only a “Return to Baseline” Check',
+        'subtitle' => 'Recovery matters, but it is not the whole workup.',
+        'heading_html' => '<i class="fas fa-vials"></i> Image, lab, and trigger selection should match the story',
+        'content_html' => 'A first seizure or unexplained seizure should prompt targeted labs, pregnancy testing when relevant, ECG, and neuroimaging when indicated by focal deficit, trauma, anticoagulation, immunocompromise, persistent AMS, fever, severe headache, or other red flags. The workup should separate provoked causes from likely epilepsy or structural brain disease.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Common ED tests</h3>
+        <ul class="space-y-2">
+            <li>Glucose, sodium, renal function, calcium as indicated</li>
+            <li>Pregnancy test when relevant</li>
+            <li>ECG when syncope or arrhythmia mimic is possible</li>
+            <li>Drug and alcohol context when clinically supported</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Image sooner when</h3>
+        <ul class="space-y-2">
+            <li>Persistent focal deficit or delayed recovery</li>
+            <li>Head trauma or anticoagulation</li>
+            <li>Immunocompromise or infection concern</li>
+            <li>First seizure with structural red flags</li>
+        </ul>
+    </div>
+</div>
+<div class="sz-interactive-block mt-6" data-sz-diagnostic-root>
+    <div class="sz-choice-grid">
+        <button type="button" class="sz-choice is-active" data-sz-diagnostic="provoked">
+            <span class="sz-choice-icon"><i class="fas fa-flask-vial"></i></span>
+            <span class="sz-choice-body">
+                <strong>Provoked cause</strong>
+                <span>Metabolic, toxic, infectious, withdrawal, or acute structural triggers.</span>
+            </span>
+        </button>
+        <button type="button" class="sz-choice" data-sz-diagnostic="structural">
+            <span class="sz-choice-icon"><i class="fas fa-brain"></i></span>
+            <span class="sz-choice-body">
+                <strong>Epilepsy / structural</strong>
+                <span>First seizure with focal clues, abnormal exam, trauma, or a brain-lesion story.</span>
+            </span>
+        </button>
+        <button type="button" class="sz-choice" data-sz-diagnostic="driving">
+            <span class="sz-choice-icon"><i class="fas fa-car-side"></i></span>
+            <span class="sz-choice-body">
+                <strong>Driving and discharge</strong>
+                <span>Safety counseling and follow-up are part of the ED workup, not an afterthought.</span>
+            </span>
+        </button>
+    </div>
+    <div class="sz-detail-panel">
+        <div class="sz-detail is-visible" data-sz-diagnostic-detail="provoked">
+            <h3><i class="fas fa-vial-circle-check"></i> Provoked-seizure workup</h3>
+            <p>Look hard for glucose, sodium, calcium, infection, intoxication, withdrawal, eclampsia, or trauma when the seizure story feels acute rather than chronic epilepsy.</p>
+            <ul>
+                <li>Correct reversible triggers early</li>
+                <li>Do not forget ECG when syncope or arrhythmia mimic is possible</li>
+                <li>A believable provoked cause can change admission and antiseizure-drug decisions</li>
+            </ul>
+        </div>
+        <div class="sz-detail" data-sz-diagnostic-detail="structural" hidden>
+            <h3><i class="fas fa-microscope"></i> Structural / epilepsy branch</h3>
+            <p>Urgent neuroimaging matters more when the seizure is focal, the recovery is wrong, trauma is present, anticoagulation is on board, or the patient is immunocompromised.</p>
+            <ul>
+                <li>CT leads acute trauma, bleed, or mass concern</li>
+                <li>MRI becomes the higher-yield follow-up study for epilepsy evaluation</li>
+                <li>First seizure plus focal findings should not be treated like a routine discharge</li>
+            </ul>
+        </div>
+        <div class="sz-detail" data-sz-diagnostic-detail="driving" hidden>
+            <h3><i class="fas fa-road"></i> Driving and discharge counseling</h3>
+            <p>The ED should start the safety conversation. Driving restrictions, water safety, heights, heavy machinery, and neurology follow-up all need to be stated clearly before discharge.</p>
+            <ul>
+                <li>Local driving-law wording varies, but the counseling itself should not be skipped</li>
+                <li>Reliable supervision and medication access affect disposition</li>
+                <li>Document precautions when the seizure cause remains incompletely defined</li>
+            </ul>
+        </div>
+    </div>
+</div>
+HTML,
+        'pearl' => 'A patient waking up does not erase the need to explain why the seizure happened.',
+    ],
+    [
+        'nav_title' => 'Nonconvulsive Concern',
+        'title_html' => '<i class="fas fa-wave-square text-indigo-100"></i> Not All Ongoing Seizure Activity Convulses in Front of You',
+        'subtitle' => 'Persistent altered mental status after a convulsion can still be seizure until proven otherwise.',
+        'heading_html' => '<i class="fas fa-brain"></i> Nonconvulsive status should stay visible when recovery is abnormal',
+        'content_html' => 'Delayed awakening, unexplained agitation, fluctuating mental status, or persistent coma after apparent seizure control should keep nonconvulsive status epilepticus on the differential. EEG matters most here. A calm room can be falsely reassuring if the cortex is still seizing.',
+        'extra_html' => <<<'HTML'
+<div class="highlight-box warning mt-6">
+    <h4 style="font-weight: 700; margin-bottom: 0.5rem;"><i class="fas fa-lightbulb"></i> High-yield warning</h4>
+    <p style="margin: 0;">If the patient never truly wakes up, do not assume “post-ictal” forever. Ask what would prove or disprove ongoing seizure activity.</p>
+</div>
+HTML,
+        'micro_check' => [
+            'tone' => 'warning',
+            'eyebrow' => 'Monitoring branch',
+            'title' => 'Quick EEG Decision',
+            'prompt' => 'Which post-seizure patient most strongly needs EEG consideration for possible nonconvulsive status?',
+            'options' => [
+                'A' => 'A patient back to baseline and walking normally',
+                'B' => 'A patient with persistent unexplained altered mental status after convulsions stop',
+                'C' => 'A patient asking for discharge after a clear vasovagal event',
+                'D' => 'A patient with mild muscle soreness only',
+            ],
+            'answer' => 'B',
+            'explanation' => 'Persistent abnormal mental status after apparent seizure control is a classic reason to think about nonconvulsive status.',
+            'success_message' => 'Correct. EEG becomes important when the mental status recovery is wrong.',
+            'failure_message' => 'Look for the patient who never truly wakes up.',
+        ],
+        'pearl' => 'Post-ictal and nonconvulsive status can look similar until EEG separates them.',
+    ],
+    [
+        'nav_title' => 'Special Populations',
+        'title_html' => '<i class="fas fa-people-group text-teal-100"></i> Pediatric, Pregnancy, and Withdrawal Cases Need Tailored Thinking',
+        'subtitle' => 'The seizure is not the same problem in every patient.',
+        'heading_html' => '<i class="fas fa-user-doctor"></i> Context changes the cause hunt and the safest medication choices',
+        'content_html' => 'Children need age-specific dosing and fever considerations. Pregnancy adds the need to think immediately about eclampsia, maternal stabilization, and safer medication choices. Alcohol or benzodiazepine withdrawal changes the trigger story. Older adults with a first seizure deserve careful structural, toxic, and metabolic evaluation rather than casual discharge.',
+        'extra_html' => <<<'HTML'
+<div class="grid-3 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Pediatrics</h3>
+        <p style="margin: 0;">Age-specific causes, fever, congenital syndromes, and dosing accuracy matter.</p>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Pregnancy</h3>
+        <p style="margin: 0;">Never miss eclampsia. The seizure may be obstetric until proven otherwise.</p>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Withdrawal</h3>
+        <p style="margin: 0;">Withdrawal seizures and autonomic danger often travel together.</p>
+    </div>
+</div>
+<div class="sz-interactive-block mt-6" data-sz-special-root>
+    <div class="sz-choice-grid">
+        <button type="button" class="sz-choice is-active" data-sz-special="pregnancy">
+            <span class="sz-choice-icon"><i class="fas fa-person-pregnant"></i></span>
+            <span class="sz-choice-body">
+                <strong>Pregnancy</strong>
+                <span>Seizure plus hypertension or late pregnancy keeps eclampsia front and center.</span>
+            </span>
+        </button>
+        <button type="button" class="sz-choice" data-sz-special="elderly">
+            <span class="sz-choice-icon"><i class="fas fa-user-clock"></i></span>
+            <span class="sz-choice-body">
+                <strong>Older adult</strong>
+                <span>Structural, toxic, and medication causes deserve more respect after a first seizure.</span>
+            </span>
+        </button>
+        <button type="button" class="sz-choice" data-sz-special="withdrawal">
+            <span class="sz-choice-icon"><i class="fas fa-wine-bottle"></i></span>
+            <span class="sz-choice-body">
+                <strong>Withdrawal</strong>
+                <span>Autonomic escalation and delirium risk often ride with the seizure.</span>
+            </span>
+        </button>
+        <button type="button" class="sz-choice" data-sz-special="pnes">
+            <span class="sz-choice-icon"><i class="fas fa-masks-theater"></i></span>
+            <span class="sz-choice-body">
+                <strong>PNES</strong>
+                <span>Protect the patient while avoiding the trap of repeated escalation for nonepileptic events.</span>
+            </span>
+        </button>
+    </div>
+    <div class="sz-detail-panel">
+        <div class="sz-detail is-visible" data-sz-special-detail="pregnancy">
+            <h3><i class="fas fa-heart-pulse"></i> Pregnancy / eclampsia branch</h3>
+            <p>In a pregnant or recently postpartum patient, seizure can be obstetric until proven otherwise. Blood pressure, headache, visual symptoms, RUQ pain, and magnesium thinking matter immediately.</p>
+            <ul>
+                <li>Maternal stabilization still comes first</li>
+                <li>Magnesium sulfate belongs in the early eclampsia conversation</li>
+                <li>Obstetric escalation should run in parallel with the seizure workup</li>
+            </ul>
+        </div>
+        <div class="sz-detail" data-sz-special-detail="elderly" hidden>
+            <h3><i class="fas fa-user-shield"></i> Older-adult first seizure</h3>
+            <p>An older adult with a first seizure should push you toward hemorrhage, stroke, tumor, medication toxicity, infection, and metabolic disturbance before you casually call it epilepsy.</p>
+            <ul>
+                <li>Anticoagulation and trauma amplify imaging urgency</li>
+                <li>Polypharmacy and toxic interactions are common</li>
+                <li>Return-to-baseline is reassuring, but not enough by itself</li>
+            </ul>
+        </div>
+        <div class="sz-detail" data-sz-special-detail="withdrawal" hidden>
+            <h3><i class="fas fa-triangle-exclamation"></i> Withdrawal seizures</h3>
+            <p>Alcohol and benzodiazepine withdrawal seizures often signal a broader autonomic storm. The seizure may be brief, but the patient can still slide into delirium tremens and hemodynamic instability.</p>
+            <ul>
+                <li>Think about timing of last drink or benzodiazepine dose</li>
+                <li>Watch for agitation, tachycardia, hypertension, and tremor escalation</li>
+                <li>Withdrawal management is broader than one anticonvulsant dose</li>
+            </ul>
+        </div>
+        <div class="sz-detail" data-sz-special-detail="pnes" hidden>
+            <h3><i class="fas fa-comments"></i> PNES teaching points</h3>
+            <p>Psychogenic nonepileptic seizures are real distress states, not malingering. The ED job is to keep the patient safe, avoid reflexive repeated status treatment when the pattern is inconsistent, and arrange appropriate follow-up.</p>
+            <ul>
+                <li>Protect dignity while avoiding dismissive language</li>
+                <li>Repeated escalating sedation can cause harm when the event is nonepileptic</li>
+                <li>Diagnosis belongs to a careful neurologic and often multidisciplinary pathway</li>
+            </ul>
+        </div>
+    </div>
+</div>
+HTML,
+        'pearl' => 'Pregnancy plus seizure means eclampsia stays on the table immediately.',
+    ],
+    [
+        'nav_title' => 'Disposition',
+        'title_html' => '<i class="fas fa-door-open text-green-100"></i> Disposition Depends on Recovery, Cause, Risk, and Follow-Up Reliability',
+        'subtitle' => 'Not every seizure patient needs admission, but casual discharge can be dangerous.',
+        'heading_html' => '<i class="fas fa-clipboard-check"></i> Safe discharge requires more than a normal moment in the room',
+        'content_html' => 'Admission or observation is more likely when status epilepticus occurred, the seizure remains unexplained, recovery is incomplete, imaging or labs are abnormal, infection or pregnancy concerns remain, recurrent seizures occurred, or home supervision is weak. Discharge needs a believable low-risk pathway, seizure precautions, and rapid follow-up where appropriate.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card" style="border-left: 4px solid var(--success);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Safer Discharge Features</h3>
+        <ul class="space-y-2">
+            <li>Back to baseline neurologic function</li>
+            <li>Provoked cause addressed or low-risk known epilepsy pathway</li>
+            <li>No persistent red flags, normalizing evaluation, reliable follow-up</li>
+        </ul>
+    </div>
+    <div class="card" style="border-left: 4px solid var(--warning);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Admission / Observation Features</h3>
+        <ul class="space-y-2">
+            <li>Status epilepticus or recurrent events</li>
+            <li>Persistent AMS, focal deficit, infection, pregnancy, or imaging concern</li>
+            <li>Unsafe home setting or unclear medication plan</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'pearl' => 'If you cannot explain the seizure or trust the recovery, the patient is not really disposition-ready.',
+    ],
+];
 
-// Set the content type to HTML
-header('Content-Type: text/html; charset=utf-8');
+$quizData = [
+    [
+        'q' => 'What is the operational treatment threshold for generalized convulsive status epilepticus?',
+        'opts' => [
+            'A' => '1 minute',
+            'B' => '5 minutes',
+            'C' => '15 minutes',
+            'D' => '30 minutes',
+        ],
+        'ans' => 'B',
+        'exp' => 'A convulsive seizure lasting 5 minutes or more should be treated as status epilepticus.',
+    ],
+    [
+        'q' => 'Which action is most appropriate when a patient is still convulsing and IV access is delayed?',
+        'opts' => [
+            'A' => 'Wait for CT',
+            'B' => 'Use an effective first-line benzodiazepine by an immediately available route such as IM midazolam',
+            'C' => 'Observe without medication',
+            'D' => 'Discharge once the shaking slows',
+        ],
+        'ans' => 'B',
+        'exp' => 'Treatment should not be delayed waiting for perfect access when a first-line route is available now.',
+    ],
+    [
+        'q' => 'Which patient should prompt EEG consideration for possible nonconvulsive status epilepticus?',
+        'opts' => [
+            'A' => 'A patient back to baseline after a brief seizure',
+            'B' => 'A patient with persistent altered mental status after convulsive activity stops',
+            'C' => 'A patient with only shoulder soreness',
+            'D' => 'A patient with normal gait and no confusion',
+        ],
+        'ans' => 'B',
+        'exp' => 'Persistent abnormal mental status after apparent seizure control should keep nonconvulsive status on the table.',
+    ],
+    [
+        'q' => 'Which seizure context should immediately raise concern for eclampsia?',
+        'opts' => [
+            'A' => 'A healthy athlete after a marathon',
+            'B' => 'A pregnant patient with seizure and hypertension features',
+            'C' => 'A child with a simple febrile seizure history only',
+            'D' => 'A patient with resolved motion sickness',
+        ],
+        'ans' => 'B',
+        'exp' => 'Pregnancy plus seizure requires immediate consideration of eclampsia.',
+    ],
+    [
+        'q' => 'Which discharge feature is most reassuring after a seizure evaluation?',
+        'opts' => [
+            'A' => 'Persistent unexplained delirium',
+            'B' => 'Recurrent seizures in the ED',
+            'C' => 'Return to baseline with a believable low-risk explanation and follow-up',
+            'D' => 'New focal deficit',
+        ],
+        'ans' => 'C',
+        'exp' => 'Safe discharge depends on recovery, explanation, low residual risk, and reliable follow-up.',
+    ],
+];
 
-// Add security headers
-header('X-Frame-Options: DENY');
-header('X-Content-Type-Options: nosniff');
-header('X-XSS-Protection: 1; mode=block');
-header('Referrer-Policy: no-referrer');
-
-$cspNonce = base64_encode(random_bytes(16));
-$cspHeader = "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; script-src 'self' 'nonce-{$cspNonce}'; object-src 'none'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self'";
-header('Content-Security-Policy: ' . $cspHeader);
-
-
-// =====================================================
-// COURSE CONFIGURATION - CUSTOMIZE THESE
-// =====================================================
-$courseTitle = 'Seizures';
-$courseSubtitle = 'Emergency Medicine Evaluation';
-$courseId = (int) ($course_id ?? 0);
-$authorName = 'AAliMD';
-$courseYear = '2026';
-?>
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token"
-        content="<?php echo isset($_SESSION['csrf_token']) ? htmlspecialchars($_SESSION['csrf_token']) : ''; ?>">
-    <title><?php echo htmlspecialchars($courseTitle); ?> | <?php echo htmlspecialchars($courseSubtitle); ?></title>
-    <!-- Font Awesome 6.5.1 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS --> <!-- Using local production-ready Tailwind CSS -->
-    <link rel="stylesheet" href="../../css/tailwind.min.css">
-    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/script.js?v=2.4"></script>
-    <style>
-        
-        :root {
-            /* Light Mode (Default) */
-            --primary: #2563eb;
-            --primary-dark: #1e40af;
-            --primary-light: #3b82f6;
-            --primary-glow: rgba(37, 99, 235, 0.5);
-            --secondary: #06b6d4;
-            --secondary-dark: #0891b2;
-            --accent: #8b5cf6;
-            --success: #10b981;
-            --success-dark: #059669;
-            --warning: #f59e0b;
-            --danger: #ef4444;
-            --light: #f8fafc;
-            --dark: #0f172a;
-            --gray-50: #f9fafb;
-            --gray-100: #f3f4f6;
-            --gray-200: #e5e7eb;
-            --gray-300: #d1d5db;
-            --gray-600: #4b5563;
-            --gray-700: #374151;
-            --gray-800: #1f2937;
-            
-            /* Component Colors */
-            --card-bg: #ffffff;
-            --card-border: var(--gray-200);
-            --text-main: var(--dark);
-            --text-muted: var(--gray-600);
-            --slide-bg: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #f0fdf4 100%);
-            --course-id: <?php echo (int) ($course_id ?? 0); ?>;
-        }
-
-        /* Dark Mode Overrides */
-        .dark-mode {
-            --primary: #60a5fa;
-            --primary-dark: #93c5fd;
-            --primary-light: #2563eb;
-            --primary-glow: rgba(96, 165, 250, 0.4);
-            --secondary: #22d3ee;
-            --secondary-dark: #67e8f9;
-            --accent: #a78bfa;
-            --success: #34d399;
-            --success-dark: #6ee7b7;
-            --warning: #fbbf24;
-            --danger: #f87171;
-            --light: #1e293b;
-            --dark: #f8fafc;
-            --gray-50: #0f172a;
-            --gray-100: #1e293b;
-            --gray-200: #334155;
-            --gray-300: #475569;
-            --gray-600: #94a3b8;
-            --gray-700: #cbd5e1;
-            --gray-800: #f1f5f9;
-            
-            /* Dark Mode Component Colors */
-            --card-bg: #1e293b;
-            --card-border: #334155;
-            --text-main: #f1f5f9;
-            --text-muted: #cbd5e1;
-            --slide-bg: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            --course-id: <?php echo (int) ($course_id ?? 0); ?>;
-        }
-        
-        /* Dark Mode Specific Styles */
-        .dark-mode .card, 
-        .dark-mode .icon-card {
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
-            border-color: var(--card-border);
-        }
-
-        .dark-mode .header {
-            background: linear-gradient(135deg, #1e3a8a 0%, #0e7490 50%, #5b21b6 100%);
-        }
-
-        .dark-mode .section-title {
-            color: var(--primary);
-        }
-        /* Dark Mode: Highlight Box Overrides */
-        .dark-mode .highlight-box {
-            background: rgba(30, 58, 138, 0.3);
-            color: var(--text-main);
-        }
-        
-        .dark-mode .highlight-box.success {
-            background: rgba(16, 185, 129, 0.2);
-        }
-        
-        .dark-mode .highlight-box.danger {
-            background: rgba(239, 68, 68, 0.2);
-        }
-        
-        .dark-mode .highlight-box.warning {
-            background: rgba(245, 158, 11, 0.2);
-        }
-        
-        /* Dark Mode: Text Color Overrides */
-        .dark-mode .text-gray-600,
-        .dark-mode .text-gray-700 {
-            color: var(--text-muted) !important;
-        }
-        
-        .dark-mode .text-gray-800,
-        .dark-mode .text-gray-900 {
-            color: var(--text-main) !important;
-        }
-        
-        .dark-mode .card h3,
-        .dark-mode .card h4,
-        .dark-mode .icon-card h3 {
-            color: var(--text-main);
-        }
-        
-        .dark-mode .quiz-option {
-            background: var(--card-bg);
-            border-color: var(--card-border);
-            color: var(--text-main);
-        }
-        
-        .dark-mode .quiz-option .option-letter {
-            background: rgba(96, 165, 250, 0.2);
-            color: var(--primary);
-        }
-        
-        .dark-mode .quiz-explanation {
-            background: rgba(30, 58, 138, 0.2);
-            color: var(--text-main);
-        }
-
-
-
-        /* Theme Toggle Button */
-        .theme-toggle-btn {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            bottom: auto;
-            left: auto;
-            width: 45px;
-            height: 45px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.9);
-            border: 1px solid var(--gray-200);
-            cursor: pointer;
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            transition: all 0.3s ease;
-            color: var(--gray-700);
-        }
-
-        .dark-mode .theme-toggle-btn {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            bottom: auto;
-            left: auto;
-            width: 45px;
-            height: 45px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.9);
-            border: 1px solid var(--gray-200);
-            cursor: pointer;
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            transition: all 0.3s ease;
-            color: var(--gray-700);
-        }
-
-        .theme-toggle-btn:hover {
-            transform: rotate(15deg) scale(1.1);
-        }
-
-
-        /* Base styles */
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--text-main);
-            color: var(--dark);
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
-
-        /* Slide container styles */
-        .slide {
-            min-height: 100vh;
-            width: 100%;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 2rem 1rem;
-            transition: opacity 0.5s ease-in-out;
-        }
-
-        .slide.active {
-            display: flex;
-            animation: fadeIn 0.6s ease-in-out;
-        }
-
-        /* Main content container */
-        .container {
-            max-width: 1200px;
-            width: 100%;
-            background: var(--card-bg);
-            border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-            overflow: hidden;
-            border: 1px solid var(--card-border);
+$courseConfig = [
+    'title' => 'Seizures and Status Epilepticus',
+    'subtitle' => 'First-Line Stabilization, Status Thresholds, Escalation, First-Seizure Workup, EEG, and Disposition',
+    'author' => 'AAliMD',
+    'year' => '2026',
+    'theme' => 'theme-seizures.css',
+    'estimated_minutes' => 23,
+    'hero' => [
+        'icon' => 'fas fa-bolt',
+        'eyebrow' => 'High-Yield Neuro Emergency',
+        'title' => 'Seizure care gets safer when the team treats time, breathing, and escalation thresholds as seriously as the diagnosis.',
+        'description' => 'This shell course teaches the emergency approach to seizures and status epilepticus: danger-first stabilization, first-line benzodiazepines, escalation into established and refractory status, first-seizure workup, EEG logic, special populations, and safe disposition.',
+        'highlights' => [
+            ['icon' => 'fas fa-book-open', 'title' => count($seizureSlides) . ' Learning Slides', 'text' => 'From first-minute rescue to final disposition'],
+            ['icon' => 'fas fa-stopwatch', 'title' => 'Status at 5 Minutes', 'text' => 'Time changes treatment in convulsive seizures'],
+            ['icon' => 'fas fa-clipboard-check', 'title' => count($quizData) . ' Quiz Questions', 'text' => 'Rapid retention for status thresholds and safe next steps'],
+        ],
+        'callout_title' => 'Clinical Theme',
+        'callout_html' => 'Use this course as the ED front-door map for seizures and status epilepticus. It is built to reduce delayed treatment and missed ongoing seizure activity.',
+    ],
+    'objectives' => [
+        [
+            'title' => 'Knowledge Goals',
+            'icon' => 'fas fa-brain',
+            'items' => [
+                'Recognize when a seizure becomes status epilepticus and requires immediate escalation',
+                'Separate first-line, established status, and refractory status treatment phases more cleanly',
+                'Identify when imaging, EEG, and broader cause-hunting matter most after seizure control',
+            ],
+        ],
+        [
+            'title' => 'Clinical Skills',
+            'icon' => 'fas fa-stethoscope',
+            'items' => [
+                'Run a danger-first seizure assessment that prioritizes airway, glucose, timing, and the next medication phase',
+                'Choose safer workups for first seizure, persistent AMS, pregnancy, withdrawal, and focal-risk cases',
+                'Make better admission and discharge decisions based on residual risk and recovery quality',
+            ],
+        ],
+    ],
+    'inline_style' => <<<'CSS'
+.sz-interactive-block {
+    display: grid;
+    gap: 1rem;
 }
 
-        /* Header styles */
-        .header {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            color: white;
-            padding: 2.5rem;
-            text-align: center;
-            position: relative;
-        }
+.sz-choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.85rem;
+}
 
-        .header h1 {
-            font-size: clamp(2rem, 5vw, 2.8rem);
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-        }
+.sz-choice {
+    appearance: none;
+    border: 1px solid rgba(37, 99, 235, 0.18);
+    background: linear-gradient(145deg, rgba(245, 250, 255, 0.98), rgba(231, 242, 255, 0.96));
+    border-radius: 22px;
+    padding: 1rem 1.05rem;
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 14px 30px rgba(24, 54, 120, 0.08);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
 
-        .header p {
-            font-size: clamp(1rem, 3vw, 1.3rem);
-            opacity: 0.9;
-        }
+.sz-choice:hover,
+.sz-choice:focus-visible {
+    transform: translateY(-2px);
+    border-color: rgba(37, 99, 235, 0.4);
+    box-shadow: 0 18px 36px rgba(24, 54, 120, 0.14);
+    outline: none;
+}
 
-        /* Content area styles */
-        .content {
-            padding: clamp(1.5rem, 5vw, 3rem);
-        }
+.sz-choice.is-active {
+    border-color: rgba(37, 99, 235, 0.42);
+    background:
+        linear-gradient(145deg, rgba(14, 165, 233, 0.1), rgba(245, 158, 11, 0.1)),
+        linear-gradient(145deg, rgba(245, 250, 255, 0.98), rgba(231, 242, 255, 0.96));
+}
 
-        .section-title {
-            color: var(--primary);
-            font-size: clamp(1.5rem, 4vw, 2rem);
-            margin-bottom: 1.5rem;
-            border-left: 5px solid var(--primary);
-            padding-left: 1rem;
-            font-weight: 600;
-        }
+.sz-choice-icon {
+    width: 2.6rem;
+    height: 2.6rem;
+    flex-shrink: 0;
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    background: linear-gradient(135deg, #2563eb, #f59e0b);
+    box-shadow: 0 12px 24px rgba(22, 51, 124, 0.22);
+}
 
-        /* Interactive icon cards */
-        .icon-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1.5rem;
-            margin: 2rem 0;
-        }
+.sz-choice-body {
+    display: grid;
+    gap: 0.25rem;
+}
 
-        .icon-card {
-            background: var(--card-bg);
-            border-radius: 12px;
-            padding: 1.5rem;
-            text-align: center;
-            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-            cursor: pointer;
-            border: 1px solid var(--card-border);
-        }
+.sz-choice-body strong {
+    font-size: 1rem;
+    color: #143569;
+}
 
-        .icon-card:hover {
-            box-shadow: 0 12px 24px rgba(124, 45, 18, 0.15);
-            border-color: var(--primary);
-        }
+.sz-choice-body span {
+    color: #4b6487;
+    line-height: 1.45;
+    font-size: 0.93rem;
+}
 
-        .icon-card i {
-            font-size: 3rem;
-            margin-bottom: 1rem;
-            transition: color 0.3s ease;
-        }
+.sz-detail-panel {
+    border-radius: 26px;
+    padding: 1.15rem 1.3rem;
+    background: linear-gradient(160deg, rgba(17, 52, 127, 0.98), rgba(128, 61, 9, 0.96));
+    color: #f8fbff;
+    box-shadow: 0 22px 45px rgba(27, 44, 84, 0.24);
+}
 
-        .icon-card:hover i {
-            color: var(--accent);
-        }
+.sz-detail {
+    display: none;
+}
 
-        /* General button styles */
-        .btn {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 0.85rem 1.75rem;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 1rem;
-            font-weight: 500;
-            transition: background 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
+.sz-detail.is-visible {
+    display: block;
+}
 
-        .btn:hover {
-            background: var(--secondary);
-            box-shadow: 0 4px 15px rgba(124, 45, 18, 0.3);
-        }
+.sz-detail h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0 0 0.85rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #fff;
+}
 
-        .btn-secondary {
-            background: #64748b;
-        }
+.sz-detail p,
+.sz-detail li {
+    color: rgba(248, 251, 255, 0.96);
+}
 
-        .btn-secondary:hover {
-            background: #475569;
-            box-shadow: 0 4px 15px rgba(100, 116, 139, 0.3);
-        }
+.sz-detail ul {
+    margin: 0.75rem 0 0;
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.45rem;
+}
 
-        /* Progress bar */
-        .progress-bar {
-            height: 5px;
-            background: #e5e7eb;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            z-index: 1000;
-        }
+body.dark-mode .sz-choice {
+    border-color: rgba(125, 211, 252, 0.18);
+    background: linear-gradient(145deg, rgba(14, 24, 46, 0.98), rgba(31, 42, 74, 0.96));
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.28);
+}
 
-        .progress-fill {
-            height: 100%;
-            background: var(--primary);
-            width: 0%;
-            transition: width 0.4s ease-in-out;
-            border-radius: 0 2px 2px 0;
-        }
+body.dark-mode .sz-choice.is-active {
+    background:
+        linear-gradient(145deg, rgba(14, 165, 233, 0.18), rgba(245, 158, 11, 0.16)),
+        linear-gradient(145deg, rgba(14, 24, 46, 0.98), rgba(31, 42, 74, 0.96));
+    border-color: rgba(125, 211, 252, 0.32);
+}
 
-        /* Highlight box for key info */
-        .highlight-box {
-            background: #fef3c7;
-            border-left: 5px solid var(--primary);
-            padding: 1.5rem;
-            margin: 1.5rem 0;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-        }
+body.dark-mode .sz-choice-body strong,
+body.dark-mode .sz-choice-body span {
+    color: #eff6ff;
+}
 
-        /* Quiz styles */
-        .quiz-option {
-            background: var(--light);
-            padding: 1rem;
-            margin: 0.75rem 0;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            border: 2px solid #e2e8f0;
-            display: flex;
-            align-items: center;
-        }
-
-        .quiz-option:hover {
-            border-color: var(--primary);
-        }
-
-        .quiz-option.selected.correct {
-            background-color: #dcfce7;
-            /* Green-100 */
-            border-color: var(--success);
-            color: #15803d;
-            /* Green-700 */
-            font-weight: 600;
-        }
-
-        .quiz-option.selected.incorrect {
-            background-color: #fee2e2;
-            /* Red-100 */
-            border-color: #dc2626;
-            color: #b91c1c;
-            /* Red-700 */
-        }
-
-        .quiz-option.disabled {
-            cursor: not-allowed;
-            opacity: 0.7;
-        }
-
-        .quiz-explanation {
-            display: none;
-            margin-top: 1.5rem;
-            padding: 1.25rem;
-            background: #f0f9ff;
-            border-left: 5px solid var(--secondary);
-            border-radius: 8px;
-            animation: fadeIn 0.5s ease;
-        }
-
-        .quiz-explanation h4 {
-            font-weight: 700;
-            color: var(--secondary);
-            margin-bottom: 0.5rem;
-            font-size: 1.1rem;
-        }
-
-        /* Seizure classification table */
-        .seizure-table {
-            border-collapse: collapse;
-            width: 100%;
-            margin: 1rem 0;
-        }
-
-        .seizure-table th,
-        .seizure-table td {
-            border: 1px solid #e5e7eb;
-            padding: 0.5rem;
-            text-align: left;
-        }
-
-        .seizure-table th {
-            background: var(--primary);
-            color: white;
-        }
-
-        /* Animations */
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-            }
-
-            to {
-                opacity: 1;
-            }
-        }
-
-        /* Navigation and buttons */
-        .complete-btn {
-            position: fixed;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: linear-gradient(135deg, #10b981, #059669);
-            color: white;
-            width: 160px;
-            height: 45px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            border-radius: 22px;
-            cursor: pointer;
-            z-index: 1002;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35), 0 3px 8px rgba(0, 0, 0, 0.15);
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            overflow: hidden;
-        }
-
-        .complete-btn::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-            transition: left 0.5s;
-        }
-
-        .complete-btn:hover::before {
-            left: 100%;
-        }
-
-        .complete-btn:hover {
-            background: linear-gradient(135deg, #059669, #047857);
-            box-shadow: 0 12px 35px rgba(16, 185, 129, 0.6), 0 6px 15px rgba(0, 0, 0, 0.3);
-            transform: translateX(-50%) translateY(-2px);
-        }
-
-        .complete-btn:active {
-            transform: translateX(-50%) translateY(0);
-            transition: all 0.1s ease;
-        }
-
-        .complete-btn:disabled {
-            background: linear-gradient(135deg, #6b7280, #4b5563);
-            cursor: not-allowed;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-            opacity: 0.7;
-            transform: translateX(-50%);
-        }
-
-        .complete-btn i {
-            font-size: 0.9rem;
-            transition: transform 0.3s ease;
-        }
-
-        .complete-btn:hover i {
-            transform: scale(1.2) rotate(5deg);
-        }
-
-        .home-btn {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background: var(--primary);
-            color: white;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-            text-decoration: none;
-            z-index: 1002;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-            transition: all 0.3s ease;
-        }
-
-        .home-btn:hover {
-            background: var(--secondary);
-            transform: scale(1.1);
-            box-shadow: 0 4px 12px rgba(234, 88, 12, 0.4);
-        }
-
-        .forum-btn {
-            position: fixed;
-            bottom: 80px;
-            right: 20px;
-            background: var(--primary);
-            color: white;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            text-decoration: none;
-            z-index: 1002;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            transition: all 0.3s ease;
-        }
-
-        .forum-btn:hover {
-            background: var(--secondary);
-            transform: scale(1.1);
-            box-shadow: 0 4px 12px rgba(234, 88, 12, 0.4);
-        }
-
-        .author-box {
-            position: fixed;
-            bottom: 20px;
-            left: 20px;
-            top: auto;
-            right: auto;
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 12px;
-            padding: 0.75rem 1rem;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            z-index: 1001;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.875rem;
-            color: #374151;
-        }
-
-        .author-box a {
-            color: var(--primary);
-            text-decoration: none;
-            font-weight: 600;
-        }
-
-        .author-close-btn {
-            background: none;
-            border: none;
-            font-size: 1.2rem;
-            color: #9ca3af;
-            cursor: pointer;
-            margin-left: 10px;
-            padding: 0;
-            line-height: 1;
-        }
-
-        /* Copy protection */
-        body {
-            -webkit-user-select: none;
-            -moz-user-select: none;
-            -ms-user-select: none;
-            user-select: none;
-        }
-
-        /* Responsive adjustments */
-        @media (max-width: 768px) {
-            .icon-container {
-                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            }
-
-            .flex.justify-between {
-                flex-direction: column;
-                gap: 1rem;
-            }
-
-            .btn,
-            .btn-secondary {
-                width: 100%;
-                justify-content: center;
-                min-height: 48px;
-                padding: 12px 16px;
-                touch-action: manipulation;
-                -webkit-tap-highlight-color: transparent;
-            }
-
-            .icon-card {
-                padding: 16px;
-                min-height: 120px;
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-                align-items: center;
-                cursor: pointer;
-                touch-action: manipulation;
-            }
-
-            .quiz-option {
-                padding: 16px;
-                min-height: 60px;
-                display: flex;
-                align-items: center;
-                touch-action: manipulation;
-            }
-
-            .home-btn {
-                width: 60px;
-                height: 60px;
-                min-width: 60px;
-                min-height: 60px;
-            }
-
-            .author-box a {
-                display: inline-block;
-                padding: 8px 12px;
-                min-height: 44px;
-                min-width: 44px;
-            }
-        }
-
-        .copyright-btn {
-            position: fixed;
-            bottom: 140px;
-            right: 20px;
-            background: var(--primary);
-            color: white;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            text-decoration: none;
-            z-index: 1002;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            transition: all 0.3s ease;
-            cursor: pointer;
-        }
-
-        .copyright-btn:hover {
-            background: var(--secondary);
-            transform: scale(1.1);
-            box-shadow: 0 4px 12px rgba(234, 88, 12, 0.4);
-        }
-    </style>
-
-    <link rel="stylesheet" href="../../css/style.css">
-    <link rel="stylesheet" href="../../css/course_style.css">
-
-    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/course_event_runtime.js?v=2" defer></script>
-</head>
-
-<body data-on-contextmenu="return false;">
-    <script nonce="<?php echo $cspNonce; ?>">
-        const CURRENT_COURSE_ID = <?php echo $courseId; ?>;
-        // Instant theme application
-        (function() {
-            const savedTheme = localStorage.getItem('theme');
-            if (savedTheme === 'dark') {
-                document.documentElement.classList.add('dark-mode');
-            }
-        })();
-
-        document.addEventListener('keydown', function (e) {
-            // Don't interfere with input fields or textareas
-            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) {
+body.dark-mode .sz-detail-panel {
+    background: linear-gradient(160deg, rgba(7, 20, 43, 0.98), rgba(81, 44, 7, 0.97));
+}
+CSS,
+    'slides' => $seizureSlides,
+    'inline_script' => <<<'JS'
+(() => {
+    const initChoiceBlock = (rootSelector, choiceAttr, detailAttr) => {
+        document.querySelectorAll(rootSelector).forEach((root) => {
+            const choices = Array.from(root.querySelectorAll(`[${choiceAttr}]`));
+            const details = Array.from(root.querySelectorAll(`[${detailAttr}]`));
+            if (!choices.length || !details.length) {
                 return;
             }
 
-            // Arrow keys for navigation
-            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-                e.preventDefault();
-                nextSlide();
-                return;
-            }
-            if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-                e.preventDefault();
-                prevSlide();
-                return;
-            }
-            if (e.key === 'Home') {
-                e.preventDefault();
-                showSlide(1);
-                return;
-            }
-            if (e.key === 'End') {
-                e.preventDefault();
-                showSlide(totalSlides);
-                return;
-            }
+            const show = (key) => {
+                choices.forEach((choice) => {
+                    const isActive = choice.getAttribute(choiceAttr) === key;
+                    choice.classList.toggle('is-active', isActive);
+                    choice.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                });
 
-            // Copy protection
-            if (e.ctrlKey || e.metaKey) {
-                switch (e.key) {
-                    case 'c': case 'C': case 's': case 'S': case 'u': case 'U':
-                    case 'a': case 'A': case 'p': case 'P': case 'x': case 'X':
-                        e.preventDefault();
-                        alert('Copying content is disabled.');
-                        break;
-                }
-            }
-        });
-    </script>
-    <div class="progress-bar">
-        <div class="progress-fill"></div>
-    </div>
+                details.forEach((detail) => {
+                    const isVisible = detail.getAttribute(detailAttr) === key;
+                    detail.classList.toggle('is-visible', isVisible);
+                    detail.hidden = !isVisible;
+                });
+            };
 
-    <!-- Slide 1: Title Slide -->
-    
-    <!-- Theme Toggle -->
-
-    <div class="slide active" id="slide1">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-bolt pulse"></i> <?php echo htmlspecialchars($courseTitle); ?></h1>
-                <p><?php echo htmlspecialchars($courseSubtitle); ?> | <?php echo $courseYear; ?> Edition</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Seizures: A Neurological Emergency</h2>
-                <p class="text-lg text-gray-600 mb-6">Seizures are a common neurological emergency affecting
-                    approximately 1% of the population. They can be caused by epilepsy, acute brain injury, metabolic
-                    derangements, or toxins. Prompt recognition and appropriate management are essential to minimize
-                    complications and identify treatable causes.</p>
-                <div class="icon-container">
-                    <div class="icon-card">
-                        <i class="fas fa-clock text-red-500"></i>
-                        <h3 class="font-bold text-xl mb-2">Status Epilepticus</h3>
-                        <p>Seizure lasting >5 minutes or recurrent seizures</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-brain text-blue-500"></i>
-                        <h3 class="font-bold text-xl mb-2">First-Time Seizure</h3>
-                        <p>Evaluation and workup</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-pills text-purple-500"></i>
-                        <h3 class="font-bold text-xl mb-2">Antiepileptic Drugs</h3>
-                        <p>Acute management and chronic therapy</p>
-                    </div>
-                </div>
-                <div class="text-center mt-8">
-                    <button class="btn" data-on-click="nextSlide()">Begin Seizure Evaluation <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 2: Seizure Classification -->
-    <div class="slide" id="slide2">
-        <div class="container">
-            <div class="header">
-                <h1>Seizure Classification</h1>
-                <p>Understanding the Different Types</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">ILAE Classification System (2017)</h2>
-
-                <div class="highlight-box mb-6">
-                    <h3 class="font-bold text-lg"><i class="fas fa-brain"></i> Seizure Types</h3>
-                    <table class="seizure-table">
-                        <thead>
-                            <tr>
-                                <th>Type</th>
-                                <th>Description</th>
-                                <th>Features</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td><strong>Focal Onset</strong></td>
-                                <td>Originates in one brain region</td>
-                                <td>Aura, motor/sensory symptoms, altered awareness</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Generalized Onset</strong></td>
-                                <td>Both hemispheres from beginning</td>
-                                <td>Tonic-clonic, absence, myoclonic, atonic</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Unknown Onset</strong></td>
-                                <td>Cannot determine origin</td>
-                                <td>Based on description and EEG</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="icon-container">
-                    <div class="icon-card" data-on-click="showClassDetails('focal')" role="button" tabindex="0"
-                        aria-label="View details">
-                        <i class="fas fa-crosshairs text-red-500"></i>
-                        <h3 class="font-bold text-xl">Focal Seizures</h3>
-                        <p>Localized onset</p>
-                    </div>
-                    <div class="icon-card" data-on-click="showClassDetails('generalized')" role="button" tabindex="0"
-                        aria-label="View details">
-                        <i class="fas fa-expand text-blue-500"></i>
-                        <h3 class="font-bold text-xl">Generalized Seizures</h3>
-                        <p>Bilateral involvement</p>
-                    </div>
-                    <div class="icon-card" data-on-click="showClassDetails('status')" role="button" tabindex="0"
-                        aria-label="View details">
-                        <i class="fas fa-exclamation-triangle text-orange-500"></i>
-                        <h3 class="font-bold text-xl">Status Epilepticus</h3>
-                        <p>Prolonged seizures</p>
-                    </div>
-                </div>
-                <div id="class-details" class="mt-6 transition-all duration-500"></div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 3: Initial Assessment -->
-    <div class="slide" id="slide3">
-        <div class="container">
-            <div class="header">
-                <h1>Initial Assessment</h1>
-                <p>ABCs and Rapid Evaluation</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Emergency Management Protocol</h2>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                        <h3 class="font-bold text-xl mb-3 text-red-800"><i class="fas fa-wind mr-2"></i>Airway &
-                            Breathing</h3>
-                        <ul class="list-disc pl-5 space-y-2">
-                            <li><strong>Airway protection:</strong> Suction secretions, maintain patency</li>
-                            <li><strong>Oxygen supplementation:</strong> Nasal cannula or non-rebreather</li>
-                            <li><strong>Endotracheal intubation:</strong> If unable to protect airway</li>
-                            <li><strong>Pulse oximetry:</strong> Monitor oxygenation continuously</li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i
-                                class="fas fa-heartbeat mr-2"></i>Circulation & Disability</h3>
-                        <ul class="list-disc pl-5 space-y-2">
-                            <li><strong>IV access:</strong> Large-bore for medication administration</li>
-                            <li><strong>Cardiac monitoring:</strong> ECG for arrhythmias</li>
-                            <li><strong>Blood pressure:</strong> Monitor for hypotension</li>
-                            <li><strong>Neurologic assessment:</strong> GCS, focal deficits</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="icon-container">
-                    <div class="icon-card" data-on-click="showAssessmentDetails('post_ictal')" role="button" tabindex="0"
-                        aria-label="View assessment details">
-                        <i class="fas fa-clock text-green-500"></i>
-                        <h3 class="font-bold text-xl">Post-Ictal State</h3>
-                        <p>Recovery phase</p>
-                    </div>
-                    <div class="icon-card" data-on-click="showAssessmentDetails('witness')" role="button" tabindex="0"
-                        aria-label="View assessment details">
-                        <i class="fas fa-eye text-blue-500"></i>
-                        <h3 class="font-bold text-xl">Witness History</h3>
-                        <p>Description of event</p>
-                    </div>
-                    <div class="icon-card" data-on-click="showAssessmentDetails('differential')" role="button" tabindex="0"
-                        aria-label="View assessment details">
-                        <i class="fas fa-search text-purple-500"></i>
-                        <h3 class="font-bold text-xl">Seizure Mimics</h3>
-                        <p>Non-epileptic events</p>
-                    </div>
-                </div>
-                <div id="assessment-details" class="mt-6 transition-all duration-500"></div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 4: Acute Management -->
-    <div class="slide" id="slide4">
-        <div class="container">
-            <div class="header">
-                <h1>Acute Management</h1>
-                <p>Termination of Seizure Activity</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Benzodiazepines First, Then Antiepileptics</h2>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-syringe mr-2"></i>First-Line
-                            Treatment</h3>
-                        <ul class="list-disc pl-5 space-y-2">
-                            <li><strong>Lorazepam:</strong> 0.1 mg/kg IV (max 4 mg), onset 1-2 min</li>
-                            <li><strong>Diazepam:</strong> 0.15-0.2 mg/kg IV, onset immediate</li>
-                            <li><strong>Midazolam:</strong> 0.2 mg/kg IM/IN, for pre-hospital or when IV access is delayed</li>
-                            <li><strong>Clinical pearl:</strong> Lorazepam generally provides longer seizure protection than diazepam</li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-xl mb-3 text-green-800"><i class="fas fa-pills mr-2"></i>Second-Line
-                            Treatment</h3>
-                        <ul class="list-disc pl-5 space-y-2">
-                            <li><strong>Fosphenytoin:</strong> 20 mg PE/kg IV</li>
-                            <li><strong>Levetiracetam:</strong> 60 mg/kg IV (commonly used max 4500 mg)</li>
-                            <li><strong>Valproic acid:</strong> 40 mg/kg IV (commonly used max 3000 mg)</li>
-                            <li><strong>Lacosamide:</strong> 400 mg IV</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="icon-container">
-                    <div class="icon-card" data-on-click="showMgmtDetails('status')" role="button" tabindex="0"
-                        aria-label="View management details">
-                        <i class="fas fa-stopwatch text-red-500"></i>
-                        <h3 class="font-bold text-xl">Status Epilepticus</h3>
-                        <p>Algorithm for prolonged seizures</p>
-                    </div>
-                    <div class="icon-card" data-on-click="showMgmtDetails('pediatric')" role="button" tabindex="0"
-                        aria-label="View management details">
-                        <i class="fas fa-child text-blue-500"></i>
-                        <h3 class="font-bold text-xl">Pediatric Seizures</h3>
-                        <p>Age-specific dosing</p>
-                    </div>
-                    <div class="icon-card" data-on-click="showMgmtDetails('special')" role="button" tabindex="0"
-                        aria-label="View management details">
-                        <i class="fas fa-female text-purple-500"></i>
-                        <h3 class="font-bold text-xl">Special Populations</h3>
-                        <p>Pregnancy, elderly</p>
-                    </div>
-                </div>
-                <div id="mgmt-details" class="mt-6 transition-all duration-500"></div>
-
-                <div class="highlight-box mt-6">
-                    <h3 class="font-bold text-lg"><i class="fas fa-exclamation-triangle"></i> Treatment Algorithm</h3>
-                    <ul class="list-disc pl-5 mt-2">
-                        <li><strong>Step 1:</strong> ABCs and benzodiazepines (within 5 minutes)</li>
-                            <li><strong>Step 2:</strong> If no response, add second-line therapy promptly; levetiracetam,
-                                fosphenytoin, and valproate are all reasonable options</li>
-                        <li><strong>Step 3:</strong> Refractory status requires ICU admission</li>
-                        <li><strong>Step 4:</strong> Identify and treat underlying cause</li>
-                    </ul>
-                </div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 5: Diagnostic Evaluation -->
-    <div class="slide" id="slide5">
-        <div class="container">
-            <div class="header">
-                <h1>Diagnostic Evaluation</h1>
-                <p>Identifying the Underlying Cause</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Comprehensive Workup for First-Time Seizure</h2>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-vial mr-2"></i>Essential
-                            Laboratory Tests</h3>
-                        <ul class="list-disc pl-5 space-y-2">
-                            <li><strong>Glucose:</strong> Hypoglycemia is immediately treatable</li>
-                            <li><strong>Electrolytes:</strong> Na, K, Ca, Mg abnormalities</li>
-                            <li><strong>Tox screen:</strong> Drugs of abuse, medications</li>
-                            <li><strong>CBC:</strong> Infection, anemia</li>
-                            <li><strong>LFTs/RFTs:</strong> Liver/renal dysfunction</li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-xl mb-3 text-green-800"><i class="fas fa-brain mr-2"></i>Imaging
-                            Studies</h3>
-                        <ul class="list-disc pl-5 space-y-2">
-                            <li><strong>CT brain:</strong> First-line for acute changes, trauma</li>
-                            <li><strong>MRI brain:</strong> Preferred for epilepsy evaluation</li>
-                            <li><strong>EEG:</strong> Confirms seizure activity, guides therapy</li>
-                            <li><strong>LP:</strong> If meningitis/encephalitis suspected</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="icon-container">
-                    <div class="icon-card" data-on-click="showDiagnosticDetails('provoked')" role="button" tabindex="0"
-                        aria-label="View details">
-                        <i class="fas fa-flask text-red-500"></i>
-                        <h3 class="font-bold text-xl">Provoked Seizures</h3>
-                        <p>Acute causes</p>
-                    </div>
-                    <div class="icon-card" data-on-click="showDiagnosticDetails('epilepsy')" role="button" tabindex="0"
-                        aria-label="View details">
-                        <i class="fas fa-brain text-blue-500"></i>
-                        <h3 class="font-bold text-xl">Epilepsy Evaluation</h3>
-                        <p>Chronic seizure disorder</p>
-                    </div>
-                    <div class="icon-card" data-on-click="showDiagnosticDetails('driving')" role="button" tabindex="0"
-                        aria-label="View details">
-                        <i class="fas fa-car text-green-500"></i>
-                        <h3 class="font-bold text-xl">Driving Restrictions</h3>
-                        <p>Legal considerations</p>
-                    </div>
-                </div>
-                <div id="diagnostic-details" class="mt-6 transition-all duration-500"></div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 6: Special Considerations -->
-    <div class="slide" id="slide6">
-        <div class="container">
-            <div class="header">
-                <h1>Special Considerations</h1>
-                <p>Unique Patient Populations and Situations</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Tailored Management Approaches</h2>
-
-                <div class="icon-container">
-                    <div class="icon-card" data-on-click="showSpecialDetails('pregnancy')" role="button" tabindex="0"
-                        aria-label="View details">
-                        <i class="fas fa-baby-carriage text-pink-500"></i>
-                        <h3 class="font-bold text-xl">Pregnancy</h3>
-                        <p>Fetal considerations</p>
-                    </div>
-                    <div class="icon-card" data-on-click="showSpecialDetails('elderly')" role="button" tabindex="0"
-                        aria-label="View details">
-                        <i class="fas fa-user-clock text-purple-500"></i>
-                        <h3 class="font-bold text-xl">Elderly</h3>
-                        <p>Comorbidities and trauma</p>
-                    </div>
-                    <div class="icon-card" data-on-click="showSpecialDetails('alcohol')" role="button" tabindex="0"
-                        aria-label="View details">
-                        <i class="fas fa-wine-glass text-orange-500"></i>
-                        <h3 class="font-bold text-xl">Alcohol Withdrawal</h3>
-                        <p>Seizures and delirium tremens</p>
-                    </div>
-                    <div class="icon-card" data-on-click="showSpecialDetails('pseudoseizures')" role="button" tabindex="0"
-                        aria-label="View details">
-                        <i class="fas fa-theater-masks text-red-500"></i>
-                        <h3 class="font-bold text-xl">Pseudoseizures</h3>
-                        <p>Psychogenic nonepileptic seizures</p>
-                    </div>
-                </div>
-                <div id="special-details" class="mt-6 transition-all duration-500"></div>
-
-                <div class="highlight-box mt-6">
-                    <h3 class="font-bold text-lg"><i class="fas fa-balance-scale"></i> Risk Stratification</h3>
-                    <p><strong>High-risk features for seizure recurrence:</strong> Abnormal EEG, focal neurological
-                        findings, significant brain imaging abnormalities, or family history of epilepsy. These features
-                        support urgent neurology follow-up and shared decision-making about starting maintenance
-                        antiseizure medication.</p>
-                </div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="startQuiz()">Take the Quiz <i
-                            class="fas fa-question-circle"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 7: Status Epilepticus Protocol -->
-    <div class="slide" id="slide7">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-exclamation-circle"></i> Status Epilepticus</h1>
-                <p>Time-Critical Emergency Management</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Definition & Timeline</h2>
-                <div class="highlight-box danger mb-6">
-                    <p><strong>Status Epilepticus:</strong> Continuous seizure activity >5 minutes OR two or more
-                        seizures without full recovery between them.</p>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div class="bg-red-50 p-4 rounded-lg border-l-4 border-red-500">
-                        <h3 class="font-bold text-red-800">0-5 Minutes</h3>
-                        <p class="text-sm">Stabilization phase: ABCs, IV access, glucose, vitals</p>
-                    </div>
-                    <div class="bg-orange-50 p-4 rounded-lg border-l-4 border-orange-500">
-                        <h3 class="font-bold text-orange-800">5-20 Minutes</h3>
-                        <p class="text-sm">First-line therapy: Benzodiazepines</p>
-                    </div>
-                    <div class="bg-purple-50 p-4 rounded-lg border-l-4 border-purple-500">
-                        <h3 class="font-bold text-purple-800">20-40 Minutes</h3>
-                        <p class="text-sm">Second-line therapy: IV antiepileptics</p>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 8: First-Line Treatment -->
-    <div class="slide" id="slide8">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-syringe"></i> First-Line Treatment</h1>
-                <p>Benzodiazepines for Seizure Termination</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Benzodiazepine Options</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="card border-l-4 border-green-500">
-                        <h3 class="font-bold text-green-700 mb-3"><i class="fas fa-check-circle"></i> Lorazepam
-                            (Preferred IV)</h3>
-                        <ul class="space-y-2 text-gray-700">
-                            <li>• <strong>Dose:</strong> 0.1 mg/kg IV (max 4 mg)</li>
-                            <li>• <strong>Onset:</strong> 2-3 minutes</li>
-                            <li>• <strong>Duration:</strong> Longer anticonvulsant effect than diazepam</li>
-                            <li>• May repeat once in 5-10 minutes</li>
-                        </ul>
-                    </div>
-                    <div class="card border-l-4 border-blue-500">
-                        <h3 class="font-bold text-blue-700 mb-3"><i class="fas fa-notes-medical"></i> Midazolam (IM
-                            Option)</h3>
-                        <ul class="space-y-2 text-gray-700">
-                            <li>• <strong>Dose:</strong> 10 mg IM (>40kg) or 0.2 mg/kg</li>
-                            <li>• <strong>Onset:</strong> 5 minutes</li>
-                            <li>• Preferred when no IV access</li>
-                            <li>• Also: intranasal, buccal routes available</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box warning mt-6">
-                    <p><strong>Key Point:</strong> Respiratory depression risk increases with repeat dosing. Have airway
-                        management equipment ready.</p>
-                </div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 9: Second-Line Treatment -->
-    <div class="slide" id="slide9">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-pills"></i> Second-Line Treatment</h1>
-                <p>IV Antiepileptic Medications</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">After Benzodiazepine Failure</h2>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div class="card border-l-4 border-purple-500">
-                        <h3 class="font-bold text-purple-700 mb-2">Levetiracetam</h3>
-                        <p class="text-sm text-gray-600 mb-2">60 mg/kg IV (max 4500 mg)</p>
-                        <ul class="text-xs text-gray-600">
-                            <li>• Fewest drug interactions</li>
-                            <li>• No cardiac monitoring needed</li>
-                            <li>• Safe in liver disease</li>
-                        </ul>
-                    </div>
-                    <div class="card border-l-4 border-blue-500">
-                        <h3 class="font-bold text-blue-700 mb-2">Fosphenytoin</h3>
-                        <p class="text-sm text-gray-600 mb-2">20 mg PE/kg IV (max 150 mg PE/min)</p>
-                        <ul class="text-xs text-gray-600">
-                            <li>• Longstanding second-line option</li>
-                            <li>• Requires cardiac monitoring</li>
-                            <li>• Avoid in heart block</li>
-                        </ul>
-                    </div>
-                    <div class="card border-l-4 border-green-500">
-                        <h3 class="font-bold text-green-700 mb-2">Valproate</h3>
-                        <p class="text-sm text-gray-600 mb-2">40 mg/kg IV (max 3000 mg)</p>
-                        <ul class="text-xs text-gray-600">
-                            <li>• Broad spectrum</li>
-                            <li>• Avoid in pregnancy</li>
-                            <li>• Caution in liver disease</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 10: Refractory Status Epilepticus -->
-    <div class="slide" id="slide10">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-exclamation-triangle"></i> Refractory Status Epilepticus</h1>
-                <p>When Standard Treatment Fails</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Anesthetic Agents for RSE</h2>
-                <div class="highlight-box danger mb-6">
-                    <p><strong>Definition:</strong> Seizures continuing after adequate doses of first and second-line
-                        agents (usually >60 minutes). Requires ICU admission and continuous EEG monitoring.</p>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="card border-l-4 border-red-500">
-                        <h3 class="font-bold text-red-700 mb-3"><i class="fas fa-pump-medical"></i> Propofol</h3>
-                        <ul class="space-y-2 text-gray-700 text-sm">
-                            <li>• Loading: 1-2 mg/kg bolus</li>
-                            <li>• Infusion: 20-65 mcg/kg/min</li>
-                            <li>• Risk: Propofol infusion syndrome</li>
-                        </ul>
-                    </div>
-                    <div class="card border-l-4 border-purple-500">
-                        <h3 class="font-bold text-purple-700 mb-3"><i class="fas fa-vial"></i> Midazolam Infusion</h3>
-                        <ul class="space-y-2 text-gray-700 text-sm">
-                            <li>• Loading: 0.2 mg/kg bolus</li>
-                            <li>• Infusion: 0.05-2 mg/kg/hr</li>
-                            <li>• Risk: Tachyphylaxis</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 11: EEG and Monitoring -->
-    <div class="slide" id="slide11">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-wave-square"></i> EEG & Monitoring</h1>
-                <p>Electroencephalography in Seizure Management</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">When to Order EEG</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="card border-l-4 border-blue-500">
-                        <h3 class="font-bold text-blue-700 mb-3">Urgent EEG Indications</h3>
-                        <ul class="space-y-2 text-gray-700">
-                            <li>• Suspected nonconvulsive status epilepticus</li>
-                            <li>• Prolonged post-ictal state (>30 min)</li>
-                            <li>• Unexplained altered mental status</li>
-                            <li>• Post-cardiac arrest patients</li>
-                        </ul>
-                    </div>
-                    <div class="card border-l-4 border-green-500">
-                        <h3 class="font-bold text-green-700 mb-3">EEG Findings</h3>
-                        <ul class="space-y-2 text-gray-700">
-                            <li>• Epileptiform discharges</li>
-                            <li>• Periodic lateralized patterns (PLEDs)</li>
-                            <li>• Continuous seizure activity</li>
-                            <li>• Burst suppression in RSE</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box info mt-6">
-                    <p><strong>NCSE:</strong> Consider nonconvulsive status in any ICU patient with unexplained altered
-                        consciousness. May represent 20-30% of status epilepticus cases.</p>
-                </div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 12: Antiepileptic Drug Selection -->
-    <div class="slide" id="slide12">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-prescription-bottle-alt"></i> AED Selection</h1>
-                <p>Choosing the Right Maintenance Therapy</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Common Antiepileptic Drugs</h2>
-                <table class="w-full border-collapse mb-6">
-                    <thead class="bg-gray-100">
-                        <tr>
-                            <th class="p-2 text-left border">Drug</th>
-                            <th class="p-2 text-left border">Seizure Type</th>
-                            <th class="p-2 text-left border">Key Considerations</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td class="p-2 border font-bold">Levetiracetam</td>
-                            <td class="p-2 border">Focal, generalized</td>
-                            <td class="p-2 border">First-line, minimal interactions</td>
-                        </tr>
-                        <tr>
-                            <td class="p-2 border font-bold">Lamotrigine</td>
-                            <td class="p-2 border">Focal, generalized</td>
-                            <td class="p-2 border">Safe in pregnancy, rash risk</td>
-                        </tr>
-                        <tr>
-                            <td class="p-2 border font-bold">Valproate</td>
-                            <td class="p-2 border">Generalized</td>
-                            <td class="p-2 border">Avoid in pregnancy, weight gain</td>
-                        </tr>
-                        <tr>
-                            <td class="p-2 border font-bold">Carbamazepine</td>
-                            <td class="p-2 border">Focal seizures</td>
-                            <td class="p-2 border">Many drug interactions</td>
-                        </tr>
-                    </tbody>
-                </table>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 13: Pediatric Seizures -->
-    <div class="slide" id="slide13">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-child"></i> Pediatric Seizures</h1>
-                <p>Special Considerations in Children</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Age-Specific Considerations</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="card border-l-4 border-red-500">
-                        <h3 class="font-bold text-red-700 mb-3"><i class="fas fa-thermometer-full"></i> Febrile Seizures
-                        </h3>
-                        <ul class="space-y-2 text-gray-700 text-sm">
-                            <li>• Age 6 months to 5 years</li>
-                            <li>• Temperature >38°C</li>
-                            <li>• Simple: &lt;15 min, generalized, single</li>
-                            <li>• Complex: >15 min, focal, or multiple</li>
-                            <li>• Usually benign prognosis</li>
-                        </ul>
-                    </div>
-                    <div class="card border-l-4 border-blue-500">
-                        <h3 class="font-bold text-blue-700 mb-3"><i class="fas fa-syringe"></i> Pediatric Dosing</h3>
-                        <ul class="space-y-2 text-gray-700 text-sm">
-                            <li>• Lorazepam: 0.1 mg/kg IV</li>
-                            <li>• Midazolam: 0.2 mg/kg IM/IN</li>
-                            <li>• Diazepam PR: 0.5 mg/kg</li>
-                            <li>• Levetiracetam: 40-60 mg/kg IV</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 14: Pregnancy & Seizures -->
-    <div class="slide" id="slide14">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-baby"></i> Pregnancy & Seizures</h1>
-                <p>Managing Epilepsy in Pregnant Women</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Pregnancy Considerations</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="card border-l-4 border-pink-500">
-                        <h3 class="font-bold text-pink-700 mb-3">Eclampsia vs Epilepsy</h3>
-                        <ul class="space-y-2 text-gray-700 text-sm">
-                            <li>• Eclampsia: >20 weeks gestation</li>
-                            <li>• Check BP, proteinuria, edema</li>
-                            <li>• Treat with IV magnesium sulfate</li>
-                            <li>• Consider delivery if near term</li>
-                        </ul>
-                    </div>
-                    <div class="card border-l-4 border-purple-500">
-                        <h3 class="font-bold text-purple-700 mb-3">Safe AEDs in Pregnancy</h3>
-                        <ul class="space-y-2 text-gray-700 text-sm">
-                            <li>• <strong>Safer:</strong> Lamotrigine, levetiracetam</li>
-                            <li>• <strong>Avoid:</strong> Valproate (NTD risk)</li>
-                            <li>• Folic acid supplementation before conception when possible (at least 0.4 mg/day is commonly recommended)</li>
-                            <li>• Avoid blanket medication changes without neurology and obstetric input</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box danger mt-6">
-                    <p><strong>Eclampsia:</strong> Magnesium sulfate 4-6g IV loading dose, then 1-2g/hr infusion.
-                        Monitor for magnesium toxicity.</p>
-                </div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 15: Disposition & Discharge -->
-    <div class="slide" id="slide15">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-door-open"></i> Disposition</h1>
-                <p>When to Admit vs Discharge</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Decision Making</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="card border-l-4 border-red-500">
-                        <h3 class="font-bold text-red-700 mb-3"><i class="fas fa-hospital"></i> Admit</h3>
-                        <ul class="space-y-2 text-gray-700 text-sm">
-                            <li>• Status epilepticus</li>
-                            <li>• First seizure with abnormal workup</li>
-                            <li>• Persistent altered mental status</li>
-                            <li>• Need for AED titration</li>
-                            <li>• Acute intracranial pathology</li>
-                        </ul>
-                    </div>
-                    <div class="card border-l-4 border-green-500">
-                        <h3 class="font-bold text-green-700 mb-3"><i class="fas fa-home"></i> Discharge</h3>
-                        <ul class="space-y-2 text-gray-700 text-sm">
-                            <li>• Known epilepsy, back to baseline</li>
-                            <li>• Simple febrile seizure</li>
-                            <li>• Therapeutic AED levels</li>
-                            <li>• Normal workup (if done)</li>
-                            <li>• Reliable follow-up arranged</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box warning mt-6">
-                    <p><strong>Driving Restrictions:</strong> Advise patients not to drive, swim alone, or operate heavy
-                        machinery until cleared by neurology. Laws vary by state/country.</p>
-                </div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 16: Prognosis & SUDEP -->
-    <div class="slide" id="slide16">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-chart-line"></i> Prognosis & SUDEP</h1>
-                <p>Long-Term Outcomes</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Outcomes & Risk Factors</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="card border-l-4 border-blue-500">
-                        <h3 class="font-bold text-blue-700 mb-3">Seizure Recurrence Risk</h3>
-                        <ul class="space-y-2 text-gray-700 text-sm">
-                            <li>• First unprovoked seizure: 40-50% recurrence</li>
-                            <li>• Higher if abnormal EEG or imaging</li>
-                            <li>• 70% controlled with first AED</li>
-                            <li>• 20% become drug-resistant</li>
-                        </ul>
-                    </div>
-                    <div class="card border-l-4 border-red-500">
-                        <h3 class="font-bold text-red-700 mb-3"><i class="fas fa-exclamation-circle"></i> SUDEP</h3>
-                        <ul class="space-y-2 text-gray-700 text-sm">
-                            <li>• Sudden Unexpected Death in Epilepsy</li>
-                            <li>• Risk: 1:1000 patient-years</li>
-                            <li>• Higher with uncontrolled seizures</li>
-                            <li>• Medication adherence crucial</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 17: Key Pearls -->
-    <div class="slide" id="slide17">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-gem"></i> Clinical Pearls</h1>
-                <p>High-Yield Points</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Don't Forget!</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="bg-red-50 p-4 rounded-lg border-l-4 border-red-500">
-                        <p><strong>1.</strong> Check glucose immediately - hypoglycemia is treatable</p>
-                    </div>
-                    <div class="bg-orange-50 p-4 rounded-lg border-l-4 border-orange-500">
-                        <p><strong>2.</strong> Status epilepticus is defined at 5 minutes - don't wait</p>
-                    </div>
-                    <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500">
-                        <p><strong>3.</strong> Consider non-convulsive status in altered patients</p>
-                    </div>
-                    <div class="bg-green-50 p-4 rounded-lg border-l-4 border-green-500">
-                        <p><strong>4.</strong> Benzodiazepines work better when given early</p>
-                    </div>
-                    <div class="bg-purple-50 p-4 rounded-lg border-l-4 border-purple-500">
-                        <p><strong>5.</strong> Alcohol withdrawal is a common cause - consider thiamine</p>
-                    </div>
-                    <div class="bg-pink-50 p-4 rounded-lg border-l-4 border-pink-500">
-                        <p><strong>6.</strong> In pregnancy, think eclampsia first if >20 weeks</p>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 18: Summary -->
-    <div class="slide" id="slide18">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-clipboard-list"></i> Summary</h1>
-                <p>Key Takeaways</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Seizure Management Algorithm</h2>
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <div class="bg-gradient-to-r from-red-100 to-red-50 p-4 rounded-lg text-center">
-                        <div
-                            class="bg-red-500 text-white rounded-full w-10 h-10 mx-auto mb-2 flex items-center justify-center font-bold">
-                            1</div>
-                        <h4 class="font-bold text-red-800">Stabilize</h4>
-                        <p class="text-sm">ABCs, vitals, glucose, IV access</p>
-                    </div>
-                    <div class="bg-gradient-to-r from-orange-100 to-orange-50 p-4 rounded-lg text-center">
-                        <div
-                            class="bg-orange-500 text-white rounded-full w-10 h-10 mx-auto mb-2 flex items-center justify-center font-bold">
-                            2</div>
-                        <h4 class="font-bold text-orange-800">Benzodiazepines</h4>
-                        <p class="text-sm">Lorazepam 0.1 mg/kg IV or midazolam IM</p>
-                    </div>
-                    <div class="bg-gradient-to-r from-purple-100 to-purple-50 p-4 rounded-lg text-center">
-                        <div
-                            class="bg-purple-500 text-white rounded-full w-10 h-10 mx-auto mb-2 flex items-center justify-center font-bold">
-                            3</div>
-                        <h4 class="font-bold text-purple-800">Second-Line</h4>
-                        <p class="text-sm">Levetiracetam, fosphenytoin, or valproate</p>
-                    </div>
-                    <div class="bg-gradient-to-r from-blue-100 to-blue-50 p-4 rounded-lg text-center">
-                        <div
-                            class="bg-blue-500 text-white rounded-full w-10 h-10 mx-auto mb-2 flex items-center justify-center font-bold">
-                            4</div>
-                        <h4 class="font-bold text-blue-800">Refractory SE</h4>
-                        <p class="text-sm">Anesthetic agents + ICU + continuous EEG</p>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="showSlide(19)">Take the Quiz <i
-                            class="fas fa-question-circle"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 19: Quiz Question 1 -->
-    <div class="slide" id="slide19">
-        <div class="container">
-            <div class="header">
-                <h1>Quiz Question 1</h1>
-                <p>Status Epilepticus Management</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">What is the most appropriate first-line treatment for a patient in status
-                    epilepticus?</h2>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 1)">
-                    <span class="font-bold mr-3">A.</span> Phenytoin 20 mg/kg IV
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 1)">
-                    <span class="font-bold mr-3">B.</span> Lorazepam 0.1 mg/kg IV
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 1)">
-                    <span class="font-bold mr-3">C.</span> Levetiracetam 40 mg/kg IV
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 1)">
-                    <span class="font-bold mr-3">D.</span> Propofol infusion
-                </div>
-
-                <div id="quizExplanation1" class="quiz-explanation" style="display: none;">
-                    <h4>Correct! Lorazepam 0.1 mg/kg IV</h4>
-                    <p>Correct. A benzodiazepine is first-line treatment for convulsive status epilepticus. Lorazepam is
-                        a common IV choice, while diazepam or IM/IN midazolam are also acceptable depending on access
-                        and setting.</p>
-                </div>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" id="nextBtn1" data-on-click="nextSlide()" style="display: none;">Next Question <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 20: Quiz Question 2 -->
-    <div class="slide" id="slide20">
-        <div class="container">
-            <div class="header">
-                <h1>Quiz Question 2</h1>
-                <p>Definitions</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Which of the following is considered status epilepticus?</h2>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 2)">
-                    <span class="font-bold mr-3">A.</span> Seizure lasting 6 minutes
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 2)">
-                    <span class="font-bold mr-3">B.</span> Two seizures without recovery between them
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 2)">
-                    <span class="font-bold mr-3">C.</span> Seizure lasting 5 minutes
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 2)">
-                    <span class="font-bold mr-3">D.</span> All of the above
-                </div>
-
-                <div id="quizExplanation2" class="quiz-explanation" style="display: none;">
-                    <h4>Correct! All of the above</h4>
-                    <p>Correct. Status epilepticus is defined as a seizure lasting longer than 5 minutes, or two or more
-                        seizures without full recovery of consciousness between them.</p>
-                </div>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" id="nextBtn2" data-on-click="nextSlide()" style="display: none;">Next Question <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 21: Quiz Question 3 -->
-    <div class="slide" id="slide21">
-        <div class="container">
-            <div class="header">
-                <h1>Quiz Question 3</h1>
-                <p>Etiology</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Which of the following is a common provoked cause of seizures in adults?</h2>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 3)">
-                    <span class="font-bold mr-3">A.</span> Epilepsy
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 3)">
-                    <span class="font-bold mr-3">B.</span> Alcohol withdrawal
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 3)">
-                    <span class="font-bold mr-3">C.</span> Traumatic brain injury
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 3)">
-                    <span class="font-bold mr-3">D.</span> Electrolyte abnormalities
-                </div>
-
-                <div id="quizExplanation3" class="quiz-explanation" style="display: none;">
-                    <h4>Correct! Alcohol withdrawal</h4>
-                    <p>Correct. Alcohol withdrawal is a common provoked cause of adult seizures and should be considered
-                        alongside metabolic derangements, toxins, infection, and structural brain disease.</p>
-                </div>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" id="nextBtn3" data-on-click="nextSlide()" style="display: none;">Next Question <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 22: Quiz Question 4 -->
-    <div class="slide" id="slide22">
-        <div class="container">
-            <div class="header">
-                <h1>Quiz Question 4</h1>
-                <p>Special Populations</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Which antiepileptic medication can be safely used in pregnant women with
-                    seizures?</h2>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 4)">
-                    <span class="font-bold mr-3">A.</span> Valproic acid
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 4)">
-                    <span class="font-bold mr-3">B.</span> Carbamazepine
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 4)">
-                    <span class="font-bold mr-3">C.</span> Lamotrigine
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 4)">
-                    <span class="font-bold mr-3">D.</span> Topiramate
-                </div>
-
-                <div id="quizExplanation4" class="quiz-explanation" style="display: none;">
-                    <h4>Correct! Lamotrigine</h4>
-                    <p>Correct. Lamotrigine is considered relatively safe in pregnancy and is often preferred for women
-                        of childbearing age with epilepsy.</p>
-                </div>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" id="nextBtn4" data-on-click="nextSlide()" style="display: none;">Next Question <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 23: Quiz Question 5 -->
-    <div class="slide" id="slide23">
-        <div class="container">
-            <div class="header">
-                <h1>Quiz Question 5</h1>
-                <p>Diagnostics</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Which study is most important when non-convulsive status epilepticus is
-                    suspected?</h2>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 5)">
-                    <span class="font-bold mr-3">A.</span> Head CT alone
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 5)">
-                    <span class="font-bold mr-3">B.</span> Routine ECG
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 5)">
-                    <span class="font-bold mr-3">C.</span> Urgent EEG or continuous EEG monitoring
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 5)">
-                    <span class="font-bold mr-3">D.</span> Lumbar puncture before EEG
-                </div>
-
-                <div id="quizExplanation5" class="quiz-explanation" style="display: none;">
-                    <h4>Correct! Urgent EEG or continuous EEG monitoring</h4>
-                    <p>Correct. Suspected non-convulsive status epilepticus requires urgent EEG evaluation, often with
-                        continuous monitoring in higher-risk or critically ill patients, because clinical examination
-                        alone can miss ongoing electrographic seizures.</p>
-                </div>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" id="nextBtn5" data-on-click="showSlide(24)" style="display: none;">Complete Course <i
-                            class="fas fa-trophy"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 24: Completion -->
-    <div class="slide" id="slide24">
-        <div class="container">
-            <div class="header">
-                <h1>Course Completed!</h1>
-                <p>Seizures - References & Final Assessment</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Key Guidelines and Studies</h2>
-                <div class="grid grid-cols-2 gap-6 mb-8">
-                    <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-blue-800">Seizure Guidelines (AES/NCS)</h4>
-                        <ul class="space-y-1 text-sm">
-                            <li>• Status Epilepticus Algorithm</li>
-                            <li>• EEG Monitoring Standards</li>
-                            <li>• Refractory Seizure Mgmt</li>
-                        </ul>
-                    </div>
-                    <div class="bg-green-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-green-800">Pharmacology Updates</h4>
-                        <ul class="space-y-1 text-sm">
-                            <li>• Benzodiazepine Dosing</li>
-                            <li>• Second-Line Agents (Levetiracetam)</li>
-                            <li>• Propofol/Midazolam Infusions</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="icon-container mb-8">
-                    <div class="icon-card">
-                        <i class="fas fa-brain text-purple-500"></i>
-                        <h3 class="font-bold text-xl mb-2">Neurological Mastery</h3>
-                        <p>Comprehensive approach to status epilepticus and seizure management</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-bolt text-yellow-500"></i>
-                        <h3 class="font-bold text-xl mb-2">Rapid Response</h3>
-                        <p>Enhanced ability to stabilize and treat acute seizures effectively</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-user-md text-blue-500"></i>
-                        <h3 class="font-bold text-xl mb-2">Patient Safety</h3>
-                        <p>Critical care monitoring and airway protection during seizures</p>
-                    </div>
-                </div>
-
-                <div class="text-center">
-                    <div class="bg-green-50 p-8 rounded-lg mb-6">
-                        <i class="fas fa-trophy text-6xl text-green-600 mb-4"></i>
-                        <h2 class="text-2xl font-bold text-green-800 mb-2">Congratulations!</h2>
-                        <p class="text-lg text-green-700">You have successfully completed the Seizures course.</p>
-                    </div>
-                    <button class="btn js-complete-btn" data-on-click="handleCourseCompletion()">Complete Course</button>
-                </div>
-                <div class="text-center mt-8 text-sm text-gray-500">
-                    <p>This course is based on current evidence-based guidelines (AAN, AES, ILAE, ACEP) and best practices in emergency medicine as of 2026.</p>
-                </div>
-                                <div class="card mt-4">
-                    <h4 class="font-bold mb-3"><i class="fas fa-diagram-project"></i> Clinical algorithm table</h4>
-                    <table style="width:100%; border-collapse: collapse;">
-                        <tbody>
-                            <tr>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>Convulsion lasting 5 minutes or more</strong></td>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Treat as status epilepticus with benzodiazepine first</td>
-                            </tr>
-                            <tr>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>Still seizing after first-line therapy</strong></td>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Move quickly to second-line antiseizure medication</td>
-                            </tr>
-                            <tr>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>Airway compromise or refractory seizure</strong></td>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Prepare for intubation and ICU-level management</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    <table style="width:100%; border-collapse: collapse; margin-top: 1rem;">
-                        <tbody>
-                            <tr>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>red flag criteria</strong></td>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Escalate imaging, consultation, or resuscitation when the bedside picture suggests immediate risk.</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    <table style="width:100%; border-collapse: collapse; margin-top: 1rem;">
-                        <tbody>
-                            <tr>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>reassessment table</strong></td>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Repeat vitals, focused exam, and response to therapy before final disposition.</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-<div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="showSlide(1)">Restart Course <i class="fas fa-redo"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script nonce="<?php echo $cspNonce; ?>">let currentSlide = 1;
-        const totalSlides = 24;
-
-        function updateProgress() {
-            const progressFill = document.querySelector('.progress-fill');
-            if (progressFill) {
-                const percentage = ((currentSlide - 1) / (totalSlides - 1)) * 100;
-                progressFill.style.width = `${percentage}%`;
-            }
-        }
-
-        function showSlide(slideNumber) {
-            document.querySelectorAll('.slide').forEach(slide => slide.classList.remove('active'));
-            const newSlide = document.getElementById(`slide${slideNumber}`);
-            if (newSlide) {
-                newSlide.classList.add('active');
-                currentSlide = slideNumber;
-                updateProgress();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-        }
-
-        function nextSlide() {
-            if (currentSlide < totalSlides) {
-                showSlide(currentSlide + 1);
-            }
-        }
-
-        function prevSlide() {
-            if (currentSlide > 1) {
-                showSlide(currentSlide - 1);
-            }
-        }
-
-        function selectQuizAnswer(element, selectedIndex, questionNumber) {
-            const options = element.parentNode.querySelectorAll('.quiz-option');
-            const correctAnswers = [1, 3, 1, 2, 2]; // Correct answers (0-indexed)
-            const correctIndex = correctAnswers[questionNumber - 1];
-            const explanationDiv = document.getElementById(`quizExplanation${questionNumber}`);
-            const nextBtn = document.getElementById(`nextBtn${questionNumber}`);
-            const isCorrect = selectedIndex === correctIndex;
-
-            // Disable all options
-            options.forEach(opt => {
-                opt.classList.add('disabled');
-                opt.onclick = null;
+            choices.forEach((choice) => {
+                choice.addEventListener('click', () => show(choice.getAttribute(choiceAttr)));
             });
 
-            // Mark selected answer
-            element.classList.add('selected');
-
-            // Create feedback message
-            let feedbackHtml = '';
-            if (isCorrect) {
-                element.classList.add('correct');
-                feedbackHtml = '<div class="mb-4 p-4 rounded-lg bg-green-100 border-l-4 border-green-500"><h4 class="font-bold text-green-700 flex items-center gap-2"><i class="fas fa-check-circle"></i> Correct!</h4><p class="text-green-600 mt-1">Well done! You selected the right answer.</p></div>';
-            } else {
-                element.classList.add('incorrect');
-                options[correctIndex].classList.add('correct');
-                feedbackHtml = '<div class="mb-4 p-4 rounded-lg bg-red-100 border-l-4 border-red-500"><h4 class="font-bold text-red-700 flex items-center gap-2"><i class="fas fa-times-circle"></i> Incorrect</h4><p class="text-red-600 mt-1">The correct answer is highlighted in green.</p></div>';
-            }
-
-            // Insert feedback before explanation and show both
-            if (explanationDiv) {
-                const originalContent = explanationDiv.innerHTML;
-                if (!explanationDiv.dataset.originalContent) {
-                    explanationDiv.dataset.originalContent = originalContent;
-                }
-                explanationDiv.innerHTML = feedbackHtml + explanationDiv.dataset.originalContent;
-                explanationDiv.style.display = 'block';
-            }
-
-            // Show next button
-            if (nextBtn) {
-                nextBtn.style.display = 'inline-flex';
-            }
-        }
-
-        function closeAuthorBox() {
-            document.getElementById('author-box').style.display = 'none';
-        }
-
-        function resetPresentation() {
-            document.getElementById('class-details').innerHTML = '';
-            document.getElementById('assessment-details').innerHTML = '';
-            document.getElementById('mgmt-details').innerHTML = '';
-            document.getElementById('diagnostic-details').innerHTML = '';
-            document.getElementById('special-details').innerHTML = '';
-            document.getElementById('author-box').style.display = 'flex';
-            showSlide(1);
-        }
-
-        function handleCourseCompletion() {
-            // Get course ID from PHP variable
-            let courseId = <?php echo (int) ($course_id ?? 0); ?>;
-            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
-                '<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES); ?>';
-
-            // Validate course ID
-            if (!courseId) {
-                alert('Course ID not found. Please refresh the page and try again.');
-                return;
-            }
-
-            // Validate CSRF token
-            if (!csrfToken) {
-                alert('Security token not found. Please refresh the page and try again.');
-                return;
-            }
-
-            // Use the standardized completion function from script.js
-            window.markCourseAsCompleted(courseId, csrfToken);
-        }
-
-        function showSuccessMessage(message) {
-            alert("🎉 " + message + " \n\nYou can now view your progress in the dashboard!");
-            setTimeout(() => {
-                window.location.href = "../../student/courses.php";
-            }, 2000);
-        }
-
-        function showCopyrightInfo() {
-            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            showSlide(1);
+            const initialChoice = choices.find((choice) => choice.classList.contains('is-active')) || choices[0];
+            show(initialChoice.getAttribute(choiceAttr));
         });
-    
+    };
 
-</script>
-    <style>
-        /* Responsive styles for mobile devices */
-        @media (max-width: 768px) {
-            .author-box {
-            position: fixed;
-            bottom: 20px;
-            left: 20px;
-            top: auto;
-            right: auto;
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 12px;
-            padding: 0.75rem 1rem;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            z-index: 1001;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.875rem;
-            color: #374151;
-        }
+    const initSeizureInteractions = () => {
+        initChoiceBlock('[data-sz-class-root]', 'data-sz-class', 'data-sz-class-detail');
+        initChoiceBlock('[data-sz-diagnostic-root]', 'data-sz-diagnostic', 'data-sz-diagnostic-detail');
+        initChoiceBlock('[data-sz-special-root]', 'data-sz-special', 'data-sz-special-detail');
+    };
 
-            .copyright-btn,
-            .forum-btn,
-            .home-btn {
-                width: 45px !important;
-                height: 45px !important;
-                font-size: 1rem !important;
-            }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initSeizureInteractions, { once: true });
+    } else {
+        initSeizureInteractions();
+    }
+})();
+JS,
+    'summary' => [
+        'core_points' => [
+            'Convulsive seizures at 5 minutes should be treated as status epilepticus',
+            'Effective benzodiazepine treatment should not be delayed waiting for perfect IV access',
+            'Persistent abnormal mental status after convulsions stop should keep nonconvulsive status on the list',
+            'First seizure evaluation is a cause hunt, not just a recovery check',
+        ],
+        'pearl_points' => [
+            'Underdosing first-line therapy wastes time and increases downstream risk',
+            'Pregnancy plus seizure should trigger eclampsia thinking immediately',
+            'The later the escalation, the harder refractory status becomes to control',
+            'A patient who is not clearly back to baseline is not a routine discharge',
+        ],
+        'callout_html' => 'Use the quiz to lock in the 5-minute status threshold, first-line route choice, EEG triggers, pregnancy thinking, and safer disposition logic.',
+    ],
+    'quiz' => $quizData,
+    'references' => [
+        [
+            'title' => 'Status Epilepticus Guidance',
+            'icon' => 'fas fa-book-medical',
+            'tone' => 'primary',
+            'items' => [
+                ['text' => 'American Epilepsy Society Guideline: Treatment of Convulsive Status Epilepticus', 'url' => 'https://pubmed.ncbi.nlm.nih.gov/26900382/'],
+                ['text' => 'ILAE Definition and Classification of Status Epilepticus', 'url' => 'https://pubmed.ncbi.nlm.nih.gov/26336950/'],
+                ['text' => 'Clinical Practice Guidelines on the Management of Status Epilepticus in Adults: Systematic Review (2024)', 'url' => 'https://pubmed.ncbi.nlm.nih.gov/38606469/'],
+            ],
+        ],
+        [
+            'title' => 'Refractory and Advanced Care',
+            'icon' => 'fas fa-wave-square',
+            'tone' => 'warning',
+            'items' => [
+                ['text' => 'American Epilepsy Society Review: Treatment of Refractory Convulsive Status Epilepticus', 'url' => 'https://pubmed.ncbi.nlm.nih.gov/32822230/'],
+                'Use these references alongside local ICU, EEG, toxicology, obstetric, and neurology escalation pathways.',
+            ],
+        ],
+    ],
+    'completion_cards' => [
+        ['icon' => 'fas fa-stopwatch', 'title' => 'Time Discipline', 'text' => 'You now have a clearer status-threshold mindset for seizure emergencies.'],
+        ['icon' => 'fas fa-syringe', 'title' => 'Better Escalation', 'text' => 'You strengthened the move from first-line therapy into established and refractory status care.'],
+        ['icon' => 'fas fa-brain', 'title' => 'Safer Monitoring', 'text' => 'You can now recognize when EEG and broader neurologic workup should stay active after the convulsions stop.'],
+    ],
+    'completion_message' => 'You have successfully completed the Seizures and Status Epilepticus course.',
+];
 
-            .copyright-btn {
-                bottom: 120px !important;
-            }
-
-            .forum-btn {
-                bottom: 65px !important;
-            }
-
-            .home-btn {
-                bottom: 10px !important;
-            }
-
-            .complete-btn {
-                width: 140px !important;
-                height: 40px !important;
-                font-size: 0.7rem !important;
-                bottom: 10px !important;
-            }
-        }
-    </style>
-</body>
-
-</html>
+require_once __DIR__ . '/../../includes/course_shell_renderer.php';

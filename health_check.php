@@ -10,6 +10,7 @@
 
 // Don't use bootstrap to avoid errors if something is broken
 require_once __DIR__ . '/config/env.php';
+require_once __DIR__ . '/includes/health_auth.php';
 
 // Set content type based on request
 $isApi = isset($_GET['format']) && $_GET['format'] === 'json';
@@ -17,9 +18,31 @@ $isCli = php_sapi_name() === 'cli';
 
 // Restrict web access to authenticated admins or token-based checks.
 if (!$isCli) {
+    header('X-Robots-Tag: noindex, nofollow');
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+
     $configuredToken = (string) EnvLoader::get('HEALTH_CHECK_TOKEN', '');
-    $providedToken = (string) ($_GET['token'] ?? ($_SERVER['HTTP_X_HEALTH_CHECK_TOKEN'] ?? ''));
-    $hasValidToken = $configuredToken !== '' && $providedToken !== '' && hash_equals($configuredToken, $providedToken);
+    $tokenCheck = validateHealthRequestToken(
+        $configuredToken,
+        ['HTTP_X_HEALTH_CHECK_TOKEN', 'HTTP_X_HEALTH_TOKEN']
+    );
+    $hasValidToken = (bool) ($tokenCheck['valid'] ?? false);
+
+    if (!empty($tokenCheck['query_token_supplied'])) {
+        http_response_code(400);
+        if ($isApi) {
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'status' => 'bad_request',
+                'message' => 'Health tokens must be supplied in headers, not the query string.'
+            ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        } else {
+            header('Content-Type: text/plain; charset=utf-8');
+            echo '400 Bad Request: Health tokens must be supplied in headers, not the query string.';
+        }
+        exit;
+    }
 
     $isAdminSession = false;
     if (!$hasValidToken) {
@@ -34,7 +57,6 @@ if (!$isCli) {
 
     if (!$hasValidToken && !$isAdminSession) {
         http_response_code(403);
-        header('X-Robots-Tag: noindex, nofollow');
         if ($isApi) {
             header('Content-Type: application/json; charset=utf-8');
             echo json_encode([

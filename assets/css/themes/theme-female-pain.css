@@ -1,0 +1,31 @@
+/**
+ * Course Theme: Female Pelvic Pain
+ * Palette: rose, indigo, and teal for pregnancy-first triage and pelvic emergency recognition
+ */
+
+:root {
+    --primary: #db2777;
+    --primary-dark: #9d174d;
+    --primary-light: #f9a8d4;
+    --primary-glow: rgba(219, 39, 119, 0.34);
+
+    --secondary: #4338ca;
+    --secondary-dark: #312e81;
+    --secondary-light: #a5b4fc;
+
+    --accent: #0f766e;
+    --accent-dark: #134e4a;
+    --accent-light: #5eead4;
+
+    --gradient-primary: linear-gradient(135deg, #db2777 0%, #4338ca 50%, #0f766e 100%);
+    --gradient-secondary: linear-gradient(135deg, #111827 0%, #9d174d 42%, #312e81 100%);
+    --gradient-card: linear-gradient(135deg, rgba(255, 255, 255, 0.97) 0%, rgba(253, 242, 248, 0.97) 45%, rgba(238, 242, 255, 0.97) 100%);
+
+    --bg-page: linear-gradient(135deg, #fdf2f8 0%, #eef2ff 50%, #ecfeff 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-page: linear-gradient(135deg, #111827 0%, #9d174d 42%, #312e81 100%);
+    }
+}

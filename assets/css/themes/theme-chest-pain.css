@@ -1,0 +1,31 @@
+/**
+ * Course Theme: Chest Pain
+ * Palette: rose, crimson, and slate for high-stakes triage
+ */
+
+:root {
+    --primary: #e11d48;
+    --primary-dark: #9f1239;
+    --primary-light: #fb7185;
+    --primary-glow: rgba(225, 29, 72, 0.36);
+
+    --secondary: #0f766e;
+    --secondary-dark: #115e59;
+    --secondary-light: #5eead4;
+
+    --accent: #7c3aed;
+    --accent-dark: #5b21b6;
+    --accent-light: #c4b5fd;
+
+    --gradient-primary: linear-gradient(135deg, #881337 0%, #e11d48 52%, #7c3aed 100%);
+    --gradient-secondary: linear-gradient(135deg, #1f2937 0%, #374151 48%, #0f766e 100%);
+    --gradient-card: linear-gradient(135deg, rgba(255, 255, 255, 0.97) 0%, rgba(255, 241, 242, 0.97) 52%, rgba(245, 243, 255, 0.97) 100%);
+
+    --bg-page: linear-gradient(135deg, #fff1f2 0%, #fdf2f8 44%, #eef2ff 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-page: linear-gradient(135deg, #111827 0%, #3b1021 44%, #2e1065 100%);
+    }
+}

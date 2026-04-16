@@ -1,2025 +1,979 @@
 <?php
-// Protect this course content
-require_once '../../includes/course_auth.php';
-
-// Set the content type to HTML
-header('Content-Type: text/html; charset=utf-8');
-
-// Add security headers
-header('X-Frame-Options: DENY');
-header('X-Content-Type-Options: nosniff');
-header('X-XSS-Protection: 1; mode=block');
-header('Referrer-Policy: no-referrer');
-
-$cspNonce = base64_encode(random_bytes(16));
-$cspHeader = "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; script-src 'self' 'nonce-{$cspNonce}'; object-src 'none'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self'";
-header('Content-Security-Policy: ' . $cspHeader);
-
-
-// =====================================================
-// COURSE CONFIGURATION - CUSTOMIZE THESE
-// =====================================================
-$courseTitle = 'Acute Stroke Management';
-$courseSubtitle = 'Clinical Assessment & Management';
-$courseId = (int) ($course_id ?? 0);
-$authorName = 'AAliMD';
-$courseYear = '2026';
-?>
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token"
-        content="<?php echo isset($_SESSION['csrf_token']) ? htmlspecialchars($_SESSION['csrf_token']) : ''; ?>">
-    <title><?php echo htmlspecialchars($courseTitle); ?></title>
-    <!-- Font Awesome 6.5.1 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../../css/tailwind.min.css">
-    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/script.js?v=2.4"></script>
-    <style>
-        :root {
-            /* Light Mode (Default) */
-            --primary: #2563eb;
-            --primary-dark: #1e40af;
-            --primary-light: #3b82f6;
-            --primary-glow: rgba(37, 99, 235, 0.5);
-            --secondary: #06b6d4;
-            --secondary-dark: #0891b2;
-            --accent: #8b5cf6;
-            --success: #10b981;
-            --success-dark: #059669;
-            --warning: #f59e0b;
-            --danger: #ef4444;
-            --light: #f8fafc;
-            --dark: #0f172a;
-            --gray-50: #f9fafb;
-            --gray-100: #f3f4f6;
-            --gray-200: #e5e7eb;
-            --gray-300: #d1d5db;
-            --gray-600: #4b5563;
-            --gray-700: #374151;
-            --gray-800: #1f2937;
-
-            /* Component Colors */
-            --card-bg: #ffffff;
-            --card-border: var(--gray-200);
-            --text-main: var(--dark);
-            --text-muted: var(--gray-600);
-            --slide-bg: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #f0fdf4 100%);
-            --course-id:
-                <?php echo (int) ($course_id ?? 0); ?>
-            ;
-        }
-
-        /* Dark Mode Overrides */
-        .dark-mode {
-            --primary: #60a5fa;
-            --primary-dark: #93c5fd;
-            --primary-light: #2563eb;
-            --primary-glow: rgba(96, 165, 250, 0.4);
-            --secondary: #22d3ee;
-            --secondary-dark: #67e8f9;
-            --accent: #a78bfa;
-            --success: #34d399;
-            --success-dark: #6ee7b7;
-            --warning: #fbbf24;
-            --danger: #f87171;
-            --light: #1e293b;
-            --dark: #f8fafc;
-            --gray-50: #0f172a;
-            --gray-100: #1e293b;
-            --gray-200: #334155;
-            --gray-300: #475569;
-            --gray-600: #94a3b8;
-            --gray-700: #cbd5e1;
-            --gray-800: #f1f5f9;
-
-            /* Dark Mode Component Colors */
-            --card-bg: #1e293b;
-            --card-border: #334155;
-            --text-main: #f1f5f9;
-            --text-muted: #cbd5e1;
-            --slide-bg: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            --course-id:
-                <?php echo (int) ($course_id ?? 0); ?>
-            ;
-        }
-
-        /* Dark Mode Specific Styles */
-        .dark-mode .card,
-        .dark-mode .icon-card {
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
-            border-color: var(--card-border);
-        }
-
-        .dark-mode .header {
-            background: linear-gradient(135deg, #1e3a8a 0%, #0e7490 50%, #5b21b6 100%);
-        }
-
-        .dark-mode .section-title {
-            color: var(--primary);
-        }
-        /* Dark Mode: Highlight Box Overrides */
-        .dark-mode .highlight-box {
-            background: rgba(30, 58, 138, 0.3);
-            color: var(--text-main);
-        }
-        
-        .dark-mode .highlight-box.success {
-            background: rgba(16, 185, 129, 0.2);
-        }
-        
-        .dark-mode .highlight-box.danger {
-            background: rgba(239, 68, 68, 0.2);
-        }
-        
-        .dark-mode .highlight-box.warning {
-            background: rgba(245, 158, 11, 0.2);
-        }
-        
-        /* Dark Mode: Text Color Overrides */
-        .dark-mode .text-gray-600,
-        .dark-mode .text-gray-700 {
-            color: var(--text-muted) !important;
-        }
-        
-        .dark-mode .text-gray-800,
-        .dark-mode .text-gray-900 {
-            color: var(--text-main) !important;
-        }
-        
-        .dark-mode .card h3,
-        .dark-mode .card h4,
-        .dark-mode .icon-card h3 {
-            color: var(--text-main);
-        }
-        
-        .dark-mode .quiz-option {
-            background: var(--card-bg);
-            border-color: var(--card-border);
-            color: var(--text-main);
-        }
-        
-        .dark-mode .quiz-option .option-letter {
-            background: rgba(96, 165, 250, 0.2);
-            color: var(--primary);
-        }
-        
-        .dark-mode .quiz-explanation {
-            background: rgba(30, 58, 138, 0.2);
-            color: var(--text-main);
-        }
-
-
-
-        /* Theme Toggle Button */
-        .theme-toggle-btn {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            bottom: auto;
-            left: auto;
-            width: 45px;
-            height: 45px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.9);
-            border: 1px solid var(--gray-200);
-            cursor: pointer;
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            transition: all 0.3s ease;
-            color: var(--gray-700);
-        }
-
-        .dark-mode .theme-toggle-btn {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            bottom: auto;
-            left: auto;
-            width: 45px;
-            height: 45px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.9);
-            border: 1px solid var(--gray-200);
-            cursor: pointer;
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            transition: all 0.3s ease;
-            color: var(--gray-700);
-        }
-
-        .theme-toggle-btn:hover {
-            transform: rotate(15deg) scale(1.1);
-        }
-
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background: var(--slide-bg);
-            color: var(--text-main);
-            -webkit-font-smoothing: antialiased;
-        }
-
-        .progress-bar {
-            height: 5px;
-            background: #e5e7eb;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            z-index: 1000;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-            width: 0%;
-            transition: width 0.4s ease;
-            border-radius: 0 2px 2px 0;
-        }
-
-        .slide {
-            min-height: 100vh;
-            width: 100%;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 2rem 1rem;
-            transition: opacity 0.5s ease-in-out;
-        }
-
-        .slide.active {
-            display: flex;
-            animation: fadeIn 0.6s ease-in-out;
-        }
-
-        .container {
-            max-width: 1200px;
-            width: 100%;
-            background: var(--card-bg);
-            border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-            overflow: hidden;
-            border: 1px solid var(--card-border);
-        }
-
-        .header {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            color: white;
-            padding: 2.5rem;
-            text-align: center;
-            position: relative;
-        }
-
-        .header h1 {
-            font-size: clamp(2rem, 5vw, 2.8rem);
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-            display: flex;
-            gap: 0.5rem;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .header p {
-            font-size: clamp(1rem, 3vw, 1.2rem);
-            opacity: 0.92;
-        }
-
-        .content {
-            padding: clamp(1.5rem, 5vw, 3rem);
-            font-size: 1.15rem;
-            /* Increased readability */
-        }
-
-        .content p {
-            margin-bottom: 1rem;
-            line-height: 1.6;
-        }
-
-        .content li {
-            margin-bottom: 0.5rem;
-            line-height: 1.6;
-        }
-
-        /* Override Tailwind utilities for better readability */
-        .slide .text-sm {
-            font-size: 1rem;
-        }
-
-        .slide .text-xs {
-            font-size: 0.875rem;
-        }
-
-        .section-title {
-            color: var(--primary);
-            font-size: clamp(1.4rem, 4vw, 1.9rem);
-            margin-bottom: 1.25rem;
-            border-left: 5px solid var(--primary);
-            padding-left: 1rem;
-            font-weight: 700;
-        }
-
-        .icon-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 1.5rem;
-            margin: 2rem 0;
-        }
-
-        .icon-card {
-            background: var(--card-bg);
-            border-radius: 14px;
-            padding: 1.5rem;
-            text-align: center;
-            border: 1px solid var(--card-border);
-            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-            cursor: pointer;
-        }
-
-        .icon-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 12px 28px rgba(37, 99, 235, 0.18);
-            border-color: rgba(37, 99, 235, 0.2);
-        }
-
-        .icon-card i {
-            font-size: 2.8rem;
-            margin-bottom: 1rem;
-        }
-
-        .btn {
-            padding: 0.8rem 1.6rem;
-            border-radius: 10px;
-            font-weight: 600;
-            cursor: pointer;
-            border: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            transition: all 0.3s ease;
-        }
-
-        .btn-primary {
-            background: var(--primary);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: var(--secondary);
-            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
-            transform: translateY(-2px);
-        }
-
-        .btn-secondary {
-            background: #64748b;
-            color: white;
-        }
-
-        .btn-secondary:hover {
-            background: #475569;
-            box-shadow: 0 8px 18px rgba(71, 85, 105, 0.25);
-            transform: translateY(-2px);
-        }
-
-        .nav-buttons {
-            display: flex;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 1rem;
-            margin-top: 1.5rem;
-        }
-
-        .card,
-        .highlight-box,
-        .quiz-option {
-            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-        }
-
-        .card {
-            background: var(--card-bg);
-            border-radius: 14px;
-            padding: 1.25rem;
-            border: 1px solid var(--card-border);
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
-        }
-
-        .card:hover {
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
-        }
-
-        .highlight-box {
-            background: #eef2ff;
-            border-left: 4px solid var(--primary);
-            padding: 1rem;
-            border-radius: 10px;
-            margin: 1rem 0;
-        }
-
-        .highlight-box.danger {
-            background: #fef2f2;
-            border-left-color: var(--danger);
-        }
-
-        .highlight-box.success {
-            background: #ecfdf3;
-            border-left-color: var(--success);
-        }
-
-        .highlight-box.warning {
-            background: #fff7ed;
-            border-left-color: var(--warning);
-        }
-
-        .grid-2 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 1.25rem;
-        }
-
-        .grid-3 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 1.25rem;
-        }
-
-        .quiz-options {
-            margin-top: 1rem;
-        }
-
-        .quiz-option {
-            background: white;
-            border: 2px solid #e5e7eb;
-            border-radius: 12px;
-            padding: 1rem 1.25rem;
-            margin-bottom: 0.75rem;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .quiz-option:hover:not(.disabled) {
-            border-color: var(--primary);
-            transform: translateX(3px);
-            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.08);
-        }
-
-        .quiz-option.correct {
-            border-color: var(--success);
-            background: #f0fdf4;
-        }
-
-        .quiz-option.incorrect {
-            border-color: var(--danger);
-            background: #fef2f2;
-        }
-
-        .quiz-option.disabled {
-            cursor: default;
-            opacity: 0.65;
-        }
-
-        .quiz-option .option-letter {
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
-            background: #e0e7ff;
-            color: #1e3a8a;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-        }
-
-        .quiz-explanation {
-            margin-top: 1rem;
-            padding: 1rem;
-            background: #f1f5f9;
-            border-radius: 10px;
-            border-left: 4px solid var(--primary);
-        }
-
-        .home-btn {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background: var(--primary);
-            color: white;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-            text-decoration: none;
-            z-index: 1002;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-            transition: all 0.3s ease;
-        }
-
-        .home-btn:hover {
-            background: var(--secondary);
-            transform: scale(1.1);
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
-        }
-
-        .complete-btn {
-            position: fixed;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: linear-gradient(135deg, #10b981, #059669);
-            color: white;
-            width: 160px;
-            height: 45px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            border-radius: 22px;
-            cursor: pointer;
-            z-index: 1002;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35), 0 3px 8px rgba(0, 0, 0, 0.15);
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .complete-btn:hover {
-            background: linear-gradient(135deg, #059669, #047857);
-            transform: translateX(-50%) translateY(-2px);
-            box-shadow: 0 12px 35px rgba(16, 185, 129, 0.6);
-        }
-
-        .author-box {
-            position: fixed;
-            bottom: 20px;
-            left: 20px;
-            top: auto;
-            right: auto;
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 12px;
-            padding: 0.75rem 1rem;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            z-index: 1001;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.875rem;
-            color: #374151;
-        }
-
-        .author-box a {
-            color: var(--primary);
-            text-decoration: none;
-            font-weight: 600;
-        }
-
-        .author-close-btn {
-            background: none;
-            border: none;
-            color: #6b7280;
-            cursor: pointer;
-            font-size: 1.25rem;
-            line-height: 1;
-            padding: 0;
-            width: 20px;
-            height: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .author-close-btn:hover {
-            color: #374151;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
+$strokeSlides = [
+    [
+        'nav_title' => 'Rapid Recognition',
+        'title_html' => '<i class="fas fa-stopwatch text-amber-200"></i> Rapid Recognition',
+        'subtitle' => 'Minutes matter because brain tissue does not wait',
+        'heading_html' => '<i class="fas fa-triangle-exclamation"></i> Start with time, symptoms, and mimics',
+        'content_html' => 'Acute stroke care begins with rapid recognition of focal neurologic deficit, immediate attention to last known well (LKW), and a parallel search for the common mimics that can derail reperfusion decisions. EMS prenotification and a visible door-to-needle clock improve speed and coordination.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">BE-FAST</h3>
+        <ul class="space-y-2">
+            <li>Balance and gait change</li>
+            <li>Eyes and visual loss</li>
+            <li>Face droop</li>
+            <li>Arm weakness</li>
+            <li>Speech change</li>
+            <li>Time of onset or LKW</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">High-Value Mimics</h3>
+        <ul class="space-y-2">
+            <li>Hypoglycemia</li>
+            <li>Postictal Todd paralysis</li>
+            <li>Migraine aura</li>
+            <li>Bell palsy or metabolic encephalopathy</li>
+        </ul>
+    </div>
+</div>
+<div class="st-interactive-block mt-6" data-st-recognition-root>
+    <div class="st-choice-grid">
+        <button type="button" class="st-choice is-active" data-st-recognition="befast">
+            <span class="st-choice-icon"><i class="fas fa-stopwatch"></i></span>
+            <span class="st-choice-body">
+                <strong>BE-FAST</strong>
+                <span>Use it to see the syndrome quickly and pull the clock into the room.</span>
+            </span>
+        </button>
+        <button type="button" class="st-choice" data-st-recognition="mimics">
+            <span class="st-choice-icon"><i class="fas fa-shuffle"></i></span>
+            <span class="st-choice-body">
+                <strong>Mimic traps</strong>
+                <span>Several common mimics can push the team toward the wrong reperfusion decision.</span>
+            </span>
+        </button>
+        <button type="button" class="st-choice" data-st-recognition="posterior">
+            <span class="st-choice-icon"><i class="fas fa-compass"></i></span>
+            <span class="st-choice-body">
+                <strong>Posterior warning</strong>
+                <span>Dizziness and diplopia can still be stroke, not “just vertigo.”</span>
+            </span>
+        </button>
+    </div>
+    <div class="st-detail-panel">
+        <div class="st-detail is-visible" data-st-recognition-detail="befast">
+            <h3><i class="fas fa-bolt"></i> Rapid-recognition pattern</h3>
+            <p>BE-FAST helps the team catch the syndrome fast, but the most important hidden item is still last known well. If the clock is vague, the treatment pathway gets murkier immediately.</p>
+            <ul>
+                <li>Look for disabling deficit, not just a “positive stroke scale”</li>
+                <li>Run glucose in parallel with the alert, not afterward</li>
+                <li>EMS prenotification and a visible clock still save minutes</li>
+            </ul>
+        </div>
+        <div class="st-detail" data-st-recognition-detail="mimics" hidden>
+            <h3><i class="fas fa-mask-face"></i> Mimic traps that matter</h3>
+            <p>Hypoglycemia, Todd paralysis, migraine aura, Bell palsy, intoxication, and metabolic encephalopathy can all look like stroke in the first pass. The ED job is to sort them fast without slowing real reperfusion cases.</p>
+            <ul>
+                <li>Todd paralysis usually follows an event the witness can help describe</li>
+                <li>Bell palsy should not cause arm drift or aphasia</li>
+                <li>Glucose is the fastest dangerous mimic to exclude</li>
+            </ul>
+        </div>
+        <div class="st-detail" data-st-recognition-detail="posterior" hidden>
+            <h3><i class="fas fa-map-location-dot"></i> Posterior-circulation warning</h3>
+            <p>Posterior stroke gets missed because the presentation can feel “soft”: dizziness, imbalance, diplopia, dysarthria, or nausea. Those symptoms deserve a vascular brain, not just an inner-ear story, when the bedside pattern is wrong.</p>
+            <ul>
+                <li>Do not let a low score falsely reassure you if the deficit is disabling</li>
+                <li>Basilar occlusion can deteriorate rapidly after a subtle start</li>
+                <li>Bedside gait and eye findings matter here</li>
+            </ul>
+        </div>
+    </div>
+</div>
+HTML,
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Memory cue',
+                'front_title' => 'What does the T in BE-FAST stand for?',
+                'front_body' => 'Do not answer vaguely.',
+                'back_eyebrow' => 'Answer',
+                'back_title' => 'Time, especially last known well',
+                'back_body' => 'Reperfusion decisions depend on when the patient was last known normal, not when they reached the ED.',
+            ],
+        ],
+        'pearl' => 'Check glucose in every suspected stroke before you get comfortable calling it stroke.',
+    ],
+    [
+        'nav_title' => 'TIA Pathway',
+        'title_html' => '<i class="fas fa-exclamation-circle text-yellow-200"></i> TIA Pathway',
+        'subtitle' => 'Transient does not mean safe',
+        'heading_html' => '<i class="fas fa-shield-heart"></i> TIA is a warning stroke, not a reassurance',
+        'content_html' => 'Transient ischemic attack should be approached as an unstable vascular event. Symptoms may clear quickly, but the short-term risk of completed stroke is real, so the same urgency for vascular workup and secondary prevention still applies.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">ABCD² Reminders</h3>
+        <ul class="space-y-2">
+            <li>Age 60 or older</li>
+            <li>Blood pressure elevation</li>
+            <li>Clinical deficits such as weakness or speech disturbance</li>
+            <li>Duration of symptoms</li>
+            <li>Diabetes</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Management Shape</h3>
+        <ul class="space-y-2">
+            <li>Urgent brain and vascular imaging</li>
+            <li>Cardioembolic source evaluation</li>
+            <li>Short-course DAPT in selected high-risk TIA or minor stroke patients</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'pearl' => 'Never let symptom resolution downgrade the urgency of a high-risk TIA story.',
+    ],
+    [
+        'nav_title' => 'Stroke Types',
+        'title_html' => '<i class="fas fa-columns text-blue-100"></i> Stroke Types',
+        'subtitle' => 'Ischemic, hemorrhagic, and mimics',
+        'heading_html' => '<i class="fas fa-layer-group"></i> The first branch point in management',
+        'content_html' => 'Stroke evaluation quickly separates ischemic stroke, hemorrhagic stroke, and nonvascular mimics. The whole treatment pathway changes once that branch point is defined, especially when thrombolysis or anticoagulation reversal is on the table.',
+        'extra_html' => <<<'HTML'
+<div class="grid-3 mt-6">
+    <div class="card" style="border-top: 4px solid var(--primary);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Ischemic</h3>
+        <p style="margin: 0;">Large vessel occlusion, cardioembolism, lacunar disease, dissection, or hypercoagulable causes.</p>
+    </div>
+    <div class="card" style="border-top: 4px solid var(--danger);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Hemorrhagic</h3>
+        <p style="margin: 0;">ICH or SAH, often with hypertension, aneurysm, amyloid, or anticoagulant contribution.</p>
+    </div>
+    <div class="card" style="border-top: 4px solid var(--warning);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Mimics</h3>
+        <p style="margin: 0;">Seizure, glucose derangement, migraine, Bell palsy, intoxication, and conversion disorder.</p>
+    </div>
+</div>
+<div class="st-interactive-block mt-6" data-st-type-root>
+    <div class="st-choice-grid">
+        <button type="button" class="st-choice is-active" data-st-type="ischemic">
+            <span class="st-choice-icon"><i class="fas fa-water"></i></span>
+            <span class="st-choice-body">
+                <strong>Ischemic stroke</strong>
+                <span>Reperfusion may help, so speed and selection dominate the pathway.</span>
+            </span>
+        </button>
+        <button type="button" class="st-choice" data-st-type="hemorrhagic">
+            <span class="st-choice-icon"><i class="fas fa-droplet"></i></span>
+            <span class="st-choice-body">
+                <strong>Hemorrhagic stroke</strong>
+                <span>Reversal, BP control, and neurosurgical planning replace thrombolysis.</span>
+            </span>
+        </button>
+        <button type="button" class="st-choice" data-st-type="mimic">
+            <span class="st-choice-icon"><i class="fas fa-question"></i></span>
+            <span class="st-choice-body">
+                <strong>Stroke mimic</strong>
+                <span>The whole pathway changes when the syndrome is not vascular after all.</span>
+            </span>
+        </button>
+    </div>
+    <div class="st-detail-panel">
+        <div class="st-detail is-visible" data-st-type-detail="ischemic">
+            <h3><i class="fas fa-route"></i> Ischemic branch</h3>
+            <p>This is the branch where time, disability, imaging, and contraindications all feed into IV thrombolysis and EVT selection. Missing time costs brain, but giving reperfusion to the wrong patient can also harm.</p>
+            <ul>
+                <li>Non-contrast CT first to exclude hemorrhage</li>
+                <li>CTA matters more when LVO is plausible</li>
+                <li>Disabling deficit matters more than memorized score cutoffs alone</li>
+            </ul>
+        </div>
+        <div class="st-detail" data-st-type-detail="hemorrhagic" hidden>
+            <h3><i class="fas fa-ban"></i> Hemorrhagic branch</h3>
+            <p>Once hemorrhage is present or strongly suspected, the priorities shift: blood pressure, anticoagulation reversal, neurosurgery, and neurocritical care planning. Reflex aspirin or thrombolysis are now harmful ideas.</p>
+            <ul>
+                <li>Think reversal early if anticoagulants are involved</li>
+                <li>Monitor for mass effect, hydrocephalus, and ICP issues</li>
+                <li>Thunderclap and SAH logic still matter even if the first scan is tricky</li>
+            </ul>
+        </div>
+        <div class="st-detail" data-st-type-detail="mimic" hidden>
+            <h3><i class="fas fa-magnifying-glass"></i> Mimic branch</h3>
+            <p>Not every focal complaint is stroke. The safest approach is to keep mimics visible early, rule out the dangerous easy ones, and then let the imaging and exam settle the branch.</p>
+            <ul>
+                <li>Correct glucose derangements before you lock into the wrong pathway</li>
+                <li>Post-seizure deficits need context from the witness story</li>
+                <li>Migraine aura and Bell palsy usually leave clues if you slow down for 30 seconds</li>
+            </ul>
+        </div>
+    </div>
+</div>
+HTML,
+        'pearl' => 'Naming the stroke type early is what keeps the wrong therapy out of the patient.',
+    ],
+    [
+        'nav_title' => 'NIHSS and Labs',
+        'title_html' => '<i class="fas fa-user-md text-cyan-100"></i> Neuro Exam and NIHSS',
+        'subtitle' => 'Standardize the deficit quickly',
+        'heading_html' => '<i class="fas fa-list-ol"></i> Severity scoring supports speed and communication',
+        'content_html' => 'A focused neurologic exam plus NIH Stroke Scale scoring helps quantify severity, standardize handoffs, and clarify whether the deficit is disabling. Labs should run in parallel, not serially, so imaging and treatment are not delayed.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">NIHSS Domains</h3>
+        <ul class="space-y-2">
+            <li>Level of consciousness and gaze</li>
+            <li>Visual fields and facial palsy</li>
+            <li>Motor arm and leg deficits</li>
+            <li>Language, neglect, ataxia, and sensory findings</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Key Labs</h3>
+        <ul class="space-y-2">
+            <li>Glucose, CBC, BMP</li>
+            <li>PT/INR and aPTT when anticoagulants are relevant</li>
+            <li>Troponin and pregnancy testing when indicated</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'pearl' => 'NIHSS helps, but the decision to treat still depends on whether the deficit is disabling in real life.',
+    ],
+    [
+        'nav_title' => 'Localization',
+        'title_html' => '<i class="fas fa-map-signs text-indigo-100"></i> Stroke Syndromes',
+        'subtitle' => 'Localization clues that matter',
+        'heading_html' => '<i class="fas fa-location-dot"></i> Patterns can point toward the vessel',
+        'content_html' => 'Localization is helpful because it sharpens your suspicion for large vessel occlusion, posterior circulation involvement, and disabling syndromes that may not score dramatically on an abbreviated exam.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Anterior Circulation</h3>
+        <ul class="space-y-2">
+            <li>MCA: face/arm greater than leg weakness, gaze preference, aphasia or neglect</li>
+            <li>ACA: leg greater than arm weakness, personality change, incontinence</li>
+            <li>PCA: homonymous visual loss, memory symptoms, thalamic sensory syndromes</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Posterior Circulation</h3>
+        <ul class="space-y-2">
+            <li>Dizziness, diplopia, dysarthria, dysphagia, or ataxia</li>
+            <li>Crossed findings can occur</li>
+            <li>Basilar occlusion may present subtly before catastrophe</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'pearl' => 'Posterior circulation strokes are easier to miss because their deficits can look “nonspecific” under pressure.',
+    ],
+    [
+        'nav_title' => 'Imaging',
+        'title_html' => '<i class="fas fa-x-ray text-slate-100"></i> Imaging Strategy',
+        'subtitle' => 'Right test, right time',
+        'heading_html' => '<i class="fas fa-camera-retro"></i> Image early enough to change treatment',
+        'content_html' => 'Non-contrast CT is the first imaging study because it rapidly excludes intracranial hemorrhage. CTA and perfusion imaging help identify large vessel occlusion and salvageable tissue when thrombectomy decisions are on the table. MRI is useful in selected unclear or unknown-onset cases when available without harmful delay.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Non-Contrast CT</h3>
+        <ul class="space-y-2">
+            <li>Rules out hemorrhage before thrombolysis</li>
+            <li>May show early ischemic change and ASPECTS clues</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">CTA / CTP / MRI</h3>
+        <ul class="space-y-2">
+            <li>Identify LVO for thrombectomy planning</li>
+            <li>Perfusion mismatch can extend treatment selection in some patients</li>
+            <li>MRI can support wake-up or unclear-onset evaluation in selected settings</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'micro_check' => [
+            'tone' => 'primary',
+            'eyebrow' => 'Imaging check',
+            'title' => 'Quick First Imaging Step',
+            'prompt' => 'Which imaging study is the critical first step to exclude the main contraindication to IV thrombolysis?',
+            'options' => [
+                'A' => 'CT perfusion',
+                'B' => 'MRI with contrast',
+                'C' => 'Non-contrast head CT',
+                'D' => 'Carotid Doppler only',
+            ],
+            'answer' => 'C',
+            'explanation' => 'Non-contrast CT is the rapid first study because it rules out intracranial hemorrhage, the major immediate contraindication to thrombolysis.',
+            'success_message' => 'Correct. Non-contrast CT is still the essential first imaging move.',
+            'failure_message' => 'The first priority is excluding hemorrhage quickly, which is why non-contrast CT comes first.',
+        ],
+        'pearl' => 'Do not order elegant imaging before you have ordered the imaging that changes the first dangerous decision.',
+    ],
+    [
+        'nav_title' => 'IV Thrombolysis',
+        'title_html' => '<i class="fas fa-syringe text-green-100"></i> IV Thrombolysis',
+        'subtitle' => 'Alteplase or tenecteplase',
+        'heading_html' => '<i class="fas fa-hourglass-half"></i> Reperfusion starts with patient selection and speed',
+        'content_html' => 'Eligible patients with disabling ischemic stroke symptoms and an appropriate onset window can receive IV thrombolysis after hemorrhage is excluded. Alteplase and tenecteplase are both used in modern acute ischemic stroke care. The decision hinges on time, disabling deficit, contraindications, and safe blood pressure control.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card" style="border-left: 4px solid var(--success);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Who Fits</h3>
+        <ul class="space-y-2">
+            <li>Disabling ischemic deficit</li>
+            <li>Appropriate treatment window from last known well</li>
+            <li>Non-contrast CT excludes hemorrhage</li>
+            <li>Blood pressure is controlled below treatment threshold</li>
+        </ul>
+    </div>
+    <div class="card" style="border-left: 4px solid var(--danger);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">High-Value Exclusions</h3>
+        <ul class="space-y-2">
+            <li>Intracranial hemorrhage or strong SAH concern</li>
+            <li>Recent major intracranial surgery</li>
+            <li>Unacceptable anticoagulation status without reversal or reassurance</li>
+            <li>Non-disabling deficits that do not justify thrombolysis risk</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'flashcards' => [
+            [
+                'tone' => 'danger',
+                'front_eyebrow' => 'Threshold',
+                'front_title' => 'BP before IV thrombolysis',
+                'front_body' => 'What absolute target must be met first?',
+                'back_eyebrow' => 'Answer',
+                'back_title' => 'Below 185/110 mmHg',
+                'back_body' => 'This pressure target reduces hemorrhagic risk before alteplase or tenecteplase is given.',
+            ],
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Window',
+                'front_title' => 'General early treatment window',
+                'front_body' => 'What classic symptom-onset window is still central for IV thrombolysis?',
+                'back_eyebrow' => 'Answer',
+                'back_title' => 'Within 4.5 hours in eligible patients',
+                'back_body' => 'Advanced imaging can broaden selection in some unknown-onset or extended-window cases, but the early window remains the backbone.',
+            ],
+        ],
+        'pearl' => 'The door-to-needle clock should run in parallel with consent, blood pressure management, and imaging review, not after them.',
+    ],
+    [
+        'nav_title' => 'Thrombectomy',
+        'title_html' => '<i class="fas fa-magnet text-violet-100"></i> Endovascular Thrombectomy',
+        'subtitle' => 'Large vessel occlusion management',
+        'heading_html' => '<i class="fas fa-route"></i> LVO care is a systems problem as much as a technical one',
+        'content_html' => 'Endovascular thrombectomy is the definitive reperfusion option for eligible patients with large vessel occlusion and disabling deficits. Selection now extends beyond the earliest window in properly imaged patients. If IV thrombolysis is indicated, it should not be withheld, but thrombectomy should not be delayed while waiting for it to “work.”',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Classic Candidates</h3>
+        <ul class="space-y-2">
+            <li>Anterior circulation LVO</li>
+            <li>Disabling neurologic deficit</li>
+            <li>Standard early window or selected extended-window mismatch cases</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Workflow Priorities</h3>
+        <ul class="space-y-2">
+            <li>Rapid CTA or MRA recognition of LVO</li>
+            <li>Transfer or direct routing to EVT-capable center</li>
+            <li>Avoid hypotension during transport and procedure planning</li>
+        </ul>
+    </div>
+</div>
+<div class="st-interactive-block mt-6" data-st-evt-root>
+    <div class="st-choice-grid">
+        <button type="button" class="st-choice is-active" data-st-evt="classic">
+            <span class="st-choice-icon"><i class="fas fa-bullseye"></i></span>
+            <span class="st-choice-body">
+                <strong>Classic EVT</strong>
+                <span>Anterior-circulation LVO with a disabling syndrome.</span>
+            </span>
+        </button>
+        <button type="button" class="st-choice" data-st-evt="extended">
+            <span class="st-choice-icon"><i class="fas fa-clock-rotate-left"></i></span>
+            <span class="st-choice-body">
+                <strong>Extended / selected</strong>
+                <span>Late-window, basilar, or selected large-core cases can still be actionable.</span>
+            </span>
+        </button>
+        <button type="button" class="st-choice" data-st-evt="workflow">
+            <span class="st-choice-icon"><i class="fas fa-people-arrows"></i></span>
+            <span class="st-choice-body">
+                <strong>Workflow trap</strong>
+                <span>The system loses when IVT and transfer are treated like separate stories.</span>
+            </span>
+        </button>
+    </div>
+    <div class="st-detail-panel">
+        <div class="st-detail is-visible" data-st-evt-detail="classic">
+            <h3><i class="fas fa-link"></i> Classic thrombectomy candidate</h3>
+            <p>The classic profile is LVO plus disabling deficit, identified fast enough that a stroke system can move the patient into EVT without wasting the reperfusion window.</p>
+            <ul>
+                <li>CTA or MRA should confirm the vessel problem quickly</li>
+                <li>NIHSS helps communicate severity, but it is not the only gatekeeper</li>
+                <li>Do not forget posterior syndromes that are disabling despite odd scoring</li>
+            </ul>
+        </div>
+        <div class="st-detail" data-st-evt-detail="extended" hidden>
+            <h3><i class="fas fa-clock"></i> Extended-window or selected cases</h3>
+            <p>Modern EVT selection is broader than the earliest trials. Selected late-window, basilar-occlusion, and even some large-core patients may still benefit when imaging and specialist systems align.</p>
+            <ul>
+                <li>Perfusion or mismatch imaging often drives this branch</li>
+                <li>Basilar occlusion deserves urgency even when the presentation starts subtly</li>
+                <li>Know your system’s transfer and imaging thresholds before the patient arrives</li>
+            </ul>
+        </div>
+        <div class="st-detail" data-st-evt-detail="workflow" hidden>
+            <h3><i class="fas fa-shuffle"></i> Workflow trap to avoid</h3>
+            <p>If IV thrombolysis is indicated, give it. But do not let the team wait around to see whether it works before transfer or thrombectomy planning. Those paths should run together.</p>
+            <ul>
+                <li>Bridge therapy should not slow thrombectomy</li>
+                <li>Prearranged routing to the EVT center saves the most time</li>
+                <li>Avoid hypotension during transport, sedation, and handoff</li>
+            </ul>
+        </div>
+    </div>
+</div>
+HTML,
+        'micro_check' => [
+            'tone' => 'info',
+            'eyebrow' => 'Advanced management',
+            'title' => 'Quick EVT Candidate',
+            'prompt' => 'Which patient is the strongest classic candidate for endovascular thrombectomy?',
+            'options' => [
+                'A' => 'Small lacunar infarct with mild sensory symptoms only',
+                'B' => 'Large vessel occlusion with disabling deficit',
+                'C' => 'Intracerebral hemorrhage',
+                'D' => 'Chronic subdural hematoma',
+            ],
+            'answer' => 'B',
+            'explanation' => 'Large vessel occlusion plus a disabling deficit is the classic thrombectomy profile, especially when imaging and timing support salvageable brain tissue.',
+            'success_message' => 'Correct. LVO with disabling deficit is the core EVT pathway.',
+            'failure_message' => 'Think LVO plus disabling deficit, not every stroke or every imaging abnormality.',
+        ],
+        'pearl' => 'Stroke systems save time when everyone already knows where the EVT-capable center is and how to get there.',
+    ],
+    [
+        'nav_title' => 'Blood Pressure',
+        'title_html' => '<i class="fas fa-tachometer-alt text-rose-100"></i> Blood Pressure',
+        'subtitle' => 'Targets depend on the treatment path',
+        'heading_html' => '<i class="fas fa-wave-square"></i> Lower pressure strategically, not reflexively',
+        'content_html' => 'Blood pressure management changes with the stroke type and reperfusion plan. If IV thrombolysis is planned, BP must be lowered below 185/110 before treatment and kept below 180/105 afterward. In ischemic stroke without reperfusion therapy, permissive hypertension may be acceptable. In ICH, modern guidance supports early controlled lowering in selected patients while avoiding overcorrection.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card" style="border-left: 4px solid var(--primary);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">If IV Thrombolysis Planned</h3>
+        <ul class="space-y-2">
+            <li>Lower below 185/110 before bolus</li>
+            <li>Maintain below 180/105 for 24 hours after treatment</li>
+            <li>Labetalol, nicardipine, or clevidipine are common tools</li>
+        </ul>
+    </div>
+    <div class="card" style="border-left: 4px solid var(--danger);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">If No IVT or ICH</h3>
+        <ul class="space-y-2">
+            <li>Permissive hypertension is often acceptable in untreated ischemic stroke up to 220/120</li>
+            <li>In mild-moderate spontaneous ICH with SBP 150-220, early target near 140 and maintenance 130-150 is common guidance</li>
+            <li>Do not over-lower and worsen perfusion</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'pearl' => 'The wrong blood pressure target can be harmful. Always ask which stroke pathway the patient is on first.',
+    ],
+    [
+        'nav_title' => 'Hemorrhagic Stroke',
+        'title_html' => '<i class="fas fa-tint text-red-100"></i> Hemorrhagic Stroke',
+        'subtitle' => 'ICH and SAH specifics',
+        'heading_html' => '<i class="fas fa-ban"></i> Reverse, control pressure, and get specialists involved early',
+        'content_html' => 'Hemorrhagic stroke care is built around blood pressure control, reversal of anticoagulation when present, neurosurgical consultation, and early neurocritical care planning. Thrombolysis and reflex antiplatelet therapy are off the table. SAH suspicion still demands urgency even if the first CT is unrevealing.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Key Interventions</h3>
+        <ul class="space-y-2">
+            <li>Early BP control</li>
+            <li>Head of bed elevation</li>
+            <li>Neurosurgical consultation and possible EVD or evacuation planning</li>
+            <li>Repeat imaging and ICP-aware monitoring</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Anticoag Reversal</h3>
+        <ul class="space-y-2">
+            <li>Warfarin: 4-factor PCC plus IV vitamin K</li>
+            <li>Heparin: protamine</li>
+            <li>Dabigatran: idarucizumab</li>
+            <li>Factor Xa inhibitors: andexanet alfa or local PCC-based protocol</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'pearl' => 'In acute ICH, the first safe instinct is usually reversal and specialist escalation, not “just observe for a bit.”',
+    ],
+    [
+        'nav_title' => 'Antithrombotic Timing',
+        'title_html' => '<i class="fas fa-pills text-purple-100"></i> Antiplatelet and Anticoagulation Timing',
+        'subtitle' => 'When timing matters as much as the drug',
+        'heading_html' => '<i class="fas fa-clock"></i> Start too early and you can cause harm',
+        'content_html' => 'Antiplatelet and anticoagulation timing depends on whether thrombolysis was given, the stroke mechanism, infarct size, hemorrhagic transformation risk, and follow-up imaging. Small mistakes in timing can create avoidable intracranial bleeding.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Antiplatelets</h3>
+        <ul class="space-y-2">
+            <li>No IV thrombolysis: aspirin within 24-48 hours in typical ischemic stroke pathways</li>
+            <li>Minor stroke or high-risk TIA: short-course DAPT in selected patients</li>
+            <li>After IV thrombolysis: wait at least 24 hours and obtain follow-up imaging first</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Anticoagulation</h3>
+        <ul class="space-y-2">
+            <li>AF-related stroke often starts DOAC days later, not immediately</li>
+            <li>Large infarcts or hemorrhagic transformation push timing later</li>
+            <li>Mechanism and imaging should guide the restart timeline</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Timing',
+                'front_title' => 'When can antiplatelets start after IV thrombolysis?',
+                'front_body' => 'Do not answer from habit.',
+                'back_eyebrow' => 'Answer',
+                'back_title' => 'At least 24 hours later and only after follow-up imaging excludes bleed',
+                'back_body' => 'This timing rule helps reduce hemorrhagic complications after reperfusion therapy.',
+            ],
+        ],
+        'pearl' => 'Antithrombotic timing is part of stroke treatment, not a detail to decide casually at sign-out.',
+    ],
+    [
+        'nav_title' => 'Supportive Care',
+        'title_html' => '<i class="fas fa-lungs text-teal-100"></i> Supportive Care and Complications',
+        'subtitle' => 'Stabilize the patient while the brain recovers',
+        'heading_html' => '<i class="fas fa-heartbeat"></i> Protect the physiology that protects the brain',
+        'content_html' => 'Supportive stroke care includes airway protection when needed, oxygen for hypoxemia, glucose control, fever treatment, complication surveillance, and repeated neurologic reassessment. Large infarcts can deteriorate from edema or hemorrhagic transformation, so the exam cannot be treated as static.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Core Supportive Moves</h3>
+        <ul class="space-y-2">
+            <li>Protect airway if mental status or swallowing is unsafe</li>
+            <li>Treat hypoglycemia and avoid severe hyperglycemia</li>
+            <li>Treat fever and search for infection source</li>
+            <li>Repeat neuro checks after any change</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Red-Flag Complications</h3>
+        <ul class="space-y-2">
+            <li>Hemorrhagic transformation with sudden worsening</li>
+            <li>Cerebral edema and herniation risk</li>
+            <li>Aspiration pneumonia</li>
+            <li>VTE in the immobilized patient</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'pearl' => 'If a stroke patient suddenly becomes sleepier, more hypertensive with bradycardia, or newly vomiting, think complication first.',
+    ],
+    [
+        'nav_title' => 'Swallow and Rehab',
+        'title_html' => '<i class="fas fa-utensils text-amber-100"></i> Swallow Safety and Rehabilitation',
+        'subtitle' => 'Recovery starts early',
+        'heading_html' => '<i class="fas fa-person-walking"></i> Prevent aspiration and start the recovery pathway',
+        'content_html' => 'Stroke care does not stop after reperfusion decisions. Swallow safety, aspiration prevention, early mobilization, and rapid engagement of rehabilitation services all influence outcomes and complications.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Swallow Safety</h3>
+        <ul class="space-y-2">
+            <li>Keep the patient NPO until swallow screening is passed</li>
+            <li>Watch for cough, wet voice, or desaturation</li>
+            <li>Use speech-language evaluation when screening fails</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Recovery Team</h3>
+        <ul class="space-y-2">
+            <li>PT for mobility and balance</li>
+            <li>OT for ADLs and limb function</li>
+            <li>SLP for swallowing and communication</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'pearl' => 'A passed swallow screen is a safety milestone, not a formality.',
+    ],
+    [
+        'nav_title' => 'Prevention and Discharge',
+        'title_html' => '<i class="fas fa-shield-alt text-emerald-100"></i> Secondary Prevention and Discharge',
+        'subtitle' => 'Prevent the next stroke before the patient leaves',
+        'heading_html' => '<i class="fas fa-door-open"></i> Etiology, prevention, and follow-up complete the job',
+        'content_html' => 'Discharge planning and secondary prevention should start in the hospital. Lipid lowering, blood pressure control, diabetes management, smoking cessation, rhythm monitoring for occult atrial fibrillation, and investigation of cryptogenic mechanisms all matter. The safest discharge has medications, follow-up, and rehab already aligned.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Secondary Prevention</h3>
+        <ul class="space-y-2">
+            <li>High-intensity statin when appropriate</li>
+            <li>Blood pressure goal work and smoking cessation</li>
+            <li>Mechanism-directed antiplatelet or anticoagulation plan</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Cryptogenic Workup</h3>
+        <ul class="space-y-2">
+            <li>Extended rhythm monitoring for occult AF</li>
+            <li>Bubble echo or PFO assessment in selected patients</li>
+            <li>Neurology, rehab, and swallow follow-up arranged before departure</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'pearl' => 'A good stroke discharge is not “stable for home.” It is a prevention plan with a mechanism-driven next step.',
+    ],
+];
+
+$quizData = [
+    [
+        'q' => 'A patient presents within 2 hours of last known well with disabling focal deficits and a non-contrast CT showing no hemorrhage. What is the immediate first reperfusion step if no contraindications exist?',
+        'opts' => [
+            'A' => 'Start IV alteplase or tenecteplase',
+            'B' => 'Wait for MRI confirmation first',
+            'C' => 'Give a heparin bolus',
+            'D' => 'Start dual antiplatelet therapy instead',
+        ],
+        'ans' => 'A',
+        'exp' => 'Eligible ischemic stroke patients in the treatment window should receive IV thrombolysis promptly. MRI confirmation or alternative antithrombotics should not delay reperfusion when the pathway is already clear.',
+    ],
+    [
+        'q' => 'What blood pressure must be achieved before administering IV alteplase or tenecteplase?',
+        'opts' => [
+            'A' => 'Below 220/120 mmHg',
+            'B' => 'Below 200/110 mmHg',
+            'C' => 'Below 185/110 mmHg',
+            'D' => 'Below 160/90 mmHg',
+        ],
+        'ans' => 'C',
+        'exp' => 'Blood pressure should be lowered below 185/110 before IV thrombolysis and maintained below 180/105 afterward for 24 hours.',
+    ],
+    [
+        'q' => 'Which imaging study is the critical first step to rule out the main contraindication to IV thrombolysis?',
+        'opts' => [
+            'A' => 'Non-contrast head CT',
+            'B' => 'CT perfusion',
+            'C' => 'MRI with contrast',
+            'D' => 'Carotid Doppler ultrasound',
+        ],
+        'ans' => 'A',
+        'exp' => 'Non-contrast head CT is fast and effective for ruling out intracranial hemorrhage, the major immediate contraindication to thrombolysis.',
+    ],
+    [
+        'q' => 'Which patient is the strongest classic candidate for endovascular thrombectomy?',
+        'opts' => [
+            'A' => 'Small lacunar infarct with mild isolated sensory symptoms',
+            'B' => 'Large vessel occlusion with disabling deficit',
+            'C' => 'Intracerebral hemorrhage',
+            'D' => 'Chronic subdural hematoma',
+        ],
+        'ans' => 'B',
+        'exp' => 'Large vessel occlusion with a disabling deficit is the classic thrombectomy pathway, especially when imaging and timing support salvageable tissue.',
+    ],
+    [
+        'q' => 'When should antiplatelet or anticoagulant therapy generally be started after IV thrombolysis?',
+        'opts' => [
+            'A' => 'Immediately after the infusion finishes',
+            'B' => 'At 6 hours post-infusion',
+            'C' => 'After 24 hours and only after follow-up imaging shows no hemorrhage',
+            'D' => 'Never after thrombolysis',
+        ],
+        'ans' => 'C',
+        'exp' => 'Antithrombotic therapy is generally deferred for at least 24 hours after thrombolysis and only started once follow-up imaging excludes intracranial hemorrhage.',
+    ],
+];
+
+$courseConfig = [
+    'title' => 'Acute Stroke Management',
+    'subtitle' => 'Recognition, Reperfusion, Blood Pressure, and Prevention',
+    'author' => 'AAliMD',
+    'year' => '2026',
+    'theme' => 'theme-stroke.css',
+    'estimated_minutes' => 24,
+    'hero' => [
+        'icon' => 'fas fa-brain',
+        'section_icon' => 'fas fa-door-open',
+        'headline' => 'Time-critical stroke care for the emergency department',
+        'body_html' => 'This course focuses on the early ED management of acute stroke: rapid recognition, imaging choice, IV thrombolysis, thrombectomy pathways, blood pressure strategy, hemorrhagic stroke safeguards, and safe secondary prevention planning. The goal is disciplined decision-making under time pressure.',
+        'stats' => [
+            ['icon' => 'fas fa-book-open', 'title' => count($strokeSlides) . ' Learning Slides', 'text' => 'From BE-FAST to discharge and prevention'],
+            ['icon' => 'fas fa-stopwatch', 'title' => 'Time-Critical Care', 'text' => 'LKW, CT, reperfusion, and transfer logic'],
+            ['icon' => 'fas fa-clipboard-check', 'title' => count($quizData) . ' Quiz Questions', 'text' => 'Rapid retention check before completion'],
+        ],
+        'callout_icon' => 'fas fa-bolt',
+        'callout_title' => 'Core ED Theme',
+        'callout_tone' => 'success',
+        'callout_body_html' => 'Stroke care works best when recognition, imaging, blood pressure, and reperfusion decisions happen in parallel instead of drifting in sequence.',
+    ],
+    'objectives' => [
+        [
+            'title' => 'Knowledge Goals',
+            'icon' => 'fas fa-lightbulb',
+            'tone' => 'warning',
+            'items' => [
+                'Differentiate ischemic, hemorrhagic, and mimic pathways quickly',
+                'Understand imaging, thrombolysis, thrombectomy, and blood pressure thresholds',
+                'Recognize complications, swallow safety issues, and prevention priorities',
+            ],
+        ],
+        [
+            'title' => 'Clinical Skills',
+            'icon' => 'fas fa-hand-holding-medical',
+            'tone' => 'success',
+            'items' => [
+                'Run a rapid stroke alert workflow built around LKW and NCCT',
+                'Identify candidates for IV thrombolysis and thrombectomy without avoidable delay',
+                'Use safer timing for antithrombotics, anticoagulation reversal, and supportive care',
+            ],
+        ],
+    ],
+    'inline_style' => <<<'CSS'
+.st-interactive-block {
+    display: grid;
+    gap: 1rem;
+}
+
+.st-choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.85rem;
+}
+
+.st-choice {
+    appearance: none;
+    border: 1px solid rgba(29, 78, 216, 0.16);
+    background: linear-gradient(145deg, rgba(245, 249, 255, 0.98), rgba(236, 244, 255, 0.96));
+    border-radius: 22px;
+    padding: 1rem 1.05rem;
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 14px 30px rgba(30, 58, 138, 0.08);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.st-choice:hover,
+.st-choice:focus-visible {
+    transform: translateY(-2px);
+    border-color: rgba(29, 78, 216, 0.38);
+    box-shadow: 0 18px 36px rgba(30, 58, 138, 0.14);
+    outline: none;
+}
+
+.st-choice.is-active {
+    border-color: rgba(29, 78, 216, 0.42);
+    background:
+        linear-gradient(145deg, rgba(14, 165, 233, 0.1), rgba(34, 197, 94, 0.08)),
+        linear-gradient(145deg, rgba(245, 249, 255, 0.98), rgba(236, 244, 255, 0.96));
+}
+
+.st-choice-icon {
+    width: 2.65rem;
+    height: 2.65rem;
+    flex-shrink: 0;
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+    box-shadow: 0 12px 24px rgba(24, 55, 130, 0.22);
+}
+
+.st-choice-body {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.st-choice-body strong {
+    font-size: 1rem;
+    color: #173b7a;
+}
+
+.st-choice-body span {
+    color: #4e648b;
+    line-height: 1.45;
+    font-size: 0.93rem;
+}
+
+.st-detail-panel {
+    border-radius: 26px;
+    padding: 1.15rem 1.3rem;
+    background: linear-gradient(160deg, rgba(15, 63, 148, 0.98), rgba(6, 78, 112, 0.96));
+    color: #f8fbff;
+    box-shadow: 0 22px 45px rgba(24, 42, 84, 0.24);
+}
+
+.st-detail {
+    display: none;
+}
+
+.st-detail.is-visible {
+    display: block;
+}
+
+.st-detail h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0 0 0.85rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.st-detail p,
+.st-detail li {
+    color: rgba(248, 251, 255, 0.96);
+}
+
+.st-detail ul {
+    margin: 0.75rem 0 0;
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.45rem;
+}
+
+body.dark-mode .st-choice {
+    border-color: rgba(125, 211, 252, 0.16);
+    background: linear-gradient(145deg, rgba(11, 24, 48, 0.98), rgba(17, 37, 74, 0.96));
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.28);
+}
+
+body.dark-mode .st-choice.is-active {
+    background:
+        linear-gradient(145deg, rgba(14, 165, 233, 0.18), rgba(34, 197, 94, 0.14)),
+        linear-gradient(145deg, rgba(11, 24, 48, 0.98), rgba(17, 37, 74, 0.96));
+    border-color: rgba(125, 211, 252, 0.3);
+}
+
+body.dark-mode .st-choice-body strong,
+body.dark-mode .st-choice-body span {
+    color: #eff6ff;
+}
+
+body.dark-mode .st-detail-panel {
+    background: linear-gradient(160deg, rgba(8, 22, 44, 0.98), rgba(8, 43, 58, 0.97));
+}
+CSS,
+    'slides' => $strokeSlides,
+    'inline_script' => <<<'JS'
+(() => {
+    const initChoiceBlock = (rootSelector, choiceAttr, detailAttr) => {
+        document.querySelectorAll(rootSelector).forEach((root) => {
+            const choices = Array.from(root.querySelectorAll(`[${choiceAttr}]`));
+            const details = Array.from(root.querySelectorAll(`[${detailAttr}]`));
+            if (!choices.length || !details.length) {
+                return;
             }
 
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
+            const show = (key) => {
+                choices.forEach((choice) => {
+                    const isActive = choice.getAttribute(choiceAttr) === key;
+                    choice.classList.toggle('is-active', isActive);
+                    choice.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                });
 
-        @keyframes pulse {
+                details.forEach((detail) => {
+                    const isVisible = detail.getAttribute(detailAttr) === key;
+                    detail.classList.toggle('is-visible', isVisible);
+                    detail.hidden = !isVisible;
+                });
+            };
 
-            0%,
-            100% {
-                opacity: 1;
-            }
-
-            50% {
-                opacity: 0.5;
-            }
-        }
-
-        /* New Button Styles */
-        .copyright-btn {
-            position: fixed;
-            bottom: 140px;
-            right: 20px;
-            background: var(--primary);
-            color: white;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            cursor: pointer;
-            z-index: 1002;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            transition: all 0.3s ease;
-        }
-
-        .copyright-btn:hover {
-            background: var(--secondary);
-            transform: scale(1.1);
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
-        }
-
-        .forum-btn {
-            position: fixed;
-            bottom: 80px;
-            right: 20px;
-            background: var(--primary);
-            color: white;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            cursor: pointer;
-            z-index: 1002;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            transition: all 0.3s ease;
-        }
-
-        .forum-btn:hover {
-            background: var(--secondary);
-            transform: scale(1.1);
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
-        }
-
-        /* Animations */
-        @keyframes floaty {
-            0% {
-                transform: translateY(0);
-            }
-
-            50% {
-                transform: translateY(-5px);
-            }
-
-            100% {
-                transform: translateY(0);
-            }
-        }
-
-        .floaty {
-            animation: floaty 3s ease-in-out infinite;
-        }
-
-        .hover-pop:hover {
-            transform: translateY(-4px) scale(1.02);
-        }
-
-        .chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 4px 10px;
-            border-radius: 999px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            background: rgba(0, 0, 0, 0.04);
-            color: #374151;
-        }
-    </style>
-
-    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/course_event_runtime.js?v=2" defer></script>
-</head>
-
-<body data-on-contextmenu="return false;">
-    <div class="progress-bar">
-        <div class="progress-fill"></div>
-    </div>
-
-    <!-- Slide 1: Title -->
-
-    <!-- Theme Toggle -->
-
-    <div class="slide active" id="slide1">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-brain pulse"></i> <?php echo htmlspecialchars($courseTitle); ?></h1>
-                <p><?php echo htmlspecialchars($courseSubtitle); ?> | <?php echo $courseYear; ?> Edition</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Educational Objectives</h2>
-                <div class="icon-container">
-                    <div class="icon-card" data-on-click="showSlide(3)">
-                        <i class="fas fa-stopwatch text-amber-500"></i>
-                        <h3 class="font-bold text-lg mb-1">Rapid Recognition</h3>
-                        <p class="text-sm text-gray-600">BE-FAST, NIHSS, mimics</p>
-                    </div>
-                    <div class="icon-card" data-on-click="showSlide(9)">
-                        <i class="fas fa-syringe text-green-500"></i>
-                        <h3 class="font-bold text-lg mb-1">Reperfusion</h3>
-                        <p class="text-sm text-gray-600">IV alteplase/tenecteplase, EVT criteria</p>
-                    </div>
-                    <div class="icon-card" data-on-click="showSlide(13)">
-                        <i class="fas fa-heartbeat text-red-500"></i>
-                        <h3 class="font-bold text-lg mb-1">Stabilize & Prevent</h3>
-                        <p class="text-sm text-gray-600">BP, antiplatelets, complications</p>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <div></div>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Begin Course <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 2: Learning Objectives -->
-    <div class="slide" id="slide2">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-bullseye"></i> Learning Objectives</h1>
-                <p>What you'll master</p>
-            </div>
-            <div class="content">
-                <div class="grid-2">
-                    <div class="card">
-                        <h3 class="font-bold text-lg mb-2"><i class="fas fa-lightbulb text-amber-500 mr-2"></i>
-                            Knowledge</h3>
-                        <ul class="space-y-2 text-sm text-gray-700">
-                            <li>• Differentiate ischemic vs hemorrhagic stroke</li>
-                            <li>• Understand reperfusion windows and criteria</li>
-                            <li>• Recognize stroke mimics and red flags</li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="font-bold text-lg mb-2"><i class="fas fa-tools text-blue-500 mr-2"></i> Skills</h3>
-                        <ul class="space-y-2 text-sm text-gray-700">
-                            <li>• Perform rapid neuro exam and NIHSS</li>
-                            <li>• Choose imaging (CT/CTA/CTP/MRI) wisely</li>
-                            <li>• Manage BP, glucose, airway, and anticoag/antiplatelets</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box success">
-                    <p><strong>Outcome:</strong> Confident, time-critical decisions that improve functional recovery and
-                        reduce mortality.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 3: Rapid Recognition -->
-    <div class="slide" id="slide3">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-stopwatch"></i> Rapid Recognition</h1>
-                <p>Minutes matter</p>
-            </div>
-            <div class="content">
-                <div class="grid-2">
-                    <div class="card">
-                        <h3 class="font-bold text-blue-700 mb-2"><i class="fas fa-user-clock mr-2"></i> BE-FAST</h3>
-                        <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• Balance, Eyes, Face, Arm, Speech, Time</li>
-                            <li>• Last known well (LKW) time is critical</li>
-                            <li>• EMS prenotification for stroke alert</li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="font-bold text-purple-700 mb-2"><i class="fas fa-diagnoses mr-2"></i> Mimics</h3>
-                        <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• Hypoglycemia, seizure/Todd’s paralysis</li>
-                            <li>• Migraine aura, Bell’s palsy, conversion</li>
-                            <li>• Intoxication, metabolic encephalopathy</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box warning">
-                    <p><strong>Tip:</strong> Check glucose in every suspected stroke before thrombolysis decisions.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 4: TIA Management -->
-    <div class="slide" id="slide4">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-exclamation-circle"></i> TIA Management</h1>
-                <p>Transient Ischemic Attack</p>
-            </div>
-            <div class="content">
-                <div class="highlight-box warning">
-                    <p><strong>Definition:</strong> Neurological deficit lasting &lt; 24h (typically &lt; 1h) with <strong>
-                            NO</strong> acute infarction on imaging.</p>
-                </div>
-                <div class="grid-2">
-                    <div class="card border-l-4 border-amber-500">
-                        <h3 class="font-bold text-amber-700 mb-2">ABCD² Score</h3>
-                        <ul class="text-sm space-y-1 text-gray-700">
-                            <li><strong>A</strong>ge ≥ 60 (1)</li>
-                            <li><strong>B</strong>P ≥ 140/90 (1)</li>
-                            <li><strong>C</strong>linical: Unilateral weakness (2), Speech impairment (1)</li>
-                            <li><strong>D</strong>uration: ≥ 60 min (2), 10-59 min (1)</li>
-                            <li><strong>D</strong>iabetes (1)</li>
-                        </ul>
-                    </div>
-                    <div class="card border-l-4 border-blue-500">
-                        <h3 class="font-bold text-blue-700 mb-2">Management</h3>
-                        <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• <strong>Score ≥ 4:</strong> High risk of stroke (Admission rec.)</li>
-                            <li>• <strong>Workup:</strong> MRI, Vessel imaging, Echo (same as stroke)</li>
-                            <li>• <strong>Rx:</strong> DAPT (21 days) if high risk, then monotherapy</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 5: Stroke Types -->
-    <div class="slide" id="slide5">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-columns"></i> Stroke Types</h1>
-                <p>Ischemic vs Hemorrhagic vs Mimics</p>
-            </div>
-            <div class="content">
-                <div class="grid-3">
-                    <div class="card border-l-4 border-blue-500">
-                        <h3 class="font-bold text-blue-700 mb-2"><i class="fas fa-water mr-2"></i> Ischemic (≈80%)</h3>
-                        <ul class="text-xs space-y-1 text-gray-700">
-                            <li>• Large vessel occlusion (LVO)</li>
-                            <li>• Cardioembolic (AF), small vessel (lacunar)</li>
-                            <li>• Dissection, hypercoagulable states</li>
-                        </ul>
-                    </div>
-                    <div class="card border-l-4 border-red-500">
-                        <h3 class="font-bold text-red-700 mb-2"><i class="fas fa-tint mr-2"></i> Hemorrhagic</h3>
-                        <ul class="text-xs space-y-1 text-gray-700">
-                            <li>• Intracerebral (ICH), Subarachnoid (SAH)</li>
-                            <li>• Often hypertensive, aneurysmal, amyloid</li>
-                            <li>• No thrombolytics; reverse anticoagulation</li>
-                        </ul>
-                    </div>
-                    <div class="card border-l-4 border-amber-500">
-                        <h3 class="font-bold text-amber-700 mb-2"><i class="fas fa-question-circle mr-2"></i> Mimics
-                        </h3>
-                        <ul class="text-xs space-y-1 text-gray-700">
-                            <li>• Seizure, glucose, migraine, Bell’s palsy</li>
-                            <li>• Intoxication, conversion disorder</li>
-                            <li>• Treat underlying cause, avoid tPA</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 6: Neuro Exam & NIHSS -->
-    <div class="slide" id="slide6">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-user-md"></i> Neuro Exam & NIHSS</h1>
-                <p>Standardized scoring</p>
-            </div>
-            <div class="content">
-                <div class="grid-2">
-                    <div class="card">
-                        <h3 class="font-bold text-blue-700 mb-2"><i class="fas fa-list-ol mr-2"></i> NIHSS Highlights
-                        </h3>
-                        <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• Level of consciousness, gaze, visual fields</li>
-                            <li>• Facial palsy, motor arms/legs</li>
-                            <li>• Sensory, language, neglect, ataxia</li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="font-bold text-purple-700 mb-2"><i class="fas fa-vial mr-2"></i> Key Labs</h3>
-                        <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• Glucose, CBC, BMP, PT/INR, PTT</li>
-                            <li>• Troponin, pregnancy test (if applicable)</li>
-                            <li>• Consider tox screen if unclear</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box warning">
-                    <p><strong>Keep door-to-needle clock visible.</strong> Parallel processes: IV, labs, CT, consent.
-                    </p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 7: Stroke Syndromes -->
-    <div class="slide" id="slide7">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-map-signs"></i> Stroke Syndromes</h1>
-                <p>Localization Clues</p>
-            </div>
-            <div class="content">
-                <div class="grid-2">
-                    <div class="card">
-                        <h3 class="font-bold text-blue-800 mb-1">MCA (Middle Cerebral)</h3>
-                        <p class="text-sm text-gray-600 mb-2">Most common</p>
-                        <ul class="text-xs space-y-1">
-                            <li>• Face/Arm > Leg weakness/sensory loss</li>
-                            <li>• Gaze preference <em>towards</em> lesion</li>
-                            <li>• Aphasia (Left) or Neglect (Right)</li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="font-bold text-green-800 mb-1">ACA (Anterior Cerebral)</h3>
-                        <p class="text-sm text-gray-600 mb-2">Rare</p>
-                        <ul class="text-xs space-y-1">
-                            <li>• Leg > Arm weakness</li>
-                            <li>• Urinary incontinence</li>
-                            <li>• Personality changes (frontal lobe)</li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="font-bold text-purple-800 mb-1">PCA (Posterior Cerebral)</h3>
-                        <ul class="text-xs space-y-1">
-                            <li>• Homonymous Hemianopsia (Vision loss)</li>
-                            <li>• Memory deficits</li>
-                            <li>• Thalamic syndrome (Sensory only)</li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="font-bold text-red-800 mb-1">Posterior / Vertebrobasilar</h3>
-                        <ul class="text-xs space-y-1">
-                            <li>• The "D"s: Dizziness, Diplopia, Dysarthria, Dysphagia, Ataxia</li>
-                            <li>• Crossed signs (Ipsi face, Contra body)</li>
-                            <li>• <strong>Locked-in Syndrome</strong> (Basilar)</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 8: Imaging Strategy -->
-    <div class="slide" id="slide8">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-x-ray"></i> Imaging Strategy</h1>
-                <p>Right test, right time</p>
-            </div>
-            <div class="content">
-                <div class="grid-2">
-                    <div class="card border-l-4 border-blue-500">
-                        <h3 class="font-bold text-blue-700 mb-2"><i class="fas fa-check-circle mr-2"></i> Non-contrast
-                            CT</h3>
-                        <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• Rule out hemorrhage before thrombolysis</li>
-                            <li>• Early ischemia signs (ASPECTS)</li>
-                        </ul>
-                    </div>
-                    <div class="card border-l-4 border-indigo-500">
-                        <h3 class="font-bold text-indigo-700 mb-2"><i class="fas fa-tint mr-2"></i> CTA / CTP</h3>
-                        <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• Identify LVO for EVT</li>
-                            <li>• Penumbra vs core with perfusion (if available)</li>
-                        </ul>
-                    </div>
-                    <div class="card border-l-4 border-teal-500">
-                        <h3 class="font-bold text-teal-700 mb-2"><i class="fas fa-magnet mr-2"></i> MRI / MRA</h3>
-                        <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• DWI for early ischemia; mismatch for wake-up stroke</li>
-                            <li>• Use if CT/CTA unavailable or unclear</li>
-                        </ul>
-                    </div>
-                    <div class="card border-l-4 border-amber-500">
-                        <h3 class="font-bold text-amber-700 mb-2"><i class="fas fa-exclamation-triangle mr-2"></i>
-                            ICH/SAH Clues</h3>
-                        <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• Thunderclap HA, meningismus → NCCT ± CTA</li>
-                            <li>• Consider LP if SAH suspected and CT negative</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 9: Thrombolysis -->
-    <div class="slide" id="slide9">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-syringe"></i> IV Thrombolysis</h1>
-                <p>Alteplase or Tenecteplase</p>
-            </div>
-            <div class="content">
-                <div class="grid-2">
-                    <div class="card border-l-4 border-green-500">
-                        <h3 class="font-bold text-green-700 mb-2"><i class="fas fa-check mr-2"></i> Inclusion</h3>
-                        <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• Disabling ischemic stroke, LKW ≤ 4.5h</li>
-                            <li>• NCCT excludes hemorrhage; advanced imaging not required for standard 4.5h disabling stroke</li>
-                            <li>• BP &lt; 185/110 before bolus</li>
-                        </ul>
-                    </div>
-                    <div class="card border-l-4 border-red-500">
-                        <h3 class="font-bold text-red-700 mb-2"><i class="fas fa-times mr-2"></i> Exclusion (partial)
-                        </h3>
-                        <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• ICH, SAH, recent intracranial surgery</li>
-                            <li>• Platelets &lt;100k, INR &gt; 1.7, recent DOAC exposure without reassuring labs or confirmed reversal</li>
-                            <li>• Glucose &lt;50 mg/dL (treat first)</li>
-                            <li>• Non-disabling deficits often favor dual antiplatelet therapy instead of IV thrombolysis</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box">
-                    <p><strong>Dosing:</strong> Alteplase 0.9 mg/kg (max 90 mg, 10% bolus), Tenecteplase 0.25 mg/kg (max
-                        25 mg) IV bolus. Select unknown-onset or 4.5-9h patients may still qualify with advanced imaging.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 10: Endovascular Therapy -->
-    <div class="slide" id="slide10">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-procedures"></i> Endovascular Therapy</h1>
-                <p>LVO management</p>
-            </div>
-            <div class="content">
-                <div class="grid-2">
-                    <div class="card border-l-4 border-blue-500">
-                        <h3 class="font-bold text-blue-700 mb-2"><i class="fas fa-route mr-2"></i> Core Criteria</h3>
-                        <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• Anterior-circulation LVO remains the classic CTA/MRA target</li>
-                            <li>• Disabling deficit; NIHSS helps but is not the only gatekeeper</li>
-                            <li>• LKW ≤ 6h standard; up to 24h with mismatch imaging</li>
-                            <li>• Newer evidence also supports selected large-core and basilar-occlusion patients</li>
-                        </ul>
-                    </div>
-                    <div class="card border-l-4 border-green-500">
-                        <h3 class="font-bold text-green-700 mb-2"><i class="fas fa-hand-holding-heart mr-2"></i>
-                            Workflow</h3>
-                        <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• Offer IV thrombolysis first if eligible, but do not delay thrombectomy</li>
-                            <li>• Direct or rapid transfer to an EVT-capable center based on the local stroke system</li>
-                            <li>• Anesthesia: conscious sedation vs GA per team; avoid hypotension</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 11: Blood Pressure -->
-    <div class="slide" id="slide11">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-tachometer-alt"></i> Blood Pressure</h1>
-                <p>Targets by treatment path</p>
-            </div>
-            <div class="content">
-                <div class="grid-2">
-                    <div class="card border-l-4 border-blue-500">
-                        <h3 class="font-bold text-blue-700 mb-2"><i class="fas fa-syringe mr-2"></i> If IV thrombolysis planned
-                        </h3>
-                        <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• Lower BP &lt; 185/110 before bolus</li>
-                            <li>• Maintain BP &lt; 180/105 for 24h</li>
-                            <li>• IV labetalol, nicardipine, clevidipine</li>
-                        </ul>
-                    </div>
-                    <div class="card border-l-4 border-emerald-500">
-                        <h3 class="font-bold text-emerald-700 mb-2"><i class="fas fa-arrows-alt-v mr-2"></i> No IVT / ICH
-                        </h3>
-                        <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• Ischemic without reperfusion: permissive HTN up to 220/120 if no other indication to lower</li>
-                            <li>• Mild-moderate spontaneous ICH with SBP 150-220: target ~140, maintain 130-150, avoid &lt;130</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box warning">
-                    <p><strong>Monitor closely:</strong> Neuro checks and BP q15-30 min during/after thrombolysis. After EVT or complete reperfusion, intensive SBP lowering to &lt;140 has not improved outcomes and may be harmful.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 12: Hemorrhagic Stroke -->
-    <div class="slide" id="slide12">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-skull"></i> Hemorrhagic Management</h1>
-                <p>ICH & SAH Specifics</p>
-            </div>
-            <div class="content">
-                <div class="grid-2">
-                    <div class="card border-l-4 border-red-500">
-                        <h3 class="font-bold text-red-700 mb-2">Key Interventions</h3>
-                        <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• <strong>BP Control:</strong> For mild-moderate spontaneous ICH with SBP 150-220, early target ~140 and maintain 130-150.</li>
-                            <li>• <strong>Head Elevate:</strong> 30 degrees to lower ICP.</li>
-                            <li>• <strong>Neurosurgery:</strong> Consult early for evacuation vs EVD and neurocritical care.</li>
-                            <li>• <strong>VTE Prevention:</strong> IPC early; low-dose heparin/LMWH is usually delayed until repeat imaging shows stability.</li>
-                        </ul>
-                    </div>
-                    <div class="card border-l-4 border-orange-500">
-                        <h3 class="font-bold text-orange-700 mb-2">Reversal of Anticoagulation</h3>
-                        <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• <strong>Warfarin:</strong> 4-factor PCC + IV Vitamin K.</li>
-                            <li>• <strong>Heparin:</strong> Protamine Sulfate.</li>
-                            <li>• <strong>Dabigatran:</strong> Idarucizumab.</li>
-                            <li>• <strong>Rivaroxaban/Apixaban:</strong> Andexanet alfa is reasonable; 4-factor PCC may also be considered per local protocol.</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box danger">
-                    <p><strong>Do NOT start antiplatelets or chemoprophylaxis reflexively</strong> in acute ICH. Reversal, repeat imaging, and specialist-guided timing come first.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 13: Antiplatelet & Anticoag -->
-    <div class="slide" id="slide13">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-pills"></i> Antiplatelet / Anticoag</h1>
-                <p>Timing matters</p>
-            </div>
-            <div class="content">
-                <div class="grid-2">
-                    <div class="card border-l-4 border-purple-500">
-                        <h3 class="font-bold text-purple-700 mb-2"><i class="fas fa-tablets mr-2"></i> Antiplatelets
-                        </h3>
-                        <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• No IV thrombolysis: ASA 160-325 mg within 24-48h</li>
-                            <li>• Minor stroke/TIA: dual (ASA+clopidogrel) x21 days</li>
-                            <li>• After IV thrombolysis: start antiplatelets ≥24h after follow-up imaging excludes bleed</li>
-                        </ul>
-                    </div>
-                    <div class="card border-l-4 border-indigo-500">
-                        <h3 class="font-bold text-indigo-700 mb-2"><i class="fas fa-prescription-bottle-alt mr-2"></i>
-                            Anticoagulation</h3>
-                        <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• AF-related stroke: start DOAC typically 3-14 days (size-based)</li>
-                            <li>• Large infarct or hemorrhagic transformation: delay</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 14: Supportive Care -->
-    <div class="slide" id="slide14">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-heartbeat"></i> Supportive Care</h1>
-                <p>Stabilize the patient</p>
-            </div>
-            <div class="content">
-                <div class="grid-2">
-                    <div class="card border-l-4 border-teal-500">
-                        <h3 class="font-bold text-teal-700 mb-2"><i class="fas fa-lungs mr-2"></i> Airway/Breathing</h3>
-                        <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• Protect airway if decreased LOC or aspiration risk</li>
-                            <li>• Target O2 sat >94%</li>
-                        </ul>
-                    </div>
-                    <div class="card border-l-4 border-amber-500">
-                        <h3 class="font-bold text-amber-700 mb-2"><i class="fas fa-tint mr-2"></i> Glucose & Temp</h3>
-                        <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• Treat hypoglycemia; avoid hyperglycemia (>180)</li>
-                            <li>• Treat fever (antipyretics, search source)</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 15: Complications -->
-    <div class="slide" id="slide15">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-exclamation-triangle"></i> Complications</h1>
-                <p>Prevent and detect early</p>
-            </div>
-            <div class="content">
-                <div class="grid-2">
-                    <div class="card border-l-4 border-red-500">
-                        <h3 class="font-bold text-red-700 mb-2"><i class="fas fa-skull-crossbones mr-2"></i> Hemorrhagic
-                            Conversion</h3>
-                        <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• Worsening neuro, headache, nausea</li>
-                            <li>• Stop antithrombotics, repeat CT, reverse if needed</li>
-                        </ul>
-                    </div>
-                    <div class="card border-l-4 border-orange-500">
-                        <h3 class="font-bold text-orange-700 mb-2"><i class="fas fa-lungs mr-2"></i> Cerebral Edema /
-                            Herniation</h3>
-                        <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• Large MCA infarct: consider hypertonic, neurosurg</li>
-                            <li>• Monitor for Cushing triad</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box danger">
-                    <p><strong>Red flags:</strong> New severe headache, vomiting, rapid neuro decline, bradycardia/HTN
-                        pattern.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 16: Dysphagia & Nutrition -->
-    <div class="slide" id="slide16">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-utensils"></i> Dysphagia & Safety</h1>
-                <p>Preventing Aspiration</p>
-            </div>
-            <div class="content">
-                <div class="highlight-box warning">
-                    <h4 class="font-bold mb-1">Strict NPO</h4>
-                    <p>Keep patient NPO (Nil Per Os) until a formal Swallow Screen is passed! Aspiration pneumonia is a
-                        leading cause of mortality.</p>
-                </div>
-                <div class="grid-2">
-                    <div class="card">
-                        <h3 class="font-bold text-blue-700 mb-2">Screening</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• Bedside Water Swallow Test.</li>
-                            <li>• Observe for coughing, wet voice, desaturation.</li>
-                            <li>• If failed -> Speech Therapy (SLP) consult.</li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="font-bold text-green-700 mb-2">Nutrition</h3>
-                        <ul class="text-sm space-y-1">
-                            <li>• Early NGT (Nasogastric tube) if unable to swallow > 24-48h.</li>
-                            <li>• PEG tube considered for long-term (> 2-3 weeks).</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 17: Secondary Prevention -->
-    <div class="slide" id="slide17">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-shield-alt"></i> Secondary Prevention</h1>
-                <p>Long-term protection</p>
-            </div>
-            <div class="content">
-                <div class="grid-2">
-                    <div class="card border-l-4 border-green-500">
-                        <h3 class="font-bold text-green-700 mb-2"><i class="fas fa-heart mr-2"></i> Modifiable Risks
-                        </h3>
-                        <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• BP control, lipid lowering (high-intensity statin)</li>
-                            <li>• Diabetes control, smoking cessation</li>
-                            <li>• Diet, exercise, weight management</li>
-                        </ul>
-                    </div>
-                    <div class="card border-l-4 border-blue-500">
-                        <h3 class="font-bold text-blue-700 mb-2"><i class="fas fa-user-check mr-2"></i> Follow-up</h3>
-                        <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• Neurology, rehab, speech/swallow, PT/OT</li>
-                            <li>• Holter/telemetry for AF detection if cryptogenic</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 18: Cryptogenic Stroke -->
-    <div class="slide" id="slide18">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-search"></i> Cryptogenic Stroke</h1>
-                <p>When the cause is unclear</p>
-            </div>
-            <div class="content">
-                <div class="highlight-box info">
-                    <p><strong>ESUS:</strong> Embolic Stroke of Undetermined Source. 1 in 3 ischemic strokes.</p>
-                </div>
-                <div class="grid-2">
-                    <div class="card border-l-4 border-purple-500">
-                        <h3 class="font-bold text-purple-700 mb-2">PFO (Patent Foramen Ovale)</h3>
-                        <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• "Hole" in heart allowing clots to cross.</li>
-                            <li>• Diagnosis: Bubble Echo.</li>
-                            <li>• Rx: Closure device if high risk (ROPE score) + Antiplatelets.</li>
-                        </ul>
-                    </div>
-                    <div class="card border-l-4 border-indigo-500">
-                        <h3 class="font-bold text-indigo-700 mb-2">Occult AFib</h3>
-                        <ul class="text-sm space-y-1 text-gray-700">
-                            <li>• Paroxysmal Atrial Fibrillation may be missed.</li>
-                            <li>• <strong>Plan:</strong> 30-day event monitor or Implantable Loop Recorder (ILR).</li>
-                            <li>• If found -> Switch to Anticoagulation.</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 19: Rehabilitation -->
-    <div class="slide" id="slide19">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-walking"></i> Rehabilitation</h1>
-                <p>Road to Recovery</p>
-            </div>
-            <div class="content">
-                <div class="grid-2">
-                    <div class="card">
-                        <h3 class="font-bold text-teal-700 mb-2">Early Mobilization</h3>
-                        <p class="text-sm text-gray-600">Start within 24-48h (once stable). Prevents DVT, pneumonia,
-                            contractures.</p>
-                    </div>
-                    <div class="card">
-                        <h3 class="font-bold text-teal-700 mb-2">Neuroplasticity</h3>
-                        <p class="text-sm text-gray-600">Brain rewrites itself. Repetitive task training is key.</p>
-                    </div>
-                </div>
-                <div class="card mt-4 border-l-4 border-teal-500">
-                    <h3 class="font-bold text-teal-700 mb-2">The Rehab Team</h3>
-                    <ul class="text-sm space-y-1 text-gray-700">
-                        <li>• <strong>PT:</strong> Mobility, walking, balance.</li>
-                        <li>• <strong>OT:</strong> Activities of daily living (ADLs), upper limb.</li>
-                        <li>• <strong>SLP:</strong> Swallowing communication.</li>
-                    </ul>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 20: Discharge Planning -->
-    <div class="slide" id="slide20">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-door-open"></i> Discharge Checklist</h1>
-                <p>Safe Transition</p>
-            </div>
-            <div class="content">
-                <div class="highlight-box success">
-                    <ul class="space-y-2 text-sm font-semibold text-gray-800">
-                        <li><i class="fas fa-check-circle text-green-500"></i> Antithrombotic Rx (Antiplatelet or
-                            Anticoag)</li>
-                        <li><i class="fas fa-check-circle text-green-500"></i> Statin (High intensity)</li>
-                            <li><i class="fas fa-check-circle text-green-500"></i> BP Meds (Goal &lt; 130/80)</li>
-                        <li><i class="fas fa-check-circle text-green-500"></i> Smoking Cessation plan</li>
-                        <li><i class="fas fa-check-circle text-green-500"></i> Rehab appointment made</li>
-                    </ul>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="nextSlide()">Review Summary <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 22: Key Takeaways -->
-    <div class="slide" id="slide21">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-clipboard-list"></i> Key Takeaways</h1>
-                <p>Rapid, organized, evidence-based</p>
-            </div>
-            <div class="content">
-                <div class="grid-2">
-                    <div class="card bg-gradient-to-r from-blue-50 to-indigo-50 border-l-4 border-blue-400">
-                        <h3 class="font-bold text-blue-800 mb-2">1. Time is Brain</h3>
-                        <p class="text-sm text-blue-700">Track LKW, door-to-needle, door-to-groin; run parallel
-                            workflows.</p>
-                    </div>
-                    <div class="card bg-gradient-to-r from-green-50 to-emerald-50 border-l-4 border-green-400">
-                        <h3 class="font-bold text-green-800 mb-2">2. Image Early</h3>
-                        <p class="text-sm text-green-700">NCCT ± CTA/CTP; identify LVO; exclude bleed.</p>
-                    </div>
-                    <div class="card bg-gradient-to-r from-amber-50 to-orange-50 border-l-4 border-amber-400">
-                        <h3 class="font-bold text-amber-800 mb-2">3. Treat Wisely</h3>
-                        <p class="text-sm text-amber-700">Alteplase/tenecteplase within window; EVT for LVO; manage BP without over-lowering.</p>
-                    </div>
-                    <div class="card bg-gradient-to-r from-purple-50 to-violet-50 border-l-4 border-purple-400">
-                        <h3 class="font-bold text-purple-800 mb-2">4. Prevent Next</h3>
-                        <p class="text-sm text-purple-700">Antiplatelet/anticoag timing; risk-factor control; rehab.</p>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" data-on-click="showSlide(22)">Take Quiz <i
-                            class="fas fa-check"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 22: MCQ 1 -->
-    <div class="slide" id="slide22">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-question-circle"></i> Clinical Scenario</h1>
-                <p>Question 1 of 5</p>
-            </div>
-            <div class="content">
-                <div class="card mb-6 border-l-4 border-blue-500">
-                    <h3 class="font-bold text-lg mb-2"><i class="fas fa-user-clock mr-2"></i> Case</h3>
-                    <p class="text-gray-700">A patient presents within 2 hours of Last Known Well (LKW). Non-contrast CT
-                        shows no hemorrhage. What is the immediate first step for reperfusion if no contraindications
-                        exist?</p>
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 1)">
-                    <span class="font-bold mr-3">A.</span> Start IV alteplase/tenecteplase
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 1)">
-                    <span class="font-bold mr-3">B.</span> Wait for MRI confirmation
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 1)">
-                    <span class="font-bold mr-3">C.</span> Give Heparin bolus
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 1)">
-                    <span class="font-bold mr-3">D.</span> Start Dual Antiplatelet Therapy
-                </div>
-
-                <div id="quizExplanation1" class="quiz-explanation" style="display: none;">
-                    <h4 class="font-bold text-green-700 mb-2"><i class="fas fa-check-circle"></i> Correct!</h4>
-                    <p><strong>IV Thrombolysis</strong> is the standard of care for eligible ischemic stroke patients
-                        within 4.5 hours of onset. Delaying for MRI or giving heparin/antiplatelets first is incorrect
-                        and may cause harm or delay.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" id="nextBtn1" data-on-click="nextSlide()" style="display: none;">Next
-                        Question <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 23: MCQ 2 -->
-    <div class="slide" id="slide23">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-question-circle"></i> Blood Pressure</h1>
-                <p>Question 2 of 5</p>
-            </div>
-            <div class="content">
-                <div class="card mb-6 border-l-4 border-red-500">
-                    <h3 class="font-bold text-lg mb-2"><i class="fas fa-tachometer-alt mr-2"></i> Question</h3>
-                    <p class="text-gray-700">What is the absolute blood pressure target required BEFORE administering IV
-                        alteplase or tenecteplase?</p>
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 2)">
-                    <span class="font-bold mr-3">A.</span> &lt; 220/120 mmHg
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 2)">
-                    <span class="font-bold mr-3">B.</span> &lt; 200/110 mmHg
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 2)">
-                    <span class="font-bold mr-3">C.</span> &lt; 185/110 mmHg
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 2)">
-                    <span class="font-bold mr-3">D.</span> &lt; 160/90 mmHg
-                </div>
-
-                <div id="quizExplanation2" class="quiz-explanation" style="display: none;">
-                    <h4 class="font-bold text-green-700 mb-2"><i class="fas fa-check-circle"></i> Correct!</h4>
-                    <p>BP must be <strong>&lt; 185/110 mmHg</strong> before starting the bolus to reduce the risk of
-                        hemorrhagic transformation. After treatment, it should be maintained &lt; 180/105 mmHg for 24
-                        hours.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" id="nextBtn2" data-on-click="nextSlide()" style="display: none;">Next
-                        Question <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 24: MCQ 3 -->
-    <div class="slide" id="slide24">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-question-circle"></i> Diagnosis</h1>
-                <p>Question 3 of 5</p>
-            </div>
-            <div class="content">
-                <div class="card mb-6 border-l-4 border-purple-500">
-                    <h3 class="font-bold text-lg mb-2"><i class="fas fa-x-ray mr-2"></i> Question</h3>
-                    <p class="text-gray-700">Which imaging modality is the most critical FIRST step to rule out the main
-                        contraindication to thrombolysis?</p>
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 3)">
-                    <span class="font-bold mr-3">A.</span> Non-Con Head CT
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 3)">
-                    <span class="font-bold mr-3">B.</span> CT Perfusion
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 3)">
-                    <span class="font-bold mr-3">C.</span> MRI with Contrast
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 3)">
-                    <span class="font-bold mr-3">D.</span> Carotid Doppler Ultrasound
-                </div>
-
-                <div id="quizExplanation3" class="quiz-explanation" style="display: none;">
-                    <h4 class="font-bold text-green-700 mb-2"><i class="fas fa-check-circle"></i> Correct!</h4>
-                    <p><strong>Non-Contrast CT</strong> is fast and effective at ruling out intracranial hemorrhage
-                        (ICH), which is the absolute contraindication to thrombolytics. Other modalities take longer or
-                        are for specific indications.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" id="nextBtn3" data-on-click="nextSlide()" style="display: none;">Next
-                        Question <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 25: MCQ 4 -->
-    <div class="slide" id="slide25">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-question-circle"></i> Advanced Management</h1>
-                <p>Question 4 of 5</p>
-            </div>
-            <div class="content">
-                <div class="card mb-6 border-l-4 border-indigo-500">
-                    <h3 class="font-bold text-lg mb-2"><i class="fas fa-brain mr-2"></i> Question</h3>
-                    <p class="text-gray-700">Which patient is a strong candidate for Endovascular Thrombectomy (EVT)?
-                    </p>
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 4)">
-                    <span class="font-bold mr-3">A.</span> Small lacunar infarct on MRI
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 4)">
-                    <span class="font-bold mr-3">B.</span> Large Vessel Occlusion (LVO) + disabling deficit
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 4)">
-                    <span class="font-bold mr-3">C.</span> Intracerebral Hemorrhage
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 4)">
-                    <span class="font-bold mr-3">D.</span> Chronic subdural hematoma
-                </div>
-
-                <div id="quizExplanation4" class="quiz-explanation" style="display: none;">
-                    <h4 class="font-bold text-green-700 mb-2"><i class="fas fa-check-circle"></i> Correct!</h4>
-                    <p><strong>LVO with disabling deficit</strong> is the classic indication for EVT. It mechanically
-                        removes the clot from large vessels (ICA, M1) to restore flow.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" id="nextBtn4" data-on-click="nextSlide()" style="display: none;">Next
-                        Question <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 26: MCQ 5 -->
-    <div class="slide" id="slide26">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-question-circle"></i> Post-Care</h1>
-                <p>Question 5 of 5</p>
-            </div>
-            <div class="content">
-                <div class="card mb-6 border-l-4 border-green-500">
-                    <h3 class="font-bold text-lg mb-2"><i class="fas fa-pills mr-2"></i> Question</h3>
-                    <p class="text-gray-700">When should antiplatelet or anticoagulant therapy be started after
-                        administering IV thrombolysis?</p>
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 5)">
-                    <span class="font-bold mr-3">A.</span> Immediately after the infusion finishes
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 5)">
-                    <span class="font-bold mr-3">B.</span> At 6 hours post-infusion
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 5)">
-                    <span class="font-bold mr-3">C.</span> After 24 hours AND a follow-up CT showing no bleed
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 5)">
-                    <span class="font-bold mr-3">D.</span> Never start antiplatelets
-                </div>
-
-                <div id="quizExplanation5" class="quiz-explanation" style="display: none;">
-                    <h4 class="font-bold text-green-700 mb-2"><i class="fas fa-check-circle"></i> Correct!</h4>
-                    <p>You must wait <strong>at least 24 hours</strong> and confirm absence of intracranial hemorrhage
-                        on follow-up imaging before starting aspirin, clopidogrel, or anticoagulants.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn btn-primary" id="nextBtn5" data-on-click="showSlide(27)"
-                        style="display: none;">Complete
-                        Course <i class="fas fa-trophy"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 27: References & Completion -->
-    <!-- Slide 27: Completion -->
-    <div class="slide" id="slide27">
-        <div class="container">
-            <div class="header">
-                <h1>Course Completed!</h1>
-                <p>Stroke Management - References & Final Assessment</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Key Guidelines and Studies</h2>
-                <div class="grid grid-cols-2 gap-6 mb-8">
-                    <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-blue-800">Stroke Guidelines</h4>
-                        <ul class="space-y-1 text-sm">
-                            <li>• AHA/ASA Acute Ischemic Stroke Guideline (2026)</li>
-                            <li>• ACEP Thrombolytics for Acute Ischemic Stroke Policy (2024)</li>
-                            <li>• AHA/ASA Spontaneous ICH Guideline (2022)</li>
-                        </ul>
-                    </div>
-                    <div class="bg-green-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-green-800">Critical Protocols</h4>
-                        <ul class="space-y-1 text-sm">
-                            <li>• BE-FAST Rapid Assessment</li>
-                            <li>• Alteplase/Tenecteplase Window (&lt;4.5h)</li>
-                            <li>• EVT pathways, including select 24h and basilar cases</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="icon-container mb-8">
-                    <div class="icon-card">
-                        <i class="fas fa-book-medical text-blue-500"></i>
-                        <h3 class="font-bold text-xl mb-2">AHA/ASA 2026 AIS Guideline</h3>
-                        <p>Early management, reperfusion, BP, and EVT updates</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-stethoscope text-green-500"></i>
-                        <h3 class="font-bold text-xl mb-2">ACEP 2024 Policy</h3>
-                        <p>ED thrombolysis decisions and bridge-to-thrombectomy care</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-brain text-purple-500"></i>
-                        <h3 class="font-bold text-xl mb-2">AHA/ASA 2022 ICH Guideline</h3>
-                        <p>Hemorrhage BP targets, reversal, and early supportive care</p>
-                    </div>
-                </div>
-
-                <div class="text-center">
-                    <div class="bg-green-50 p-8 rounded-lg mb-6">
-                        <i class="fas fa-trophy text-6xl text-green-600 mb-4"></i>
-                        <h2 class="text-2xl font-bold text-green-800 mb-2">Congratulations!</h2>
-                        <p class="text-lg text-green-700">You have successfully completed the Acute Stroke Management
-                            course.</p>
-                    </div>
-                    <button class="btn js-complete-btn" data-on-click="handleCourseCompletion()">Complete Course</button>
-                </div>
-                <div class="text-center mt-8 text-sm text-gray-500">
-                        <p>This course is based on current evidence-based stroke guidelines and emergency medicine best practices current as of 2026.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="showSlide(1)">Restart Course <i class="fas fa-redo"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Fixed Buttons -->
-
-    <script nonce="<?php echo $cspNonce; ?>">
-        const COURSE_YEAR = '<?php echo date("Y"); ?>';
-        const CURRENT_COURSE_ID = <?php echo $courseId; ?>;
-        // Instant theme application
-        (function () {
-            const savedTheme = localStorage.getItem('theme');
-            if (savedTheme === 'dark') {
-                document.documentElement.classList.add('dark-mode');
-            }
-        })();
-        const CSRF_TOKEN = '<?php echo $_SESSION['csrf_token'] ?? ''; ?>';
-
-        let currentSlide = 1;
-        const totalSlides = 27;
-
-        function selectQuizAnswer(element, selectedIndex, questionNumber) {
-            const options = element.parentNode.querySelectorAll('.quiz-option');
-            const correctAnswers = [0, 2, 0, 1, 2]; // Correct answers (0-indexed): A, C, A, B, C
-            const correctIndex = correctAnswers[questionNumber - 1];
-            const explanationDiv = document.getElementById(`quizExplanation${questionNumber}`);
-            const nextBtn = document.getElementById(`nextBtn${questionNumber}`);
-            const isCorrect = selectedIndex === correctIndex;
-
-            // Disable all options
-            options.forEach(opt => {
-                opt.classList.add('disabled');
-                opt.onclick = null;
+            choices.forEach((choice) => {
+                choice.addEventListener('click', () => show(choice.getAttribute(choiceAttr)));
             });
 
-            // Mark selected answer
-            element.classList.add('selected');
-
-            // Create feedback message
-            let feedbackHtml = '';
-            if (isCorrect) {
-                element.classList.add('correct');
-                feedbackHtml = '<div class="mb-4 p-4 rounded-lg bg-green-100 border-l-4 border-green-500"><h4 class="font-bold text-green-700 flex items-center gap-2"><i class="fas fa-check-circle"></i> Correct!</h4><p class="text-green-600 mt-1">Well done! You selected the right answer.</p></div>';
-            } else {
-                element.classList.add('incorrect');
-                options[correctIndex].classList.add('correct');
-                feedbackHtml = '<div class="mb-4 p-4 rounded-lg bg-red-100 border-l-4 border-red-500"><h4 class="font-bold text-red-700 flex items-center gap-2"><i class="fas fa-times-circle"></i> Incorrect</h4><p class="text-red-600 mt-1">The correct answer is highlighted in green.</p></div>';
-            }
-
-            // Insert feedback before explanation and show both
-            if (explanationDiv) {
-                const originalContent = explanationDiv.innerHTML;
-                if (!explanationDiv.dataset.originalContent) {
-                    explanationDiv.dataset.originalContent = originalContent;
-                }
-                explanationDiv.innerHTML = feedbackHtml + explanationDiv.dataset.originalContent;
-                explanationDiv.style.display = 'block';
-            }
-
-            // Show next button
-            if (nextBtn) {
-                nextBtn.style.display = 'inline-flex';
-            }
-        }
-
-        function closeAuthorBox() {
-            document.getElementById('author-box').style.display = 'none';
-        }
-
-        function showCopyrightInfo() {
-            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
-        }
-
-        function handleCourseCompletion() {
-            // Get course ID from PHP variable
-            let courseId = <?php echo (int) ($course_id ?? 0); ?>;
-            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
-                '<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES); ?>';
-
-            // Validate course ID
-            if (!courseId) {
-                alert('Course ID not found. Please refresh the page and try again.');
-                return;
-            }
-
-            // Validate CSRF token
-            if (!csrfToken) {
-                alert('Security token not found. Please refresh the page and try again.');
-                return;
-            }
-
-            // Use the standardized completion function from script.js
-            window.markCourseAsCompleted(courseId, csrfToken);
-        }
-
-        function showSuccessMessage(message) {
-            alert("🎉 " + message + " \n\nYou can now view your progress in the dashboard!");
-            setTimeout(() => {
-                window.location.href = "../../student/courses.php";
-            }, 2000);
-        }
-
-        function updateProgress() {
-            const progressFill = document.querySelector('.progress-fill');
-            const percentage = ((currentSlide - 1) / (totalSlides - 1)) * 100;
-            progressFill.style.width = `${percentage}%`;
-        }
-
-        function showSlide(slideNumber) {
-            document.querySelectorAll('.slide').forEach(slide => slide.classList.remove('active'));
-            const newSlide = document.getElementById(`slide${slideNumber}`);
-            if (newSlide) {
-                newSlide.classList.add('active');
-                currentSlide = slideNumber;
-                updateProgress();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-        }
-
-        function nextSlide() {
-            try {
-                if (currentSlide < totalSlides) {
-                    showSlide(currentSlide + 1);
-                }
-            } catch (error) {
-                console.error('Error in nextSlide:', error);
-                alert('Navigation error. Please refresh the page.');
-            }
-        }
-
-        function prevSlide() { if (currentSlide > 1) showSlide(currentSlide - 1); }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            showSlide(1);
+            const initialChoice = choices.find((choice) => choice.classList.contains('is-active')) || choices[0];
+            show(initialChoice.getAttribute(choiceAttr));
         });
+    };
 
-        document.addEventListener('keydown', function (e) {
-            // Don't interfere with input fields or textareas
-            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) {
-                return;
-            }
+    const initStrokeInteractions = () => {
+        initChoiceBlock('[data-st-recognition-root]', 'data-st-recognition', 'data-st-recognition-detail');
+        initChoiceBlock('[data-st-type-root]', 'data-st-type', 'data-st-type-detail');
+        initChoiceBlock('[data-st-evt-root]', 'data-st-evt', 'data-st-evt-detail');
+    };
 
-            // Arrow keys for navigation
-            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-                e.preventDefault();
-                nextSlide();
-                return;
-            }
-            if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-                e.preventDefault();
-                prevSlide();
-                return;
-            }
-            if (e.key === 'Home') {
-                e.preventDefault();
-                showSlide(1);
-                return;
-            }
-            if (e.key === 'End') {
-                e.preventDefault();
-                showSlide(totalSlides);
-                return;
-            }
-        });
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initStrokeInteractions, { once: true });
+    } else {
+        initStrokeInteractions();
+    }
+})();
+JS,
+    'summary' => [
+        'core_points' => [
+            'Time is brain: know LKW, activate fast, and image early',
+            'Non-contrast CT is the first imaging step because it excludes hemorrhage',
+            'IV thrombolysis and thrombectomy depend on correct selection, pressure targets, and speed',
+            'Stroke care continues beyond reperfusion with swallow safety, complication monitoring, and prevention',
+        ],
+        'pearl_points' => [
+            'Check glucose in every suspected stroke before pushing the pathway forward',
+            'Do not over-lower blood pressure without knowing the stroke treatment path',
+            'Antithrombotic timing after thrombolysis is a safety issue, not an afterthought',
+            'A safe stroke discharge is a prevention plan, not just a stable set of vitals',
+        ],
+        'callout_html' => 'Use the five-question quiz to lock in the imaging-first logic, reperfusion thresholds, and post-thrombolysis safety rules.',
+    ],
+    'quiz' => $quizData,
+    'references' => [
+        [
+            'title' => 'Clinical Guidelines',
+            'icon' => 'fas fa-file-medical',
+            'tone' => 'primary',
+            'items' => [
+                '2026 AHA/ASA Guideline for the Early Management of Acute Ischemic Stroke',
+                '2024 ACEP Clinical Policy on Thrombolytics for Acute Ischemic Stroke',
+                '2022 AHA/ASA Guideline for the Management of Spontaneous Intracerebral Hemorrhage',
+            ],
+        ],
+        [
+            'title' => 'Practice Resources',
+            'icon' => 'fas fa-stethoscope',
+            'tone' => 'success',
+            'items' => [
+                'NIH Stroke Scale and LVO recognition tools',
+                'Stroke imaging and transfer system workflows',
+                'Secondary prevention and rhythm-monitoring pathways for cryptogenic stroke',
+            ],
+        ],
+    ],
+    'completion_cards' => [
+        [
+            'icon' => 'fas fa-brain',
+            'title' => 'Knowledge Acquired',
+            'text' => 'You reinforced rapid stroke recognition, imaging logic, and reperfusion thresholds.',
+        ],
+        [
+            'icon' => 'fas fa-user-md',
+            'title' => 'Clinical Skills',
+            'text' => 'You improved your stroke-alert workflow, BP strategy, and post-thrombolysis safety decisions.',
+        ],
+        [
+            'icon' => 'fas fa-award',
+            'title' => 'Operational Readiness',
+            'text' => 'You now have a cleaner ED framework for acute stroke from arrival through prevention planning.',
+        ],
+    ],
+    'completion_message' => 'You have successfully completed the Acute Stroke Management course.',
+];
 
-
-    </script>
-</body>
-
-</html>
+require_once __DIR__ . '/../../includes/course_shell_renderer.php';

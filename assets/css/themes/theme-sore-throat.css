@@ -1,0 +1,31 @@
+/**
+ * Course Theme: Sore Throat
+ * Palette: indigo, teal, and ember for airway vigilance and infection triage
+ */
+
+:root {
+    --primary: #4338ca;
+    --primary-dark: #312e81;
+    --primary-light: #a5b4fc;
+    --primary-glow: rgba(67, 56, 202, 0.34);
+
+    --secondary: #0f766e;
+    --secondary-dark: #134e4a;
+    --secondary-light: #5eead4;
+
+    --accent: #d97706;
+    --accent-dark: #92400e;
+    --accent-light: #fcd34d;
+
+    --gradient-primary: linear-gradient(135deg, #4338ca 0%, #0f766e 50%, #d97706 100%);
+    --gradient-secondary: linear-gradient(135deg, #111827 0%, #312e81 42%, #134e4a 100%);
+    --gradient-card: linear-gradient(135deg, rgba(255, 255, 255, 0.97) 0%, rgba(238, 242, 255, 0.97) 45%, rgba(240, 253, 250, 0.97) 100%);
+
+    --bg-page: linear-gradient(135deg, #eef2ff 0%, #ecfeff 50%, #fff7ed 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-page: linear-gradient(135deg, #111827 0%, #312e81 42%, #134e4a 100%);
+    }
+}

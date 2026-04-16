@@ -27,6 +27,52 @@ $plans = [];
 $pendingTransfer = null;
 $pendingPlanName = null;
 
+if (!function_exists('sanitizeSubscriptionRedirectTarget')) {
+    function sanitizeSubscriptionRedirectTarget($redirectUrl)
+    {
+        if (!is_string($redirectUrl)) {
+            return null;
+        }
+
+        $redirectUrl = trim($redirectUrl);
+        if ($redirectUrl === '' || strlen($redirectUrl) > 2048) {
+            return null;
+        }
+
+        if (preg_match('/[\x00-\x1F\x7F]/', $redirectUrl)) {
+            return null;
+        }
+
+        if ($redirectUrl[0] !== '/') {
+            return null;
+        }
+
+        if (strpos($redirectUrl, '\\') !== false || strpos($redirectUrl, '//') === 0 || preg_match('/^[a-z][a-z0-9+.-]*:/i', $redirectUrl)) {
+            return null;
+        }
+
+        return $redirectUrl;
+    }
+}
+
+if (!function_exists('resolvePostSubscriptionRedirectTarget')) {
+    function resolvePostSubscriptionRedirectTarget($defaultRole = 'student')
+    {
+        $candidate = $_SESSION['redirect_after_activation'] ?? null;
+        $sanitized = sanitizeSubscriptionRedirectTarget($candidate);
+        if ($sanitized === null) {
+            return null;
+        }
+
+        $subscriptionPath = buildAppPath('student/subscription.php');
+        if ($subscriptionPath !== '' && strpos($sanitized, $subscriptionPath) === 0) {
+            return getRoleDashboardPath($defaultRole);
+        }
+
+        return $sanitized;
+    }
+}
+
 // Handle form submissions
 if ($systemEnabled) {
     $db = getDB();
@@ -98,6 +144,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $planPrice = (float) ($plan['price'] ?? 0);
                     if ($planPrice <= 0) {
                         assignUserSubscription($user['id'], $planId, 'free_plan');
+                        $redirectTarget = resolvePostSubscriptionRedirectTarget($user['role'] ?? 'student');
+                        unset($_SESSION['redirect_after_activation']);
+
+                        if ($redirectTarget !== null) {
+                            header('Location: ' . $redirectTarget);
+                            exit;
+                        }
+
                         $message = 'Subscription activated successfully! You now have access to premium courses.';
                         break;
                     }

@@ -1,6 +1,7 @@
 <?php
 // Protect this course content
-require_once '../../includes/course_auth.php';
+require_once __DIR__ . '/../../includes/course_auth.php';
+require_once __DIR__ . '/../../includes/course_bookmarks.php';
 
 // Set the content type to HTML
 header('Content-Type: text/html; charset=utf-8');
@@ -24,6 +25,28 @@ $courseSubtitle = 'Principles & Clinical Applications';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
 $courseYear = '2026';
+$totalSlides = 29;
+$estimatedMinutes = 24;
+$backToCoursesUrl = rtrim(getBasePath(), '/') . '/student/courses.php';
+$bookmarkConfig = [
+    'enabled' => false,
+    'toggleUrl' => '../../api/toggle_slide_bookmark.php',
+    'listUrl' => '../../api/list_slide_bookmarks.php',
+    'initialSlideIds' => [],
+];
+
+try {
+    $currentUser = class_exists('SessionManager') ? SessionManager::getCurrentUser() : null;
+    if ($currentUser && strtolower((string) ($currentUser['role'] ?? '')) === 'student') {
+        $db = function_exists('getDB') ? getDB() : null;
+        if ($db instanceof PDO && courseBookmarksTableExists($db) && $courseId > 0) {
+            $bookmarkConfig['enabled'] = true;
+            $bookmarkConfig['initialSlideIds'] = getCourseBookmarkIdsForCourse($db, (int) $currentUser['id'], $courseId);
+        }
+    }
+} catch (Exception $e) {
+    error_log('MV bookmark init failed: ' . $e->getMessage());
+}
 ?><!DOCTYPE html>
 <html lang="en">
 
@@ -32,6 +55,11 @@ $courseYear = '2026';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token"
         content="<?php echo isset($_SESSION['csrf_token']) ? htmlspecialchars($_SESSION['csrf_token']) : ''; ?>">
+    <meta name="course-id" content="<?php echo (int) $courseId; ?>">
+    <meta name="course-author" content="<?php echo htmlspecialchars($authorName, ENT_QUOTES); ?>">
+    <meta name="course-year" content="<?php echo htmlspecialchars($courseYear, ENT_QUOTES); ?>">
+    <meta name="course-estimated-minutes" content="<?php echo (int) $estimatedMinutes; ?>">
+    <meta name="course-total-slides" content="<?php echo (int) $totalSlides; ?>">
     <title><?php echo htmlspecialchars($courseTitle); ?></title>
 
     <!-- Font Awesome 6 -->
@@ -41,7 +69,16 @@ $courseYear = '2026';
         rel="stylesheet">
     <!-- Tailwind CSS -->
     <link rel="stylesheet" href="../../css/tailwind.min.css">
+    <link rel="stylesheet" href="../../assets/css/course-variables.css">
+    <link rel="stylesheet" href="../../assets/css/course-shell-ui.css?v=5">
+    <script nonce="<?php echo $cspNonce; ?>">
+        window.DISABLE_FLOATING_BUTTONS = true;
+        window.COURSE_ID = <?php echo (int) $courseId; ?>;
+        window.EDU_SHELL_COURSE = true;
+        window.EDU_SHELL_BOOKMARKS = <?php echo json_encode($bookmarkConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES); ?>;
+    </script>
     <script nonce="<?php echo $cspNonce; ?>" src="../../assets/script.js?v=2.4"></script>
+    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/js/course_shell.js?v=5"></script>
 
     <style>
         /* =====================================================
@@ -50,13 +87,13 @@ $courseYear = '2026';
         
         :root {
             /* Light Mode (Default) */
-            --primary: #2563eb;
-            --primary-dark: #1e40af;
-            --primary-light: #3b82f6;
-            --primary-glow: rgba(37, 99, 235, 0.5);
-            --secondary: #06b6d4;
-            --secondary-dark: #0891b2;
-            --accent: #8b5cf6;
+            --primary: #0f766e;
+            --primary-dark: #115e59;
+            --primary-light: #14b8a6;
+            --primary-glow: rgba(20, 184, 166, 0.38);
+            --secondary: #2563eb;
+            --secondary-dark: #1d4ed8;
+            --accent: #f97316;
             --success: #10b981;
             --success-dark: #059669;
             --warning: #f59e0b;
@@ -76,19 +113,19 @@ $courseYear = '2026';
             --card-border: var(--gray-200);
             --text-main: var(--dark);
             --text-muted: var(--gray-600);
-            --slide-bg: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #f0fdf4 100%);
-            --course-id: <?php echo (int) ($course_id ?? 0); ?>;
+            --slide-bg: linear-gradient(135deg, #eff6ff 0%, #ecfeff 50%, #fff7ed 100%);
+            --course-id: <?php echo (int) $courseId; ?>;
         }
 
         /* Dark Mode Overrides */
         .dark-mode {
-            --primary: #60a5fa;
-            --primary-dark: #93c5fd;
-            --primary-light: #2563eb;
-            --primary-glow: rgba(96, 165, 250, 0.4);
-            --secondary: #22d3ee;
-            --secondary-dark: #67e8f9;
-            --accent: #a78bfa;
+            --primary: #2dd4bf;
+            --primary-dark: #99f6e4;
+            --primary-light: #0f766e;
+            --primary-glow: rgba(45, 212, 191, 0.32);
+            --secondary: #60a5fa;
+            --secondary-dark: #93c5fd;
+            --accent: #fb923c;
             --success: #34d399;
             --success-dark: #6ee7b7;
             --warning: #fbbf24;
@@ -108,8 +145,8 @@ $courseYear = '2026';
             --card-border: #334155;
             --text-main: #f1f5f9;
             --text-muted: #cbd5e1;
-            --slide-bg: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            --course-id: <?php echo (int) ($course_id ?? 0); ?>;
+            --slide-bg: linear-gradient(135deg, #0f172a 0%, #111827 46%, #0f2d3a 100%);
+            --course-id: <?php echo (int) $courseId; ?>;
         }
         
         /* Dark Mode Specific Styles */
@@ -120,7 +157,7 @@ $courseYear = '2026';
         }
 
         .dark-mode .header {
-            background: linear-gradient(135deg, #1e3a8a 0%, #0e7490 50%, #5b21b6 100%);
+            background: linear-gradient(135deg, #0f172a 0%, #115e59 52%, #1d4ed8 100%);
         }
 
         .dark-mode .section-title {
@@ -175,6 +212,30 @@ $courseYear = '2026';
         .dark-mode .quiz-explanation {
             background: rgba(30, 58, 138, 0.2);
             color: var(--text-main);
+        }
+
+        body[data-course-shell] {
+            background:
+                radial-gradient(circle at top left, rgba(20, 184, 166, 0.14), transparent 30%),
+                radial-gradient(circle at top right, rgba(37, 99, 235, 0.12), transparent 28%),
+                var(--slide-bg);
+        }
+
+        body[data-course-shell].dark-mode {
+            background:
+                radial-gradient(circle at top left, rgba(45, 212, 191, 0.12), transparent 32%),
+                radial-gradient(circle at top right, rgba(96, 165, 250, 0.12), transparent 30%),
+                var(--slide-bg);
+        }
+
+        body[data-course-shell] .course-shell-drawer__title,
+        body[data-course-shell] .course-shell-topbar__title {
+            color: var(--primary-dark);
+        }
+
+        body[data-course-shell] .course-shell-chip i,
+        body[data-course-shell] .course-shell-drawer__item-kind {
+            color: var(--secondary);
         }
 
 
@@ -1036,7 +1097,7 @@ $courseYear = '2026';
     <script nonce="<?php echo $cspNonce; ?>" src="../../assets/course_event_runtime.js?v=2" defer></script>
 </head>
 
-<body data-on-contextmenu="return false;">
+<body data-on-contextmenu="return false;" data-course-shell="1">
     <script nonce="<?php echo $cspNonce; ?>">
         const CURRENT_COURSE_ID = <?php echo $courseId; ?>;
         // Instant theme application
@@ -1046,11 +1107,15 @@ $courseYear = '2026';
                 document.documentElement.classList.add('dark-mode');
             }
         })();
-        let totalSlides = 29; // Will be updated when DOM loads
+        let totalSlides = <?php echo (int) $totalSlides; ?>;
         let slides; // Will be populated when DOM loads
 
         // Keyboard Navigation
         document.addEventListener('keydown', function (e) {
+            if (window.EDU_SHELL_COURSE) {
+                return;
+            }
+
             if (['INPUT', 'TEXTAREA'].includes(e.target.tagName) || e.target.isContentEditable) return;
 
             switch (e.key) {
@@ -1097,6 +1162,9 @@ $courseYear = '2026';
         // Disable right-click context menu
         document.addEventListener('contextmenu', function (e) {
             e.preventDefault();
+            if (window.EDU_SHELL_COURSE) {
+                return;
+            }
             alert('Right-click context menu is disabled.');
         });
 
@@ -1120,10 +1188,88 @@ $courseYear = '2026';
         }
     </script>
 
-    <!-- Progress Bar -->
-    <div class="progress-bar">
-        <div class="progress-fill" id="progress-fill"></div>
-    </div>
+    <div class="course-shell-app" data-course-shell-app data-total-slides="<?php echo (int) $totalSlides; ?>">
+        <aside class="course-shell-drawer" id="course-shell-drawer" aria-label="Course map" aria-hidden="true">
+            <div class="course-shell-drawer__header">
+                <p class="course-shell-drawer__eyebrow">Course Map</p>
+                <h2 class="course-shell-drawer__title"><?php echo htmlspecialchars($courseTitle); ?></h2>
+                <p class="course-shell-drawer__subtitle"><?php echo htmlspecialchars($courseSubtitle); ?></p>
+                <div class="course-shell-drawer__meta">
+                    <span class="course-shell-chip" data-shell-meta="time">
+                        <i class="far fa-clock"></i>
+                        <span>Estimated <?php echo (int) $estimatedMinutes; ?> min</span>
+                    </span>
+                    <span class="course-shell-chip course-shell-chip--accent" data-shell-meta="progress">
+                        <i class="fas fa-route"></i>
+                        <span><?php echo (int) $totalSlides; ?> stops</span>
+                    </span>
+                </div>
+            </div>
+            <nav class="course-shell-drawer__nav" id="course-shell-drawer-nav" aria-label="Course sections"></nav>
+        </aside>
+
+        <button type="button" class="course-shell-backdrop" id="course-shell-backdrop" aria-hidden="true" hidden tabindex="-1"></button>
+
+        <div class="course-shell-main">
+            <header class="course-shell-topbar" id="course-shell-topbar">
+                <div class="course-shell-topbar__cluster">
+                    <button
+                        type="button"
+                        class="course-shell-icon-btn"
+                        id="course-shell-drawer-toggle"
+                        aria-label="Open course map"
+                        aria-controls="course-shell-drawer"
+                        aria-expanded="false"
+                    >
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <a href="<?php echo htmlspecialchars($backToCoursesUrl, ENT_QUOTES); ?>" class="course-shell-back-link">
+                        <i class="fas fa-arrow-left"></i>
+                        <span>Back to Courses</span>
+                    </a>
+                </div>
+
+                <div class="course-shell-topbar__center">
+                    <p class="course-shell-topbar__eyebrow">Edu EM Learning</p>
+                    <h1 class="course-shell-topbar__title"><?php echo htmlspecialchars($courseTitle); ?></h1>
+                    <p class="course-shell-topbar__section" id="course-shell-current-label" aria-live="polite" aria-atomic="true">Start Here</p>
+                </div>
+
+                <div class="course-shell-topbar__cluster course-shell-topbar__cluster--meta">
+                    <span class="course-shell-chip" data-shell-meta="time">
+                        <i class="far fa-clock"></i>
+                        <span id="course-shell-time-label">Estimated <?php echo (int) $estimatedMinutes; ?> min</span>
+                    </span>
+                    <span class="course-shell-chip course-shell-chip--accent" data-shell-meta="progress">
+                        <i class="fas fa-signal"></i>
+                        <span id="course-shell-progress-label">1 / <?php echo (int) $totalSlides; ?></span>
+                    </span>
+                    <?php if ($bookmarkConfig['enabled']): ?>
+                        <button
+                            type="button"
+                            class="course-shell-bookmark-btn"
+                            id="course-shell-bookmark-toggle"
+                            aria-pressed="false"
+                            aria-label="Save current slide"
+                        >
+                            <i class="far fa-bookmark"></i>
+                            <span>Save Slide</span>
+                        </button>
+                    <?php endif; ?>
+                    <button type="button" class="course-shell-focus-btn" id="course-shell-focus-toggle" aria-pressed="false">
+                        <i class="fas fa-expand"></i>
+                        <span>Focus</span>
+                    </button>
+                </div>
+            </header>
+
+            <p class="course-shell-sr-only" id="course-shell-announcer" aria-live="polite" aria-atomic="true"></p>
+
+            <main class="course-shell-stage" id="course-shell-stage">
+                <!-- Progress Bar -->
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
 
     <!-- =====================================================
          SLIDE 1: HERO / INTRODUCTION
@@ -1148,8 +1294,8 @@ $courseYear = '2026';
                 <div class="grid-2 mt-6">
                     <div class="icon-card">
                         <i class="fas fa-lungs"></i>
-                        <h3>25 Learning Slides</h3>
-                        <p>Comprehensive coverage of ventilation principles</p>
+                        <h3><?php echo (int) ($totalSlides - 6); ?> Learning Slides</h3>
+                        <p>Bedside-focused coverage from setup to liberation</p>
                     </div>
                     <div class="icon-card">
                         <i class="fas fa-brain"></i>
@@ -2735,7 +2881,7 @@ $courseYear = '2026';
                         <p class="text-lg text-green-700">You have successfully completed the Mechanical Ventilation
                             course.</p>
                     </div>
-                    <button class="btn" data-on-click="handleCourseCompletion()">Complete Course</button>
+                    <button class="btn js-complete-btn" data-on-click="handleCourseCompletion()">Complete Course</button>
                 </div>
                 <div class="text-center mt-8 text-sm text-gray-500">
                     <p>This course is based on current evidence-based guidance for mechanical ventilation, ARDS management, and critical care best practices.</p>
@@ -2749,12 +2895,103 @@ $courseYear = '2026';
         </div>
     </div>
 
-    <!-- Author Box -->
+            </main>
+        </div>
+    </div>
 
     <!-- =====================================================
          NAVIGATION & QUIZ JAVASCRIPT
          ===================================================== -->
     <script nonce="<?php echo $cspNonce; ?>">
+        const mvSlideRegistry = [
+            { number: 1, id: 'intro', kind: 'intro', label: 'Start Here' },
+            { number: 2, id: 'objectives', kind: 'content', label: 'Objectives' },
+            { number: 3, id: 'basic-physiology', kind: 'content', label: 'Physiology' },
+            { number: 4, id: 'indications', kind: 'content', label: 'Indications' },
+            { number: 5, id: 'ventilator-modes', kind: 'content', label: 'Modes' },
+            { number: 6, id: 'initial-settings', kind: 'content', label: 'Initial Settings' },
+            { number: 7, id: 'monitoring', kind: 'content', label: 'Monitoring' },
+            { number: 8, id: 'abgs', kind: 'content', label: 'ABGs' },
+            { number: 9, id: 'complications', kind: 'content', label: 'Complications' },
+            { number: 10, id: 'sedation-analgesia', kind: 'content', label: 'Sedation' },
+            { number: 11, id: 'weaning', kind: 'content', label: 'Weaning' },
+            { number: 12, id: 'non-invasive-ventilation', kind: 'content', label: 'NIV' },
+            { number: 13, id: 'ards-management', kind: 'content', label: 'ARDS' },
+            { number: 14, id: 'troubleshooting', kind: 'content', label: 'Troubleshooting' },
+            { number: 15, id: 'special-populations', kind: 'content', label: 'Special Populations' },
+            { number: 16, id: 'ventilator-graphics', kind: 'content', label: 'Waveforms' },
+            { number: 17, id: 'ethical-considerations', kind: 'content', label: 'Ethics' },
+            { number: 18, id: 'infection-control', kind: 'content', label: 'Infection Control' },
+            { number: 19, id: 'emerging-technologies', kind: 'content', label: 'Emerging Tech' },
+            { number: 20, id: 'dyssynchrony', kind: 'content', label: 'Dyssynchrony' },
+            { number: 21, id: 'rescue-oxygenation', kind: 'content', label: 'Rescue Oxygenation' },
+            { number: 22, id: 'extubation-failure', kind: 'content', label: 'Extubation Failure' },
+            { number: 23, id: 'summary', kind: 'summary', label: 'Summary' },
+            { number: 24, id: 'quiz-1', kind: 'quiz', label: 'Quiz 1' },
+            { number: 25, id: 'quiz-2', kind: 'quiz', label: 'Quiz 2' },
+            { number: 26, id: 'quiz-3', kind: 'quiz', label: 'Quiz 3' },
+            { number: 27, id: 'quiz-4', kind: 'quiz', label: 'Quiz 4' },
+            { number: 28, id: 'quiz-5', kind: 'quiz', label: 'Quiz 5' },
+            { number: 29, id: 'completion', kind: 'completion', label: 'Finish' }
+        ];
+
+        function buildMVShellChrome() {
+            const navContainer = document.getElementById('course-shell-drawer-nav');
+            if (!navContainer) {
+                return;
+            }
+
+            const kindLabels = {
+                intro: 'Start',
+                content: 'Module',
+                summary: 'Summary',
+                quiz: 'Quiz',
+                completion: 'Finish'
+            };
+
+            mvSlideRegistry.forEach((entry) => {
+                const slide = document.getElementById(`slide${entry.number}`);
+                if (slide) {
+                    slide.setAttribute('data-slide-id', entry.id);
+                    slide.setAttribute('data-slide-kind', entry.kind);
+                    slide.setAttribute('data-nav-label', entry.label);
+                    slide.setAttribute('data-slide-index', String(entry.number));
+                    slide.setAttribute('aria-hidden', slide.classList.contains('active') ? 'false' : 'true');
+                }
+
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'course-shell-drawer__item';
+                button.setAttribute('data-slide-target', String(entry.number));
+                button.setAttribute('data-shell-nav-item', entry.id);
+                button.innerHTML = `
+                    <span class="course-shell-drawer__item-index">${String(entry.number).padStart(2, '0')}</span>
+                    <span class="course-shell-drawer__item-copy">
+                        <span class="course-shell-drawer__item-kind">${kindLabels[entry.kind] || 'Module'}</span>
+                        <span class="course-shell-drawer__item-label">${entry.label}</span>
+                    </span>
+                `;
+                navContainer.appendChild(button);
+            });
+
+            const quizAnswerMap = { 1: 'B', 2: 'A', 3: 'C', 4: 'B', 5: 'B' };
+            Object.entries(quizAnswerMap).forEach(([qNum, answer]) => {
+                const optionsContainer = document.getElementById(`quiz${qNum}-options`);
+                if (!(optionsContainer instanceof HTMLElement)) {
+                    return;
+                }
+
+                optionsContainer.setAttribute('data-correct-answer', answer);
+                optionsContainer.querySelectorAll('.quiz-option[data-answer]').forEach((option) => {
+                    option.setAttribute('data-q', qNum);
+                    option.setAttribute('tabindex', '0');
+                    option.setAttribute('role', 'button');
+                });
+            });
+        }
+
+        buildMVShellChrome();
+
         // currentSlide is initialized here, accessing global slides and totalSlides defined in the head
         let currentSlide = 1;
 
@@ -2763,12 +3000,17 @@ $courseYear = '2026';
             { q: 2, answer: 'A' },
             { q: 3, answer: 'C' },
             { q: 4, answer: 'B' },
-            { q: 5, answer: 'A' }
+            { q: 5, answer: 'B' }
         ];
 
-        const quizAnswers = { 1: 'B', 2: 'A', 3: 'C', 4: 'B', 5: 'A' };
+        const quizAnswers = { 1: 'B', 2: 'A', 3: 'C', 4: 'B', 5: 'B' };
 
         function showSlide(n) {
+            if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_SHOW_SLIDE === 'function') {
+                window.__EDU_SHELL_SHOW_SLIDE(n);
+                return;
+            }
+
             // Initialize slides if not done yet
             if (!slides || slides.length === 0) {
                 slides = document.querySelectorAll('.slide');
@@ -2784,7 +3026,9 @@ $courseYear = '2026';
             if (n > totalSlides) n = totalSlides;
 
             slides.forEach((slide, i) => {
-                slide.classList.toggle('active', i === n - 1);
+                const isActive = i === n - 1;
+                slide.classList.toggle('active', isActive);
+                slide.setAttribute('aria-hidden', isActive ? 'false' : 'true');
             });
 
             currentSlide = n;
@@ -2793,10 +3037,18 @@ $courseYear = '2026';
         }
 
         function nextSlide() {
+            if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_NEXT_SLIDE === 'function') {
+                window.__EDU_SHELL_NEXT_SLIDE();
+                return;
+            }
             showSlide(currentSlide + 1);
         }
 
         function prevSlide() {
+            if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_PREV_SLIDE === 'function') {
+                window.__EDU_SHELL_PREV_SLIDE();
+                return;
+            }
             showSlide(currentSlide - 1);
         }
 
@@ -2858,11 +3110,15 @@ $courseYear = '2026';
 
         // Initialize on load
         document.addEventListener('DOMContentLoaded', () => {
-            // Update slides and count now that DOM is ready
-            slides = document.querySelectorAll('.slide');
-            totalSlides = slides.length;
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.classList.add('dark-mode');
+            }
 
-            showSlide(1);
+            if (!window.EDU_SHELL_COURSE) {
+                slides = document.querySelectorAll('.slide');
+                totalSlides = slides.length;
+                showSlide(1);
+            }
         });
     
 

@@ -1,5 +1,6 @@
 <?php
-require_once '../../includes/course_auth.php';
+require_once __DIR__ . '/../../includes/course_auth.php';
+require_once __DIR__ . '/../../includes/legacy_course_shell.php';
 
 header('Content-Type: text/html; charset=utf-8');
 header('X-Frame-Options: DENY');
@@ -211,6 +212,12 @@ $quizData = [
         'exp' => 'Author note: the final question should reinforce the highest-risk take-home point.',
     ],
 ];
+
+$totalSlides = 2 + count($contentSlides) + 1 + count($quizData) + 1;
+$estimatedMinutes = 20;
+$backToCoursesUrl = rtrim(getBasePath(), '/') . '/student/courses.php';
+$backLinkLabel = 'Back to Courses';
+$bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'StandardTemplate');
 ?><!DOCTYPE html>
 <html lang="en">
 <head>
@@ -221,14 +228,24 @@ $quizData = [
     <meta name="course-id" content="<?php echo (int) $courseId; ?>">
     <meta name="course-author" content="<?php echo htmlspecialchars($authorName, ENT_QUOTES, 'UTF-8'); ?>">
     <meta name="course-year" content="<?php echo htmlspecialchars($courseYear, ENT_QUOTES, 'UTF-8'); ?>">
+    <meta name="course-estimated-minutes" content="<?php echo (int) $estimatedMinutes; ?>">
+    <meta name="course-total-slides" content="<?php echo (int) $totalSlides; ?>">
     <title><?php echo htmlspecialchars($courseTitle); ?></title>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="../../css/tailwind.min.css">
+    <link rel="stylesheet" href="../../assets/css/course-shell-ui.css?v=5">
     <?php if (!$noJs): ?>
+        <script nonce="<?php echo $cspNonce; ?>">
+            window.DISABLE_FLOATING_BUTTONS = true;
+            window.COURSE_ID = <?php echo (int) $courseId; ?>;
+            window.EDU_SHELL_COURSE = true;
+            window.EDU_SHELL_BOOKMARKS = <?php echo json_encode($bookmarkConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES); ?>;
+        </script>
         <script nonce="<?php echo $cspNonce; ?>" src="../../assets/script.js?v=2.4"></script>
+        <script nonce="<?php echo $cspNonce; ?>" src="../../assets/js/course_shell.js?v=5"></script>
         <script nonce="<?php echo $cspNonce; ?>" src="./course.js?v=4"></script>
     <?php endif; ?>
 
@@ -242,11 +259,17 @@ $quizData = [
     <link rel="stylesheet" href="../../css/course_style.css">
     <script nonce="<?php echo $cspNonce; ?>" src="../../assets/course_event_runtime.js?v=2" defer></script>
 </head>
-<body>
+<body data-course-shell="1">
 
-    <div class="progress-bar">
-        <div class="progress-fill" id="progress-fill"></div>
-    </div>
+    <?php renderLegacyCourseShellStart(
+        $courseTitle,
+        $courseSubtitle,
+        $estimatedMinutes,
+        $totalSlides,
+        $backToCoursesUrl,
+        $bookmarkConfig,
+        $backLinkLabel
+    ); ?>
 
     <div class="slide active" id="slide1">
         <div class="container">
@@ -560,5 +583,6 @@ $quizData = [
         </div>
     </div>
 
+    <?php renderLegacyCourseShellEnd(); ?>
 </body>
 </html>

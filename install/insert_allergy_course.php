@@ -2,6 +2,9 @@
 // Insert "Allergy and Anaphylaxis" Course
 // Run this script from the command line or browser to add the course
 
+require_once __DIR__ . '/install_access.php';
+requireCliForInstallScript();
+
 // Check if running from CLI or web
 // Load environment and DB connection
 require_once __DIR__ . '/../config/env.php';

@@ -1,0 +1,31 @@
+/**
+ * Course Theme: Hemoptysis
+ * Palette: crimson, slate, and teal for airway and vascular urgency
+ */
+
+:root {
+    --primary: #b91c1c;
+    --primary-dark: #7f1d1d;
+    --primary-light: #fca5a5;
+    --primary-glow: rgba(185, 28, 28, 0.34);
+
+    --secondary: #0f766e;
+    --secondary-dark: #134e4a;
+    --secondary-light: #5eead4;
+
+    --accent: #334155;
+    --accent-dark: #0f172a;
+    --accent-light: #94a3b8;
+
+    --gradient-primary: linear-gradient(135deg, #b91c1c 0%, #0f766e 50%, #334155 100%);
+    --gradient-secondary: linear-gradient(135deg, #111827 0%, #7f1d1d 44%, #164e63 100%);
+    --gradient-card: linear-gradient(135deg, rgba(255, 255, 255, 0.97) 0%, rgba(254, 242, 242, 0.97) 45%, rgba(240, 253, 250, 0.97) 100%);
+
+    --bg-page: linear-gradient(135deg, #fef2f2 0%, #f8fafc 48%, #ecfeff 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-page: linear-gradient(135deg, #111827 0%, #7f1d1d 42%, #164e63 100%);
+    }
+}

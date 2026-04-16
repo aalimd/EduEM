@@ -1,3637 +1,871 @@
 <?php
-// Protect this course content
-require_once '../../includes/course_auth.php';
-
-// Set the content type to HTML
-header('Content-Type: text/html; charset=utf-8');
-
-// Add security headers
-header('X-Frame-Options: DENY');
-header('X-Content-Type-Options: nosniff');
-header('X-XSS-Protection: 1; mode=block');
-header('Referrer-Policy: no-referrer');
-
-$cspNonce = base64_encode(random_bytes(16));
-$cspHeader = "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; script-src 'self' 'nonce-{$cspNonce}'; object-src 'none'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self'";
-header('Content-Security-Policy: ' . $cspHeader);
-
-
-// =====================================================
-// COURSE CONFIGURATION - CUSTOMIZE THESE
-// =====================================================
-$courseTitle = 'Patient Monitoring';
-$courseSubtitle = 'Essential Parameters & Clinical Applications';
-$courseId = (int) ($course_id ?? 0);
-$authorName = 'AAliMD';
-$courseYear = '2026';
-?>
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token"
-        content="<?php echo isset($_SESSION['csrf_token']) ? htmlspecialchars($_SESSION['csrf_token']) : ''; ?>">
-    <title><?php echo htmlspecialchars($courseTitle); ?></title>
-
-    <!-- Font Awesome 6 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-        rel="stylesheet">
-    <!-- Tailwind CSS -->
-    <link rel="stylesheet" href="../../css/tailwind.min.css">
-    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/script.js?v=2.4"></script>
-    <style>
-        /* =====================================================
-           THEME CONFIGURATION - CHANGE COLORS HERE
-           ===================================================== */
-        :root {
-            --primary: #2563eb;
-            /* Blue for monitoring theme */
-            --primary-dark: #1e40af;
-            --primary-light: #3b82f6;
-            --primary-glow: rgba(37, 99, 235, 0.5);
-            --secondary: #06b6d4;
-            --secondary-dark: #0891b2;
-            --accent: #8b5cf6;
-            --success: #10b981;
-            --success-dark: #059669;
-            --warning: #f59e0b;
-            --danger: #ef4444;
-            --light: #f8fafc;
-            --dark: #0f172a;
-            --gray-50: #f9fafb;
-            --gray-100: #f3f4f6;
-            --gray-200: #e5e7eb;
-            --gray-300: #d1d5db;
-            --gray-600: #4b5563;
-            --gray-700: #374151;
-            --gray-800: #1f2937;
-            --course-id:
-                <?php echo $courseId; ?>
-            ;
-        }
-
-        /* Dark Mode Colors */
-        .dark-mode {
-            --light: #1e293b;
-            --dark: #f8fafc;
-            --gray-50: #1e293b;
-            --gray-100: #334155;
-            --gray-200: #475569;
-            --gray-600: #cbd5e1;
-            --gray-700: #f1f5f9;
-            --gray-800: #f8fafc;
-        }
-
-        .dark-mode body {
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            color: #f8fafc;
-        }
-
-        .dark-mode .container {
-            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-            color: #f8fafc;
-        }
-
-        .dark-mode .slide {
-            background-color: #0f172a;
-        }
-
-        .dark-mode .card,
-        .dark-mode .mon-card,
-        .dark-mode .quiz-option,
-        .dark-mode .icon-card,
-        .dark-mode .mon-icon-card {
-            background: linear-gradient(135deg, #334155, #1e293b) !important;
-            border-color: #475569 !important;
-            color: #f8fafc !important;
-        }
-
-        .dark-mode .icon-card p,
-        .dark-mode .mon-icon-card p,
-        .dark-mode .icon-card h3,
-        .dark-mode .mon-icon-card h3,
-        .dark-mode .icon-card span,
-        .dark-mode .mon-icon-card span {
-            color: #f8fafc !important;
-        }
-
-        .dark-mode .highlight-box,
-        .dark-mode .mon-highlight {
-            background: linear-gradient(135deg, #334155, #1e293b) !important;
-            border-left-color: #f87171 !important;
-            color: #f8fafc !important;
-        }
-
-        .dark-mode .highlight-box h4,
-        .dark-mode .mon-highlight h4,
-        .dark-mode .highlight-box p,
-        .dark-mode .mon-highlight p {
-            color: #f8fafc !important;
-        }
-
-        .dark-mode .header {
-            background: linear-gradient(120deg, #1e3a8a 0%, #1e40af 50%, #4338ca 100%);
-        }
-
-        .dark-mode h1,
-        .dark-mode h2,
-        .dark-mode h3,
-        .dark-mode h4,
-        .dark-mode h5,
-        .dark-mode h6,
-        .dark-mode p {
-            color: #f8fafc !important;
-        }
-
-        .dark-mode .text-sm,
-        .dark-mode .text-gray-600,
-        .dark-mode .text-gray-700 {
-            color: #cbd5e1 !important;
-        }
-
-        .dark-mode .section-title,
-        .dark-mode .mon-section-title {
-            color: #f87171 !important;
-        }
-
-        .dark-mode .quiz-option:hover:not(.disabled) {
-            background: linear-gradient(135deg, #475569, #334155) !important;
-            border-color: #f87171;
-        }
-
-        .dark-mode .quiz-option.selected {
-            background-color: #3b82f6 !important;
-            border-color: #60a5fa !important;
-            color: #ffffff !important;
-        }
-
-        .dark-mode .quiz-option.correct {
-            background-color: #166534 !important;
-            border-color: #22c55e !important;
-            color: #ffffff !important;
-        }
-
-        .dark-mode .quiz-option.incorrect {
-            background-color: #991b1b !important;
-            border-color: #ef4444 !important;
-            color: #ffffff !important;
-        }
-
-        .dark-mode .quiz-option span,
-        .dark-mode .quiz-option .option-text,
-        .dark-mode .quiz-option .option-letter {
-            color: inherit !important;
-        }
-
-        .dark-mode .quiz-explanation {
-            background: #334155;
-            color: #f8fafc;
-        }
-
-        .dark-mode .author-box {
-            position: fixed;
-            bottom: 20px;
-            left: 20px;
-            top: auto;
-            right: auto;
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 12px;
-            padding: 0.75rem 1rem;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            z-index: 1001;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.875rem;
-            color: #374151;
-        }
-
-        .dark-mode .author-box a {
-            color: #38bdf8;
-        }
-
-        .dark-mode .author-close-btn {
-            color: #94a3b8;
-        }
-
-        .dark-mode .author-close-btn:hover {
-            color: #f8fafc;
-        }
-
-        /* Toggle Button */
-        .theme-toggle-btn {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            bottom: auto;
-            left: auto;
-            width: 45px;
-            height: 45px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.9);
-            border: 1px solid var(--gray-200);
-            cursor: pointer;
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            transition: all 0.3s ease;
-            color: var(--gray-700);
-        }
-
-        .theme-toggle-btn:hover {
-            transform: scale(1.1);
-        }
-
-        /* =====================================================
-           BASE & TYPOGRAPHY
-           ===================================================== */
-        * {
-            box-sizing: border-box;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #f0fdf4 100%);
-            color: var(--dark);
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-            -webkit-user-select: none;
-            -moz-user-select: none;
-            user-select: none;
-            min-height: 100vh;
-        }
-
-        /* =====================================================
-           SLIDE SYSTEM
-           ===================================================== */
-        .slide {
-            min-height: 100vh;
-            width: 100%;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 2rem 1rem 6rem;
-            animation: slideIn 0.5s ease-out;
-        }
-
-        .slide.active {
-            display: flex;
-        }
-
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .container {
-            max-width: 1100px;
-            width: 100%;
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-radius: 24px;
-            box-shadow:
-                0 25px 50px -12px rgba(0, 0, 0, 0.1),
-                0 0 0 1px rgba(255, 255, 255, 0.5),
-                inset 0 1px 0 rgba(255, 255, 255, 0.8);
-            overflow: hidden;
-        }
-
-        /* =====================================================
-           HEADER - GRADIENT HERO
-           ===================================================== */
-        .header {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 50%, var(--accent) 100%);
-            background-size: 200% 200%;
-            animation: gradientShift 8s ease infinite;
-            color: white;
-            padding: 3rem 2.5rem;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .header::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
-            animation: shimmer 3s linear infinite;
-        }
-
-        @keyframes gradientShift {
-
-            0%,
-            100% {
-                background-position: 0% 50%;
-            }
-
-            50% {
-                background-position: 100% 50%;
-            }
-        }
-
-        @keyframes shimmer {
-            0% {
-                transform: rotate(0deg);
-            }
-
-            100% {
-                transform: rotate(360deg);
-            }
-        }
-
-        .header h1 {
-            font-size: clamp(1.75rem, 5vw, 2.5rem);
-            font-weight: 800;
-            margin-bottom: 0.5rem;
-            position: relative;
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-        }
-
-        .header p {
-            font-size: clamp(0.95rem, 2.5vw, 1.15rem);
-            opacity: 0.95;
-            position: relative;
-        }
-
-        /* =====================================================
-           CONTENT AREA
-           ===================================================== */
-        .content {
-            padding: clamp(1.5rem, 5vw, 2.5rem);
-        }
-
-        .section-title {
-            color: var(--primary-dark);
-            font-size: clamp(1.25rem, 3.5vw, 1.75rem);
-            margin-bottom: 1.25rem;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .section-title::before {
-            content: '';
-            width: 5px;
-            height: 1.5em;
-            background: linear-gradient(180deg, var(--primary), var(--secondary));
-            border-radius: 3px;
-        }
-
-        /* =====================================================
-           PREMIUM BUTTONS
-           ===================================================== */
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            padding: 0.875rem 1.75rem;
-            font-size: 0.95rem;
-            font-weight: 600;
-            border-radius: 12px;
-            border: none;
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .btn::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-            transition: left 0.5s;
-        }
-
-        .btn:hover::before {
-            left: 100%;
-        }
-
-        /* Primary Button - Gradient with Glow */
-        .btn-primary {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-            color: white;
-            box-shadow:
-                0 4px 15px var(--primary-glow),
-                0 1px 3px rgba(0, 0, 0, 0.1);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow:
-                0 8px 25px var(--primary-glow),
-                0 4px 10px rgba(0, 0, 0, 0.15);
-        }
-
-        .btn-primary:active {
-            transform: translateY(0);
-        }
-
-        /* Secondary Button - Outlined with Fill on Hover */
-        .btn-secondary {
-            background: white;
-            color: var(--gray-700);
-            border: 2px solid var(--gray-200);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-        }
-
-        .btn-secondary:hover {
-            background: var(--gray-50);
-            border-color: var(--primary-light);
-            color: var(--primary-dark);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-        }
-
-        /* Success Button - For Completion */
-        .btn-success {
-            background: linear-gradient(135deg, var(--success) 0%, var(--success-dark) 100%);
-            color: white;
-            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
-        }
-
-        .btn-success:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.5);
-        }
-
-        /* Navigation Row */
-        .nav-buttons {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1rem;
-            justify-content: space-between;
-            margin-top: 2rem;
-            padding-top: 1.5rem;
-            border-top: 1px solid var(--gray-200);
-        }
-
-        /* =====================================================
-           PROGRESS BAR - PREMIUM
-           ===================================================== */
-        .progress-bar {
-            height: 4px;
-            background: var(--gray-200);
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            z-index: 1000;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
-            background-size: 200% 100%;
-            animation: progressGlow 2s ease infinite;
-            width: 0%;
-            transition: width 0.4s ease;
-            border-radius: 0 4px 4px 0;
-            box-shadow: 0 0 10px var(--primary-glow);
-        }
-
-        @keyframes progressGlow {
-
-            0%,
-            100% {
-                background-position: 0% 50%;
-            }
-
-            50% {
-                background-position: 100% 50%;
-            }
-        }
-
-        /* =====================================================
-           CARDS & HIGHLIGHTS
-           ===================================================== */
-        .card {
-            background: white;
-            border-radius: 16px;
-            padding: 1.5rem;
-            border: 1px solid var(--gray-200);
-            transition: all 0.3s ease;
-        }
-
-        .card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.1);
-            border-color: var(--primary-light);
-        }
-
-        .icon-card {
-            background: linear-gradient(135deg, var(--gray-50) 0%, white 100%);
-            border-radius: 16px;
-            padding: 1.75rem;
-            text-align: center;
-            border: 1px solid var(--gray-200);
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .icon-card:hover {
-            transform: translateY(-6px) scale(1.02);
-            box-shadow:
-                0 20px 40px -15px var(--primary-glow),
-                0 0 0 2px var(--primary-light);
-            border-color: transparent;
-        }
-
-        .icon-card i {
-            font-size: 2.5rem;
-            margin-bottom: 1rem;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .icon-card h3 {
-            font-weight: 700;
-            font-size: 1.1rem;
-            color: var(--gray-800);
-            margin-bottom: 0.5rem;
-        }
-
-        .icon-card p {
-            font-size: 0.875rem;
-            color: var(--gray-600);
-        }
-
-        .highlight-box {
-            background: linear-gradient(135deg, #eff6ff 0%, #f0f9ff 100%);
-            border-left: 4px solid var(--primary);
-            padding: 1.25rem 1.5rem;
-            border-radius: 0 12px 12px 0;
-            margin: 1.5rem 0;
-        }
-
-        .highlight-box.warning {
-            background: linear-gradient(135deg, #fef3c7 0%, #fffbeb 100%);
-            border-left-color: var(--warning);
-        }
-
-        .highlight-box.success {
-            background: linear-gradient(135deg, #d1fae5 0%, #ecfdf5 100%);
-            border-left-color: var(--success);
-        }
-
-        .highlight-box.danger {
-            background: linear-gradient(135deg, #fee2e2 0%, #fef2f2 100%);
-            border-left-color: var(--danger);
-        }
-
-        /* =====================================================
-           QUIZ STYLES - PREMIUM
-           ===================================================== */
-        .quiz-option {
-            background: white;
-            padding: 1rem 1.25rem;
-            margin: 0.75rem 0;
-            border-radius: 12px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            border: 2px solid var(--gray-200);
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .quiz-option:hover:not(.disabled) {
-            border-color: var(--primary);
-            background: var(--gray-50);
-            transform: translateX(4px);
-        }
-
-        .quiz-option.selected.correct {
-            background: linear-gradient(135deg, #d1fae5 0%, #ecfdf5 100%);
-            border-color: var(--success);
-            color: #065f46;
-        }
-
-        .quiz-option.selected.incorrect {
-            background: linear-gradient(135deg, #fee2e2 0%, #fef2f2 100%);
-            border-color: var(--danger);
-            color: #991b1b;
-        }
-
-        .quiz-option.disabled {
-            pointer-events: none;
-            opacity: 0.8;
-        }
-
-        .quiz-option .option-letter {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            background: var(--gray-100);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            font-size: 0.875rem;
-            color: var(--gray-600);
-            flex-shrink: 0;
-        }
-
-        .quiz-option:hover .option-letter {
-            background: var(--primary);
-            color: white;
-        }
-
-        .quiz-option.selected.correct .option-letter {
-            background: var(--success);
-            color: white;
-        }
-
-        .quiz-option.selected.incorrect .option-letter {
-            background: var(--danger);
-            color: white;
-        }
-
-        .quiz-explanation {
-            display: none;
-            margin-top: 1.5rem;
-            padding: 1.25rem;
-            background: linear-gradient(135deg, #eff6ff 0%, #f0f9ff 100%);
-            border-radius: 12px;
-            border-left: 4px solid var(--primary);
-            animation: fadeIn 0.5s ease;
-        }
-
-        /* Complete Button - Compact */
-        .complete-btn {
-            position: fixed;
-            bottom: 24px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: linear-gradient(135deg, var(--success), var(--success-dark));
-            color: white;
-            padding: 0.6rem 1.25rem;
-            border-radius: 50px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            border: none;
-            cursor: pointer;
-            z-index: 1002;
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-            box-shadow:
-                0 6px 20px rgba(16, 185, 129, 0.4),
-                0 0 0 2px rgba(255, 255, 255, 0.3);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .complete-btn::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-            animation: completeShine 3s infinite;
-        }
-
-        @keyframes completeShine {
-            0% {
-                left: -100%;
-            }
-
-            50%,
-            100% {
-                left: 100%;
-            }
-        }
-
-        .complete-btn:hover {
-            transform: translateX(-50%) translateY(-3px) scale(1.05);
-            box-shadow:
-                0 15px 40px rgba(16, 185, 129, 0.5),
-                0 0 0 4px rgba(255, 255, 255, 0.4);
-        }
-
-        .complete-btn:disabled {
-            background: linear-gradient(135deg, #9ca3af, #6b7280);
-            cursor: not-allowed;
-            opacity: 0.7;
-        }
-
-
-        .home-btn {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background-color: var(--primary);
-            color: white;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-            transition: all 0.3s ease;
-            z-index: 1002;
-            text-decoration: none;
-        }
-
-        .home-btn:hover {
-            background: var(--secondary);
-            transform: scale(1.1);
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
-        }
-
-        .copyright-btn {
-            position: fixed;
-            bottom: 140px;
-            right: 20px;
-            background: var(--primary);
-            color: white;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            text-decoration: none;
-            z-index: 1002;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            transition: all 0.3s ease;
-        }
-
-        .copyright-btn:hover {
-            background: var(--secondary);
-            transform: scale(1.1);
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
-        }
-
-        .forum-btn {
-            position: fixed;
-            bottom: 80px;
-            right: 20px;
-            background: var(--secondary);
-            color: white;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            text-decoration: none;
-            z-index: 1002;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            transition: all 0.3s ease;
-        }
-
-        .forum-btn:hover {
-            background: var(--primary);
-            transform: scale(1.1);
-            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.4);
-        }
-
-        /* Author Box - Minimal & Elegant */
-        .author-box {
-            position: fixed;
-            bottom: 20px;
-            left: 20px;
-            top: auto;
-            right: auto;
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 12px;
-            padding: 0.75rem 1rem;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            z-index: 1001;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.875rem;
-            color: #374151;
-        }
-
-        .author-box a {
-            color: var(--primary);
-            text-decoration: none;
-            font-weight: 600;
-        }
-
-        .author-box button {
-            background: none;
-            border: none;
-            color: var(--gray-400);
-            cursor: pointer;
-            padding: 0;
-            font-size: 1.1rem;
-            line-height: 1;
-            transition: color 0.2s;
-        }
-
-        .author-box button:hover {
-            color: var(--gray-600);
-        }
-
-        /* =====================================================
-           ANIMATIONS
-           ===================================================== */
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes pulse {
-
-            0%,
-            100% {
-                opacity: 1;
-                transform: scale(1);
-            }
-
-            50% {
-                opacity: 0.8;
-                transform: scale(1.05);
-            }
-        }
-
-        .pulse {
-            animation: pulse 2s infinite ease-in-out;
-        }
-
-        /* =====================================================
-           RESPONSIVE
-           ===================================================== */
-        @media (max-width: 768px) {
-            .slide {
-                padding: 1rem 0.75rem 5rem;
-            }
-
-            .container {
-                border-radius: 20px;
-            }
-
-            .header {
-                padding: 2rem 1.5rem;
-            }
-
-            .content {
-                padding: 1.25rem;
-            }
-
-            .btn {
-                width: 100%;
-                justify-content: center;
-                min-height: 52px;
-                padding: 1rem;
-            }
-
-            .nav-buttons {
-                flex-direction: column;
-                gap: 0.75rem;
-            }
-
-            .nav-buttons .btn-secondary {
-                order: 2;
-            }
-
-            .nav-buttons .btn-primary {
-                order: 1;
-            }
-
-
-            .complete-btn {
-                bottom: 16px;
-                padding: 0.75rem 1.5rem;
-                font-size: 0.8rem;
-            }
-
-            .author-box {
-            position: fixed;
-            bottom: 20px;
-            left: 20px;
-            top: auto;
-            right: auto;
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 12px;
-            padding: 0.75rem 1rem;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            z-index: 1001;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.875rem;
-            color: #374151;
-        }
-
-            .icon-card {
-                padding: 1.25rem;
-                min-height: 120px;
-            }
-
-            .quiz-option {
-                padding: 1rem;
-                min-height: 56px;
-            }
-        }
-
-        /* Grid System */
-        .grid-2 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 1.5rem;
-        }
-
-        .grid-3 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 1.25rem;
-        }
-
-        .grid-4 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 1rem;
-        }
-
-        /* Utility Classes */
-        .text-center {
-            text-align: center;
-        }
-
-        .mt-4 {
-            margin-top: 1rem;
-        }
-
-        .mt-6 {
-            margin-top: 1.5rem;
-        }
-
-        .mt-8 {
-            margin-top: 2rem;
-        }
-
-        .mb-4 {
-            margin-bottom: 1rem;
-        }
-
-        .mb-6 {
-            margin-bottom: 1.5rem;
-        }
-
-        .space-y-3>*+* {
-            margin-top: 0.75rem;
-        }
-
-        .space-y-4>*+* {
-            margin-top: 1rem;
-        }
-
-        .mon-card {
-            background: white;
-            border-radius: 16px;
-            padding: 1.5rem;
-            border: 1px solid var(--gray-200);
-            transition: all 0.3s ease;
-        }
-
-        .mon-card-title-secondary {
-            font-weight: 700;
-            color: var(--secondary-dark);
-            margin-bottom: 1rem;
-        }
-
-        .mon-card-title-accent {
-            font-weight: 700;
-            color: var(--accent);
-            margin-bottom: 1rem;
-        }
-
-        .mon-card-title-success {
-            font-weight: 700;
-            color: var(--success-dark);
-            margin-bottom: 1rem;
-        }
-
-        .dark-mode .mon-card-title,
-        .dark-mode .mon-card-title-secondary,
-        .dark-mode .mon-card-title-accent,
-        .dark-mode .mon-card-title-success {
-            color: #f87171 !important;
-        }
-
-        .mon-card-title {
-            font-weight: 700;
-            color: var(--primary-dark);
-            margin-bottom: 1rem;
-        }
-
-        .dark-mode .mon-card-title {
-            color: #f87171 !important;
-        }
-
-        .mon-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.1);
-            border-color: var(--primary-light);
-        }
-
-        .mon-icon-card {
-            background: linear-gradient(135deg, var(--gray-50) 0%, white 100%);
-            border-radius: 16px;
-            padding: 1.75rem;
-            text-align: center;
-            border: 1px solid var(--gray-200);
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .mon-icon-card:hover {
-            transform: translateY(-6px) scale(1.02);
-            box-shadow: 0 20px 40px -15px var(--primary-glow), 0 0 0 2px var(--primary-light);
-            border-color: transparent;
-        }
-
-        .mon-highlight {
-            background: linear-gradient(135deg, #eff6ff 0%, #f0f9ff 100%);
-            border-left: 4px solid var(--primary);
-            padding: 1.25rem 1.5rem;
-            border-radius: 0 12px 12px 0;
-            margin: 1.5rem 0;
-        }
-
-        .mon-section-title {
-            color: var(--primary-dark);
-            font-size: clamp(1.25rem, 3.5vw, 1.75rem);
-            margin-bottom: 1.25rem;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .mon-section-title::before {
-            content: '';
-            width: 5px;
-            height: 1.5em;
-            background: linear-gradient(180deg, var(--primary), var(--secondary));
-            border-radius: 3px;
-        }
-    
-        /* Dark Mode: Highlight Box Overrides */
-        .dark-mode .highlight-box {
-            background: rgba(30, 58, 138, 0.3);
-            color: var(--text-main);
-        }
-        
-        .dark-mode .highlight-box.success {
-            background: rgba(16, 185, 129, 0.2);
-        }
-        
-        .dark-mode .highlight-box.danger {
-            background: rgba(239, 68, 68, 0.2);
-        }
-        
-        .dark-mode .highlight-box.warning {
-            background: rgba(245, 158, 11, 0.2);
-        }
-        
-        /* Dark Mode: Text Color Overrides */
-        .dark-mode .text-gray-600,
-        .dark-mode .text-gray-700 {
-            color: var(--text-muted) !important;
-        }
-        
-        .dark-mode .text-gray-800,
-        .dark-mode .text-gray-900 {
-            color: var(--text-main) !important;
-        }
-        
-        .dark-mode .card h3,
-        .dark-mode .card h4,
-        .dark-mode .icon-card h3 {
-            color: var(--text-main);
-        }
-        
-        .dark-mode .quiz-option {
-            background: var(--card-bg);
-            border-color: var(--card-border);
-            color: var(--text-main);
-        }
-        
-        .dark-mode .quiz-option .option-letter {
-            background: rgba(96, 165, 250, 0.2);
-            color: var(--primary);
-        }
-        
-        .dark-mode .quiz-explanation {
-            background: rgba(30, 58, 138, 0.2);
-            color: var(--text-main);
-        }
-
-</style>
-    <link rel="stylesheet" href="../../css/style.css">
-    <link rel="stylesheet" href="../../css/course_style.css">
-
-    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/course_event_runtime.js?v=2" defer></script>
-</head>
-
-<body data-on-contextmenu="return false;">
-    <script nonce="<?php echo $cspNonce; ?>">
-        const CURRENT_COURSE_ID = <?php echo $courseId; ?>;
-        let totalSlides = 29; // Will be updated when DOM loads
-        let slides = []; // Will be populated when DOM loads
-
-        const quizData = [
-            { q: 1, answer: 'B' },
-            { q: 2, answer: 'C' },
-            { q: 3, answer: 'B' },
-            { q: 4, answer: 'A' },
-            { q: 5, answer: 'D' }
-        ];
-
-        const quizAnswers = {
-            1: 'B', 2: 'C', 3: 'B', 4: 'A', 5: 'D'
-        }
-
-            ;
-
-        function showSlide(n) {
-
-            // Initialize slides if not done yet
-            if (!slides || slides.length === 0) {
-                slides = document.querySelectorAll('.slide');
-                totalSlides = slides.length;
-            }
-
-            if (totalSlides === 0) {
-                console.warn('No slides found');
-                return;
-            }
-
-            if (n < 1) n = 1;
-            if (n > totalSlides) n = totalSlides;
-
-            slides.forEach((slide, i) => {
-                slide.classList.toggle('active', i === n - 1);
-            });
-
-            currentSlide = n;
-            updateProgress();
-
-            window.scrollTo({
-                top: 0, behavior: 'smooth'
-            });
-        }
-
-        function nextSlide() {
-            showSlide(currentSlide + 1);
-        }
-
-        function prevSlide() {
-            showSlide(currentSlide - 1);
-        }
-
-        function updateProgress() {
-            if (totalSlides <= 1) return;
-            const progress = ((currentSlide - 1) / (totalSlides - 1)) * 100;
-            const progressFill = document.getElementById('progress-fill');
-
-            if (progressFill) {
-                progressFill.style.width = Math.max(0, Math.min(100, progress)) + '%';
-            }
-        }
-
-        function selectOption(qNum, answer, el) {
-            const container = document.getElementById('quiz' + qNum + '-options');
-            const options = container.querySelectorAll('.quiz-option');
-
-            const feedbackDiv = document.getElementById('quizFeedback' + qNum);
-
-            const explanationDiv = document.getElementById('quiz' + qNum + '-explanation');
-
-            options.forEach(opt => {
-                opt.classList.add('disabled');
-            });
-
-            el.classList.add('selected');
-
-            const isCorrect = answer === quizAnswers[qNum];
-
-            // Show feedback message first
-            if (feedbackDiv) {
-                if (isCorrect) {
-                    feedbackDiv.innerHTML = '<div class="highlight-box success"><h4><i class="fas fa-check-circle"></i> Correct!</h4><p>Well done! Your answer is correct.</p></div>';
-                }
-
-                else {
-                    feedbackDiv.innerHTML = '<div class="highlight-box" style="background-color: #fee; border-left: 4px solid var(--danger);"><h4><i class="fas fa-times-circle"></i> Incorrect</h4><p>That\'s not the correct answer. The correct answer is highlighted below.</p></div>';
-                }
-
-                feedbackDiv.style.display = 'block';
-            }
-
-            if (isCorrect) {
-                el.classList.add('correct');
-            }
-
-            else {
-                el.classList.add('incorrect');
-
-                options.forEach(opt => {
-                    if (opt.dataset.answer === quizAnswers[qNum]) {
-                        opt.classList.add('correct');
-                    }
+$monitoringSlides = [
+    [
+        'nav_title' => 'Monitoring Mindset',
+        'title_html' => '<i class="fas fa-monitor-waveform text-cyan-100"></i> Monitoring Is a Bedside Decision Tool, Not a Substitute for Looking at the Patient',
+        'subtitle' => 'The strongest monitor users treat numbers as prompts for reassessment, not as complete answers.',
+        'heading_html' => '<i class="fas fa-triangle-exclamation"></i> A good monitor supports clinical judgment. It does not replace it.',
+        'content_html' => 'Patient monitoring is most valuable when it helps clinicians detect deterioration earlier, verify response to therapy, and escalate care before collapse. It becomes unsafe when alarms are ignored, artifacts are treated as truth, or the team trusts the screen more than the exam. The core mindset is simple: monitor the right patient, the right parameter, and the right trend for the right reason.',
+        'extra_html' => <<<'HTML'
+<div class="grid-3 mt-6">
+    <div class="icon-card">
+        <i class="fas fa-chart-line"></i>
+        <h3>Trend Over Snapshot</h3>
+        <p>A slow drift in vital signs often matters more than one isolated abnormal number.</p>
+    </div>
+    <div class="icon-card">
+        <i class="fas fa-bell"></i>
+        <h3>Alarm With Purpose</h3>
+        <p>Every active alarm should correspond to a real clinical question or risk.</p>
+    </div>
+    <div class="icon-card">
+        <i class="fas fa-user-doctor"></i>
+        <h3>Return to the Bedside</h3>
+        <p>A monitor should trigger direct reassessment, not passive observation from afar.</p>
+    </div>
+</div>
+HTML,
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Core principle',
+                'front_title' => 'What is the safest way to use monitoring?',
+                'front_body' => 'Answer before you flip.',
+                'back_eyebrow' => 'Answer',
+                'back_title' => 'As a bedside decision tool, not a bedside replacement',
+                'back_body' => 'The monitor is strongest when it helps the clinician detect change and verify response, then returns them to direct patient assessment.',
+            ],
+        ],
+        'pearl' => 'A monitor without a clinical question behind it becomes background noise very quickly.',
+    ],
+    [
+        'nav_title' => 'Vital Sign Bundle',
+        'title_html' => '<i class="fas fa-heart-pulse text-rose-100"></i> Vital Signs Work Best as a Bundle, Not as Separate Isolated Numbers',
+        'subtitle' => 'Respiratory rate, pulse, pressure, temperature, oxygen saturation, and mental status tell a story together.',
+        'heading_html' => '<i class="fas fa-layer-group"></i> The deterioration pattern often becomes obvious only when the parameters are read as a system',
+        'content_html' => 'Respiratory rate, oxygen saturation, pulse, blood pressure, temperature, and neurologic status are the core bedside monitoring bundle for almost every acutely ill patient. NEWS2 was built around the same logic: these common parameters create a shared language for illness severity and escalation when they are tracked together rather than in isolation.',
+        'extra_html' => <<<'HTML'
+<div class="monitor-interactive mt-6" data-monitor-bundle-root>
+    <div class="monitor-interactive__intro">
+        <p class="monitor-interactive__eyebrow">Bring back the old bedside modules</p>
+        <h3 class="monitor-interactive__title">Tap the vital-sign stream you want to interpret in context</h3>
+        <p class="monitor-interactive__copy">This restores the old click-through monitoring feel so the learner can think in modules before integrating the whole trend again.</p>
+    </div>
+    <div class="monitor-choice-grid" role="tablist" aria-label="Vital sign bundle modules">
+        <button type="button" class="monitor-choice is-active" data-monitor-bundle="respiratory" aria-selected="true">
+            <span class="monitor-choice__label">Respiratory Rate</span>
+            <span class="monitor-choice__sub">Often the earliest deterioration signal</span>
+        </button>
+        <button type="button" class="monitor-choice" data-monitor-bundle="pulse" aria-selected="false">
+            <span class="monitor-choice__label">Pulse / Rhythm</span>
+            <span class="monitor-choice__sub">Trend and context matter more than one number</span>
+        </button>
+        <button type="button" class="monitor-choice" data-monitor-bundle="pressure" aria-selected="false">
+            <span class="monitor-choice__label">Blood Pressure</span>
+            <span class="monitor-choice__sub">Normal pressure can still hide decline</span>
+        </button>
+        <button type="button" class="monitor-choice" data-monitor-bundle="spo2" aria-selected="false">
+            <span class="monitor-choice__label">SpO2</span>
+            <span class="monitor-choice__sub">Helpful, but incomplete</span>
+        </button>
+        <button type="button" class="monitor-choice" data-monitor-bundle="neuro" aria-selected="false">
+            <span class="monitor-choice__label">Neuro / Temp</span>
+            <span class="monitor-choice__sub">Confusion and fever change the story fast</span>
+        </button>
+    </div>
+    <div class="monitor-panel" data-monitor-bundle-panel aria-live="polite"></div>
+</div>
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Watch for coherent patterns</h3>
+        <ul class="space-y-2">
+            <li>Tachypnea with rising heart rate before hypotension appears</li>
+            <li>Falling mental status with relatively subtle early vital sign change</li>
+            <li>Persistent fever plus new confusion suggesting sepsis or CNS infection</li>
+            <li>Declining pressure plus falling urine output and cool extremities</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Avoid single-number traps</h3>
+        <ul class="space-y-2">
+            <li>A normal SpO2 does not rule out shock</li>
+            <li>A normal blood pressure does not rule out deterioration</li>
+            <li>A “stable” heart rate may hide beta-blockade or conduction disease</li>
+            <li>One normal reading does not erase the trend before it</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'pearl' => 'When the vital signs disagree with the room’s comfort level, trust the trend and reassess the patient.',
+    ],
+    [
+        'nav_title' => 'NEWS2 and Escalation',
+        'title_html' => '<i class="fas fa-stopwatch text-amber-100"></i> Early Warning Scores Help Most When They Trigger a Faster Clinical Response, Not Just More Documentation',
+        'subtitle' => 'NEWS2 is valuable because it standardizes deterioration language across teams and settings.',
+        'heading_html' => '<i class="fas fa-arrow-up-right-dots"></i> Scores should support urgency, communication, and escalation, not replace judgment',
+        'content_html' => 'The Royal College of Physicians describes NEWS2 as a standardized system for recognizing and responding to acute illness using six common physiologic variables plus oxygen need. It is useful because it turns deterioration into a common language, but it should never be used without clinical context. A high score should trigger timely bedside review, senior escalation, and cause-directed treatment rather than passive charting.',
+        'extra_html' => <<<'HTML'
+<div class="card mt-6" style="border-left: 4px solid var(--primary);">
+    <h3 style="font-weight: 700; margin-bottom: 1rem;"><i class="fas fa-list-check"></i> High-yield NEWS2 habits</h3>
+    <ul class="space-y-2">
+        <li>Use the same scoring language during handoff and rapid response calls</li>
+        <li>Track repeated scores to see whether treatment is working</li>
+        <li>Do not let a modest score falsely reassure you if the patient looks worse</li>
+        <li>New confusion counts as deterioration and should not be minimized</li>
+    </ul>
+</div>
+HTML,
+        'micro_check' => [
+            'tone' => 'primary',
+            'eyebrow' => 'Escalation logic',
+            'title' => 'Quick Monitoring Decision',
+            'prompt' => 'What is the best use of an early warning score like NEWS2?',
+            'options' => [
+                'A' => 'Use it instead of bedside reassessment',
+                'B' => 'Use it as a common language for deterioration and escalation while still applying clinical judgment',
+                'C' => 'Ignore it once the first score is documented',
+                'D' => 'Apply it only to ICU patients',
+            ],
+            'answer' => 'B',
+            'explanation' => 'NEWS2 is strongest as a standardized deterioration and response tool that works alongside clinical assessment.',
+            'success_message' => 'Correct. The score supports action and communication, not passive charting.',
+            'failure_message' => 'The goal is shared deterioration language plus bedside action, not replacing judgment.',
+        ],
+        'pearl' => 'A score is useful only if it changes what the team does next.',
+    ],
+    [
+        'nav_title' => 'Telemetry',
+        'title_html' => '<i class="fas fa-wave-square text-indigo-100"></i> Telemetry Should Answer a Rhythm Question, Not Serve as a Default Location Badge',
+        'subtitle' => 'Appropriate monitoring reduces both missed events and alarm burden.',
+        'heading_html' => '<i class="fas fa-heart"></i> Continuous ECG monitoring is most effective when the indication is explicit and reviewed daily',
+        'content_html' => 'The AHA practice standards for electrocardiographic monitoring emphasize that telemetry should be used for clearly defined goals such as arrhythmia detection, ischemia surveillance in selected patients, or QT monitoring when risk is real. Overuse produces alarm fatigue and unnecessary workload, while underuse misses clinically meaningful events. A 2024 multicenter telemetry study also reinforced the value of daily reassessment of whether telemetry is still justified.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Strong telemetry indications</h3>
+        <ul class="space-y-2">
+            <li>Unexplained syncope or ongoing arrhythmia concern</li>
+            <li>Acute coronary syndromes and selected high-risk cardiac conditions</li>
+            <li>Significant electrolyte disturbance or QT-risk monitoring</li>
+            <li>Post-arrest or high-risk deteriorating patients when rhythm detection will change management</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Telemetry pitfalls</h3>
+        <ul class="space-y-2">
+            <li>Leaving patients on telemetry after the rhythm question has ended</li>
+            <li>Treating artifact as ventricular tachycardia without checking the patient</li>
+            <li>Ignoring actionable alarms because too many nonactionable alarms are active</li>
+            <li>Assuming telemetry alone is enough without blood pressure and oxygen monitoring</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Telemetry rule',
+                'front_title' => 'What question should telemetry answer?',
+                'front_body' => 'Be specific before you flip.',
+                'back_eyebrow' => 'Answer',
+                'back_title' => 'A rhythm, ischemia, or QT-risk question that changes management',
+                'back_body' => 'Telemetry is best when the clinical team can state why the patient needs continuous ECG monitoring and when it should stop.',
+            ],
+        ],
+        'pearl' => 'Telemetry without a reason becomes noise faster than it becomes protection.',
+    ],
+    [
+        'nav_title' => 'SpO2 Limits',
+        'title_html' => '<i class="fas fa-lungs text-sky-100"></i> Pulse Oximetry Is Essential, but It Does Not Tell You Everything About Oxygen Delivery or Ventilation',
+        'subtitle' => 'SpO2 can look reassuring while the patient still deteriorates.',
+        'heading_html' => '<i class="fas fa-droplet"></i> Use SpO2 as one part of respiratory monitoring, not as the whole respiratory story',
+        'content_html' => 'Pulse oximetry is valuable because it is continuous and easy to use, but it has major blind spots. It can lag behind apnea during supplemental oxygen use, it may be unreliable with poor perfusion or motion, and it does not measure carbon dioxide clearance. A patient can have a normal oxygen saturation and still be in shock, tiring out, or retaining carbon dioxide.',
+        'extra_html' => <<<'HTML'
+<div class="grid-3 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Can miss early ventilation failure</h3>
+        <p style="margin: 0;">Supplemental oxygen may keep saturation normal while apnea or hypoventilation is already happening.</p>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Can mislead in low perfusion</h3>
+        <p style="margin: 0;">Shock, vasoconstriction, and motion reduce reliability of the waveform and the number.</p>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Needs bedside correlation</h3>
+        <p style="margin: 0;">Work of breathing, mentation, respiratory rate, and capnography often explain the real situation.</p>
+    </div>
+</div>
+HTML,
+        'pearl' => 'A normal SpO2 is not permission to stop looking at the patient’s breathing.',
+    ],
+    [
+        'nav_title' => 'Capnography',
+        'title_html' => '<i class="fas fa-chart-area text-emerald-100"></i> Capnography Gives an Earlier Window Into Ventilation Failure Than Pulse Oximetry Alone',
+        'subtitle' => 'It is especially high yield in procedural sedation, airway confirmation, and deteriorating respiratory patients.',
+        'heading_html' => '<i class="fas fa-wave-square"></i> ETCO2 trends often show danger before oxygen saturation falls',
+        'content_html' => 'Capnography is most useful when ventilation failure would be dangerous and early detection matters. The ENA 2025 capnography guidance supports its use during procedural sedation and analgesia because airway obstruction and hypoventilation may appear on ETCO2 before desaturation is visible on pulse oximetry. It also remains valuable for waveform confirmation of endotracheal tube placement and for monitoring changing ventilation in selected critical care settings.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">High-yield uses</h3>
+        <ul class="space-y-2">
+            <li>Procedural sedation and analgesia</li>
+            <li>Endotracheal tube confirmation with sustained waveform</li>
+            <li>Tracking ventilation in worsening respiratory depression</li>
+            <li>Detecting apnea earlier during oxygen therapy</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Remember the limits</h3>
+        <ul class="space-y-2">
+            <li>Sampling line problems can create misleading values</li>
+            <li>Low perfusion and severe lung disease complicate interpretation</li>
+            <li>Waveform shape matters, not just the final number</li>
+            <li>Capnography supports but does not replace the bedside exam</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'micro_check' => [
+            'tone' => 'success',
+            'eyebrow' => 'Ventilation monitoring',
+            'title' => 'Quick Respiratory Decision',
+            'prompt' => 'Why is capnography especially useful during procedural sedation?',
+            'options' => [
+                'A' => 'It replaces direct patient observation',
+                'B' => 'It can detect hypoventilation and apnea earlier than pulse oximetry alone',
+                'C' => 'It measures blood pressure continuously',
+                'D' => 'It makes telemetry unnecessary',
+            ],
+            'answer' => 'B',
+            'explanation' => 'Capnography is valuable during sedation because ventilation compromise often appears on ETCO2 before desaturation is visible.',
+            'success_message' => 'Correct. ETCO2 often warns the team earlier than SpO2 alone.',
+            'failure_message' => 'The key advantage is earlier ventilation detection, especially during sedation and oxygen use.',
+        ],
+        'pearl' => 'If you care about early ventilation failure, capnography is often the monitor that sees it first.',
+    ],
+    [
+        'nav_title' => 'Neuro and Urine Output',
+        'title_html' => '<i class="fas fa-brain text-violet-100"></i> Neurologic Status and Urine Output Are Monitoring Parameters Too, Not Just Charting Tasks',
+        'subtitle' => 'New confusion, falling GCS, and declining urine output often detect danger before more dramatic collapse.',
+        'heading_html' => '<i class="fas fa-user-shield"></i> Perfusion and brain function belong in the monitoring strategy, not just on the note',
+        'content_html' => 'A monitoring plan should include neurologic reassessment and output trends when clinical risk justifies them. NEWS2 already treats new confusion as a deterioration signal. Falling GCS or worsening agitation may signal hypoxia, sepsis, intracranial disease, or rising carbon dioxide. Declining urine output can be an early perfusion marker in shock, sepsis, dehydration, and renal injury rather than a late housekeeping detail.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Neuro monitoring belongs when</h3>
+        <ul class="space-y-2">
+            <li>Sepsis, trauma, stroke, overdose, or sedation risk is present</li>
+            <li>The patient is deteriorating or fluctuating mentally</li>
+            <li>A new confusion pattern may be the first sign of serious decline</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Urine output matters when</h3>
+        <ul class="space-y-2">
+            <li>Shock, sepsis, or major fluid shifts are in play</li>
+            <li>Renal perfusion or AKI risk matters</li>
+            <li>You need a trend that complements pressure, lactate, and bedside perfusion assessment</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'pearl' => 'A new confusion signal or falling urine output can be the earliest warning that the patient is losing reserve.',
+    ],
+    [
+        'nav_title' => 'Invasive and Trend Monitoring',
+        'title_html' => '<i class="fas fa-syringe text-amber-100"></i> Invasive Monitoring Is Helpful When It Answers a Real Hemodynamic Question, Not Just Because the Technology Exists',
+        'subtitle' => 'Arterial lines, CVP trends, and other advanced tools work best when they are interpreted alongside the whole patient.',
+        'heading_html' => '<i class="fas fa-chart-simple"></i> Use invasive data to sharpen decisions, not to decorate the room with numbers',
+        'content_html' => 'Invasive monitoring can be useful when frequent arterial blood pressure measurement, blood sampling, or close hemodynamic trend tracking changes management. CVP and other invasive markers are much weaker as isolated static numbers than as part of a multimodal perfusion assessment. The most reliable habit is to interpret invasive data alongside pulse pressure, capillary refill, urine output, lactate, echo, and clinical response.',
+        'extra_html' => <<<'HTML'
+<div class="card mt-6" style="border-top: 4px solid var(--warning);">
+    <h3 style="font-weight: 700; margin-bottom: 1rem;"><i class="fas fa-lightbulb"></i> High-yield rule</h3>
+    <ul class="space-y-2">
+        <li>Trends are usually more useful than single invasive numbers</li>
+        <li>Damped lines, loose transducers, and poor leveling can create false reassurance or false panic</li>
+        <li>Advanced monitoring should clarify a treatment question, not replace a multimodal perfusion exam</li>
+    </ul>
+</div>
+HTML,
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Interpretation pearl',
+                'front_title' => 'What is the mistake with invasive hemodynamics?',
+                'front_body' => 'Name it before you flip.',
+                'back_eyebrow' => 'Answer',
+                'back_title' => 'Treating a single static number as the whole truth',
+                'back_body' => 'Advanced monitoring is strongest when used with trends, bedside perfusion assessment, and the rest of the physiology.',
+            ],
+        ],
+        'pearl' => 'A beautifully displayed invasive number can still be wrong, and even a correct number can still be incomplete.',
+    ],
+    [
+        'nav_title' => 'Alarm Hygiene and Escalation',
+        'title_html' => '<i class="fas fa-bell-concierge text-teal-100"></i> Alarm Hygiene Is Patient Safety Work, Not a Workflow Nuisance',
+        'subtitle' => 'The team should be able to tell which alarms are immediately actionable, which are likely artifact, and when rapid response is overdue.',
+        'heading_html' => '<i class="fas fa-person-running"></i> Monitoring becomes lifesaving when alarms trigger verification, action, and escalation fast enough',
+        'content_html' => 'Alarm fatigue is dangerous because too many low-value alerts make high-value deterioration easier to miss. The safest workflow is to confirm the signal, assess the patient, correct the obvious artifact, and escalate quickly when the change is real or the patient is clinically worse. Monitoring should feed into a rapid response mindset, not into endless delayed review.',
+        'extra_html' => <<<'HTML'
+<div class="monitor-interactive mt-6" data-monitor-alarm-root>
+    <div class="monitor-interactive__intro">
+        <p class="monitor-interactive__eyebrow monitor-interactive__eyebrow--danger">Restore the alarm drill</p>
+        <h3 class="monitor-interactive__title">Tap the alarm type and decide what the safest first response is</h3>
+        <p class="monitor-interactive__copy">This brings back the old “what do I do with this alarm?” teaching model, which is where monitoring safety usually succeeds or fails.</p>
+    </div>
+    <div class="monitor-choice-grid" role="tablist" aria-label="Alarm hygiene decisions">
+        <button type="button" class="monitor-choice monitor-choice--danger is-active" data-monitor-alarm="artifact" aria-selected="true">
+            <span class="monitor-choice__label">Likely Artifact</span>
+            <span class="monitor-choice__sub">Loose lead, motion, damped line, bad sample</span>
+        </button>
+        <button type="button" class="monitor-choice monitor-choice--danger" data-monitor-alarm="desat" aria-selected="false">
+            <span class="monitor-choice__label">Desaturation Alarm</span>
+            <span class="monitor-choice__sub">Drop in SpO2 or poor waveform</span>
+        </button>
+        <button type="button" class="monitor-choice monitor-choice--danger" data-monitor-alarm="rhythm" aria-selected="false">
+            <span class="monitor-choice__label">Rhythm Alarm</span>
+            <span class="monitor-choice__sub">Possible tachyarrhythmia or telemetry event</span>
+        </button>
+        <button type="button" class="monitor-choice monitor-choice--danger" data-monitor-alarm="neuro" aria-selected="false">
+            <span class="monitor-choice__label">New Confusion / Decline</span>
+            <span class="monitor-choice__sub">Mental-status change despite “okay” numbers</span>
+        </button>
+    </div>
+    <div class="monitor-panel monitor-panel--danger" data-monitor-alarm-panel aria-live="polite"></div>
+</div>
+<div class="grid-3 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Fix the signal first</h3>
+        <p style="margin: 0;">Loose leads, motion, damped lines, and blocked sampling lines create fake alarms that need troubleshooting.</p>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Escalate sooner</h3>
+        <p style="margin: 0;">Falling oxygenation, worsening mentation, recurrent arrhythmia, or failing response to treatment should shorten the escalation threshold.</p>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Review daily</h3>
+        <p style="margin: 0;">Telemetry and advanced alarms should be reassessed every day so the room is not full of low-value noise.</p>
+    </div>
+</div>
+HTML,
+        'pearl' => 'Good monitoring is active: validate, reassess, decide, escalate.',
+    ],
+];
+
+$quizData = [
+    [
+        'q' => 'What is the safest overall principle of patient monitoring?',
+        'opts' => [
+            'A' => 'Treat every alarm as automatically true',
+            'B' => 'Use monitoring to support bedside assessment and trend recognition',
+            'C' => 'Rely on one normal vital sign to exclude deterioration',
+            'D' => 'Use monitors instead of direct reassessment',
+        ],
+        'ans' => 'B',
+        'exp' => 'Monitoring is safest when it supports bedside judgment, trend recognition, and escalation rather than replacing direct assessment.',
+    ],
+    [
+        'q' => 'What is the best role of NEWS2 or a similar early warning score?',
+        'opts' => [
+            'A' => 'Replace clinical judgment',
+            'B' => 'Provide a shared deterioration and escalation language',
+            'C' => 'Apply only in ICU patients',
+            'D' => 'Ignore repeated trends once the first score is documented',
+        ],
+        'ans' => 'B',
+        'exp' => 'Early warning scores are most helpful as a standardized language for recognizing and escalating deterioration.',
+    ],
+    [
+        'q' => 'Which statement about telemetry is best?',
+        'opts' => [
+            'A' => 'Telemetry should be left on by default once started',
+            'B' => 'Telemetry should answer a defined rhythm or monitoring question and be reassessed daily',
+            'C' => 'Telemetry replaces blood pressure and oxygen monitoring',
+            'D' => 'All hospitalized patients benefit equally from continuous telemetry',
+        ],
+        'ans' => 'B',
+        'exp' => 'Telemetry is most useful when the indication is explicit and still being reviewed rather than left on indefinitely.',
+    ],
+    [
+        'q' => 'Why is capnography especially valuable during procedural sedation?',
+        'opts' => [
+            'A' => 'It can detect hypoventilation and apnea earlier than pulse oximetry alone',
+            'B' => 'It measures blood pressure continuously',
+            'C' => 'It makes bedside observation unnecessary',
+            'D' => 'It replaces telemetry',
+        ],
+        'ans' => 'A',
+        'exp' => 'Capnography often shows ventilation compromise earlier than pulse oximetry, especially during oxygen therapy and sedation.',
+    ],
+    [
+        'q' => 'What is the safest first response to an unexpected monitor alarm?',
+        'opts' => [
+            'A' => 'Assume it is artifact and silence it forever',
+            'B' => 'Confirm the signal, assess the patient, and escalate if the change is real or clinically concerning',
+            'C' => 'Look only at the screen without examining the patient',
+            'D' => 'Ignore it unless another alarm sounds',
+        ],
+        'ans' => 'B',
+        'exp' => 'The safest alarm workflow is to validate the signal, reassess the patient, and escalate quickly when the change is real or dangerous.',
+    ],
+];
+
+$courseConfig = [
+    'title' => 'Patient Monitoring',
+    'subtitle' => 'Vital Sign Bundles, NEWS2, Telemetry, SpO2 Limits, Capnography, Neuro Checks, Urine Output, Invasive Trends, and Alarm Hygiene',
+    'author' => 'AAliMD',
+    'year' => '2026',
+    'theme' => 'theme-monitoring.css',
+    'estimated_minutes' => 22,
+    'inline_style' => <<<'CSS'
+.monitor-interactive {
+    margin-top: 1.5rem;
+    padding: 1.35rem;
+    border: 1px solid rgba(59, 130, 246, 0.16);
+    border-radius: 1.4rem;
+    background:
+        radial-gradient(circle at top left, rgba(14, 165, 233, 0.14), transparent 32%),
+        linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(248, 250, 252, 0.98));
+    box-shadow: 0 18px 38px rgba(15, 23, 42, 0.08);
+}
+
+.dark-mode .monitor-interactive {
+    border-color: rgba(96, 165, 250, 0.18);
+    background:
+        radial-gradient(circle at top left, rgba(14, 165, 233, 0.18), transparent 32%),
+        linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.97));
+    box-shadow: 0 20px 40px rgba(2, 6, 23, 0.42);
+}
+
+.monitor-interactive__intro {
+    margin-bottom: 1rem;
+}
+
+.monitor-interactive__eyebrow {
+    margin: 0 0 0.4rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 800;
+    color: #1d4ed8;
+}
+
+.monitor-interactive__eyebrow--danger {
+    color: #b91c1c;
+}
+
+.dark-mode .monitor-interactive__eyebrow {
+    color: #bfdbfe;
+}
+
+.dark-mode .monitor-interactive__eyebrow--danger {
+    color: #fecaca;
+}
+
+.monitor-interactive__title {
+    margin: 0 0 0.5rem;
+    font-size: 1.16rem;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+
+.monitor-interactive__copy {
+    margin: 0;
+    line-height: 1.75;
+    color: var(--text-secondary);
+}
+
+.monitor-choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.85rem;
+    margin-top: 1rem;
+}
+
+.monitor-choice {
+    appearance: none;
+    border: 1px solid rgba(59, 130, 246, 0.18);
+    border-radius: 1.15rem;
+    background: rgba(255, 255, 255, 0.86);
+    padding: 1rem;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    box-shadow: 0 12px 24px rgba(59, 130, 246, 0.08);
+}
+
+.monitor-choice:hover,
+.monitor-choice:focus-visible {
+    transform: translateY(-2px);
+    border-color: rgba(59, 130, 246, 0.34);
+    box-shadow: 0 18px 30px rgba(59, 130, 246, 0.14);
+    outline: none;
+}
+
+.monitor-choice.is-active {
+    border-color: rgba(29, 78, 216, 0.46);
+    background: linear-gradient(135deg, rgba(125, 211, 252, 0.14), rgba(99, 102, 241, 0.12));
+    box-shadow: 0 18px 34px rgba(59, 130, 246, 0.16);
+}
+
+.monitor-choice--danger {
+    border-color: rgba(239, 68, 68, 0.18);
+}
+
+.monitor-choice--danger:hover,
+.monitor-choice--danger:focus-visible {
+    border-color: rgba(239, 68, 68, 0.34);
+}
+
+.monitor-choice--danger.is-active {
+    border-color: rgba(185, 28, 28, 0.5);
+    background: linear-gradient(135deg, rgba(248, 113, 113, 0.16), rgba(251, 191, 36, 0.12));
+}
+
+.dark-mode .monitor-choice {
+    background: rgba(15, 23, 42, 0.78);
+    border-color: rgba(96, 165, 250, 0.18);
+    box-shadow: 0 16px 28px rgba(2, 6, 23, 0.38);
+}
+
+.dark-mode .monitor-choice.is-active {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.18), rgba(99, 102, 241, 0.16));
+}
+
+.dark-mode .monitor-choice--danger.is-active {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.18), rgba(245, 158, 11, 0.16));
+}
+
+.monitor-choice__label {
+    display: block;
+    margin-bottom: 0.22rem;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+
+.monitor-choice__sub {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    line-height: 1.45;
+}
+
+.monitor-panel {
+    margin-top: 1rem;
+    padding: 1.1rem 1.15rem;
+    border-radius: 1.2rem;
+    border: 1px solid rgba(59, 130, 246, 0.18);
+    background: rgba(248, 250, 252, 0.92);
+}
+
+.monitor-panel--danger {
+    border-color: rgba(239, 68, 68, 0.2);
+}
+
+.dark-mode .monitor-panel {
+    background: rgba(15, 23, 42, 0.9);
+}
+
+.monitor-panel__headline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.7rem;
+    margin-bottom: 0.9rem;
+}
+
+.monitor-panel__title {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+
+.monitor-panel__pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.33rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: rgba(125, 211, 252, 0.18);
+    color: #1d4ed8;
+}
+
+.monitor-panel--danger .monitor-panel__pill {
+    background: rgba(248, 113, 113, 0.16);
+    color: #b91c1c;
+}
+
+.dark-mode .monitor-panel__pill {
+    color: #bfdbfe;
+}
+
+.dark-mode .monitor-panel--danger .monitor-panel__pill {
+    color: #fecaca;
+}
+
+.monitor-panel__copy {
+    margin: 0 0 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.75;
+}
+
+.monitor-panel__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.9rem;
+}
+
+.monitor-panel__card {
+    padding: 0.9rem;
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, 0.74);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.dark-mode .monitor-panel__card {
+    background: rgba(30, 41, 59, 0.82);
+    border-color: rgba(148, 163, 184, 0.14);
+}
+
+.monitor-panel__card h4 {
+    margin: 0 0 0.45rem;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 800;
+    color: var(--text-secondary);
+}
+
+.monitor-panel__card p {
+    margin: 0;
+    color: var(--text-primary);
+    line-height: 1.65;
+}
+
+@media (max-width: 720px) {
+    .monitor-choice-grid,
+    .monitor-panel__grid {
+        grid-template-columns: 1fr;
+    }
+}
+CSS,
+    'hero' => [
+        'icon' => 'fas fa-monitor-waveform',
+        'eyebrow' => 'Resuscitation Support Course',
+        'title' => 'Monitoring changes outcomes only when the team turns trends and alarms into bedside reassessment and timely action.',
+        'description' => 'This shell course teaches the practical monitoring workflow for acutely ill patients: vital sign pattern recognition, NEWS2, telemetry indications, pulse oximetry limits, capnography, neurologic and urine-output monitoring, invasive trends, and alarm hygiene.',
+        'highlights' => [
+            ['icon' => 'fas fa-book-open', 'title' => count($monitoringSlides) . ' Learning Slides', 'text' => 'From core vital signs to alarm escalation'],
+            ['icon' => 'fas fa-chart-line', 'title' => 'Trend Mindset', 'text' => 'Built around deterioration recognition rather than passive observation'],
+            ['icon' => 'fas fa-clipboard-check', 'title' => count($quizData) . ' Quiz Questions', 'text' => 'Rapid retention for safer monitoring decisions'],
+        ],
+        'callout_title' => 'Clinical Theme',
+        'callout_html' => 'Use this course as the clinical monitoring map for acutely ill patients. It is designed to reduce alarm fatigue, missed deterioration, and overreliance on any single monitor.',
+    ],
+    'objectives' => [
+        [
+            'title' => 'Knowledge Goals',
+            'icon' => 'fas fa-brain',
+            'items' => [
+                'Understand how monitoring supports deterioration recognition, treatment response, and escalation',
+                'Recognize the strengths and blind spots of telemetry, pulse oximetry, capnography, and invasive monitoring',
+                'Identify how alarm management and early warning scores fit into safe clinical workflows',
+            ],
+        ],
+        [
+            'title' => 'Clinical Skills',
+            'icon' => 'fas fa-stethoscope',
+            'items' => [
+                'Read vital signs as a bundle and act on trends rather than isolated values',
+                'Choose monitoring modalities that answer real clinical questions instead of adding noise',
+                'Escalate faster when alarms, early warning scores, and bedside findings align toward deterioration',
+            ],
+        ],
+    ],
+    'slides' => $monitoringSlides,
+    'summary' => [
+        'core_points' => [
+            'Monitoring is safest when it supports bedside reassessment and trend recognition',
+            'NEWS2 and similar systems are useful because they standardize deterioration language and escalation',
+            'Telemetry, pulse oximetry, and capnography each answer different questions and have different blind spots',
+            'Alarm hygiene and daily reassessment of monitoring need are patient safety work',
+        ],
+        'pearl_points' => [
+            'A normal single number does not erase a dangerous trend',
+            'Telemetry should answer a rhythm question, not simply follow bed location',
+            'SpO2 can look normal while ventilation is failing',
+            'Validate the signal, then assess the patient, then escalate',
+        ],
+        'callout_html' => 'Use the quiz to lock in the monitoring mindset, NEWS2 role, telemetry indication logic, capnography value, and safest alarm-response workflow.',
+    ],
+    'quiz' => $quizData,
+    'references' => [
+        [
+            'title' => 'Early Warning and Monitoring Standards',
+            'icon' => 'fas fa-book-medical',
+            'tone' => 'primary',
+            'items' => [
+                ['text' => 'National Early Warning Score (NEWS) 2 | Royal College of Physicians', 'url' => 'https://www.rcp.ac.uk/improving-care/resources/national-early-warning-score-news-2'],
+                ['text' => 'Using NEWS2: an essential component of reliable clinical assessment', 'url' => 'https://pubmed.ncbi.nlm.nih.gov/36427875/'],
+                ['text' => 'Update to Practice Standards for Electrocardiographic Monitoring in Hospital Settings', 'url' => 'https://pubmed.ncbi.nlm.nih.gov/28974521/'],
+            ],
+        ],
+        [
+            'title' => 'Telemetry and Capnography Use',
+            'icon' => 'fas fa-wave-square',
+            'tone' => 'warning',
+            'items' => [
+                ['text' => 'Appropriateness and outcomes of hospitalized patients telemetry monitored for cardiac arrhythmias in accordance with the American Heart Association Practice Standards', 'url' => 'https://pubmed.ncbi.nlm.nih.gov/39067328/'],
+                ['text' => 'ENA Clinical Practice Guideline Synopsis: The Use of Capnography During Procedural Sedation/Analgesia', 'url' => 'https://pubmed.ncbi.nlm.nih.gov/40049782/'],
+                ['text' => 'Capnography Monitoring During Procedural Sedation and Analgesia', 'url' => 'https://pubmed.ncbi.nlm.nih.gov/30523011/'],
+            ],
+        ],
+    ],
+    'completion_cards' => [
+        ['icon' => 'fas fa-chart-line', 'title' => 'Trend Awareness', 'text' => 'You now have a stronger trend-first monitoring mindset for acutely ill patients.'],
+        ['icon' => 'fas fa-wave-square', 'title' => 'Better Modality Choice', 'text' => 'You strengthened your understanding of what telemetry, SpO2, and capnography each can and cannot tell you.'],
+        ['icon' => 'fas fa-bell', 'title' => 'Safer Alarm Response', 'text' => 'You can now turn alarms and scores into faster reassessment and escalation instead of passive noise.'],
+    ],
+    'completion_message' => 'You have successfully completed the Patient Monitoring course.',
+    'inline_script' => <<<'JS'
+document.addEventListener('DOMContentLoaded', function () {
+    const bundleDetails = {
+        respiratory: {
+            pill: 'Respiratory trend',
+            title: 'Respiratory rate is often the earliest deterioration signal in the room.',
+            copy: 'A rising respiratory rate may be the first clue to sepsis, shock, metabolic acidosis, pain, or respiratory failure long before pressure falls or the team feels worried.',
+            first: 'Look at the trend, the work of breathing, and whether the patient is compensating or tiring.',
+            doNotMiss: 'A “normal” oxygen saturation does not cancel a dangerous respiratory rate trend.',
+            nextMove: 'Use respiratory rate as an early trigger for bedside reassessment and escalation.'
+        },
+        pulse: {
+            pill: 'Pulse / telemetry stream',
+            title: 'Pulse and rhythm only help when they are read in context.',
+            copy: 'Tachycardia, bradycardia, ectopy, or a “stable” heart rate all need clinical interpretation. Beta-blockade, conduction disease, pain, shock, and fever can change what the number means.',
+            first: 'Decide whether the pulse trend is compensatory, primary rhythm disease, or artifact.',
+            doNotMiss: 'A stable number can still be wrong or clinically misleading.',
+            nextMove: 'Pair the pulse stream with perfusion, ECG context, and the bedside exam.'
+        },
+        pressure: {
+            pill: 'Perfusion stream',
+            title: 'Blood pressure is a trend question, not a single-number comfort blanket.',
+            copy: 'A patient can be deteriorating before overt hypotension appears. Relative decline, narrowing pulse pressure, and poor perfusion clues matter.',
+            first: 'Compare the current pressure to the patient’s baseline and the trend over time.',
+            doNotMiss: 'Normal pressure does not rule out shock, especially early or in compensated patients.',
+            nextMove: 'Use pressure with pulse, mental status, urine output, and capillary refill to judge perfusion.'
+        },
+        spo2: {
+            pill: 'Oxygenation stream',
+            title: 'SpO2 is essential, but it is not the whole respiratory story.',
+            copy: 'Pulse oximetry can lag behind apnea, mislead in low perfusion, and say nothing about carbon dioxide clearance.',
+            first: 'Check the waveform quality and match the saturation to the patient’s work of breathing.',
+            doNotMiss: 'Normal SpO2 does not exclude ventilation failure, shock, or impending exhaustion.',
+            nextMove: 'Use SpO2 with respiratory rate, mental status, and capnography when the situation is risky.'
+        },
+        neuro: {
+            pill: 'Brain / infection stream',
+            title: 'New confusion and fever are monitoring findings, not charting footnotes.',
+            copy: 'Neurologic change and temperature shift often reveal deterioration before the team sees dramatic circulatory collapse.',
+            first: 'Treat new confusion as a real deterioration signal and ask why it is happening.',
+            doNotMiss: 'Sepsis, CNS infection, hypoxia, hypercapnia, and shock can all show up here first.',
+            nextMove: 'Escalate the bedside review and expand the differential when neuro or temperature trends worsen.'
+        }
+    };
+
+    const alarmDetails = {
+        artifact: {
+            pill: 'Signal validation',
+            title: 'The first job is deciding whether the alarm represents the patient or the equipment.',
+            copy: 'Loose leads, motion, damped arterial lines, and poor sampling lines generate low-value alarms that still need verification.',
+            first: 'Check the patient and the signal source at the same time.',
+            doNotMiss: 'Calling everything artifact too fast is how real deterioration gets missed.',
+            nextMove: 'Fix the signal if it is false, but only after confirming the patient is actually okay.'
+        },
+        desat: {
+            pill: 'Respiratory alarm',
+            title: 'Desaturation alarms deserve waveform verification and immediate bedside reassessment.',
+            copy: 'Low perfusion, motion, and a bad waveform can create false alarms, but true desaturation can also be the earliest warning of airway, breathing, or circulation failure.',
+            first: 'Check the waveform, oxygen delivery, patient appearance, and work of breathing immediately.',
+            doNotMiss: 'A poor waveform and a sick-looking patient should still make you treat the patient as the priority.',
+            nextMove: 'Correct the signal or escalate oxygenation and ventilation support if the change is real.'
+        },
+        rhythm: {
+            pill: 'Telemetry alarm',
+            title: 'Rhythm alarms should answer a real rhythm question, not provoke blind treatment.',
+            copy: 'Artifact can mimic VT, but true arrhythmia can also deteriorate quickly. The patient and the tracing both matter.',
+            first: 'Look at the patient, then the rhythm strip, then the hemodynamics.',
+            doNotMiss: 'Treating artifact as VT is bad, but ignoring a real unstable rhythm is worse.',
+            nextMove: 'Escalate when the rhythm is real and clinically meaningful, and retire telemetry when the rhythm question is over.'
+        },
+        neuro: {
+            pill: 'Clinical alarm',
+            title: 'A new mental-status change can be a monitor alarm even before the monitor looks dramatic.',
+            copy: 'When the patient becomes newly confused, agitated, or hard to arouse, the clinical bedside alarm may be more important than any single device tone.',
+            first: 'Go to the patient immediately and reassess airway, breathing, circulation, and causes of sudden decline.',
+            doNotMiss: 'Do not let “numbers look okay” delay action on a meaningful neurologic change.',
+            nextMove: 'Treat new confusion as deterioration until the cause is found and the patient stabilizes.'
+        }
+    };
+
+    function renderMonitorPanel(panel, detail) {
+        if (!panel || !detail) {
+            return;
+        }
+
+        panel.innerHTML = `
+            <div class="monitor-panel__headline">
+                <span class="monitor-panel__pill">${detail.pill}</span>
+                <h4 class="monitor-panel__title">${detail.title}</h4>
+            </div>
+            <p class="monitor-panel__copy">${detail.copy}</p>
+            <div class="monitor-panel__grid">
+                <div class="monitor-panel__card">
+                    <h4>High-yield first move</h4>
+                    <p>${detail.first}</p>
+                </div>
+                <div class="monitor-panel__card">
+                    <h4>Do not miss</h4>
+                    <p>${detail.doNotMiss}</p>
+                </div>
+                <div class="monitor-panel__card">
+                    <h4>ED next step</h4>
+                    <p>${detail.nextMove}</p>
+                </div>
+            </div>
+        `;
+    }
+
+    function bindMonitorInteractive(rootSelector, buttonSelector, panelSelector, map, keyAttribute, defaultKey) {
+        document.querySelectorAll(rootSelector).forEach(function (root) {
+            const panel = root.querySelector(panelSelector);
+            const buttons = Array.from(root.querySelectorAll(buttonSelector));
+
+            function activate(key) {
+                buttons.forEach(function (button) {
+                    const isActive = button.getAttribute(keyAttribute) === key;
+                    button.classList.toggle('is-active', isActive);
+                    button.setAttribute('aria-selected', isActive ? 'true' : 'false');
                 });
+                renderMonitorPanel(panel, map[key]);
             }
 
-            if (explanationDiv) explanationDiv.style.display = 'block';
+            buttons.forEach(function (button) {
+                button.addEventListener('click', function () {
+                    activate(button.getAttribute(keyAttribute));
+                });
+            });
 
-            // Show completion message on last question
-            if (qNum === 5) {
-                const msg = document.getElementById('completion-message');
-                if (msg) msg.style.display = 'block';
-            }
-        }
-
-        // Initialize on load
-        document.addEventListener('DOMContentLoaded', () => {
-            // Update slides and count now that DOM is ready
-            slides = document.querySelectorAll('.slide');
-            totalSlides = slides.length;
-
-            showSlide(1);
-
-            if (localStorage.getItem('theme') === 'dark') {
-                const btn = document.querySelector('.theme-toggle-btn i');
-                if (btn) {
-                    btn.classList.remove('fa-moon');
-                    btn.classList.add('fa-sun');
-                }
-            }
+            activate(defaultKey);
         });
+    }
 
-        // Keyboard Navigation
-        document.addEventListener('keydown', function (e) {
-            if (['INPUT', 'TEXTAREA'].includes(e.target.tagName) || e.target.isContentEditable) return;
+    bindMonitorInteractive('[data-monitor-bundle-root]', '[data-monitor-bundle]', '[data-monitor-bundle-panel]', bundleDetails, 'data-monitor-bundle', 'respiratory');
+    bindMonitorInteractive('[data-monitor-alarm-root]', '[data-monitor-alarm]', '[data-monitor-alarm-panel]', alarmDetails, 'data-monitor-alarm', 'artifact');
+});
+JS,
+];
 
-            switch (e.key) {
-                case 'ArrowRight': case 'ArrowDown': e.preventDefault(); nextSlide(); break;
-                case 'ArrowLeft': case 'ArrowUp': e.preventDefault(); prevSlide(); break;
-                case 'Home': e.preventDefault(); showSlide(1); break;
-                case 'End': e.preventDefault(); showSlide(totalSlides); break;
-            }
-
-            if ((e.ctrlKey || e.metaKey) && ['c', 's', 'u'].includes(e.key.toLowerCase())) {
-                e.preventDefault();
-            }
-        });
-
-        function closeAuthorBox() {
-            document.getElementById('author-box').style.display = 'none';
-        }
-
-
-
-        function handleCourseCompletion() {
-            const courseId = <?php echo $courseId; ?>
-                ;
-            let csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-
-            // Fallback: try to get from PHP session if meta tag not found
-            if (!csrfToken) {
-                csrfToken = '<?php echo isset($_SESSION['csrf_token']) ? htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES) : ''; ?>';
-            }
-
-            if (!courseId || !csrfToken) {
-                alert('Missing course info. Please refresh the page.');
-                return;
-            }
-
-            window.markCourseAsCompleted(courseId, csrfToken);
-        }
-
-
-    </script>
-    <!-- Progress Bar -->
-    <div class="progress-bar">
-        <div class="progress-fill" id="progress-fill"></div>
-    </div>
-    </div>
-    <!-- Theme Toggle -->
-    <!--=====================================================SLIDE 1:
-                INTRODUCTION=====================================================-->
-    <div class="slide active" id="slide1">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-monitor-heart pulse"></i><?php echo htmlspecialchars($courseTitle); ?>
-                </h1>
-                <p><?php echo htmlspecialchars($courseSubtitle); ?>| <?php echo $courseYear; ?>Edition</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Welcome to Patient Monitoring</h2>
-                <p class="mb-6" style="font-size: 1.1rem; color: var(--gray-600); line-height: 1.7;">Patient
-                    monitoring is essential for early detection of clinical deterioration and guiding
-                    therapeutic interventions. This course covers vital signs,
-                    cardiac monitoring,
-                    and advanced monitoring techniques used in critical care. </p>
-                <div class="grid-2 mt-6">
-                    <div class="icon-card"><i class="fas fa-heartbeat"></i>
-                        <h3>Vital Signs</h3>
-                        <p>Core monitoring parameters</p>
-                    </div>
-                    <div class="icon-card"><i class="fas fa-brain"></i>
-                        <h3>Advanced Monitoring</h3>
-                        <p>Neurological and cardiac assessment</p>
-                    </div>
-                </div>
-                <div class="nav-buttons">
-                    <div></div><button class="btn btn-primary" data-on-click="nextSlide()">Start Learning <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!--=====================================================SLIDE 2: LEARNING
-                    OBJECTIVES=====================================================-->
-    <div class="slide" id="slide2">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-bullseye"></i>Learning Objectives</h1>
-                <p>What You'll Master</p>
-            </div>
-            <div class="content">
-                <div class="grid-2">
-                    <div class="card">
-                        <h3 class="mon-card-title">
-                            <i class="fas fa-lightbulb" style="color: var(--warning);"></i>Knowledge
-                            Goals
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>✓ Understand vital sign monitoring and interpretation</li>
-                            <li>✓ Recognize normal vs abnormal cardiac rhythms</li>
-                            <li>✓ Comprehend invasive monitoring techniques</li>
-                            <li>✓ Identify early signs of clinical deterioration</li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="mon-card-title-success">
-                            <i class="fas fa-hand-holding-medical" style="color: var(--success);"></i>Skill Goals
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>✓ Perform accurate vital sign assessment</li>
-                            <li>✓ Interpret cardiac monitor waveforms</li>
-                            <li>✓ Interpret invasive hemodynamics and alarm burden safely</li>
-                            <li>✓ Apply capnography in clinical decision-making</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="nav-buttons"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i>Previous </button><button class="btn btn-primary"
-                        data-on-click="nextSlide()">Continue <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-    <!--=====================================================SLIDE 3: VITAL SIGNS
-                        BASICS=====================================================-->
-    <div class="slide" id="slide3">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-heartbeat"></i>Vital Signs Monitoring</h1>
-                <p>Essential Parameters</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Core Vital Signs</h2>
-                <div class="grid-2">
-                    <div class="card">
-                        <h3 class="mon-card-title">
-                            <i class="fas fa-thermometer-half" style="color: var(--danger);"></i>Temperature
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Normal:</strong>36.5-37.5°C (97.7-99.5°F)</li>
-                            <li>• <strong>Hypothermia:</strong>
-                                &lt; 36°C</li>
-                            <li>• <strong>Fever:</strong>>38°C</li>
-                            <li>• <strong>Monitoring:</strong>Continuous in critical patients</li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="mon-card-title-secondary">
-                            <i class="fas fa-tachometer-alt" style="color: var(--secondary);"></i>Blood Pressure
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Normal:</strong>
-                                &lt; 120/80 mmHg</li>
-                            <li>• <strong>Hypertension:</strong>>140/90 mmHg</li>
-                            <li>• <strong>Hypotension:</strong>
-                                &lt; 90/60 mmHg</li>
-                            <li>• <strong>Mean Arterial Pressure:</strong>>65 mmHg</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box">
-                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;"><i class="fas fa-star"
-                            style="color: var(--warning);"></i>Clinical Pearl </h4>
-                    <p style="margin: 0;">Monitor trends rather than single values. A patient with
-                        BP dropping from 120/80 to 100/70 may be more concerning than stable
-                        hypotension at 90/60.</p>
-                </div>
-                <div class="nav-buttons"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i>Previous </button><button class="btn btn-primary"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-    <!--=====================================================SLIDE 4: HEART RATE
-                            MONITORING=====================================================-->
-    <div class="slide" id="slide4">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-heartbeat"></i>Heart Rate Monitoring</h1>
-                <p>Rhythm Recognition & Analysis</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Cardiac Rhythm Basics</h2>
-                <div class="grid-2">
-                    <div class="card">
-                        <h3 class="mon-card-title">
-                            <i class="fas fa-wave-square" style="color: var(--primary);"></i>Normal Sinus Rhythm
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Rate:</strong>60-100 bpm</li>
-                            <li>• <strong>Rhythm:</strong>Regular</li>
-                            <li>• <strong>P waves:</strong>Present,
-                                normal morphology</li>
-                            <li>• <strong>PR interval:</strong>0.12-0.20 seconds</li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="mon-card-title-secondary">
-                            <i class="fas fa-exclamation-triangle" style="color: var(--secondary);"></i>Common
-                            Arrhythmias
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Atrial fibrillation:</strong>Irregularly irregular
-                            </li>
-                            <li>• <strong>Ventricular tachycardia:</strong>Wide complex,
-                                fast</li>
-                            <li>• <strong>Heart blocks:</strong>Prolonged PR intervals</li>
-                            <li>• <strong>PACs/PVCs:</strong>Premature beats</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box">
-                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;"><i class="fas fa-star"
-                            style="color: var(--warning);"></i>Clinical Pearl </h4>
-                    <p style="margin: 0;">Always correlate the cardiac rhythm with the patient's
-                        clinical status. A
-                        "stable" rhythm doesn't mean the patient is stable.</p>
-                </div>
-                <div class="nav-buttons"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i>Previous
-                    </button><button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-    <!--=====================================================SLIDE 5: BLOOD PRESSURE
-        MONITORING=====================================================-->
-    <div class="slide" id="slide5">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-tachometer-alt"></i>Blood Pressure Monitoring</h1>
-                <p>Non-Invasive & Invasive Techniques</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">BP Measurement Methods</h2>
-                <div class="grid-2">
-                    <div class="card">
-                        <h3 class="mon-card-title">
-                            <i class="fas fa-stethoscope" style="color: var(--primary);"></i>Non-Invasive (NIBP)
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Automatic cuffs:</strong>Oscillometric method</li>
-                            <li>• <strong>Manual cuffs:</strong>Auscultatory method</li>
-                            <li>• <strong>Frequency:</strong>Every 15-30 minutes for
-                                unstable patients</li>
-                            <li>• <strong>Accuracy:</strong>±5-10 mmHg variation</li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="mon-card-title-secondary">
-                            <i class="fas fa-syringe" style="color: var(--secondary);"></i>Invasive (Arterial
-                            Line)
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Gold standard:</strong>Most accurate measurement
-                            </li>
-                            <li>• <strong>Waveform:</strong>Continuous beat-to-beat
-                                monitoring</li>
-                            <li>• <strong>Complications:</strong>Bleeding,
-                                infection,
-                                thrombosis</li>
-                            <li>• <strong>Zeroing:</strong>Must be zeroed to atmosphere</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box">
-                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;"><i class="fas fa-star"
-                            style="color: var(--warning);"></i>Key Point
-                    </h4>
-                    <p style="margin: 0;">Arterial line waveforms provide immediate feedback
-                        on cardiac function. A dampened waveform may indicate resonance or
-                        catheter issues.</p>
-                </div>
-                <div class="nav-buttons"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i>Previous
-                    </button><button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-    <!--=====================================================SLIDES 6-19: ADDITIONAL CONTENT
-            SLIDES=====================================================-->
-    <!--=====================================================SLIDE 6: NEUROLOGICAL
-                MONITORING=====================================================-->
-    <div class="slide" id="slide6">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-brain"></i>Neurological Monitoring</h1>
-                <p>Level of Consciousness & Pupil Assessment</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Glasgow Coma Scale (GCS)</h2>
-                <div class="grid-3">
-                    <div class="card">
-                        <h3 class="mon-card-title">
-                            <i class="fas fa-eye" style="color: var(--primary);"></i>Eye Opening
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>4:</strong>Spontaneous</li>
-                            <li>• <strong>3:</strong>To voice</li>
-                            <li>• <strong>2:</strong>To pain</li>
-                            <li>• <strong>1:</strong>None</li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="mon-card-title-secondary">
-                            <i class="fas fa-comments" style="color: var(--secondary);"></i>Verbal Response
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>5:</strong>Oriented</li>
-                            <li>• <strong>4:</strong>Confused</li>
-                            <li>• <strong>3:</strong>Inappropriate words</li>
-                            <li>• <strong>2:</strong>Incomprehensible</li>
-                            <li>• <strong>1:</strong>None</li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="mon-card-title-accent">
-                            <i class="fas fa-hand-paper" style="color: var(--accent);"></i>Motor Response
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>6:</strong>Obeys commands</li>
-                            <li>• <strong>5:</strong>Localizes pain</li>
-                            <li>• <strong>4:</strong>Withdraws</li>
-                            <li>• <strong>3:</strong>Abnormal flexion</li>
-                            <li>• <strong>2:</strong>Extension</li>
-                            <li>• <strong>1:</strong>None</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box">
-                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;"><i class="fas fa-star"
-                            style="color: var(--warning);"></i>Clinical Pearl </h4>
-                    <p style="margin: 0;">Pupil assessment is crucial: size,
-                        reactivity,
-                        and symmetry. Anisocoria (>1mm difference) requires
-                        immediate investigation. Fixed and dilated pupils indicate
-                        severe brainstem injury.</p>
-                </div>
-                <div class="nav-buttons"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i>Previous </button><button class="btn btn-primary"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-    <!--=====================================================SLIDE 7: URINE OUTPUT
-                    MONITORING=====================================================-->
-    <div class="slide" id="slide7">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-tint"></i>Urine Output Monitoring</h1>
-                <p>Renal Function & Fluid Balance</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Urine Output Assessment</h2>
-                <div class="grid-2">
-                    <div class="card">
-                        <h3 class="mon-card-title">
-                            <i class="fas fa-clock" style="color: var(--primary);"></i>Normal Values
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Adult:</strong>0.5-1.0 mL/kg/hour</li>
-                            <li>• <strong>Minimum:</strong>30 mL/hour</li>
-                            <li>• <strong>Oliguria:</strong>
-                                &lt; 0.5 mL/kg/hour</li>
-                            <li>• <strong>Anuria:</strong>
-                                &lt; 100 mL/24 hours</li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="mon-card-title-secondary">
-                            <i class="fas fa-flask" style="color: var(--secondary);"></i>Interpretation
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Prerenal:</strong>Concentrated urine
-                            </li>
-                            <li>• <strong>Renal:</strong>Isosthenuric urine</li>
-                            <li>• <strong>Postrenal:</strong>Dilute urine</li>
-                            <li>• <strong>SIADH:</strong>Concentrated urine</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box">
-                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;"><i class="fas fa-star"
-                            style="color: var(--warning);"></i>Key Point </h4>
-                    <p style="margin: 0;">Urine output is a vital sign. Low
-                        urine output may indicate hypovolemia,
-                        acute kidney injury,
-                        or obstruction. Always correlate with other parameters.
-                    </p>
-                </div>
-                <div class="nav-buttons"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i>Previous
-                    </button><button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-    <!--=====================================================SLIDES 8-19: ADDITIONAL MONITORING
-                        TOPICS=====================================================-->
-    <!--=====================================================SLIDE 8: CENTRAL VENOUS PRESSURE
-                            MONITORING=====================================================-->
-    <div class="slide" id="slide8">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-heartbeat"></i>Central Venous
-                    Pressure Monitoring</h1>
-                <p>CVP in Context</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">CVP Measurement & Clinical Use
-                </h2>
-                <div class="grid-2">
-                    <div class="card">
-                        <h3 class="mon-card-title">
-                            <i class="fas fa-chart-line" style="color: var(--primary);"></i>Normal
-                            Values & Ranges
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Typical CVP:</strong> 2-6 mmHg in a spontaneously breathing adult</li>
-                            <li>• <strong>Low or high values are nonspecific:</strong> Ventilation, PEEP, RV function, intra-abdominal pressure, and catheter leveling all matter</li>
-                            <li>• <strong>Waveforms:</strong> A, C, and V waves plus respiratory variation</li>
-                            <li>• <strong>Trend quality:</strong> Check waveform fidelity before trusting the number</li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="mon-card-title-secondary">
-                            <i class="fas fa-stethoscope" style="color: var(--secondary);"></i>Clinical
-                            Applications
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Trend monitoring:</strong> Follow right-sided filling pressure over time, not as a single snapshot</li>
-                            <li>• <strong>Shock assessment:</strong> One data point only; not a stand-alone fluid responsiveness test</li>
-                            <li>• <strong>RV/tamponade clues:</strong> Integrate with exam, echo, and ventilator settings</li>
-                            <li>• <strong>Multimodal monitoring:</strong> Pair with urine output, lactate, capillary refill, and bedside ultrasound</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box">
-                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
-                        <i class="fas fa-star" style="color: var(--warning);"></i>Clinical
-                        Pearl
-                    </h4>
-                    <p style="margin: 0;">CVP estimates right atrial pressure, but static numbers alone do not predict
-                        fluid responsiveness well. Avoid giving or withholding fluid based on a single CVP value; dynamic
-                        measures and overall clinical context are safer.</p>
-                </div>
-                <div class="nav-buttons"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i>Previous
-                    </button><button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!--=====================================================SLIDE 9: PULSE OXIMETRY
-                                MONITORING=====================================================-->
-    <div class="slide" id="slide9">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-lungs"></i>Pulse Oximetry
-                    Monitoring</h1>
-                <p>Non-Invasive Oxygen Saturation Assessment</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">SpO2 Monitoring Principles
-                </h2>
-                <div class="grid-2">
-                    <div class="card">
-                        <h3 class="mon-card-title">
-                            <i class="fas fa-wave-square" style="color: var(--primary);"></i>Technical
-                            Aspects
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Normal
-                                    range:</strong>95-100% on room
-                                air</li>
-                            <li>• <strong>Accuracy:</strong>±2-3%
-                                compared to SaO2</li>
-                            <li>•
-                                <strong>Limitations:</strong>Motion,
-                                poor perfusion,
-                                nail polish
-                            </li>
-                            <li>• <strong>Wavelengths:</strong>660nm
-                                (red) and 940nm (infrared)</li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="mon-card-title-secondary">
-                            <i class="fas fa-exclamation-triangle" style="color: var(--secondary);"></i>Clinical
-                            Considerations
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Hypoxemia:</strong>
-                                &lt; 94% requires intervention</li>
-                            <li>• <strong>Supplemental
-                                    oxygen:</strong>Titrate to
-                                maintain>94%</li>
-                            <li>• <strong>Carbon
-                                    monoxide:</strong>False high
-                                readings</li>
-                            <li>•
-                                <strong>Methemoglobinemia:</strong>SpO2
-                                stuck at 85%
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box">
-                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
-                        <i class="fas fa-star" style="color: var(--warning);"></i>Key
-                        Point
-                    </h4>
-                    <p style="margin: 0;">Pulse oximetry measures
-                        oxygen saturation of hemoglobin,
-                        not oxygen delivery to tissues. Patients can
-                        have normal SpO2 but still be in shock if
-                        cardiac output is inadequate. </p>
-                </div>
-                <div class="nav-buttons"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i>Previous
-                    </button><button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!--=====================================================SLIDE 10: END-TIDAL CO2
-                                    MONITORING=====================================================-->
-    <div class="slide" id="slide10">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-wind"></i>End-Tidal CO2
-                    Monitoring</h1>
-                <p>Capnography in Patient Assessment</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Capnography
-                    Fundamentals</h2>
-                <div class="grid-2">
-                    <div class="card">
-                        <h3 class="mon-card-title">
-                            <i class="fas fa-chart-area" style="color: var(--primary);"></i>Waveform
-                            Analysis
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Normal
-                                    EtCO2:</strong>35-45 mmHg
-                            </li>
-                            <li>•
-                                <strong>Phases:</strong>A-B-C-D-E
-                                waveform
-                            </li>
-                            <li>• <strong>Respiratory
-                                    rate:</strong>From waveform
-                                frequency</li>
-                            <li>• <strong>Dead
-                                    space:</strong>A-a gradient
-                                assessment</li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="mon-card-title-secondary">
-                            <i class="fas fa-diagnoses" style="color: var(--secondary);"></i>Clinical
-                            Applications
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Intubation
-                                    confirmation:</strong>Sudden
-                                EtCO2 increase</li>
-                            <li>• <strong>Cardiac
-                                    arrest:</strong>CPR quality
-                                assessment</li>
-                            <li>•
-                                <strong>Asthma/COPD:</strong>Bronchodilator
-                                response
-                            </li>
-                            <li>•
-                                <strong>Hypoventilation:</strong>Rising
-                                EtCO2 levels
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box">
-                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
-                        <i class="fas fa-star" style="color: var(--warning);"></i>Clinical
-                        Pearl
-                    </h4>
-                    <p style="margin: 0;">EtCO2 is always lower
-                        than PaCO2 due to alveolar dead space. A
-                        sudden drop in EtCO2 during CPR suggests
-                        ROSC (return of spontaneous
-                        circulation),
-                        while gradual changes indicate CPR
-                        quality issues.</p>
-                </div>
-                <div class="nav-buttons"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i>Previous
-                    </button><button class="btn btn-primary" data-on-click="nextSlide()">Next
-                        <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!--=====================================================SLIDE 11: INTRACRANIAL
-                                        PRESSURE MONITORING=====================================================-->
-    <div class="slide" id="slide11">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-brain"></i>Intracranial
-                    Pressure Monitoring</h1>
-                <p>ICP Assessment in Neurocritical Care</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">ICP Monitoring
-                    Techniques</h2>
-                <div class="grid-2">
-                    <div class="card">
-                        <h3 class="mon-card-title">
-                            <i class="fas fa-gauge" style="color: var(--primary);"></i>Normal
-                            Values & Thresholds
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Normal
-                                    ICP:</strong>
-                                &lt; 15 mmHg</li>
-                            <li>• <strong>Elevated
-                                    ICP:</strong>20-30 mmHg
-                            </li>
-                            <li>• <strong>Critical
-                                    ICP:</strong>>30 mmHg
-                            </li>
-                            <li>• <strong>CPP
-                                    target:</strong>60-70
-                                mmHg</li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="mon-card-title-secondary">
-                            <i class="fas fa-microchip" style="color: var(--secondary);"></i>Monitoring
-                            Methods
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>External
-                                    ventricular
-                                    drain:</strong>Gold
-                                standard</li>
-                            <li>• <strong>Fiberoptic
-                                    catheter:</strong>Parenchymal
-                                monitoring</li>
-                            <li>• <strong>Subarachnoid
-                                    bolt:</strong>Non-invasive
-                                option</li>
-                            <li>• <strong>Waveform
-                                    analysis:</strong>ICP
-                                waveform morphology</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box">
-                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
-                        <i class="fas fa-star" style="color: var(--warning);"></i>Key
-                        Point
-                    </h4>
-                    <p style="margin: 0;">ICP monitoring is
-                        indicated in severe TBI with
-                        abnormal CT scans. The goal is to
-                        maintain ICP &lt; 20-25 mmHg and CPP>60
-                            mmHg. Always treat the cause
-                            while managing ICP.</p>
-                </div>
-                <div class="nav-buttons"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i>Previous
-                    </button><button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!--=====================================================SLIDE 12: BISPECTRAL
-                                            INDEX MONITORING=====================================================-->
-    <div class="slide" id="slide12">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-brain"></i>Bispectral
-                    Index Monitoring</h1>
-                <p>Depth of Anesthesia Assessment</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">BIS Monitoring
-                    in Anesthesia</h2>
-                <div class="grid-2">
-                    <div class="card">
-                        <h3 class="mon-card-title">
-                            <i class="fas fa-eye" style="color: var(--primary);"></i>BIS
-                            Scale Interpretation
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>•
-                                <strong>100-90:</strong>Awake
-                                state
-                            </li>
-                            <li>•
-                                <strong>80-60:</strong>Sedation/light
-                                anesthesia
-                            </li>
-                            <li>•
-                                <strong>60-40:</strong>General
-                                anesthesia
-                            </li>
-                            <li>• <strong>
-                                    &lt; 40:</strong>Deep
-                                        hypnosis/burst
-                                        suppression</li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="mon-card-title-secondary">
-                            <i class="fas fa-cogs" style="color: var(--secondary);"></i>Clinical
-                            Applications
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Anesthetic
-                                    titration:</strong>Prevent
-                                awareness</li>
-                            <li>• <strong>Over-sedation
-                                    prevention:</strong>Reduce
-                                complications</li>
-                            <li>• <strong>Recovery
-                                    prediction:</strong>Emergence
-                                timing</li>
-                            <li>• <strong>EEG artifact
-                                    detection:</strong>Signal
-                                quality assessment</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box">
-                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
-                        <i class="fas fa-star" style="color: var(--warning);"></i>Clinical
-                        Pearl
-                    </h4>
-                    <p style="margin: 0;">BIS monitoring
-                        helps prevent intraoperative
-                        awareness and reduces anesthetic
-                        overdose. Target BIS 40-60 for
-                        general anesthesia,
-                        but always correlate with
-                        clinical signs and patient
-                        movement.</p>
-                </div>
-                <div class="nav-buttons"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i>Previous
-                    </button><button class="btn btn-primary" data-on-click="nextSlide()">Next <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!--=====================================================SLIDE 13: CARDIAC
-                                                OUTPUT
-                                                MONITORING=====================================================-->
-    <div class="slide" id="slide13">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-heart"></i>Cardiac
-                    Output Monitoring</h1>
-                <p>Hemodynamic Assessment Techniques
-                </p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">CO
-                    Measurement Methods</h2>
-                <div class="grid-3">
-                    <div class="card">
-                        <h3 class="mon-card-title">
-                            <i class="fas fa-thermometer" style="color: var(--primary);"></i>Thermodilution
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Pulmonary
-                                    artery
-                                    catheter</strong>
-                            </li>
-                            <li>• <strong>Cold
-                                    saline
-                                    injection</strong>
-                            </li>
-                            <li>• <strong>CO
-                                    calculation</strong>
-                            </li>
-                            <li>• <strong>Gold
-                                    standard
-                                    method</strong>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="mon-card-title-secondary">
-                            <i class="fas fa-wave-square" style="color: var(--secondary);"></i>Pulse
-                            Contour Analysis
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Arterial
-                                    waveform
-                                    analysis</strong>
-                            </li>
-                            <li>• <strong>Beat-to-beat
-                                    monitoring</strong>
-                            </li>
-                            <li>• <strong>Less
-                                    invasive</strong>
-                            </li>
-                            <li>• <strong>Calibration
-                                    required</strong>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="mon-card-title-accent">
-                            <i class="fas fa-dna" style="color: var(--accent);"></i>Echocardiography
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Non-invasive
-                                    assessment</strong>
-                            </li>
-                            <li>• <strong>Real-time
-                                    imaging</strong>
-                            </li>
-                            <li>• <strong>Valve
-                                    function
-                                    evaluation</strong>
-                            </li>
-                            <li>• <strong>Operator
-                                    dependent</strong>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box">
-                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
-                        <i class="fas fa-star" style="color: var(--warning);"></i>Key
-                        Point
-                    </h4>
-                    <p style="margin: 0;">Normal
-                        cardiac output is 4-8 L/min
-                        (indexed 2.5-4 L/min/m²).
-                        CO=HR × SV. Monitor trends
-                        rather than absolute values,
-                        and always consider the
-                        patient's clinical context.
-                    </p>
-                </div>
-                <div class="nav-buttons"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i>Previous
-                    </button><button class="btn btn-primary" data-on-click="nextSlide()">Next
-                        <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!--=====================================================SLIDE 14:
-                                                    TRANSCUTANEOUS
-                                                    MONITORING=====================================================-->
-    <div class="slide" id="slide14">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-temperature-high"></i>Transcutaneous
-                    Monitoring</h1>
-                <p>Non-Invasive Tissue
-                    Oxygenation</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">TcPO2
-                    & TcPCO2 Monitoring</h2>
-                <div class="grid-2">
-                    <div class="card">
-                        <h3 class="mon-card-title">
-                            <i class="fas fa-lungs" style="color: var(--primary);"></i>Transcutaneous
-                            Oxygen (TcPO2)
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Normal
-                                    range:</strong>50-70
-                                mmHg</li>
-                            <li>• <strong>Low
-                                    values:</strong>
-                                &lt; 40 mmHg concerning</li>
-                            <li>•
-                                <strong>Applications:</strong>Neonatal
-                                care,
-                                wound healing
-                            </li>
-                            <li>•
-                                <strong>Limitations:</strong>Skin
-                                thickness,
-                                perfusion
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="mon-card-title-secondary">
-                            <i class="fas fa-wind" style="color: var(--secondary);"></i>Transcutaneous
-                            CO2 (TcPCO2)
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Normal
-                                    range:</strong>35-45
-                                mmHg</li>
-                            <li>• <strong>Elevated
-                                    values:</strong>>50
-                                mmHg concerning
-                            </li>
-                            <li>• <strong>Non-invasive
-                                    PaCO2
-                                    estimate</strong>
-                            </li>
-                            <li>• <strong>Continuous
-                                    monitoring
-                                    capability</strong>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box">
-                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
-                        <i class="fas fa-star" style="color: var(--warning);"></i>Clinical
-                        Application
-                    </h4>
-                    <p style="margin: 0;">
-                        Transcutaneous
-                        monitoring provides
-                        continuous,
-                        non-invasive assessment
-                        of tissue oxygenation
-                        and ventilation.
-                        Particularly valuable in
-                        neonatal care and for
-                        monitoring peripheral
-                        perfusion in critically
-                        ill patients.</p>
-                </div>
-                <div class="nav-buttons"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i>Previous
-                    </button><button class="btn btn-primary" data-on-click="nextSlide()">Next
-                        <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!--=====================================================SLIDE 15:
-                                                        MONITORING IN SPECIAL
-                                                        POPULATIONS=====================================================-->
-    <div class="slide" id="slide15">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-users"></i>Special
-                    Populations Monitoring
-                </h1>
-                <p>Pediatric & Geriatric
-                    Considerations</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">
-                    Age-Specific Monitoring
-                </h2>
-                <div class="grid-2">
-                    <div class="card">
-                        <h3 class="mon-card-title">
-                            <i class="fas fa-baby" style="color: var(--primary);"></i>Pediatric
-                            Patients
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Higher
-                                    metabolic
-                                    rate</strong>
-                            </li>
-                            <li>• <strong>Rapid
-                                    changes
-                                    possible</strong>
-                            </li>
-                            <li>• <strong>Age-specific
-                                    normal
-                                    values</strong>
-                            </li>
-                            <li>• <strong>Non-invasive
-                                    preferred</strong>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="mon-card-title-secondary">
-                            <i class="fas fa-user-plus" style="color: var(--secondary);"></i>Geriatric
-                            Patients
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• <strong>Reduced
-                                    physiological
-                                    reserve</strong>
-                            </li>
-                            <li>• <strong>Multiple
-                                    comorbidities</strong>
-                            </li>
-                            <li>• <strong>Altered
-                                    drug
-                                    responses</strong>
-                            </li>
-                            <li>• <strong>Frailty
-                                    assessment
-                                    important</strong>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box">
-                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
-                        <i class="fas fa-star" style="color: var(--warning);"></i>Key
-                        Consideration
-                    </h4>
-                    <p style="margin: 0;">
-                        Normal vital sign
-                        ranges vary
-                        significantly by
-                        age. Always use
-                        age-appropriate
-                        reference ranges and
-                        consider
-                        developmental stage
-                        in pediatric
-                        patients and
-                        comorbidities in
-                        geriatric patients.
-                    </p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>Previous
-                    </button><button class="btn btn-primary" data-on-click="nextSlide()">Next
-                        <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!--=====================================================SLIDE
-                                                            16: MONITORING DURING
-                                                            PROCEDURES=====================================================-->
-    <div class="slide" id="slide16">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-procedures"></i>Procedural
-                    Monitoring</h1>
-                <p>Intraoperative &
-                    Interventional Care
-                </p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">
-                    Monitoring Standards
-                </h2>
-                <div class="grid-2">
-                    <div class="card">
-                        <h3 class="mon-card-title">
-                            <i class="fas fa-heartbeat" style="color: var(--primary);"></i>Basic
-                            Monitoring
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>•
-                                <strong>ECG
-                                    monitoring</strong>
-                            </li>
-                            <li>•
-                                <strong>Non-invasive
-                                    blood
-                                    pressure</strong>
-                            </li>
-                            <li>•
-                                <strong>Pulse
-                                    oximetry</strong>
-                            </li>
-                            <li>•
-                                <strong>Capnography
-                                    (if
-                                    intubated)</strong>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="mon-card-title-secondary">
-                            <i class="fas fa-syringe" style="color: var(--secondary);"></i>Advanced
-                            Monitoring
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>•
-                                <strong>Arterial
-                                    line</strong>
-                            </li>
-                            <li>•
-                                <strong>Central
-                                    venous
-                                    pressure</strong>
-                            </li>
-                            <li>•
-                                <strong>TEE/transesophageal
-                                    echo</strong>
-                            </li>
-                            <li>•
-                                <strong>Neuromuscular
-                                    monitoring</strong>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box">
-                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
-                        <i class="fas fa-star" style="color: var(--warning);"></i>ASA
-                        Standards
-                    </h4>
-                    <p style="margin: 0;">
-                        Follow ASA
-                        monitoring
-                        standards: ECG,
-                        blood pressure,
-                        oxygen
-                        saturation,
-                        and temperature
-                        monitoring are
-                        required for all
-                        anesthetics.
-                        Additional
-                        monitoring based
-                        on patient
-                        condition and
-                        procedure
-                        complexity.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>Previous
-                    </button><button class="btn btn-primary" data-on-click="nextSlide()">Next
-                        <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!--=====================================================SLIDE
-                                                                17: MONITORING ALARMS &
-                                                                ALERTS=====================================================-->
-    <div class="slide" id="slide17">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-bell"></i>Monitoring
-                    Alarms & Safety
-                </h1>
-                <p>Alarm Management
-                    & False Alarms
-                </p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">
-                    Alarm Fatigue
-                    Prevention</h2>
-                <div class="grid-2">
-                    <div class="card">
-                        <h3 class="mon-card-title">
-                            <i class="fas fa-volume-up" style="color: var(--primary);"></i>Alarm
-                            Types &
-                            Settings
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>•
-                                <strong>Critical
-                                    alarms:</strong>Immediate
-                                attention
-                                required
-                            </li>
-                            <li>•
-                                <strong>Warning
-                                    alarms:</strong>Requires
-                                timely
-                                response
-                            </li>
-                            <li>•
-                                <strong>Advisory
-                                    alarms:</strong>Monitor
-                                and
-                                assess
-                            </li>
-                            <li>•
-                                <strong>Silence
-                                    time
-                                    limits:</strong>
-                                &lt; 2 minutes for critical</li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="mon-card-title-secondary">
-                            <i class="fas fa-shield-alt" style="color: var(--secondary);"></i>Reducing
-                            False
-                            Alarms
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>•
-                                <strong>Appropriate
-                                    alarm
-                                    limits</strong>
-                            </li>
-                            <li>•
-                                <strong>Regular
-                                    equipment
-                                    checks</strong>
-                            </li>
-                            <li>•
-                                <strong>Patient-specific
-                                    settings</strong>
-                            </li>
-                            <li>•
-                                <strong>Staff
-                                    education
-                                    on
-                                    alarms</strong>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box">
-                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
-                        <i class="fas fa-star" style="color: var(--warning);"></i>Safety
-                        First
-                    </h4>
-                    <p style="margin: 0;">
-                        Alarm
-                        fatigue is a
-                        major
-                        patient
-                        safety
-                        concern.
-                        Customize
-                        alarm
-                        settings to
-                        patient
-                        condition,
-                        regularly
-                        review alarm
-                        data,
-                        and ensure
-                        all staff
-                        understand
-                        alarm
-                        meanings and
-                        response
-                        protocols.
-                    </p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>Previous
-                    </button><button class="btn btn-primary" data-on-click="nextSlide()">Next
-                        <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!--=====================================================SLIDE
-                                                                    18: MONITORING
-                                                                    DOCUMENTATION=====================================================-->
-    <div class="slide" id="slide18">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-clipboard-list"></i>Monitoring
-                    Documentation
-                </h1>
-                <p>Accurate
-                    Record
-                    Keeping</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">
-                    Documentation
-                    Standards
-                </h2>
-                <div class="grid-2">
-                    <div class="card">
-                        <h3 class="mon-card-title">
-                            <i class="fas fa-file-alt" style="color: var(--primary);"></i>What
-                            to
-                            Document
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>•
-                                <strong>Baseline
-                                    values</strong>
-                            </li>
-                            <li>•
-                                <strong>Changes
-                                    and
-                                    trends</strong>
-                            </li>
-                            <li>•
-                                <strong>Interventions
-                                    performed</strong>
-                            </li>
-                            <li>•
-                                <strong>Patient
-                                    responses</strong>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="mon-card-title-secondary">
-                            <i class="fas fa-clock" style="color: var(--secondary);"></i>Documentation
-                            Frequency
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>•
-                                <strong>Vitals:</strong>Every
-                                15
-                                minutes
-                                to
-                                hourly
-                            </li>
-                            <li>•
-                                <strong>Critical
-                                    values:</strong>Immediately
-                            </li>
-                            <li>•
-                                <strong>Shift
-                                    handoffs:</strong>Complete
-                                assessment
-                            </li>
-                            <li>•
-                                <strong>Changes
-                                    in
-                                    condition:</strong>As
-                                they
-                                occur
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box">
-                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
-                        <i class="fas fa-star" style="color: var(--warning);"></i>Legal
-                        Importance
-                    </h4>
-                    <p style="margin: 0;">
-                        Accurate
-                        documentation
-                        is
-                        crucial
-                        for
-                        patient
-                        safety,
-                        continuity
-                        of care,
-                        and
-                        legal
-                        protection.
-                        Document
-                        not just
-                        the
-                        numbers,
-                        but also
-                        your
-                        assessment,
-                        interventions,
-                        and
-                        patient
-                        responses.
-                    </p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>Previous
-                    </button><button class="btn btn-primary" data-on-click="nextSlide()">Next
-                        <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!--=====================================================SLIDE
-                                                                        19: FUTURE MONITORING
-                                                                        TECHNOLOGIES=====================================================-->
-    <div class="slide" id="slide19">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-rocket"></i>Future
-                    Monitoring
-                    Technologies
-                </h1>
-                <p>Innovations
-                    in
-                    Patient
-                    Monitoring
-                </p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">
-                    Emerging
-                    Technologies
-                </h2>
-                <div class="grid-3">
-                    <div class="card">
-                        <h3 class="mon-card-title">
-                            <i class="fas fa-mobile-alt" style="color: var(--primary);"></i>Wearable
-                            Monitors
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>•
-                                <strong>Continuous
-                                    vital
-                                    signs</strong>
-                            </li>
-                            <li>•
-                                <strong>Remote
-                                    monitoring</strong>
-                            </li>
-                            <li>•
-                                <strong>Early
-                                    warning
-                                    systems</strong>
-                            </li>
-                            <li>•
-                                <strong>Patient
-                                    mobility</strong>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="mon-card-title-secondary">
-                            <i class="fas fa-brain" style="color: var(--secondary);"></i>AI
-                            &
-                            Machine
-                            Learning
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>•
-                                <strong>Predictive
-                                    analytics</strong>
-                            </li>
-                            <li>•
-                                <strong>Risk
-                                    stratification</strong>
-                            </li>
-                            <li>•
-                                <strong>Automated
-                                    alerts</strong>
-                            </li>
-                            <li>•
-                                <strong>Pattern
-                                    recognition</strong>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="mon-card-title-accent">
-                            <i class="fas fa-dna" style="color: var(--accent);"></i>Biosensors
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>•
-                                <strong>Non-invasive
-                                    labs</strong>
-                            </li>
-                            <li>•
-                                <strong>Continuous
-                                    glucose</strong>
-                            </li>
-                            <li>•
-                                <strong>Electrolyte
-                                    monitoring</strong>
-                            </li>
-                            <li>•
-                                <strong>Drug
-                                    level
-                                    monitoring</strong>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box">
-                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
-                        <i class="fas fa-star" style="color: var(--warning);"></i>The
-                        Future
-                    </h4>
-                    <p style="margin: 0;">
-                        The
-                        future
-                        of
-                        patient
-                        monitoring
-                        lies
-                        in
-                        continuous,
-                        non-invasive
-                        technologies
-                        that
-                        provide
-                        real-time
-                        data
-                        and
-                        predictive
-                        analytics.
-                        These
-                        innovations
-                        will
-                        enable
-                        earlier
-                        interventions
-                        and
-                        improved
-                        patient
-                        outcomes.
-                    </p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>Previous
-                    </button><button class="btn btn-primary" data-on-click="nextSlide()">Next
-                        <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="slide" id="slide20">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-wave-square"></i>Hemodynamic Trends</h1>
-                <p>Recognizing Early Shock Patterns</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Trend Data Beats Isolated Numbers</h2>
-                <p class="mb-6" style="font-size: 1.05rem; color: var(--gray-700); line-height: 1.8;">
-                    A single "normal" blood pressure can hide early compensated shock. Monitor the direction of travel:
-                    rising heart rate, narrowing pulse pressure, falling urine output, worsening capillary refill, and
-                    climbing lactate all matter even before severe hypotension develops. Good monitoring practice turns
-                    scattered numbers into a resuscitation algorithm.
-                </p>
-                <div class="grid-2">
-                    <div class="card">
-                        <h3 class="mon-card-title">
-                            <i class="fas fa-chart-line" style="color: var(--primary);"></i>Trend Markers
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• Heart rate trend and rhythm stability</li>
-                            <li>• MAP below target or drifting downward</li>
-                            <li>• Urine output below 0.5 mL/kg/hour</li>
-                            <li>• SpO2 and EtCO2 changes after interventions</li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="mon-card-title-secondary">
-                            <i class="fas fa-table" style="color: var(--secondary);"></i>Shock Table
-                        </h3>
-                        <table style="width: 100%; border-collapse: collapse;">
-                            <tbody>
-                                <tr>
-                                    <td style="padding: 0.75rem; border-bottom: 1px solid #e5e7eb;"><strong>Early</strong></td>
-                                    <td style="padding: 0.75rem; border-bottom: 1px solid #e5e7eb;">Tachycardia, cool skin, anxiety</td>
-                                </tr>
-                                <tr>
-                                    <td style="padding: 0.75rem; border-bottom: 1px solid #e5e7eb;"><strong>Progressive</strong></td>
-                                    <td style="padding: 0.75rem; border-bottom: 1px solid #e5e7eb;">MAP fall, oliguria, altered mentation</td>
-                                </tr>
-                                <tr>
-                                    <td style="padding: 0.75rem;"><strong>Late</strong></td>
-                                    <td style="padding: 0.75rem;">Severe hypotension, rising lactate, multiorgan failure</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-                <div class="highlight-box success mt-6">
-                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
-                        <i class="fas fa-gem"></i>Clinical Pearl
-                    </h4>
-                    <p style="margin: 0;">A monitor should trigger bedside reassessment, not replace it. If the trend looks
-                        worse, touch the patient and reassess perfusion immediately.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>Previous
-                    </button><button class="btn btn-primary" data-on-click="nextSlide()">Next
-                        <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="slide" id="slide21">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-sliders-h"></i>Artifact Recognition</h1>
-                <p>Troubleshooting Before You Overtreat</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Fix the Signal Before Acting on It</h2>
-                <p class="mb-6" style="font-size: 1.05rem; color: var(--gray-700); line-height: 1.8;">
-                    Motion artifact, poor perfusion, loose leads, damped arterial lines, and obstructed capnography
-                    sampling can create alarming numbers that are not true physiology. The safest monitoring workflow is a
-                    verification checklist: assess the patient, inspect the waveform, inspect the hardware, then repeat the
-                    value before escalating treatment.
-                </p>
-                <div class="grid-3">
-                    <div class="card">
-                        <h3 class="mon-card-title"><i class="fas fa-heartbeat" style="color: var(--primary);"></i>ECG</h3>
-                        <p>Loose leads and tremor can mimic tachyarrhythmia.</p>
-                    </div>
-                    <div class="card">
-                        <h3 class="mon-card-title-secondary"><i class="fas fa-lungs" style="color: var(--secondary);"></i>SpO2</h3>
-                        <p>Poor perfusion or motion can falsely lower saturation.</p>
-                    </div>
-                    <div class="card">
-                        <h3 class="mon-card-title-accent"><i class="fas fa-wind" style="color: var(--accent);"></i>EtCO2</h3>
-                        <p>Disconnections, secretions, and low flow distort the waveform.</p>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6">
-                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
-                        <i class="fas fa-diagram-project" style="color: var(--warning);"></i>Troubleshooting Algorithm
-                    </h4>
-                    <p style="margin: 0;">Unexpected value -> check patient -> inspect waveform quality -> inspect device and
-                        tubing/leads -> repeat measurement -> compare with another modality if uncertainty remains.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>Previous
-                    </button><button class="btn btn-primary" data-on-click="nextSlide()">Next
-                        <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="slide" id="slide22">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-triangle-exclamation"></i>Escalation Triggers</h1>
-                <p>When Monitoring Changes Need Immediate Action</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Rapid Response Decision Points</h2>
-                <div class="grid-2">
-                    <div class="card">
-                        <h3 class="mon-card-title">
-                            <i class="fas fa-bell" style="color: var(--primary);"></i>Call for Help When
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• SpO2 falls despite oxygen escalation</li>
-                            <li>• MAP remains low after initial resuscitation</li>
-                            <li>• New dysrhythmia causes symptoms or poor perfusion</li>
-                            <li>• EtCO2 suddenly drops in an intubated patient</li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 class="mon-card-title-secondary">
-                            <i class="fas fa-clipboard-check" style="color: var(--secondary);"></i>Immediate Actions
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• Go to bedside and reassess ABCs</li>
-                            <li>• Verify equipment and waveform quality</li>
-                            <li>• Repeat vitals and glucose if relevant</li>
-                            <li>• Communicate the change using a concise update</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box success mt-6">
-                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
-                        <i class="fas fa-star"></i>Key Point
-                    </h4>
-                    <p style="margin: 0;">Good monitoring is not passive observation. The best clinicians link numbers to
-                        actions, actions to reassessment, and reassessment to escalation when the patient is deteriorating.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>Previous
-                    </button><button class="btn btn-primary" data-on-click="nextSlide()">Next
-                        <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!--=====================================================SLIDE
-                                                                            23:
-                                                                            SUMMARY=====================================================-->
-    <div class="slide" id="slide23">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-clipboard-list"></i>Course
-                    Summary
-                </h1>
-                <p>Key
-                    Takeaways
-                </p>
-            </div>
-            <div class="content">
-                <div class="grid-2">
-                    <div class="card" style="border-left: 4px solid var(--success);">
-                        <h3 class="mon-card-title-success">
-                            <i class="fas fa-check-double"></i>Core
-                            Concepts
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>•
-                                Vital
-                                signs
-                                monitoring
-                                and
-                                interpretation
-                            </li>
-                            <li>•
-                                Cardiac
-                                rhythm
-                                recognition
-                            </li>
-                            <li>•
-                                Invasive
-                                pressure
-                                monitoring
-                            </li>
-                            <li>•
-                                Neurological
-                                assessment
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="card" style="border-left: 4px solid var(--primary);">
-                        <h3 class="mon-card-title">
-                            <i class="fas fa-gem"></i>Clinical
-                            Pearls
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>💎
-                                "Monitor
-                                the
-                                monitor"
-                                -
-                                verify
-                                equipment
-                                function
-                            </li>
-                            <li>💎
-                                Early
-                                detection
-                                prevents
-                                deterioration
-                            </li>
-                            <li>💎
-                                Trends
-                                are
-                                more
-                                important
-                                than
-                                single
-                                values
-                            </li>
-                            <li>💎
-                                Always
-                                correlate
-                                with
-                                clinical
-                                picture
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box success mt-6">
-                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
-                        <i class="fas fa-trophy"></i>Ready
-                        for
-                        the
-                        Quiz
-                        !
-                    </h4>
-                    <p style="margin: 0;">
-                        You've
-                        completed
-                        the
-                        learning
-                        content.
-                        Test
-                        your
-                        knowledge
-                        with
-                        5
-                        quick
-                        questions.
-                    </p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>Previous
-                    </button><button class="btn btn-success" data-on-click="nextSlide()"><i
-                            class="fas fa-question-circle"></i>Start
-                        Quiz
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!--=====================================================SLIDES
-                                                                                21-25: QUIZ
-                                                                                QUESTIONS=====================================================--><?php
-                                                                                $quizTitles = ['Question 1 of 5', 'Question 2 of 5', 'Question 3 of 5', 'Question 4 of 5', 'Final Question'];
-                                                                                for ($q = 1; $q <= 5; $q++):
-                                                                                    $slideNum = 23 + $q;
-                                                                                    ?>
-        <div class="slide" id="slide<?php echo $slideNum; ?>">
-            <div class="container">
-                <div class="header">
-                    <h1><i class="fas fa-question-circle"></i><?php echo $quizTitles[$q - 1]; ?>
-                    </h1>
-                    <p>Test
-                        Your
-                        Knowledge
-                    </p>
-                </div>
-                <div class="content">
-                    <h2 class="section-title">
-                        Question
-                        <?php echo $q; ?>
-                    </h2>
-                    <?php if ($q === 1): ?>
-                        <p class="mb-6" style="font-size: 1.1rem; color: var(--gray-800); font-weight: 500;">
-                            What
-                            is
-                            the
-                            normal
-                            range
-                            for
-                            mean
-                            arterial
-                            pressure
-                            (MAP)
-                            in
-                            most
-                            adult
-                            patients?
-                        </p>
-                        <div id="quiz<?php echo $q; ?>-options">
-                            <div class="quiz-option" data-on-click="selectOption(<?php echo $q; ?>, 'A', this)" data-answer="A">
-                                <span class="option-letter">A</span><span>50-70
-                                    mmHg</span>
-                            </div>
-                            <div class="quiz-option" data-on-click="selectOption(<?php echo $q; ?>, 'B', this)" data-answer="B">
-                                <span class="option-letter">B</span><span>65-110
-                                    mmHg</span>
-                            </div>
-                            <div class="quiz-option" data-on-click="selectOption(<?php echo $q; ?>, 'C', this)" data-answer="C">
-                                <span class="option-letter">C</span><span>80-120
-                                    mmHg</span>
-                            </div>
-                            <div class="quiz-option" data-on-click="selectOption(<?php echo $q; ?>, 'D', this)" data-answer="D">
-                                <span class="option-letter">D</span><span>90-140
-                                    mmHg</span>
-                            </div>
-                        </div>
-                        <div id="quizFeedback<?php echo $q; ?>" class="quiz-feedback mt-4 mb-4" style="display: none;">
-                        </div>
-                        <div id="quiz<?php echo $q; ?>-explanation" class="quiz-explanation" style="display: none;">
-                            <h4><i class="fas fa-info-circle"></i>Explanation
-                            </h4>
-                            <p>The
-                                normal
-                                range
-                                for
-                                MAP
-                                is
-                                65-110
-                                mmHg.
-                                MAP
-                                below
-                                65
-                                mmHg
-                                indicates
-                                inadequate
-                                tissue
-                                perfusion
-                                and
-                                requires
-                                intervention.
-                            </p>
-                        </div>
-                    <?php elseif ($q === 2): ?>
-                        <p class="mb-6" style="font-size: 1.1rem; color: var(--gray-800); font-weight: 500;">
-                            Which
-                            vital
-                            sign
-                            change
-                            is
-                            most
-                            concerning
-                            in
-                            a
-                            postoperative
-                            patient?
-                        </p>
-                        <div id="quiz<?php echo $q; ?>-options">
-                            <div class="quiz-option" data-on-click="selectOption(<?php echo $q; ?>, 'A', this)" data-answer="A">
-                                <span class="option-letter">A</span><span>Increase
-                                    in
-                                    respiratory
-                                    rate
-                                    from
-                                    12
-                                    to
-                                    16
-                                    breaths/min</span>
-                            </div>
-                            <div class="quiz-option" data-on-click="selectOption(<?php echo $q; ?>, 'B', this)" data-answer="B">
-                                <span class="option-letter">B</span><span>Decrease
-                                    in
-                                    urine
-                                    output
-                                    from
-                                    80
-                                    to
-                                    60
-                                    mL/hour</span>
-                            </div>
-                            <div class="quiz-option" data-on-click="selectOption(<?php echo $q; ?>, 'C', this)" data-answer="C">
-                                <span class="option-letter">C</span><span>Sudden
-                                    drop
-                                    in
-                                    oxygen
-                                    saturation
-                                    from
-                                    98%
-                                    to
-                                    95%</span>
-                            </div>
-                            <div class="quiz-option" data-on-click="selectOption(<?php echo $q; ?>, 'D', this)" data-answer="D">
-                                <span class="option-letter">D</span><span>Increase
-                                    in
-                                    heart
-                                    rate
-                                    from
-                                    70
-                                    to
-                                    85
-                                    bpm</span>
-                            </div>
-                        </div>
-                        <div id="quizFeedback<?php echo $q; ?>" class="quiz-feedback mt-4 mb-4" style="display: none;">
-                        </div>
-                        <div id="quiz<?php echo $q; ?>-explanation" class="quiz-explanation" style="display: none;">
-                            <h4><i class="fas fa-info-circle"></i>Explanation
-                            </h4>
-                            <p>Sudden
-                                oxygen
-                                desaturation
-                                is
-                                concerning
-                                as
-                                it
-                                may
-                                indicate
-                                respiratory
-                                compromise,
-                                airway
-                                issues,
-                                or
-                                other
-                                serious
-                                problems
-                                requiring
-                                immediate
-                                attention.
-                            </p>
-                        </div>
-                    <?php elseif ($q === 3): ?>
-                        <p class="mb-6" style="font-size: 1.1rem; color: var(--gray-800); font-weight: 500;">
-                            What
-                            does
-                            pulsus
-                            paradoxus
-                            indicate
-                            on
-                            an
-                            arterial
-                            line
-                            waveform?
-                        </p>
-                        <div id="quiz<?php echo $q; ?>-options">
-                            <div class="quiz-option" data-on-click="selectOption(<?php echo $q; ?>, 'A', this)" data-answer="A">
-                                <span class="option-letter">A</span><span>Aortic
-                                    regurgitation</span>
-                            </div>
-                            <div class="quiz-option" data-on-click="selectOption(<?php echo $q; ?>, 'B', this)" data-answer="B">
-                                <span class="option-letter">B</span><span>Cardiac
-                                    tamponade</span>
-                            </div>
-                            <div class="quiz-option" data-on-click="selectOption(<?php echo $q; ?>, 'C', this)" data-answer="C">
-                                <span class="option-letter">C</span><span>Hypovolemic
-                                    shock</span>
-                            </div>
-                            <div class="quiz-option" data-on-click="selectOption(<?php echo $q; ?>, 'D', this)" data-answer="D">
-                                <span class="option-letter">D</span><span>Myocardial
-                                    infarction</span>
-                            </div>
-                        </div>
-                        <div id="quizFeedback<?php echo $q; ?>" class="quiz-feedback mt-4 mb-4" style="display: none;">
-                        </div>
-                        <div id="quiz<?php echo $q; ?>-explanation" class="quiz-explanation" style="display: none;">
-                            <h4><i class="fas fa-info-circle"></i>Explanation
-                            </h4>
-                            <p>Pulsus
-                                paradoxus
-                                (inspiratory
-                                drop
-                                in
-                                systolic
-                                BP
-                                >
-                                10
-                                mmHg)
-                                is
-                                classically
-                                associated
-                                with
-                                cardiac
-                                tamponade
-                                but
-                                can
-                                also
-                                be
-                                seen
-                                in
-                                severe
-                                asthma,
-                                COPD
-                                exacerbation,
-                                or
-                                pericardial
-                                effusion.
-                            </p>
-                        </div>
-                    <?php elseif ($q === 4): ?>
-                        <p class="mb-6" style="font-size: 1.1rem; color: var(--gray-800); font-weight: 500;">
-                            What
-                            is
-                            the
-                            most
-                            common
-                            cause
-                            of
-                            inaccurate
-                            non-invasive
-                            blood
-                            pressure
-                            readings?
-                        </p>
-                        <div id="quiz<?php echo $q; ?>-options">
-                            <div class="quiz-option" data-on-click="selectOption(<?php echo $q; ?>, 'A', this)" data-answer="A">
-                                <span class="option-letter">A</span><span>Cuff
-                                    too
-                                    small
-                                    for
-                                    arm
-                                    circumference</span>
-                            </div>
-                            <div class="quiz-option" data-on-click="selectOption(<?php echo $q; ?>, 'B', this)" data-answer="B">
-                                <span class="option-letter">B</span><span>Patient
-                                    movement
-                                    during
-                                    measurement</span>
-                            </div>
-                            <div class="quiz-option" data-on-click="selectOption(<?php echo $q; ?>, 'C', this)" data-answer="C">
-                                <span class="option-letter">C</span><span>Irregular
-                                    heart
-                                    rhythm</span>
-                            </div>
-                            <div class="quiz-option" data-on-click="selectOption(<?php echo $q; ?>, 'D', this)" data-answer="D">
-                                <span class="option-letter">D</span><span>All
-                                    of
-                                    the
-                                    above</span>
-                            </div>
-                        </div>
-                        <div id="quizFeedback<?php echo $q; ?>" class="quiz-feedback mt-4 mb-4" style="display: none;">
-                        </div>
-                        <div id="quiz<?php echo $q; ?>-explanation" class="quiz-explanation" style="display: none;">
-                            <h4><i class="fas fa-info-circle"></i>Explanation
-                            </h4>
-                            <p>All
-                                of
-                                these
-                                factors
-                                can
-                                cause
-                                inaccurate
-                                NIBP
-                                readings.
-                                Proper
-                                cuff
-                                size
-                                is
-                                critical
-                                (bladder
-                                should
-                                encircle
-                                80%
-                                of
-                                arm),
-                                patient
-                                should
-                                be
-                                still,
-                                and
-                                irregular
-                                rhythms
-                                can
-                                affect
-                                oscillometric
-                                measurements.
-                            </p>
-                        </div>
-                    <?php else: ?>
-                        <p class="mb-6" style="font-size: 1.1rem; color: var(--gray-800); font-weight: 500;">
-                            Which
-                            monitoring
-                            parameter
-                            is
-                            most
-                            useful
-                            for
-                            detecting
-                            early
-                            sepsis?
-                        </p>
-                        <div id="quiz<?php echo $q; ?>-options">
-                            <div class="quiz-option" data-on-click="selectOption(<?php echo $q; ?>, 'A', this)" data-answer="A">
-                                <span class="option-letter">A</span><span>Heart
-                                    rate
-                                    variability</span>
-                            </div>
-                            <div class="quiz-option" data-on-click="selectOption(<?php echo $q; ?>, 'B', this)" data-answer="B">
-                                <span class="option-letter">B</span><span>Lactate
-                                    level</span>
-                            </div>
-                            <div class="quiz-option" data-on-click="selectOption(<?php echo $q; ?>, 'C', this)" data-answer="C">
-                                <span class="option-letter">C</span><span>Temperature
-                                    trend</span>
-                            </div>
-                            <div class="quiz-option" data-on-click="selectOption(<?php echo $q; ?>, 'D', this)" data-answer="D">
-                                <span class="option-letter">D</span><span>All
-                                    vital
-                                    sign
-                                    trends
-                                    together</span>
-                            </div>
-                        </div>
-                        <div id="quizFeedback<?php echo $q; ?>" class="quiz-feedback mt-4 mb-4" style="display: none;">
-                        </div>
-                        <div id="quiz<?php echo $q; ?>-explanation" class="quiz-explanation" style="display: none;">
-                            <h4><i class="fas fa-info-circle"></i>Explanation
-                            </h4>
-                            <p>While
-                                lactate
-                                is
-                                a
-                                good
-                                marker
-                                for
-                                tissue
-                                hypoperfusion
-                                in
-                                sepsis,
-                                the
-                                combination
-                                of
-                                all
-                                vital
-                                sign
-                                trends
-                                provides
-                                the
-                                most
-                                comprehensive
-                                early
-                                warning.
-                                Subtle
-                                changes
-                                in
-                                multiple
-                                parameters
-                                often
-                                precede
-                                obvious
-                                deterioration.
-                            </p>
-                        </div>
-                    <?php endif; ?>
-                    <div class="nav-buttons">
-                        <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>Previous
-                        </button><?php if ($q < 5): ?><button class="btn btn-primary" data-on-click="nextSlide()">Next
-                                Question
-                                <i class="fas fa-arrow-right"></i></button><?php else: ?><button class="btn btn-primary"
-                                data-on-click="nextSlide()">View
-                                Summary
-                                <i class="fas fa-arrow-right"></i></button><?php endif; ?>
-                    </div>
-                </div>
-            </div>
-        </div>
-    <?php endfor; ?>
-    <!-- Complete Button -->
-    <!-- Slide 29: Completion -->
-    <div class="slide" id="slide29">
-        <div class="container">
-            <div class="header">
-                <h1>Course
-                    Completed
-                    !
-                </h1>
-                <p>Patient
-                    Monitoring
-                    &
-                    Assessment
-                    -
-                    References
-                    &
-                    Final
-                    Assessment
-                </p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">
-                    Key
-                    Guidelines
-                    and
-                    Studies
-                </h2>
-                <div class="grid grid-cols-2 gap-6 mb-8">
-                    <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-blue-800">
-                            Monitoring
-                            Standards
-                        </h4>
-                        <ul class="space-y-1 text-sm">
-                            <li>•
-                                Continuous
-                                ECG
-                                Standards
-                                (AHA)
-                            </li>
-                            <li>•
-                                Capnography
-                                indications
-                                (ASA)
-                            </li>
-                            <li>•
-                                Invasive
-                                BP
-                                management
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="bg-green-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-green-800">
-                            Alarm
-                            Management
-                            (SCCM)
-                        </h4>
-                        <ul class="space-y-1 text-sm">
-                            <li>•
-                                Individualize
-                                alarm
-                                limits
-                            </li>
-                            <li>•
-                                Skin
-                                preparation
-                                &
-                                electrode
-                                care
-                            </li>
-                            <li>•
-                                Strategies
-                                to
-                                reduce
-                                alarm
-                                fatigue
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="text-center">
-                    <div class="bg-green-50 p-8 rounded-lg mb-6">
-                        <i class="fas fa-trophy text-6xl text-green-600 mb-4"></i>
-                        <h2 class="text-2xl font-bold text-green-800 mb-2">
-                            Congratulations
-                            !
-                        </h2>
-                        <p class="text-lg text-green-700">
-                            You
-                            have
-                            successfully
-                            completed
-                            the
-                            Patient
-                            Monitoring
-                            &
-                            Assessment
-                            course.
-                        </p>
-                    </div>
-                    <button class="btn" data-on-click="handleCourseCompletion()">Complete
-                        Course</button>
-                </div>
-                <div class="text-center mt-8 text-sm text-gray-500">
-                    <p>This
-                        course
-                        is
-                        based
-                        on
-                        current
-                        evidence-based
-                        guidelines
-                        and
-                        best
-                        practices
-                        in
-                        emergency
-                        medicine.
-                    </p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i>Previous</button><button class="btn"
-                        data-on-click="showSlide(1)">Restart
-                        Course
-                        <i class="fas fa-redo"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- Author Box -->
-</body>
-
-</html>
+require_once __DIR__ . '/../../includes/course_shell_renderer.php';

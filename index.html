@@ -14,8 +14,8 @@
             theme: {
                 extend: {
                     colors: {
-                        primary: { DEFAULT: '#6366f1', dark: '#4f46e5', light: '#818cf8' },
-                        accent: { DEFAULT: '#f97316', dark: '#ea580c' },
+                        primary: { DEFAULT: '#059669', dark: '#047857', light: '#34d399' },
+                        accent: { DEFAULT: '#f59e0b', dark: '#d97706' },
                         ink: '#0f172a',
                     },
                     fontFamily: {
@@ -25,20 +25,75 @@
             }
         }
     </script>
+    <script>
+        (function initLandingTheme() {
+            const root = document.documentElement;
+            const readStoredTheme = () => {
+                try {
+                    const stored = localStorage.getItem('theme') || localStorage.getItem('edu-platform-theme');
+                    return stored === 'dark' || stored === 'light' ? stored : null;
+                } catch (e) {
+                    return null;
+                }
+            };
+            const systemTheme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+
+            const applyTheme = (theme, persist) => {
+                const next = theme === 'dark' ? 'dark' : 'light';
+                root.classList.toggle('dark', next === 'dark');
+                root.setAttribute('data-theme', next);
+                if (persist) {
+                    try {
+                        localStorage.setItem('theme', next);
+                        localStorage.setItem('edu-platform-theme', next);
+                    } catch (e) {
+                    }
+                }
+                return next;
+            };
+
+            const initialTheme = readStoredTheme() || systemTheme;
+            applyTheme(initialTheme, false);
+
+            window.__landingTheme = {
+                get() {
+                    return root.classList.contains('dark') ? 'dark' : 'light';
+                },
+                set(theme, persist = true) {
+                    return applyTheme(theme, persist);
+                },
+                toggle() {
+                    return applyTheme(root.classList.contains('dark') ? 'light' : 'dark', true);
+                }
+            };
+        })();
+    </script>
     <style>
-        body {
-            font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+        :root {
+            color-scheme: light dark;
         }
 
-        /* Hero gradient with background image */
+        body {
+            font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+            background-image:
+                radial-gradient(900px 500px at 0% 0%, rgba(5, 150, 105, 0.06), transparent 55%),
+                radial-gradient(760px 420px at 100% 6%, rgba(59, 130, 246, 0.05), transparent 42%),
+                radial-gradient(700px 400px at 100% 10%, rgba(245, 158, 11, 0.05), transparent 45%);
+        }
+
+        /* Hero gradient with abstract clinical background */
         .hero {
             background:
-                radial-gradient(1200px 600px at 100% -10%, rgba(99, 102, 241, 0.20), transparent 60%),
-                radial-gradient(1200px 600px at -10% 0%, rgba(139, 92, 246, 0.15), transparent 60%),
-                linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(30, 27, 75, 0.88), rgba(49, 46, 129, 0.85)),
-                url('https://images.unsplash.com/photo-1576091160550-2173dba999ef?q=80&w=2000&auto=format&fit=crop') center/cover no-repeat;
+                radial-gradient(900px 500px at 15% 15%, rgba(52, 211, 153, 0.22), transparent 60%),
+                radial-gradient(820px 460px at 80% 18%, rgba(59, 130, 246, 0.18), transparent 52%),
+                radial-gradient(780px 420px at 88% 8%, rgba(245, 158, 11, 0.16), transparent 48%),
+                radial-gradient(1000px 620px at 50% 115%, rgba(5, 150, 105, 0.22), transparent 55%),
+                linear-gradient(135deg, #06131f 0%, #10263a 32%, #134e4a 68%, #0a2030 100%);
             position: relative;
             overflow: hidden;
+            isolation: isolate;
         }
 
         .hero::before {
@@ -48,10 +103,25 @@
             left: -50%;
             width: 200%;
             height: 200%;
-            background: radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
-                radial-gradient(circle at 80% 20%, rgba(249, 115, 22, 0.08) 0%, transparent 40%);
+            background:
+                radial-gradient(circle, rgba(52, 211, 153, 0.12) 0%, transparent 48%),
+                radial-gradient(circle at 72% 26%, rgba(96, 165, 250, 0.08) 0%, transparent 34%),
+                radial-gradient(circle at 80% 20%, rgba(245, 158, 11, 0.10) 0%, transparent 38%);
             animation: heroFloat 20s ease-in-out infinite;
             pointer-events: none;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(120deg, rgba(255, 255, 255, 0.03), transparent 35%, transparent 65%, rgba(255, 255, 255, 0.03)),
+                repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0, rgba(255, 255, 255, 0.06) 1px, transparent 1px, transparent 96px),
+                repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.04) 0, rgba(255, 255, 255, 0.04) 1px, transparent 1px, transparent 96px);
+            opacity: 0.18;
+            pointer-events: none;
+            mix-blend-mode: screen;
         }
 
         @keyframes heroFloat {
@@ -68,13 +138,15 @@
 
         /* Glassmorphism */
         .glass {
-            backdrop-filter: blur(12px);
-            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(18px);
+            background: rgba(248, 250, 252, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.16);
         }
 
         .glass-dark {
-            backdrop-filter: blur(12px);
-            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(18px);
+            background: rgba(3, 10, 22, 0.72);
+            border: 1px solid rgba(52, 211, 153, 0.12);
         }
 
         /* Card animations */
@@ -82,6 +154,7 @@
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             position: relative;
             overflow: hidden;
+            box-shadow: 0 22px 40px -34px rgba(15, 23, 42, 0.35);
         }
 
         .card::before {
@@ -95,18 +168,35 @@
             transition: left 0.5s;
         }
 
+        .card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, rgba(52, 211, 153, 0.95), rgba(59, 130, 246, 0.72), rgba(245, 158, 11, 0.72));
+            transform: scaleX(0.32);
+            transform-origin: left;
+            transition: transform 0.35s ease;
+        }
+
         .card:hover::before {
             left: 100%;
         }
 
+        .card:hover::after {
+            transform: scaleX(1);
+        }
+
         .card:hover {
-            transform: translateY(-8px) scale(1.02);
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            transform: translateY(-8px) scale(1.015);
+            box-shadow: 0 30px 70px -28px rgba(6, 78, 59, 0.32);
         }
 
         /* Navigation effects */
         .nav-scrolled {
-            box-shadow: 0 10px 40px -15px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 22px 45px -26px rgba(2, 12, 24, 0.55);
         }
 
         /* Tags */
@@ -147,17 +237,17 @@
             position: fixed;
             bottom: 20px;
             left: 20px;
-            background: rgba(255, 255, 255, 0.9);
-            backdrop-filter: blur(10px);
-            color: #333;
+            background: rgba(255, 255, 255, 0.84);
+            backdrop-filter: blur(16px);
+            color: #123044;
             padding: 12px 18px;
             border-radius: 12px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+            box-shadow: 0 20px 40px -28px rgba(15, 23, 42, 0.4);
             z-index: 1002;
             font-size: 0.9rem;
             display: flex;
             align-items: center;
-            border: 1px solid rgba(255, 255, 255, 0.3);
+            border: 1px solid rgba(52, 211, 153, 0.24);
             animation: floatIn 0.5s ease-out;
         }
 
@@ -174,9 +264,19 @@
         }
 
         .author-box a {
-            color: #6366f1;
+            color: #047857;
             text-decoration: none;
             font-weight: 600;
+        }
+
+        .dark .author-box {
+            background: rgba(3, 10, 22, 0.8);
+            color: #dbeafe;
+            border: 1px solid rgba(52, 211, 153, 0.2);
+        }
+
+        .dark .author-box a {
+            color: #34d399;
         }
 
         .author-close-btn {
@@ -195,11 +295,20 @@
             color: #6b7280;
         }
 
+        .dark .author-close-btn {
+            color: #94a3b8;
+        }
+
+        .dark .author-close-btn:hover {
+            color: #e2e8f0;
+        }
+
         /* Demo preview card special styling */
         .demo-card {
-            background: linear-gradient(135deg, #312e81 0%, #4c1d95 50%, #6d28d9 100%);
+            background: linear-gradient(135deg, #065f46 0%, #1d4ed8 52%, #f59e0b 100%);
             position: relative;
             overflow: hidden;
+            box-shadow: 0 40px 80px -36px rgba(6, 78, 59, 0.48);
         }
 
         .demo-card::before {
@@ -209,7 +318,9 @@
             right: -50%;
             width: 100%;
             height: 100%;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 60%);
+            background:
+                radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, transparent 56%),
+                linear-gradient(130deg, rgba(255, 255, 255, 0.12), transparent 55%);
             animation: demoShine 3s ease-in-out infinite;
         }
 
@@ -261,11 +372,11 @@
 
             0%,
             100% {
-                box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.4);
+                box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.4);
             }
 
             50% {
-                box-shadow: 0 0 0 10px rgba(139, 92, 246, 0);
+                box-shadow: 0 0 0 10px rgba(5, 150, 105, 0);
             }
         }
 
@@ -307,6 +418,25 @@
         /* Smooth scroll indicator */
         .scroll-indicator {
             animation: scrollBounce 2s ease-in-out infinite;
+        }
+
+        .filter-btn {
+            backdrop-filter: blur(14px);
+            box-shadow: 0 14px 28px -24px rgba(15, 23, 42, 0.3);
+        }
+
+        .filter-btn[data-active="true"] {
+            box-shadow: 0 18px 36px -22px rgba(5, 150, 105, 0.52);
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 768px) {
+            .author-box {
+                left: 12px;
+                right: 12px;
+                bottom: 12px;
+                justify-content: space-between;
+            }
         }
 
         @keyframes scrollBounce {
@@ -415,7 +545,7 @@
                         class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary to-primary-dark hover:from-primary-dark hover:to-primary text-white font-semibold transition-all duration-300 transform hover:scale-105 btn-ripple">Login</a>
                     <button id="themeToggle"
                         class="w-10 h-10 rounded-xl ring-1 ring-slate-200/70 dark:ring-white/10 hover:bg-slate-100 dark:hover:bg-white/10 transition-all"
-                        aria-label="Toggle theme">
+                        aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
                         <i class="fa-solid fa-moon hidden dark:inline-block"></i>
                         <i class="fa-solid fa-sun dark:hidden"></i>
                     </button>
@@ -437,7 +567,8 @@
                 <a href="auth/login.php"
                     class="block px-4 py-3 rounded-lg bg-gradient-to-r from-primary to-primary-dark text-white font-semibold text-center">Login</a>
                 <button id="themeToggleM"
-                    class="w-full px-4 py-3 rounded-lg ring-1 ring-slate-200/70 dark:ring-white/10 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors">Toggle
+                    class="w-full px-4 py-3 rounded-lg ring-1 ring-slate-200/70 dark:ring-white/10 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors"
+                    aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">Toggle
                     Theme</button>
             </div>
         </nav>
@@ -452,22 +583,22 @@
                     <div
                         class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 mb-6 text-sm">
                         <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-                        <span class="text-white/90">Beta Version Available</span>
+                        <span class="text-white/90">Adaptive emergency learning beta</span>
                     </div>
                     <h1 class="text-4xl md:text-6xl font-extrabold leading-tight mb-6">
                         Emergency Medicine,
-                        <span class="bg-gradient-to-r from-orange-400 to-pink-500 bg-clip-text text-transparent">
+                        <span class="bg-gradient-to-r from-emerald-300 via-blue-300 to-amber-300 bg-clip-text text-transparent">
                             clarified.</span>
                     </h1>
                     <p class="text-lg md:text-xl text-white/80 max-w-xl mb-8 leading-relaxed">
-                        High-yield, evidence-based modules designed for fast, confident decisions at the bedside.
+                        High-yield, evidence-based modules built for fast, confident emergency department decisions.
                     </p>
 
                     <!-- Demo Preview Highlight -->
-                    <div class="mb-8 p-5 bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl">
+                    <div class="mb-8 p-5 bg-white/8 backdrop-blur-md border border-white/15 rounded-2xl shadow-[0_25px_60px_-35px_rgba(2,12,24,0.9)]">
                         <div class="flex items-center gap-3 mb-3">
                             <div
-                                class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
+                                class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-blue-500 flex items-center justify-center shadow-lg shadow-emerald-950/30">
                                 <i class="fa-solid fa-play text-white"></i>
                             </div>
                             <div class="flex-1">
@@ -475,17 +606,17 @@
                                 <p class="text-white/70 text-sm">Open a real emergency medicine lesson now. No login required.</p>
                             </div>
                             <span
-                                class="px-3 py-1.5 bg-violet-500/30 text-violet-200 rounded-full text-xs font-semibold pulse-badge">PREVIEW</span>
+                                class="px-3 py-1.5 bg-emerald-400/20 text-emerald-100 rounded-full text-xs font-semibold pulse-badge">PREVIEW</span>
                         </div>
                         <p class="text-white/75 text-sm mb-4">Preview the Abdominal Pain course to see the teaching style, slide design, and quiz format before creating your account.</p>
                         <div class="flex flex-col sm:flex-row gap-3">
                             <a href="courses/AbdominalPainDemo/"
-                                class="inline-flex items-center justify-center flex-1 px-6 py-3 rounded-xl bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 transition-all duration-300 font-bold text-white shadow-lg hover:shadow-xl transform hover:scale-[1.02] btn-ripple">
+                                class="inline-flex items-center justify-center flex-1 px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 via-blue-500 to-emerald-600 hover:from-emerald-600 hover:via-blue-600 hover:to-emerald-700 transition-all duration-300 font-bold text-white shadow-lg hover:shadow-xl transform hover:scale-[1.02] btn-ripple">
                                 <i class="fa-solid fa-play-circle mr-2"></i>Open Free Demo <i
                                     class="fa-solid fa-arrow-right ml-2"></i>
                             </a>
                             <a href="auth/register.php"
-                                class="inline-flex items-center justify-center px-6 py-3 rounded-xl ring-1 ring-white/30 hover:bg-white/10 transition-all duration-300 font-semibold text-white">
+                                class="inline-flex items-center justify-center px-6 py-3 rounded-xl ring-1 ring-white/20 bg-white/5 hover:bg-white/12 transition-all duration-300 font-semibold text-white">
                                 Create Free Account
                             </a>
                         </div>
@@ -520,23 +651,30 @@
                 </div>
 
                 <div class="relative">
-                    <div class="rounded-3xl p-6 bg-white/10 ring-1 ring-white/20 backdrop-blur-md">
+                    <div class="rounded-[28px] p-6 bg-white/8 ring-1 ring-white/15 backdrop-blur-xl shadow-[0_35px_120px_-45px_rgba(2,12,24,0.95)]">
+                        <div class="flex items-start justify-between gap-4 mb-4">
+                            <div>
+                                <p class="text-[11px] uppercase tracking-[0.24em] text-white/50 font-semibold">Platform Preview</p>
+                                <p class="text-white font-semibold mt-1">Focused bedside learning, fast enough for the ED.</p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full border border-white/15 bg-white/8 text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-100">Visitor-safe demo</span>
+                        </div>
                         <div class="grid grid-cols-3 gap-4 text-center">
-                            <div class="rounded-2xl p-5 bg-white/10 float-stat">
+                            <div class="rounded-2xl p-5 bg-white/10 border border-white/10 float-stat">
                                 <div
-                                    class="text-3xl font-extrabold bg-gradient-to-r from-orange-400 to-pink-500 bg-clip-text text-transparent">
+                                    class="text-3xl font-extrabold bg-gradient-to-r from-emerald-300 to-blue-300 bg-clip-text text-transparent">
                                     40+</div>
                                 <div class="text-white/70 text-sm mt-1">Modules</div>
                             </div>
-                            <div class="rounded-2xl p-5 bg-white/10 float-stat">
+                            <div class="rounded-2xl p-5 bg-white/10 border border-white/10 float-stat">
                                 <div
-                                    class="text-3xl font-extrabold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+                                    class="text-3xl font-extrabold bg-gradient-to-r from-emerald-300 to-green-300 bg-clip-text text-transparent">
                                     5+</div>
                                 <div class="text-white/70 text-sm mt-1">Domains</div>
                             </div>
-                            <div class="rounded-2xl p-5 bg-white/10 float-stat">
+                            <div class="rounded-2xl p-5 bg-white/10 border border-white/10 float-stat">
                                 <div
-                                    class="text-3xl font-extrabold bg-gradient-to-r from-green-400 to-emerald-500 bg-clip-text text-transparent">
+                                    class="text-3xl font-extrabold bg-gradient-to-r from-amber-300 to-orange-300 bg-clip-text text-transparent">
                                     Fast</div>
                                 <div class="text-white/70 text-sm mt-1">To the point</div>
                             </div>
@@ -544,29 +682,29 @@
 
                         <!-- Mini course preview cards -->
                         <div class="mt-4 space-y-3">
-                            <div class="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-950/20 border border-white/10 backdrop-blur-sm">
                                 <div
-                                    class="w-8 h-8 rounded-lg bg-pink-500/30 flex items-center justify-center text-pink-300">
+                                    class="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-200">
                                     <i class="fa-solid fa-heart-pulse text-sm"></i>
                                 </div>
                                 <span class="text-white/80 text-sm">Chest Pain Module</span>
-                                <i class="fa-solid fa-check-circle text-green-400 ml-auto"></i>
+                                <i class="fa-solid fa-check-circle text-emerald-300 ml-auto"></i>
                             </div>
-                            <div class="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-950/20 border border-white/10 backdrop-blur-sm">
                                 <div
-                                    class="w-8 h-8 rounded-lg bg-cyan-500/30 flex items-center justify-center text-cyan-300">
+                                    class="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-200">
                                     <i class="fa-solid fa-lungs text-sm"></i>
                                 </div>
                                 <span class="text-white/80 text-sm">Dyspnea Module</span>
-                                <i class="fa-solid fa-check-circle text-green-400 ml-auto"></i>
+                                <i class="fa-solid fa-check-circle text-emerald-300 ml-auto"></i>
                             </div>
-                            <div class="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-950/20 border border-white/10 backdrop-blur-sm">
                                 <div
-                                    class="w-8 h-8 rounded-lg bg-red-500/30 flex items-center justify-center text-red-300">
+                                    class="w-8 h-8 rounded-lg bg-amber-500/20 flex items-center justify-center text-amber-200">
                                     <i class="fa-solid fa-bolt text-sm"></i>
                                 </div>
                                 <span class="text-white/80 text-sm">Shock Management</span>
-                                <i class="fa-solid fa-check-circle text-green-400 ml-auto"></i>
+                                <i class="fa-solid fa-check-circle text-emerald-300 ml-auto"></i>
                             </div>
                         </div>
                     </div>
@@ -609,7 +747,7 @@
                     <div
                         class="p-6 rounded-2xl bg-white ring-1 ring-slate-200 dark:bg-slate-900/60 dark:ring-white/10 card">
                         <div
-                            class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 text-white flex items-center justify-center mb-4 feature-icon">
+                            class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-green-600 text-white flex items-center justify-center mb-4 feature-icon">
                             <i class="fa-solid fa-book-medical text-lg"></i>
                         </div>
                         <div class="font-bold text-lg">Evidence-based</div>
@@ -669,20 +807,20 @@
             <!-- Quick filters -->
             <div class="flex flex-wrap gap-2 mb-8 text-sm">
                 <button data-filter="all"
-                    class="filter-btn px-4 py-2 rounded-full ring-1 ring-slate-200 dark:ring-white/10 bg-primary text-white font-medium transition-all hover:scale-105">All</button>
+                    class="filter-btn px-4 py-2 rounded-full ring-1 ring-slate-200 dark:ring-white/10 bg-primary text-white font-medium transition-all hover:scale-105" data-active="true">All</button>
                 <button data-filter="cardiology"
-                    class="filter-btn px-4 py-2 rounded-full ring-1 ring-slate-200 dark:ring-white/10 bg-white dark:bg-slate-800 font-medium transition-all hover:scale-105 hover:bg-slate-50 dark:hover:bg-slate-700">Cardiology</button>
+                    class="filter-btn px-4 py-2 rounded-full ring-1 ring-slate-200 dark:ring-white/10 bg-white/90 dark:bg-slate-800/90 font-medium transition-all hover:scale-105 hover:bg-slate-50 dark:hover:bg-slate-700">Cardiology</button>
                 <button data-filter="pulmonology"
-                    class="filter-btn px-4 py-2 rounded-full ring-1 ring-slate-200 dark:ring-white/10 bg-white dark:bg-slate-800 font-medium transition-all hover:scale-105 hover:bg-slate-50 dark:hover:bg-slate-700">Pulmonology</button>
+                    class="filter-btn px-4 py-2 rounded-full ring-1 ring-slate-200 dark:ring-white/10 bg-white/90 dark:bg-slate-800/90 font-medium transition-all hover:scale-105 hover:bg-slate-50 dark:hover:bg-slate-700">Pulmonology</button>
                 <button data-filter="neurology"
-                    class="filter-btn px-4 py-2 rounded-full ring-1 ring-slate-200 dark:ring-white/10 bg-white dark:bg-slate-800 font-medium transition-all hover:scale-105 hover:bg-slate-50 dark:hover:bg-slate-700">Neurology</button>
+                    class="filter-btn px-4 py-2 rounded-full ring-1 ring-slate-200 dark:ring-white/10 bg-white/90 dark:bg-slate-800/90 font-medium transition-all hover:scale-105 hover:bg-slate-50 dark:hover:bg-slate-700">Neurology</button>
                 <button data-filter="critical"
-                    class="filter-btn px-4 py-2 rounded-full ring-1 ring-slate-200 dark:ring-white/10 bg-white dark:bg-slate-800 font-medium transition-all hover:scale-105 hover:bg-slate-50 dark:hover:bg-slate-700">Critical
+                    class="filter-btn px-4 py-2 rounded-full ring-1 ring-slate-200 dark:ring-white/10 bg-white/90 dark:bg-slate-800/90 font-medium transition-all hover:scale-105 hover:bg-slate-50 dark:hover:bg-slate-700">Critical
                     Care</button>
                 <button data-filter="obgyn"
-                    class="filter-btn px-4 py-2 rounded-full ring-1 ring-slate-200 dark:ring-white/10 bg-white dark:bg-slate-800 font-medium transition-all hover:scale-105 hover:bg-slate-50 dark:hover:bg-slate-700">OB/GYN</button>
+                    class="filter-btn px-4 py-2 rounded-full ring-1 ring-slate-200 dark:ring-white/10 bg-white/90 dark:bg-slate-800/90 font-medium transition-all hover:scale-105 hover:bg-slate-50 dark:hover:bg-slate-700">OB/GYN</button>
                 <button data-filter="endocrine"
-                    class="filter-btn px-4 py-2 rounded-full ring-1 ring-slate-200 dark:ring-white/10 bg-white dark:bg-slate-800 font-medium transition-all hover:scale-105 hover:bg-slate-50 dark:hover:bg-slate-700">Endocrine</button>
+                    class="filter-btn px-4 py-2 rounded-full ring-1 ring-slate-200 dark:ring-white/10 bg-white/90 dark:bg-slate-800/90 font-medium transition-all hover:scale-105 hover:bg-slate-50 dark:hover:bg-slate-700">Endocrine</button>
             </div>
 
             <!-- Featured Demo Course -->
@@ -693,7 +831,7 @@
                         <div class="flex flex-col md:flex-row md:items-center gap-6">
                             <div class="flex items-center gap-4 flex-1">
                                 <div
-                                    class="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 text-white flex items-center justify-center flex-shrink-0 shadow-lg group-hover:scale-110 transition-transform">
+                                    class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-blue-500 text-white flex items-center justify-center flex-shrink-0 shadow-lg group-hover:scale-110 transition-transform">
                                     <i class="fa-solid fa-stethoscope text-2xl"></i>
                                 </div>
                                 <div class="flex-1">
@@ -701,7 +839,7 @@
                                         <h3 class="text-xl md:text-2xl font-bold text-slate-900 dark:text-white">
                                             Abdominal Pain Evaluation</h3>
                                         <span
-                                            class="px-3 py-1 bg-gradient-to-r from-violet-500 to-purple-600 text-white rounded-full text-xs font-bold uppercase tracking-wider">Free Demo</span>
+                                            class="px-3 py-1 bg-gradient-to-r from-emerald-500 to-blue-500 text-white rounded-full text-xs font-bold uppercase tracking-wider">Free Demo</span>
                                     </div>
                                     <p class="text-slate-600 dark:text-slate-300 text-sm md:text-base">See exactly how the platform teaches: a full visitor-safe sample covering abdominal pain approach, red flags, imaging selection, and quiz-based reinforcement.</p>
                                 </div>
@@ -709,21 +847,21 @@
                             <div class="flex flex-col gap-3 md:items-end">
                                 <div class="flex flex-wrap gap-2">
                                     <span
-                                        class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-full text-xs font-semibold">
+                                        class="px-3 py-1.5 bg-slate-100/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 rounded-full text-xs font-semibold">
                                         <i class="fa-solid fa-unlock mr-1"></i>No Login Required
                                     </span>
                                     <span
-                                        class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-full text-xs font-semibold">
+                                        class="px-3 py-1.5 bg-slate-100/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 rounded-full text-xs font-semibold">
                                         <i class="fa-solid fa-book-open mr-1"></i>Real Course Format
                                     </span>
                                     <span
-                                        class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-full text-xs font-semibold">
+                                        class="px-3 py-1.5 bg-slate-100/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 rounded-full text-xs font-semibold">
                                         <i class="fa-solid fa-clock mr-1"></i>28 Slides
                                     </span>
                                 </div>
                                 <p class="text-sm text-slate-500 dark:text-slate-400 md:text-right">Best first step for new visitors who want to test the learning experience before registering.</p>
                                 <div
-                                    class="flex items-center gap-2 text-violet-600 dark:text-violet-400 font-bold group-hover:gap-4 transition-all">
+                                    class="flex items-center gap-2 text-primary dark:text-emerald-300 font-bold group-hover:gap-4 transition-all">
                                     <span>Open Free Sample</span>
                                     <i
                                         class="fa-solid fa-arrow-right group-hover:translate-x-2 transition-transform"></i>
@@ -778,11 +916,11 @@
                     data-tags="shortness of breath dyspnea asthma copd pe pna respir" data-cat="pulmonology">
                     <div class="flex items-center gap-3 mb-4">
                         <div
-                            class="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-500 text-white flex items-center justify-center feature-icon">
+                            class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-sky-500 text-white flex items-center justify-center feature-icon">
                             <i class="fa-solid fa-lungs"></i>
                         </div>
                         <span
-                            class="ml-auto tag bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300 px-3 py-1.5 rounded-full">Pulmonology</span>
+                            class="ml-auto tag bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 px-3 py-1.5 rounded-full">Pulmonology</span>
                     </div>
                     <div class="font-bold text-lg mb-2">Shortness of Breath</div>
                     <p class="text-sm text-slate-600 dark:text-slate-400">Evaluation and management of dyspnea.</p>
@@ -825,7 +963,7 @@
                     data-tags="airway rsi oxygenation intubation difficult airway" data-cat="critical">
                     <div class="flex items-center gap-3 mb-4">
                         <div
-                            class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white flex items-center justify-center feature-icon">
+                            class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-green-600 text-white flex items-center justify-center feature-icon">
                             <i class="fa-solid fa-syringe"></i>
                         </div>
                         <span
@@ -874,7 +1012,7 @@
                     data-tags="neuroresus ttm postarrest brain targeted temp" data-cat="critical">
                     <div class="flex items-center gap-3 mb-4">
                         <div
-                            class="w-12 h-12 rounded-xl bg-gradient-to-br from-teal-500 to-cyan-500 text-white flex items-center justify-center feature-icon">
+                            class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-blue-500 text-white flex items-center justify-center feature-icon">
                             <i class="fa-solid fa-brain"></i>
                         </div>
                         <span
@@ -997,7 +1135,7 @@
     <section id="contact" class="py-20">
         <div class="max-w-6xl mx-auto px-4">
             <div
-                class="rounded-3xl p-8 md:p-12 bg-gradient-to-br from-primary/10 via-purple-500/5 to-pink-500/10 dark:from-primary/20 dark:via-purple-500/10 dark:to-pink-500/20 ring-1 ring-primary/20 dark:ring-white/10">
+                class="rounded-3xl p-8 md:p-12 bg-gradient-to-br from-primary/10 via-blue-500/5 to-amber-500/10 dark:from-primary/20 dark:via-blue-500/10 dark:to-amber-500/15 ring-1 ring-primary/20 dark:ring-white/10">
                 <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-8">
                     <div>
                         <span class="text-primary font-semibold text-sm uppercase tracking-wider">Get in Touch</span>
@@ -1043,23 +1181,47 @@
     </footer>
 
     <script>
-            // Theme
-            (function initTheme() {
-                const root = document.documentElement;
-                const stored = localStorage.getItem('theme');
-                if (stored) {
-                    if (stored === 'dark') root.classList.add('dark'); else root.classList.remove('dark');
-                } else {
-                    if (window.matchMedia('(prefers-color-scheme: dark)').matches) root.classList.add('dark');
-                }
-            })();
-        function toggleTheme() {
-            const root = document.documentElement;
-            const isDark = root.classList.toggle('dark');
-            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        const themeToggle = document.getElementById('themeToggle');
+        const themeToggleMobile = document.getElementById('themeToggleM');
+
+        function currentLandingTheme() {
+            return window.__landingTheme && typeof window.__landingTheme.get === 'function'
+                ? window.__landingTheme.get()
+                : (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
         }
-        document.getElementById('themeToggle')?.addEventListener('click', toggleTheme);
-        document.getElementById('themeToggleM')?.addEventListener('click', toggleTheme);
+
+        function syncThemeButtons() {
+            const isDark = currentLandingTheme() === 'dark';
+            const nextLabel = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+            const mobileText = isDark ? 'Light Mode' : 'Dark Mode';
+
+            [themeToggle, themeToggleMobile].forEach((button) => {
+                if (!button) {
+                    return;
+                }
+                button.setAttribute('aria-label', nextLabel);
+                button.setAttribute('title', nextLabel);
+                button.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+            });
+
+            if (themeToggleMobile) {
+                themeToggleMobile.innerHTML = `<span class="inline-flex items-center justify-center gap-2"><i class="fa-solid ${isDark ? 'fa-sun' : 'fa-moon'}"></i><span>${mobileText}</span></span>`;
+            }
+        }
+
+        function toggleTheme() {
+            if (window.__landingTheme && typeof window.__landingTheme.toggle === 'function') {
+                window.__landingTheme.toggle();
+            } else {
+                document.documentElement.classList.toggle('dark');
+            }
+            syncThemeButtons();
+            onScroll();
+        }
+
+        themeToggle?.addEventListener('click', toggleTheme);
+        themeToggleMobile?.addEventListener('click', toggleTheme);
+        syncThemeButtons();
 
         // Modals Management
         const disclaimerModal = document.getElementById('disclaimer-modal');
@@ -1132,8 +1294,9 @@
         const topnav = document.getElementById('topnav');
         function onScroll() {
             const scrolled = window.scrollY > 20;
-            topnav.classList.toggle('glass', scrolled);
-            topnav.classList.toggle('dark:glass-dark', scrolled);
+            const isDark = currentLandingTheme() === 'dark';
+            topnav.classList.toggle('glass', scrolled && !isDark);
+            topnav.classList.toggle('glass-dark', scrolled && isDark);
             topnav.classList.toggle('nav-scrolled', scrolled);
         }
         onScroll();
@@ -1170,10 +1333,12 @@
             btn.addEventListener('click', () => {
                 activeCat = btn.getAttribute('data-filter');
                 filterButtons.forEach(b => {
+                    b.setAttribute('data-active', 'false');
                     b.classList.remove('bg-primary', 'text-white');
-                    b.classList.add('bg-white', 'dark:bg-slate-800');
+                    b.classList.add('bg-white/90', 'dark:bg-slate-800/90');
                 });
-                btn.classList.remove('bg-white', 'dark:bg-slate-800');
+                btn.setAttribute('data-active', 'true');
+                btn.classList.remove('bg-white/90', 'dark:bg-slate-800/90');
                 btn.classList.add('bg-primary', 'text-white');
                 applyFilters();
             });

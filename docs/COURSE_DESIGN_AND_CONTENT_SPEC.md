@@ -5,6 +5,9 @@
 
 This document provides an exhaustive, "pixel-perfect" breakdown of the EduBasic design system and the specific implementation of the *Allergy & Anaphylaxis* course. It serves as the blueprint for maintaining consistency across all future courses.
 
+For the active rollout plan for shell UX, Hajj course polish, bookmarks, interactive components, and presentation readiness, see [COURSE_UX_ROADMAP.md](./COURSE_UX_ROADMAP.md).
+For the live shell-course structure and migration rules, see [COURSE_SHELL_AUTHORING_GUIDE.md](./COURSE_SHELL_AUTHORING_GUIDE.md).
+
 ---
 
 # PART 1: THE DESIGN SYSTEM (Technical Details)
@@ -289,9 +292,10 @@ Every course MUST include these 6 files in this exact order to ensure style prec
 
 ## 3. Dynamic Content & Security
 *   **Database Storage:**
-    *   All course HTML content MUST be stored in the `courses` table (`html_content` column).
-    *   Static PHP files should only serve as shells that fetch and render this content.
+    *   The platform is currently in a transition period with two supported shell authoring modes:
+    *   Repo-authored shell courses using structured PHP config arrays and [includes/course_shell_renderer.php](/Applications/XAMPP/xamppfiles/htdocs/EduBasic/includes/course_shell_renderer.php).
+    *   Database-authored course HTML stored in the `courses` table (`html_content` column).
+    *   New shell migrations should follow [COURSE_SHELL_AUTHORING_GUIDE.md](./COURSE_SHELL_AUTHORING_GUIDE.md).
 *   **CSP Compliance (Strict):**
     *   **Inline Scripts:** Any `<script>` tags stored in the database (e.g., for quiz logic) MUST have a `nonce` attribute injected at runtime by the PHP shell (`str_replace('<script>', '<script nonce="' . $cspNonce . '">', ...)`).
     *   **Event Handlers:** Use `data-on-click` attributes for static elements. Avoid `onclick="..."` unless it's within a nonce-protected script block.
-

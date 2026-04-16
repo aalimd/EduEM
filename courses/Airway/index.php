@@ -1,6 +1,7 @@
 <?php
 // Protect this course content
-require_once '../../includes/course_auth.php';
+require_once __DIR__ . '/../../includes/course_auth.php';
+require_once __DIR__ . '/../../includes/course_bookmarks.php';
 
 // Set the content type to HTML
 header('Content-Type: text/html; charset=utf-8');
@@ -24,6 +25,28 @@ $courseSubtitle = 'Clinical Assessment & Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
 $courseYear = '2026';
+$totalSlides = 28;
+$estimatedMinutes = 24;
+$backToCoursesUrl = rtrim(getBasePath(), '/') . '/student/courses.php';
+$bookmarkConfig = [
+    'enabled' => false,
+    'toggleUrl' => '../../api/toggle_slide_bookmark.php',
+    'listUrl' => '../../api/list_slide_bookmarks.php',
+    'initialSlideIds' => [],
+];
+
+try {
+    $currentUser = class_exists('SessionManager') ? SessionManager::getCurrentUser() : null;
+    if ($currentUser && strtolower((string) ($currentUser['role'] ?? '')) === 'student') {
+        $db = function_exists('getDB') ? getDB() : null;
+        if ($db instanceof PDO && courseBookmarksTableExists($db) && $courseId > 0) {
+            $bookmarkConfig['enabled'] = true;
+            $bookmarkConfig['initialSlideIds'] = getCourseBookmarkIdsForCourse($db, (int) $currentUser['id'], $courseId);
+        }
+    }
+} catch (Exception $e) {
+    error_log('Airway bookmark init failed: ' . $e->getMessage());
+}
 ?><!DOCTYPE html>
 <html lang="en">
 
@@ -32,6 +55,11 @@ $courseYear = '2026';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token"
         content="<?php echo isset($_SESSION['csrf_token']) ? htmlspecialchars($_SESSION['csrf_token']) : ''; ?>">
+    <meta name="course-id" content="<?php echo (int) $courseId; ?>">
+    <meta name="course-author" content="<?php echo htmlspecialchars($authorName, ENT_QUOTES); ?>">
+    <meta name="course-year" content="<?php echo htmlspecialchars($courseYear, ENT_QUOTES); ?>">
+    <meta name="course-estimated-minutes" content="<?php echo (int) $estimatedMinutes; ?>">
+    <meta name="course-total-slides" content="<?php echo (int) $totalSlides; ?>">
     <title><?php echo htmlspecialchars($courseTitle); ?></title>
     <!-- Font Awesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -40,7 +68,16 @@ $courseYear = '2026';
     <!-- Tailwind CSS -->
     <!-- Tailwind CSS --> <!-- Using local production-ready Tailwind CSS -->
     <link rel="stylesheet" href="../../css/tailwind.min.css">
+    <link rel="stylesheet" href="../../assets/css/course-variables.css">
+    <link rel="stylesheet" href="../../assets/css/course-shell-ui.css?v=5">
+    <script nonce="<?php echo $cspNonce; ?>">
+        window.DISABLE_FLOATING_BUTTONS = true;
+        window.COURSE_ID = <?php echo (int) $courseId; ?>;
+        window.EDU_SHELL_COURSE = true;
+        window.EDU_SHELL_BOOKMARKS = <?php echo json_encode($bookmarkConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES); ?>;
+    </script>
     <script nonce="<?php echo $cspNonce; ?>" src="../../assets/script.js?v=2.4"></script>
+    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/js/course_shell.js?v=5"></script>
     <style>
         /* CSS Custom Properties for theming */
         :root {
@@ -223,6 +260,30 @@ $courseYear = '2026';
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
             transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body[data-course-shell] {
+            background:
+                radial-gradient(circle at top left, rgba(8, 145, 178, 0.12), transparent 32%),
+                radial-gradient(circle at top right, rgba(14, 116, 144, 0.12), transparent 28%),
+                linear-gradient(180deg, #e0f7fa 0%, #f8fafc 22%, #f9fafb 100%);
+        }
+
+        body[data-course-shell].dark-mode {
+            background:
+                radial-gradient(circle at top left, rgba(8, 145, 178, 0.18), transparent 30%),
+                radial-gradient(circle at top right, rgba(14, 116, 144, 0.16), transparent 26%),
+                linear-gradient(180deg, #0f172a 0%, #111827 100%);
+        }
+
+        body[data-course-shell] .course-shell-drawer__title,
+        body[data-course-shell] .course-shell-topbar__title {
+            letter-spacing: -0.02em;
+        }
+
+        body[data-course-shell] .course-shell-chip i,
+        body[data-course-shell] .course-shell-drawer__item-kind {
+            color: var(--primary);
         }
 
         /* Slide container styles */
@@ -742,13 +803,91 @@ $courseYear = '2026';
     <script nonce="<?php echo $cspNonce; ?>" src="../../assets/course_event_runtime.js?v=2" defer></script>
 </head>
 
-<body data-on-contextmenu="return false;">
+<body data-on-contextmenu="return false;" data-course-shell="1">
     <script nonce="<?php echo $cspNonce; ?>">
         const CURRENT_COURSE_ID = <?php echo $courseId; ?>;
     </script>
-    <div class="progress-bar">
-        <div class="progress-fill"></div>
-    </div>
+    <div class="course-shell-app" data-course-shell-app data-total-slides="<?php echo (int) $totalSlides; ?>">
+        <aside class="course-shell-drawer" id="course-shell-drawer" aria-label="Course map" aria-hidden="true">
+            <div class="course-shell-drawer__header">
+                <p class="course-shell-drawer__eyebrow">Course Map</p>
+                <h2 class="course-shell-drawer__title"><?php echo htmlspecialchars($courseTitle); ?></h2>
+                <p class="course-shell-drawer__subtitle"><?php echo htmlspecialchars($courseSubtitle); ?></p>
+                <div class="course-shell-drawer__meta">
+                    <span class="course-shell-chip" data-shell-meta="time">
+                        <i class="far fa-clock"></i>
+                        <span>Estimated <?php echo (int) $estimatedMinutes; ?> min</span>
+                    </span>
+                    <span class="course-shell-chip course-shell-chip--accent" data-shell-meta="progress">
+                        <i class="fas fa-route"></i>
+                        <span><?php echo (int) $totalSlides; ?> stops</span>
+                    </span>
+                </div>
+            </div>
+            <nav class="course-shell-drawer__nav" id="course-shell-drawer-nav" aria-label="Course sections"></nav>
+        </aside>
+
+        <button type="button" class="course-shell-backdrop" id="course-shell-backdrop" aria-hidden="true" hidden tabindex="-1"></button>
+
+        <div class="course-shell-main">
+            <header class="course-shell-topbar" id="course-shell-topbar">
+                <div class="course-shell-topbar__cluster">
+                    <button
+                        type="button"
+                        class="course-shell-icon-btn"
+                        id="course-shell-drawer-toggle"
+                        aria-label="Open course map"
+                        aria-controls="course-shell-drawer"
+                        aria-expanded="false"
+                    >
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <a href="<?php echo htmlspecialchars($backToCoursesUrl, ENT_QUOTES); ?>" class="course-shell-back-link">
+                        <i class="fas fa-arrow-left"></i>
+                        <span>Back to Courses</span>
+                    </a>
+                </div>
+
+                <div class="course-shell-topbar__center">
+                    <p class="course-shell-topbar__eyebrow">Edu EM Learning</p>
+                    <h1 class="course-shell-topbar__title"><?php echo htmlspecialchars($courseTitle); ?></h1>
+                    <p class="course-shell-topbar__section" id="course-shell-current-label" aria-live="polite" aria-atomic="true">Start Here</p>
+                </div>
+
+                <div class="course-shell-topbar__cluster course-shell-topbar__cluster--meta">
+                    <span class="course-shell-chip" data-shell-meta="time">
+                        <i class="far fa-clock"></i>
+                        <span id="course-shell-time-label">Estimated <?php echo (int) $estimatedMinutes; ?> min</span>
+                    </span>
+                    <span class="course-shell-chip course-shell-chip--accent" data-shell-meta="progress">
+                        <i class="fas fa-signal"></i>
+                        <span id="course-shell-progress-label">1 / <?php echo (int) $totalSlides; ?></span>
+                    </span>
+                    <?php if ($bookmarkConfig['enabled']): ?>
+                        <button
+                            type="button"
+                            class="course-shell-bookmark-btn"
+                            id="course-shell-bookmark-toggle"
+                            aria-pressed="false"
+                            aria-label="Save current slide"
+                        >
+                            <i class="far fa-bookmark"></i>
+                            <span>Save Slide</span>
+                        </button>
+                    <?php endif; ?>
+                    <button type="button" class="course-shell-focus-btn" id="course-shell-focus-toggle" aria-pressed="false">
+                        <i class="fas fa-expand"></i>
+                        <span>Focus</span>
+                    </button>
+                </div>
+            </header>
+
+            <p class="course-shell-sr-only" id="course-shell-announcer" aria-live="polite" aria-atomic="true"></p>
+
+            <main class="course-shell-stage" id="course-shell-stage">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
 
     <!-- Slide 1: Title Slide -->
     <div class="slide active" id="slide1">
@@ -1238,7 +1377,7 @@ $courseYear = '2026';
         <div class="container">
             <div class="header">
                 <h1>Failed Airway Algorithm</h1>
-                <p>Cannot Intubate, Cannot Oxygenate</p>
+                <p>Oxygenation First, eFONA Without Delay</p>
             </div>
             <div class="content">
                 <h2 class="section-title">The Vortex Approach</h2>
@@ -1247,27 +1386,28 @@ $courseYear = '2026';
                         <h3 class="font-bold text-xl mb-3 text-red-800"><i
                                 class="fas fa-exclamation-triangle mr-2"></i>CICO Declaration</h3>
                         <ul class="space-y-2 text-red-700">
-                            <li><strong>Recognition:</strong> Failed intubation attempts with desaturation</li>
-                            <li><strong>Time Critical:</strong> Declare within 10 minutes of induction</li>
-                            <li><strong>Immediate Action:</strong> Call for help and prepare surgical airway</li>
-                            <li><strong>Documentation:</strong> Record time of CICO declaration</li>
+                            <li><strong>Recognition:</strong> No sustainable oxygenation despite best efforts with face mask, supraglottic airway, and intubation</li>
+                            <li><strong>Time Critical:</strong> Declare early when saturation is falling and rescue attempts are failing</li>
+                            <li><strong>Immediate Action:</strong> Call for help, suction, optimize position, and move to the next oxygenation technique</li>
+                            <li><strong>End Point:</strong> If none of the upper-airway lifelines oxygenate, move to emergency front-of-neck access</li>
                         </ul>
                     </div>
                     <div class="bg-blue-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-route mr-2"></i>Vortex
-                            Algorithm Steps</h3>
+                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-route mr-2"></i>Three
+                            Lifelines Before eFONA</h3>
                         <ul class="space-y-2 text-blue-700">
-                            <li><strong>Step 1:</strong> Optimize oxygenation (high-flow nasal cannula)</li>
-                            <li><strong>Step 2:</strong> Try supraglottic airway (LMA, iGel)</li>
-                            <li><strong>Step 3:</strong> Attempt intubation through SGA</li>
-                            <li><strong>Step 4:</strong> Surgical airway if all else fails</li>
+                            <li><strong>Face mask:</strong> Two-person seal, jaw thrust, adjuncts, PEEP, and aggressive suction</li>
+                            <li><strong>Supraglottic airway:</strong> Often the fastest rescue oxygenation option when BVM is inadequate</li>
+                            <li><strong>Tracheal tube:</strong> One optimized attempt only if a meaningful change improves the chance of success</li>
+                            <li><strong>If all fail:</strong> Declare CICO and proceed to scalpel-bougie front-of-neck access</li>
                         </ul>
                     </div>
                 </div>
                 <div class="highlight-box mt-6 bg-red-50 border-red-500">
                     <h3 class="font-bold text-lg text-red-800"><i class="fas fa-clock"></i> Time is Critical</h3>
-                    <p class="text-red-700">In CICO situations, proceed immediately to surgical airway. Do not waste
-                        time with multiple intubation attempts or ineffective oxygenation methods.</p>
+                    <p class="text-red-700">Do not keep repeating low-yield attempts. The moment none of the three
+                        upper-airway lifelines can oxygenate the patient, the job becomes emergency front-of-neck
+                        access.</p>
                 </div>
                 <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
                             class="fas fa-arrow-left"></i> Previous</button><button class="btn"
@@ -1281,7 +1421,7 @@ $courseYear = '2026';
         <div class="container">
             <div class="header">
                 <h1>Surgical Airway</h1>
-                <p>Cricothyrotomy & Tracheostomy</p>
+                <p>Emergency Cricothyrotomy</p>
             </div>
             <div class="content">
                 <h2 class="section-title">Emergency Surgical Airway</h2>
@@ -1340,7 +1480,7 @@ $courseYear = '2026';
                             <li><strong>Larger tongue:</strong> Relative to oral cavity</li>
                             <li><strong>Higher larynx:</strong> C3-4 level (vs C4-5 in adults)</li>
                             <li><strong>Longer epiglottis:</strong> Omega-shaped, floppy</li>
-                            <li><strong>Narrowest at cricoid:</strong> Not glottis like adults</li>
+                            <li><strong>Subglottic region is relatively narrow:</strong> Cuffed tubes are appropriate when properly sized and cuff pressure is monitored</li>
                             <li><strong>Larger occiput:</strong> Flexes neck in supine position</li>
                         </ul>
                     </div>
@@ -1442,13 +1582,14 @@ $courseYear = '2026';
                             </div>
                             <div class="bg-gray-50 p-4 rounded">
                                 <h4 class="font-bold text-green-700">Rocuronium (1.2 mg/kg)</h4>
-                                <p class="text-sm">Slower onset (60-90s), longer duration (30-60 min). Safer in renal
-                                    failure.</p>
+                                <p class="text-sm">Near-succinylcholine onset at RSI dose, but much longer duration.
+                                    Have analgesia, sedation, and a ventilator plan ready before or immediately after
+                                    tube placement.</p>
                             </div>
                             <div class="bg-gray-50 p-4 rounded">
                                 <h4 class="font-bold text-green-700">Vecuronium (0.1 mg/kg)</h4>
-                                <p class="text-sm">Intermediate acting. Requires reversal with
-                                    neostigmine/glycopyrrolate.</p>
+                                <p class="text-sm">Less favored for ED RSI because onset is slower than high-dose
+                                    rocuronium. More relevant as a maintenance paralytic than a first-pass RSI choice.</p>
                             </div>
                         </div>
                     </div>
@@ -1480,13 +1621,13 @@ $courseYear = '2026';
                         <h3 class="font-bold text-xl mb-3 text-red-800"><i
                                 class="fas fa-exclamation-circle mr-2"></i>Immediate Complications</h3>
                         <ul class="space-y-2 text-red-700">
-                            <li><strong>Esophageal intubation:</strong> Unilateral breath sounds, gastric distension
+                            <li><strong>Esophageal intubation:</strong> Absent persistent ETCO2 waveform, poor chest rise, gastric inflation
                             </li>
                             <li><strong>Mainstem bronchus intubation:</strong> Asymmetric chest rise, decreased breath
                                 sounds</li>
                             <li><strong>Hypotension:</strong> From induction agents or positive pressure ventilation
                             </li>
-                            <li><strong>Vomiting/aspiration:</strong> During RSI if not properly pre-treated</li>
+                            <li><strong>Vomiting/aspiration:</strong> Can still occur despite RSI; suction, positioning, and first-pass planning matter</li>
                         </ul>
                     </div>
                     <div class="bg-orange-50 p-6 rounded-lg">
@@ -1627,8 +1768,8 @@ $courseYear = '2026';
                                     &lt;1% of intubations</li>
                             </ul>
                             <ul class="space-y-2">
-                                <li><strong>• Time to intubation:</strong>
-                                    &lt;30 seconds from induction</li>
+                                <li><strong>• Apneic time and attempt duration:</strong>
+                                    Keep attempts short and review every hypoxemic event</li>
                                 <li><strong>• Hypoxemia during procedure:</strong>
                                     &lt;10%</li>
                                 <li><strong>• Post-intubation VAP:</strong>
@@ -1693,11 +1834,11 @@ $courseYear = '2026';
                         <h3 class="font-bold text-xl mb-3 text-red-800"><i class="fas fa-heartbeat mr-2"></i>Cardiac
                             Arrest</h3>
                         <ul class="space-y-2 text-red-700">
-                            <li><strong>Minimize interruptions:</strong> Continue compressions</li>
-                            <li><strong>Waveform capnography:</strong> Target ETCO₂ 10-20 mmHg</li>
-                            <li><strong>Rapid intubation:</strong> Within 30 seconds</li>
-                            <li><strong>Post-ROSC:</strong> Assess tube position with CXR</li>
-                            <li><strong>Transport:</strong> Minimize movement during CPR</li>
+                            <li><strong>Minimize interruptions:</strong> Prioritize compressions and defibrillation over advanced airway placement</li>
+                            <li><strong>Airway choice:</strong> BVM or SGA is acceptable if it is faster and effective; intubate only if pauses will remain minimal</li>
+                            <li><strong>Waveform capnography:</strong> Confirm placement and use the trend to judge compression quality and ROSC</li>
+                            <li><strong>Post-ROSC:</strong> Reassess tube depth, oxygenation, and ventilation immediately</li>
+                            <li><strong>Transport:</strong> Secure the tube and avoid accidental dislodgement during movement</li>
                         </ul>
                     </div>
                     <div class="bg-blue-50 p-6 rounded-lg">
@@ -2080,8 +2221,8 @@ $courseYear = '2026';
                 <p>Test Your Knowledge</p>
             </div>
             <div class="content">
-                <h2 class="section-title">In the Vortex approach to failed airway, what is attempted first after failed
-                    intubation?</h2>
+                <h2 class="section-title">After failed laryngoscopy and inadequate bag-mask oxygenation, what is the
+                    next best rescue option before front-of-neck access?</h2>
                 <div class="space-y-3 mt-6">
                     <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 5)">
                         <span class="font-bold mr-3">A.</span>
@@ -2102,9 +2243,9 @@ $courseYear = '2026';
                 </div>
                 <div id="quizExplanation5" class="quiz-explanation mt-6" style="display: none;">
                     <h4>Correct! Supraglottic airway device</h4>
-                    <p>Correct. In the Vortex approach, after failed intubation, the first step is to optimize
-                        oxygenation with a supraglottic airway device (LMA, iGel) before proceeding to intubation
-                        through the SGA or surgical airway.</p>
+                    <p>Correct. If laryngoscopy fails and bag-mask oxygenation is not reliably working, a supraglottic
+                        airway is often the next fastest rescue option. The core principle is oxygenation first, then
+                        front-of-neck access if none of the upper-airway lifelines can oxygenate.</p>
                 </div>
                 <div class="flex justify-between mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -2121,25 +2262,25 @@ $courseYear = '2026';
         <div class="container">
             <div class="header">
                 <h1>Course Completed!</h1>
-                <p>Advanced Airway Management - References & Final Assessment</p>
+                <p>Essential Airway Management - References & Final Assessment</p>
             </div>
             <div class="content">
                 <h2 class="section-title">Key Guidelines and Studies</h2>
                 <div class="grid grid-cols-2 gap-6 mb-8">
                     <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-blue-800">AHA & DAS Guidelines</h4>
+                        <h4 class="font-bold text-blue-800">Emergency & Resuscitation Guidance</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• ACLS Airway Algorithms (2020)</li>
-                            <li>• Difficult Airway Society Protocols</li>
-                            <li>• Vortex Approach implementation</li>
+                            <li>• AHA Adult BLS/ALS airway guidance and capnography standards</li>
+                            <li>• ACEP emergency endotracheal intubation policy and first-pass safety principles</li>
+                            <li>• Waveform capnography and peri-intubation physiologic optimization guidance</li>
                         </ul>
                     </div>
                     <div class="bg-green-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-green-800">ASA Practice Guidelines</h4>
+                        <h4 class="font-bold text-green-800">Difficult Airway References</h4>
                         <ul class="space-y-1 text-sm">
-                            <li>• Difficult airway algorithms</li>
-                            <li>• Preoperative assessment standards</li>
-                            <li>• Extubation strategies</li>
+                            <li>• ASA Practice Guidelines for Management of the Difficult Airway (2022)</li>
+                            <li>• Difficult Airway Society rescue principles and extubation strategy</li>
+                            <li>• Pediatric cuffed-tube and post-intubation safety recommendations</li>
                         </ul>
                     </div>
                 </div>
@@ -2151,14 +2292,14 @@ $courseYear = '2026';
                         <p class="text-lg text-green-700">You have successfully completed the Advanced Airway Management
                             course.</p>
                     </div>
-                    <button class="btn" data-on-click="handleCourseCompletion()">Complete Course</button>
+                    <button class="btn js-complete-btn" data-on-click="handleCourseCompletion()">Complete Course</button>
                 </div>
                 <div class="text-center mt-8 text-sm text-gray-500">
                     <p>This course is based on current evidence-based guidelines and best practices in emergency
                         medicine.</p>
                 </div>
-                                <div class="card mt-4">
-                    <h4 class="font-bold mb-3"><i class="fas fa-diagram-project"></i> Clinical algorithm table</h4>
+                <div class="card mt-4">
+                    <h4 class="font-bold mb-3"><i class="fas fa-diagram-project"></i> Clinical decision table</h4>
                     <table style="width:100%; border-collapse: collapse;">
                         <tbody>
                             <tr>
@@ -2178,21 +2319,21 @@ $courseYear = '2026';
                     <table style="width:100%; border-collapse: collapse; margin-top: 1rem;">
                         <tbody>
                             <tr>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>red flag criteria</strong></td>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Escalate imaging, consultation, or resuscitation when the bedside picture suggests immediate risk.</td>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>Immediate airway escalation triggers</strong></td>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Falling saturation, poor mask seal, heavy airway soiling, expanding edema or trauma, and rapid physiologic exhaustion all justify earlier rescue planning or eFONA preparation.</td>
                             </tr>
                         </tbody>
                     </table>
                     <table style="width:100%; border-collapse: collapse; margin-top: 1rem;">
                         <tbody>
                             <tr>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>reassessment table</strong></td>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Repeat vitals, focused exam, and response to therapy before final disposition.</td>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>Post-intubation reassessment</strong></td>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Recheck ETCO2 waveform, tube depth, hemodynamics, sedation, ventilator synchrony, and confirmatory imaging or ultrasound before handoff.</td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
-<div class="nav-buttons">
+                <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                         Previous</button>
                     <button class="btn" data-on-click="showSlide(1)">Restart Course <i class="fas fa-redo"></i></button>
@@ -2201,9 +2342,86 @@ $courseYear = '2026';
         </div>
     </div>
 
+            </main>
+        </div>
+    </div>
+
     <script nonce="<?php echo $cspNonce; ?>">
+        const airwaySlideRegistry = [
+            { number: 1, id: 'intro', kind: 'intro', label: 'Start Here' },
+            { number: 2, id: 'airway-assessment', kind: 'content', label: 'Assessment' },
+            { number: 3, id: 'preparation', kind: 'content', label: 'Preparation' },
+            { number: 4, id: 'preoxygenation-positioning', kind: 'content', label: 'Preoxygenation' },
+            { number: 5, id: 'rsi-drugs-interactive', kind: 'content', label: 'RSI Drugs' },
+            { number: 6, id: 'rsi-sequence', kind: 'content', label: '7 Ps' },
+            { number: 7, id: 'difficult-failed-airway', kind: 'content', label: 'Failed Airway' },
+            { number: 8, id: 'post-intubation', kind: 'content', label: 'Post-Intubation' },
+            { number: 9, id: 'summary-core', kind: 'summary', label: 'Core Takeaways' },
+            { number: 10, id: 'vortex-approach', kind: 'content', label: 'Vortex / CICO' },
+            { number: 11, id: 'surgical-airway', kind: 'content', label: 'Cricothyrotomy' },
+            { number: 12, id: 'pediatric-airway', kind: 'content', label: 'Pediatric Airway' },
+            { number: 13, id: 'rsi-pharmacology-deep-dive', kind: 'content', label: 'Drug Deep Dive' },
+            { number: 14, id: 'airway-complications', kind: 'content', label: 'Complications' },
+            { number: 15, id: 'extubation', kind: 'content', label: 'Extubation' },
+            { number: 16, id: 'prehospital-airway', kind: 'content', label: 'Prehospital' },
+            { number: 17, id: 'quality-improvement', kind: 'content', label: 'Quality Metrics' },
+            { number: 18, id: 'special-situations', kind: 'content', label: 'Special Situations' },
+            { number: 19, id: 'documentation', kind: 'content', label: 'Documentation' },
+            { number: 20, id: 'advanced-techniques', kind: 'content', label: 'Advanced Techniques' },
+            { number: 21, id: 'future-directions', kind: 'content', label: 'Future Directions' },
+            { number: 22, id: 'summary-mastery', kind: 'summary', label: 'Mastery Review' },
+            { number: 23, id: 'quiz-1', kind: 'quiz', label: 'Quiz 1' },
+            { number: 24, id: 'quiz-2', kind: 'quiz', label: 'Quiz 2' },
+            { number: 25, id: 'quiz-3', kind: 'quiz', label: 'Quiz 3' },
+            { number: 26, id: 'quiz-4', kind: 'quiz', label: 'Quiz 4' },
+            { number: 27, id: 'quiz-5', kind: 'quiz', label: 'Quiz 5' },
+            { number: 28, id: 'completion', kind: 'completion', label: 'Finish' }
+        ];
+
+        function buildAirwayShellChrome() {
+            const navContainer = document.getElementById('course-shell-drawer-nav');
+            if (!navContainer) {
+                return;
+            }
+
+            const kindLabels = {
+                intro: 'Start',
+                content: 'Module',
+                summary: 'Summary',
+                quiz: 'Quiz',
+                completion: 'Finish'
+            };
+
+            airwaySlideRegistry.forEach((entry) => {
+                const slide = document.getElementById(`slide${entry.number}`);
+                if (slide) {
+                    slide.setAttribute('data-slide-id', entry.id);
+                    slide.setAttribute('data-slide-kind', entry.kind);
+                    slide.setAttribute('data-nav-label', entry.label);
+                    slide.setAttribute('data-slide-index', String(entry.number));
+                    slide.setAttribute('aria-hidden', slide.classList.contains('active') ? 'false' : 'true');
+                }
+
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'course-shell-drawer__item';
+                button.setAttribute('data-slide-target', String(entry.number));
+                button.setAttribute('data-shell-nav-item', entry.id);
+                button.innerHTML = `
+                    <span class="course-shell-drawer__item-index">${String(entry.number).padStart(2, '0')}</span>
+                    <span class="course-shell-drawer__item-copy">
+                        <span class="course-shell-drawer__item-kind">${kindLabels[entry.kind] || 'Module'}</span>
+                        <span class="course-shell-drawer__item-label">${entry.label}</span>
+                    </span>
+                `;
+                navContainer.appendChild(button);
+            });
+        }
+
+        buildAirwayShellChrome();
+
         let currentSlide = 1;
-        const totalSlides = 28; // Updated total number of slides
+        const totalSlides = <?php echo (int) $totalSlides; ?>;
         let currentQuestion = 0;
 
 
@@ -2214,6 +2432,10 @@ $courseYear = '2026';
         }
 
         function showSlide(slideNumber) {
+            if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_SHOW_SLIDE === 'function') {
+                window.__EDU_SHELL_SHOW_SLIDE(slideNumber);
+                return;
+            }
             document.querySelectorAll('.slide').forEach(slide => slide.classList.remove('active'));
             const newSlide = document.getElementById(`slide${slideNumber}`);
             if (newSlide) {
@@ -2224,6 +2446,10 @@ $courseYear = '2026';
             }
         }
         function nextSlide() {
+            if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_NEXT_SLIDE === 'function') {
+                window.__EDU_SHELL_NEXT_SLIDE();
+                return;
+            }
             try {
                 if (currentSlide < totalSlides) {
                     showSlide(currentSlide + 1);
@@ -2233,7 +2459,13 @@ $courseYear = '2026';
                 alert('Navigation error. Please refresh the page.');
             }
         }
-        function prevSlide() { if (currentSlide > 1) showSlide(currentSlide - 1); }
+        function prevSlide() {
+            if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_PREV_SLIDE === 'function') {
+                window.__EDU_SHELL_PREV_SLIDE();
+                return;
+            }
+            if (currentSlide > 1) showSlide(currentSlide - 1);
+        }
 
         function showDetails(type) {
             const detailsContainer = document.getElementById('details');
@@ -2475,11 +2707,18 @@ $courseYear = '2026';
                     icon.classList.add('fa-sun');
                 }
             }
-            showSlide(1);
+
+            if (!window.EDU_SHELL_COURSE) {
+                showSlide(1);
+            }
         });
 
         // Copy protection - single event listener
         document.addEventListener('keydown', function (e) {
+            if (window.EDU_SHELL_COURSE) {
+                return;
+            }
+
             // Don't interfere with input fields or textareas
             if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) {
                 return;

@@ -1,0 +1,30 @@
+/**
+ * Course Theme: Seizures
+ * Palette: electric blue, indigo, and amber for neurologic urgency and escalation
+ */
+
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1e3a8a;
+    --primary-light: #93c5fd;
+    --primary-glow: rgba(37, 99, 235, 0.3);
+
+    --secondary: #4f46e5;
+    --secondary-dark: #312e81;
+    --secondary-light: #a5b4fc;
+
+    --accent: #d97706;
+    --accent-dark: #92400e;
+    --accent-light: #fdba74;
+
+    --gradient-primary: linear-gradient(135deg, #1d4ed8 0%, #4f46e5 45%, #d97706 100%);
+    --gradient-secondary: linear-gradient(135deg, #0f172a 0%, #1e3a8a 42%, #312e81 100%);
+    --gradient-card: linear-gradient(135deg, rgba(255,255,255,0.98) 0%, rgba(239,246,255,0.98) 48%, rgba(255,247,237,0.98) 100%);
+    --bg-page: linear-gradient(135deg, #eff6ff 0%, #eef2ff 46%, #fff7ed 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-page: linear-gradient(135deg, #0f172a 0%, #1e3a8a 42%, #312e81 100%);
+    }
+}

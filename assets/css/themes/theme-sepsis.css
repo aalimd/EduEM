@@ -1,0 +1,31 @@
+/**
+ * Course Theme: Sepsis
+ * Palette: Deep clinical blue, teal, and alert crimson
+ */
+
+:root {
+    --primary: #1d4ed8;
+    --primary-dark: #1e3a8a;
+    --primary-light: #60a5fa;
+    --primary-glow: rgba(29, 78, 216, 0.45);
+
+    --secondary: #0f766e;
+    --secondary-dark: #115e59;
+    --secondary-light: #5eead4;
+
+    --accent: #dc2626;
+    --accent-dark: #b91c1c;
+    --accent-light: #fca5a5;
+
+    --gradient-primary: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+    --gradient-secondary: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
+    --gradient-card: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(239, 246, 255, 0.96) 100%);
+
+    --bg-page: linear-gradient(135deg, #eff6ff 0%, #ecfeff 52%, #e0f2fe 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-page: linear-gradient(135deg, #0f172a 0%, #102a43 50%, #0f3d3e 100%);
+    }
+}

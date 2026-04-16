@@ -1,2259 +1,812 @@
 <?php
-// Protect this course content
-require_once '../../includes/course_auth.php';
+$femalePainSlides = [
+    [
+        'nav_title' => 'First 5 Minutes',
+        'title_html' => '<i class="fas fa-triangle-exclamation text-rose-100"></i> Acute Pelvic Pain Starts With Instability And Pregnancy Status',
+        'subtitle' => 'The first ED split is unstable versus stable, and pregnant versus not-yet-proven-not-pregnant',
+        'heading_html' => '<i class="fas fa-stopwatch"></i> In acute pelvic pain, a pregnancy test is often as important as the vital signs',
+        'content_html' => 'The emergency approach to acute pelvic pain begins with hemodynamics, bleeding severity, and pregnancy testing. Ectopic pregnancy, ovarian torsion, tubo-ovarian abscess, ruptured hemorrhagic cyst, appendicitis, renal colic, and bowel pathology can all present through the same doorway. In the unstable patient, the right question is not the perfect diagnosis but whether there is hemorrhage, sepsis, or ischemia that needs immediate escalation.',
+        'extra_html' => <<<'HTML'
+<div class="grid-3 mt-6">
+    <div class="icon-card">
+        <i class="fas fa-person-pregnant"></i>
+        <h3>Pregnancy First</h3>
+        <p>A pregnancy-capable patient with pelvic pain should be treated as pregnant until testing proves otherwise.</p>
+    </div>
+    <div class="icon-card">
+        <i class="fas fa-droplet"></i>
+        <h3>Instability Matters</h3>
+        <p>Hypotension, syncope, pallor, and severe bleeding should raise immediate concern for rupture or hemorrhage.</p>
+    </div>
+    <div class="icon-card">
+        <i class="fas fa-briefcase-medical"></i>
+        <h3>Do Not Narrow Too Early</h3>
+        <p>Gynecologic and nongynecologic surgical emergencies often overlap in early presentation.</p>
+    </div>
+</div>
+<div class="fp-interactive-block mt-6" data-fp-triage-root>
+    <div class="fp-choice-grid">
+        <button type="button" class="fp-choice is-active" data-fp-triage="unstable">
+            <span class="fp-choice-icon"><i class="fas fa-heart-pulse"></i></span>
+            <span class="fp-choice-body">
+                <strong>Unstable</strong>
+                <span>Hypotension, syncope, pallor, or heavy bleeding means hemorrhage or sepsis first.</span>
+            </span>
+        </button>
+        <button type="button" class="fp-choice" data-fp-triage="pregnancy">
+            <span class="fp-choice-icon"><i class="fas fa-person-pregnant"></i></span>
+            <span class="fp-choice-body">
+                <strong>Pregnancy possible</strong>
+                <span>Pregnancy changes the differential immediately, even before imaging is back.</span>
+            </span>
+        </button>
+        <button type="button" class="fp-choice" data-fp-triage="infection">
+            <span class="fp-choice-icon"><i class="fas fa-temperature-high"></i></span>
+            <span class="fp-choice-body">
+                <strong>Infection signal</strong>
+                <span>Fever, discharge, or TOA concern push the visit toward antibiotics and escalation.</span>
+            </span>
+        </button>
+    </div>
+    <div class="fp-detail-panel">
+        <div class="fp-detail is-visible" data-fp-triage-detail="unstable">
+            <h3><i class="fas fa-triangle-exclamation"></i> Unstable branch</h3>
+            <p>When the patient is unstable, the job is to decide whether this is hemorrhage, sepsis, or ischemia that needs immediate control. Do not wait for a polished diagnosis before acting.</p>
+            <ul>
+                <li>Resuscitation and consultant activation run in parallel</li>
+                <li>Ruptured ectopic and severe hemorrhagic cyst remain high on the list</li>
+                <li>Peritonitis or toxic appearance should slow any discharge thinking to zero</li>
+            </ul>
+        </div>
+        <div class="fp-detail" data-fp-triage-detail="pregnancy" hidden>
+            <h3><i class="fas fa-burst"></i> Pregnancy-first branch</h3>
+            <p>A pregnancy-capable patient with pelvic pain is safest when we assume pregnancy is possible until testing proves otherwise. Ectopic logic should start before the room gets comfortable.</p>
+            <ul>
+                <li>Pregnancy test belongs in the first-minute bundle</li>
+                <li>Positive test plus pain or bleeding pushes ectopic high immediately</li>
+                <li>Ultrasound and follow-up strategy depend on pregnancy status from the start</li>
+            </ul>
+        </div>
+        <div class="fp-detail" data-fp-triage-detail="infection" hidden>
+            <h3><i class="fas fa-shield-virus"></i> Infection branch</h3>
+            <p>Fever, discharge, cervical motion tenderness, or tubo-ovarian abscess concern should keep PID and pelvic infection active even when the presentation feels vague.</p>
+            <ul>
+                <li>TOA and severe PID can deteriorate fast</li>
+                <li>Empiric treatment threshold should stay low in the right patient</li>
+                <li>Oral intolerance, pregnancy, or severe illness strengthen admission logic</li>
+            </ul>
+        </div>
+    </div>
+</div>
+HTML,
+        'flashcards' => [
+            [
+                'tone' => 'danger',
+                'front_eyebrow' => 'First move',
+                'front_title' => 'Bedside test you should not delay',
+                'front_body' => 'What test belongs in the first minutes of acute pelvic pain evaluation?',
+                'back_eyebrow' => 'Answer',
+                'back_title' => 'Pregnancy test',
+                'back_body' => 'A positive pregnancy test instantly elevates ectopic pregnancy and changes imaging, consultation, and disposition decisions.',
+            ],
+        ],
+        'pearl' => 'A reproductive-age pelvic pain patient is safest when we assume pregnancy is possible until proven otherwise.',
+    ],
+    [
+        'nav_title' => 'Differential Map',
+        'title_html' => '<i class="fas fa-sitemap text-pink-100"></i> Build The Differential Around The Red-Flag Pathways',
+        'subtitle' => 'Ectopic pregnancy, torsion, PID/TOA, cyst rupture, and nongynecologic mimics should all stay visible early',
+        'heading_html' => '<i class="fas fa-filter"></i> Pattern recognition helps us sort hemorrhage, infection, and ischemia fast',
+        'content_html' => 'Acute pelvic pain in the ED is often a race between several time-sensitive diagnoses. Ectopic pregnancy becomes the hemorrhage pathway, ovarian torsion the ischemia pathway, and PID or tubo-ovarian abscess the infection pathway. Hemorrhagic cysts, endometriosis flares, fibroid degeneration, appendicitis, renal colic, and bowel disease remain important mimics. The distribution of pain, bleeding pattern, GI and GU symptoms, fever, and onset speed help narrow the path.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">High-Risk Gynecologic Causes</h3>
+        <ul class="space-y-2">
+            <li>Ectopic pregnancy</li>
+            <li>Ovarian torsion</li>
+            <li>PID and tubo-ovarian abscess</li>
+            <li>Hemorrhagic or ruptured ovarian cyst</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Important Mimics</h3>
+        <ul class="space-y-2">
+            <li>Appendicitis and bowel pathology</li>
+            <li>Renal colic or UTI-related pain</li>
+            <li>Early pregnancy loss or nongynecologic bleeding source</li>
+            <li>Functional pain does not get to be the first assumption</li>
+        </ul>
+    </div>
+</div>
+<div class="fp-interactive-block mt-6" data-fp-pattern-root>
+    <div class="fp-choice-grid">
+        <button type="button" class="fp-choice is-active" data-fp-pattern="sudden">
+            <span class="fp-choice-icon"><i class="fas fa-bolt"></i></span>
+            <span class="fp-choice-body">
+                <strong>Sudden onset</strong>
+                <span>Torsion, rupture, or ectopic should rise quickly when the story is abrupt.</span>
+            </span>
+        </button>
+        <button type="button" class="fp-choice" data-fp-pattern="gradual">
+            <span class="fp-choice-icon"><i class="fas fa-clock"></i></span>
+            <span class="fp-choice-body">
+                <strong>Gradual onset</strong>
+                <span>PID, endometriosis flare, or bowel/urinary processes often build more slowly.</span>
+            </span>
+        </button>
+        <button type="button" class="fp-choice" data-fp-pattern="cyclic">
+            <span class="fp-choice-icon"><i class="fas fa-arrows-rotate"></i></span>
+            <span class="fp-choice-body">
+                <strong>Cyclic / recurrent</strong>
+                <span>Menstrual timing can help, but it should not falsely reassure you.</span>
+            </span>
+        </button>
+        <button type="button" class="fp-choice" data-fp-pattern="nongyn">
+            <span class="fp-choice-icon"><i class="fas fa-not-equal"></i></span>
+            <span class="fp-choice-body">
+                <strong>Non-gynecologic mimic</strong>
+                <span>Appendicitis, renal colic, and bowel disease still come through this doorway.</span>
+            </span>
+        </button>
+    </div>
+    <div class="fp-detail-panel">
+        <div class="fp-detail is-visible" data-fp-pattern-detail="sudden">
+            <h3><i class="fas fa-hourglass-half"></i> Sudden-onset pathway</h3>
+            <p>Sudden unilateral pelvic pain with nausea, syncope, or bleeding is the high-stakes branch where torsion, rupture, and ectopic compete. This is where time-sensitive diagnosis matters most.</p>
+            <ul>
+                <li>Torsion is the ovarian-ischemia pathway</li>
+                <li>Positive pregnancy test plus abrupt pain keeps ectopic near the top</li>
+                <li>Hemorrhagic or ruptured cyst remains common but should not be assumed too early</li>
+            </ul>
+        </div>
+        <div class="fp-detail" data-fp-pattern-detail="gradual" hidden>
+            <h3><i class="fas fa-list-check"></i> Gradual-onset pathway</h3>
+            <p>Gradual diffuse pain, fever, discharge, or urinary and GI symptoms make PID, tubo-ovarian abscess, appendicitis, diverticulitis, and urinary causes more plausible.</p>
+            <ul>
+                <li>Infection clues matter more here</li>
+                <li>Do not narrow to gynecologic disease too soon</li>
+                <li>Progression over hours to days can help separate the path</li>
+            </ul>
+        </div>
+        <div class="fp-detail" data-fp-pattern-detail="cyclic" hidden>
+            <h3><i class="fas fa-calendar-days"></i> Cyclic or recurrent pattern</h3>
+            <p>Cyclic pain points toward dysmenorrhea, ovulation pain, endometriosis, or fibroid-related symptoms, but a familiar pattern should not excuse ignoring new severity or red flags.</p>
+            <ul>
+                <li>New intensity or bleeding pattern still changes the visit</li>
+                <li>Endometriosis flares can still coexist with another acute problem</li>
+                <li>Reassurance only counts when instability and pregnancy are addressed</li>
+            </ul>
+        </div>
+        <div class="fp-detail" data-fp-pattern-detail="nongyn" hidden>
+            <h3><i class="fas fa-stethoscope"></i> Non-gynecologic mimic pathway</h3>
+            <p>Appendicitis, renal colic, urinary retention, diverticulitis, bowel pathology, and even abdominal wall pain can look like pelvic disease in the first pass.</p>
+            <ul>
+                <li>GI and GU symptoms should shape the differential early</li>
+                <li>CT becomes more useful when the pelvis is not the full story</li>
+                <li>Functional pain should never be the first assumption in an ED pelvic pain visit</li>
+            </ul>
+        </div>
+    </div>
+</div>
+HTML,
+        'pearl' => 'The differential gets safer when we organize it by what kills the ovary, ruptures the tube, or seeds the pelvis with infection.',
+    ],
+    [
+        'nav_title' => 'History and Exam',
+        'title_html' => '<i class="fas fa-clipboard-list text-emerald-100"></i> History And Exam Should Look For Rupture, Torsion, Infection, And Pregnancy',
+        'subtitle' => 'Onset, bleeding, GI symptoms, discharge, syncope, and unilateral findings are the high-yield pieces',
+        'heading_html' => '<i class="fas fa-stethoscope"></i> Acute pelvic pain becomes clearer when we ask the questions that change imaging and consult timing',
+        'content_html' => 'The history should capture onset speed, unilateral versus diffuse pain, vaginal bleeding, last menstrual period, pregnancy possibility, syncope, shoulder pain, fever, discharge, STI risk, nausea and vomiting, urinary symptoms, and prior cyst or torsion history. The exam should focus on hemodynamics, abdominal tenderness, peritonitis, adnexal or cervical motion tenderness, discharge, and whether the patient can tolerate the exam safely. Pelvic exam can help, but it is one piece of the decision, not the whole decision.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">History Questions That Matter</h3>
+        <ul class="space-y-2">
+            <li>Sudden unilateral pain or gradual diffuse pain?</li>
+            <li>Vaginal bleeding, missed period, or pregnancy concern?</li>
+            <li>Fever, discharge, dyspareunia, or STI exposure?</li>
+            <li>Nausea, vomiting, syncope, or shoulder-tip pain?</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Exam Priorities</h3>
+        <ul class="space-y-2">
+            <li>Shock signs or significant bleeding</li>
+            <li>Peritoneal tenderness or rebound</li>
+            <li>Adnexal tenderness or mass</li>
+            <li>Cervical motion tenderness, discharge, or pelvic infection clues</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'pearl' => 'Pelvic pain history is most useful when it is built to expose ectopic, torsion, or PID rather than to prove a vague diagnosis.',
+    ],
+    [
+        'nav_title' => 'Ectopic Pathway',
+        'title_html' => '<i class="fas fa-person-pregnant text-red-100"></i> Ectopic Pregnancy Is The First Pregnancy-Centered Emergency To Exclude',
+        'subtitle' => 'Pain, bleeding, and positive pregnancy testing should trigger ectopic logic immediately',
+        'heading_html' => '<i class="fas fa-burst"></i> Rupture is the disaster pathway, but stable ectopic still needs urgent control',
+        'content_html' => 'Any pregnancy-capable patient with pelvic pain or bleeding deserves ectopic pregnancy consideration until the pregnancy location is proven. Unstable patients with suspected rupture need immediate resuscitation and surgical escalation. Stable patients move through quantitative hCG, pelvic ultrasound, and serial follow-up logic when the diagnosis is not yet definitive. A positive test with no intrauterine pregnancy is not something to dismiss casually in the ED.',
+        'extra_html' => <<<'HTML'
+<div class="grid-3 mt-6">
+    <div class="card" style="border-top: 4px solid var(--danger);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Rupture Clues</h3>
+        <p style="margin: 0;">Syncope, hypotension, shoulder pain, peritonitis, heavy bleeding, or hemoperitoneum concern.</p>
+    </div>
+    <div class="card" style="border-top: 4px solid var(--warning);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Stable Workup</h3>
+        <p style="margin: 0;">Quantitative hCG plus transabdominal and transvaginal ultrasound guide the next step.</p>
+    </div>
+    <div class="card" style="border-top: 4px solid var(--success);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Definitive Path</h3>
+        <p style="margin: 0;">Management depends on symptoms, stability, location certainty, and follow-up reliability.</p>
+    </div>
+</div>
+HTML,
+        'micro_check' => [
+            'tone' => 'danger',
+            'eyebrow' => 'Pregnancy check',
+            'title' => 'Quick Ectopic Signal',
+            'prompt' => 'Which acute pelvic pain story should push ectopic pregnancy to the top of the ED differential?',
+            'options' => [
+                'A' => 'Diffuse chronic pain with negative pregnancy test',
+                'B' => 'Positive pregnancy test, pelvic pain, vaginal bleeding, and syncope',
+                'C' => 'Gradual urinary frequency only',
+                'D' => 'Stable constipation without bleeding',
+            ],
+            'answer' => 'B',
+            'explanation' => 'Positive pregnancy testing with pelvic pain and bleeding is already ectopic territory, and syncope raises rupture concern.',
+            'success_message' => 'Correct. That patient needs rupture-aware ectopic escalation.',
+            'failure_message' => 'Look for the pregnancy-associated pain-and-bleeding pattern, especially when syncope or instability is present.',
+        ],
+        'pearl' => 'A positive pregnancy test turns pelvic pain into an ectopic problem until proven otherwise.',
+    ],
+    [
+        'nav_title' => 'Torsion Pathway',
+        'title_html' => '<i class="fas fa-rotate-right text-amber-100"></i> Ovarian Torsion Is A Time-Sensitive Ischemic Emergency',
+        'subtitle' => 'Sudden unilateral pain with nausea or vomiting should keep torsion high even when imaging is imperfect',
+        'heading_html' => '<i class="fas fa-hourglass-half"></i> The ovary is at risk while the team is still debating the scan',
+        'content_html' => 'Ovarian torsion typically presents with sudden unilateral pelvic pain, often with nausea and vomiting. Ultrasound with Doppler is the usual first imaging test, but neither clinical findings nor Doppler flow alone can reliably rule torsion out. Torsion remains a surgical diagnosis, and when suspicion is real, timely gynecologic consultation matters more than false reassurance from a partially normal scan.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Typical Pattern</h3>
+        <ul class="space-y-2">
+            <li>Sudden unilateral pelvic pain</li>
+            <li>Nausea and vomiting are common</li>
+            <li>Adnexal mass may be present but is not required</li>
+            <li>Intermittent pain does not make torsion safe</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Management Themes</h3>
+        <ul class="space-y-2">
+            <li>Ultrasound with Doppler is the usual first study</li>
+            <li>Doppler flow alone should not drive discharge decisions</li>
+            <li>Timely gynecologic surgery preserves ovarian function</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Torsion pearl',
+                'front_title' => 'Can normal Doppler exclude torsion?',
+                'front_body' => 'Think carefully before reassuring yourself.',
+                'back_eyebrow' => 'Answer',
+                'back_title' => 'No',
+                'back_body' => 'ACOG emphasizes that Doppler flow alone should not guide decision making when torsion is clinically suspected.',
+            ],
+        ],
+        'pearl' => 'Torsion is the pelvic-pain diagnosis that punishes overreliance on a single reassuring imaging feature.',
+    ],
+    [
+        'nav_title' => 'PID and TOA',
+        'title_html' => '<i class="fas fa-bacterium text-violet-100"></i> PID And Tubo-Ovarian Abscess Need Early Recognition And A Low Threshold For Treatment',
+        'subtitle' => 'Mild presentations still matter because delayed treatment can damage fertility and seed the pelvis',
+        'heading_html' => '<i class="fas fa-shield-virus"></i> Infection is the pelvic pain pathway that is easiest to undertreat when symptoms look vague',
+        'content_html' => 'PID often presents subtly, and no single symptom or lab finding reliably confirms it. CDC guidance supports a low threshold for presumptive treatment in at-risk patients with pelvic pain when no better explanation is found and cervical motion, uterine, or adnexal tenderness is present. Severe illness, pregnancy, tubo-ovarian abscess, oral intolerance, or failure of outpatient therapy should move the patient toward hospitalization and IV treatment.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card" style="border-left: 4px solid var(--warning);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Clinical Minimum Criteria</h3>
+        <ul class="space-y-2">
+            <li>Cervical motion tenderness</li>
+            <li>Uterine tenderness</li>
+            <li>Adnexal tenderness</li>
+        </ul>
+    </div>
+    <div class="card" style="border-left: 4px solid var(--danger);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Hospitalize / Escalate</h3>
+        <ul class="space-y-2">
+            <li>Pregnancy or tubo-ovarian abscess</li>
+            <li>Severe illness, fever, or oral intolerance</li>
+            <li>No response to outpatient therapy</li>
+            <li>Surgical emergency not excluded</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'micro_check' => [
+            'tone' => 'warning',
+            'eyebrow' => 'PID check',
+            'title' => 'Quick PID Threshold',
+            'prompt' => 'Which finding combination should keep the threshold for empiric PID treatment low in an at-risk patient with pelvic pain?',
+            'options' => [
+                'A' => 'Normal pelvic exam and no tenderness',
+                'B' => 'Cervical motion tenderness with no better explanation',
+                'C' => 'Shoulder pain after trauma only',
+                'D' => 'Isolated constipation without pelvic tenderness',
+            ],
+            'answer' => 'B',
+            'explanation' => 'CDC guidance supports presumptive PID treatment when at-risk patients have pelvic pain, no alternate clear cause, and one of the minimum pelvic tenderness criteria.',
+            'success_message' => 'Correct. PID is safer to treat early than to miss.',
+            'failure_message' => 'Look for the patient whose pelvic tenderness meets the CDC low-threshold treatment logic.',
+        ],
+        'pearl' => 'PID is one of the few ED diagnoses where being too strict up front can cause long-term harm.',
+    ],
+    [
+        'nav_title' => 'Imaging Strategy',
+        'title_html' => '<i class="fas fa-camera text-blue-100"></i> Ultrasound First For Gynecologic Pain, CT When The Differential Leaves The Pelvis',
+        'subtitle' => 'The imaging plan should follow pregnancy status and the most likely organ system',
+        'heading_html' => '<i class="fas fa-wave-square"></i> Good imaging begins with a narrowed differential, not with a default scanner',
+        'content_html' => 'Current ACR guidance supports combined transabdominal and transvaginal pelvic ultrasound with Doppler as the usual initial imaging study for reproductive-age patients with suspected gynecologic or obstetric pelvic pain. CT becomes more useful when appendicitis, bowel disease, stone disease, or another nongynecologic process is more likely. In pregnancy, ultrasound leads, and MRI is generally preferred over CT when a nongynecologic diagnosis still needs clarification and the patient is stable.',
+        'extra_html' => <<<'HTML'
+<div class="grid-3 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Usually First</h3>
+        <p style="margin: 0;">Transabdominal plus transvaginal ultrasound with Doppler.</p>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">CT Helps More When</h3>
+        <p style="margin: 0;">GI or GU pathology becomes more likely than primary gynecologic disease.</p>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Pregnancy Note</h3>
+        <p style="margin: 0;">Ultrasound first; MRI is often preferred to CT for stable pregnant patients with lingering diagnostic uncertainty.</p>
+    </div>
+</div>
+<div class="fp-interactive-block mt-6" data-fp-imaging-root>
+    <div class="fp-choice-grid">
+        <button type="button" class="fp-choice is-active" data-fp-imaging="ultrasound">
+            <span class="fp-choice-icon"><i class="fas fa-wave-square"></i></span>
+            <span class="fp-choice-body">
+                <strong>Ultrasound first</strong>
+                <span>Most reproductive-age gynecologic pain starts here.</span>
+            </span>
+        </button>
+        <button type="button" class="fp-choice" data-fp-imaging="ct">
+            <span class="fp-choice-icon"><i class="fas fa-camera"></i></span>
+            <span class="fp-choice-body">
+                <strong>CT branch</strong>
+                <span>Use it when the differential leaves the pelvis and turns GI or GU.</span>
+            </span>
+        </button>
+        <button type="button" class="fp-choice" data-fp-imaging="pregnancy">
+            <span class="fp-choice-icon"><i class="fas fa-baby"></i></span>
+            <span class="fp-choice-body">
+                <strong>Pregnancy context</strong>
+                <span>Pregnancy changes imaging priorities and tolerance for radiation.</span>
+            </span>
+        </button>
+    </div>
+    <div class="fp-detail-panel">
+        <div class="fp-detail is-visible" data-fp-imaging-detail="ultrasound">
+            <h3><i class="fas fa-heartbeat"></i> Ultrasound-first pathway</h3>
+            <p>Transabdominal plus transvaginal ultrasound with Doppler is usually the highest-yield first study for suspected gynecologic or obstetric pelvic pain.</p>
+            <ul>
+                <li>It helps with ectopic logic, torsion clues, TOA, cysts, and hemorrhagic fluid</li>
+                <li>A reassuring Doppler alone does not exclude torsion</li>
+                <li>Ultrasound findings still need to match the bedside story</li>
+            </ul>
+        </div>
+        <div class="fp-detail" data-fp-imaging-detail="ct" hidden>
+            <h3><i class="fas fa-location-arrow"></i> CT branch</h3>
+            <p>CT becomes more useful when the working differential shifts toward appendicitis, bowel disease, urinary pathology, or another nongynecologic abdominal source.</p>
+            <ul>
+                <li>Use it when the question is no longer mainly ovarian, uterine, or pregnancy-related</li>
+                <li>It can also help when ultrasound is nondiagnostic and the pelvic story is incomplete</li>
+                <li>Choose the scanner based on the organ-system question, not habit</li>
+            </ul>
+        </div>
+        <div class="fp-detail" data-fp-imaging-detail="pregnancy" hidden>
+            <h3><i class="fas fa-person-pregnant"></i> Pregnancy imaging branch</h3>
+            <p>In pregnancy, ultrasound leads. MRI is often the safer next clarifier when the patient is stable and a nongynecologic diagnosis still needs definition.</p>
+            <ul>
+                <li>Keep ectopic and pregnancy-location questions visible</li>
+                <li>Use CT only when the clinical need outweighs the radiation concern</li>
+                <li>The best imaging plan follows the pregnancy status from the first test onward</li>
+            </ul>
+        </div>
+    </div>
+</div>
+HTML,
+        'pearl' => 'The best pelvic-pain imaging choice depends on whether the question is gynecologic, gastrointestinal, urinary, or pregnancy-related.',
+    ],
+    [
+        'nav_title' => 'Disposition',
+        'title_html' => '<i class="fas fa-door-open text-teal-100"></i> Disposition Depends On Stability, Pregnancy, Torsion Risk, Infection Severity, And Follow-Up',
+        'subtitle' => 'Pain control alone is never the only discharge standard in acute pelvic pain',
+        'heading_html' => '<i class="fas fa-clipboard-check"></i> A pelvic pain discharge is safe only when the dangerous pathways are intentionally excluded or controlled',
+        'content_html' => 'Admit or escalate patients with ectopic pregnancy concern, suspected torsion, tubo-ovarian abscess, severe PID, hemodynamic instability, significant hemorrhage, pregnancy-related uncertainty, or unresolved surgical differential. Observation may fit patients awaiting serial exams, repeat ultrasound, repeat hCG, or consultant input. Discharge is safest when pregnancy has been addressed, instability is absent, a lower-risk diagnosis is believable, pain is controlled, and return precautions are explicit.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card" style="border-left: 4px solid var(--success);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Safer Discharge Pattern</h3>
+        <ul class="space-y-2">
+            <li>Pregnancy question answered or safely arranged</li>
+            <li>No torsion, rupture, or severe infection concern</li>
+            <li>Pain controlled with reliable follow-up</li>
+            <li>Clear return precautions for syncope, bleeding, fever, worsening pain, or vomiting</li>
+        </ul>
+    </div>
+    <div class="card" style="border-left: 4px solid var(--danger);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Admit / Escalate</h3>
+        <ul class="space-y-2">
+            <li>Suspected ectopic rupture or unstable pregnancy-related pain</li>
+            <li>Suspected torsion or TOA</li>
+            <li>Sepsis, hemorrhage, or unresolved surgical abdomen concern</li>
+            <li>Pregnancy with unclear location and unreliable follow-up</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'pearl' => 'The safest pelvic-pain disposition is the one that explicitly proves why ectopic, torsion, and serious infection are not being missed.',
+    ],
+];
 
-// Set the content type to HTML
-header('Content-Type: text/html; charset=utf-8');
+$quizData = [
+    [
+        'q' => 'What bedside test belongs early in almost every reproductive-age patient with acute pelvic pain?',
+        'opts' => [
+            'A' => 'D-dimer',
+            'B' => 'Pregnancy test',
+            'C' => 'Lactate in every case',
+            'D' => 'ANA panel',
+        ],
+        'ans' => 'B',
+        'exp' => 'Pregnancy testing changes the differential and should be obtained early in pelvic pain evaluation.',
+    ],
+    [
+        'q' => 'Which pattern should push ectopic pregnancy highest on the ED differential?',
+        'opts' => [
+            'A' => 'Positive pregnancy test, pelvic pain, vaginal bleeding, and syncope',
+            'B' => 'Chronic constipation only',
+            'C' => 'Low back pain after lifting',
+            'D' => 'Negative pregnancy test with URI symptoms',
+        ],
+        'ans' => 'A',
+        'exp' => 'Positive pregnancy testing with pelvic pain and bleeding is ectopic territory until location is proven, especially when syncope suggests rupture.',
+    ],
+    [
+        'q' => 'Which statement about ovarian torsion is most accurate?',
+        'opts' => [
+            'A' => 'Normal Doppler flow reliably excludes torsion',
+            'B' => 'Torsion is purely a laboratory diagnosis',
+            'C' => 'Torsion is a surgical diagnosis and Doppler alone should not guide discharge decisions',
+            'D' => 'Torsion never occurs without a malignant mass',
+        ],
+        'ans' => 'C',
+        'exp' => 'ACOG emphasizes that torsion is a surgical diagnosis and Doppler flow alone should not drive decision making.',
+    ],
+    [
+        'q' => 'According to CDC PID guidance, when should empiric treatment threshold remain low?',
+        'opts' => [
+            'A' => 'Only after a positive gonorrhea culture',
+            'B' => 'In at-risk patients with pelvic pain and cervical, uterine, or adnexal tenderness when no better explanation is found',
+            'C' => 'Only after CT proves a tubo-ovarian abscess',
+            'D' => 'Never in the ED',
+        ],
+        'ans' => 'B',
+        'exp' => 'CDC recommends a low threshold for presumptive PID treatment because delay can increase reproductive harm.',
+    ],
+    [
+        'q' => 'What is usually the initial imaging study for reproductive-age patients with suspected gynecologic pelvic pain?',
+        'opts' => [
+            'A' => 'Head CT',
+            'B' => 'Transabdominal and transvaginal pelvic ultrasound with Doppler',
+            'C' => 'Routine MRI for everyone',
+            'D' => 'No imaging is ever needed',
+        ],
+        'ans' => 'B',
+        'exp' => 'Current ACR guidance supports combined transabdominal and transvaginal pelvic ultrasound with Doppler as the usual initial imaging study.',
+    ],
+];
 
-// Add security headers
-header('X-Frame-Options: DENY');
-header('X-Content-Type-Options: nosniff');
-header('X-XSS-Protection: 1; mode=block');
-header('Referrer-Policy: no-referrer');
+$courseConfig = [
+    'title' => 'Female Pelvic Pain',
+    'subtitle' => 'Emergency Pregnancy-First Evaluation, Torsion, PID, Ultrasound, and Safe Disposition',
+    'author' => 'AAliMD',
+    'year' => '2026',
+    'theme' => 'theme-female-pain.css',
+    'estimated_minutes' => 23,
+    'hero' => [
+        'icon' => 'fas fa-notes-medical',
+        'section_icon' => 'fas fa-user-doctor',
+        'headline' => 'A practical ED framework for acute pelvic pain that keeps hemorrhage, torsion, infection, and pregnancy risk visible from the start',
+        'body_html' => 'This course focuses on acute pelvic pain in emergency medicine: instability and pregnancy testing, ectopic pregnancy, ovarian torsion, PID and tubo-ovarian abscess, hemorrhagic cysts and mimics, ultrasound-first imaging, and the disposition choices that prevent missed gynecologic emergencies.',
+        'stats' => [
+            ['icon' => 'fas fa-book-open', 'title' => count($femalePainSlides) . ' Learning Slides', 'text' => 'From first-5-minute triage to discharge safety'],
+            ['icon' => 'fas fa-triangle-exclamation', 'title' => 'Red-Flag First', 'text' => 'Ectopic rupture, torsion, and severe pelvic infection'],
+            ['icon' => 'fas fa-clipboard-check', 'title' => count($quizData) . ' Quiz Questions', 'text' => 'Rapid retention check before completion'],
+        ],
+        'callout_icon' => 'fas fa-person-pregnant',
+        'callout_title' => 'Core ED Theme',
+        'callout_tone' => 'danger',
+        'callout_body_html' => 'In acute pelvic pain, the fastest safe framework is simple: ask if the patient is unstable, ask if pregnancy is possible, then actively sort hemorrhage, torsion, infection, and nongynecologic surgical mimics.',
+    ],
+    'objectives' => [
+        [
+            'title' => 'Knowledge Goals',
+            'icon' => 'fas fa-lightbulb',
+            'tone' => 'warning',
+            'items' => [
+                'Recognize the red-flag pathways in acute pelvic pain, especially ectopic pregnancy, torsion, and PID/TOA',
+                'Understand how pregnancy status changes the diagnostic tree immediately',
+                'Use imaging and consultation choices that match gynecologic versus nongynecologic concern',
+            ],
+        ],
+        [
+            'title' => 'Clinical Skills',
+            'icon' => 'fas fa-hand-holding-medical',
+            'tone' => 'success',
+            'items' => [
+                'Perform a focused pelvic pain history and exam aimed at rupture, ischemia, and infection',
+                'Apply pregnancy testing, ultrasound, and selective CT or MRI more intentionally',
+                'Build safer observation, admission, and discharge plans based on stability and follow-up reliability',
+            ],
+        ],
+    ],
+    'inline_style' => <<<'CSS'
+.fp-interactive-block {
+    display: grid;
+    gap: 1rem;
+}
 
-$cspNonce = base64_encode(random_bytes(16));
-$cspHeader = "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; script-src 'self' 'nonce-{$cspNonce}'; object-src 'none'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self'";
-header('Content-Security-Policy: ' . $cspHeader);
+.fp-choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.85rem;
+}
 
+.fp-choice {
+    appearance: none;
+    border: 1px solid rgba(225, 29, 72, 0.16);
+    background: linear-gradient(145deg, rgba(255, 248, 250, 0.98), rgba(255, 238, 244, 0.96));
+    border-radius: 22px;
+    padding: 1rem 1.05rem;
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 14px 30px rgba(120, 31, 64, 0.08);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
 
-// =====================================================
-// COURSE CONFIGURATION - CUSTOMIZE THESE
-// =====================================================
-$courseTitle = 'Female Pelvic Pain';
-$courseSubtitle = 'Clinical Assessment & Management';
-$courseId = (int) ($course_id ?? 0);
-$authorName = 'AAliMD';
-$courseYear = '2026';
-?>
-<!DOCTYPE html>
-<html lang="en">
+.fp-choice:hover,
+.fp-choice:focus-visible {
+    transform: translateY(-2px);
+    border-color: rgba(225, 29, 72, 0.38);
+    box-shadow: 0 18px 36px rgba(120, 31, 64, 0.14);
+    outline: none;
+}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token"
-        content="<?php echo isset($_SESSION['csrf_token']) ? htmlspecialchars($_SESSION['csrf_token']) : ''; ?>">
-    <title><?php echo htmlspecialchars($courseTitle); ?></title>
-    <!-- Font Awesome 6 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Using local production-ready Tailwind CSS -->
-    <link rel="stylesheet" href="../../css/tailwind.min.css">
-    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/script.js?v=2.4"></script>
-    <style>
-        body {
-            font-family: Inter, sans-serif;
-            margin: 0;
-            padding: 0;
-            background: #f8fafc;
-        }
+.fp-choice.is-active {
+    border-color: rgba(225, 29, 72, 0.42);
+    background:
+        linear-gradient(145deg, rgba(236, 72, 153, 0.1), rgba(14, 165, 233, 0.08)),
+        linear-gradient(145deg, rgba(255, 248, 250, 0.98), rgba(255, 238, 244, 0.96));
+}
 
-        .progress-bar {
-            height: 4px;
-            background: #e5e7eb;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            z-index: 1000;
-        }
+.fp-choice-icon {
+    width: 2.65rem;
+    height: 2.65rem;
+    flex-shrink: 0;
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    background: linear-gradient(135deg, #e11d48, #0ea5e9);
+    box-shadow: 0 12px 24px rgba(120, 31, 64, 0.22);
+}
 
-        .progress-fill {
-            height: 100%;
-            background: var(--primary);
-            width: 0%;
-            transition: width 0.3s;
-        }
+.fp-choice-body {
+    display: grid;
+    gap: 0.25rem;
+}
 
-        .home-btn {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background-color: var(--primary);
-            color: white;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-            transition: all 0.3s ease;
-            z-index: 1002;
-            text-decoration: none;
-        }
+.fp-choice-body strong {
+    font-size: 1rem;
+    color: #7a1737;
+}
 
-        .home-btn:hover {
-            background: var(--secondary);
-            transform: scale(1.1);
-            box-shadow: 0 4px 12px rgba(236, 72, 153, 0.4);
-        }
+.fp-choice-body span {
+    color: #8f566a;
+    line-height: 1.45;
+    font-size: 0.93rem;
+}
 
-        .forum-btn {
-            position: fixed;
-            bottom: 80px;
-            right: 20px;
-            background: var(--primary);
-            color: white;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            text-decoration: none;
-            z-index: 1002;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            transition: all 0.3s ease;
-        }
+.fp-detail-panel {
+    border-radius: 26px;
+    padding: 1.15rem 1.3rem;
+    background: linear-gradient(160deg, rgba(127, 22, 69, 0.98), rgba(7, 89, 133, 0.96));
+    color: #fff7fb;
+    box-shadow: 0 22px 45px rgba(67, 27, 58, 0.24);
+}
 
-        .forum-btn:hover {
-            background: var(--secondary);
-            transform: scale(1.1);
-            box-shadow: 0 4px 12px rgba(236, 72, 153, 0.4);
-        }
+.fp-detail {
+    display: none;
+}
 
-        .copyright-btn {
-            position: fixed;
-            bottom: 140px;
-            right: 20px;
-            background: var(--primary);
-            color: white;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            text-decoration: none;
-            z-index: 1002;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            transition: all 0.3s ease;
-        }
+.fp-detail.is-visible {
+    display: block;
+}
 
-        .copyright-btn:hover {
-            background: var(--secondary);
-            transform: scale(1.1);
-            box-shadow: 0 4px 12px rgba(236, 72, 153, 0.4);
-        }
+.fp-detail h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0 0 0.85rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #fff;
+}
 
-        .author-box {
-            position: fixed;
-            bottom: 20px;
-            left: 20px;
-            top: auto;
-            right: auto;
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 12px;
-            padding: 0.75rem 1rem;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            z-index: 1001;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.875rem;
-            color: #374151;
-        }
+.fp-detail p,
+.fp-detail li {
+    color: rgba(255, 247, 251, 0.96);
+}
 
-        .author-box a {
-            color: var(--primary);
-            text-decoration: none;
-            font-weight: 600;
-        }
+.fp-detail ul {
+    margin: 0.75rem 0 0;
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.45rem;
+}
 
-        .author-close-btn {
-            background: none;
-            border: none;
-            color: #6b7280;
-            cursor: pointer;
-            font-size: 1.25rem;
-            line-height: 1;
-            padding: 0;
-            width: 20px;
-            height: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+body.dark-mode .fp-choice {
+    border-color: rgba(251, 191, 209, 0.16);
+    background: linear-gradient(145deg, rgba(46, 13, 29, 0.98), rgba(31, 38, 71, 0.96));
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.28);
+}
 
-        .author-close-btn:hover {
-            color: #374151;
-        }
+body.dark-mode .fp-choice.is-active {
+    background:
+        linear-gradient(145deg, rgba(236, 72, 153, 0.18), rgba(14, 165, 233, 0.16)),
+        linear-gradient(145deg, rgba(46, 13, 29, 0.98), rgba(31, 38, 71, 0.96));
+    border-color: rgba(251, 191, 209, 0.34);
+}
 
-        .complete-btn {
-            position: fixed;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: linear-gradient(135deg, #10b981, #059669);
-            color: white;
-            width: 160px;
-            height: 45px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            border-radius: 22px;
-            cursor: pointer;
-            z-index: 1002;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35), 0 3px 8px rgba(0, 0, 0, 0.15);
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            overflow: hidden;
-            padding: 0 18px;
-        }
+body.dark-mode .fp-choice-body strong,
+body.dark-mode .fp-choice-body span {
+    color: #fff1f7;
+}
 
-        .complete-btn:hover {
-            background: linear-gradient(135deg, #059669, #047857);
-            box-shadow: 0 12px 35px rgba(16, 185, 129, 0.6), 0 6px 15px rgba(0, 0, 0, 0.3);
-            transform: translateX(-50%) translateY(-2px);
-        }
-
-        .complete-btn:disabled {
-            background: linear-gradient(135deg, #6b7280, #4b5563);
-            cursor: not-allowed;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-            opacity: 0.7;
-            transform: translateX(-50%);
-        }
-
-        /* Responsive adjustments */
-        @media (max-width: 768px) {
-
-            /* Make home button larger for mobile */
-            .home-btn {
-                width: 60px;
-                height: 60px;
-                min-width: 60px;
-                min-height: 60px;
+body.dark-mode .fp-detail-panel {
+    background: linear-gradient(160deg, rgba(48, 10, 26, 0.98), rgba(8, 42, 59, 0.97));
+}
+CSS,
+    'slides' => $femalePainSlides,
+    'inline_script' => <<<'JS'
+(() => {
+    const initChoiceBlock = (rootSelector, choiceAttr, detailAttr) => {
+        document.querySelectorAll(rootSelector).forEach((root) => {
+            const choices = Array.from(root.querySelectorAll(`[${choiceAttr}]`));
+            const details = Array.from(root.querySelectorAll(`[${detailAttr}]`));
+            if (!choices.length || !details.length) {
+                return;
             }
 
-            /* Make author box links larger */
-            .author-box a {
-                display: inline-block;
-                padding: 8px 12px;
-                min-height: 44px;
-                min-width: 44px;
-            }
-        }
-
-        .quiz-option {
-            background: linear-gradient(135deg, white, rgba(236, 72, 153, 0.02));
-            border: 2px solid rgba(236, 72, 153, 0.2);
-            border-radius: 12px;
-            padding: 1.25rem;
-            margin: 0.75rem 0;
-            cursor: pointer;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .quiz-option::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(236, 72, 153, 0.1), transparent);
-            transition: left 0.5s ease;
-        }
-
-        .quiz-option:hover::before {
-            left: 100%;
-        }
-
-        .quiz-option:hover {
-            border-color: var(--primary);
-            background: linear-gradient(135deg, rgba(236, 72, 153, 0.03), white);
-            transform: translateX(8px);
-            box-shadow: 0 8px 20px rgba(236, 72, 153, 0.15);
-        }
-
-        .quiz-option.selected.correct {
-            background-color: #dcfce7;
-            /* Green-100 */
-            border-color: var(--success);
-            color: #15803d;
-            /* Green-700 */
-            font-weight: 600;
-            box-shadow: 0 8px 20px rgba(34, 197, 94, 0.3);
-        }
-
-        .quiz-option.selected.incorrect {
-            background-color: #fee2e2;
-            /* Red-100 */
-            border-color: #dc2626;
-            color: #b91c1c;
-            /* Red-700 */
-            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
-        }
-
-        .quiz-option.correct:not(.selected) {
-            border-color: #22c55e;
-            background: linear-gradient(135deg, #f0fdf4, rgba(34, 197, 94, 0.05));
-            box-shadow: 0 8px 20px rgba(34, 197, 94, 0.2);
-        }
-
-        .quiz-option.disabled {
-            cursor: default;
-            opacity: 0.7;
-            transform: none;
-        }
-
-        .quiz-explanation {
-            margin-top: 1.5rem;
-            padding: 1.5rem;
-            background: linear-gradient(135deg, #f9fafb, rgba(236, 72, 153, 0.03));
-            border-radius: 12px;
-            border-left: 5px solid var(--primary);
-            box-shadow: 0 4px 12px rgba(236, 72, 153, 0.1);
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        :root {
-            --primary: #ec4899;
-            --secondary: #be185d;
-            --success: #22c55e;
-            --warning: #f59e0b;
-            --info: #06b6d4;
-            --light: #fefefe;
-            --dark: #0f172a;
-            --accent: #f472b6;
-            --course-id:
-                <?php echo (int) ($course_id ?? 0); ?>
-            ;
-        }
-
-        /* Dark Mode Colors */
-        .dark-mode {
-            --light: #1e293b;
-            --dark: #f8fafc;
-        }
-
-        .dark-mode .container {
-            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-            color: #f8fafc;
-        }
-
-        .dark-mode .slide {
-            background-color: #0f172a;
-        }
-
-        .dark-mode .header {
-            background: linear-gradient(135deg, #0f172a, #0369a1);
-        }
-
-        .dark-mode h1,
-        .dark-mode h2,
-        .dark-mode h3,
-        .dark-mode h4,
-        .dark-mode h5,
-        .dark-mode h6,
-        .dark-mode p {
-            color: #f8fafc !important;
-        }
-
-        .dark-mode .icon-card,
-        .dark-mode .quiz-option,
-        .dark-mode .interactive-card,
-        .dark-mode .team-member,
-        .dark-mode .stat-item,
-        .dark-mode .flow-step,
-        .dark-mode .timeline-content,
-        .dark-mode .card-detail-panel {
-            background: linear-gradient(135deg, #334155, #1e293b) !important;
-            border-color: #475569 !important;
-            color: #f8fafc !important;
-        }
-
-        .dark-mode .stat-description,
-        .dark-mode .team-member span {
-            color: #cbd5e1 !important;
-        }
-
-        .dark-mode .text-gray-600,
-        .dark-mode .text-gray-700,
-        .dark-mode .text-gray-800,
-        .dark-mode .text-gray-500 {
-            color: #cbd5e1 !important;
-        }
-
-        .dark-mode .bg-blue-50,
-        .dark-mode .bg-green-50,
-        .dark-mode .bg-yellow-50,
-        .dark-mode .bg-red-50,
-        .dark-mode .bg-orange-50,
-        .dark-mode .bg-purple-50,
-        .dark-mode .bg-pink-50,
-        .dark-mode .bg-teal-50,
-        .dark-mode .bg-gray-50,
-        .dark-mode .bg-indigo-50,
-        .dark-mode .bg-gray-100,
-        .dark-mode .highlight-box,
-        .dark-mode .quiz-explanation,
-        .dark-mode .bg-green-100,
-        .dark-mode .bg-red-100,
-        .dark-mode .detail-content,
-        .dark-mode .timeline-content {
-            background: linear-gradient(135deg, #334155, #1e293b) !important;
-            border-color: #475569 !important;
-            color: #f8fafc !important;
-        }
-
-        /* Specific Fix for white backgrounds */
-        .dark-mode .bg-white {
-            background-color: #1e293b !important;
-            color: #f8fafc !important;
-            border: 1px solid #475569;
-        }
-
-        /* Quiz Option States in Dark Mode */
-        .dark-mode .quiz-option:hover,
-        .dark-mode .interactive-card:hover {
-            background: linear-gradient(135deg, #475569, #334155) !important;
-        }
-
-        .dark-mode .quiz-option.selected {
-            background-color: #3b82f6 !important;
-            border-color: #60a5fa !important;
-            color: #ffffff !important;
-        }
-
-        .dark-mode .quiz-option.correct {
-            background-color: #166534 !important;
-            border-color: #22c55e !important;
-            color: #ffffff !important;
-        }
-
-        .dark-mode .quiz-option.incorrect {
-            background-color: #991b1b !important;
-            border-color: #ef4444 !important;
-            color: #ffffff !important;
-        }
-
-        /* Ensure text visibility inside options */
-        .dark-mode .quiz-option span {
-            color: inherit !important;
-        }
-
-        .dark-mode .author-box {
-            position: fixed;
-            bottom: 20px;
-            left: 20px;
-            top: auto;
-            right: auto;
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 12px;
-            padding: 0.75rem 1rem;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            z-index: 1001;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.875rem;
-            color: #374151;
-        }
-
-        .dark-mode .author-box a {
-            color: #38bdf8;
-        }
-
-        .dark-mode .author-close-btn {
-            color: #94a3b8;
-        }
-
-        .dark-mode .author-close-btn:hover {
-            color: #f8fafc;
-        }
-
-        /* Toggle Button */
-        .theme-toggle-btn {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            bottom: auto;
-            left: auto;
-            width: 45px;
-            height: 45px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.9);
-            border: 1px solid var(--gray-200);
-            cursor: pointer;
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            transition: all 0.3s ease;
-            color: var(--gray-700);
-        }
-
-        .theme-toggle-btn:hover {
-            transform: scale(1.1);
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #fefefe 0%, rgba(236, 72, 153, 0.02) 100%);
-            color: var(--dark);
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-            position: relative;
-            transition: background 0.3s ease, color 0.3s ease;
-        }
-
-        body::before {
-            content: '';
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: radial-gradient(circle at 20% 80%, rgba(236, 72, 153, 0.03) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(190, 24, 93, 0.02) 0%, transparent 50%);
-            pointer-events: none;
-            z-index: -1;
-        }
-
-        .slide {
-            min-height: 100vh;
-            width: 100%;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 2rem 1rem;
-            transition: opacity 0.5s ease-in-out;
-        }
-
-        .slide.active {
-            display: flex;
-            animation: fadeIn 0.6s ease-in-out;
-        }
-
-        .container {
-            max-width: 1200px;
-            width: 100%;
-            background: linear-gradient(135deg, white 0%, rgba(236, 72, 153, 0.02) 100%);
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(236, 72, 153, 0.1), 0 8px 20px rgba(0, 0, 0, 0.08);
-            overflow: hidden;
-            border: 1px solid rgba(236, 72, 153, 0.1);
-            position: relative;
-        }
-
-        .container::before {
-            content: '';
-            position: absolute;
-            top: -2px;
-            left: -2px;
-            right: -2px;
-            bottom: -2px;
-            background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
-            border-radius: 22px;
-            z-index: -1;
-            opacity: 0.05;
-        }
-
-        .content {
-            padding: clamp(1.5rem, 5vw, 3rem);
-            position: relative;
-        }
-
-        .content::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 60px;
-            height: 4px;
-            background: linear-gradient(90deg, var(--primary), var(--accent));
-            border-radius: 2px;
-            opacity: 0.6;
-        }
-
-        .section-title {
-            color: var(--primary);
-            font-size: clamp(1.5rem, 4vw, 2rem);
-            margin-bottom: 1.5rem;
-            border-left: 5px solid var(--primary);
-            padding-left: 1rem;
-            font-weight: 600;
-            position: relative;
-        }
-
-        .section-title::before {
-            content: '';
-            position: absolute;
-            left: -5px;
-            top: 0;
-            bottom: 0;
-            width: 5px;
-            background: linear-gradient(180deg, var(--primary), var(--accent));
-            border-radius: 0 2px 2px 0;
-        }
-
-        .icon-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1.5rem;
-            margin: 2rem 0;
-        }
-
-        .icon-card {
-            background: var(--light);
-            border-radius: 12px;
-            padding: 1.5rem;
-            text-align: center;
-            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-            cursor: pointer;
-            border: 2px solid transparent;
-        }
-
-        .icon-card:hover {
-            box-shadow: 0 12px 24px rgba(245, 158, 11, 0.15);
-            border-color: var(--primary);
-        }
-
-        .icon-card i {
-            font-size: 3rem;
-            margin-bottom: 1rem;
-            transition: color 0.3s ease;
-        }
-
-        .icon-card:hover i {
-            color: var(--accent);
-        }
-
-        .btn {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 0.85rem 1.75rem;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 1rem;
-            font-weight: 500;
-            transition: background 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .btn:hover {
-            background: var(--secondary);
-            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
-        }
-
-        .btn-secondary {
-            background: #64748b;
-        }
-
-        .btn-secondary:hover {
-            background: #475569;
-            box-shadow: 0 4px 15px rgba(100, 116, 139, 0.3);
-        }
-
-        .nav-buttons {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 2rem;
-        }
-
-        .header {
-            background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
-            color: white;
-            padding: 2.5rem;
-            text-align: center;
-            position: relative;
-            box-shadow: inset 0 4px 20px rgba(0, 0, 0, 0.1);
-        }
-
-        .header::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20"><defs><pattern id="grain" width="100" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="30" cy="5" r="0.5" fill="rgba(255,255,255,0.15)"/><circle cx="70" cy="15" r="0.8" fill="rgba(255,255,255,0.1)"/><circle cx="90" cy="8" r="0.6" fill="rgba(255,255,255,0.12)"/></pattern></defs><rect width="100" height="20" fill="url(%23grain)"/></svg>') repeat;
-            opacity: 0.3;
-            pointer-events: none;
-        }
-
-        .header h1 {
-            font-size: clamp(2rem, 5vw, 2.8rem);
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-        }
-
-        .header p {
-            font-size: clamp(1rem, 3vw, 1.3rem);
-            opacity: 0.9;
-        }
-
-        .icon-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1.5rem;
-            margin: 2rem 0;
-        }
-
-        .icon-card {
-            background: linear-gradient(135deg, var(--light), rgba(236, 72, 153, 0.03));
-            border-radius: 16px;
-            padding: 2rem 1.5rem;
-            text-align: center;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            cursor: pointer;
-            border: 2px solid rgba(236, 72, 153, 0.1);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .icon-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(236, 72, 153, 0.1), transparent);
-            transition: left 0.6s ease;
-        }
-
-        .icon-card:hover::before {
-            left: 100%;
-        }
-
-        .icon-card:hover {
-            transform: translateY(-8px) scale(1.02);
-            box-shadow: 0 20px 40px rgba(236, 72, 153, 0.25), 0 8px 16px rgba(0, 0, 0, 0.1);
-            border-color: var(--primary);
-            background: linear-gradient(135deg, rgba(236, 72, 153, 0.05), var(--light));
-        }
-
-        .icon-card i {
-            font-size: 3.5rem;
-            margin-bottom: 1.25rem;
-            transition: all 0.3s ease;
-            color: var(--primary);
-            position: relative;
-            z-index: 2;
-        }
-
-        .icon-card:hover i {
-            color: var(--secondary);
-            transform: scale(1.1) rotate(5deg);
-        }
-
-        .btn {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 0.85rem 1.75rem;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 1rem;
-            font-weight: 500;
-            transition: background 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .btn:hover {
-            background: var(--secondary);
-            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
-        }
-
-        .btn-secondary {
-            background: #64748b;
-        }
-
-        .btn-secondary:hover {
-            background: #475569;
-            box-shadow: 0 4px 15px rgba(100, 116, 139, 0.3);
-        }
-
-        .nav-buttons {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 2rem;
-        }
-
-        .quiz-option {
-            background: linear-gradient(135deg, white, rgba(236, 72, 153, 0.02));
-            border: 2px solid rgba(236, 72, 153, 0.2);
-            border-radius: 12px;
-            padding: 1.25rem;
-            margin: 0.75rem 0;
-            cursor: pointer;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .quiz-option::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(236, 72, 153, 0.1), transparent);
-            transition: left 0.5s ease;
-        }
-
-        .quiz-option:hover::before {
-            left: 100%;
-        }
-
-        .quiz-option:hover {
-            border-color: var(--primary);
-            background: linear-gradient(135deg, rgba(236, 72, 153, 0.03), white);
-            transform: translateX(8px);
-            box-shadow: 0 8px 20px rgba(236, 72, 153, 0.15);
-        }
-
-        .quiz-option.correct {
-            border-color: #22c55e;
-            background: linear-gradient(135deg, #f0fdf4, rgba(34, 197, 94, 0.05));
-            box-shadow: 0 8px 20px rgba(34, 197, 94, 0.2);
-        }
-
-        .quiz-option.incorrect {
-            border-color: #ef4444;
-            background: linear-gradient(135deg, #fef2f2, rgba(239, 68, 68, 0.05));
-            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.2);
-        }
-
-        .quiz-option.disabled {
-            cursor: default;
-            opacity: 0.7;
-            transform: none;
-        }
-
-        .quiz-explanation {
-            margin-top: 1.5rem;
-            padding: 1.5rem;
-            background: linear-gradient(135deg, #f9fafb, rgba(236, 72, 153, 0.03));
-            border-radius: 12px;
-            border-left: 5px solid var(--primary);
-            box-shadow: 0 4px 12px rgba(236, 72, 153, 0.1);
-        }
-
-        .author-close-btn {
-            background: none;
-            border: none;
-            color: #6b7280;
-            cursor: pointer;
-            font-size: 1.25rem;
-            line-height: 1;
-            padding: 0;
-            width: 20px;
-            height: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .author-close-btn:hover {
-            color: #374151;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-    
-        /* Dark Mode: Highlight Box Overrides */
-        .dark-mode .highlight-box {
-            background: rgba(30, 58, 138, 0.3);
-            color: var(--text-main);
-        }
-        
-        .dark-mode .highlight-box.success {
-            background: rgba(16, 185, 129, 0.2);
-        }
-        
-        .dark-mode .highlight-box.danger {
-            background: rgba(239, 68, 68, 0.2);
-        }
-        
-        .dark-mode .highlight-box.warning {
-            background: rgba(245, 158, 11, 0.2);
-        }
-        
-        /* Dark Mode: Text Color Overrides */
-        .dark-mode .text-gray-600,
-        .dark-mode .text-gray-700 {
-            color: var(--text-muted) !important;
-        }
-        
-        .dark-mode .text-gray-800,
-        .dark-mode .text-gray-900 {
-            color: var(--text-main) !important;
-        }
-        
-        .dark-mode .card h3,
-        .dark-mode .card h4,
-        .dark-mode .icon-card h3 {
-            color: var(--text-main);
-        }
-        
-        .dark-mode .quiz-option {
-            background: var(--card-bg);
-            border-color: var(--card-border);
-            color: var(--text-main);
-        }
-        
-        .dark-mode .quiz-option .option-letter {
-            background: rgba(96, 165, 250, 0.2);
-            color: var(--primary);
-        }
-        
-        .dark-mode .quiz-explanation {
-            background: rgba(30, 58, 138, 0.2);
-            color: var(--text-main);
-        }
-
-</style>
-    <link rel="stylesheet" href="../../css/style.css">
-    <link rel="stylesheet" href="../../css/course_style.css">
-
-    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/course_event_runtime.js?v=2" defer></script>
-</head>
-
-<body data-on-contextmenu="return false;">
-    <script nonce="<?php echo $cspNonce; ?>">
-        const CURRENT_COURSE_ID = <?php echo $courseId; ?>;
-    </script>
-    <div class="progress-bar">
-        <div class="progress-fill"></div>
-    </div>
-
-    <!-- Slide 1: Title Slide -->
-    <div class="slide active" id="slide1">
-        <div class="container">
-            <div class="header">
-                <h1><?php echo htmlspecialchars($courseTitle); ?></h1>
-                <p><?php echo htmlspecialchars($courseSubtitle); ?> | <?php echo $courseYear; ?> Edition</p>
-            </div>
-            <div class="content">
-                <div class="section-title">Course Overview</div>
-                <p>This comprehensive course covers the emergency assessment and management of female pelvic pain, with
-                    a focus on rapid identification of life-threatening conditions and evidence-based treatment
-                    following current guideline-based emergency practice.</p>
-
-                <div class="icon-container">
-                    <div class="icon-card">
-                        <i class="fas fa-clock"></i>
-                        <h3>Rapid Assessment</h3>
-                        <p>Time-critical evaluation within minutes</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-exclamation-triangle"></i>
-                        <h3>Life-Threatening Conditions</h3>
-                        <p>Don't miss ectopic pregnancy, torsion, rupture</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-stethoscope"></i>
-                        <h3>Evidence-Based Care</h3>
-                        <p>Current ACEP and ACOG guidelines</p>
-                    </div>
-                </div>
-
-                <div class="nav-buttons">
-                    <button class="btn" data-on-click="nextSlide()">Begin Course <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 2: Epidemiology and Scope -->
-    <div class="slide" id="slide2">
-        <div class="container">
-            <div class="header">
-                <h1>Epidemiology & Clinical Impact</h1>
-                <p>Understanding the Scope of Female Pelvic Pain</p>
-            </div>
-            <div class="content">
-                <div class="section-title">Key Statistics (2024 Data)</div>
-                <div class="icon-container">
-                    <div class="icon-card">
-                        <i class="fas fa-chart-line"></i>
-                        <h3>Prevalence</h3>
-                        <p>1 in 7 women experience pelvic pain annually</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-ambulance"></i>
-                        <h3>ED Visits</h3>
-                        <p>2.8 million annual ED visits for pelvic pain</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-exclamation-circle"></i>
-                        <h3>Missed Diagnoses</h3>
-                        <p>20-40% of serious conditions initially missed</p>
-                    </div>
-                </div>
-
-                <div class="section-title">Age Distribution</div>
-                <p><strong>15-25 years:</strong> PID, ectopic pregnancy, ovarian cysts<br>
-                    <strong>25-40 years:</strong> Ectopic pregnancy, ovarian torsion, endometriosis<br>
-                    <strong>>40 years:</strong> Ovarian cancer, uterine pathology, diverticulitis
-                </p>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 3: Initial Assessment -->
-    <div class="slide" id="slide3">
-        <div class="container">
-            <div class="header">
-                <h1>Initial Assessment</h1>
-                <p>Critical First Minutes in the ED</p>
-            </div>
-            <div class="content">
-                <div class="section-title">ABCs + Rapid Assessment</div>
-                <div class="icon-container">
-                    <div class="icon-card">
-                        <i class="fas fa-heartbeat"></i>
-                        <h3>Vital Signs</h3>
-                        <p>BP, HR, RR, temp, orthostatics</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-user-md"></i>
-                        <h3>Physical Exam</h3>
-                        <p>Abdominal tenderness, rebound, guarding</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-vial"></i>
-                        <h3>Labs</h3>
-                        <p>B-hCG, CBC, UA, lactate if indicated</p>
-                    </div>
-                </div>
-
-                <div class="section-title">Red Flags Requiring Immediate Action</div>
-                <ul>
-                    <li><strong>Hemodynamic instability</strong> - Hypotension, tachycardia</li>
-                    <li><strong>Peritonitis signs</strong> - Rebound tenderness, rigidity</li>
-                    <li><strong>Severe pain</strong> - Inability to ambulate or speak</li>
-                    <li><strong>Pregnancy concerns</strong> - Known or possible pregnancy</li>
-                </ul>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 4: Pain Characteristics -->
-    <div class="slide" id="slide4">
-        <div class="container">
-            <div class="header">
-                <h1>Pain Characteristics</h1>
-                <p>Diagnostic Clues in Pelvic Pain</p>
-            </div>
-            <div class="content">
-                <div class="section-title">Acute vs Chronic Pain Patterns</div>
-                <div class="icon-container">
-                    <div class="icon-card">
-                        <i class="fas fa-bolt"></i>
-                        <h3>Sudden Onset</h3>
-                        <p>Acute: Ovarian torsion, rupture, ectopic</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-clock"></i>
-                        <h3>Gradual Onset</h3>
-                        <p>PID, endometriosis, fibroids</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-sync-alt"></i>
-                        <h3>Cyclic Pain</h3>
-                        <p>Menstrual-related: Dysmenorrhea, mittelschmerz</p>
-                    </div>
-                </div>
-
-                <div class="section-title">Radiation Patterns</div>
-                <p><strong>Shoulder pain:</strong> Diaphragmatic irritation (ectopic, PID)<br>
-                    <strong>Rectal pain:</strong> Cul-de-sac involvement<br>
-                    <strong>Flank pain:</strong> Ureteral obstruction<br>
-                    <strong>Back pain:</strong> Retroperitoneal processes
-                </p>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 5: Ectopic Pregnancy -->
-    <div class="slide" id="slide5">
-        <div class="container">
-            <div class="header">
-                <h1>Ectopic Pregnancy</h1>
-                <p>Cannot Be Missed in ED</p>
-            </div>
-            <div class="content">
-                <div class="section-title">Epidemiology & Risk Factors</div>
-                <p><strong>Incidence:</strong> 1-2% of pregnancies<br>
-                    <strong>Mortality:</strong> 9% if ruptured<br>
-                    <strong>Risk factors:</strong> PID, smoking, IUD, IVF, previous ectopic
-                </p>
-
-                <div class="section-title">Clinical Presentation</div>
-                <ul>
-                    <li>Lower abdominal pain (70-80%)</li>
-                    <li>Vaginal bleeding (50-60%)</li>
-                    <li>Shoulder pain (ruptured cases)</li>
-                    <li>Adnexal tenderness</li>
-                </ul>
-
-                <div class="section-title">Diagnostic Workup</div>
-                <p><strong>Quantitative B-hCG:</strong> Absence of an IUP above the discriminatory zone raises concern
-                    but is not diagnostic by itself<br>
-                    <strong>Transvaginal ultrasound:</strong> First-line imaging test<br>
-                    <strong>Culdocentesis:</strong> Largely replaced by sonography; if used, hemoperitoneum raises concern
-                    for rupture
-                </p>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 6: Ectopic Management -->
-    <div class="slide" id="slide6">
-        <div class="container">
-            <div class="header">
-                <h1>Ectopic Pregnancy Management</h1>
-                <p>2024 ACOG Guidelines</p>
-            </div>
-            <div class="content">
-                <div class="section-title">Stable Patients: Medical Management</div>
-                <p><strong>Methotrexate protocol:</strong><br>
-                    - B-hCG &lt;5000 mIU/mL<br>
-                        - Hemodynamically stable<br>
-                        - No fetal cardiac activity<br>
-                        - Patient compliance ensured</p>
-
-                <div class="section-title">Surgical Management</div>
-                <p><strong>Laparoscopic salpingectomy:</strong> Preferred for ruptured ectopics<br>
-                    <strong>Salpingostomy:</strong> Fertility preservation when possible
-                </p>
-
-                <div class="section-title">Ruptured Ectopic: ED Management</div>
-                <ul>
-                    <li>IV fluids and blood products as needed</li>
-                    <li>Immediate surgical consultation</li>
-                    <li>Rh-negative: RhoGAM administration</li>
-                    <li>Pain control and antiemetics</li>
-                </ul>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 7: Ovarian Torsion -->
-    <div class="slide" id="slide7">
-        <div class="container">
-            <div class="header">
-                <h1>Ovarian Torsion</h1>
-                <p>Time-Sensitive Gynecologic Emergency</p>
-            </div>
-            <div class="content">
-                <div class="section-title">Pathophysiology</div>
-                <p>Complete or partial rotation of ovary around vascular pedicle<br>
-                    <strong>Venous occlusion → arterial occlusion → infarction</strong><br>
-                    <strong>Time window:</strong> 6-8 hours for ovarian salvage
-                </p>
-
-                <div class="section-title">Clinical Features</div>
-                <ul>
-                    <li>Sudden severe unilateral pelvic pain</li>
-                    <li>Nausea and vomiting (70%)</li>
-                    <li>Low-grade fever</li>
-                    <li>Adnexal tenderness and mass</li>
-                </ul>
-
-                <div class="section-title">Imaging</div>
-                <p><strong>Transvaginal ultrasound:</strong> Enlarged ovary, multiple follicles, absent Doppler flow<br>
-                    <strong>CT/MRI:</strong> Useful when ultrasound inconclusive
-                </p>
-
-                <div class="section-title">Management</div>
-                <p><strong>Immediate surgery:</strong> Laparoscopic detorsion ± oophorectomy<br>
-                    <strong>Conservative approach:</strong> Detorsion alone in young patients
-                </p>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 8: PID and TOA -->
-    <div class="slide" id="slide8">
-        <div class="container">
-            <div class="header">
-                <h1>Pelvic Inflammatory Disease</h1>
-                <p>PID and Tubo-Ovarian Abscess</p>
-            </div>
-            <div class="content">
-                <div class="section-title">CDC Diagnostic Criteria (2021)</div>
-                <ul>
-                    <li>Lower abdominal tenderness</li>
-                    <li>Adnexal tenderness</li>
-                    <li>Cervical motion tenderness</li>
-                    <li>PLUS one of: fever, leukocytosis, purulent cervical discharge, elevated ESR/CRP</li>
-                </ul>
-
-                <div class="section-title">Antibiotic Regimen (CDC 2021)</div>
-                <p><strong>Outpatient:</strong> Ceftriaxone 500mg IM + Doxycycline 100mg BID x14 days<br>
-                    <strong>Inpatient:</strong> IV Cefoxitin + Doxycycline, or IV Gentamicin + Clindamycin
-                </p>
-
-                <div class="section-title">Tubo-Ovarian Abscess</div>
-                <p><strong>Size &lt;7cm:</strong> IV antibiotics alone<br>
-                            <strong>Size 7-9cm:</strong> Percutaneous drainage + antibiotics<br>
-                            <strong>Size >9cm or rupture:</strong> Surgical intervention</p>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 9: Ovarian Cyst Complications -->
-    <div class="slide" id="slide9">
-        <div class="container">
-            <div class="header">
-                <h1>Ovarian Cyst Complications</h1>
-                <p>Rupture, Hemorrhage, Torsion</p>
-            </div>
-            <div class="content">
-                <div class="section-title">Functional Cyst Rupture</div>
-                <p><strong>Most common:</strong> Corpus luteum cysts<br>
-                    <strong>Presentation:</strong> Sudden pain, mild bleeding<br>
-                    <strong>Management:</strong> Analgesia, observation, OCP for prevention
-                </p>
-
-                <div class="section-title">Hemorrhagic Cyst</div>
-                <ul>
-                    <li>Blood accumulation within cyst</li>
-                    <li>Severe pain, peritoneal signs</li>
-                    <li>US: Complex cyst with internal echoes</li>
-                    <li>Management: Analgesia, follow-up imaging</li>
-                </ul>
-
-                <div class="section-title">Dermoid Cyst Complications</div>
-                <p><strong>Torsion:</strong> Most common complication<br>
-                    <strong>Rupture:</strong> Chemical peritonitis<br>
-                    <strong>Malignancy:</strong> Rare but possible
-                </p>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 10: Endometriosis & Adenomyosis -->
-    <div class="slide" id="slide10">
-        <div class="container">
-            <div class="header">
-                <h1>Endometriosis & Adenomyosis</h1>
-                <p>Chronic Pelvic Pain Conditions</p>
-            </div>
-            <div class="content">
-                <div class="section-title">Endometriosis</div>
-                <p><strong>Prevalence:</strong> 10-15% of women<br>
-                    <strong>ED presentation:</strong> Acute exacerbation of chronic pain<br>
-                    <strong>Management:</strong> NSAIDs, hormonal suppression, surgical consultation
-                </p>
-
-                <div class="section-title">Adenomyosis</div>
-                <ul>
-                    <li>Endometrial tissue within myometrium</li>
-                    <li>Heavy menstrual bleeding + dysmenorrhea</li>
-                    <li>Enlarged uterus on exam/US</li>
-                    <li>Management: NSAIDs, tranexamic acid, LNG-IUD</li>
-                </ul>
-
-                <div class="section-title">Red Flags in Chronic Pelvic Pain</div>
-                <p>New onset pain, postmenopausal bleeding, unexplained weight loss, acute worsening of chronic pain</p>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 11: Uterine Pathology -->
-    <div class="slide" id="slide11">
-        <div class="container">
-            <div class="header">
-                <h1>Uterine Pathology</h1>
-                <p>Fibroids, Polyps, Cancer</p>
-            </div>
-            <div class="content">
-                <div class="section-title">Leiomyomas (Fibroids)</div>
-                <p><strong>Prevalence:</strong> 20-40% of women >35<br>
-                    <strong>Symptoms:</strong> Heavy bleeding, pelvic pressure, pain<br>
-                    <strong>Acute complications:</strong> Torsion, infarction, degeneration
-                </p>
-
-                <div class="section-title">Endometrial Polyps</div>
-                <ul>
-                    <li>Hyperplastic endometrial tissue</li>
-                    <li>Abnormal uterine bleeding</li>
-                    <li>Diagnosis: Hysteroscopy or US</li>
-                    <li>Management: Polypectomy</li>
-                </ul>
-
-                <div class="section-title">Endometrial Cancer</div>
-                <p><strong>Postmenopausal bleeding:</strong> Must rule out malignancy<br>
-                    <strong>Risk factors:</strong> Obesity, tamoxifen, unopposed estrogen<br>
-                    <strong>Workup:</strong> Endometrial biopsy, hysteroscopy
-                </p>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 12: Pregnancy-Related Pain -->
-    <div class="slide" id="slide12">
-        <div class="container">
-            <div class="header">
-                <h1>Pregnancy-Related Causes</h1>
-                <p>First Trimester Complications</p>
-            </div>
-            <div class="content">
-                <div class="section-title">Early Pregnancy Loss</div>
-                <p><strong>Complete miscarriage:</strong> Closed cervix, no bleeding<br>
-                    <strong>Incomplete miscarriage:</strong> Open cervix, heavy bleeding<br>
-                    <strong>Missed miscarriage:</strong> No bleeding, closed cervix
-                </p>
-
-                <div class="section-title">Gestational Trophoblastic Disease</div>
-                <ul>
-                    <li>Hydatidiform mole: Complete vs partial</li>
-                    <li>B-hCG levels markedly elevated</li>
-                    <li>Theca lutein cysts on ultrasound</li>
-                    <li>Management: Suction curettage, B-hCG monitoring</li>
-                </ul>
-
-                <div class="section-title">Hyperemesis Gravidarum</div>
-                <p>Severe nausea/vomiting, weight loss >5%, electrolyte abnormalities<br>
-                    <strong>Management:</strong> IV fluids, antiemetics, thiamine supplementation
-                </p>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 13: Non-Gynecologic Causes -->
-    <div class="slide" id="slide13">
-        <div class="container">
-            <div class="header">
-                <h1>Non-Gynecologic Causes</h1>
-                <p>Differential Diagnosis</p>
-            </div>
-            <div class="content">
-                <div class="section-title">Gastrointestinal Causes</div>
-                <div class="icon-container">
-                    <div class="icon-card">
-                        <i class="fas fa-plus"></i>
-                        <h3>Appendicitis</h3>
-                        <p>RUQ pain migrating to RLQ</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-utensils"></i>
-                        <h3>Diverticulitis</h3>
-                        <p>LLQ pain, fever, leukocytosis</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-burn"></i>
-                        <h3>IBD Flare</h3>
-                        <p>Chronic diarrhea, weight loss</p>
-                    </div>
-                </div>
-
-                <div class="section-title">Urinary Tract Causes</div>
-                <p><strong>Urinary retention:</strong> Suprapubic pain, inability to void<br>
-                    <strong>Ureteral stone:</strong> Severe flank pain radiating to groin<br>
-                    <strong>UTI/pyelonephritis:</strong> Dysuria, frequency, fever
-                </p>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 14: Musculoskeletal Causes -->
-    <div class="slide" id="slide14">
-        <div class="container">
-            <div class="header">
-                <h1>Musculoskeletal Causes</h1>
-                <p>Pelvic Girdle & Abdominal Wall</p>
-            </div>
-            <div class="content">
-                <div class="section-title">Abdominal Wall Pain</div>
-                <p><strong>Trigger points:</strong> Pain reproducible with palpation<br>
-                    <strong>Carnett's sign:</strong> Pain increases with abdominal wall contraction<br>
-                    <strong>Management:</strong> Local anesthetic injection, physical therapy
-                </p>
-
-                <div class="section-title">Pelvic Floor Dysfunction</div>
-                <ul>
-                    <li>Chronic pelvic pain syndrome</li>
-                    <li>Dyspareunia, urinary frequency</li>
-                    <li>Physical therapy, biofeedback</li>
-                    <li>Consider pudendal nerve blocks</li>
-                </ul>
-
-                <div class="section-title">Hernias</div>
-                <p><strong>Inguinal hernia:</strong> Bulge with Valsalva, reducible<br>
-                    <strong>Spigelian hernia:</strong> Lateral abdominal wall<br>
-                    <strong>Obturator hernia:</strong> Rare, medial thigh pain
-                </p>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 15: Laboratory Evaluation -->
-    <div class="slide" id="slide15">
-        <div class="container">
-            <div class="header">
-                <h1>Laboratory Evaluation</h1>
-                <p>Targeted Testing Strategy</p>
-            </div>
-            <div class="content">
-                <div class="section-title">Universal Labs</div>
-                <div class="icon-container">
-                    <div class="icon-card">
-                        <i class="fas fa-vial"></i>
-                        <h3>Pregnancy Test</h3>
-                        <p>Quantitative B-hCG for all reproductive age</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-microscope"></i>
-                        <h3>Urinalysis</h3>
-                        <p>Rule out UTI, microscopic hematuria</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-tint"></i>
-                        <h3>CBC</h3>
-                        <p>Anemia, infection, leukemoid reaction</p>
-                    </div>
-                </div>
-
-                <div class="section-title">Selective Testing</div>
-                <p><strong>Suspected infection:</strong> GC/Chlamydia PCR, ESR, CRP<br>
-                    <strong>Severe pain:</strong> Lactate, blood cultures<br>
-                    <strong>Renal colic:</strong> Serum creatinine, urinalysis<br>
-                    <strong>Postmenopausal:</strong> CA-125 (limited utility)
-                </p>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 16: Imaging Studies -->
-    <div class="slide" id="slide16">
-        <div class="container">
-            <div class="header">
-                <h1>Imaging Studies</h1>
-                <p>Ultrasound, CT, MRI Selection</p>
-            </div>
-            <div class="content">
-                <div class="section-title">Pelvic Ultrasound</div>
-                <p><strong>First-line imaging:</strong> Transvaginal preferred<br>
-                    <strong>Findings:</strong> Free fluid, masses, ectopic, torsion<br>
-                    <strong>Limitations:</strong> Poor for bowel pathology, retroperitoneum
-                </p>
-
-                <div class="section-title">CT Abdomen/Pelvis</div>
-                <ul>
-                    <li>Appendicitis, diverticulitis, abscess</li>
-                    <li>Ureteral stones, renal pathology</li>
-                    <li>IV contrast for vascular assessment</li>
-                    <li>Consider pregnancy status</li>
-                </ul>
-
-                <div class="section-title">MRI</div>
-                <p><strong>Indications:</strong> Indeterminate ultrasound, endometriosis evaluation<br>
-                    <strong>Advantages:</strong> No radiation, excellent soft tissue detail<br>
-                    <strong>Limitations:</strong> Time-consuming, claustrophobia
-                </p>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 17: Pain Management -->
-    <div class="slide" id="slide17">
-        <div class="container">
-            <div class="header">
-                <h1>Pain Management</h1>
-                <p>Multimodal Approach</p>
-            </div>
-            <div class="content">
-                <div class="section-title">Acute Pain Management</div>
-                <div class="icon-container">
-                    <div class="icon-card">
-                        <i class="fas fa-pills"></i>
-                        <h3>NSAIDs</h3>
-                        <p>Ketorolac 30mg IV, ibuprofen PO</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-syringe"></i>
-                        <h3>Opiates</h3>
-                        <p>Hydromorphone 1-2mg IV, fentanyl 50-100mcg</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-brain"></i>
-                        <h3>Adjuncts</h3>
-                        <p>Ketorolac + opioids for synergistic effect</p>
-                    </div>
-                </div>
-
-                <div class="section-title">Pregnancy Considerations</div>
-                <p><strong>NSAIDs:</strong> Avoid after 30 weeks gestation<br>
-                    <strong>Opiates:</strong> Safe in pregnancy, morphine preferred<br>
-                    <strong>Acetaminophen:</strong> First-line, 500-1000mg PO/IV
-                </p>
-
-                <div class="section-title">Opioid-Sparing Strategies</div>
-                <ul>
-                    <li>Regional blocks (TAP block, pudendal)</li>
-                    <li>Ketorolac + acetaminophen</li>
-                    <li>Non-pharmacologic: Heat, positioning</li>
-                    <li>Consider underlying pathology treatment</li>
-                </ul>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 18: Special Populations -->
-    <div class="slide" id="slide18">
-        <div class="container">
-            <div class="header">
-                <h1>Special Populations</h1>
-                <p>Pediatric, Geriatric, Pregnancy</p>
-            </div>
-            <div class="content">
-                <div class="section-title">Pediatric Considerations</div>
-                <p><strong>Prepubertal:</strong> Consider ovarian torsion, appendicitis<br>
-                    <strong>Adolescent:</strong> Ectopic pregnancy, PID, functional cysts<br>
-                    <strong>Communication:</strong> Age-appropriate, parental involvement
-                </p>
-
-                <div class="section-title">Geriatric Patients</div>
-                <ul>
-                    <li>Consider malignancy, diverticulitis</li>
-                    <li>Atypical presentations common</li>
-                    <li>Polypharmacy considerations</li>
-                    <li>Falls risk with opioid analgesics</li>
-                </ul>
-
-                <div class="section-title">Pregnancy</div>
-                <p><strong>Radiation avoidance:</strong> US preferred over CT<br>
-                    <strong>Medications:</strong> Category B/C drugs when possible<br>
-                    <strong>Consultation:</strong> Early OB/GYN involvement
-                </p>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 19: Complications & Pitfalls -->
-    <div class="slide" id="slide19">
-        <div class="container">
-            <div class="header">
-                <h1>Complications & Pitfalls</h1>
-                <p>Avoiding Diagnostic Errors</p>
-            </div>
-            <div class="content">
-                <div class="section-title">Common Diagnostic Errors</div>
-                <div class="icon-container">
-                    <div class="icon-card">
-                        <i class="fas fa-eye-slash"></i>
-                        <h3>Missed Ectopic</h3>
-                        <p>Always rule out in reproductive age women</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-clock"></i>
-                        <h3>Delayed Torsion</h3>
-                        <p>Time-sensitive: 6-8 hour window</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-stethoscope"></i>
-                        <h3>Inadequate Exam</h3>
-                        <p>Complete pelvic exam essential</p>
-                    </div>
-                </div>
-
-                <div class="section-title">Legal Considerations</div>
-                <ul>
-                    <li>Document complete history and exam</li>
-                    <li>Consultation notes for referrals</li>
-                    <li>Patient education on return precautions</li>
-                    <li>Clear discharge instructions</li>
-                </ul>
-
-                <div class="section-title">Follow-up Planning</div>
-                <p>Primary care or specialty follow-up within 1-2 weeks<br>
-                    Clear return instructions for worsening symptoms</p>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 20: Case Studies -->
-    <div class="slide" id="slide20">
-        <div class="container">
-            <div class="header">
-                <h1>Case Studies</h1>
-                <p>Clinical Decision Making</p>
-            </div>
-            <div class="content">
-                <div class="section-title">Case 1: 28-year-old female, sudden severe RLQ pain</div>
-                <p><strong>Presentation:</strong> Acute onset pain, nausea, tachycardia<br>
-                    <strong>B-hCG:</strong> Positive, 1800 mIU/mL<br>
-                    <strong>US:</strong> No IUP, complex adnexal mass<br>
-                    <strong>Diagnosis:</strong> Ectopic pregnancy with rupture
-                </p>
-
-                <div class="section-title">Case 2: 35-year-old female, gradual LLQ pain</div>
-                <p><strong>Presentation:</strong> Fever, cervical discharge, bilateral adnexal tenderness<br>
-                    <strong>Labs:</strong> Leukocytosis, elevated ESR<br>
-                    <strong>Diagnosis:</strong> Pelvic inflammatory disease
-                </p>
-
-                <div class="section-title">Key Learning Points</div>
-                <ul>
-                    <li>Pregnancy must be ruled out in reproductive age women</li>
-                    <li>Gradual onset with systemic symptoms suggests infection</li>
-                    <li>Imaging guides management decisions</li>
-                    <li>Early consultation prevents complications</li>
-                </ul>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Start Quiz <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 21: Quiz Start -->
-    <div class="slide" id="slide21">
-        <div class="container">
-            <div class="header">
-                <h1>Knowledge Assessment</h1>
-                <p>Test Your Understanding</p>
-            </div>
-            <div class="content">
-                <div class="section-title">Emergency Medicine Quiz</div>
-                <p>You will now be tested on key concepts in female pelvic pain management. This quiz consists of 5
-                    multiple-choice questions designed to reinforce critical decision-making skills.</p>
-
-                <div class="icon-container">
-                    <div class="icon-card">
-                        <i class="fas fa-brain"></i>
-                        <h3>Clinical Reasoning</h3>
-                        <p>Apply evidence-based knowledge to patient scenarios</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-clock"></i>
-                        <h3>Time Pressure</h3>
-                        <p>Practice rapid assessment skills</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-check-circle"></i>
-                        <h3>Immediate Feedback</h3>
-                        <p>Learn from detailed explanations</p>
-                    </div>
-                </div>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="showSlide(22)">Start Quiz <i class="fas fa-play"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 22: Quiz Question 1 -->
-    <div class="slide" id="slide22">
-        <div class="container">
-            <div class="header">
-                <h1>Quiz Question 1</h1>
-                <p>Female Pelvic Pain Assessment</p>
-            </div>
-            <div class="content">
-                <div class="section-title">Clinical Scenario</div>
-                <p>A 32-year-old female presents with acute onset severe right lower quadrant pain. She reports nausea
-                    but no vomiting. Vital signs: BP 110/70, HR 95, RR 18, Temp 98.6°F. Pelvic exam reveals right
-                    adnexal tenderness. B-hCG is positive at 2400 mIU/mL. Transvaginal ultrasound shows no intrauterine
-                    pregnancy but a complex right adnexal mass.</p>
-
-                <div class="section-title">What is the most likely diagnosis?</div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 1)">
-                    <span class="font-bold mr-3">A.</span> Ovarian torsion
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 1)">
-                    <span class="font-bold mr-3">B.</span> Ruptured ectopic pregnancy
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 1)">
-                    <span class="font-bold mr-3">C.</span> Pelvic inflammatory disease
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 1)">
-                    <span class="font-bold mr-3">D.</span> Hemorrhagic ovarian cyst
-                </div>
-
-                <div id="quizExplanation1" class="quiz-explanation" style="display: none;">
-                    <h4>Correct! Ruptured ectopic pregnancy</h4>
-                    <p>Correct. The combination of positive B-hCG, no IUP on ultrasound, and complex adnexal mass
-                        strongly suggests ectopic pregnancy with rupture. This is a surgical emergency requiring
-                        immediate intervention.</p>
-                </div>
-
-                <div class="nav-buttons">
-                    <button class="btn" id="nextBtn1" data-on-click="nextSlide()" style="display: none;">Next Question <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 23: Quiz Question 2 -->
-    <div class="slide" id="slide23">
-        <div class="container">
-            <div class="header">
-                <h1>Quiz Question 2</h1>
-                <p>Management Priorities</p>
-            </div>
-            <div class="content">
-                <div class="section-title">Clinical Scenario</div>
-                <p>A 28-year-old female presents with sudden onset severe left lower quadrant pain radiating to her left
-                    shoulder. She is hypotensive (BP 85/50) and tachycardic (HR 120). B-hCG is 3200 mIU/mL. Bedside
-                    ultrasound shows free fluid in the pelvis. What is the most appropriate immediate management?</p>
-
-                <div class="section-title">What is the most appropriate immediate management?</div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 2)">
-                    <span class="font-bold mr-3">A.</span> Methotrexate therapy
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 2)">
-                    <span class="font-bold mr-3">B.</span> IV fluids and emergent surgical consultation
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 2)">
-                    <span class="font-bold mr-3">C.</span> Oral contraceptives
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 2)">
-                    <span class="font-bold mr-3">D.</span> Observation for 24 hours
-                </div>
-
-                <div id="quizExplanation2" class="quiz-explanation" style="display: none;">
-                    <h4>Correct! IV fluids and emergent surgical consultation</h4>
-                    <p>Correct. This patient shows signs of a ruptured ectopic pregnancy with hemodynamic instability
-                        and free fluid in the pelvis. Immediate surgical consultation and IV fluid resuscitation are
-                        required.</p>
-                </div>
-
-                <div class="nav-buttons">
-                    <button class="btn" id="nextBtn2" data-on-click="nextSlide()" style="display: none;">Next Question <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 24: Quiz Question 3 -->
-    <div class="slide" id="slide24">
-        <div class="container">
-            <div class="header">
-                <h1>Quiz Question 3</h1>
-                <p>Diagnostic Imaging</p>
-            </div>
-            <div class="content">
-                <div class="section-title">Clinical Scenario</div>
-                <p>A 25-year-old female presents with acute onset right-sided pelvic pain. She is sexually active and
-                    reports regular menses. Vital signs are normal. Pelvic exam shows right adnexal tenderness but no
-                    cervical motion tenderness. B-hCG is negative. What is the most appropriate initial imaging study?
-                </p>
-
-                <div class="section-title">What is the most appropriate initial imaging study?</div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 3)">
-                    <span class="font-bold mr-3">A.</span> CT abdomen/pelvis with IV contrast
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 3)">
-                    <span class="font-bold mr-3">B.</span> Transvaginal ultrasound
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 3)">
-                    <span class="font-bold mr-3">C.</span> MRI pelvis
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 3)">
-                    <span class="font-bold mr-3">D.</span> Hysteroscopy
-                </div>
-
-                <div id="quizExplanation3" class="quiz-explanation" style="display: none;">
-                    <h4>Correct! Transvaginal ultrasound</h4>
-                    <p>Correct. Transvaginal ultrasound is the first-line imaging study for pelvic pain in
-                        reproductive-age women. It provides excellent visualization of pelvic structures without
-                        radiation exposure.</p>
-                </div>
-
-                <div class="nav-buttons">
-                    <button class="btn" id="nextBtn3" data-on-click="nextSlide()" style="display: none;">Next Question <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 25: Quiz Question 4 -->
-    <div class="slide" id="slide25">
-        <div class="container">
-            <div class="header">
-                <h1>Quiz Question 4</h1>
-                <p>Antibiotic Management</p>
-            </div>
-            <div class="content">
-                <div class="section-title">Clinical Scenario</div>
-                <p>A 22-year-old female presents with lower abdominal pain, fever (101.2°F), and purulent cervical
-                    discharge. Pelvic exam reveals cervical motion tenderness and bilateral adnexal tenderness. Labs
-                    show leukocytosis (WBC 15,000). What is the most appropriate antibiotic regimen per CDC 2021
-                    guidelines?</p>
-
-                <div class="section-title">What is the most appropriate antibiotic regimen?</div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 4)">
-                    <span class="font-bold mr-3">A.</span> Oral doxycycline monotherapy
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 4)">
-                    <span class="font-bold mr-3">B.</span> IV ceftriaxone plus oral doxycycline
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 4)">
-                    <span class="font-bold mr-3">C.</span> Oral amoxicillin-clavulanate
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 4)">
-                    <span class="font-bold mr-3">D.</span> IV vancomycin plus gentamicin
-                </div>
-
-                <div id="quizExplanation4" class="quiz-explanation" style="display: none;">
-                    <h4>Correct! IV ceftriaxone plus oral doxycycline</h4>
-                    <p>Correct. This is the closest option. Current inpatient PID therapy uses ceftriaxone 1 g IV every
-                        24 hours plus doxycycline, with metronidazole commonly added for broader anaerobic coverage.</p>
-                </div>
-
-                <div class="nav-buttons">
-                    <button class="btn" id="nextBtn4" data-on-click="nextSlide()" style="display: none;">Final Question <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 26: Quiz Question 5 -->
-    <div class="slide" id="slide26">
-        <div class="container">
-            <div class="header">
-                <h1>Quiz Question 5</h1>
-                <p>Time-Sensitive Conditions</p>
-            </div>
-            <div class="content">
-                <div class="section-title">Clinical Scenario</div>
-                <p>A 35-year-old female presents with sudden onset severe right-sided pelvic pain and vomiting. She
-                    reports a history of ovarian cyst. Vital signs: BP 120/80, HR 85, Temp 98.9°F. Transvaginal
-                    ultrasound shows an enlarged right ovary with multiple follicles and absent Doppler flow. What is
-                    the most appropriate management?</p>
-
-                <div class="section-title">What is the most appropriate management?</div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 5)">
-                    <span class="font-bold mr-3">A.</span> Oral analgesics and outpatient follow-up
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 5)">
-                    <span class="font-bold mr-3">B.</span> Immediate surgical consultation
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 5)">
-                    <span class="font-bold mr-3">C.</span> IV antibiotics and observation
-                </div>
-                <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 5)">
-                    <span class="font-bold mr-3">D.</span> Methotrexate therapy
-                </div>
-
-                <div id="quizExplanation5" class="quiz-explanation" style="display: none;">
-                    <h4>Correct! Immediate surgical consultation</h4>
-                    <p>Correct. The ultrasound findings of an enlarged ovary with multiple follicles and absent Doppler
-                        flow indicate ovarian torsion, which is a surgical emergency.</p>
-                </div>
-
-                <div class="nav-buttons">
-                    <button class="btn" id="nextBtn5" data-on-click="showSlide(27)" style="display: none;">Complete Course <i
-                            class="fas fa-trophy"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 27: References & Completion -->
-    <!-- Slide 27: Completion -->
-    <div class="slide" id="slide27">
-        <div class="container">
-            <div class="header">
-                <h1>Course Completed!</h1>
-                <p>Female Pelvic Pain - References & Final Assessment</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Key Guidelines and Studies</h2>
-                <div class="grid grid-cols-2 gap-6 mb-8">
-                    <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-blue-800">ACOG Guidelines</h4>
-                        <ul class="space-y-1 text-sm">
-                            <li>• Ectopic Pregnancy Evaluation</li>
-                            <li>• Pelvic Inflammatory Disease</li>
-                            <li>• Ovarian Torsion Management</li>
-                        </ul>
-                    </div>
-                    <div class="bg-green-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-green-800">Additional Resources</h4>
-                        <ul class="space-y-1 text-sm">
-                            <li>• Emergency Ultrasound</li>
-                            <li>• STI Treatment Guidelines</li>
-                            <li>• Acute Abdominal Pain in Females</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="text-center">
-                    <div class="bg-green-50 p-8 rounded-lg mb-6">
-                        <i class="fas fa-trophy text-6xl text-green-600 mb-4"></i>
-                        <h2 class="text-2xl font-bold text-green-800 mb-2">Congratulations!</h2>
-                        <p class="text-lg text-green-700">You have successfully completed the Acute Pelvic Pain in Women
-                            course.</p>
-                    </div>
-                    <button class="btn" data-on-click="handleCourseCompletion()">Complete Course</button>
-                </div>
-                <div class="text-center mt-8 text-sm text-gray-500">
-                    <p>This course is based on current evidence-based guidelines and best practices in emergency
-                        medicine.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="showSlide(1)">Restart Course <i class="fas fa-redo"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-
-
-    <script nonce="<?php echo $cspNonce; ?>">let currentSlide = 1;
-        const totalSlides = 27;
-        let currentQuestion = 0;
-
-        function selectQuizAnswer(element, selectedIndex, questionNumber) {
-            const options = element.parentNode.querySelectorAll('.quiz-option');
-            const correctAnswers = [1, 1, 1, 1, 1]; // Correct answers for questions 1-5 (All B)
-            const correctIndex = correctAnswers[questionNumber - 1];
-            const explanationDiv = document.getElementById(`quizExplanation${questionNumber}`);
-            const nextBtn = document.getElementById(`nextBtn${questionNumber}`);
-            const isCorrect = selectedIndex === correctIndex;
-
-            // Disable all options
-            options.forEach(opt => {
-                opt.classList.add('disabled');
-                opt.onclick = null;
+            const show = (key) => {
+                choices.forEach((choice) => {
+                    const isActive = choice.getAttribute(choiceAttr) === key;
+                    choice.classList.toggle('is-active', isActive);
+                    choice.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                });
+
+                details.forEach((detail) => {
+                    const isVisible = detail.getAttribute(detailAttr) === key;
+                    detail.classList.toggle('is-visible', isVisible);
+                    detail.hidden = !isVisible;
+                });
+            };
+
+            choices.forEach((choice) => {
+                choice.addEventListener('click', () => show(choice.getAttribute(choiceAttr)));
             });
 
-            // Mark selected answer
-            element.classList.add('selected');
-
-            // Create feedback message
-            let feedbackHtml = '';
-            if (isCorrect) {
-                element.classList.add('correct');
-                feedbackHtml = '<div class="mb-4 p-4 rounded-lg bg-green-100 border-l-4 border-green-500"><h4 class="font-bold text-green-700 flex items-center gap-2"><i class="fas fa-check-circle"></i> Correct!</h4><p class="text-green-600 mt-1">Well done! You selected the right answer.</p></div>';
-            } else {
-                element.classList.add('incorrect');
-                options[correctIndex].classList.add('correct');
-                feedbackHtml = '<div class="mb-4 p-4 rounded-lg bg-red-100 border-l-4 border-red-500"><h4 class="font-bold text-red-700 flex items-center gap-2"><i class="fas fa-times-circle"></i> Incorrect</h4><p class="text-red-600 mt-1">The correct answer is highlighted in green.</p></div>';
-            }
-
-            // Insert feedback before explanation and show both
-            if (explanationDiv) {
-                const originalContent = explanationDiv.innerHTML;
-                if (!explanationDiv.dataset.originalContent) {
-                    explanationDiv.dataset.originalContent = originalContent;
-                }
-                explanationDiv.innerHTML = feedbackHtml + explanationDiv.dataset.originalContent;
-                explanationDiv.style.display = 'block';
-            }
-
-            // Show next button
-            if (nextBtn) {
-                nextBtn.style.display = 'inline-flex';
-            }
-        }
-
-        function closeAuthorBox() {
-            document.getElementById('author-box').style.display = 'none';
-        }
-
-        function resetPresentation() {
-            document.querySelectorAll('[id$="-details"]').forEach(container => container.innerHTML = '');
-            const authorBox = document.getElementById('author-box');
-            if (authorBox) authorBox.style.display = 'flex';
-            showSlide(1);
-        }
-
-        // Note: Course completion is handled by handleCourseCompletion() which calls window.markCourseAsCompleted()
-
-        function showCopyrightInfo() {
-            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
-        }
-
-        function handleCourseCompletion() {
-            // Get course ID from PHP variable
-            let courseId = <?php echo (int) ($course_id ?? 0); ?>;
-            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
-                '<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES); ?>';
-
-            // Validate course ID
-            if (!courseId) {
-                alert('Course ID not found. Please refresh the page and try again.');
-                return;
-            }
-
-            // Validate CSRF token
-            if (!csrfToken) {
-                alert('Security token not found. Please refresh the page and try again.');
-                return;
-            }
-
-            // Use the standardized completion function from script.js
-            if (typeof window.markCourseAsCompleted === 'function') {
-                window.markCourseAsCompleted(courseId, csrfToken);
-            } else {
-                console.error('markCourseAsCompleted not defined');
-                alert('Error: Completion function missing.');
-            }
-        }
-
-
-
-        function showSuccessMessage(message) {
-            alert("🎉 " + message + " \n\nYou can now view your progress in the dashboard!");
-            setTimeout(() => {
-                window.location.href = "../../student/courses.php";
-            }, 2000);
-        }
-
-        function updateProgress() {
-            const progressFill = document.querySelector('.progress-fill');
-            const percentage = ((currentSlide - 1) / (totalSlides - 1)) * 100;
-            progressFill.style.width = `${percentage}%`;
-        }
-
-        function showSlide(slideNumber) {
-            document.querySelectorAll('.slide').forEach(slide => slide.classList.remove('active'));
-            const newSlide = document.getElementById(`slide${slideNumber}`);
-            if (newSlide) {
-                newSlide.classList.add('active');
-                currentSlide = slideNumber;
-                updateProgress();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-        }
-
-        function nextSlide() {
-            try {
-                if (currentSlide < totalSlides) {
-                    showSlide(currentSlide + 1);
-                }
-            } catch (error) {
-                console.error('Error in nextSlide:', error);
-                alert('Navigation error. Please refresh the page.');
-            }
-        }
-
-        function prevSlide() { if (currentSlide > 1) showSlide(currentSlide - 1); }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            // Theme Restoration
-            if (localStorage.getItem('theme') === 'dark') {
-                document.body.classList.add('dark-mode');
-                const icon = document.querySelector('.theme-toggle-btn i');
-                if (icon) {
-                    icon.classList.remove('fa-moon');
-                    icon.classList.add('fa-sun');
-                }
-            }
-
-            // Show author box
-            const authorBox = document.getElementById('author-box');
-            if (authorBox) authorBox.style.display = 'flex';
-
-            showSlide(1);
+            const initialChoice = choices.find((choice) => choice.classList.contains('is-active')) || choices[0];
+            show(initialChoice.getAttribute(choiceAttr));
         });
+    };
 
-        document.addEventListener('keydown', function (e) {
-            // Don't interfere with input fields or textareas
-            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) {
-                return;
-            }
+    const initFemalePainInteractions = () => {
+        initChoiceBlock('[data-fp-triage-root]', 'data-fp-triage', 'data-fp-triage-detail');
+        initChoiceBlock('[data-fp-pattern-root]', 'data-fp-pattern', 'data-fp-pattern-detail');
+        initChoiceBlock('[data-fp-imaging-root]', 'data-fp-imaging', 'data-fp-imaging-detail');
+    };
 
-            // Arrow keys for navigation
-            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-                e.preventDefault();
-                nextSlide();
-                return;
-            }
-            if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-                e.preventDefault();
-                prevSlide();
-                return;
-            }
-            if (e.key === 'Home') {
-                e.preventDefault();
-                showSlide(1);
-                return;
-            }
-            if (e.key === 'End') {
-                e.preventDefault();
-                showSlide(totalSlides);
-                return;
-            }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initFemalePainInteractions, { once: true });
+    } else {
+        initFemalePainInteractions();
+    }
+})();
+JS,
+    'summary' => [
+        'core_points' => [
+            'Pregnancy testing is a first-step tool in acute pelvic pain, not an afterthought',
+            'Ectopic pregnancy, ovarian torsion, and PID/TOA are the highest-yield gynecologic emergencies to catch early',
+            'Ultrasound is usually the initial imaging study when gynecologic pain is suspected',
+            'Disposition depends on stability, pregnancy status, infection severity, torsion concern, and follow-up reliability',
+        ],
+        'pearl_points' => [
+            'Positive pregnancy test plus pelvic pain should trigger ectopic logic immediately',
+            'Normal Doppler flow does not reliably exclude torsion',
+            'PID deserves a low threshold for treatment in the right clinical context',
+            'A pelvic-pain discharge is safe only after the dangerous pathways have been addressed intentionally',
+        ],
+        'callout_html' => 'Use the quiz to lock in pregnancy-first triage, rupture-aware ectopic logic, torsion caution despite Doppler, low-threshold PID treatment, and ultrasound-first imaging.',
+    ],
+    'quiz' => $quizData,
+    'references' => [
+        [
+            'title' => 'Pregnancy And Torsion Guidance',
+            'icon' => 'fas fa-person-pregnant',
+            'tone' => 'primary',
+            'items' => [
+                [
+                    'text' => 'ACOG Practice Bulletin: Tubal Ectopic Pregnancy',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/29470343/',
+                ],
+                [
+                    'text' => 'ACOG FAQ: Ectopic Pregnancy',
+                    'url' => 'https://www.acog.org/womens-health/faqs/ectopic-pregnancy',
+                ],
+                [
+                    'text' => 'ACOG Committee Opinion: Adnexal Torsion in Adolescents',
+                    'url' => 'https://www.acog.org/clinical/clinical-guidance/committee-opinion/articles/2019/08/adnexal-torsion-in-adolescents',
+                ],
+            ],
+        ],
+        [
+            'title' => 'Pelvic Infection And Imaging',
+            'icon' => 'fas fa-camera',
+            'tone' => 'warning',
+            'items' => [
+                [
+                    'text' => 'CDC STI Treatment Guidelines: Pelvic Inflammatory Disease',
+                    'url' => 'https://www.cdc.gov/std/treatment-guidelines/pid.htm',
+                ],
+                [
+                    'text' => 'ACR Appropriateness Criteria: Acute Pelvic Pain in the Reproductive Age Group (2023 Update)',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/38823952/',
+                ],
+            ],
+        ],
+    ],
+    'completion_cards' => [
+        [
+            'icon' => 'fas fa-book-medical',
+            'title' => 'Knowledge Acquired',
+            'text' => 'You reinforced the high-yield emergency pathways that make acute pelvic pain dangerous.',
+        ],
+        [
+            'icon' => 'fas fa-user-md',
+            'title' => 'Clinical Skills',
+            'text' => 'You improved your ability to prioritize pregnancy status, torsion risk, infection severity, and imaging strategy in the ED.',
+        ],
+        [
+            'icon' => 'fas fa-award',
+            'title' => 'Operational Readiness',
+            'text' => 'You now have a stronger quick-reference framework for avoiding missed ectopic pregnancy, torsion, and severe pelvic infection.',
+        ],
+    ],
+    'completion_message' => 'You have successfully completed the Female Pelvic Pain course.',
+];
 
-            // Copy protection
-            if (e.ctrlKey || e.metaKey) {
-                switch (e.key) {
-                    case 'c':
-                    case 'C':
-                    case 's':
-                    case 'S':
-                    case 'u':
-                    case 'U':
-                        e.preventDefault();
-                        alert('Copying content is disabled.');
-                        break;
-                }
-            }
-        });
-    </script>
-</body>
-
-</html>
+require_once __DIR__ . '/../../includes/course_shell_renderer.php';

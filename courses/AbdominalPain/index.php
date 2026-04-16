@@ -1,6 +1,7 @@
 <?php
 // Protect this course content
-require_once '../../includes/course_auth.php';
+require_once __DIR__ . '/../../includes/course_auth.php';
+require_once __DIR__ . '/../../includes/legacy_course_shell.php';
 
 // Set the content type to HTML
 header('Content-Type: text/html; charset=utf-8');
@@ -17,13 +18,21 @@ header('Content-Security-Policy: ' . $cspHeader);
 
 
 // =====================================================
-// COURSE CONFIGURATION - CUSTOMIZE THESE
+// COURSE CONFIGURATION - HYBRID PRESERVE-FIRST
 // =====================================================
 $courseTitle = 'Essential Abdominal Pain Evaluation';
 $courseSubtitle = 'Clinical Assessment & Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
 $courseYear = '2026';
+$totalSlides = 28;
+$estimatedMinutes = 24;
+$backToCoursesUrl = rtrim(getBasePath(), '/') . '/student/courses.php';
+$backLinkLabel = 'Back to Courses';
+$bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'AbdominalPain');
+
+
+
 ?><!DOCTYPE html>
 <html lang="en">
 
@@ -32,6 +41,11 @@ $courseYear = '2026';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token"
         content="<?php echo isset($_SESSION['csrf_token']) ? htmlspecialchars($_SESSION['csrf_token']) : ''; ?>">
+    <meta name="course-id" content="<?php echo (int) $courseId; ?>">
+    <meta name="course-author" content="<?php echo htmlspecialchars($authorName, ENT_QUOTES); ?>">
+    <meta name="course-year" content="<?php echo htmlspecialchars($courseYear, ENT_QUOTES); ?>">
+    <meta name="course-estimated-minutes" content="<?php echo (int) $estimatedMinutes; ?>">
+    <meta name="course-total-slides" content="<?php echo (int) $totalSlides; ?>">
     <title><?php echo htmlspecialchars($courseTitle); ?></title>
     <!-- Font Awesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -39,19 +53,28 @@ $courseYear = '2026';
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Tailwind CSS --> <!-- Using local production-ready Tailwind CSS -->
     <link rel="stylesheet" href="../../css/tailwind.min.css">
+    <link rel="stylesheet" href="../../assets/css/course-variables.css">
+    <link rel="stylesheet" href="../../assets/css/course-shell-ui.css?v=5">
+    <script nonce="<?php echo $cspNonce; ?>">
+        window.DISABLE_FLOATING_BUTTONS = true;
+        window.COURSE_ID = <?php echo (int) $courseId; ?>;
+        window.EDU_SHELL_COURSE = true;
+        window.EDU_SHELL_BOOKMARKS = <?php echo json_encode($bookmarkConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES); ?>;
+    </script>
     <script nonce="<?php echo $cspNonce; ?>" src="../../assets/script.js?v=2.4"></script>
+    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/js/course_shell.js?v=5"></script>
     <style>
         /* CSS Custom Properties for theming */
         :root {
             --primary: #14b8a6;
             /* Bright Teal for Abdominal Pain theme */
-            --secondary: #2dd4bf;
+            --secondary: #0f766e;
             --success: #22c55e;
             --warning: #f59e0b;
             --info: #06b6d4;
             --light: #fefefe;
             --dark: #0f172a;
-            --accent: #8b5cf6;
+            --accent: #f97316;
             --course-id:
                 <?php echo (int) ($course_id ?? 0); ?>
             ;
@@ -250,7 +273,7 @@ $courseYear = '2026';
 
         /* Header styles */
         .header {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            background: linear-gradient(135deg, #0f766e 0%, #14b8a6 55%, #f59e0b 100%);
             color: white;
             padding: 2.5rem;
             text-align: center;
@@ -313,6 +336,271 @@ $courseYear = '2026';
 
         .icon-card:hover i {
             color: var(--accent);
+        }
+
+        .abdomen-map-intro {
+            display: grid;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding: 1.15rem 1.25rem;
+            border-radius: 20px;
+            background: linear-gradient(135deg, rgba(20, 184, 166, 0.12), rgba(249, 115, 22, 0.1));
+            border: 1px solid rgba(20, 184, 166, 0.18);
+        }
+
+        .abdomen-map-intro strong {
+            display: block;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--secondary);
+            margin-bottom: 0.35rem;
+        }
+
+        .abdomen-map-intro p {
+            margin: 0;
+            color: #334155;
+            line-height: 1.6;
+        }
+
+        .abdomen-region-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-areas:
+                "ruq epigastric luq"
+                "rlq diffuse llq";
+            gap: 1rem;
+            margin: 1.75rem 0;
+        }
+
+        .abdomen-region-card[data-region="ruq"] {
+            grid-area: ruq;
+        }
+
+        .abdomen-region-card[data-region="luq"] {
+            grid-area: luq;
+        }
+
+        .abdomen-region-card[data-region="epigastric"] {
+            grid-area: epigastric;
+        }
+
+        .abdomen-region-card[data-region="rlq"] {
+            grid-area: rlq;
+        }
+
+        .abdomen-region-card[data-region="diffuse"] {
+            grid-area: diffuse;
+        }
+
+        .abdomen-region-card[data-region="llq"] {
+            grid-area: llq;
+        }
+
+        .abdomen-region-card {
+            position: relative;
+            overflow: hidden;
+            min-height: 180px;
+            padding: 1.25rem;
+            text-align: left;
+            border-radius: 22px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(240, 253, 250, 0.94));
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+        }
+
+        .abdomen-region-card::before {
+            content: "";
+            position: absolute;
+            inset: auto -10% -48% auto;
+            width: 130px;
+            height: 130px;
+            border-radius: 999px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0));
+            pointer-events: none;
+        }
+
+        .abdomen-region-card:hover,
+        .abdomen-region-card:focus,
+        .abdomen-region-card.is-active {
+            transform: translateY(-4px);
+            border-color: rgba(20, 184, 166, 0.5);
+            box-shadow: 0 20px 44px rgba(20, 184, 166, 0.18);
+        }
+
+        .abdomen-region-card.is-active {
+            background: linear-gradient(180deg, rgba(240, 253, 250, 1), rgba(220, 252, 231, 0.92));
+        }
+
+        .abdomen-region-card i {
+            font-size: 1.65rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .abdomen-region-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.65rem;
+            padding: 0.3rem 0.7rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #0f172a;
+            background: rgba(255, 255, 255, 0.75);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+        }
+
+        .abdomen-region-card h3 {
+            margin-bottom: 0.35rem;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .abdomen-region-card p {
+            margin: 0;
+            color: #475569;
+            line-height: 1.55;
+        }
+
+        .abdomen-detail-panel {
+            border-radius: 24px;
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.96));
+            box-shadow: 0 22px 56px rgba(15, 23, 42, 0.1);
+            padding: 1.4rem;
+        }
+
+        .abdomen-detail-panel--ruq {
+            border-left: 6px solid #eab308;
+        }
+
+        .abdomen-detail-panel--luq {
+            border-left: 6px solid #ef4444;
+        }
+
+        .abdomen-detail-panel--rlq {
+            border-left: 6px solid #3b82f6;
+        }
+
+        .abdomen-detail-panel--llq {
+            border-left: 6px solid #22c55e;
+        }
+
+        .abdomen-detail-panel--epigastric {
+            border-left: 6px solid #a855f7;
+        }
+
+        .abdomen-detail-panel--diffuse {
+            border-left: 6px solid #64748b;
+        }
+
+        .abdomen-detail-placeholder {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .abdomen-detail-placeholder i {
+            width: 52px;
+            height: 52px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            background: rgba(20, 184, 166, 0.12);
+            color: var(--primary);
+            font-size: 1.3rem;
+        }
+
+        .abdomen-detail-placeholder h3,
+        .abdomen-detail-header h3 {
+            margin: 0 0 0.35rem;
+            font-size: 1.35rem;
+            color: #0f172a;
+        }
+
+        .abdomen-detail-placeholder p,
+        .abdomen-detail-header p {
+            margin: 0;
+            color: #475569;
+            line-height: 1.6;
+        }
+
+        .abdomen-detail-header {
+            margin-bottom: 1rem;
+        }
+
+        .abdomen-detail-eyebrow {
+            display: inline-block;
+            margin-bottom: 0.5rem;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--secondary);
+        }
+
+        .abdomen-detail-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.55rem;
+            margin-top: 0.9rem;
+        }
+
+        .abdomen-detail-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.45rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #0f172a;
+            background: rgba(20, 184, 166, 0.12);
+            border: 1px solid rgba(20, 184, 166, 0.18);
+        }
+
+        .abdomen-detail-columns {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.9rem;
+            margin-top: 1rem;
+        }
+
+        .abdomen-detail-section {
+            height: 100%;
+            padding: 1rem;
+            border-radius: 18px;
+            background: rgba(248, 250, 252, 0.92);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+        }
+
+        .abdomen-detail-section h4 {
+            margin: 0 0 0.65rem;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .abdomen-detail-section ul {
+            margin: 0;
+            padding-left: 1.1rem;
+            color: #334155;
+            line-height: 1.65;
+        }
+
+        .abdomen-detail-pearl {
+            margin-top: 1rem;
+            padding: 0.95rem 1rem;
+            border-radius: 18px;
+            background: rgba(249, 115, 22, 0.08);
+            border: 1px solid rgba(249, 115, 22, 0.15);
+            color: #7c2d12;
+            line-height: 1.6;
         }
 
         /* General button styles */
@@ -583,6 +871,18 @@ $courseYear = '2026';
                 grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
             }
 
+            .abdomen-region-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                grid-template-areas:
+                    "ruq luq"
+                    "epigastric diffuse"
+                    "rlq llq";
+            }
+
+            .abdomen-detail-columns {
+                grid-template-columns: 1fr;
+            }
+
             .flex.justify-between {
                 flex-direction: column;
                 gap: 1rem;
@@ -621,6 +921,11 @@ $courseYear = '2026';
                 align-items: center;
                 cursor: pointer;
                 touch-action: manipulation;
+            }
+
+            .abdomen-region-card {
+                min-height: 156px;
+                align-items: flex-start;
             }
 
             /* Make quiz options larger for mobile */
@@ -753,7 +1058,68 @@ $courseYear = '2026';
         .dark-mode .icon-card h3 {
             color: var(--text-main);
         }
-        
+
+        .dark-mode .abdomen-map-intro {
+            background: linear-gradient(135deg, rgba(20, 184, 166, 0.16), rgba(249, 115, 22, 0.12));
+            border-color: rgba(94, 234, 212, 0.18);
+        }
+
+        .dark-mode .abdomen-map-intro strong {
+            color: #5eead4;
+        }
+
+        .dark-mode .abdomen-map-intro p,
+        .dark-mode .abdomen-region-card p,
+        .dark-mode .abdomen-detail-placeholder p,
+        .dark-mode .abdomen-detail-header p,
+        .dark-mode .abdomen-detail-section ul {
+            color: #cbd5e1 !important;
+        }
+
+        .dark-mode .abdomen-region-card {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.94), rgba(30, 41, 59, 0.94));
+            border-color: rgba(148, 163, 184, 0.2);
+            box-shadow: 0 22px 44px rgba(2, 6, 23, 0.35);
+        }
+
+        .dark-mode .abdomen-region-card.is-active {
+            background: linear-gradient(180deg, rgba(15, 118, 110, 0.28), rgba(30, 41, 59, 0.96));
+        }
+
+        .dark-mode .abdomen-region-badge,
+        .dark-mode .abdomen-detail-tag {
+            color: #f8fafc;
+            background: rgba(15, 23, 42, 0.4);
+            border-color: rgba(148, 163, 184, 0.22);
+        }
+
+        .dark-mode .abdomen-detail-panel,
+        .dark-mode .abdomen-detail-section {
+            background: rgba(15, 23, 42, 0.92);
+            border-color: rgba(148, 163, 184, 0.18);
+        }
+
+        .dark-mode .abdomen-detail-placeholder i {
+            background: rgba(20, 184, 166, 0.2);
+            color: #5eead4;
+        }
+
+        .dark-mode .abdomen-detail-placeholder h3,
+        .dark-mode .abdomen-detail-header h3,
+        .dark-mode .abdomen-detail-section h4 {
+            color: #f8fafc !important;
+        }
+
+        .dark-mode .abdomen-detail-eyebrow {
+            color: #5eead4;
+        }
+
+        .dark-mode .abdomen-detail-pearl {
+            background: rgba(249, 115, 22, 0.14);
+            border-color: rgba(249, 115, 22, 0.22);
+            color: #fed7aa;
+        }
+
         .dark-mode .quiz-option {
             background: var(--card-bg);
             border-color: var(--card-border);
@@ -778,7 +1144,7 @@ $courseYear = '2026';
     <script nonce="<?php echo $cspNonce; ?>" src="../../assets/course_event_runtime.js?v=2" defer></script>
 </head>
 
-<body data-on-contextmenu="return false;">
+<body data-on-contextmenu="return false;" data-course-shell="1">
     <script nonce="<?php echo $cspNonce; ?>">
         const CURRENT_COURSE_ID = <?php echo $courseId; ?>;
 
@@ -886,9 +1252,16 @@ $courseYear = '2026';
             }
         });
     </script>
-    <div class="progress-bar">
-        <div class="progress-fill"></div>
-    </div>
+
+    <?php renderLegacyCourseShellStart(
+        $courseTitle,
+        $courseSubtitle,
+        $estimatedMinutes,
+        $totalSlides,
+        $backToCoursesUrl,
+        $bookmarkConfig,
+        $backLinkLabel
+    ); ?>
 
     <!-- Slide 1: Title Slide -->
     <div class="slide active" id="slide1">
@@ -933,40 +1306,74 @@ $courseYear = '2026';
                 <p>Thinking Anatomically</p>
             </div>
             <div class="content">
-                <h2 class="section-title">Click to Reveal Common Causes</h2>
-                <div class="icon-container">
-                    <div class="icon-card" data-on-click="showDetails('ruq')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-dot-circle text-yellow-500"></i>
-                        <h3 class="font-bold text-xl">RUQ</h3>
-                        <p>Gallbladder, Liver</p>
-                    </div>
-                    <div class="icon-card" data-on-click="showDetails('luq')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-dot-circle text-red-500"></i>
-                        <h3 class="font-bold text-xl">LUQ</h3>
-                        <p>Spleen, Stomach</p>
-                    </div>
-                    <div class="icon-card" data-on-click="showDetails('rlq')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-dot-circle text-blue-500"></i>
-                        <h3 class="font-bold text-xl">RLQ</h3>
-                        <p>Appendix, GYN</p>
-                    </div>
-                    <div class="icon-card" data-on-click="showDetails('llq')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-dot-circle text-green-500"></i>
-                        <h3 class="font-bold text-xl">LLQ</h3>
-                        <p>Diverticulitis, GYN</p>
-                    </div>
-                    <div class="icon-card" data-on-click="showDetails('epigastric')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-dot-circle text-purple-500"></i>
-                        <h3 class="font-bold text-xl">Epigastric</h3>
-                        <p>Pancreas, Heart, Aorta</p>
-                    </div>
-                    <div class="icon-card" data-on-click="showDetails('diffuse')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-dot-circle text-gray-500"></i>
-                        <h3 class="font-bold text-xl">Diffuse</h3>
-                        <p>Obstruction, Ischemia</p>
+                <h2 class="section-title">Tap an Abdominal Area to Open the DDx</h2>
+                <div class="abdomen-map-intro">
+                    <div>
+                        <strong>Rapid bedside differential</strong>
+                        <p>Choose a region to reveal the highest-yield diagnoses, the do-not-miss conditions, and the
+                            best first test or workup move for that abdominal area.</p>
                     </div>
                 </div>
-                <div id="details" class="mt-6 transition-all duration-500"></div>
+                <div class="abdomen-region-grid">
+                    <div class="icon-card abdomen-region-card" data-region="ruq" data-on-click="showDetails('ruq')"
+                        role="button" tabindex="0" aria-label="Show right upper quadrant differential"
+                        aria-pressed="false">
+                        <span class="abdomen-region-badge">RUQ</span>
+                        <i class="fas fa-location-dot text-yellow-500"></i>
+                        <h3>Right Upper Quadrant</h3>
+                        <p>Gallbladder, liver, diaphragm, and referred cardiopulmonary causes.</p>
+                    </div>
+                    <div class="icon-card abdomen-region-card" data-region="luq" data-on-click="showDetails('luq')"
+                        role="button" tabindex="0" aria-label="Show left upper quadrant differential"
+                        aria-pressed="false">
+                        <span class="abdomen-region-badge">LUQ</span>
+                        <i class="fas fa-location-dot text-red-500"></i>
+                        <h3>Left Upper Quadrant</h3>
+                        <p>Spleen, stomach, pancreas tail, and thoracoabdominal overlap.</p>
+                    </div>
+                    <div class="icon-card abdomen-region-card" data-region="rlq" data-on-click="showDetails('rlq')"
+                        role="button" tabindex="0" aria-label="Show right lower quadrant differential"
+                        aria-pressed="false">
+                        <span class="abdomen-region-badge">RLQ</span>
+                        <i class="fas fa-location-dot text-blue-500"></i>
+                        <h3>Right Lower Quadrant</h3>
+                        <p>Appendix, terminal ileum, ureter, and urgent gynecologic pathology.</p>
+                    </div>
+                    <div class="icon-card abdomen-region-card" data-region="llq" data-on-click="showDetails('llq')"
+                        role="button" tabindex="0" aria-label="Show left lower quadrant differential"
+                        aria-pressed="false">
+                        <span class="abdomen-region-badge">LLQ</span>
+                        <i class="fas fa-location-dot text-green-500"></i>
+                        <h3>Left Lower Quadrant</h3>
+                        <p>Colon, ureter, and gynecologic disease with a diverticular bias.</p>
+                    </div>
+                    <div class="icon-card abdomen-region-card" data-region="epigastric"
+                        data-on-click="showDetails('epigastric')" role="button" tabindex="0"
+                        aria-label="Show epigastric differential" aria-pressed="false">
+                        <span class="abdomen-region-badge">Epigastric</span>
+                        <i class="fas fa-location-dot text-purple-500"></i>
+                        <h3>Epigastric</h3>
+                        <p>Pancreas, foregut, inferior wall ACS, and aortic catastrophe territory.</p>
+                    </div>
+                    <div class="icon-card abdomen-region-card" data-region="diffuse"
+                        data-on-click="showDetails('diffuse')" role="button" tabindex="0"
+                        aria-label="Show diffuse abdominal differential" aria-pressed="false">
+                        <span class="abdomen-region-badge">Diffuse</span>
+                        <i class="fas fa-location-dot text-gray-500"></i>
+                        <h3>Diffuse / Generalized</h3>
+                        <p>Think obstruction, ischemia, metabolic causes, and peritonitis early.</p>
+                    </div>
+                </div>
+                <div id="details" class="abdomen-detail-panel mt-6 transition-all duration-500" aria-live="polite">
+                    <div class="abdomen-detail-placeholder">
+                        <i class="fas fa-location-crosshairs"></i>
+                        <div>
+                            <h3>Select an abdominal region</h3>
+                            <p>Start with the pain location. Then widen the net with red flags, age, pregnancy status,
+                                and vital-sign instability.</p>
+                        </div>
+                    </div>
+                </div>
                 <div class="flex justify-between mt-8">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
                         Previous</button>
@@ -1064,10 +1471,8 @@ $courseYear = '2026';
                         <ul class="list-disc pl-5 space-y-2">
                             <li><strong>Don't Withhold Pain Meds:</strong> Treating pain does not mask the diagnosis or
                                 change exam findings.</li>
-                            <li><strong>Opioids are First Line:</strong> Fentanyl or Morphine are excellent choices. A
-                                typical starting dose is Morphine 0.1mg/kg IV.</li>
-                            <li><strong>Opioid-Sparing Options:</strong> Consider Ketorolac (Toradol) 15-30mg IV for
-                                renal colic or inflammatory pain (e.g., appendicitis), especially in younger patients.
+                            <li><strong>Treat Severe Pain Early:</strong> Fentanyl or morphine are reasonable when pain is severe or the diagnosis is still evolving, while reassessment continues in parallel.</li>
+                            <li><strong>Opioid-Sparing Options:</strong> Consider ketorolac 15-30 mg IV for renal colic or inflammatory pain when renal function, bleeding risk, and volume status allow.
                             </li>
                             <li><strong>Write for PRNs:</strong> Example: "Morphine 4mg IV, may repeat q15 min x2 doses,
                                 PRN severe pain."</li>
@@ -1457,7 +1862,7 @@ $courseYear = '2026';
                                 rather than pain</li>
                             <li><strong>Lower Pain Threshold:</strong> Severe pathology may present with minimal
                                 symptoms</li>
-                            <li><strong>Higher Mortality:</strong> Abdominal pain in elderly has 10% mortality rate</li>
+                            <li><strong>Higher Risk:</strong> Older adults have higher admission, surgery, and mortality risk even when the initial exam looks less dramatic.</li>
                             <li><strong>Lower Threshold for Imaging:</strong> CT scan is often the first test</li>
                         </ul>
                     </div>
@@ -1640,7 +2045,7 @@ $courseYear = '2026';
                             Situations</h3>
                         <ul class="list-disc pl-5 space-y-2">
                             <li><strong>Renal Colic:</strong> NSAIDs are first-line; opioids for breakthrough pain</li>
-                            <li><strong>Biliary Colic:</strong> NSAIDs + antiemetics; avoid opioids if possible</li>
+                            <li><strong>Biliary Colic:</strong> NSAIDs and antiemetics are often useful first; opioids can still be added when pain remains severe.</li>
                             <li><strong>Pediatric Patients:</strong> Weight-based dosing; consider non-pharmacologic
                                 options</li>
                             <li><strong>Pregnancy:</strong> Acetaminophen first-line; opioids if necessary</li>
@@ -2364,8 +2769,8 @@ $courseYear = '2026';
                         <h4 class="font-bold text-green-800">Current Guidance (2026 review)</h4>
                         <ul class="space-y-1 text-sm">
                             <li>• ACR Appropriateness Criteria for Acute Nonlocalized Abdominal Pain</li>
-                            <li>• ACEP Clinical Policy on Suspected Appendicitis</li>
-                            <li>• ACEP Clinical Policy on Early Pregnancy presentations</li>
+                            <li>• ACR imaging guidance for mesenteric ischemia and location-based abdominal pain</li>
+                            <li>• ACOG ectopic pregnancy guidance and ultrasound-first pregnancy pathways</li>
                             <li>• Special population considerations (pregnancy, elderly, pediatrics)</li>
                         </ul>
                     </div>
@@ -2378,10 +2783,10 @@ $courseYear = '2026';
                         <p class="text-lg text-green-700">You have successfully completed the Evaluation of Acute
                             Abdominal Pain course.</p>
                     </div>
-                    <button class="btn" data-on-click="handleCourseCompletion()">Complete Course</button>
+                    <button class="btn js-complete-btn" data-on-click="handleCourseCompletion()">Complete Course</button>
                 </div>
                 <div class="text-center mt-8 text-sm text-gray-500">
-                    <p>This course is based on current evidence-based guidance, including ACR imaging criteria and ACEP policies relevant to suspected appendicitis and early-pregnancy presentations.</p>
+                    <p>This course is based on current evidence-based guidance, including ACR imaging criteria, mesenteric ischemia imaging guidance, and pregnancy-sensitive abdominal pain pathways.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -2391,6 +2796,8 @@ $courseYear = '2026';
             </div>
         </div>
     </div>
+
+    <?php renderLegacyCourseShellEnd(); ?>
 
     <script nonce="<?php echo $cspNonce; ?>">
         let currentSlide = 1;
@@ -2436,7 +2843,24 @@ $courseYear = '2026';
             progressFill.style.width = `${percentage}%`;
         }
 
+        function syncCurrentSlideFromDom() {
+            const activeSlide = document.querySelector('.slide.active');
+            if (!activeSlide) {
+                return;
+            }
+            const activeId = activeSlide.id || '';
+            const match = activeId.match(/slide(\d+)/);
+            if (match) {
+                currentSlide = parseInt(match[1], 10);
+            }
+        }
+
         function showSlide(slideNumber) {
+            if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_SHOW_SLIDE === 'function') {
+                currentSlide = slideNumber;
+                window.__EDU_SHELL_SHOW_SLIDE(slideNumber);
+                return;
+            }
             document.querySelectorAll('.slide').forEach(slide => slide.classList.remove('active'));
             const newSlide = document.getElementById(`slide${slideNumber}`);
             if (newSlide) {
@@ -2447,7 +2871,12 @@ $courseYear = '2026';
             }
         }
         function nextSlide() {
+            syncCurrentSlideFromDom();
             try {
+                if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_NEXT_SLIDE === 'function') {
+                    window.__EDU_SHELL_NEXT_SLIDE();
+                    return;
+                }
                 if (currentSlide < totalSlides) {
                     showSlide(currentSlide + 1);
                 }
@@ -2456,51 +2885,138 @@ $courseYear = '2026';
                 alert('Navigation error. Please refresh the page.');
             }
         }
-        function prevSlide() { if (currentSlide > 1) showSlide(currentSlide - 1); }
+        function prevSlide() {
+            syncCurrentSlideFromDom();
+            if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_PREV_SLIDE === 'function') {
+                window.__EDU_SHELL_PREV_SLIDE();
+                return;
+            }
+            if (currentSlide > 1) showSlide(currentSlide - 1);
+        }
+
+        const abdominalRegionDetails = {
+            ruq: {
+                accent: 'ruq',
+                eyebrow: 'Biliary-first territory',
+                title: 'Right Upper Quadrant (RUQ)',
+                summary: 'Start with gallbladder and liver disease, but keep cholangitis, diaphragmatic irritation, and atypical ACS in the frame.',
+                tags: ['Ultrasound first', 'Check LFTs', 'Sepsis risk'],
+                ddx: ['Acute cholecystitis or biliary colic', 'Ascending cholangitis', 'Hepatitis or hepatic congestion', 'Fitz-Hugh-Curtis syndrome'],
+                doNotMiss: ['Cholangitis with evolving sepsis', 'Perforated duodenal ulcer', 'Inferior STEMI presenting as upper abdominal pain'],
+                firstMove: ['RUQ ultrasound is the first-line imaging test.', 'Send CBC, CMP/LFTs, bilirubin, and lipase.', 'Add ECG and troponin when the story is atypical, exertional, or the patient looks unwell.'],
+                pearl: 'RUQ pain plus fever and jaundice is an escalation pattern, not a wait-and-see pattern.'
+            },
+            luq: {
+                accent: 'luq',
+                eyebrow: 'Splenic and gastric overlap',
+                title: 'Left Upper Quadrant (LUQ)',
+                summary: 'Think spleen, stomach, and pancreas tail, while remembering that thoracic and cardiac disease can refer here.',
+                tags: ['Consider CT', 'Think spleen', 'ECG if unclear'],
+                ddx: ['Splenic infarct or splenic injury', 'Gastritis or peptic ulcer disease', 'Pancreatitis', 'Left lower lobe pneumonia or pleurisy'],
+                doNotMiss: ['Splenic rupture after even minor trauma', 'Atypical ACS', 'Perforated peptic ulcer'],
+                firstMove: ['Match imaging to the story: CT if trauma, rupture, or infarct is on the table.', 'Get an ECG if the patient is older, sweaty, or the pain is vague.', 'Check hemoglobin and lipase when bleeding or pancreatitis is possible.'],
+                pearl: 'LUQ pain after trauma or anticoagulation deserves a low threshold for imaging and blood-loss assessment.'
+            },
+            rlq: {
+                accent: 'rlq',
+                eyebrow: 'Appendix plus gynecology',
+                title: 'Right Lower Quadrant (RLQ)',
+                summary: 'Appendicitis is the classic answer, but urgent gynecologic and urinary causes can look nearly identical early on.',
+                tags: ['Pregnancy test', 'Appendicitis pathway', 'Pelvic US when needed'],
+                ddx: ['Appendicitis', 'Ectopic pregnancy', 'Ovarian torsion', 'Pelvic inflammatory disease', 'Ureteric stone or incarcerated hernia'],
+                doNotMiss: ['Ectopic pregnancy', 'Ovarian torsion', 'Perforated appendicitis'],
+                firstMove: ['Pregnancy test on any patient with pregnancy potential.', 'CT is strong for appendicitis in many adults; pelvic ultrasound leads when gynecologic disease is higher on the list.', 'Reassess pain migration, fever, and peritoneal signs over time.'],
+                pearl: 'A negative initial exam does not clear RLQ pain; repeat assessment can make the diagnosis declare itself.'
+            },
+            llq: {
+                accent: 'llq',
+                eyebrow: 'Colon plus pelvic overlap',
+                title: 'Left Lower Quadrant (LLQ)',
+                summary: 'Diverticulitis is common, but pelvic pathology, urinary disease, and obstruction still matter here.',
+                tags: ['CT for diverticulitis', 'Pelvic overlap', 'Think obstruction'],
+                ddx: ['Diverticulitis', 'Ovarian torsion or ectopic pregnancy', 'Pelvic inflammatory disease', 'Ureteric stone', 'Bowel obstruction'],
+                doNotMiss: ['Complicated diverticulitis with abscess or perforation', 'Gynecologic emergency', 'Large bowel obstruction'],
+                firstMove: ['CT is usually the best first test when diverticulitis or obstruction is suspected.', 'Use pelvic ultrasound when the story fits ovarian or uterine pathology.', 'Look for fever, immunosuppression, and inability to tolerate oral intake.'],
+                pearl: 'LLQ pain is not automatically “simple diverticulitis,” especially in younger patients or anyone with peritoneal signs.'
+            },
+            epigastric: {
+                accent: 'epigastric',
+                eyebrow: 'Foregut, heart, and aorta',
+                title: 'Epigastric Pain',
+                summary: 'Pancreatic and foregut disease are common here, but epigastric pain is also a classic trap for ACS and aortic catastrophe.',
+                tags: ['Lipase + ECG', 'Aortic trap', 'Pain-control + reassess'],
+                ddx: ['Pancreatitis', 'Peptic ulcer disease or gastritis', 'Biliary pancreatobiliary disease', 'Inferior wall MI', 'Aortic syndrome or symptomatic aneurysm'],
+                doNotMiss: ['Inferior STEMI', 'Perforated ulcer', 'Aortic catastrophe'],
+                firstMove: ['Get an ECG early even if the complaint sounds “GI.”', 'Check lipase, CBC, CMP/LFTs, and consider lactate when the patient looks sick.', 'Escalate quickly if pain is severe, radiating to the back, or paired with shock.'],
+                pearl: 'Epigastric pain plus diaphoresis, back pain, or hypotension is a danger signal until proved otherwise.'
+            },
+            diffuse: {
+                accent: 'diffuse',
+                eyebrow: 'When the whole abdomen is the clue',
+                title: 'Diffuse / Generalized Pain',
+                summary: 'This is the zone for obstruction, mesenteric ischemia, metabolic disease, and peritonitis until you can safely narrow it.',
+                tags: ['Think surgical', 'Lactate helps but does not rule out', 'Repeat exams matter'],
+                ddx: ['Bowel obstruction', 'Mesenteric ischemia', 'DKA or other metabolic crisis', 'Peritonitis', 'Severe gastroenteritis with dehydration'],
+                doNotMiss: ['Mesenteric ischemia', 'Perforated viscus', 'Toxic metabolic emergency'],
+                firstMove: ['Resuscitate and reassess early: IV access, analgesia, fluids, and vitals trend.', 'Use CT when a surgical abdomen is plausible; CTA when ischemia is on the table.', 'Do not let a normal early lactate falsely reassure you.'],
+                pearl: 'Pain out of proportion to the exam should keep mesenteric ischemia alive even when early labs look bland.'
+            }
+        };
+
+        function renderAbdominalDetailsPlaceholder() {
+            return `<div class="abdomen-detail-placeholder">
+                        <i class="fas fa-location-crosshairs"></i>
+                        <div>
+                            <h3>Select an abdominal region</h3>
+                            <p>Use location to narrow the differential fast, then widen again with red flags, vitals, age, pregnancy status, and repeat exams.</p>
+                        </div>
+                    </div>`;
+        }
+
+        function setActiveAbdominalRegion(type) {
+            document.querySelectorAll('.abdomen-region-card').forEach(card => {
+                const isActive = type !== null && card.dataset.region === type;
+                card.classList.toggle('is-active', isActive);
+                card.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+            });
+        }
 
         function showDetails(type) {
             const detailsContainer = document.getElementById('details');
-            let content = '';
-            switch (type) {
-                case 'ruq':
-                    content = `<div class="p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-500">
-                                <h3 class="font-bold text-xl text-yellow-700 mb-2">Right Upper Quadrant (RUQ)</h3>
-                                <p><strong>Key Diagnoses:</strong> Cholecystitis, Biliary Colic, Cholangitis, Hepatitis, Fitz-Hugh-Curtis Syndrome.</p>
-                                <p><strong>Workup Focus:</strong> Ultrasound is the primary imaging modality. Check LFTs.</p></div>`;
-                    break;
-                case 'luq':
-                    content = `<div class="p-4 bg-red-50 rounded-lg border-l-4 border-red-500">
-                                <h3 class="font-bold text-xl text-red-700 mb-2">Left Upper Quadrant (LUQ)</h3>
-                                <p><strong>Key Diagnoses:</strong> Splenic infarct or rupture, Gastritis, Peptic Ulcer Disease.</p>
-                                <p><strong>Workup Focus:</strong> Consider CT scan, especially after trauma. An EKG is crucial to rule out cardiac causes.</p></div>`;
-                    break;
-                case 'rlq':
-                    content = `<div class="p-4 bg-blue-50 rounded-lg border-l-4 border-blue-500">
-                                <h3 class="font-bold text-xl text-blue-700 mb-2">Right Lower Quadrant (RLQ)</h3>
-                                <p><strong>Key Diagnoses:</strong> Appendicitis, Ovarian Torsion, Ectopic Pregnancy, Pelvic Inflammatory Disease (PID), Hernia, Nephrolithiasis.</p>
-                                <p><strong>Workup Focus:</strong> CT for appendicitis. Ultrasound for GYN pathology. Always get a pregnancy test.</p></div>`;
-                    break;
-                case 'llq':
-                    content = `<div class="p-4 bg-green-50 rounded-lg border-l-4 border-green-500">
-                                <h3 class="font-bold text-xl text-green-700 mb-2">Left Lower Quadrant (LLQ)</h3>
-                                <p><strong>Key Diagnoses:</strong> Diverticulitis, Ovarian Torsion, Ectopic Pregnancy, PID, Hernia, Nephrolithiasis.</p>
-                                <p><strong>Workup Focus:</strong> CT is the test of choice for suspected diverticulitis. Ultrasound for GYN causes.</p></div>`;
-                    break;
-                case 'epigastric':
-                    content = `<div class="p-4 bg-purple-50 rounded-lg border-l-4 border-purple-500">
-                                <h3 class="font-bold text-xl text-purple-700 mb-2">Epigastric</h3>
-                                <p><strong>Key Diagnoses:</strong> Pancreatitis, Peptic Ulcer Disease, Gastritis, GERD, MI, AAA.</p>
-                                <p><strong>Workup Focus:</strong> Check a lipase. Get an ECG to rule out an inferior MI.</p></div>`;
-                    break;
-                case 'diffuse':
-                    content = `<div class="p-4 bg-gray-50 rounded-lg border-l-4 border-gray-500">
-                                <h3 class="font-bold text-xl text-gray-700 mb-2">Diffuse / Generalized</h3>
-                                <p><strong>Key Diagnoses:</strong> Bowel Obstruction, Mesenteric Ischemia, DKA, Peritonitis.</p>
-                                <p><strong>Workup Focus:</strong> Look for surgical causes. A lactate can be a clue for ischemia.</p></div>`;
-                    break;
+            const region = abdominalRegionDetails[type];
+            if (!detailsContainer || !region) {
+                return;
             }
-            detailsContainer.innerHTML = content;
-            detailsContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            const renderList = items => items.map(item => `<li>${item}</li>`).join('');
+            const renderTags = tags => tags.map(tag => `<span class="abdomen-detail-tag">${tag}</span>`).join('');
+
+            setActiveAbdominalRegion(type);
+            detailsContainer.className = `abdomen-detail-panel abdomen-detail-panel--${region.accent} mt-6 transition-all duration-500`;
+            detailsContainer.innerHTML = `
+                <div class="abdomen-detail-header">
+                    <span class="abdomen-detail-eyebrow">${region.eyebrow}</span>
+                    <h3>${region.title}</h3>
+                    <p>${region.summary}</p>
+                    <div class="abdomen-detail-tags">${renderTags(region.tags)}</div>
+                </div>
+                <div class="abdomen-detail-columns">
+                    <div class="abdomen-detail-section">
+                        <h4>High-yield DDx</h4>
+                        <ul>${renderList(region.ddx)}</ul>
+                    </div>
+                    <div class="abdomen-detail-section">
+                        <h4>Do not miss</h4>
+                        <ul>${renderList(region.doNotMiss)}</ul>
+                    </div>
+                    <div class="abdomen-detail-section">
+                        <h4>Best first move</h4>
+                        <ul>${renderList(region.firstMove)}</ul>
+                    </div>
+                </div>
+                <div class="abdomen-detail-pearl"><strong>Clinical pearl:</strong> ${region.pearl}</div>
+            `;
+            detailsContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
 
         function selectQuizAnswer(element, selectedIndex, questionNumber) {
@@ -2554,7 +3070,12 @@ $courseYear = '2026';
         }
 
         function resetPresentation() {
-            document.getElementById('details').innerHTML = '';
+            const details = document.getElementById('details');
+            if (details) {
+                details.className = 'abdomen-detail-panel mt-6 transition-all duration-500';
+                details.innerHTML = renderAbdominalDetailsPlaceholder();
+            }
+            setActiveAbdominalRegion(null);
             const authorBox = document.getElementById('author-box');
             if (authorBox) authorBox.style.display = 'flex';
             showSlide(1);

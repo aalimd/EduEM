@@ -1,0 +1,30 @@
+/**
+ * Course Theme: Depressed Consciousness
+ * Palette: deep blue, violet, teal, and alert red for coma-pathway urgency
+ */
+
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1e3a8a;
+    --primary-light: #93c5fd;
+    --primary-glow: rgba(37, 99, 235, 0.3);
+
+    --secondary: #7c3aed;
+    --secondary-dark: #5b21b6;
+    --secondary-light: #c4b5fd;
+
+    --accent: #dc2626;
+    --accent-dark: #991b1b;
+    --accent-light: #fca5a5;
+
+    --gradient-primary: linear-gradient(135deg, #1e3a8a 0%, #0f766e 45%, #7c3aed 100%);
+    --gradient-secondary: linear-gradient(135deg, #0f172a 0%, #1e3a8a 44%, #4c1d95 100%);
+    --gradient-card: linear-gradient(135deg, rgba(255,255,255,0.98) 0%, rgba(239,246,255,0.98) 45%, rgba(245,243,255,0.98) 100%);
+    --bg-page: linear-gradient(135deg, #eff6ff 0%, #dbeafe 42%, #f5f3ff 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-page: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #312e81 100%);
+    }
+}

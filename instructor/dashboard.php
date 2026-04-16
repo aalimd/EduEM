@@ -123,89 +123,70 @@ try {
 }
 ?>
 
-<div class="max-w-7xl mx-auto px-4 py-8">
-    <!-- Welcome Section -->
-    <div class="bg-white rounded-lg shadow-md p-6 mb-8">
-        <div class="flex items-center justify-between">
+
+<link rel="stylesheet" href="<?php echo $basePath ?? '../'; ?>assets/css/dashboard.css">
+
+<div class="dashboard-container">
+    <!-- Welcome Banner for Instructor -->
+    <div class="welcome-banner instructor-banner mb-8">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between">
             <div>
-                <h1 class="text-3xl font-bold text-gray-900">Welcome back,
-                    <?php echo htmlspecialchars($user['first_name']); ?>!
-                </h1>
-                <p class="text-gray-600 mt-2">Manage your courses and track student progress</p>
+                <h1>Welcome back, <?php echo htmlspecialchars($user['first_name']); ?>! 🎓</h1>
+                <p class="text-lg">Manage your courses and track student progress</p>
             </div>
             <div class="hidden md:block">
-                <i class="fas fa-chalkboard-teacher text-6xl text-blue-500"></i>
+                <i class="fas fa-chalkboard-teacher text-6xl opacity-50"></i>
+            </div>
+        </div>
+        <div class="welcome-stats">
+            <div class="welcome-stat">
+                <div class="welcome-stat-value"><?php echo $stats['total_courses']; ?></div>
+                <div class="welcome-stat-label">Total Courses</div>
+            </div>
+            <div class="welcome-stat">
+                <div class="welcome-stat-value"><?php echo $stats['active_courses']; ?></div>
+                <div class="welcome-stat-label">Active Courses</div>
+            </div>
+            <div class="welcome-stat">
+                <div class="welcome-stat-value"><?php echo $stats['total_students']; ?></div>
+                <div class="welcome-stat-label">Total Students</div>
             </div>
         </div>
     </div>
 
-    <!-- Statistics Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <div class="bg-white rounded-lg shadow-md p-6">
-            <div class="flex items-center">
-                <div class="flex-shrink-0">
-                    <i class="fas fa-book-open text-3xl text-blue-500"></i>
-                </div>
-                <div class="ml-4">
-                    <h3 class="text-lg font-medium text-gray-900"><?php echo $stats['total_courses']; ?></h3>
-                    <p class="text-sm text-gray-500">Total Courses</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="bg-white rounded-lg shadow-md p-6">
-            <div class="flex items-center">
-                <div class="flex-shrink-0">
-                    <i class="fas fa-check-circle text-3xl text-green-500"></i>
-                </div>
-                <div class="ml-4">
-                    <h3 class="text-lg font-medium text-gray-900"><?php echo $stats['active_courses']; ?></h3>
-                    <p class="text-sm text-gray-500">Active Courses</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="bg-white rounded-lg shadow-md p-6">
-            <div class="flex items-center">
-                <div class="flex-shrink-0">
-                    <i class="fas fa-users text-3xl text-purple-500"></i>
-                </div>
-                <div class="ml-4">
-                    <h3 class="text-lg font-medium text-gray-900"><?php echo $stats['total_students']; ?></h3>
-                    <p class="text-sm text-gray-500">Total Students</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="bg-white rounded-lg shadow-md p-6">
-            <div class="flex items-center">
-                <div class="flex-shrink-0">
-                    <i class="fas fa-user-plus text-3xl text-orange-500"></i>
-                </div>
-                <div class="ml-4">
-                    <h3 class="text-lg font-medium text-gray-900"><?php echo $stats['recent_enrollments']; ?></h3>
-                    <p class="text-sm text-gray-500">Recent Enrollments</p>
-                </div>
-            </div>
-        </div>
+    <!-- Quick Actions -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <a href="courses.php" class="quick-action blue">
+            <i class="fas fa-plus-circle"></i>
+            <span class="font-medium">Create Course</span>
+            <span class="text-xs text-secondary mt-1">Add a new course</span>
+        </a>
+        <a href="students.php" class="quick-action green">
+            <i class="fas fa-users"></i>
+            <span class="font-medium">View Students</span>
+            <span class="text-xs text-secondary mt-1">Manage enrollments</span>
+        </a>
+        <a href="progress.php" class="quick-action purple">
+            <i class="fas fa-chart-line"></i>
+            <span class="font-medium">Course Analytics</span>
+            <span class="text-xs text-secondary mt-1">Deep dive performance</span>
+        </a>
     </div>
 
     <!-- Instructor Widgets (Needs Attention & Recent Activity) -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
         <!-- Needs Attention Widget -->
         <div class="lg:col-span-2">
-            <div class="bg-white rounded-lg shadow-md p-6 h-full">
+            <div class="chart-card h-full flex flex-col">
                 <div class="flex items-center justify-between mb-4">
-                    <h2 class="text-xl font-bold text-gray-900">
-                        <i class="fas fa-exclamation-triangle text-amber-500 mr-2"></i>Needs Attention
-                    </h2>
+                    <h3 class="mb-0"><i class="fas fa-exclamation-triangle text-amber-500 mr-2"></i>Needs Attention</h3>
                     <a href="students.php?filter=at_risk" class="text-sm text-blue-600 hover:text-blue-800">View All</a>
                 </div>
 
                 <?php if (empty($atRiskStudents)): ?>
-                    <div class="bg-green-50 rounded-lg p-4 text-center">
-                        <i class="fas fa-check-circle text-green-500 text-2xl mb-2"></i>
-                        <p class="text-green-800">Great job! No students currently need attention.</p>
+                    <div class="alert-card success flex-grow justify-center flex-col text-center py-6">
+                        <div class="alert-icon mb-2"><i class="fas fa-check"></i></div>
+                        <p class="font-medium text-primary">Great job! No students currently need attention.</p>
                     </div>
                 <?php else: ?>
                     <div class="overflow-x-auto">
@@ -232,8 +213,7 @@ try {
                                             </div>
                                         </td>
                                         <td class="px-4 py-3">
-                                            <span
-                                                class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
+                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300">
                                                 <?php
                                                 if ($student['completion_rate'] < 20)
                                                     echo "Stuck (<20%)";
@@ -243,8 +223,7 @@ try {
                                             </span>
                                         </td>
                                         <td class="px-4 py-3 text-right">
-                                            <a href="student_detail.php?id=<?php echo $student['id']; ?>"
-                                                class="text-blue-600 hover:text-blue-900 text-sm">View</a>
+                                            <a href="student_detail.php?id=<?php echo $student['id']; ?>" class="text-blue-600 hover:text-blue-900 dark:text-blue-400 text-sm">View</a>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
@@ -257,48 +236,35 @@ try {
 
         <!-- Recent Activity Feed -->
         <div class="lg:col-span-1">
-            <div class="bg-white rounded-lg shadow-md p-6 h-full">
-                <h2 class="text-xl font-bold text-gray-900 mb-4">
-                    <i class="fas fa-history text-blue-500 mr-2"></i>Recent Activity
-                </h2>
+            <div class="chart-card h-full">
+                <h3 class="mb-4"><i class="fas fa-history text-blue-500 mr-2"></i>Recent Activity</h3>
 
                 <?php if (empty($recentActivities)): ?>
                     <p class="text-gray-500 text-center py-4">No recent activity.</p>
                 <?php else: ?>
-                    <div class="flow-root">
-                        <ul role="list" class="-mb-8">
+                    <div class="flow-root mt-4">
+                        <ul role="list">
                             <?php foreach ($recentActivities as $index => $activity): ?>
-                                <li>
-                                    <div class="relative pb-8">
-                                        <?php if ($index !== count($recentActivities) - 1): ?>
-                                            <span class="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200"
-                                                aria-hidden="true"></span>
-                                        <?php endif; ?>
-                                        <div class="relative flex space-x-3">
-                                            <div>
-                                                <span
-                                                    class="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center ring-8 ring-white">
-                                                    <i class="fas fa-user-clock text-blue-500 text-sm"></i>
+                                <li class="timeline-item">
+                                    <div class="timeline-avatar student">
+                                        <i class="fas fa-user-clock text-white text-sm"></i>
+                                    </div>
+                                    <div class="flex-1 flex flex-col justify-center">
+                                        <div>
+                                            <p class="text-sm text-primary">
+                                                <span class="font-medium">
+                                                    <?php echo htmlspecialchars($activity['first_name']); ?>
                                                 </span>
-                                            </div>
-                                            <div class="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
-                                                <div>
-                                                    <p class="text-sm text-gray-500">
-                                                        <span class="font-medium text-gray-900">
-                                                            <?php echo htmlspecialchars($activity['first_name']); ?>
-                                                        </span>
-                                                        updated progress in
-                                                        <span class="font-medium text-gray-900">
-                                                            <?php echo htmlspecialchars($activity['course_title']); ?>
-                                                        </span>
-                                                    </p>
-                                                </div>
-                                                <div class="text-right text-sm whitespace-nowrap text-gray-500">
-                                                    <time datetime="<?php echo $activity['updated_at']; ?>">
-                                                        <?php echo date('M j', strtotime($activity['updated_at'])); ?>
-                                                    </time>
-                                                </div>
-                                            </div>
+                                                updated progress in
+                                                <span class="font-medium">
+                                                    <?php echo htmlspecialchars($activity['course_title']); ?>
+                                                </span>
+                                            </p>
+                                        </div>
+                                        <div class="text-xs text-secondary mt-1">
+                                            <time datetime="<?php echo $activity['updated_at']; ?>">
+                                                <?php echo date('M j', strtotime($activity['updated_at'])); ?>
+                                            </time>
                                         </div>
                                     </div>
                                 </li>
@@ -309,149 +275,46 @@ try {
             </div>
         </div>
     </div>
-    <div class="hidden md:block">
-        <i class="fas fa-chalkboard-teacher text-6xl text-blue-500"></i>
-    </div>
-</div>
-</div>
 
-<!-- Statistics Cards -->
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-    <div class="bg-white rounded-lg shadow-md p-6">
-        <div class="flex items-center">
-            <div class="flex-shrink-0">
-                <i class="fas fa-book-open text-3xl text-blue-500"></i>
-            </div>
-            <div class="ml-4">
-                <h3 class="text-lg font-medium text-gray-900"><?php echo $stats['total_courses']; ?></h3>
-                <p class="text-sm text-gray-500">Total Courses</p>
-            </div>
+    <!-- Recent Courses -->
+    <div class="chart-card">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="mb-0">Your Courses</h3>
+            <a href="courses.php" class="text-blue-600 hover:text-blue-800 text-sm font-medium">View All</a>
         </div>
-    </div>
 
-    <div class="bg-white rounded-lg shadow-md p-6">
-        <div class="flex items-center">
-            <div class="flex-shrink-0">
-                <i class="fas fa-check-circle text-3xl text-green-500"></i>
+        <?php if (empty($courses)): ?>
+            <div class="empty-state">
+                <i class="fas fa-book-open"></i>
+                <p class="text-lg font-medium mb-1 text-primary">No courses yet</p>
+                <p class="text-sm text-secondary">Create your first course to get started</p>
+                <a href="courses.php" class="mt-4 inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                    <i class="fas fa-plus mr-2"></i>Create Course
+                </a>
             </div>
-            <div class="ml-4">
-                <h3 class="text-lg font-medium text-gray-900"><?php echo $stats['active_courses']; ?></h3>
-                <p class="text-sm text-gray-500">Active Courses</p>
-            </div>
-        </div>
-    </div>
-
-    <div class="bg-white rounded-lg shadow-md p-6">
-        <div class="flex items-center">
-            <div class="flex-shrink-0">
-                <i class="fas fa-users text-3xl text-purple-500"></i>
-            </div>
-            <div class="ml-4">
-                <h3 class="text-lg font-medium text-gray-900"><?php echo $stats['total_students']; ?></h3>
-                <p class="text-sm text-gray-500">Total Students</p>
-            </div>
-        </div>
-    </div>
-
-    <div class="bg-white rounded-lg shadow-md p-6">
-        <div class="flex items-center">
-            <div class="flex-shrink-0">
-                <i class="fas fa-user-plus text-3xl text-orange-500"></i>
-            </div>
-            <div class="ml-4">
-                <h3 class="text-lg font-medium text-gray-900"><?php echo $stats['recent_enrollments']; ?></h3>
-                <p class="text-sm text-gray-500">Recent Enrollments</p>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Quick Actions -->
-<div class="bg-white rounded-lg shadow-md p-6 mb-8">
-    <h2 class="text-xl font-bold text-gray-900 mb-4">Quick Actions</h2>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <a href="courses.php" class="flex items-center p-4 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors">
-            <i class="fas fa-plus-circle text-blue-500 mr-3"></i>
-            <div>
-                <h3 class="font-medium text-gray-900">Create Course</h3>
-                <p class="text-sm text-gray-600">Add a new course</p>
-            </div>
-        </a>
-
-        <a href="students.php"
-            class="flex items-center p-4 bg-green-50 rounded-lg hover:bg-green-100 transition-colors">
-            <i class="fas fa-users text-green-500 mr-3"></i>
-            <div>
-                <h3 class="font-medium text-gray-900">View Students</h3>
-                <p class="text-sm text-gray-600">Manage enrolled students</p>
-            </div>
-        </a>
-
-        <a href="progress.php"
-            class="flex items-center p-4 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors">
-            <i class="fas fa-chart-line text-purple-500 mr-3"></i>
-            <div>
-                <h3 class="font-medium text-gray-900">Course Analytics</h3>
-                <p class="text-sm text-gray-600">Deep dive into performance</p>
-            </div>
-        </a>
-    </div>
-</div>
-
-<!-- Recent Courses -->
-<div class="bg-white rounded-lg shadow-md overflow-hidden">
-    <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-        <h2 class="text-xl font-bold text-gray-900">Your Courses</h2>
-        <a href="courses.php" class="text-blue-600 hover:text-blue-800 text-sm font-medium">View All</a>
-    </div>
-
-    <?php if (empty($courses)): ?>
-        <div class="px-6 py-8 text-center text-gray-500">
-            <i class="fas fa-book-open text-4xl mb-4"></i>
-            <p class="text-lg mb-2">No courses yet</p>
-            <p class="text-sm">Create your first course to get started</p>
-            <a href="courses.php"
-                class="mt-4 inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                <i class="fas fa-plus mr-2"></i>Create Course
-            </a>
-        </div>
-    <?php else: ?>
-        <div class="divide-y divide-gray-200">
-            <?php foreach (array_slice($courses, 0, 5) as $course): ?>
-                <div class="px-6 py-4 hover:bg-gray-50">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center">
-                            <div class="flex-shrink-0 w-12 h-12 rounded-lg bg-blue-100 flex items-center justify-center">
-                                <i class="fas fa-book-open text-blue-600"></i>
-                            </div>
-                            <div class="ml-4">
-                                <h3 class="text-lg font-medium text-gray-900">
-                                    <a href="course_detail.php?id=<?php echo $course['id']; ?>" class="hover:text-blue-600">
-                                        <?php echo htmlspecialchars($course['title']); ?>
-                                    </a>
-                                </h3>
-                                <p class="text-sm text-gray-500"><?php echo htmlspecialchars($course['category']); ?> •
-                                    <?php echo htmlspecialchars($course['level']); ?>
-                                </p>
-                            </div>
-                        </div>
-                        <div class="flex items-center space-x-4">
-                            <span
-                                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium <?php echo $course['is_active'] ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'; ?>">
+        <?php else: ?>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <?php foreach (array_slice($courses, 0, 6) as $course): ?>
+                    <div class="course-card">
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="font-medium text-lg truncate pr-2">
+                                <a href="course_detail.php?id=<?php echo $course['id']; ?>" class="hover:text-blue-600 text-primary">
+                                    <?php echo htmlspecialchars($course['title']); ?>
+                                </a>
+                            </h4>
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium <?php echo $course['is_active'] ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'; ?>">
                                 <?php echo $course['is_active'] ? 'Active' : 'Inactive'; ?>
                             </span>
-                            <div class="text-right">
-                                <p class="text-sm text-gray-500">
-                                    <?php echo date('M j, Y', strtotime($course['created_at'])); ?>
-                                </p>
-                            </div>
+                        </div>
+                        <p class="text-sm text-secondary mb-3"><?php echo htmlspecialchars($course['category']); ?> • <?php echo htmlspecialchars($course['level']); ?></p>
+                        <div class="flex justify-between items-center text-xs text-tertiary">
+                            <span><i class="far fa-calendar-alt mr-1"></i> <?php echo date('M j, Y', strtotime($course['created_at'])); ?></span>
                         </div>
                     </div>
-                </div>
-            <?php endforeach; ?>
-        </div>
-    <?php endif; ?>
-</div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </div>
 </div>
 
 <?php require_once '../includes/footer.php'; ?>

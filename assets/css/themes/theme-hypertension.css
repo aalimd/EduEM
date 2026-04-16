@@ -1,0 +1,31 @@
+/**
+ * Course Theme: Hypertension
+ * Palette: crimson, cobalt, and amber for acute pressure, organ injury, and controlled intervention
+ */
+
+:root {
+    --primary: #b91c1c;
+    --primary-dark: #7f1d1d;
+    --primary-light: #fca5a5;
+    --primary-glow: rgba(185, 28, 28, 0.34);
+
+    --secondary: #1d4ed8;
+    --secondary-dark: #1e3a8a;
+    --secondary-light: #93c5fd;
+
+    --accent: #d97706;
+    --accent-dark: #9a3412;
+    --accent-light: #fcd34d;
+
+    --gradient-primary: linear-gradient(135deg, #b91c1c 0%, #1d4ed8 52%, #d97706 100%);
+    --gradient-secondary: linear-gradient(135deg, #111827 0%, #7f1d1d 42%, #1e3a8a 100%);
+    --gradient-card: linear-gradient(135deg, rgba(255, 255, 255, 0.97) 0%, rgba(254, 242, 242, 0.97) 46%, rgba(255, 247, 237, 0.97) 100%);
+
+    --bg-page: linear-gradient(135deg, #fef2f2 0%, #eff6ff 48%, #fff7ed 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-page: linear-gradient(135deg, #111827 0%, #7f1d1d 42%, #1e3a8a 100%);
+    }
+}

@@ -1,6 +1,7 @@
 <?php
 // Protect this course content
-require_once '../../includes/course_auth.php';
+require_once __DIR__ . '/../../includes/course_auth.php';
+require_once __DIR__ . '/../../includes/course_bookmarks.php';
 
 // Set the content type to HTML
 header('Content-Type: text/html; charset=utf-8');
@@ -24,6 +25,28 @@ $courseSubtitle = 'Clinical Assessment & Management';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
 $courseYear = '2026';
+$totalSlides = 24;
+$estimatedMinutes = 24;
+$backToCoursesUrl = rtrim(getBasePath(), '/') . '/student/courses.php';
+$bookmarkConfig = [
+    'enabled' => false,
+    'toggleUrl' => '../../api/toggle_slide_bookmark.php',
+    'listUrl' => '../../api/list_slide_bookmarks.php',
+    'initialSlideIds' => [],
+];
+
+try {
+    $currentUser = class_exists('SessionManager') ? SessionManager::getCurrentUser() : null;
+    if ($currentUser && strtolower((string) ($currentUser['role'] ?? '')) === 'student') {
+        $db = function_exists('getDB') ? getDB() : null;
+        if ($db instanceof PDO && courseBookmarksTableExists($db) && $courseId > 0) {
+            $bookmarkConfig['enabled'] = true;
+            $bookmarkConfig['initialSlideIds'] = getCourseBookmarkIdsForCourse($db, (int) $currentUser['id'], $courseId);
+        }
+    }
+} catch (Exception $e) {
+    error_log('BloodComponents bookmark init failed: ' . $e->getMessage());
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -33,13 +56,27 @@ $courseYear = '2026';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token"
         content="<?php echo isset($_SESSION['csrf_token']) ? htmlspecialchars($_SESSION['csrf_token']) : ''; ?>">
+    <meta name="course-id" content="<?php echo (int) $courseId; ?>">
+    <meta name="course-author" content="<?php echo htmlspecialchars($authorName, ENT_QUOTES); ?>">
+    <meta name="course-year" content="<?php echo htmlspecialchars($courseYear, ENT_QUOTES); ?>">
+    <meta name="course-estimated-minutes" content="<?php echo (int) $estimatedMinutes; ?>">
+    <meta name="course-total-slides" content="<?php echo (int) $totalSlides; ?>">
     <title><?php echo htmlspecialchars($courseTitle); ?></title>
     <!-- Font Awesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Using local production-ready Tailwind CSS -->
     <link rel="stylesheet" href="../../css/tailwind.min.css">
+    <link rel="stylesheet" href="../../assets/css/course-variables.css">
+    <link rel="stylesheet" href="../../assets/css/course-shell-ui.css?v=5">
+    <script nonce="<?php echo $cspNonce; ?>">
+        window.DISABLE_FLOATING_BUTTONS = true;
+        window.COURSE_ID = <?php echo (int) $courseId; ?>;
+        window.EDU_SHELL_COURSE = true;
+        window.EDU_SHELL_BOOKMARKS = <?php echo json_encode($bookmarkConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES); ?>;
+    </script>
     <script nonce="<?php echo $cspNonce; ?>" src="../../assets/script.js?v=2.4"></script>
+    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/js/course_shell.js?v=5"></script>
     <style>
         body {
             font-family: Inter, sans-serif;
@@ -186,21 +223,32 @@ $courseYear = '2026';
         }
 
         :root {
-            --primary: #ef4444;
-            --secondary: #dc2626;
+            --primary: #b91c1c;
+            --primary-dark: #7f1d1d;
+            --primary-light: #ef4444;
+            --primary-glow: rgba(239, 68, 68, 0.32);
+            --secondary: #d97706;
+            --secondary-dark: #b45309;
             --success: #22c55e;
             --warning: #f59e0b;
             --info: #06b6d4;
             --light: #fefefe;
             --dark: #0f172a;
-            --accent: #f87171;
+            --accent: #0f766e;
             --course-id:
-                <?php echo (int) ($course_id ?? 0); ?>
+                <?php echo (int) $courseId; ?>
             ;
         }
 
         /* Dark Mode Colors */
         .dark-mode {
+            --primary: #f87171;
+            --primary-dark: #fecaca;
+            --primary-light: #b91c1c;
+            --primary-glow: rgba(248, 113, 113, 0.22);
+            --secondary: #fbbf24;
+            --secondary-dark: #fde68a;
+            --accent: #5eead4;
             --light: #1e293b;
             --dark: #f8fafc;
         }
@@ -370,6 +418,10 @@ $courseYear = '2026';
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
             transition: background-color 0.3s ease, color 0.3s ease;
+            background:
+                radial-gradient(circle at top left, rgba(239, 68, 68, 0.14), transparent 28%),
+                radial-gradient(circle at top right, rgba(217, 119, 6, 0.12), transparent 26%),
+                #f8fafc;
         }
 
         .slide {
@@ -823,6 +875,32 @@ $courseYear = '2026';
             color: var(--text-main);
         }
 
+        body[data-course-shell] {
+            margin: 0;
+            padding: 0;
+            background:
+                radial-gradient(circle at top left, rgba(239, 68, 68, 0.16), transparent 28%),
+                radial-gradient(circle at top right, rgba(245, 158, 11, 0.12), transparent 26%),
+                linear-gradient(180deg, #fff7ed 0%, #fff8f5 35%, #f8fafc 100%);
+        }
+
+        body[data-course-shell].dark-mode {
+            background:
+                radial-gradient(circle at top left, rgba(248, 113, 113, 0.15), transparent 30%),
+                radial-gradient(circle at top right, rgba(251, 191, 36, 0.10), transparent 28%),
+                linear-gradient(180deg, #111827 0%, #0f172a 48%, #0b1120 100%);
+        }
+
+        body[data-course-shell] .course-shell-drawer__title,
+        body[data-course-shell] .course-shell-topbar__title {
+            color: var(--primary-dark);
+        }
+
+        body[data-course-shell] .course-shell-chip i,
+        body[data-course-shell] .course-shell-drawer__item-kind {
+            color: var(--secondary);
+        }
+
 </style>
     <link rel="stylesheet" href="../../css/style.css">
     <link rel="stylesheet" href="../../css/course_style.css">
@@ -830,13 +908,91 @@ $courseYear = '2026';
     <script nonce="<?php echo $cspNonce; ?>" src="../../assets/course_event_runtime.js?v=2" defer></script>
 </head>
 
-<body data-on-contextmenu="return false;">
+<body data-on-contextmenu="return false;" data-course-shell="1">
     <script nonce="<?php echo $cspNonce; ?>">
         const CURRENT_COURSE_ID = <?php echo $courseId; ?>;
     </script>
-    <div class="progress-bar">
-        <div class="progress-fill"></div>
-    </div>
+    <div class="course-shell-app" data-course-shell-app data-total-slides="<?php echo (int) $totalSlides; ?>">
+        <aside class="course-shell-drawer" id="course-shell-drawer" aria-label="Course map" aria-hidden="true">
+            <div class="course-shell-drawer__header">
+                <p class="course-shell-drawer__eyebrow">Course Map</p>
+                <h2 class="course-shell-drawer__title"><?php echo htmlspecialchars($courseTitle); ?></h2>
+                <p class="course-shell-drawer__subtitle"><?php echo htmlspecialchars($courseSubtitle); ?></p>
+                <div class="course-shell-drawer__meta">
+                    <span class="course-shell-chip" data-shell-meta="time">
+                        <i class="far fa-clock"></i>
+                        <span>Estimated <?php echo (int) $estimatedMinutes; ?> min</span>
+                    </span>
+                    <span class="course-shell-chip course-shell-chip--accent" data-shell-meta="progress">
+                        <i class="fas fa-route"></i>
+                        <span><?php echo (int) $totalSlides; ?> stops</span>
+                    </span>
+                </div>
+            </div>
+            <nav class="course-shell-drawer__nav" id="course-shell-drawer-nav" aria-label="Course sections"></nav>
+        </aside>
+
+        <button type="button" class="course-shell-backdrop" id="course-shell-backdrop" aria-hidden="true" hidden tabindex="-1"></button>
+
+        <div class="course-shell-main">
+            <header class="course-shell-topbar" id="course-shell-topbar">
+                <div class="course-shell-topbar__cluster">
+                    <button
+                        type="button"
+                        class="course-shell-icon-btn"
+                        id="course-shell-drawer-toggle"
+                        aria-label="Open course map"
+                        aria-controls="course-shell-drawer"
+                        aria-expanded="false"
+                    >
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <a href="<?php echo htmlspecialchars($backToCoursesUrl, ENT_QUOTES); ?>" class="course-shell-back-link">
+                        <i class="fas fa-arrow-left"></i>
+                        <span>Back to Courses</span>
+                    </a>
+                </div>
+
+                <div class="course-shell-topbar__center">
+                    <p class="course-shell-topbar__eyebrow">Edu EM Learning</p>
+                    <h1 class="course-shell-topbar__title"><?php echo htmlspecialchars($courseTitle); ?></h1>
+                    <p class="course-shell-topbar__section" id="course-shell-current-label" aria-live="polite" aria-atomic="true">Start Here</p>
+                </div>
+
+                <div class="course-shell-topbar__cluster course-shell-topbar__cluster--meta">
+                    <span class="course-shell-chip" data-shell-meta="time">
+                        <i class="far fa-clock"></i>
+                        <span id="course-shell-time-label">Estimated <?php echo (int) $estimatedMinutes; ?> min</span>
+                    </span>
+                    <span class="course-shell-chip course-shell-chip--accent" data-shell-meta="progress">
+                        <i class="fas fa-signal"></i>
+                        <span id="course-shell-progress-label">1 / <?php echo (int) $totalSlides; ?></span>
+                    </span>
+                    <?php if ($bookmarkConfig['enabled']): ?>
+                        <button
+                            type="button"
+                            class="course-shell-bookmark-btn"
+                            id="course-shell-bookmark-toggle"
+                            aria-pressed="false"
+                            aria-label="Save current slide"
+                        >
+                            <i class="far fa-bookmark"></i>
+                            <span>Save Slide</span>
+                        </button>
+                    <?php endif; ?>
+                    <button type="button" class="course-shell-focus-btn" id="course-shell-focus-toggle" aria-pressed="false">
+                        <i class="fas fa-expand"></i>
+                        <span>Focus</span>
+                    </button>
+                </div>
+            </header>
+
+            <p class="course-shell-sr-only" id="course-shell-announcer" aria-live="polite" aria-atomic="true"></p>
+
+            <main class="course-shell-stage" id="course-shell-stage">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
 
     <!-- Slide 1: Title Slide -->
     <div class="slide active" id="slide1">
@@ -1294,18 +1450,18 @@ $courseYear = '2026';
                         <h3 class="font-bold text-xl mb-3 text-green-800"><i
                                 class="fas fa-clock mr-2"></i>Administration Protocol</h3>
                         <ul class="space-y-2">
-                            <li><strong>Rate:</strong> Start slowly (50 mL over 15 minutes)</li>
-                            <li><strong>Monitoring:</strong> Vital signs every 15 minutes</li>
+                            <li><strong>Start-of-transfusion safety:</strong> Begin with close bedside observation during the first 15 minutes</li>
+                            <li><strong>Monitoring:</strong> Record baseline status, reassess at 15 minutes, and monitor whenever symptoms or policy require</li>
                             <li><strong>Duration:</strong> Complete within 4 hours</li>
-                            <li><strong>Filters:</strong> Standard blood filter (170-260 μm)</li>
+                            <li><strong>Compatibility basics:</strong> Use a standard blood filter and only approved compatible fluids through the line</li>
                         </ul>
                     </div>
                 </div>
                 <div class="highlight-box mt-6">
                     <h3>Key Evidence: Administration Safety</h3>
-                    <p>Two-person verification reduces wrong blood errors by >99%. Slow initial infusion allows early
-                        detection of acute reactions. Standard blood administration sets prevent microaggregate infusion
-                        (CDC Guidelines 2022).</p>
+                    <p>Positive patient identification, bedside verification, and electronic/barcode safeguards are
+                        core defenses against wrong-component events. Any suspected transfusion reaction should trigger
+                        immediate bedside reassessment, stoppage of the transfusion, and blood bank notification.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1356,9 +1512,9 @@ $courseYear = '2026';
                 </div>
                 <div class="highlight-box mt-6">
                     <h3>Key Evidence: Reaction Prevention</h3>
-                    <p>Leukoreduction reduces febrile reactions by 50-70%. Male-only plasma reduces TRALI incidence.
-                        Premedication with acetaminophen reduces febrile reactions without masking serious complications
-                        (AABB Guidelines 2020).</p>
+                    <p>Universal leukoreduction lowers febrile nonhemolytic reactions, and modern plasma risk-mitigation
+                        strategies have reduced TRALI risk. Premedication never replaces prompt reaction recognition,
+                        transfusion stoppage, and formal evaluation.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1455,10 +1611,10 @@ $courseYear = '2026';
                     </div>
                 </div>
                 <div class="highlight-box mt-6">
-                    <h3>Key Evidence: PREVENTT Trial (NEJM 2023)</h3>
-                    <p>Liberal versus restrictive transfusion thresholds in hip fracture surgery showed no difference in
-                        mobility or mortality. This supports restrictive strategies and PBM approaches across surgical
-                        populations.</p>
+                    <h3>Key Evidence: Patient Blood Management</h3>
+                    <p>Patient blood management combines anemia treatment, minimization of blood loss, and evidence-based
+                        transfusion thresholds. AABB and WHO PBM frameworks support this approach because it reduces
+                        unnecessary transfusion while preserving safety.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1550,16 +1706,18 @@ $courseYear = '2026';
                     <div class="bg-yellow-50 p-4 rounded-lg">
                         <h3 class="font-bold text-yellow-800 mb-2"><i class="fas fa-user-plus mr-2"></i>Geriatric
                             Patients</h3>
-                        <p><strong>Higher thresholds:</strong> Consider 8-9 g/dL<br><strong>Comorbidities:</strong>
-                            Cardiac considerations<br><strong>Storage:</strong> Prefer fresh
-                            components<br><strong>Evidence:</strong> FOCUS Trial supports restrictive strategy</p>
+                        <p><strong>Thresholds:</strong> Use symptoms, ischemia risk, and comorbidity rather than age
+                            alone<br><strong>Cardiovascular disease:</strong> Many teams consider a threshold near
+                            8 g/dL in selected patients<br><strong>Storage:</strong> Standard-issue RBCs are appropriate
+                            for most patients<br><strong>Evidence:</strong> Restrictive strategies remain reasonable in
+                            older adults</p>
                     </div>
                 </div>
                 <div class="highlight-box mt-6">
                     <h3>Key Evidence: Age-Specific Thresholds</h3>
-                    <p>Pediatric patients tolerate lower hemoglobin levels than adults. Elderly patients may benefit
-                        from higher transfusion thresholds due to cardiac comorbidities. Individualized decision-making
-                        based on clinical context is essential (AABB Pediatric Guidelines 2021).</p>
+                    <p>Special populations still need individualized transfusion decisions, but age alone should not
+                        override restrictive practice. Clinical context, active bleeding, organ ischemia, and response
+                        to treatment matter more than a single isolated laboratory value.</p>
                 </div>
                 <div class="nav-buttons">
                     <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
@@ -1883,7 +2041,7 @@ $courseYear = '2026';
                     <div id="quizExplanation4" class="quiz-explanation mt-6" style="display: none;">
                         <h4>Correct! Four-factor prothrombin complex concentrate</h4>
                         <p>Correct. For warfarin-associated major bleeding, rapid reversal is achieved with four-factor
-                            prothrombin complex concentrate, usually alongside vitamin K. Plasma is slower and more
+                            prothrombin complex concentrate, usually alongside intravenous vitamin K. Plasma is slower and more
                             volume-intensive.</p>
                     </div>
                     <div class="flex justify-between mt-8">
@@ -1949,17 +2107,19 @@ $courseYear = '2026';
                     <h2 class="section-title">Key Guidelines and Studies</h2>
                     <div class="grid grid-cols-2 gap-6 mb-8">
                         <div class="bg-blue-50 p-4 rounded-lg">
-                            <h4 class="font-bold text-blue-800">Transfusion Guidance Snapshot</h4>
+                            <h4 class="font-bold text-blue-800">Current Thresholds & Component Use</h4>
                             <ul class="space-y-1 text-sm">
-                                <li>• Carson JL, et al. Red Blood Cell Transfusion: A Clinical Practice Guideline</li>
-                                <li>• Clinical Practice Guidelines for Platelet Transfusion</li>
+                                <li>• AABB International Guidelines for Red Blood Cell Transfusion (2023)</li>
+                                <li>• AABB/ICTMG Platelet Transfusion Guidelines (2025)</li>
+                                <li>• AABB Standards for Blood Banks and Transfusion Services</li>
                             </ul>
                         </div>
                         <div class="bg-green-50 p-4 rounded-lg">
-                            <h4 class="font-bold text-green-800">American College of Surgeons</h4>
+                            <h4 class="font-bold text-green-800">Hemorrhage, Reversal & PBM</h4>
                             <ul class="space-y-1 text-sm">
-                                <li>• Advanced Trauma Life Support (ATLS) Manual</li>
-                                <li>• Massive Transfusion Protocol Guidelines</li>
+                                <li>• ACS TQIP Best Practices: Massive Transfusion in Trauma</li>
+                                <li>• Warfarin major bleeding: 4-factor PCC plus IV vitamin K when available</li>
+                                <li>• AABB / WHO Patient Blood Management resources</li>
                             </ul>
                         </div>
                     </div>
@@ -1971,7 +2131,7 @@ $courseYear = '2026';
                             <p class="text-lg text-green-700">You have successfully completed the Blood Component
                                 Therapy course.</p>
                         </div>
-                        <button class="btn" data-on-click="handleCourseCompletion()">Complete Course</button>
+                        <button class="btn js-complete-btn" data-on-click="handleCourseCompletion()">Complete Course</button>
                     </div>
                     <div class="text-center mt-8 text-sm text-gray-500">
                         <p>This course is based on current evidence-based guidance and best practices in emergency and transfusion medicine (AABB, WHO, ISTH, and trauma transfusion protocols).</p>
@@ -1990,7 +2150,7 @@ $courseYear = '2026';
                             </tr>
                             <tr>
                                 <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>Hypofibrinogen or warfarin-related bleeding</strong></td>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Replace fibrinogen or reverse anticoagulation specifically</td>
+                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Replace fibrinogen or use targeted anticoagulant reversal rather than defaulting to plasma alone</td>
                             </tr>
                         </tbody>
                     </table>
@@ -2021,15 +2181,107 @@ $courseYear = '2026';
             </div>
         </div>
 
-        <script nonce="<?php echo $cspNonce; ?>">let currentSlide = 1;
-            const totalSlides = 24;
+            </main>
+        </div>
+    </div>
+
+        <script nonce="<?php echo $cspNonce; ?>">
+            let currentSlide = 1;
+            const totalSlides = <?php echo (int) $totalSlides; ?>;
+            const bloodComponentsSlideRegistry = [
+                { number: 1, id: 'intro', kind: 'intro', label: 'Start Here' },
+                { number: 2, id: 'evidence-foundation', kind: 'content', label: 'Evidence Foundation' },
+                { number: 3, id: 'cellular-foundations', kind: 'content', label: 'Cellular Foundations' },
+                { number: 4, id: 'plasma-proteins', kind: 'content', label: 'Plasma Proteins' },
+                { number: 5, id: 'storage-preservation', kind: 'content', label: 'Storage & Preservation' },
+                { number: 6, id: 'rbc-thresholds', kind: 'content', label: 'RBC Thresholds' },
+                { number: 7, id: 'platelet-thresholds', kind: 'content', label: 'Platelet Thresholds' },
+                { number: 8, id: 'plasma-thresholds', kind: 'content', label: 'Plasma & Cryo Thresholds' },
+                { number: 9, id: 'pretransfusion-testing', kind: 'content', label: 'Pre-transfusion Testing' },
+                { number: 10, id: 'administration', kind: 'content', label: 'Administration' },
+                { number: 11, id: 'complications', kind: 'content', label: 'Complications & Reactions' },
+                { number: 12, id: 'massive-transfusion', kind: 'content', label: 'Massive Transfusion' },
+                { number: 13, id: 'patient-blood-management', kind: 'content', label: 'Patient Blood Management' },
+                { number: 14, id: 'quality-safety', kind: 'content', label: 'Quality & Safety' },
+                { number: 15, id: 'special-populations', kind: 'content', label: 'Special Populations' },
+                { number: 16, id: 'documentation-monitoring', kind: 'content', label: 'Documentation & Monitoring' },
+                { number: 17, id: 'clinical-cases', kind: 'content', label: 'Clinical Cases' },
+                { number: 18, id: 'summary', kind: 'content', label: 'Course Summary' },
+                { number: 19, id: 'quiz-1', kind: 'quiz', label: 'Quiz 1' },
+                { number: 20, id: 'quiz-2', kind: 'quiz', label: 'Quiz 2' },
+                { number: 21, id: 'quiz-3', kind: 'quiz', label: 'Quiz 3' },
+                { number: 22, id: 'quiz-4', kind: 'quiz', label: 'Quiz 4' },
+                { number: 23, id: 'quiz-5', kind: 'quiz', label: 'Quiz 5' },
+                { number: 24, id: 'completion', kind: 'completion', label: 'Finish' }
+            ];
+
+            function buildBloodComponentsShellChrome() {
+                const navContainer = document.getElementById('course-shell-drawer-nav');
+                if (!navContainer) {
+                    return;
+                }
+
+                const kindLabels = {
+                    intro: 'Start',
+                    content: 'Module',
+                    quiz: 'Quiz',
+                    completion: 'Finish'
+                };
+
+                bloodComponentsSlideRegistry.forEach((entry) => {
+                    const slide = document.getElementById(`slide${entry.number}`);
+                    if (slide) {
+                        slide.setAttribute('data-slide-id', entry.id);
+                        slide.setAttribute('data-slide-kind', entry.kind);
+                        slide.setAttribute('data-nav-label', entry.label);
+                        slide.setAttribute('data-slide-index', String(entry.number));
+                        slide.setAttribute('aria-hidden', slide.classList.contains('active') ? 'false' : 'true');
+                    }
+
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'course-shell-drawer__item';
+                    button.setAttribute('data-slide-target', String(entry.number));
+                    button.setAttribute('data-shell-nav-item', entry.id);
+                    button.innerHTML = `
+                        <span class="course-shell-drawer__item-index">${String(entry.number).padStart(2, '0')}</span>
+                        <span class="course-shell-drawer__item-copy">
+                            <span class="course-shell-drawer__item-kind">${kindLabels[entry.kind] || 'Module'}</span>
+                            <span class="course-shell-drawer__item-label">${entry.label}</span>
+                        </span>
+                    `;
+                    navContainer.appendChild(button);
+                });
+
+                document.querySelectorAll('.quiz-option').forEach((option) => {
+                    if (!(option instanceof HTMLElement)) {
+                        return;
+                    }
+
+                    option.setAttribute('role', 'button');
+                    option.setAttribute('tabindex', '0');
+                    if (option.dataset.bloodQuizKeybound === '1') {
+                        return;
+                    }
+
+                    option.dataset.bloodQuizKeybound = '1';
+                    option.addEventListener('keydown', (event) => {
+                        if (event.key !== 'Enter' && event.key !== ' ') {
+                            return;
+                        }
+
+                        event.preventDefault();
+                        option.click();
+                    });
+                });
+            }
+
+            buildBloodComponentsShellChrome();
 
             function selectQuizAnswer(element, selectedIndex, questionNumber) {
                 // Correct answers for questions 1-5 (0-indexed: B, B, B, D, C)
                 const correctAnswers = [1, 1, 1, 3, 2];
                 const correctIndex = correctAnswers[questionNumber - 1];
-
-                console.log('MCQ clicked:', { selectedIndex, correctIndex, questionNumber });
 
                 const options = element.parentElement.querySelectorAll('.quiz-option');
                 const explanationDiv = document.getElementById(`quizExplanation${questionNumber}`);
@@ -2040,6 +2292,7 @@ $courseYear = '2026';
                 element.classList.add('selected');
                 options.forEach(opt => {
                     opt.classList.add('disabled');
+                    opt.setAttribute('aria-disabled', 'true');
                     opt.onclick = null;
                 });
 
@@ -2083,6 +2336,11 @@ $courseYear = '2026';
             }
 
             function showSlide(slideNumber) {
+                if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_SHOW_SLIDE === 'function') {
+                    window.__EDU_SHELL_SHOW_SLIDE(slideNumber);
+                    return;
+                }
+
                 // First hide all slides completely
                 document.querySelectorAll('.slide').forEach(slide => {
                     slide.classList.remove('active');
@@ -2101,6 +2359,10 @@ $courseYear = '2026';
             }
 
             function nextSlide() {
+                if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_NEXT_SLIDE === 'function') {
+                    window.__EDU_SHELL_NEXT_SLIDE();
+                    return;
+                }
                 try {
                     if (currentSlide < totalSlides) {
                         showSlide(currentSlide + 1);
@@ -2112,6 +2374,10 @@ $courseYear = '2026';
             }
 
             function prevSlide() {
+                if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_PREV_SLIDE === 'function') {
+                    window.__EDU_SHELL_PREV_SLIDE();
+                    return;
+                }
                 if (currentSlide > 1) showSlide(currentSlide - 1);
             }
 
@@ -2174,6 +2440,9 @@ $courseYear = '2026';
                         icon.classList.add('fa-sun');
                     }
                 }
+                if (window.EDU_SHELL_COURSE) {
+                    return;
+                }
                 // Hide all slides first
                 document.querySelectorAll('.slide').forEach(slide => {
                     slide.style.display = 'none';
@@ -2204,6 +2473,10 @@ $courseYear = '2026';
             });
 
             document.addEventListener('keydown', function (e) {
+                if (window.EDU_SHELL_COURSE) {
+                    return;
+                }
+
                 // Don't interfere with input fields or textareas
                 if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) {
                     return;

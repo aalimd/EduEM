@@ -1,6 +1,7 @@
 <?php
 // Protect this course content
-require_once '../../includes/course_auth.php';
+require_once __DIR__ . '/../../includes/course_auth.php';
+require_once __DIR__ . '/../../includes/legacy_course_shell.php';
 
 // Set the content type to HTML
 header('Content-Type: text/html; charset=utf-8');
@@ -24,6 +25,11 @@ $courseSubtitle = 'Advanced Trauma Life Support & Critical Care';
 $courseId = (int) ($course_id ?? 0);
 $authorName = 'AAliMD';
 $courseYear = '2026';
+$totalSlides = 28;
+$estimatedMinutes = 24;
+$backToCoursesUrl = rtrim(getBasePath(), '/') . '/student/courses.php';
+$backLinkLabel = 'Back to Courses';
+$bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'TraumaResus');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -33,12 +39,27 @@ $courseYear = '2026';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token"
         content="<?php echo isset($_SESSION['csrf_token']) ? htmlspecialchars($_SESSION['csrf_token']) : ''; ?>">
+    <meta name="course-id" content="<?php echo (int) $courseId; ?>">
+    <meta name="course-author" content="<?php echo htmlspecialchars($authorName, ENT_QUOTES); ?>">
+    <meta name="course-year" content="<?php echo htmlspecialchars($courseYear, ENT_QUOTES); ?>">
+    <meta name="course-estimated-minutes" content="<?php echo (int) $estimatedMinutes; ?>">
+    <meta name="course-total-slides" content="<?php echo (int) $totalSlides; ?>">
+
     <title><?php echo htmlspecialchars($courseTitle); ?></title>
     <!-- Font Awesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../../css/tailwind.min.css">
+    <link rel="stylesheet" href="../../assets/css/course-variables.css">
+    <link rel="stylesheet" href="../../assets/css/course-shell-ui.css?v=5">
+    <script nonce="<?php echo $cspNonce; ?>">
+        window.DISABLE_FLOATING_BUTTONS = true;
+        window.COURSE_ID = <?php echo (int) $courseId; ?>;
+        window.EDU_SHELL_COURSE = true;
+        window.EDU_SHELL_BOOKMARKS = <?php echo json_encode($bookmarkConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES); ?>;
+    </script>
     <script nonce="<?php echo $cspNonce; ?>" src="../../assets/script.js?v=2.4"></script>
+    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/js/course_shell.js?v=5"></script>
     <style>
         /* CSS Custom Properties for theming */
         
@@ -744,7 +765,7 @@ $courseYear = '2026';
     <script nonce="<?php echo $cspNonce; ?>" src="../../assets/course_event_runtime.js?v=2" defer></script>
 </head>
 
-<body data-on-contextmenu="return false;">
+<body data-on-contextmenu="return false;" data-course-shell="1">
     <script nonce="<?php echo $cspNonce; ?>">
         const CURRENT_COURSE_ID = <?php echo $courseId; ?>;
         // Instant theme application
@@ -755,11 +776,17 @@ $courseYear = '2026';
             }
         })();
     </script>
-    <div class="progress-bar">
-        <div class="progress-fill"></div>
-    </div>
+    <?php renderLegacyCourseShellStart(
+        $courseTitle,
+        $courseSubtitle,
+        $estimatedMinutes,
+        $totalSlides,
+        $backToCoursesUrl,
+        $bookmarkConfig,
+        $backLinkLabel
+    ); ?>
 
-    <!-- Slide 1: Title Slide -->
+<!-- Slide 1: Title Slide -->
     
     <!-- Theme Toggle -->
 
@@ -1789,19 +1816,19 @@ $courseYear = '2026';
             <div class="content">
                 <h2 class="section-title">What is the first priority in the primary survey of a trauma patient?</h2>
                 <div class="space-y-3 mt-6">
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 0)">
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 1)">
                         <span class="font-bold mr-3">A.</span>
                         <div>Breathing</div>
                     </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 0)">
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 1)">
                         <span class="font-bold mr-3">B.</span>
                         <div>Airway</div>
                     </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 0)">
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 1)">
                         <span class="font-bold mr-3">C.</span>
                         <div>Circulation</div>
                     </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 0)">
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 1)">
                         <span class="font-bold mr-3">D.</span>
                         <div>Disability</div>
                     </div>
@@ -1833,19 +1860,19 @@ $courseYear = '2026';
                 <h2 class="section-title">What is the most appropriate initial management for a patient with suspected
                     tension pneumothorax?</h2>
                 <div class="space-y-3 mt-6">
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 1)">
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 2)">
                         <span class="font-bold mr-3">A.</span>
                         <div>Wait for chest X-ray confirmation</div>
                     </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 1)">
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 2)">
                         <span class="font-bold mr-3">B.</span>
                         <div>Immediate needle decompression</div>
                     </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 1)">
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 2)">
                         <span class="font-bold mr-3">C.</span>
                         <div>Administer high-flow oxygen</div>
                     </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 1)">
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 2)">
                         <span class="font-bold mr-3">D.</span>
                         <div>Place patient in Trendelenburg position</div>
                     </div>
@@ -1879,19 +1906,19 @@ $courseYear = '2026';
                 <h2 class="section-title">In a patient with Class III hemorrhagic shock, what is the most appropriate
                     resuscitation strategy?</h2>
                 <div class="space-y-3 mt-6">
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 2)">
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 3)">
                         <span class="font-bold mr-3">A.</span>
                         <div>Crystalloid fluids only</div>
                     </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 2)">
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 3)">
                         <span class="font-bold mr-3">B.</span>
                         <div>Permissive hypotension with early blood products</div>
                     </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 2)">
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 3)">
                         <span class="font-bold mr-3">C.</span>
                         <div>Aggressive fluid resuscitation to normal BP</div>
                     </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 2)">
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 3)">
                         <span class="font-bold mr-3">D.</span>
                         <div>Wait for surgical control before resuscitation</div>
                     </div>
@@ -1923,19 +1950,19 @@ $courseYear = '2026';
             <div class="content">
                 <h2 class="section-title">A trauma patient with GCS of 6 requires which immediate intervention?</h2>
                 <div class="space-y-3 mt-6">
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 3)">
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 4)">
                         <span class="font-bold mr-3">A.</span>
                         <div>CT head</div>
                     </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 3)">
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 4)">
                         <span class="font-bold mr-3">B.</span>
                         <div>Immediate intubation for airway protection</div>
                     </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 3)">
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 4)">
                         <span class="font-bold mr-3">C.</span>
                         <div>Neurological consultation</div>
                     </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 3)">
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 4)">
                         <span class="font-bold mr-3">D.</span>
                         <div>Mannitol administration</div>
                     </div>
@@ -1967,19 +1994,19 @@ $courseYear = '2026';
                 <h2 class="section-title">What is the target systolic blood pressure during permissive hypotension in
                     trauma resuscitation?</h2>
                 <div class="space-y-3 mt-6">
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 4)">
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 5)">
                         <span class="font-bold mr-3">A.</span>
                         <div>100-120 mmHg</div>
                     </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 4)">
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 5)">
                         <span class="font-bold mr-3">B.</span>
                         <div>80-90 mmHg</div>
                     </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 4)">
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 5)">
                         <span class="font-bold mr-3">C.</span>
                         <div>120-140 mmHg</div>
                     </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 4)">
+                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 5)">
                         <span class="font-bold mr-3">D.</span>
                         <div>60-70 mmHg</div>
                     </div>
@@ -2070,12 +2097,10 @@ $courseYear = '2026';
             </div>
         </div>
     </div>
+    <?php renderLegacyCourseShellEnd(); ?>
 
-    <script nonce="<?php echo $cspNonce; ?>">
-        let currentSlide = 1;
+    <script nonce="<?php echo $cspNonce; ?>">let currentSlide = 1;
         const totalSlides = 28;
-        let currentQuestion = 0;
-
         function updateProgress() {
             const progressFill = document.querySelector('.progress-fill');
             const percentage = ((currentSlide - 1) / (totalSlides - 1)) * 100;
@@ -2083,6 +2108,10 @@ $courseYear = '2026';
         }
 
         function showSlide(slideNumber) {
+            if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_SHOW_SLIDE === 'function') {
+                window.__EDU_SHELL_SHOW_SLIDE(slideNumber);
+                return;
+            }
             document.querySelectorAll('.slide').forEach(slide => slide.classList.remove('active'));
             const newSlide = document.getElementById(`slide${slideNumber}`);
             if (newSlide) {
@@ -2094,6 +2123,10 @@ $courseYear = '2026';
         }
 
         function nextSlide() {
+            if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_NEXT_SLIDE === 'function') {
+                window.__EDU_SHELL_NEXT_SLIDE();
+                return;
+            }
             try {
                 if (currentSlide < totalSlides) {
                     showSlide(currentSlide + 1);
@@ -2105,6 +2138,10 @@ $courseYear = '2026';
         }
 
         function prevSlide() {
+            if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_PREV_SLIDE === 'function') {
+                window.__EDU_SHELL_PREV_SLIDE();
+                return;
+            }
             if (currentSlide > 1) showSlide(currentSlide - 1);
         }
 
@@ -2112,12 +2149,14 @@ $courseYear = '2026';
             showSlide(23);
         }
 
-        function selectQuizAnswer(element, index, correctIndex) {
-            const isCorrect = index === correctIndex;
-            const slideId = `slide${23 + correctIndex}`;
+        function selectQuizAnswer(element, selectedIndex, questionNumber) {
+            const correctAnswers = [1, 1, 1, 1, 1];
+            const correctIndex = correctAnswers[questionNumber - 1];
+            const isCorrect = selectedIndex === correctIndex;
+            const slideId = `slide${22 + questionNumber}`;
             const options = document.querySelectorAll(`#${slideId} .quiz-option`);
-            const explanationId = `quizExplanation${correctIndex + 1}`;
-            const nextBtnId = `nextBtn${correctIndex + 1}`;
+            const explanationId = `quizExplanation${questionNumber}`;
+            const nextBtnId = `nextBtn${questionNumber}`;
 
             // Disable all options
             options.forEach(opt => {
@@ -2197,6 +2236,9 @@ $courseYear = '2026';
         });
 
         document.addEventListener('keydown', function (e) {
+            if (window.EDU_SHELL_COURSE) {
+                return;
+            }
             if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) {
                 return;
             }

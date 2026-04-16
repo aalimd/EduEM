@@ -1,0 +1,31 @@
+/**
+ * Course Theme: Shock
+ * Palette: emergency crimson, slate, and amber
+ */
+
+:root {
+    --primary: #b91c1c;
+    --primary-dark: #7f1d1d;
+    --primary-light: #ef4444;
+    --primary-glow: rgba(185, 28, 28, 0.38);
+
+    --secondary: #0f766e;
+    --secondary-dark: #134e4a;
+    --secondary-light: #2dd4bf;
+
+    --accent: #d97706;
+    --accent-dark: #92400e;
+    --accent-light: #fbbf24;
+
+    --gradient-primary: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 52%, #d97706 100%);
+    --gradient-secondary: linear-gradient(135deg, #111827 0%, #1f2937 55%, #0f766e 100%);
+    --gradient-card: linear-gradient(135deg, rgba(255, 255, 255, 0.97) 0%, rgba(254, 242, 242, 0.97) 46%, rgba(255, 251, 235, 0.97) 100%);
+
+    --bg-page: linear-gradient(135deg, #fff7ed 0%, #fef2f2 50%, #eff6ff 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-page: linear-gradient(135deg, #111827 0%, #1f2937 48%, #3f1d1d 100%);
+    }
+}

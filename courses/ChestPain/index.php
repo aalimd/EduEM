@@ -1,2338 +1,923 @@
 <?php
-// Protect this course content
-require_once '../../includes/course_auth.php';
-
-// Set the content type to HTML
-header('Content-Type: text/html; charset=utf-8');
-
-// Add security headers
-header('X-Frame-Options: DENY');
-header('X-Content-Type-Options: nosniff');
-header('X-XSS-Protection: 1; mode=block');
-header('Referrer-Policy: no-referrer');
-
-$cspNonce = base64_encode(random_bytes(16));
-$cspHeader = "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; script-src 'self' 'nonce-{$cspNonce}'; object-src 'none'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self'";
-header('Content-Security-Policy: ' . $cspHeader);
-
-
-// =====================================================
-// COURSE CONFIGURATION - CUSTOMIZE THESE
-// =====================================================
-$courseTitle = 'Essential Chest Pain Evaluation';
-$courseSubtitle = 'Clinical Assessment & Management';
-$courseId = (int) ($course_id ?? 0);
-$authorName = 'AAliMD';
-$courseYear = '2026';
-?>
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token"
-        content="<?php echo isset($_SESSION['csrf_token']) ? htmlspecialchars($_SESSION['csrf_token']) : ''; ?>">
-    <title><?php echo htmlspecialchars($courseTitle); ?></title>
-    <!-- Font Awesome for icons -->
-    <!-- Font Awesome 6.5.1 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Using local production-ready Tailwind CSS -->
-    <link rel="stylesheet" href="../../css/tailwind.min.css">
-    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/script.js?v=2.4"></script>
-    <style>
-        /* CSS Custom Properties for theming */
-        :root {
-            --primary: #e11d48;
-            /* Bright Rose/Pink for Chest Pain theme */
-            --secondary: #f43f5e;
-            --success: #22c55e;
-            --warning: #f59e0b;
-            --info: #06b6d4;
-            --light: #fefefe;
-            --dark: #0f172a;
-            --accent: #a855f7;
-            --course-id:
-                <?php echo (int) ($course_id ?? 0); ?>
-            ;
-        }
-
-        /* Dark Mode Colors */
-        .dark-mode {
-            --light: #1e293b;
-            --dark: #f8fafc;
-        }
-
-        .dark-mode .container {
-            background-color: #1e293b;
-            color: #f8fafc;
-        }
-
-        .dark-mode .slide {
-            background-color: #0f172a;
-        }
-
-        .dark-mode .header {
-            background: linear-gradient(135deg, #0f172a, #881337);
-        }
-
-        .dark-mode h1,
-        .dark-mode h2,
-        .dark-mode h3,
-        .dark-mode h4,
-        .dark-mode h5,
-        .dark-mode p {
-            color: #f8fafc !important;
-        }
-
-        .dark-mode .icon-card,
-        .dark-mode .quiz-option {
-            background-color: #334155;
-            border-color: #475569;
-            color: #f8fafc;
-        }
-
-        .dark-mode .text-gray-600,
-        .dark-mode .text-gray-700,
-        .dark-mode .text-gray-800,
-        .dark-mode .text-gray-500 {
-            color: #cbd5e1 !important;
-        }
-
-        .dark-mode .bg-blue-50,
-        .dark-mode .bg-green-50,
-        .dark-mode .bg-yellow-50,
-        .dark-mode .bg-red-50,
-        .dark-mode .bg-orange-50,
-        .dark-mode .bg-purple-50,
-        .dark-mode .bg-pink-50,
-        .dark-mode .bg-teal-50,
-        .dark-mode .bg-gray-50,
-        .dark-mode .bg-indigo-50,
-        .dark-mode .bg-gray-100,
-        .dark-mode .highlight-box,
-        .dark-mode .quiz-explanation,
-        .dark-mode .bg-green-100,
-        .dark-mode .bg-red-100 {
-            background-color: #334155 !important;
-            border-color: #475569 !important;
-            color: #f8fafc !important;
-        }
-
-        /* Specific Fix for white backgrounds */
-        .dark-mode .bg-white {
-            background-color: #1e293b !important;
-            color: #f8fafc !important;
-            border: 1px solid #475569;
-        }
-
-        /* Quiz Option States in Dark Mode */
-        .dark-mode .quiz-option:hover {
-            background-color: #475569 !important;
-        }
-
-        .dark-mode .quiz-option.selected {
-            background-color: #3b82f6 !important;
-            border-color: #60a5fa !important;
-            color: #ffffff !important;
-        }
-
-        .dark-mode .quiz-option.correct {
-            background-color: #166534 !important;
-            border-color: #22c55e !important;
-            color: #ffffff !important;
-        }
-
-        .dark-mode .quiz-option.incorrect {
-            background-color: #991b1b !important;
-            border-color: #ef4444 !important;
-            color: #ffffff !important;
-        }
-
-        /* Ensure text visibility inside options */
-        .dark-mode .quiz-option span {
-            color: inherit !important;
-        }
-
-        .dark-mode .text-blue-800,
-        .dark-mode .text-green-800,
-        .dark-mode .text-yellow-800,
-        .dark-mode .text-red-800,
-        .dark-mode .text-orange-800,
-        .dark-mode .text-purple-800,
-        .dark-mode .text-pink-800,
-        .dark-mode .text-teal-800,
-        .dark-mode .text-gray-800,
-        .dark-mode .text-blue-700,
-        .dark-mode .text-green-700,
-        .dark-mode .text-yellow-700,
-        .dark-mode .text-red-700,
-        .dark-mode .text-orange-700,
-        .dark-mode .text-purple-700,
-        .dark-mode .text-pink-700,
-        .dark-mode .text-teal-700,
-        .dark-mode .text-gray-700,
-        .dark-mode .text-green-600,
-        .dark-mode .text-red-600,
-        .dark-mode .text-indigo-700,
-        .dark-mode .text-indigo-500,
-        .dark-mode .text-blue-600,
-        .dark-mode .text-green-600,
-        .dark-mode .text-red-500,
-        .dark-mode .text-blue-500,
-        .dark-mode .text-green-500,
-        .dark-mode .text-purple-500 {
-            color: #e2e8f0 !important;
-        }
-
-        /* Table Fixes */
-        .dark-mode table,
-        .dark-mode th,
-        .dark-mode td {
-            border-color: #475569 !important;
-            color: #f8fafc !important;
-            background-color: #1e293b !important;
-        }
-
-        .dark-mode tr.hover\:bg-gray-50:hover {
-            background-color: #334155 !important;
-        }
-
-        /* Toggle Button */
-        .theme-toggle-btn {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            bottom: auto;
-            left: auto;
-            width: 45px;
-            height: 45px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.9);
-            border: 1px solid var(--gray-200);
-            cursor: pointer;
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            transition: all 0.3s ease;
-            color: var(--gray-700);
-        }
-
-        .theme-toggle-btn:hover {
-            transform: scale(1.1);
-        }
-
-        /* Base styles */
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--light);
-            color: var(--dark);
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-            transition: background-color 0.3s ease, color 0.3s ease;
-        }
-
-        /* Slide container styles */
-        .slide {
-            min-height: 100vh;
-            width: 100%;
-            display: none;
-            /* Hidden by default */
-            align-items: center;
-            justify-content: center;
-            padding: 2rem 1rem;
-            transition: opacity 0.5s ease-in-out;
-        }
-
-        .slide.active {
-            display: flex;
-            /* Active slide is shown */
-            animation: fadeIn 0.6s ease-in-out;
-        }
-
-        /* Main content container */
-        .container {
-            max-width: 1200px;
-            width: 100%;
-            background: white;
-            border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-            overflow: hidden;
-        }
-
-        /* Header styles */
-        .header {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            color: white;
-            padding: 2.5rem;
-            text-align: center;
-            position: relative;
-        }
-
-        .header h1 {
-            font-size: clamp(2rem, 5vw, 2.8rem);
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-        }
-
-        .header p {
-            font-size: clamp(1rem, 3vw, 1.3rem);
-            opacity: 0.9;
-        }
-
-        /* Content area styles */
-        .content {
-            padding: clamp(1.5rem, 5vw, 3rem);
-        }
-
-        .section-title {
-            color: var(--primary);
-            font-size: clamp(1.5rem, 4vw, 2rem);
-            margin-bottom: 1.5rem;
-            border-left: 5px solid var(--primary);
-            padding-left: 1rem;
-            font-weight: 600;
-        }
-
-        /* Interactive icon cards */
-        .icon-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1.5rem;
-            margin: 2rem 0;
-        }
-
-        .icon-card {
-            background: var(--light);
-            border-radius: 12px;
-            padding: 1.5rem;
-            text-align: center;
-            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-            cursor: pointer;
-            border: 2px solid transparent;
-        }
-
-        .icon-card:hover {
-            box-shadow: 0 12px 24px rgba(190, 18, 60, 0.15);
-            border-color: var(--primary);
-        }
-
-        .icon-card i {
-            font-size: 3rem;
-            margin-bottom: 1rem;
-            transition: color 0.3s ease;
-        }
-
-        .icon-card:hover i {
-            color: var(--accent);
-        }
-
-        /* General button styles */
-        .btn {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 0.85rem 1.75rem;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 1rem;
-            font-weight: 500;
-            transition: background 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .btn:hover {
-            background: #9f1239;
-            box-shadow: 0 4px 15px rgba(190, 18, 60, 0.3);
-        }
-
-        .btn-secondary {
-            background: #64748b;
-        }
-
-        .btn-secondary:hover {
-            background: #475569;
-            box-shadow: 0 4px 15px rgba(100, 116, 139, 0.3);
-        }
-
-        /* Progress bar */
-        .progress-bar {
-            height: 5px;
-            background: #e5e7eb;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            z-index: 1000;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: var(--primary);
-            width: 0%;
-            transition: width 0.4s ease-in-out;
-            border-radius: 0 2px 2px 0;
-        }
-
-        .forum-btn {
-            position: fixed;
-            bottom: 80px;
-            right: 20px;
-            background: var(--primary);
-            color: white;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            text-decoration: none;
-            z-index: 1002;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            transition: all 0.3s ease;
-        }
-
-        .forum-btn:hover {
-            background: var(--secondary);
-            transform: scale(1.1);
-            box-shadow: 0 4px 12px rgba(var(--primary-rgb, 225, 29, 72), 0.4);
-        }
-
-        .copyright-btn {
-            position: fixed;
-            bottom: 140px;
-            right: 20px;
-            background: var(--primary);
-            color: white;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            text-decoration: none;
-            z-index: 1002;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            transition: all 0.3s ease;
-        }
-
-        .copyright-btn:hover {
-            background: var(--secondary);
-            transform: scale(1.1);
-            box-shadow: 0 4px 12px rgba(var(--primary-rgb, 225, 29, 72), 0.4);
-        }
-
-        /* Highlight box for key info */
-        .highlight-box {
-            background: #fef2f2;
-            border-left: 5px solid var(--primary);
-            padding: 1.5rem;
-            margin: 1.5rem 0;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-        }
-
-        /* Quiz styles */
-        .quiz-option {
-            background: var(--light);
-            padding: 1rem;
-            margin: 0.75rem 0;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            border: 2px solid #e2e8f0;
-            /* Default border */
-            display: flex;
-            align-items: center;
-        }
-
-        .quiz-option:hover {
-            border-color: var(--primary);
-        }
-
-        .quiz-option.selected.correct {
-            background-color: #dcfce7;
-            /* Green-100 */
-            border-color: var(--success);
-            color: #15803d;
-            /* Green-700 */
-            font-weight: 600;
-        }
-
-        .quiz-option.selected.incorrect {
-            background-color: #fee2e2;
-            /* Red-100 */
-            border-color: #dc2626;
-            color: #b91c1c;
-            /* Red-700 */
-        }
-
-        .quiz-option.disabled {
-            cursor: not-allowed;
-            opacity: 0.7;
-        }
-
-        .quiz-explanation {
-            display: none;
-            margin-top: 1.5rem;
-            padding: 1.25rem;
-            background: #f0f9ff;
-            /* Blue-50 */
-            border-left: 5px solid var(--secondary);
-            border-radius: 8px;
-            animation: fadeIn 0.5s ease;
-        }
-
-        .quiz-explanation h4 {
-            font-weight: 700;
-            color: var(--secondary);
-            margin-bottom: 0.5rem;
-            font-size: 1.1rem;
-        }
-
-        /* Animations */
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-            }
-
-            to {
-                opacity: 1;
-            }
-        }
-
-        @keyframes pulse {
-
-            0%,
-            100% {
-                transform: scale(1);
-            }
-
-            50% {
-                transform: scale(1.05);
-            }
-        }
-
-        .pulse {
-            animation: pulse 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
-        }
-
-        /* Author Credit Box */
-        .author-box {
-            position: fixed;
-            bottom: 20px;
-            left: 20px;
-            top: auto;
-            right: auto;
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 12px;
-            padding: 0.75rem 1rem;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            z-index: 1001;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.875rem;
-            color: #374151;
-        }
-
-        .author-box a {
-            color: var(--primary);
-            text-decoration: none;
-            font-weight: 600;
-        }
-
-        .author-close-btn {
-            background: none;
-            border: none;
-            color: #6b7280;
-            cursor: pointer;
-            font-size: 1.25rem;
-            line-height: 1;
-            padding: 0;
-            width: 20px;
-            height: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .author-close-btn:hover {
-            color: #374151;
-        }
-
-        .home-btn {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background-color: var(--primary);
-            color: white;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-            transition: all 0.3s ease;
-            z-index: 1002;
-            text-decoration: none;
-        }
-
-        .home-btn:hover {
-            background: var(--secondary);
-            transform: scale(1.1);
-            box-shadow: 0 4px 12px rgba(var(--primary-rgb, 225, 29, 72), 0.4);
-        }
-
-        .complete-btn {
-            position: fixed;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: linear-gradient(135deg, #10b981, #059669);
-            color: white;
-            width: 160px;
-            height: 45px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            border-radius: 22px;
-            cursor: pointer;
-            z-index: 1002;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35), 0 3px 8px rgba(0, 0, 0, 0.15);
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            overflow: hidden;
-            padding: 0 18px;
-        }
-
-        .complete-btn::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-            transition: left 0.5s;
-        }
-
-        .complete-btn:hover::before {
-            left: 100%;
-        }
-
-        .complete-btn:hover {
-            background: linear-gradient(135deg, #059669, #047857);
-            box-shadow: 0 12px 35px rgba(16, 185, 129, 0.6), 0 6px 15px rgba(0, 0, 0, 0.3);
-            transform: translateX(-50%) translateY(-2px);
-        }
-
-        .complete-btn:active {
-            transform: translateX(-50%) translateY(0);
-            transition: all 0.1s ease;
-        }
-
-        .complete-btn:disabled {
-            background: linear-gradient(135deg, #6b7280, #4b5563);
-            cursor: not-allowed;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-            opacity: 0.7;
-            transform: translateX(-50%);
-        }
-
-        .complete-btn i {
-            font-size: 0.9rem;
-            transition: transform 0.3s ease;
-        }
-
-        .complete-btn:hover i {
-            transform: scale(1.2) rotate(5deg);
-        }
-
-        /* Responsive adjustments */
-        @media (max-width: 768px) {
-            .icon-container {
-                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            }
-
-            .flex.justify-between {
-                flex-direction: column;
-                gap: 1rem;
-            }
-
-            .btn,
-            .btn-secondary {
-                width: 100%;
-                justify-content: center;
-            }
-        }
-
-        /* Copy Protection */
-        body {
-            -webkit-user-select: none;
-            /* Safari */
-            -moz-user-select: none;
-            /* Firefox */
-            -ms-user-select: none;
-            /* IE10+/Edge */
-            user-select: none;
-            /* Standard */
-        }
-    
-        /* Dark Mode: Highlight Box Overrides */
-        .dark-mode .highlight-box {
-            background: rgba(30, 58, 138, 0.3);
-            color: var(--text-main);
-        }
-        
-        .dark-mode .highlight-box.success {
-            background: rgba(16, 185, 129, 0.2);
-        }
-        
-        .dark-mode .highlight-box.danger {
-            background: rgba(239, 68, 68, 0.2);
-        }
-        
-        .dark-mode .highlight-box.warning {
-            background: rgba(245, 158, 11, 0.2);
-        }
-        
-        /* Dark Mode: Text Color Overrides */
-        .dark-mode .text-gray-600,
-        .dark-mode .text-gray-700 {
-            color: var(--text-muted) !important;
-        }
-        
-        .dark-mode .text-gray-800,
-        .dark-mode .text-gray-900 {
-            color: var(--text-main) !important;
-        }
-        
-        .dark-mode .card h3,
-        .dark-mode .card h4,
-        .dark-mode .icon-card h3 {
-            color: var(--text-main);
-        }
-        
-        .dark-mode .quiz-option {
-            background: var(--card-bg);
-            border-color: var(--card-border);
-            color: var(--text-main);
-        }
-        
-        .dark-mode .quiz-option .option-letter {
-            background: rgba(96, 165, 250, 0.2);
-            color: var(--primary);
-        }
-        
-        .dark-mode .quiz-explanation {
-            background: rgba(30, 58, 138, 0.2);
-            color: var(--text-main);
-        }
-
-</style>
-
-    <link rel="stylesheet" href="../../css/style.css">
-    <link rel="stylesheet" href="../../css/course_style.css">
-
-    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/course_event_runtime.js?v=2" defer></script>
-</head>
-
-<body data-on-contextmenu="return false;">
-    <script nonce="<?php echo $cspNonce; ?>">
-        const CURRENT_COURSE_ID = <?php echo $courseId; ?>;
-
-        document.addEventListener('keydown', function (e) {
-            // Don't interfere with input fields or textareas
-            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) {
+$chestPainSlides = [
+    [
+        'nav_title' => 'Why Chest Pain Matters',
+        'title_html' => '<i class="fas fa-heart-pulse text-rose-200"></i> Why Chest Pain Matters',
+        'subtitle' => 'One complaint, many risk levels',
+        'heading_html' => '<i class="fas fa-triangle-exclamation"></i> The job is to find the dangerous minority fast',
+        'content_html' => 'Chest pain is one of the most common emergency department complaints, but only a minority of patients have an immediately life-threatening diagnosis. The core challenge is to identify that dangerous minority quickly while using structured tools to safely disposition lower-risk patients.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="icon-card">
+        <i class="fas fa-skull-crossbones"></i>
+        <h3>"Can't Miss" Diagnoses</h3>
+        <p>The first task is ruling out the killers before settling on benign explanations.</p>
+    </div>
+    <div class="icon-card">
+        <i class="fas fa-scale-balanced"></i>
+        <h3>Risk Stratification</h3>
+        <p>Most chest pain is not ACS, so structured disposition tools matter once immediate threats are addressed.</p>
+    </div>
+</div>
+HTML,
+        'pearl' => 'Approach chest pain as a triage problem first and a diagnostic elegance problem second.',
+    ],
+    [
+        'nav_title' => 'Big Six',
+        'title_html' => '<i class="fas fa-list-check text-red-200"></i> The Big Six Killers',
+        'subtitle' => 'Immediately life-threatening chest pain diagnoses',
+        'heading_html' => '<i class="fas fa-bolt"></i> Name the killers before you name the likely diagnosis',
+        'content_html' => 'A practical chest pain framework begins with the six diagnoses that can deteriorate fast: acute coronary syndrome, aortic dissection, pulmonary embolism, tension pneumothorax, cardiac tamponade, and esophageal rupture. These do not all present classically, so the first pass should stay broad.',
+        'extra_html' => <<<'HTML'
+<div class="cp-interactive-block mt-6" data-cp-killers-root>
+    <div class="cp-choice-grid">
+        <button type="button" class="cp-choice is-active" data-cp-killer="acs">
+            <span class="cp-choice-icon"><i class="fas fa-heart-crack"></i></span>
+            <span class="cp-choice-body">
+                <strong>ACS</strong>
+                <span>Pressure, diaphoresis, exertional pattern, or atypical ischemic equivalents.</span>
+            </span>
+        </button>
+        <button type="button" class="cp-choice" data-cp-killer="dissection">
+            <span class="cp-choice-icon"><i class="fas fa-arrows-up-down-left-right"></i></span>
+            <span class="cp-choice-body">
+                <strong>Dissection</strong>
+                <span>Abrupt tearing pain, pulse differential, or neuro clues.</span>
+            </span>
+        </button>
+        <button type="button" class="cp-choice" data-cp-killer="pe">
+            <span class="cp-choice-icon"><i class="fas fa-lungs"></i></span>
+            <span class="cp-choice-body">
+                <strong>PE</strong>
+                <span>Pleuritic pain, dyspnea, tachycardia, or syncope.</span>
+            </span>
+        </button>
+        <button type="button" class="cp-choice" data-cp-killer="tension">
+            <span class="cp-choice-icon"><i class="fas fa-wind"></i></span>
+            <span class="cp-choice-body">
+                <strong>Tension PTX</strong>
+                <span>Sudden respiratory failure with unilateral exam change.</span>
+            </span>
+        </button>
+        <button type="button" class="cp-choice" data-cp-killer="tamponade">
+            <span class="cp-choice-icon"><i class="fas fa-droplet-circle-exclamation"></i></span>
+            <span class="cp-choice-body">
+                <strong>Tamponade</strong>
+                <span>Hypotension, JVD, and a filling problem more than a pain problem.</span>
+            </span>
+        </button>
+        <button type="button" class="cp-choice" data-cp-killer="boerhaave">
+            <span class="cp-choice-icon"><i class="fas fa-burst"></i></span>
+            <span class="cp-choice-body">
+                <strong>Esophageal Rupture</strong>
+                <span>Vomiting then severe pain with mediastinal or neck clues.</span>
+            </span>
+        </button>
+    </div>
+    <div class="cp-detail-panel">
+        <div class="cp-detail is-visible" data-cp-killer-detail="acs">
+            <h3><i class="fas fa-heartbeat"></i> Acute coronary syndrome</h3>
+            <p>Pressure, radiation, diaphoresis, exertional pattern, or just unexplained dyspnea and nausea in older adults should push ECG within 10 minutes and early aspirin when not contraindicated.</p>
+        </div>
+        <div class="cp-detail" data-cp-killer-detail="dissection" hidden>
+            <h3><i class="fas fa-aortic-aneurysm"></i> Aortic dissection</h3>
+            <p>Abrupt tearing pain, pulse or blood-pressure asymmetry, neurologic findings, or mediastinal concern should slow reflex anticoagulation and trigger anti-impulse plus definitive imaging thinking.</p>
+        </div>
+        <div class="cp-detail" data-cp-killer-detail="pe" hidden>
+            <h3><i class="fas fa-lungs"></i> Pulmonary embolism</h3>
+            <p>Use pretest assessment first. Pleuritic pain plus dyspnea, tachycardia, hemoptysis, syncope, or recent thromboembolic risk can move the patient quickly into CTA or reperfusion planning.</p>
+        </div>
+        <div class="cp-detail" data-cp-killer-detail="tension" hidden>
+            <h3><i class="fas fa-wind"></i> Tension pneumothorax</h3>
+            <p>Unilateral absent breath sounds, rising respiratory distress, hypotension, and tension physiology justify immediate decompression before waiting on perfect imaging.</p>
+        </div>
+        <div class="cp-detail" data-cp-killer-detail="tamponade" hidden>
+            <h3><i class="fas fa-droplet-circle-exclamation"></i> Cardiac tamponade</h3>
+            <p>Hypotension with JVD, muffled heart sounds, pulsus paradoxus, or electrical alternans should move you to bedside echo and pericardiocentesis planning.</p>
+        </div>
+        <div class="cp-detail" data-cp-killer-detail="boerhaave" hidden>
+            <h3><i class="fas fa-burst"></i> Esophageal rupture</h3>
+            <p>Severe chest pain after forceful vomiting, subcutaneous emphysema, or septic deterioration is a surgical chest pain emergency and should not be dismissed as simple gastritis.</p>
+        </div>
+    </div>
+</div>
+HTML,
+        'flashcards' => [
+            [
+                'tone' => 'danger',
+                'front_eyebrow' => 'Memory cue',
+                'front_title' => 'The Big Six',
+                'front_body' => 'Can you list the chest pain killers before you flip?',
+                'back_eyebrow' => 'Answer',
+                'back_title' => 'ACS, dissection, PE, tension PTX, tamponade, esophageal rupture',
+                'back_body' => 'This is the high-stakes first-pass differential before you start narrowing.',
+            ],
+        ],
+        'pearl' => 'The safest chest pain clinician keeps the killers visible even when the first clue looks benign.',
+    ],
+    [
+        'nav_title' => 'First 10 Minutes',
+        'title_html' => '<i class="fas fa-stopwatch text-amber-200"></i> The First 10 Minutes',
+        'subtitle' => 'Stabilize, assess, diagnose',
+        'heading_html' => '<i class="fas fa-vitals"></i> Your first moves should run in parallel',
+        'content_html' => 'The early chest pain workflow is parallel, not sequential: ABC assessment, vitals, monitor, IV access, focused history, and an ECG within 10 minutes. Aspirin is given early when ACS is a real possibility and there is no obvious contraindication.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Immediate Actions</h3>
+        <ul class="space-y-2">
+            <li>ABCs and instability check</li>
+            <li>Cardiac monitor and IV access</li>
+            <li>12-lead ECG within 10 minutes</li>
+            <li>Aspirin when ACS is reasonably suspected</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Focused History</h3>
+        <ul class="space-y-2">
+            <li>Onset, character, radiation, duration, provoking factors</li>
+            <li>Dyspnea, diaphoresis, syncope, vomiting, fever, hemoptysis</li>
+            <li>Risk factors, recent procedures, cancer, immobility, stimulant use</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'micro_check' => [
+            'tone' => 'warning',
+            'eyebrow' => 'First-step check',
+            'title' => 'Quick Early Action',
+            'prompt' => 'Which test is the highest-value first diagnostic step in an ED chest pain patient with possible ACS?',
+            'options' => [
+                'A' => 'Wait for the first troponin before testing',
+                'B' => 'CT angiography before any bedside assessment',
+                'C' => '12-lead ECG within 10 minutes',
+                'D' => 'Stress testing before serial vitals',
+            ],
+            'answer' => 'C',
+            'explanation' => 'The early ECG is the highest-yield first diagnostic move in possible ACS and can immediately redirect reperfusion care.',
+            'success_message' => 'Correct. The ECG is the first decisive chest pain test.',
+            'failure_message' => 'The chest pain workup should not drift before the first ECG is recorded and reviewed.',
+        ],
+        'pearl' => 'A delayed ECG is one of the easiest chest pain errors to prevent.',
+    ],
+    [
+        'nav_title' => 'Stabilization',
+        'title_html' => '<i class="fas fa-shield-heart text-green-200"></i> Initial Stabilization',
+        'subtitle' => 'ABCs in chest pain',
+        'heading_html' => '<i class="fas fa-briefcase-medical"></i> Stabilize before the perfect label',
+        'content_html' => 'Immediate stabilization is driven by instability rather than diagnosis certainty. Hypoxia, severe respiratory distress, hypotension, altered mental status, or malignant arrhythmia change the pace and may justify rapid bedside intervention before the entire differential is sorted.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Priority Supports</h3>
+        <ul class="space-y-2">
+            <li>Oxygen only when hypoxemic or clearly failing to ventilate</li>
+            <li>Continuous ECG and pulse oximetry</li>
+            <li>Large-bore access when unstable</li>
+            <li>Immediate senior escalation for shock or severe dyspnea</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Watch For</h3>
+        <ul class="space-y-2">
+            <li>Cardiogenic shock and pulmonary edema</li>
+            <li>Tension physiology</li>
+            <li>Pericardial tamponade</li>
+            <li>Impending respiratory fatigue</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'pearl' => 'A normal-looking monitor can coexist with an unsafe bedside picture. Reassess the patient, not just the screen.',
+    ],
+    [
+        'nav_title' => 'History and Exam',
+        'title_html' => '<i class="fas fa-comments-medical text-pink-200"></i> History and Exam',
+        'subtitle' => 'Targeted pattern recognition',
+        'heading_html' => '<i class="fas fa-user-doctor"></i> The clues that change the pathway',
+        'content_html' => 'History and exam help redirect the workup fast. Tearing pain to the back suggests dissection. Pleuritic pain with dyspnea raises PE or pericarditis. Exertional pressure with diaphoresis raises ACS. Vomiting before severe pain should reopen Boerhaave syndrome. Unequal pulses, JVD, friction rub, unilateral absent breath sounds, or pulsus paradoxus all matter.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">History Clues</h3>
+        <ul class="space-y-2">
+            <li>Abrupt maximal pain: think dissection</li>
+            <li>Pleuritic dyspnea: think PE or pericardial disease</li>
+            <li>Exertional pressure: think ACS</li>
+            <li>Violent retching first: think esophageal rupture</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Exam Clues</h3>
+        <ul class="space-y-2">
+            <li>Unequal pulses or BP differential</li>
+            <li>JVD and muffled heart sounds</li>
+            <li>Unilateral absent breath sounds</li>
+            <li>Pericardial friction rub or pulsus paradoxus</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'pearl' => 'Chest pain history is not about collecting every adjective. It is about finding the clues that change what is dangerous.',
+    ],
+    [
+        'nav_title' => 'ECG Core',
+        'title_html' => '<i class="fas fa-file-waveform text-red-200"></i> ECG Interpretation',
+        'subtitle' => 'The most important first test',
+        'heading_html' => '<i class="fas fa-heart-circle-bolt"></i> Recognize ischemia and dangerous mimics',
+        'content_html' => 'The ECG is central because it can reveal STEMI, ischemic changes, posterior infarction, RV infarction, pericarditis patterns, or right-heart strain. One normal ECG never ends the workup when the story still sounds dangerous.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card" style="border-left: 4px solid var(--danger);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">High-Risk Ischemic Patterns</h3>
+        <ul class="space-y-2">
+            <li>ST elevation in contiguous leads</li>
+            <li>Posterior STEMI pattern with V1-V4 ST depression</li>
+            <li>Hyperacute T waves and Wellens-type patterns</li>
+            <li>Dynamic ST depression or T-wave inversion</li>
+        </ul>
+    </div>
+    <div class="card" style="border-left: 4px solid var(--info);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Important Mimic Clues</h3>
+        <ul class="space-y-2">
+            <li>Diffuse ST elevation with PR depression: pericarditis</li>
+            <li>Sinus tachycardia or RV strain: consider PE</li>
+            <li>Low voltage or electrical alternans: tamponade clue</li>
+            <li>Compare with prior ECGs whenever possible</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'flashcards' => [
+            [
+                'tone' => 'danger',
+                'front_eyebrow' => 'Timing',
+                'front_title' => 'How soon should the ECG happen?',
+                'front_body' => 'This is a quality metric and a patient-safety issue.',
+                'back_eyebrow' => 'Answer',
+                'back_title' => 'Within 10 minutes',
+                'back_body' => 'The initial ECG should not be delayed in a potentially ischemic chest pain patient.',
+            ],
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Repeat testing',
+                'front_title' => 'Does one normal ECG rule out ACS?',
+                'front_body' => 'Flip only if you are tempted to move on too early.',
+                'back_eyebrow' => 'Answer',
+                'back_title' => 'No',
+                'back_body' => 'Serial ECGs matter because ischemia can be dynamic and the story may be stronger than the first tracing.',
+            ],
+        ],
+        'pearl' => 'Never let a computer-generated "normal ECG" overrule bedside concern.',
+    ],
+    [
+        'nav_title' => 'Biomarkers and Imaging',
+        'title_html' => '<i class="fas fa-vial text-cyan-100"></i> Biomarkers and Imaging',
+        'subtitle' => 'Beyond the first ECG',
+        'heading_html' => '<i class="fas fa-magnifying-glass-chart"></i> Match the test to the question',
+        'content_html' => 'High-sensitivity troponin is central to ACS pathways, but it must be interpreted with the story, ECG, and delta change. D-dimer belongs after structured pretest assessment, not as a random shotgun test. Imaging should answer a focused question: CXR for rapid screening, POCUS for bedside physiology, CTA for PE or dissection when indicated.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Biomarkers</h3>
+        <ul class="space-y-2">
+            <li>hs-troponin with 0/1h or 0/2h pathways when appropriate</li>
+            <li>D-dimer only after structured low/intermediate-risk PE or dissection assessment</li>
+            <li>BNP may support heart failure but lacks chest pain specificity</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Imaging</h3>
+        <ul class="space-y-2">
+            <li>CXR for pneumothorax, edema, pneumonia, mediastinal widening</li>
+            <li>POCUS for effusion, RV strain, wall motion clues, gross pneumothorax physiology</li>
+            <li>CTA for PE or aortic dissection when the question fits</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'pearl' => 'Good chest pain testing is targeted. Every test should answer a specific dangerous question.',
+    ],
+    [
+        'nav_title' => 'Troponin',
+        'title_html' => '<i class="fas fa-tint text-blue-100"></i> High-Sensitivity Troponin',
+        'subtitle' => 'Use deltas, not isolated numbers',
+        'heading_html' => '<i class="fas fa-chart-line"></i> The pattern matters more than the single value',
+        'content_html' => 'High-sensitivity troponin supports rapid rule-in and rule-out pathways, but a single negative test does not safely exclude ACS in every patient. Serial timing, delta change, and the overall ischemic story remain essential. Troponin can also rise in renal failure, sepsis, PE, myocarditis, and demand ischemia.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Practical Testing Strategy</h3>
+        <ul class="space-y-2">
+            <li>Draw at presentation</li>
+            <li>Repeat at 1-3 hours depending on the assay pathway</li>
+            <li>Use delta change plus symptoms and ECG, not the lab in isolation</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Common Traps</h3>
+        <ul class="space-y-2">
+            <li>Calling all troponin rises ACS</li>
+            <li>Stopping after one negative value too early</li>
+            <li>Ignoring time from symptom onset</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'pearl' => 'A troponin number without a time course and clinical context is not a decision by itself.',
+    ],
+    [
+        'nav_title' => 'Risk Tools',
+        'title_html' => '<i class="fas fa-calculator text-emerald-100"></i> Risk Stratification',
+        'subtitle' => 'HEART, EDACS, and bedside judgment',
+        'heading_html' => '<i class="fas fa-scale-balanced"></i> Decide who needs admission, observation, or safe discharge',
+        'content_html' => 'For non-ischemic ECGs and non-crashing patients, structured tools support disposition. HEART and EDACS are practical when paired with serial hs-troponin and repeat ECG assessment. Scores are supports, not replacements for judgment.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">HEART Components</h3>
+        <ul class="space-y-2">
+            <li>History</li>
+            <li>ECG</li>
+            <li>Age</li>
+            <li>Risk factors</li>
+            <li>Troponin</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Disposition Shape</h3>
+        <ul class="space-y-2">
+            <li>Low risk: often safe for discharge with documented follow-up</li>
+            <li>Intermediate risk: observation and further testing</li>
+            <li>High risk: admission or invasive evaluation</li>
+        </ul>
+    </div>
+</div>
+<div class="cp-interactive-block mt-6" data-cp-heart-root>
+    <div class="cp-choice-grid cp-choice-grid--heart">
+        <button type="button" class="cp-choice is-active" data-cp-heart="history">
+            <span class="cp-choice-icon"><i class="fas fa-comments-medical"></i></span>
+            <span class="cp-choice-body">
+                <strong>History</strong>
+                <span>How suspicious is the story?</span>
+            </span>
+        </button>
+        <button type="button" class="cp-choice" data-cp-heart="ecg">
+            <span class="cp-choice-icon"><i class="fas fa-file-waveform"></i></span>
+            <span class="cp-choice-body">
+                <strong>ECG</strong>
+                <span>Normal, nonspecific, or ischemic?</span>
+            </span>
+        </button>
+        <button type="button" class="cp-choice" data-cp-heart="age">
+            <span class="cp-choice-icon"><i class="fas fa-user-clock"></i></span>
+            <span class="cp-choice-body">
+                <strong>Age</strong>
+                <span>Risk rises with age bands.</span>
+            </span>
+        </button>
+        <button type="button" class="cp-choice" data-cp-heart="risk">
+            <span class="cp-choice-icon"><i class="fas fa-list-check"></i></span>
+            <span class="cp-choice-body">
+                <strong>Risk Factors</strong>
+                <span>Atherosclerotic background still matters.</span>
+            </span>
+        </button>
+        <button type="button" class="cp-choice" data-cp-heart="troponin">
+            <span class="cp-choice-icon"><i class="fas fa-vial"></i></span>
+            <span class="cp-choice-body">
+                <strong>Troponin</strong>
+                <span>Interpreted with timing and delta.</span>
+            </span>
+        </button>
+    </div>
+    <div class="cp-detail-panel">
+        <div class="cp-detail is-visible" data-cp-heart-detail="history">
+            <h3><i class="fas fa-comments-medical"></i> History</h3>
+            <p>Use the story honestly. Highly suspicious ischemic pain scores higher than pain that is clearly pleuritic, positional, or musculoskeletal.</p>
+        </div>
+        <div class="cp-detail" data-cp-heart-detail="ecg" hidden>
+            <h3><i class="fas fa-file-waveform"></i> ECG</h3>
+            <p>Dynamic or clearly ischemic changes carry more weight than a normal tracing, but a normal ECG never fully overrules a dangerous story.</p>
+        </div>
+        <div class="cp-detail" data-cp-heart-detail="age" hidden>
+            <h3><i class="fas fa-user-clock"></i> Age</h3>
+            <p>Older age increases risk, but do not let younger age talk you out of a dangerous diagnosis when the symptoms and exam disagree.</p>
+        </div>
+        <div class="cp-detail" data-cp-heart-detail="risk" hidden>
+            <h3><i class="fas fa-list-check"></i> Risk factors</h3>
+            <p>Diabetes, smoking, hypertension, dyslipidemia, family history, obesity, and known CAD matter, but the tool still sits underneath bedside judgment.</p>
+        </div>
+        <div class="cp-detail" data-cp-heart-detail="troponin" hidden>
+            <h3><i class="fas fa-vial"></i> Troponin</h3>
+            <p>Interpret troponin with timing, delta, ECG, and the clinical story. The HEART score works best when serial testing is already part of the plan.</p>
+        </div>
+    </div>
+</div>
+HTML,
+        'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'HEART',
+                'front_title' => 'Low-risk range',
+                'front_body' => 'What HEART score range usually supports low short-term risk?',
+                'back_eyebrow' => 'Answer',
+                'back_title' => '0-3',
+                'back_body' => 'Low-risk HEART scores can support discharge when serial testing and reassessment remain reassuring.',
+            ],
+        ],
+        'micro_check' => [
+            'tone' => 'success',
+            'eyebrow' => 'Disposition scenario',
+            'title' => 'Quick HEART Decision',
+            'prompt' => 'A patient has low-risk chest pain, a normal ECG, negative serial troponins, and a HEART score of 2. What is the most appropriate disposition?',
+            'options' => [
+                'A' => 'Immediate cath lab activation',
+                'B' => 'Automatic telemetry admission',
+                'C' => 'Discharge with documented follow-up and return precautions',
+                'D' => 'Fibrinolysis before discharge',
+            ],
+            'answer' => 'C',
+            'explanation' => 'A low-risk HEART score with reassuring serial testing can support safe discharge when the clinician reassessment and follow-up plan are sound.',
+            'success_message' => 'Correct. Structured discharge is appropriate for the genuinely low-risk patient.',
+            'failure_message' => 'This scenario is designed to recognize safe low-risk discharge, not reflexive admission.',
+        ],
+        'pearl' => 'Scores should support the decision you would defend at the bedside, not override concerning physiology or clinical instinct.',
+    ],
+    [
+        'nav_title' => 'ACS Pathway',
+        'title_html' => '<i class="fas fa-heartbeat text-red-200"></i> ACS Pathway',
+        'subtitle' => 'When chest pain becomes a coronary emergency',
+        'heading_html' => '<i class="fas fa-ambulance"></i> Reperfusion and early medical therapy',
+        'content_html' => 'When the ECG or serial troponin pattern points to ACS, treatment accelerates. STEMI requires immediate reperfusion planning. NSTEMI and unstable angina require risk-directed medical therapy, repeat reassessment, and early invasive planning when high-risk features are present.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card" style="border-left: 4px solid var(--danger);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">STEMI</h3>
+        <ul class="space-y-2">
+            <li>Primary PCI when available in the recommended window</li>
+            <li>Fibrinolysis when PCI delay is excessive and no contraindication exists</li>
+            <li>Dual antiplatelet therapy and anticoagulation per protocol</li>
+        </ul>
+    </div>
+    <div class="card" style="border-left: 4px solid var(--warning);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">NSTEMI / UA</h3>
+        <ul class="space-y-2">
+            <li>Serial ECG and hs-troponin reassessment</li>
+            <li>Risk-directed anti-ischemic therapy</li>
+            <li>Early invasive strategy when high-risk features emerge</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'pearl' => 'This course is the chest pain triage shell. For deep ACS management, the dedicated ACS course should be your longer companion.',
+    ],
+    [
+        'nav_title' => 'Dissection',
+        'title_html' => '<i class="fas fa-arrows-up-down-left-right text-slate-200"></i> Aortic Dissection',
+        'subtitle' => 'The surgical chest pain emergency',
+        'heading_html' => '<i class="fas fa-aortic-aneurysm"></i> Abrupt pain plus pulse findings should slow reflex anticoagulation',
+        'content_html' => 'Aortic dissection classically presents with sudden severe tearing chest or back pain, blood pressure or pulse differential, and sometimes neurologic deficits. CTA is the diagnostic standard in stable patients. Beta-blockade before vasodilation remains the hemodynamic principle.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Type A</h3>
+        <ul class="space-y-2">
+            <li>Ascending involvement</li>
+            <li>Immediate cardiothoracic surgery pathway</li>
+            <li>Mortality rises fast without treatment</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Type B</h3>
+        <ul class="space-y-2">
+            <li>Descending only</li>
+            <li>Medical management first unless complicated</li>
+            <li>Target anti-impulse blood pressure control</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'pearl' => 'A normal chest X-ray never safely closes the door on dissection when the story remains strong.',
+    ],
+    [
+        'nav_title' => 'PE',
+        'title_html' => '<i class="fas fa-lungs text-green-100"></i> Pulmonary Embolism',
+        'subtitle' => 'The great masquerader',
+        'heading_html' => '<i class="fas fa-route"></i> Use pretest probability before you use the scanner',
+        'content_html' => 'PE often presents with dyspnea, pleuritic pain, tachycardia, and sometimes hemoptysis or syncope. The safest path is structured pretest assessment with Wells, PERC, or another validated pathway before D-dimer or CTA. Massive PE changes everything because shock or right-heart strain turns it into a reperfusion emergency.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Clues</h3>
+        <ul class="space-y-2">
+            <li>Pleuritic pain and unexplained dyspnea</li>
+            <li>Sinus tachycardia is the most common ECG clue</li>
+            <li>Recent surgery, immobility, cancer, pregnancy, estrogen</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Treatment Shape</h3>
+        <ul class="space-y-2">
+            <li>Anticoagulation when PE is likely and bleeding risk is acceptable</li>
+            <li>Thrombolysis or advanced reperfusion for massive PE with shock</li>
+            <li>Do not order D-dimer in clearly high-risk patients just to delay imaging</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'pearl' => 'PE workups get cleaner when you decide the pretest probability before you order the first lab.',
+    ],
+    [
+        'nav_title' => 'Tamponade and Pericarditis',
+        'title_html' => '<i class="fas fa-circle-dot text-blue-100"></i> Pericardial Disease',
+        'subtitle' => 'Tamponade and pericarditis',
+        'heading_html' => '<i class="fas fa-compress-alt"></i> Chest pain changes when the pericardium is involved',
+        'content_html' => 'Cardiac tamponade is a hemodynamic emergency marked by impaired filling, often with hypotension, JVD, muffled heart sounds, tachycardia, and pulsus paradoxus. Pericarditis is often pleuritic, positional, and associated with diffuse ST elevation and PR depression. POCUS is a fast differentiator at the bedside.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card" style="border-left: 4px solid var(--danger);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Tamponade</h3>
+        <ul class="space-y-2">
+            <li>Beck triad and pulsus paradoxus</li>
+            <li>Low voltage or electrical alternans may appear</li>
+            <li>Pericardiocentesis is the definitive emergency move</li>
+        </ul>
+    </div>
+    <div class="card" style="border-left: 4px solid var(--info);">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Pericarditis</h3>
+        <ul class="space-y-2">
+            <li>Pleuritic pain, often worse supine and improved leaning forward</li>
+            <li>Diffuse ST elevation and PR depression</li>
+            <li>Usually NSAIDs and colchicine, not emergent pericardiocentesis</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'pearl' => 'Chest pain with hypotension and clear lungs should always make you think about tamponade.',
+    ],
+    [
+        'nav_title' => 'Mimics and Safe Disposition',
+        'title_html' => '<i class="fas fa-mask-face text-violet-100"></i> Mimics and Disposition',
+        'subtitle' => 'Not all chest pain is cardiac, but all chest pain deserves structure',
+        'heading_html' => '<i class="fas fa-door-open"></i> Close the loop safely',
+        'content_html' => 'Pulmonary, gastrointestinal, musculoskeletal, and anxiety-related causes are common, but benign labels should come only after the dangerous workup is complete. Safe disposition requires documented reassessment, clear return precautions, and follow-up that matches the residual risk.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Common Mimics</h3>
+        <ul class="space-y-2">
+            <li>Pneumonia, pleuritis, non-tension pneumothorax</li>
+            <li>GERD, esophageal spasm, biliary pain</li>
+            <li>Costochondritis, rib injury, zoster, panic</li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Safe Disposition Rules</h3>
+        <ul class="space-y-2">
+            <li>Repeat vitals and focused reassessment before discharge</li>
+            <li>Document why the killers were ruled out or downgraded</li>
+            <li>Give clear follow-up and return precautions</li>
+        </ul>
+    </div>
+</div>
+HTML,
+        'pearl' => 'A good chest pain discharge is not "looks okay." It is a documented low-risk story with a defended plan.',
+    ],
+];
+
+$quizData = [
+    [
+        'q' => 'A 55-year-old man has abrupt tearing chest pain radiating to the back with different blood pressures in each arm. What diagnosis is most likely?',
+        'opts' => [
+            'A' => 'Aortic dissection',
+            'B' => 'Stable angina',
+            'C' => 'Pulmonary embolism',
+            'D' => 'Costochondritis',
+        ],
+        'ans' => 'A',
+        'exp' => 'Abrupt tearing pain with pulse or blood pressure differential is classic for acute aortic dissection and should trigger immediate anti-impulse planning and definitive imaging.',
+    ],
+    [
+        'q' => 'A patient has pleuritic chest pain, dyspnea, sinus tachycardia, and elevated D-dimer after structured pretest assessment. What imaging test is most appropriate next?',
+        'opts' => [
+            'A' => 'Repeat ECG only',
+            'B' => 'Posterior ECG leads',
+            'C' => 'CT pulmonary angiography',
+            'D' => 'Discharge without imaging',
+        ],
+        'ans' => 'C',
+        'exp' => 'When the pretest pathway supports pulmonary embolism and D-dimer is positive, CT pulmonary angiography is the standard next diagnostic study in a stable patient.',
+    ],
+    [
+        'q' => 'A patient has low-risk chest pain, a normal ECG, negative serial troponins, and a HEART score of 2. What is the most appropriate disposition?',
+        'opts' => [
+            'A' => 'Immediate cardiac catheterization',
+            'B' => 'Automatic telemetry admission',
+            'C' => 'Discharge with documented follow-up and return precautions',
+            'D' => 'Immediate fibrinolysis',
+        ],
+        'ans' => 'C',
+        'exp' => 'A low HEART score with reassuring serial evaluation can support safe discharge when reassessment and follow-up are properly documented.',
+    ],
+    [
+        'q' => 'Which finding is most concerning for cardiac tamponade?',
+        'opts' => [
+            'A' => 'Diffuse ST elevation alone',
+            'B' => 'Elevated troponin alone',
+            'C' => 'Pulsus paradoxus greater than 15 mmHg',
+            'D' => 'Isolated reproducible chest wall tenderness',
+        ],
+        'ans' => 'C',
+        'exp' => 'Pulsus paradoxus is a high-value tamponade clue and should push you toward bedside echocardiography and urgent intervention planning.',
+    ],
+    [
+        'q' => 'A STEMI patient cannot reach a PCI-capable center within 120 minutes. What is the most appropriate initial reperfusion strategy if no contraindication exists?',
+        'opts' => [
+            'A' => 'Wait without reperfusion until PCI becomes available',
+            'B' => 'Administer fibrinolytics promptly',
+            'C' => 'Discharge with antiplatelet therapy',
+            'D' => 'Avoid all reperfusion because transport is delayed',
+        ],
+        'ans' => 'B',
+        'exp' => 'When PCI delay exceeds guideline targets and no contraindication exists, prompt fibrinolysis is the appropriate initial reperfusion strategy.',
+    ],
+];
+
+$courseConfig = [
+    'title' => 'Essential Chest Pain Evaluation',
+    'subtitle' => 'Emergency Triage, Differential Diagnosis, and Safe Disposition',
+    'author' => 'AAliMD',
+    'year' => '2026',
+    'theme' => 'theme-chest-pain.css',
+    'estimated_minutes' => 22,
+    'hero' => [
+        'icon' => 'fas fa-heart-pulse',
+        'section_icon' => 'fas fa-door-open',
+        'headline' => 'A practical ED framework for one of the highest-stakes complaints',
+        'body_html' => 'This course is designed as the broad chest pain triage shell for the emergency department. It focuses on the Big Six killers, the first 10 minutes, ECG-first workflow, structured risk stratification, and safe disposition. The goal is not just to diagnose ACS, but to keep all dangerous alternatives visible while the workup unfolds.',
+        'stats' => [
+            ['icon' => 'fas fa-book-open', 'title' => count($chestPainSlides) . ' Learning Slides', 'text' => 'From first ECG to final disposition'],
+            ['icon' => 'fas fa-shield-heart', 'title' => 'Big Six Framework', 'text' => 'Killers, triage moves, and redirect clues'],
+            ['icon' => 'fas fa-clipboard-check', 'title' => count($quizData) . ' Quiz Questions', 'text' => 'Rapid retention check before completion'],
+        ],
+        'callout_icon' => 'fas fa-route',
+        'callout_title' => 'Core ED Theme',
+        'callout_tone' => 'warning',
+        'callout_body_html' => 'Chest pain evaluation is strongest when you combine ECG-first urgency with structured differential thinking and documented reassessment.',
+    ],
+    'objectives' => [
+        [
+            'title' => 'Knowledge Goals',
+            'icon' => 'fas fa-lightbulb',
+            'tone' => 'warning',
+            'items' => [
+                'Recognize the six immediately life-threatening chest pain diagnoses',
+                'Interpret early ECG, troponin, and imaging decisions in context',
+                'Differentiate broad chest pain triage from disease-specific ACS management',
+            ],
+        ],
+        [
+            'title' => 'Clinical Skills',
+            'icon' => 'fas fa-hand-holding-medical',
+            'tone' => 'success',
+            'items' => [
+                'Run the first 10 minutes of a chest pain evaluation more safely',
+                'Use HEART and structured reassessment to support disposition',
+                'Pause reflex anticoagulation or closure when an alternate killer is still plausible',
+            ],
+        ],
+    ],
+    'inline_style' => <<<'CSS'
+.cp-interactive-block {
+    display: grid;
+    gap: 1rem;
+}
+
+.cp-choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 0.85rem;
+}
+
+.cp-choice-grid--heart {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+
+.cp-choice {
+    appearance: none;
+    border: 1px solid rgba(190, 24, 93, 0.18);
+    background: linear-gradient(145deg, rgba(255, 245, 248, 0.98), rgba(255, 234, 241, 0.96));
+    border-radius: 22px;
+    padding: 1rem 1.05rem;
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 14px 30px rgba(115, 17, 55, 0.08);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.cp-choice:hover,
+.cp-choice:focus-visible {
+    transform: translateY(-2px);
+    border-color: rgba(190, 24, 93, 0.4);
+    box-shadow: 0 18px 36px rgba(115, 17, 55, 0.14);
+    outline: none;
+}
+
+.cp-choice.is-active {
+    border-color: rgba(190, 24, 93, 0.44);
+    background:
+        linear-gradient(145deg, rgba(225, 29, 72, 0.1), rgba(59, 130, 246, 0.08)),
+        linear-gradient(145deg, rgba(255, 245, 248, 0.98), rgba(255, 234, 241, 0.96));
+}
+
+.cp-choice-icon {
+    width: 2.6rem;
+    height: 2.6rem;
+    flex-shrink: 0;
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    background: linear-gradient(135deg, #e11d48, #2563eb);
+    box-shadow: 0 12px 24px rgba(103, 20, 68, 0.22);
+}
+
+.cp-choice-body {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.cp-choice-body strong {
+    font-size: 1rem;
+    color: #541028;
+}
+
+.cp-choice-body span {
+    color: #7c4255;
+    line-height: 1.45;
+    font-size: 0.93rem;
+}
+
+.cp-detail-panel {
+    border-radius: 26px;
+    padding: 1.15rem 1.3rem;
+    background: linear-gradient(160deg, rgba(79, 12, 47, 0.98), rgba(25, 57, 126, 0.96));
+    color: #fdf2f8;
+    box-shadow: 0 22px 45px rgba(46, 17, 60, 0.24);
+}
+
+.cp-detail {
+    display: none;
+}
+
+.cp-detail.is-visible {
+    display: block;
+}
+
+.cp-detail h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0 0 0.85rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.cp-detail p,
+.cp-detail li {
+    color: rgba(251, 240, 248, 0.95);
+}
+
+body.dark-mode .cp-choice {
+    border-color: rgba(244, 114, 182, 0.18);
+    background: linear-gradient(145deg, rgba(46, 14, 31, 0.98), rgba(19, 33, 67, 0.96));
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.28);
+}
+
+body.dark-mode .cp-choice.is-active {
+    background:
+        linear-gradient(145deg, rgba(225, 29, 72, 0.18), rgba(37, 99, 235, 0.14)),
+        linear-gradient(145deg, rgba(46, 14, 31, 0.98), rgba(19, 33, 67, 0.96));
+    border-color: rgba(244, 114, 182, 0.34);
+}
+
+body.dark-mode .cp-choice-body strong,
+body.dark-mode .cp-choice-body span {
+    color: #fdf2f8;
+}
+
+body.dark-mode .cp-detail-panel {
+    background: linear-gradient(160deg, rgba(27, 9, 18, 0.98), rgba(19, 33, 79, 0.97));
+}
+CSS,
+    'slides' => $chestPainSlides,
+    'inline_script' => <<<'JS'
+(() => {
+    const initChoiceBlock = (rootSelector, choiceAttr, detailAttr) => {
+        document.querySelectorAll(rootSelector).forEach((root) => {
+            const choices = Array.from(root.querySelectorAll(`[${choiceAttr}]`));
+            const details = Array.from(root.querySelectorAll(`[${detailAttr}]`));
+            if (!choices.length || !details.length) {
                 return;
             }
 
-            // Arrow keys for navigation
-            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-                e.preventDefault();
-                nextSlide();
-                return;
-            }
-            if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-                e.preventDefault();
-                prevSlide();
-                return;
-            }
-            if (e.key === 'Home') {
-                e.preventDefault();
-                showSlide(1);
-                return;
-            }
-            if (e.key === 'End') {
-                e.preventDefault();
-                showSlide(totalSlides);
-                return;
-            }
+            const show = (key) => {
+                choices.forEach((choice) => {
+                    const isActive = choice.getAttribute(choiceAttr) === key;
+                    choice.classList.toggle('is-active', isActive);
+                    choice.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                });
 
-            // Copy protection
-            if (e.ctrlKey || e.metaKey) {
-                switch (e.key) {
-                    case 'c':
-                    case 'C':
-                    case 's':
-                    case 'S':
-                    case 'u':
-                    case 'U':
-                        e.preventDefault();
-                        alert('Copying content is disabled.');
-                        break;
-                }
-            }
+                details.forEach((detail) => {
+                    const isVisible = detail.getAttribute(detailAttr) === key;
+                    detail.classList.toggle('is-visible', isVisible);
+                    detail.hidden = !isVisible;
+                });
+            };
+
+            choices.forEach((choice) => {
+                choice.addEventListener('click', () => show(choice.getAttribute(choiceAttr)));
+            });
+
+            const initialChoice = choices.find((choice) => choice.classList.contains('is-active')) || choices[0];
+            show(initialChoice.getAttribute(choiceAttr));
         });
-    </script>
-    <div class="progress-bar">
-        <div class="progress-fill"></div>
-    </div>
+    };
 
-    <!-- Slide 1: Title Slide -->
-    <div class="slide active" id="slide1">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-heart-pulse pulse"></i> <?php echo htmlspecialchars($courseTitle); ?></h1>
-                <p><?php echo htmlspecialchars($courseSubtitle); ?> | <?php echo $courseYear; ?> Edition</p>
-                <p>A Core Concepts Guide for Emergency Medicine | 2026 Update</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">The Highest Stakes Presentation</h2>
-                <p class="text-lg text-gray-600 mb-6">Chest pain is one of the most common chief complaints in the
-                    Emergency Department. The challenge is to rapidly and accurately identify the minority of patients
-                    with life-threatening conditions among the majority with benign etiologies.</p>
-                <div class="icon-container">
-                    <div class="icon-card">
-                        <i class="fas fa-skull-crossbones text-gray-700"></i>
-                        <h3 class="font-bold text-xl mb-2">"Can't Miss" Diagnoses</h3>
-                        <p>Our primary goal is to rule out the six immediately life-threatening causes of chest pain.
-                        </p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-balance-scale-right text-yellow-500"></i>
-                        <h3 class="font-bold text-xl mb-2">Risk Stratification</h3>
-                        <p>Evidence-based tools are essential to safely disposition the majority of low-risk patients.
-                        </p>
-                    </div>
-                </div>
-                <div class="text-center mt-8">
-                    <button class="btn" data-on-click="nextSlide()">Start the Workup <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
+    const initChestPainInteractions = () => {
+        initChoiceBlock('[data-cp-killers-root]', 'data-cp-killer', 'data-cp-killer-detail');
+        initChoiceBlock('[data-cp-heart-root]', 'data-cp-heart', 'data-cp-heart-detail');
+    };
 
-    <!-- Slide 2: Differential Diagnosis -->
-    <div class="slide" id="slide2">
-        <div class="container">
-            <div class="header">
-                <h1>The "Big Six" Differential</h1>
-                <p>Immediately Life-Threatening Causes of Chest Pain</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Click to Reveal Key Features</h2>
-                <div class="text-center mb-6 text-gray-600 italic bg-gray-100 p-3 rounded-lg">
-                    <i class="fas fa-hand-pointer mr-2"></i>"The 4-2-1 Rule": 4 Cardiac, 2 Vascular, 1 Pulmonary
-                </div>
-                <div class="icon-container">
-                    <div class="icon-card" data-on-click="showDetails('acs')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-heartbeat text-red-500"></i>
-                        <h3 class="font-bold text-xl">ACS</h3>
-                        <p>Coronary Occlusion</p>
-                    </div>
-                    <div class="icon-card" data-on-click="showDetails('tamponade')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-compress-alt text-blue-500"></i>
-                        <h3 class="font-bold text-xl">Tamponade</h3>
-                        <p>Pericardial Effusion</p>
-                    </div>
-                    <div class="icon-card" data-on-click="showDetails('dissection')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-arrows-alt-v text-gray-800"></i>
-                        <h3 class="font-bold text-xl">Aortic Dissection</h3>
-                        <p>Intimal Tear</p>
-                    </div>
-                    <div class="icon-card" data-on-click="showDetails('pe')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-lungs-virus text-green-500"></i>
-                        <h3 class="font-bold text-xl">Pulmonary Embolism</h3>
-                        <p>Vascular Obstruction</p>
-                    </div>
-                    <div class="icon-card" data-on-click="showDetails('ptx')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-wind text-gray-500"></i>
-                        <h3 class="font-bold text-xl">Tension PTX</h3>
-                        <p>Air Leak</p>
-                    </div>
-                    <div class="icon-card" data-on-click="showDetails('esophageal')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-wine-bottle text-purple-500"></i>
-                        <h3 class="font-bold text-xl">Esophageal Rupture</h3>
-                        <p>Mediastinitis</p>
-                    </div>
-                </div>
-                <div id="details" class="mt-6 transition-all duration-500"></div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initChestPainInteractions, { once: true });
+    } else {
+        initChestPainInteractions();
+    }
+})();
+JS,
+    'summary' => [
+        'core_points' => [
+            'Start every chest pain evaluation by holding the Big Six in view',
+            'The first ECG should happen within 10 minutes and may need repetition',
+            'Troponin, D-dimer, CXR, POCUS, and CTA should answer specific questions',
+            'Disposition is safest when tied to structured risk assessment and reassessment',
+        ],
+        'pearl_points' => [
+            'Do not let a single normal ECG or troponin end a dangerous story too early',
+            'Document why the killers were downgraded before you discharge a patient',
+            'Chest pain triage is broader than ACS and should stay broad until the data narrow it',
+            'When dissection or tamponade is plausible, the workup changes immediately',
+        ],
+        'callout_html' => 'Use the five-question quiz to lock in the Big Six, ECG-first workflow, and safe low-risk discharge logic.',
+    ],
+    'quiz' => $quizData,
+    'references' => [
+        [
+            'title' => 'Clinical Guidelines',
+            'icon' => 'fas fa-file-medical',
+            'tone' => 'primary',
+            'items' => [
+                'AHA/ACC chest pain and acute coronary syndrome guidance',
+                'High-sensitivity troponin rapid testing pathways',
+                'Structured PE pretest probability and CTA escalation principles',
+            ],
+        ],
+        [
+            'title' => 'Practice Resources',
+            'icon' => 'fas fa-stethoscope',
+            'tone' => 'success',
+            'items' => [
+                'HEART and EDACS bedside risk tools',
+                'POCUS for chest pain physiology and pericardial assessment',
+                'Reperfusion timing and alternate-killer redirection strategies',
+            ],
+        ],
+    ],
+    'completion_cards' => [
+        [
+            'icon' => 'fas fa-brain',
+            'title' => 'Knowledge Acquired',
+            'text' => 'You reinforced the high-stakes differential and testing framework for ED chest pain.',
+        ],
+        [
+            'icon' => 'fas fa-user-md',
+            'title' => 'Clinical Skills',
+            'text' => 'You improved ECG-first triage, broad killer recognition, and structured risk-based disposition.',
+        ],
+        [
+            'icon' => 'fas fa-award',
+            'title' => 'Operational Readiness',
+            'text' => 'You now have a cleaner first-pass algorithm for chest pain that works under time pressure.',
+        ],
+    ],
+    'completion_message' => 'You have successfully completed the Chest Pain Evaluation course.',
+];
 
-    <!-- Slide 3: Initial Approach -->
-    <div class="slide" id="slide3">
-        <div class="container">
-            <div class="header">
-                <h1>Initial Approach</h1>
-                <p>The First 10 Minutes</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Stabilize, Assess, Diagnose</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div>
-                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-vitals mr-2"></i> Immediate
-                            Actions</h3>
-                        <ul class="space-y-3">
-                            <li class="flex items-start"><i
-                                    class="fas fa-shield-alt text-blue-600 mr-3 mt-1"></i><span><strong>ABC's & Vital
-                                        Signs:</strong> Assess for and address any instability immediately.</span></li>
-                            <li class="flex items-start"><i
-                                    class="fas fa-tint text-blue-600 mr-3 mt-1"></i><span><strong>IV, Oxygen,
-                                        Monitor:</strong> Standard for any potentially unstable patient.</span></li>
-                            <li class="flex items-start"><i
-                                    class="fas fa-file-medical-alt text-blue-600 mr-3 mt-1"></i><span><strong>ECG within
-                                        10 minutes:</strong> This is a critical, evidence-based quality metric.</span>
-                            </li>
-                            <li class="flex items-start"><i
-                                    class="fas fa-pills text-blue-600 mr-3 mt-1"></i><span><strong>Aspirin 324mg
-                                        chewed:</strong> If suspicion for ACS is moderate to high.</span></li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-xl mb-3 text-green-800"><i class="fas fa-history mr-2"></i> Focused
-                            History</h3>
-                        <ul class="space-y-3">
-                            <li class="flex items-start"><i
-                                    class="fas fa-question-circle text-green-600 mr-3 mt-1"></i><span><strong>Pain
-                                        Characteristics:</strong> Onset, quality, radiation, duration,
-                                    exacerbating/alleviating factors.</span></li>
-                            <li class="flex items-start"><i
-                                    class="fas fa-head-side-cough text-green-600 mr-3 mt-1"></i><span><strong>Associated
-                                        Symptoms:</strong> Diaphoresis, dyspnea, syncope, nausea/vomiting.</span></li>
-                            <li class="flex items-start"><i
-                                    class="fas fa-heartbeat text-green-600 mr-3 mt-1"></i><span><strong>Risk
-                                        Factors:</strong> Use a structured approach (e.g., HEART score
-                                    components).</span></li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6">
-                    <h3 class="font-bold text-lg"><i class="fas fa-exclamation-triangle"></i> Rosen's Insight</h3>
-                    <p>Classic "book" presentations are uncommon. Nonclassic symptom clusters (e.g., epigastric pain,
-                        dyspnea without chest pain) are common, especially in women, older adults, and patients with
-                        diabetes. Maintain a high index of suspicion.</p>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 4: The ECG -->
-    <div class="slide" id="slide4">
-        <div class="container">
-            <div class="header">
-                <h1>The ECG: Core of the Workup</h1>
-                <p>Looking for Ischemia and Mimics</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Key Patterns to Recognize</h2>
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="bg-red-50 p-4 rounded-lg flex items-start"><i
-                            class="fas fa-bolt text-xl text-red-700 mr-4 mt-1"></i>
-                        <div>
-                            <h3 class="font-bold text-red-800">STEMI & Equivalents</h3>
-                            <p>Look for ST-elevation, De Winter's T-waves, Wellens' syndrome, or posterior MI changes.
-                            </p>
-                        </div>
-                    </div>
-                    <div class="bg-yellow-50 p-4 rounded-lg flex items-start"><i
-                            class="fas fa-arrow-down text-xl text-yellow-700 mr-4 mt-1"></i>
-                        <div>
-                            <h3 class="font-bold text-yellow-800">NSTEMI / Ischemia</h3>
-                            <p>Look for ST depressions or dynamic T-wave inversions.</p>
-                        </div>
-                    </div>
-                    <div class="bg-green-50 p-4 rounded-lg flex items-start"><i
-                            class="fas fa-lungs text-xl text-green-700 mr-4 mt-1"></i>
-                        <div>
-                            <h3 class="font-bold text-green-800">Pulmonary Embolism</h3>
-                            <p>Sinus tachy is most common. Look for signs of right heart strain (new RBBB, anterior
-                                TWI).</p>
-                        </div>
-                    </div>
-                    <div class="bg-blue-50 p-4 rounded-lg flex items-start"><i
-                            class="fas fa-shield-alt text-xl text-blue-700 mr-4 mt-1"></i>
-                        <div>
-                            <h3 class="font-bold text-blue-800">Pericarditis</h3>
-                            <p>Look for diffuse ST elevation and PR depression.</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6">
-                    <h3 class="font-bold text-lg"><i class="fas fa-redo-alt"></i> Repeat, Repeat, Repeat</h3>
-                    <p>A single ECG does not rule out ACS. Per the AHA/ACC guidelines, serial ECGs (e.g., every 15-30
-                        minutes) are crucial if your initial suspicion is high, as ischemic changes can be dynamic.</p>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 5: Biomarkers & Imaging -->
-    <div class="slide" id="slide5">
-        <div class="container">
-            <div class="header">
-                <h1>Biomarkers & Imaging</h1>
-                <p>Beyond the ECG</p>
-            </div>
-            <div class="content">
-                <div class="grid grid-cols-2 gap-8">
-                    <div>
-                        <h2 class="section-title">Key Biomarkers</h2>
-                        <ul class="space-y-4">
-                            <li class="flex items-start"><i class="fas fa-tint text-red-500 text-xl mr-3"></i>
-                                <div><strong>High-Sensitivity Troponin:</strong> The cornerstone of ACS diagnosis. Use
-                                    an accelerated 0/1h or 0/2h delta protocol. A single negative test does NOT rule out
-                                    ACS.</div>
-                            </li>
-                            <li class="flex items-start"><i class="fas fa-not-equal text-green-500 text-xl mr-3"></i>
-                                <div><strong>D-dimer:</strong> Used after structured pretest assessment in low- or
-                                    intermediate-risk patients. PERC helps identify very-low-risk patients who may not
-                                    need D-dimer testing.</div>
-                            </li>
-                            <li class="flex items-start"><i class="fas fa-water text-blue-500 text-xl mr-3"></i>
-                                <div><strong>BNP & Pro-BNP:</strong> Can be elevated in ACS, PE, and heart failure.
-                                    Lacks specificity.</div>
-                            </li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h2 class="section-title">Key Imaging</h2>
-                        <ul class="space-y-4">
-                            <li class="flex items-start"><i class="fas fa-x-ray text-gray-600 text-xl mr-3 mt-1"></i>
-                                <div><strong>Chest X-Ray:</strong> Rapid screening for widened mediastinum,
-                                    pneumothorax, pneumonia, or signs of heart failure. A normal CXR does not exclude
-                                    aortic dissection.</div>
-                            </li>
-                            <li class="flex items-start"><i
-                                    class="fas fa-stethoscope text-blue-600 text-xl mr-3 mt-1"></i>
-                                <div><strong>POCUS:</strong> Look for pericardial effusion, RV strain (PE), or wall
-                                    motion abnormalities (ACS).</div>
-                            </li>
-                            <li class="flex items-start"><i
-                                    class="fas fa-desktop text-purple-600 text-xl mr-3 mt-1"></i>
-                                <div><strong>CTA Chest:</strong> The definitive test for PE and Aortic Dissection.</div>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 6: Risk Stratification -->
-    <div class="slide" id="slide6">
-        <div class="container">
-            <div class="header">
-                <h1>Risk Stratification</h1>
-                <p>Who Can Go Home?</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Using the HEART Score</h2>
-                <p class="mb-4">For patients where ACS is a concern but the ECG is non-ischemic, the HEART score is a
-                    validated tool to guide disposition. Click each component for scoring details.</p>
-                <div class="icon-container">
-                    <div class="icon-card" data-on-click="showHeartDetails('history')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-history text-blue-500"></i>
-                        <h3 class="font-bold">History</h3>
-                    </div>
-                    <div class="icon-card" data-on-click="showHeartDetails('ecg')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-file-medical-alt text-green-500"></i>
-                        <h3 class="font-bold">ECG</h3>
-                    </div>
-                    <div class="icon-card" data-on-click="showHeartDetails('age')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-birthday-cake text-yellow-500"></i>
-                        <h3 class="font-bold">Age</h3>
-                    </div>
-                    <div class="icon-card" data-on-click="showHeartDetails('risk')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-smoking text-purple-500"></i>
-                        <h3 class="font-bold">Risk Factors</h3>
-                    </div>
-                    <div class="icon-card" data-on-click="showHeartDetails('troponin')" role="button" tabindex="0"
-                        aria-label="View details"><i class="fas fa-tint text-red-500"></i>
-                        <h3 class="font-bold">Troponin</h3>
-                    </div>
-                </div>
-                <div id="details-heart" class="mt-6 transition-all duration-500"></div>
-                <div class="highlight-box mt-6">
-                    <h3 class="font-bold text-lg"><i class="fas fa-check-circle"></i> Disposition Based on Score</h3>
-                    <ul class="list-disc pl-5 mt-2">
-                        <li><strong>Score 0-3 (Low Risk):</strong> Risk of Major Adverse Cardiac Event (MACE) is &lt;2%.
-                                The HEART pathway meta-analysis supports safe discharge for these patients with
-                                follow-up.</li>
-                        <li><strong>Score 4-6 (Moderate Risk):</strong> Risk of MACE is 12-17%. These patients require
-                            admission for observation and further testing.</li>
-                        <li><strong>Score ≥7 (High Risk):</strong> Risk of MACE is 50-65%. These patients warrant
-                            aggressive treatment and early invasive strategy.</li>
-                    </ul>
-                </div>
-                <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
-                            class="fas fa-arrow-left"></i> Previous</button><button class="btn"
-                        data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 7: Chest Pain Checklist -->
-    <div class="slide" id="slide7">
-        <div class="container">
-            <div class="header">
-                <h1>Chest Pain Checklist</h1>
-                <p>Systematic Approach</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Emergency Department Evaluation</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="bg-green-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-green-800"><i class="fas fa-check-circle mr-2"></i>
-                            Initial Assessment</h3>
-                        <ul class="space-y-3">
-                            <li class="flex items-start"><i
-                                    class="fas fa-user-md text-green-600 mr-3 mt-1"></i><span><strong>ABCs:</strong>
-                                    Airway, Breathing, Circulation</span></li>
-                            <li class="flex items-start"><i
-                                    class="fas fa-heartbeat text-green-600 mr-3 mt-1"></i><span><strong>Cardiac
-                                        Monitor:</strong> Continuous ECG</span></li>
-                            <li class="flex items-start"><i
-                                    class="fas fa-syringe text-green-600 mr-3 mt-1"></i><span><strong>IV
-                                        Access:</strong> Large bore if unstable</span></li>
-                            <li class="flex items-start"><i
-                                    class="fas fa-pills text-green-600 mr-3 mt-1"></i><span><strong>Aspirin
-                                        325mg:</strong> Chew if ACS suspected</span></li>
-                        </ul>
-                    </div>
-                    <div class="bg-blue-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-search mr-2"></i> Diagnostic
-                            Workup</h3>
-                        <ul class="space-y-3">
-                            <li class="flex items-start"><i
-                                    class="fas fa-file-waveform text-blue-600 mr-3 mt-1"></i><span><strong>ECG within 10
-                                        min:</strong> Compare to prior if available</span></li>
-                            <li class="flex items-start"><i
-                                    class="fas fa-vial text-blue-600 mr-3 mt-1"></i><span><strong>Troponin:</strong>
-                                    High-sensitivity at 0 and 1-3 hours</span></li>
-                            <li class="flex items-start"><i
-                                    class="fas fa-lungs text-blue-600 mr-3 mt-1"></i><span><strong>CXR:</strong> Screen
-                                    for pneumothorax, pneumonia, edema, or mediastinal widening; a normal film does not
-                                    exclude dissection</span></li>
-                            <li class="flex items-start"><i
-                                    class="fas fa-calculator text-blue-600 mr-3 mt-1"></i><span><strong>Risk
-                                        Score:</strong> HEART or EDACS with serial hs-troponin; TIMI is adjunctive</span></li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6">
-                    <h3 class="font-bold text-lg"><i class="fas fa-brain"></i> Critical Thinking</h3>
-                    <p>Consider the "Big Six" life-threatening causes first: ACS, Aortic Dissection, Pulmonary Embolism,
-                        Tension Pneumothorax, Cardiac Tamponade, and Boerhaave's Syndrome. Use a systematic approach to
-                        avoid missing these diagnoses.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 8: Initial Assessment -->
-    <div class="slide" id="slide8">
-        <div class="container">
-            <div class="header">
-                <h1>Initial Assessment</h1>
-                <p>ABCs in Chest Pain</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Immediate Stabilization</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="bg-red-50 p-6 rounded-lg border-l-4 border-red-500">
-                        <h3 class="font-bold text-xl mb-3 text-red-800"><i
-                                class="fas fa-exclamation-triangle mr-2"></i>Critical First Steps</h3>
-                        <ul class="space-y-2">
-                            <li><strong>• Airway:</strong> Patent, protected (consider intubation if unstable)</li>
-                            <li><strong>• Breathing:</strong> Oxygen saturation, respiratory rate, work of breathing
-                            </li>
-                            <li><strong>• Circulation:</strong> Pulse, blood pressure, cardiac monitor, IV access</li>
-                            <li><strong>• Disability:</strong> Mental status, pain assessment</li>
-                            <li><strong>• Exposure:</strong> Remove clothing, examine skin</li>
-                        </ul>
-                    </div>
-                    <div class="bg-blue-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i
-                                class="fas fa-stethoscope mr-2"></i>Immediate Interventions</h3>
-                        <ul class="space-y-2">
-                            <li><strong>• Supplemental oxygen:</strong> If hypoxemic or in respiratory distress</li>
-                            <li><strong>• Cardiac monitor:</strong> Continuous ECG monitoring</li>
-                            <li><strong>• IV access:</strong> Large bore if unstable</li>
-                            <li><strong>• Pain control:</strong> Nitroglycerin when appropriate; use opioid analgesia
-                                selectively rather than routinely</li>
-                            <li><strong>• Antiplatelets:</strong> Chewed aspirin 162-325 mg if ACS is suspected and no contraindication exists</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6">
-                    <h3 class="font-bold text-lg"><i class="fas fa-clock"></i> Time is Myocardium</h3>
-                    <p>Door-to-balloon time &lt;90 minutes for STEMI and door-to-needle &lt;30 minutes for fibrinolytic therapy remain key system goals. Reperfusion delays worsen outcomes, so activation should be immediate.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 9: History Taking -->
-    <div class="slide" id="slide9">
-        <div class="container">
-            <div class="header">
-                <h1>History Taking</h1>
-                <p>Characterizing Chest Pain</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">OPQRST + Risk Factors</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="bg-green-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-green-800"><i class="fas fa-search mr-2"></i>OPQRST
-                            Assessment</h3>
-                        <ul class="space-y-2">
-                            <li><strong>• Onset:</strong> Sudden vs gradual, exertional vs rest</li>
-                            <li><strong>• Provocative:</strong> What makes it better/worse</li>
-                            <li><strong>• Quality:</strong> Sharp, dull, pressure, burning, tearing</li>
-                            <li><strong>• Radiation:</strong> To arm, jaw, back, epigastrium</li>
-                            <li><strong>• Severity:</strong> 1-10 scale, compare to prior episodes</li>
-                            <li><strong>• Timing:</strong> Duration, frequency, associated symptoms</li>
-                        </ul>
-                    </div>
-                    <div class="bg-orange-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-orange-800"><i class="fas fa-user-md mr-2"></i>Cardiac
-                            Risk Factors</h3>
-                        <ul class="space-y-2">
-                            <li><strong>• Age >50:</strong> Male, >60 female</li>
-                            <li><strong>• Family history:</strong> Premature CAD</li>
-                            <li><strong>• Smoking:</strong> Current or recent</li>
-                            <li><strong>• Hypertension:</strong> Known or untreated</li>
-                            <li><strong>• Diabetes mellitus:</strong> Type 1 or 2</li>
-                            <li><strong>• Dyslipidemia:</strong> Known hypercholesterolemia</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6">
-                    <h3 class="font-bold text-lg"><i class="fas fa-brain"></i> Clinical Pearl</h3>
-                    <p>Women may present with nausea, shortness of breath, fatigue, or other accompanying ischemic
-                        symptoms rather than classic crushing chest pain. Older adults may have less dramatic pain yet
-                        still have serious ischemia.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 10: Physical Examination -->
-    <div class="slide" id="slide10">
-        <div class="container">
-            <div class="header">
-                <h1>Physical Examination</h1>
-                <p>Finding the Cause</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Focused Chest Pain Exam</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="bg-blue-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-heart mr-2"></i>Cardiac
-                            Assessment</h3>
-                        <ul class="space-y-2">
-                            <li><strong>• Vital signs:</strong> BP in both arms, orthostatic</li>
-                            <li><strong>• Heart sounds:</strong> Murmurs, gallops, rubs</li>
-                            <li><strong>• Jugular veins:</strong> JVD, Kussmaul's sign</li>
-                            <li><strong>• Peripheral pulses:</strong> Quality, equality</li>
-                            <li><strong>• Skin:</strong> Diaphoresis, pallor</li>
-                        </ul>
-                    </div>
-                    <div class="bg-red-50 p-6 rounded-lg border-l-4 border-red-500">
-                        <h3 class="font-bold text-xl mb-3 text-red-800"><i class="fas fa-lungs mr-2"></i>Respiratory
-                            Assessment</h3>
-                        <ul class="space-y-2">
-                            <li><strong>• Respiratory rate:</strong> Tachypnea (>20/min)</li>
-                            <li><strong>• Work of breathing:</strong> Accessory muscle use</li>
-                            <li><strong>• Breath sounds:</strong> Crackles, wheezes, diminished</li>
-                            <li><strong>• Chest expansion:</strong> Asymmetrical</li>
-                            <li><strong>• Percussion:</strong> Dullness, hyperresonance</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6">
-                    <h3 class="font-bold text-lg"><i class="fas fa-stethoscope"></i> Key Findings</h3>
-                    <p>Pulsus paradoxus in tamponade, unequal pulses in dissection, asymmetric breath sounds in
-                        pneumothorax, cardiac murmurs in valvular emergencies.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 11: ECG Interpretation -->
-    <div class="slide" id="slide11">
-        <div class="container">
-            <div class="header">
-                <h1>ECG Interpretation</h1>
-                <p>The Most Important Test</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">STEMI vs NSTEMI vs Normal</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="bg-red-50 p-6 rounded-lg border-l-4 border-red-500">
-                        <h3 class="font-bold text-xl mb-3 text-red-800"><i class="fas fa-heartbeat mr-2"></i>STEMI
-                            Criteria</h3>
-                        <ul class="space-y-2">
-                            <li><strong>• ST elevation:</strong> ≥1mm in two contiguous leads</li>
-                            <li><strong>• LBBB:</strong> New LBBB alone is not diagnostic; look for concordant ischemic
-                                changes and the overall clinical picture</li>
-                            <li><strong>• Posterior STEMI:</strong> ST depression V1-V4</li>
-                            <li><strong>• Right ventricular:</strong> ST elevation V4R</li>
-                            <li><strong>• Reciprocal changes:</strong> ST depression opposite elevation</li>
-                        </ul>
-                    </div>
-                    <div class="bg-orange-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-orange-800"><i
-                                class="fas fa-chart-line mr-2"></i>Ischemic Changes</h3>
-                        <ul class="space-y-2">
-                            <li><strong>• T-wave inversion:</strong> Wellens' syndrome if deep</li>
-                            <li><strong>• ST depression:</strong> Subendocardial ischemia</li>
-                            <li><strong>• Hyperacute T-waves:</strong> Early ischemia</li>
-                            <li><strong>• Q-waves:</strong> Evolved infarction</li>
-                            <li><strong>• Serial ECGs:</strong> Compare to prior if available</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6">
-                    <h3 class="font-bold text-lg"><i class="fas fa-brain"></i> Computer Interpretation</h3>
-                    <p>Never rely solely on computer interpretation. Always perform manual ECG reading. "Normal"
-                        computer read does not rule out ischemia in symptomatic patients.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 12: Cardiac Biomarkers -->
-    <div class="slide" id="slide12">
-        <div class="container">
-            <div class="header">
-                <h1>Cardiac Biomarkers</h1>
-                <p>Troponin & Beyond</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">High-Sensitivity Troponin Era</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="bg-blue-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-vial mr-2"></i>Troponin
-                            Interpretation</h3>
-                        <ul class="space-y-2">
-                            <li><strong>• Normal range:</strong>
-                                &lt;99th percentile URL</li>
-                            <li><strong>• Rise and fall:</strong> Pattern more important than absolute value</li>
-                            <li><strong>• High-sensitivity:</strong> Detects very low levels</li>
-                            <li><strong>• Timing:</strong> Draw at presentation, repeat in 1-3 hours</li>
-                            <li><strong>• Serial testing:</strong> Use assay-specific 0/1h, 0/2h, or 0/3h pathways
-                                rather than routine 6-hour sets</li>
-                        </ul>
-                    </div>
-                    <div class="bg-green-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-green-800"><i class="fas fa-clock mr-2"></i>Testing
-                            Strategy</h3>
-                        <ul class="space-y-2">
-                            <li><strong>• 0-hour strategy:</strong> A single hs-troponin can support rule-out only in
-                                selected low-risk patients with adequate time from symptom onset</li>
-                            <li><strong>• 1-hour protocol:</strong> Baseline + 1-hour repeat</li>
-                            <li><strong>• 3-hour protocol:</strong> Traditional approach</li>
-                            <li><strong>• Rapid rule-out:</strong> If low pretest probability</li>
-                            <li><strong>• Rapid rule-in:</strong> If significantly elevated</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6">
-                    <h3 class="font-bold text-lg"><i class="fas fa-microscope"></i> Clinical Application</h3>
-                    <p>High-sensitivity troponin allows for rapid rule-out protocols, reducing ED length of stay.
-                        However, troponin elevation occurs in many non-ACS conditions (renal failure, sepsis, PE).</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 13: Risk Stratification -->
-    <div class="slide" id="slide13">
-        <div class="container">
-            <div class="header">
-                <h1>Risk Stratification</h1>
-                <p>HEART / EDACS with hs-Troponin</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Evidence-Based Decision Tools</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="bg-blue-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-calculator mr-2"></i>HEART
-                            Score (0-10)</h3>
-                        <ul class="space-y-2">
-                            <li><strong>• History:</strong> Highly suspicious (2), moderately (1), low (0)</li>
-                            <li><strong>• ECG:</strong> Significant ST changes (2), nonspecific (1), normal (0)</li>
-                            <li><strong>• Age:</strong> ≥65 years (2), 45-64 (1), &lt;45 (0)</li>
-                            <li><strong>• Risk factors:</strong> ≥3 risk factors (2), 1-2 (1), none (0)</li>
-                            <li><strong>• Troponin:</strong> ≥3x normal (2), 1-3x (1), normal (0)</li>
-                        </ul>
-                    </div>
-                    <div class="bg-green-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-green-800"><i
-                                class="fas fa-chart-bar mr-2"></i>Interpretation</h3>
-                        <ul class="space-y-2">
-                            <li><strong>• 0-3:</strong> Low risk (1.7% MACE), early discharge</li>
-                            <li><strong>• 4-6:</strong> Moderate risk (16.6% MACE), observation</li>
-                            <li><strong>• 7-10:</strong> High risk (65.2% MACE), admit/cath</li>
-                            <li><strong>• TIMI score:</strong> Useful as an adjunct, but less practical than HEART or
-                                EDACS for ED disposition</li>
-                            <li><strong>• Clinical judgment:</strong> Always supersedes scores</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6">
-                    <h3 class="font-bold text-lg"><i class="fas fa-balance-scale"></i> Validation</h3>
-                    <p>HEART and EDACS are the most practical ED tools when paired with serial hs-troponin and repeat
-                        ECG assessment. TIMI can add context, but it should not replace bedside judgment.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 14: ACS Management -->
-    <div class="slide" id="slide14">
-        <div class="container">
-            <div class="header">
-                <h1>ACS Management</h1>
-                <p>STEMI vs NSTEMI</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Reperfusion Strategies</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="bg-red-50 p-6 rounded-lg border-l-4 border-red-500">
-                        <h3 class="font-bold text-xl mb-3 text-red-800"><i class="fas fa-ambulance mr-2"></i>STEMI
-                            Management</h3>
-                        <ul class="space-y-2">
-                            <li><strong>• Door-to-balloon:</strong>
-                                &lt;90 minutes (ideal &lt;60)</li>
-                            <li><strong>• PCI preferred:</strong> Over fibrinolysis if available</li>
-                            <li><strong>• Fibrinolysis:</strong> If PCI unavailable within 120 min</li>
-                            <li><strong>• Antiplatelets:</strong> Aspirin + P2Y12 inhibitor</li>
-                            <li><strong>• Anticoagulation:</strong> Heparin or LMWH</li>
-                        </ul>
-                    </div>
-                    <div class="bg-orange-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-orange-800"><i class="fas fa-pills mr-2"></i>NSTEMI/UA
-                            Management</h3>
-                        <ul class="space-y-2">
-                            <li><strong>• Risk stratification:</strong> HEART or EDACS with serial hs-troponin and repeat
-                                ECG review</li>
-                            <li><strong>• Anti-ischemic:</strong> Beta-blockers and nitrates when appropriate; reserve
-                                opioid analgesia for selected patients</li>
-                            <li><strong>• Antiplatelets:</strong> Dual therapy (aspirin + P2Y12)</li>
-                            <li><strong>• Anticoagulation:</strong> Based on invasive strategy</li>
-                            <li><strong>• Early invasive:</strong> If high-risk features</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6">
-                    <h3 class="font-bold text-lg"><i class="fas fa-stopwatch"></i> Time Critical</h3>
-                    <p>STEMI systems of care have reduced mortality significantly. Rapid reperfusion remains critical, and unnecessary delays should be avoided at every handoff.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 15: Aortic Dissection -->
-    <div class="slide" id="slide15">
-        <div class="container">
-            <div class="header">
-                <h1>Aortic Dissection</h1>
-                <p>A Surgical Emergency</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Stanford Classification & Management</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="bg-red-50 p-6 rounded-lg border-l-4 border-red-500">
-                        <h3 class="font-bold text-xl mb-3 text-red-800"><i
-                                class="fas fa-exclamation-triangle mr-2"></i>Type A (Ascending)</h3>
-                        <ul class="space-y-2">
-                            <li><strong>• Involves ascending aorta:</strong> Most common, highest mortality</li>
-                            <li><strong>• Surgical emergency:</strong> Immediate cardiothoracic surgery</li>
-                            <li><strong>• Blood pressure control:</strong> Beta-blockers first, then vasodilators</li>
-                            <li><strong>• Analgesia:</strong> Opioids for pain control</li>
-                            <li><strong>• Mortality:</strong> 1-2% per hour without treatment</li>
-                        </ul>
-                    </div>
-                    <div class="bg-orange-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-orange-800"><i class="fas fa-procedures mr-2"></i>Type B
-                            (Descending)</h3>
-                        <ul class="space-y-2">
-                            <li><strong>• Distal to left subclavian:</strong> Medical management first</li>
-                            <li><strong>• BP control:</strong> Target SBP &lt;120 mmHg</li>
-                            <li><strong>• Beta-blockers:</strong> First-line therapy</li>
-                            <li><strong>• Surgery:</strong> If complications (rupture, ischemia)</li>
-                            <li><strong>• Endovascular:</strong> Stent grafts for select cases</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6">
-                    <h3 class="font-bold text-lg"><i class="fas fa-stethoscope"></i> Diagnosis</h3>
-                    <p>CT angiogram is gold standard. D-dimer often elevated. Pulse deficits in 15-30%. Widened
-                        mediastinum on CXR present in only 60-70% of cases.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 16: Pulmonary Embolism -->
-    <div class="slide" id="slide16">
-        <div class="container">
-            <div class="header">
-                <h1>Pulmonary Embolism</h1>
-                <p>The Great Masquerader</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Risk Stratification & Management</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="bg-blue-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-lungs mr-2"></i>Clinical
-                            Presentation</h3>
-                        <ul class="space-y-2">
-                            <li><strong>• Dyspnea:</strong> Most common symptom (73%)</li>
-                            <li><strong>• Pleuritic chest pain:</strong> 66% of cases</li>
-                            <li><strong>• Tachycardia:</strong> >100 bpm</li>
-                            <li><strong>• Tachypnea:</strong> >16 breaths/min</li>
-                            <li><strong>• Hemoptysis:</strong> Less common (13%)</li>
-                        </ul>
-                    </div>
-                    <div class="bg-green-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-green-800"><i class="fas fa-calculator mr-2"></i>PESI
-                            Score</h3>
-                        <ul class="space-y-2">
-                            <li><strong>• Age >80:</strong> 1 point</li>
-                            <li><strong>• Cancer history:</strong> 1 point</li>
-                            <li><strong>• Heart failure:</strong> 1 point</li>
-                            <li><strong>• Chronic lung disease:</strong> 1 point</li>
-                            <li><strong>• Pulse >110:</strong> 1 point</li>
-                            <li><strong>• SBP &lt;100:</strong> 1 point</li>
-                            <li><strong>• Respiratory rate >30:</strong> 2 points</li>
-                            <li><strong>• Temperature &lt;36°C:</strong> 1 point</li>
-                            <li><strong>• Altered mental status:</strong> 1 point</li>
-                            <li><strong>• Arterial oxygen saturation &lt;90%:</strong> 2 points</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6">
-                    <h3 class="font-bold text-lg"><i class="fas fa-pills"></i> Treatment</h3>
-                    <p>Anticoagulation (heparin/LMWH) for all. Thrombolytics for massive PE with shock. Surgical
-                        embolectomy or catheter-directed therapy for high-risk cases.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 17: Pericardial Disease -->
-    <div class="slide" id="slide17">
-        <div class="container">
-            <div class="header">
-                <h1>Pericardial Disease</h1>
-                <p>Tamponade & Pericarditis</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Cardiac Tamponade Diagnosis</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="bg-red-50 p-6 rounded-lg border-l-4 border-red-500">
-                        <h3 class="font-bold text-xl mb-3 text-red-800"><i class="fas fa-compress-alt mr-2"></i>Beck's
-                            Triad</h3>
-                        <ul class="space-y-2">
-                            <li><strong>• Hypotension:</strong> Low blood pressure</li>
-                            <li><strong>• JVD:</strong> Elevated jugular venous pressure</li>
-                            <li><strong>• Muffled heart sounds:</strong> Distant or absent</li>
-                            <li><strong>• Pulsus paradoxus:</strong> >10 mmHg drop on inspiration</li>
-                            <li><strong>• Tachycardia:</strong> Compensatory response</li>
-                        </ul>
-                    </div>
-                    <div class="bg-orange-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-orange-800"><i
-                                class="fas fa-stethoscope mr-2"></i>Pericarditis</h3>
-                        <ul class="space-y-2">
-                            <li><strong>• Pleuritic chest pain:</strong> Worse with inspiration</li>
-                            <li><strong>• Friction rub:</strong> Classic finding</li>
-                            <li><strong>• Diffuse ST elevation:</strong> ECG changes</li>
-                            <li><strong>• PR depression:</strong> Reciprocal to ST elevation</li>
-                            <li><strong>• Treatment:</strong> NSAIDs, colchicine</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6">
-                    <h3 class="font-bold text-lg"><i class="fas fa-procedures"></i> Management</h3>
-                    <p>Cardiac tamponade requires emergent pericardiocentesis. Echocardiography guides needle placement.
-                        Pericarditis is usually viral and self-limited.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">Next <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 18: Non-Cardiac Causes -->
-    <div class="slide" id="slide18">
-        <div class="container">
-            <div class="header">
-                <h1>Non-Cardiac Causes</h1>
-                <p>Mimics of Cardiac Pain</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Common Chest Pain Mimics</h2>
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="bg-blue-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-blue-800"><i class="fas fa-lungs mr-2"></i>Pulmonary
-                            Causes</h3>
-                        <ul class="space-y-2">
-                            <li><strong>• Pneumonia:</strong> Pleuritic pain, fever, cough</li>
-                            <li><strong>• Pneumothorax:</strong> Sudden onset, dyspnea</li>
-                            <li><strong>• Pleuritis:</strong> Worse with deep inspiration</li>
-                            <li><strong>• Pulmonary hypertension:</strong> Exertional chest pain</li>
-                        </ul>
-                    </div>
-                    <div class="bg-green-50 p-6 rounded-lg">
-                        <h3 class="font-bold text-xl mb-3 text-green-800"><i
-                                class="fas fa-utensils mr-2"></i>Gastrointestinal</h3>
-                        <ul class="space-y-2">
-                            <li><strong>• GERD:</strong> Burning pain, worse supine</li>
-                            <li><strong>• Esophageal spasm:</strong> Severe, crushing pain</li>
-                            <li><strong>• Boerhaave syndrome:</strong> Vomiting + chest pain</li>
-                            <li><strong>• Cholecystitis:</strong> Right upper quadrant radiation</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="highlight-box mt-6">
-                    <h3 class="font-bold text-lg"><i class="fas fa-brain"></i> Musculoskeletal & Other</h3>
-                    <p>Costochondritis, herpes zoster, anxiety/panic attacks, and rib fractures can all mimic cardiac
-                        chest pain. Always rule out life-threats first.</p>
-                </div>
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()">View Summary <i class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 19: Summary -->
-    <div class="slide" id="slide19">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-clipboard-check"></i> Summary</h1>
-                <p>Key Takeaways</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Essential Points to Remember</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-                    <div class="bg-red-50 p-6 rounded-lg border-l-4 border-red-500">
-                        <h3 class="font-bold text-lg text-red-800 mb-2">The "Big Six" Killers</h3>
-                        <ul class="space-y-2 text-gray-700">
-                            <li><i class="fas fa-check-circle text-red-500 mr-2"></i>ACS (STEMI/NSTEMI)</li>
-                            <li><i class="fas fa-check-circle text-red-500 mr-2"></i>Aortic Dissection</li>
-                            <li><i class="fas fa-check-circle text-red-500 mr-2"></i>Pulmonary Embolism</li>
-                            <li><i class="fas fa-check-circle text-red-500 mr-2"></i>Tension Pneumothorax</li>
-                            <li><i class="fas fa-check-circle text-red-500 mr-2"></i>Cardiac Tamponade</li>
-                            <li><i class="fas fa-check-circle text-red-500 mr-2"></i>Esophageal Rupture</li>
-                        </ul>
-                    </div>
-                    <div>
-                        <div class="bg-blue-50 p-6 rounded-lg border-l-4 border-blue-500 mb-4">
-                            <h3 class="font-bold text-lg text-blue-800 mb-2">Diagnostic Strategy</h3>
-                            <p class="text-gray-700">ECG within 10 mins is critical. Use HEART score for risk
-                                stratification. Don't rely solely on a single troponin.</p>
-                        </div>
-                        <div class="bg-green-50 p-6 rounded-lg border-l-4 border-green-500">
-                            <h3 class="font-bold text-lg text-green-800 mb-2">Management</h3>
-                            <p class="text-gray-700">Stabilize ABCs. Give early aspirin for suspected ACS. Use anticoagulation for PE when the diagnosis is likely and bleeding risk is acceptable. Get urgent surgical or specialty escalation for dissection or tamponade.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="text-center">
-                    <button class="btn btn-primary text-xl px-8 py-4 pulse" data-on-click="showSlide(20)">
-                        Take the Quiz <i class="fas fa-clipboard-question ml-2"></i>
-                    </button>
-                </div>
-
-                <div class="nav-buttons mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 20: MCQ 1 -->
-    <div class="slide" id="slide20">
-        <div class="container">
-            <div class="header">
-                <h1>Quiz Question 1</h1>
-                <p>Test Your Knowledge</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">A 55-year-old male presents with sudden onset tearing chest pain radiating to
-                    the back. Blood pressure is 180/90 in right arm and 140/80 in left arm. What is the most likely
-                    diagnosis?</h2>
-                <div class="space-y-3 mt-6">
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 1)">
-                        <span class="font-bold mr-3">A.</span>
-                        <div>Aortic Dissection</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 1)">
-                        <span class="font-bold mr-3">B.</span>
-                        <div>Acute Coronary Syndrome (ACS)</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 1)">
-                        <span class="font-bold mr-3">C.</span>
-                        <div>Pulmonary Embolism</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 1)">
-                        <span class="font-bold mr-3">D.</span>
-                        <div>Stable Angina</div>
-                    </div>
-                </div>
-                <div id="quizFeedback1" class="quiz-feedback mt-4 mb-4" style="display: none;"></div>
-                <div id="quizExplanation1" class="quiz-explanation mt-6" style="display: none;">
-                    <h4>Correct! Aortic dissection</h4>
-                    <p>Correct. Classic presentation of aortic dissection includes sudden tearing chest pain radiating
-                        to the back, pulse/blood pressure differentials between extremities, and potential neurological
-                        deficits. This is a surgical emergency requiring immediate cardiothoracic consultation.</p>
-                </div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()" id="nextBtn1" style="display: none;">Next Question <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 21: MCQ 2 -->
-    <div class="slide" id="slide21">
-        <div class="container">
-            <div class="header">
-                <h1>Quiz Question 2</h1>
-                <p>Test Your Knowledge</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">A 45-year-old female presents with acute onset dyspnea and pleuritic chest
-                    pain. ECG shows sinus tachycardia. D-dimer is elevated. What diagnostic test should be performed
-                    next?</h2>
-                <div class="space-y-3 mt-6">
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 2)">
-                        <span class="font-bold mr-3">A.</span>
-                        <div>Repeat ECG immediately</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 2)">
-                        <span class="font-bold mr-3">B.</span>
-                        <div>Obtain posterior ECG leads</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 2)">
-                        <span class="font-bold mr-3">C.</span>
-                        <div>Discharge home</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 2)">
-                        <span class="font-bold mr-3">D.</span>
-                        <div>Consult Psychiatry</div>
-                    </div>
-                </div>
-                <div id="quizFeedback2" class="quiz-feedback mt-4 mb-4" style="display: none;"></div>
-                <div id="quizExplanation2" class="quiz-explanation mt-6" style="display: none;">
-                    <h4>Correct! CT pulmonary angiogram</h4>
-                    <p>Correct. This presentation is highly concerning for pulmonary embolism. CTA is the diagnostic
-                        test of choice for PE when clinical suspicion is moderate-high. D-dimer is sensitive but not
-                        specific, and further imaging is required for diagnosis.</p>
-                </div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()" id="nextBtn2" style="display: none;">Next Question <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 22: MCQ 3 -->
-    <div class="slide" id="slide22">
-        <div class="container">
-            <div class="header">
-                <h1>Quiz Question 3</h1>
-                <p>Test Your Knowledge</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">A patient presents with low-risk chest pain. ECG is normal, troponins are
-                    negative. HEART score is calculated as 2. What is the most appropriate disposition?</h2>
-                <div class="space-y-3 mt-6">
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 3)">
-                        <span class="font-bold mr-3">A.</span>
-                        <div>Immediate cardiac catheterization</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 3)">
-                        <span class="font-bold mr-3">B.</span>
-                        <div>Admission to telemetry unit</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 3)">
-                        <span class="font-bold mr-3">C.</span>
-                        <div>Discharge home with follow-up</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 3)">
-                        <span class="font-bold mr-3">D.</span>
-                        <div>Stress testing in the ED</div>
-                    </div>
-                </div>
-                <div id="quizFeedback3" class="quiz-feedback mt-4 mb-4" style="display: none;"></div>
-                <div id="quizExplanation3" class="quiz-explanation mt-6" style="display: none;">
-                    <h4>Correct! Discharge home with follow-up</h4>
-                    <p>Correct. For patients with low-risk chest pain, normal ECG, and negative troponins, a HEART
-                        score of 0-3 supports low short-term risk when paired with clinical reassessment and follow-up.
-                        Patients with confirmed NSTEMI still require admission regardless of score.</p>
-                </div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()" id="nextBtn3" style="display: none;">Next Question <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 23: MCQ 4 -->
-    <div class="slide" id="slide23">
-        <div class="container">
-            <div class="header">
-                <h1>Quiz Question 4</h1>
-                <p>Test Your Knowledge</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Which finding is most concerning for cardiac tamponade?</h2>
-                <div class="space-y-3 mt-6">
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 4)">
-                        <span class="font-bold mr-3">A.</span>
-                        <div>ST segment elevation on ECG</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 4)">
-                        <span class="font-bold mr-3">B.</span>
-                        <div>Elevated troponin levels</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 4)">
-                        <span class="font-bold mr-3">C.</span>
-                        <div>Hypotension with clear lung sounds</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 4)">
-                        <span class="font-bold mr-3">D.</span>
-                        <div>Pulsus paradoxus >15 mmHg</div>
-                    </div>
-                </div>
-                <div id="quizFeedback4" class="quiz-feedback mt-4 mb-4" style="display: none;"></div>
-                <div id="quizExplanation4" class="quiz-explanation mt-6" style="display: none;">
-                    <h4>Correct! Pulsus paradoxus >15 mmHg</h4>
-                    <p>Correct. Pulsus paradoxus (inspiratory drop in systolic BP >10-12 mmHg) is highly specific for
-                        cardiac tamponade. Beck's triad includes hypotension, JVD, and muffled heart sounds. Tamponade
-                        requires emergent pericardiocentesis.</p>
-                </div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()" id="nextBtn4" style="display: none;">Next Question <i
-                            class="fas fa-arrow-right"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 24: MCQ 5 -->
-    <div class="slide" id="slide24">
-        <div class="container">
-            <div class="header">
-                <h1>Quiz Question 5</h1>
-                <p>Test Your Knowledge</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">A patient presents with STEMI. The nearest PCI-capable hospital is 2 hours
-                    away by ground transport. What is the most appropriate initial management?</h2>
-                <div class="space-y-3 mt-6">
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 0, 5)">
-                        <span class="font-bold mr-3">A.</span>
-                        <div>Transfer for PCI without fibrinolytics</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 1, 5)">
-                        <span class="font-bold mr-3">B.</span>
-                        <div>Administer fibrinolytics immediately</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 2, 5)">
-                        <span class="font-bold mr-3">C.</span>
-                        <div>Conservative management with antiplatelets only</div>
-                    </div>
-                    <div class="quiz-option" data-on-click="selectQuizAnswer(this, 3, 5)">
-                        <span class="font-bold mr-3">D.</span>
-                        <div>Wait for helicopter transport</div>
-                    </div>
-                </div>
-                <div id="quizFeedback5" class="quiz-feedback mt-4 mb-4" style="display: none;"></div>
-                <div id="quizExplanation5" class="quiz-explanation mt-6" style="display: none;">
-                    <h4>Correct! Administer fibrinolytics immediately</h4>
-                    <p>Correct. For STEMI when PCI is not available within 120 minutes, fibrinolytics should be
-                        administered immediately. Door-to-needle time should be &lt;30 minutes. PCI is preferred when
-                            available within 90-120 minutes.</p>
-                </div>
-                <div class="flex justify-between mt-8">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="nextSlide()" id="nextBtn5" style="display: none;">Complete Course <i
-                            class="fas fa-trophy"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Slide 25: References & Completion -->
-    <div class="slide" id="slide25">
-        <div class="container">
-            <div class="header">
-                <h1>Course Completed!</h1>
-                <p>Chest Pain Evaluation - References & Final Assessment</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Key Guidelines and Studies</h2>
-                <div class="grid grid-cols-2 gap-6 mb-8">
-                    <div class="bg-blue-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-blue-800">AHA/ACC Chest Pain & ACS Guidance</h4>
-                        <ul class="space-y-1 text-sm">
-                            <li>• Risk stratification algorithms</li>
-                            <li>• hs-troponin testing pathways</li>
-                            <li>• Reperfusion and invasive strategy timing</li>
-                        </ul>
-                    </div>
-                    <div class="bg-green-50 p-4 rounded-lg">
-                        <h4 class="font-bold text-green-800">HEART / EDACS / PE Pretest Tools</h4>
-                        <ul class="space-y-1 text-sm">
-                            <li>• HEART Pathway validation</li>
-                            <li>• Safe discharge with serial hs-troponin</li>
-                            <li>• Wells/PERC-guided PE evaluation</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="text-center">
-                    <div class="bg-green-50 p-8 rounded-lg mb-6">
-                        <i class="fas fa-trophy text-6xl text-green-600 mb-4"></i>
-                        <h2 class="text-2xl font-bold text-green-800 mb-2">Congratulations!</h2>
-                        <p class="text-lg text-green-700">You have successfully completed the Chest Pain Evaluation
-                            course.</p>
-                    </div>
-                    <button class="btn" data-on-click="handleCourseCompletion()">Complete Course</button>
-                </div>
-                <div class="text-center mt-8 text-sm text-gray-500">
-                    <p>This course is based on current evidence-based guidelines and best practices in emergency
-                        medicine.</p>
-                </div>
-                                <div class="card mt-4">
-                    <h4 class="font-bold mb-3"><i class="fas fa-diagram-project"></i> Clinical algorithm table</h4>
-                    <table style="width:100%; border-collapse: collapse;">
-                        <tbody>
-                            <tr>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>Ischemic ECG or unstable vitals</strong></td>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Activate ACS pathway and escalate immediately</td>
-                            </tr>
-                            <tr>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>Dissection, PE, or alternate killer suspected</strong></td>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Pause reflex anticoagulation and redirect the workup</td>
-                            </tr>
-                            <tr>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>Low-risk serial negative testing</strong></td>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Use structured observation or documented follow-up plan</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    <table style="width:100%; border-collapse: collapse; margin-top: 1rem;">
-                        <tbody>
-                            <tr>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>red flag criteria</strong></td>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Escalate imaging, consultation, or resuscitation when the bedside picture suggests immediate risk.</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    <table style="width:100%; border-collapse: collapse; margin-top: 1rem;">
-                        <tbody>
-                            <tr>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb; width:34%;"><strong>reassessment table</strong></td>
-                                <td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Repeat vitals, focused exam, and response to therapy before final disposition.</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-<div class="nav-buttons">
-                    <button class="btn btn-secondary" data-on-click="prevSlide()"><i class="fas fa-arrow-left"></i>
-                        Previous</button>
-                    <button class="btn" data-on-click="resetPresentation()">Restart Course <i
-                            class="fas fa-redo"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script nonce="<?php echo $cspNonce; ?>">let currentSlide = 1;
-        const totalSlides = 25;
-
-        function selectQuizAnswer(element, selectedIndex, questionNumber) {
-            const options = element.parentNode.querySelectorAll('.quiz-option');
-            const correctAnswers = [1, 1, 2, 3, 1]; // Correct answers for questions 1-5 (0-indexed: B, B, C, D, B)
-            const correctIndex = correctAnswers[questionNumber - 1];
-            const explanationDiv = document.getElementById(`quizExplanation${questionNumber}`);
-            const nextBtn = document.getElementById(`nextBtn${questionNumber}`);
-            const isCorrect = selectedIndex === correctIndex;
-
-            // Disable all options
-            options.forEach(opt => {
-                opt.classList.add('disabled');
-                opt.onclick = null;
-            });
-
-            // Mark selected answer
-            element.classList.add('selected');
-
-            // Create feedback message
-            let feedbackHtml = '';
-            if (isCorrect) {
-                element.classList.add('correct');
-                feedbackHtml = '<div class="mb-4 p-4 rounded-lg bg-green-100 border-l-4 border-green-500"><h4 class="font-bold text-green-700 flex items-center gap-2"><i class="fas fa-check-circle"></i> Correct!</h4><p class="text-green-600 mt-1">Well done! You selected the right answer.</p></div>';
-            } else {
-                element.classList.add('incorrect');
-                options[correctIndex].classList.add('correct');
-                feedbackHtml = '<div class="mb-4 p-4 rounded-lg bg-red-100 border-l-4 border-red-500"><h4 class="font-bold text-red-700 flex items-center gap-2"><i class="fas fa-times-circle"></i> Incorrect</h4><p class="text-red-600 mt-1">The correct answer is highlighted in green.</p></div>';
-            }
-
-            // Insert feedback before explanation and show both
-            if (explanationDiv) {
-                const originalContent = explanationDiv.innerHTML;
-                if (!explanationDiv.dataset.originalContent) {
-                    explanationDiv.dataset.originalContent = originalContent;
-                }
-                explanationDiv.innerHTML = feedbackHtml + explanationDiv.dataset.originalContent;
-                explanationDiv.style.display = 'block';
-            }
-
-            // Show next button
-            if (nextBtn) {
-                nextBtn.style.display = 'inline-flex';
-            }
-        }
-
-        function showCopyrightInfo() {
-            alert('© 2026 Emergency Medicine Education Platform\n\nAll content is for educational purposes only and is not intended as medical advice.\n\nCreated by AAliMD 🇸🇦\n\nReferences and guidelines cited are current as of 2026.');
-        }
-
-        // Function to update the progress bar
-        function updateProgress() {
-            const progressFill = document.querySelector('.progress-fill');
-            const percentage = ((currentSlide - 1) / (totalSlides - 1)) * 100;
-            progressFill.style.width = `${percentage}%`;
-        }
-
-        // Navigation functions
-        function showSlide(slideNumber) {
-            // First hide all slides completely
-            document.querySelectorAll('.slide').forEach(slide => {
-                slide.classList.remove('active');
-                slide.style.display = 'none';
-            });
-
-            // Then show the target slide
-            const newSlide = document.getElementById(`slide${slideNumber}`);
-            if (newSlide) {
-                newSlide.classList.add('active');
-                newSlide.style.display = 'flex';
-                currentSlide = slideNumber;
-                updateProgress();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-        }
-        function nextSlide() {
-            try {
-                if (currentSlide < totalSlides) {
-                    showSlide(currentSlide + 1);
-                }
-            } catch (error) {
-                console.error('Error in nextSlide:', error);
-                alert('Navigation error. Please refresh the page.');
-            }
-        }
-        function prevSlide() { if (currentSlide > 1) showSlide(currentSlide - 1); }
-
-        // Function to show detailed information for each differential
-        function showDetails(type) {
-            const detailsContainer = document.getElementById('details');
-            let content = '';
-            switch (type) {
-                case 'acs':
-                    content = `<div class="p-4 bg-red-50 rounded-lg border-l-4 border-red-500">
-                                <h3 class="font-bold text-xl text-red-700 mb-2">Acute Coronary Syndrome (ACS)</h3>
-                                <p><strong>Key Features:</strong> Substernal pressure, radiating to arm/jaw, dyspnea, diaphoresis. Worsened by exertion. Relieved by nitroglycerin (though this is non-specific).</p>
-                                <p><strong>ECG:</strong> ST elevation/depression, dynamic T-wave inversion, or other concordant ischemic changes. New LBBB alone is not diagnostic.</p>
-                                <p><strong>Diagnosis:</strong> ECG changes and/or positive troponin delta.</p></div>`;
-                    break;
-                case 'tamponade':
-                    content = `<div class="p-4 bg-blue-50 rounded-lg border-l-4 border-blue-500">
-                                <h3 class="font-bold text-xl text-blue-700 mb-2">Pericardial Tamponade</h3>
-                                <p><strong>Key Features:</strong> Beck's Triad (Hypotension, JVD, Muffled Heart Sounds), pulsus paradoxus, dyspnea.</p>
-                                <p><strong>ECG:</strong> Low voltage, electrical alternans.</p>
-                                <p><strong>Diagnosis:</strong> POCUS showing pericardial effusion with signs of RV collapse.</p></div>`;
-                    break;
-                case 'dissection':
-                    content = `<div class="p-4 bg-gray-50 rounded-lg border-l-4 border-gray-800">
-                                <h3 class="font-bold text-xl text-gray-700 mb-2">Aortic Dissection</h3>
-                                <p><strong>Key Features:</strong> Sudden, severe "tearing" or "ripping" pain radiating to the back. Pulse or BP differential between arms. Neurological deficits.</p>
-                                <p><strong>CXR:</strong> May show widened mediastinum, but a normal film does not exclude dissection.</p>
-                                <p><strong>Diagnosis:</strong> CTA Chest is the gold standard.</p></div>`;
-                    break;
-                case 'pe':
-                    content = `<div class="p-4 bg-green-50 rounded-lg border-l-4 border-green-500">
-                                <h3 class="font-bold text-xl text-green-700 mb-2">Pulmonary Embolism (PE)</h3>
-                                <p><strong>Key Features:</strong> Pleuritic chest pain, dyspnea, hypoxia, tachycardia. Risk factors (e.g., recent surgery, immobility, cancer).</p>
-                                <p><strong>ECG:</strong> Sinus tachycardia is most common. S1Q3T3 is classic but rare.</p>
-                                <p><strong>Diagnosis:</strong> CTA Chest is the gold standard.</p></div>`;
-                    break;
-                case 'ptx':
-                    content = `<div class="p-4 bg-gray-50 rounded-lg border-l-4 border-gray-500">
-                                <h3 class="font-bold text-xl text-gray-700 mb-2">Tension Pneumothorax</h3>
-                                <p><strong>Key Features:</strong> Sudden onset pleuritic pain, severe dyspnea, tracheal deviation (late sign), hypotension, unilateral absent breath sounds.</p>
-                                <p><strong>Diagnosis:</strong> Primarily clinical. POCUS or CXR can confirm. Do not delay treatment for imaging.</p></div>`;
-                    break;
-                case 'esophageal':
-                    content = `<div class="p-4 bg-purple-50 rounded-lg border-l-4 border-purple-500">
-                                <h3 class="font-bold text-xl text-purple-700 mb-2">Esophageal Rupture (Boerhaave's)</h3>
-                                <p><strong>Key Features:</strong> Mackler's Triad (Vomiting, Chest Pain, Subcutaneous Emphysema). Often after forceful retching. Hamman's Crunch on auscultation.</p>
-                                <p><strong>CXR:</strong> Pneumomediastinum, pleural effusion.</p>
-                                <p><strong>Diagnosis:</strong> CT scan or contrast esophagram.</p></div>`;
-                    break;
-            }
-            detailsContainer.innerHTML = content;
-            detailsContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-
-        // Function to show HEART score details
-        function showHeartDetails(type) {
-            const detailsContainer = document.getElementById('details-heart');
-            let content = '';
-            switch (type) {
-                case 'history':
-                    content = `<div class="p-4 bg-blue-50 rounded-lg border-l-4 border-blue-500">
-                                <h3 class="font-bold text-xl text-blue-700 mb-2">History Scoring</h3>
-                                <p><strong>+2:</strong> Highly suspicious (e.g., classic substernal pressure radiating to arm).</p>
-                                <p><strong>+1:</strong> Moderately suspicious (e.g., chest pain with some classic features).</p>
-                                <p><strong>+0:</strong> Slightly or non-suspicious.</p></div>`;
-                    break;
-                case 'ecg':
-                    content = `<div class="p-4 bg-green-50 rounded-lg border-l-4 border-green-500">
-                                <h3 class="font-bold text-xl text-green-700 mb-2">ECG Scoring</h3>
-                                <p><strong>+2:</strong> Significant ST-depression.</p>
-                                <p><strong>+1:</strong> Non-specific repolarization disturbance (e.g., minor ST depression, TWI).</p>
-                                <p><strong>+0:</strong> Normal ECG.</p></div>`;
-                    break;
-                case 'age':
-                    content = `<div class="p-4 bg-yellow-50 rounded-lg border-l-4 border-yellow-500">
-                                <h3 class="font-bold text-xl text-yellow-700 mb-2">Age Scoring</h3>
-                                <p><strong>+2:</strong> ≥ 65 years.</p>
-                                <p><strong>+1:</strong> 45 - 64 years.</p>
-                                <p><strong>+0:</strong> < 45 years.</p></div>`;
-                    break;
-                case 'risk':
-                    content = `<div class="p-4 bg-purple-50 rounded-lg border-l-4 border-purple-500">
-                                <h3 class="font-bold text-xl text-purple-700 mb-2">Risk Factor Scoring</h3>
-                                <p>Atherosclerotic risk factors: Diabetes, smoking, hypertension, hyperlipidemia, family history, obesity.</p>
-                                <p><strong>+2:</strong> Known atherosclerotic disease OR ≥3 risk factors.</p>
-                                <p><strong>+1:</strong> 1 or 2 risk factors.</p>
-                                <p><strong>+0:</strong> No known risk factors.</p></div>`;
-                    break;
-                case 'troponin':
-                    content = `<div class="p-4 bg-red-50 rounded-lg border-l-4 border-red-500">
-                                <h3 class="font-bold text-xl text-red-700 mb-2">Troponin Scoring</h3>
-                                <p><strong>+2:</strong> > 3x upper limit of normal.</p>
-                                <p><strong>+1:</strong> 1 - 3x upper limit of normal.</p>
-                                <p><strong>+0:</strong> < upper limit of normal.</p></div>`;
-                    break;
-            }
-            detailsContainer.innerHTML = content;
-            detailsContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-
-
-        function closeAuthorBox() {
-            const authorBox = document.getElementById('author-box');
-            if (authorBox) authorBox.style.display = 'none';
-        }
-
-        function resetPresentation() {
-            document.querySelectorAll('[id$="-details"]').forEach(container => container.innerHTML = '');
-            const authorBox = document.getElementById('author-box');
-            if (authorBox) authorBox.style.display = 'flex';
-            showSlide(1);
-        }
-
-        function handleCourseCompletion() {
-            // Get course ID from PHP variable
-            let courseId = <?php echo (int) ($course_id ?? 0); ?>;
-            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-
-            // Validate course ID
-            if (!courseId) {
-                alert('Course ID not found. Please refresh the page and try again.');
-                return;
-            }
-
-            // Use the standardized completion function
-            if (typeof window.markCourseAsCompleted === 'function') {
-                window.markCourseAsCompleted(courseId, csrfToken);
-            } else {
-                console.error('markCourseAsCompleted not defined');
-                alert('Error: Completion function missing.');
-            }
-        }
-
-
-
-        function showSuccessMessage(message) {
-            alert("🎉 " + message + " \n\nYou can now view your progress in the dashboard!");
-            setTimeout(() => {
-                window.location.href = "../../student/courses.php";
-            }, 2000);
-        }
-
-        // Initialize course on page load
-        document.addEventListener('DOMContentLoaded', () => {
-
-            // Hide all slides first
-            document.querySelectorAll('.slide').forEach(slide => {
-                slide.style.display = 'none';
-                slide.classList.remove('active');
-            });
-
-            // Ensure first slide is visible
-            const firstSlide = document.getElementById('slide1');
-            if (firstSlide) {
-                firstSlide.classList.add('active');
-                firstSlide.style.display = 'flex';
-            }
-
-            // Initialize current slide
-            currentSlide = 1;
-            updateProgress();
-
-            // Show author box
-            const authorBox = document.getElementById('author-box');
-            if (authorBox) authorBox.style.display = 'flex';
-
-            // Ensure all content is visible
-            const containers = document.querySelectorAll('.container, .content');
-            containers.forEach(el => {
-                el.style.visibility = 'visible';
-                el.style.opacity = '1';
-            });
-        });
-    </script>
-
-</body>
-
-</html>
+require_once __DIR__ . '/../../includes/course_shell_renderer.php';

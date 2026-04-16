@@ -200,6 +200,15 @@
       if (el.hasAttribute(marker)) continue;
       const handler = attr.value || '';
       el.addEventListener(eventName, function (e) {
+        if (
+          el.classList.contains('disabled') ||
+          el.getAttribute('aria-disabled') === 'true' ||
+          el.disabled
+        ) {
+          e.preventDefault();
+          e.stopPropagation();
+          return false;
+        }
         const res = executeHandler(handler, el, e);
         if (res === false) return;
       });
