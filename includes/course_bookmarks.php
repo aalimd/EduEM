@@ -115,17 +115,12 @@ if (!function_exists('courseBookmarkKindLabel')) {
 if (!function_exists('courseBookmarkBuildLaunchUrl')) {
     function courseBookmarkBuildLaunchUrl($courseId, $directoryName, $htmlContent, string $slideId): string
     {
-        $baseUrl = resolveStudentCourseUrl((int) $courseId, (string) $directoryName, (string) $htmlContent);
-        $basePath = rtrim(getBasePath(), '/');
-
-        if ($basePath !== '' && strpos($baseUrl, '../') === 0) {
-            $baseUrl = $basePath . '/' . ltrim(substr($baseUrl, 3), '/');
-        } elseif ($basePath !== '' && !preg_match('#^(?:https?:)?/#', $baseUrl)) {
-            $baseUrl = $basePath . '/student/' . ltrim($baseUrl, '/');
-        }
-
-        $separator = strpos($baseUrl, '?') === false ? '?' : '&';
-        return $baseUrl . $separator . 'slide=' . rawurlencode($slideId);
+        return buildStudentCourseLaunchUrl(
+            (int) $courseId,
+            (string) $directoryName,
+            (string) $htmlContent,
+            ['slide' => $slideId]
+        );
     }
 }
 

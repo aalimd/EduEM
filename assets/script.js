@@ -125,6 +125,31 @@
     ensureCss('data-edu-course-compat', basePath + 'assets/css/course-theme-compat.css');
 })();
 
+const EDU_DEBUG_ENABLED = (() => {
+    try {
+        if (window.EDU_DEBUG === true) {
+            return true;
+        }
+
+        const attr = document.documentElement?.getAttribute('data-edu-debug');
+        return attr === 'true';
+    } catch (e) {
+        return false;
+    }
+})();
+
+function eduDebugLog(...args) {
+    if (EDU_DEBUG_ENABLED) {
+        console.log(...args);
+    }
+}
+
+function eduDebugWarn(...args) {
+    if (EDU_DEBUG_ENABLED) {
+        console.warn(...args);
+    }
+}
+
 /**
  * CRITICAL: Global Fetch Interceptor for XAMPP Compatibility & AJAX Headers
  * This intercepts ALL fetch calls and:
@@ -164,7 +189,7 @@
                         fixedUrl = '.' + url;
                     }
 
-                    console.log('[Fetch Interceptor] Fixed URL:', url, '->', fixedUrl);
+                    eduDebugLog('[Fetch Interceptor] Fixed URL:', url, '->', fixedUrl);
                     break;
                 }
             }
@@ -189,7 +214,7 @@
             // Add X-Requested-With if not present
             if (!headersObj['X-Requested-With'] && !headersObj['x-requested-with']) {
                 headersObj['X-Requested-With'] = 'XMLHttpRequest';
-                console.log('[Fetch Interceptor] Added X-Requested-With header for:', fixedUrl);
+                eduDebugLog('[Fetch Interceptor] Added X-Requested-With header for:', fixedUrl);
             }
 
             options.headers = headersObj;
@@ -198,7 +223,7 @@
         return originalFetch.call(this, fixedUrl, options);
     };
 
-    console.log('[Fetch Interceptor] Initialized - will fix paths and add AJAX headers');
+    eduDebugLog('[Fetch Interceptor] Initialized - will fix paths and add AJAX headers');
 })();
 
 /**
@@ -224,7 +249,7 @@ function initSlideTracking() {
     _trackingTotalSlides = slides.length;
 
     if (_trackingTotalSlides > 0) {
-        console.log('[Progress Tracker] Initialized with', _trackingTotalSlides, 'slides');
+        eduDebugLog('[Progress Tracker] Initialized with', _trackingTotalSlides, 'slides');
         // Track the first slide as viewed
         trackSlideProgress(1);
     }
@@ -295,7 +320,7 @@ function sendTrackingData(courseId, slideNumber) {
         (typeof CSRF_TOKEN !== 'undefined' ? CSRF_TOKEN : null);
 
     if (!csrfToken) {
-        console.warn('[Progress Tracker] No CSRF token found');
+        eduDebugWarn('[Progress Tracker] No CSRF token found');
         return;
     }
 
@@ -322,12 +347,12 @@ function sendTrackingData(courseId, slideNumber) {
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                console.log('[Progress Tracker] Slide', slideNumber, 'tracked. Progress:', data.progress + '%');
+                eduDebugLog('[Progress Tracker] Slide', slideNumber, 'tracked. Progress:', data.progress + '%');
             }
         })
         .catch(error => {
             // Silently fail - tracking is not critical
-            console.warn('[Progress Tracker] Failed to track:', error.message);
+            eduDebugWarn('[Progress Tracker] Failed to track:', error.message);
         });
 }
 
@@ -391,7 +416,7 @@ let _floatingButtonsLoaded = false;
 function loadFloatingButtons() {
     if (_floatingButtonsLoaded) return;
     if (window.DISABLE_FLOATING_BUTTONS) {
-        console.log('[Floating Buttons] Disabled by page configuration');
+        eduDebugLog('[Floating Buttons] Disabled by page configuration');
         return;
     }
     _floatingButtonsLoaded = true;
@@ -444,11 +469,11 @@ function loadFloatingButtons() {
                     renderFloatingButton(button);
                 });
 
-                console.log('[Floating Buttons] Loaded', uniqueButtons.length, 'buttons');
+                eduDebugLog('[Floating Buttons] Loaded', uniqueButtons.length, 'buttons');
             }
         })
         .catch(error => {
-            console.warn('[Floating Buttons] Failed to load:', error.message);
+            eduDebugWarn('[Floating Buttons] Failed to load:', error.message);
             // Keep existing hardcoded buttons as fallback
         });
 }
@@ -573,7 +598,7 @@ function renderFloatingButton(button) {
                 } else if (typeof window[fnName] === 'function') {
                     window[fnName]();
                 } else {
-                    console.warn('[Floating Buttons] Function not found:', fnName);
+                    eduDebugWarn('[Floating Buttons] Function not found:', fnName);
                 }
             };
             break;

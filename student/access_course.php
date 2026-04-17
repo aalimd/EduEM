@@ -33,6 +33,9 @@ if (!isset($_GET['course'])) {
 }
 
 $course_directory = trim((string) $_GET['course']);
+$launchParams = function_exists('filterStudentCourseLaunchParams')
+    ? filterStudentCourseLaunchParams($_GET)
+    : [];
 if ($course_directory === '' || $course_directory !== basename($course_directory)) {
     header('Location: courses.php?error=invalid_course');
     exit;
@@ -59,7 +62,12 @@ try {
     $hasAccess = function_exists('hasAccessToCourse') ? hasAccessToCourse($user['id'], $course['id']) : true;
 
     if (!$hasAccess) {
-        $returnTarget = resolveStudentCourseUrl((int) $course['id'], $course_directory, (string) ($course['html_content'] ?? ''));
+        $returnTarget = buildStudentCourseLaunchUrl(
+            (int) $course['id'],
+            $course_directory,
+            (string) ($course['html_content'] ?? ''),
+            $launchParams
+        );
         if (function_exists('sanitizeInternalRedirectTarget')) {
             $sanitizedReturnTarget = sanitizeInternalRedirectTarget($returnTarget);
             if ($sanitizedReturnTarget !== null) {
@@ -83,7 +91,12 @@ try {
         exit;
     }
 
-    header('Location: ' . resolveStudentCourseUrl((int) $course['id'], $course_directory, (string) ($course['html_content'] ?? '')));
+    $resolvedCourseUrl = appendQueryParamsToStudentUrl(
+        resolveStudentCourseUrl((int) $course['id'], $course_directory, (string) ($course['html_content'] ?? '')),
+        $launchParams
+    );
+
+    header('Location: ' . $resolvedCourseUrl);
     exit;
 
 } catch (Exception $e) {

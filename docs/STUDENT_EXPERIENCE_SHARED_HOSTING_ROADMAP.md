@@ -141,6 +141,11 @@ Acceptance criteria:
 - empty dashboard no longer feels blank or confusing
 - no measurable slowdown in dashboard load
 
+Implementation note:
+
+- Dashboard refinement is now live in [student/dashboard.php](/Applications/XAMPP/xamppfiles/htdocs/EduBasic/student/dashboard.php).
+- The top dashboard area now works as a lightweight `Learning Command Center` with stronger action hierarchy, resume context, next-step actions, and better empty states.
+
 ---
 
 ### Phase 2. My Clinical Pearls v2
@@ -225,7 +230,12 @@ Implementation note:
 
 - A first-pass `Quick Review` mode is now live for shared shell courses via the in-course top bar.
 - It reuses existing slide metadata and switches the course into a high-yield subset without creating a second course engine.
-- Hybrid / preserve-first courses can be added to this mode later where their legacy slide logic makes it safe.
+- Preserve-first / hybrid legacy-shell courses now auto-derive a safe high-yield review subset in the shared shell runtime, so `?review=1` and the in-course review toggle work there too without per-course heavy customization.
+- The shared course shell has also received a calmer premium polish pass:
+  - adaptive compact top bar behavior on crowded desktop widths
+  - improved mobile/top-bar reachability for notes, save-slide, review, focus, and theme controls
+  - quieter inactive actions and drawer states so the content remains the visual priority
+  - no new infrastructure, database load, or background processing
 
 ---
 
@@ -323,6 +333,14 @@ Acceptance criteria:
 
 - quiz feedback improves learning value immediately
 - dashboard can surface weak questions without expensive processing
+
+Implementation note:
+
+- Phase 5A is now live for shared shell courses.
+- Shared shell quiz feedback now gives more educational post-answer guidance instead of a minimal right/wrong message.
+- Shell-course attempts are now recorded in a lightweight `student_question_attempts` table through a small API with no background jobs.
+- The student dashboard now surfaces unresolved missed shell-course questions in a `Review Missed Questions` block, showing only questions whose latest recorded attempt is still incorrect.
+- This rollout is intentionally shell-first and additive, so hybrid/legacy quiz systems can be upgraded later without forcing a broad rewrite.
 
 ---
 
@@ -459,6 +477,8 @@ These are allowed to stay on hold until the platform grows or moves off shared h
 - Notes should remain intentionally simple.
 - Quiz improvement should start with explanation quality before adding tracking complexity.
 - Recommendation logic should be manually curated first.
+- The shared shell UX is now functionally rich enough; the right next work is selective polish and teaching quality, not more top-bar features.
+- Responsive shell QA remains important because mobile/tablet layout issues show up faster than desktop issues.
 
 ---
 
@@ -480,11 +500,17 @@ This roadmap is successful if:
 
 When implementation resumes, start with:
 
-### Phase 1A
+### Phase 5A
 
-- refine the current dashboard `Continue Where You Left Off`
-- improve the action hierarchy on the dashboard
-- improve empty states for new students
-- keep all changes database-light
+- improve quiz explanation quality course by course
+- standardize short teaching explanations after correct and incorrect answers
+- design the smallest safe missed-question storage model before adding it
+- keep the first rollout lightweight and content-first
 
-This is the best first move because it delivers visible value fast with almost no hosting risk.
+Current status:
+
+- Shell-first rollout completed
+- Dashboard weak-question review surface completed
+- Next expansion, if needed, should target preserve-first / legacy quiz systems selectively rather than broad infrastructure work
+
+This is the best next move because phases 1 through 4 are already live, and phase 5 adds learning value without pushing the hosting model too hard.

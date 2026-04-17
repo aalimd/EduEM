@@ -1357,7 +1357,16 @@ try {
                                     <?php echo courseShellEscape($normalizedQuiz['question']); ?>
                                 </p>
 
-                                <div id="quiz<?php echo $q; ?>-options" class="space-y-3" data-correct-answer="<?php echo courseShellEscape($normalizedQuiz['correct_answer']); ?>" role="group" aria-label="Answer choices">
+                                <div
+                                    id="quiz<?php echo $q; ?>-options"
+                                    class="space-y-3"
+                                    data-correct-answer="<?php echo courseShellEscape($normalizedQuiz['correct_answer']); ?>"
+                                    data-question-key="<?php echo courseShellEscape((string) ($quizEntry['id'] ?? ('quiz-' . $q))); ?>"
+                                    data-question-prompt="<?php echo courseShellEscape($normalizedQuiz['question']); ?>"
+                                    data-question-explanation="<?php echo courseShellEscape($normalizedQuiz['explanation']); ?>"
+                                    role="group"
+                                    aria-label="Answer choices"
+                                >
                                     <?php foreach ($normalizedQuiz['options'] as $letter => $text): ?>
                                         <div
                                             class="quiz-option"

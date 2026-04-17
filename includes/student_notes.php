@@ -108,36 +108,30 @@ if (!function_exists('studentNoteExcerpt')) {
 if (!function_exists('studentNoteBuildCourseUrl')) {
     function studentNoteBuildCourseUrl(array $row): string
     {
-        $baseUrl = resolveStudentCourseUrl(
+        return buildStudentCourseLaunchUrl(
             (int) ($row['course_id'] ?? 0),
             (string) ($row['directory_name'] ?? ''),
             (string) ($row['html_content'] ?? '')
         );
-        $basePath = rtrim(getBasePath(), '/');
-
-        if ($basePath !== '' && strpos($baseUrl, '../') === 0) {
-            $baseUrl = $basePath . '/' . ltrim(substr($baseUrl, 3), '/');
-        } elseif ($basePath !== '' && !preg_match('#^(?:https?:)?/#', $baseUrl)) {
-            $baseUrl = $basePath . '/student/' . ltrim($baseUrl, '/');
-        }
-
-        return $baseUrl;
     }
 }
 
 if (!function_exists('studentNoteBuildLaunchUrl')) {
     function studentNoteBuildLaunchUrl(array $row): string
     {
-        $baseUrl = studentNoteBuildCourseUrl($row);
         $scopeType = studentNoteNormalizeScopeType($row['scope_type'] ?? 'slide');
         $slideId = studentNoteNormalizeSlideId($scopeType, $row['slide_id'] ?? '');
 
         if ($scopeType === 'slide' && $slideId !== '') {
-            $separator = strpos($baseUrl, '?') === false ? '?' : '&';
-            return $baseUrl . $separator . 'slide=' . rawurlencode($slideId);
+            return buildStudentCourseLaunchUrl(
+                (int) ($row['course_id'] ?? 0),
+                (string) ($row['directory_name'] ?? ''),
+                (string) ($row['html_content'] ?? ''),
+                ['slide' => $slideId]
+            );
         }
 
-        return $baseUrl;
+        return studentNoteBuildCourseUrl($row);
     }
 }
 

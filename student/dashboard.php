@@ -7,6 +7,7 @@
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../includes/course_bookmarks.php';
 require_once __DIR__ . '/../includes/student_notes.php';
+require_once __DIR__ . '/../includes/student_question_attempts.php';
 require_once __DIR__ . '/../includes/error_handler.php';
 
 $pageTitle = 'Student Dashboard';
@@ -30,6 +31,8 @@ $clinicalPearls = [];
 $bookmarkFeatureAvailable = false;
 $studyNotes = [];
 $notesFeatureAvailable = false;
+$weakQuestionReview = [];
+$questionAttemptsFeatureAvailable = false;
 
 if ($user) {
     try {
@@ -111,6 +114,11 @@ if ($user) {
         $notesFeatureAvailable = studentNotesTableExists($db);
         if ($notesFeatureAvailable) {
             $studyNotes = getStudentNotes($db, (int) $user['id'], null, 4);
+        }
+
+        $questionAttemptsFeatureAvailable = studentQuestionAttemptsTableExists($db);
+        if ($questionAttemptsFeatureAvailable) {
+            $weakQuestionReview = getStudentWeakQuestionReview($db, (int) $user['id'], 4);
         }
 
         // Get certificates count
@@ -405,6 +413,17 @@ if ($notesFeatureAvailable && !empty($studyNotes)) {
         'description' => 'Open your saved notes and revisit the points you wrote in your own words.',
         'cta' => 'Open notes',
         'url' => 'notes.php',
+    ];
+}
+
+if ($questionAttemptsFeatureAvailable && !empty($weakQuestionReview)) {
+    $nextBestSteps[] = [
+        'icon' => 'fas fa-brain',
+        'tone' => 'amber',
+        'title' => 'Revisit missed questions',
+        'description' => 'Open the questions your latest attempts still missed and reinforce the reasoning before it fades.',
+        'cta' => 'Open review',
+        'url' => '#weak-topic-review',
     ];
 }
 
@@ -811,6 +830,57 @@ $nextBestSteps = array_slice($nextBestSteps, 0, 3);
                             <div class="study-note-preview-card__actions">
                                 <a href="<?php echo htmlspecialchars((string) ($note['edit_url'] ?? 'notes.php')); ?>" class="study-note-preview-card__link">
                                     Edit in course <i class="fas fa-arrow-right"></i>
+                                </a>
+                            </div>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($questionAttemptsFeatureAvailable): ?>
+        <div class="chart-card pearl-library-card mb-8" id="weak-topic-review">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="mb-0"><i class="fas fa-brain text-amber-500"></i> Review Missed Questions</h3>
+                <div class="flex items-center gap-3">
+                    <span class="text-sm text-slate-500">Only questions whose latest attempt is still incorrect</span>
+                </div>
+            </div>
+
+            <?php if (empty($weakQuestionReview)): ?>
+                <div class="empty-state">
+                    <i class="fas fa-circle-check text-gray-300"></i>
+                    <h4 class="text-lg font-medium text-gray-700 mb-2">No Unresolved Misses</h4>
+                    <p class="mb-4">When you miss a shell-course question, we’ll hold it here until you get it right on a later pass.</p>
+                </div>
+            <?php else: ?>
+                <div class="weak-question-grid">
+                    <?php foreach ($weakQuestionReview as $question): ?>
+                        <?php
+                        $questionUpdatedLabel = $formatDashboardRelativeDate($question['created_at'] ?? '', 'Recently');
+                        $slideBadge = !empty($question['slide_index'])
+                            ? 'Slide ' . (int) $question['slide_index']
+                            : 'Knowledge Check';
+                        ?>
+                        <article class="weak-question-card">
+                            <div class="weak-question-card__meta">
+                                <span class="weak-question-card__badge"><?php echo htmlspecialchars($slideBadge); ?></span>
+                                <span class="weak-question-card__time"><?php echo htmlspecialchars($questionUpdatedLabel); ?></span>
+                            </div>
+                            <h4><?php echo htmlspecialchars((string) ($question['nav_label'] ?? 'Missed Question')); ?></h4>
+                            <p class="weak-question-card__course"><?php echo htmlspecialchars((string) ($question['course_title'] ?? 'Course')); ?></p>
+                            <p class="weak-question-card__prompt"><?php echo htmlspecialchars((string) ($question['question_excerpt'] ?? '')); ?></p>
+                            <div class="weak-question-card__answer">
+                                <span class="weak-question-card__answer-label">Best answer</span>
+                                <strong><?php echo htmlspecialchars((string) ($question['correct_answer_label'] ?? '')); ?></strong>
+                            </div>
+                            <?php if (!empty($question['explanation_excerpt'])): ?>
+                                <p class="weak-question-card__explanation"><?php echo htmlspecialchars((string) ($question['explanation_excerpt'] ?? '')); ?></p>
+                            <?php endif; ?>
+                            <div class="weak-question-card__actions">
+                                <a href="<?php echo htmlspecialchars((string) ($question['launch_url'] ?? 'courses.php')); ?>" class="weak-question-card__link">
+                                    Reopen in course <i class="fas fa-arrow-right"></i>
                                 </a>
                             </div>
                         </article>

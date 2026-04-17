@@ -1,0 +1,21 @@
+CREATE TABLE IF NOT EXISTS student_question_attempts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    course_id INT NOT NULL,
+    question_key VARCHAR(180) NOT NULL,
+    question_prompt VARCHAR(500) NOT NULL,
+    selected_answer_key VARCHAR(32) NOT NULL,
+    selected_answer_text VARCHAR(255) DEFAULT '',
+    correct_answer_key VARCHAR(32) NOT NULL,
+    correct_answer_text VARCHAR(255) DEFAULT '',
+    explanation TEXT NULL,
+    slide_id VARCHAR(80) NULL,
+    slide_index INT NULL,
+    nav_label VARCHAR(255) NULL,
+    is_correct TINYINT(1) NOT NULL DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_sqa_user_course (user_id, course_id),
+    INDEX idx_sqa_user_question_latest (user_id, question_key, id),
+    INDEX idx_sqa_user_correct_created (user_id, is_correct, created_at),
+    INDEX idx_sqa_course_created (course_id, created_at)
+);

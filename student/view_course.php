@@ -26,6 +26,10 @@ if (!$user || ($user['role'] ?? '') !== 'student') {
     exit;
 }
 $db = getDB();
+$launchParams = function_exists('filterStudentCourseLaunchParams')
+    ? filterStudentCourseLaunchParams($_GET)
+    : [];
+$requestedSlide = (string) ($launchParams['slide'] ?? '');
 
 // Get course ID from URL
 $courseId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
@@ -62,6 +66,12 @@ try {
         ? hasAccessToCourse((int) $user['id'], (int) $courseId)
         : false;
     if (!$hasSubscriptionAccess) {
+        if (function_exists('sanitizeInternalRedirectTarget')) {
+            $sanitizedReturnTarget = sanitizeInternalRedirectTarget($_SERVER['REQUEST_URI'] ?? '');
+            if ($sanitizedReturnTarget !== null) {
+                $_SESSION['redirect_after_activation'] = $sanitizedReturnTarget;
+            }
+        }
         $_SESSION['error_message'] = 'An active subscription is required to access this course.';
         header('Location: subscription.php?error=subscription_required&course=' . urlencode((string) ($course['title'] ?? '')));
         exit;
@@ -83,7 +93,10 @@ try {
     $stmt->execute([$enrollment['id']]);
 
     if (empty($course['html_content']) && !empty($course['directory_name'])) {
-        $resolvedCourseUrl = resolveStudentCourseUrl((int) $courseId, (string) $course['directory_name'], (string) ($course['html_content'] ?? ''));
+        $resolvedCourseUrl = appendQueryParamsToStudentUrl(
+            resolveStudentCourseUrl((int) $courseId, (string) $course['directory_name'], (string) ($course['html_content'] ?? '')),
+            $launchParams
+        );
         if (strpos($resolvedCourseUrl, '../courses/') === 0) {
             header('Location: ' . $resolvedCourseUrl);
             exit;
@@ -349,6 +362,7 @@ $pageTitle = htmlspecialchars($course['title']);
             <script>
                 const COURSE_ID = <?php echo $courseId; ?>;
                 const isCompleted = <?php echo $enrollment['completion_status'] === 'completed' ? 'true' : 'false'; ?>;
+                const REQUESTED_SLIDE = <?php echo json_encode($requestedSlide, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
 
                 function applyTheme(themeValue) {
                     if (themeValue === 'dark' || themeValue === 'light') {
@@ -394,6 +408,104 @@ $pageTitle = htmlspecialchars($course['title']);
                 window.addEventListener('scroll', updateProgress);
                 document.addEventListener('DOMContentLoaded', updateProgress);
 
+                function getRequestedSlideElement(slides, requestedSlide) {
+                    const requested = String(requestedSlide || '').trim();
+                    if (!requested) {
+                        return null;
+                    }
+
+                    const directMatch = slides.find((slide) =>
+                        slide.id === requested ||
+                        slide.getAttribute('data-slide-id') === requested ||
+                        slide.getAttribute('data-slide-index') === requested
+                    );
+                    if (directMatch) {
+                        return directMatch;
+                    }
+
+                    if (/^\d+$/.test(requested)) {
+                        const requestedNumber = parseInt(requested, 10);
+                        const numericMatch = slides.find((slide, index) => {
+                            if (index + 1 === requestedNumber) {
+                                return true;
+                            }
+
+                            if (slide.id === `slide${requestedNumber}`) {
+                                return true;
+                            }
+
+                            const dataIndex = parseInt(slide.getAttribute('data-slide-index') || '0', 10);
+                            return dataIndex === requestedNumber;
+                        });
+
+                        if (numericMatch) {
+                            return numericMatch;
+                        }
+                    }
+
+                    return null;
+                }
+
+                function activateRequestedSlide(requestedSlide) {
+                    const slides = Array.from(document.querySelectorAll('.slide'));
+                    if (!slides.length) {
+                        return false;
+                    }
+
+                    const targetSlide = getRequestedSlideElement(slides, requestedSlide);
+                    if (!targetSlide) {
+                        return false;
+                    }
+
+                    const resolveDisplayValue = (slide) => {
+                        const cached = slide.getAttribute('data-restore-display');
+                        if (cached) {
+                            return cached;
+                        }
+
+                        const explicit = slide.getAttribute('data-slide-display');
+                        if (explicit) {
+                            return explicit;
+                        }
+
+                        const computed = window.getComputedStyle ? window.getComputedStyle(slide).display : '';
+                        if (computed && computed !== 'none') {
+                            return computed;
+                        }
+
+                        return 'block';
+                    };
+
+                    slides.forEach((slide) => {
+                        if (!slide.getAttribute('data-restore-display')) {
+                            const inlineDisplay = slide.style.display;
+                            if (inlineDisplay && inlineDisplay !== 'none') {
+                                slide.setAttribute('data-restore-display', inlineDisplay);
+                            } else {
+                                const computedDisplay = window.getComputedStyle ? window.getComputedStyle(slide).display : '';
+                                if (computedDisplay && computedDisplay !== 'none') {
+                                    slide.setAttribute('data-restore-display', computedDisplay);
+                                }
+                            }
+                        }
+
+                        slide.classList.remove('active');
+                        slide.setAttribute('aria-hidden', 'true');
+                        slide.style.display = 'none';
+                    });
+
+                    targetSlide.classList.add('active');
+                    targetSlide.setAttribute('aria-hidden', 'false');
+                    targetSlide.style.display = resolveDisplayValue(targetSlide);
+
+                    requestAnimationFrame(() => {
+                        targetSlide.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        updateProgress();
+                    });
+
+                    return true;
+                }
+
                 // Course completion
                 document.getElementById('completeBtn')?.addEventListener('click', function () {
                     if (isCompleted || this.classList.contains('completed')) return;
@@ -429,11 +541,18 @@ $pageTitle = htmlspecialchars($course['title']);
                 // Initialize slides if present (for slide-based courses)
                 document.addEventListener('DOMContentLoaded', function () {
                     const slides = document.querySelectorAll('.slide');
-                    if (slides.length > 0 && !document.querySelector('.slide.active')) {
+                    const activatedRequestedSlide = activateRequestedSlide(REQUESTED_SLIDE);
+
+                    if (!activatedRequestedSlide && slides.length > 0 && !document.querySelector('.slide.active')) {
                         const firstSlide = document.getElementById('slide1');
                         if (firstSlide) {
                             firstSlide.classList.add('active');
-                            firstSlide.style.display = 'flex';
+                            firstSlide.setAttribute('aria-hidden', 'false');
+                            const firstSlideDisplay = firstSlide.getAttribute('data-restore-display')
+                                || ((window.getComputedStyle && window.getComputedStyle(firstSlide).display !== 'none')
+                                    ? window.getComputedStyle(firstSlide).display
+                                    : 'block');
+                            firstSlide.style.display = firstSlideDisplay;
                         }
                     }
                     updateProgress();

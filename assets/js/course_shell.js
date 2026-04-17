@@ -88,6 +88,10 @@
 
   const elements = {
     body: null,
+    topbar: null,
+    topbarPrimary: null,
+    topbarCenter: null,
+    topbarMeta: null,
     progressFill: null,
     drawer: null,
     drawerToggle: null,
@@ -145,17 +149,26 @@
 
   function readReviewConfig() {
     const config = window.EDU_SHELL_REVIEW || {};
-    const slideIds = Array.isArray(config.slideIds) ? config.slideIds : [];
+    const configuredSlideIds = Array.isArray(config.slideIds)
+      ? config.slideIds.filter((slideId) => typeof slideId === 'string' && slideId)
+      : [];
+    const derivedConfig = configuredSlideIds.length >= 3 ? null : deriveAutoReviewConfig();
+    const slideIds = configuredSlideIds.length >= 3
+      ? configuredSlideIds
+      : (derivedConfig ? derivedConfig.slideIds : []);
     const reviewMinutes = parseInt(String(config.reviewMinutes || '0'), 10);
     const fullMinutes = parseInt(String(config.fullMinutes || getMeta('course-estimated-minutes') || '0'), 10);
     const label = (typeof config.label === 'string' ? config.label : '').trim() || 'Quick Review';
-    const available = !!config.enabled && slideIds.length >= 3;
+    const available = (config.enabled !== false) && slideIds.length >= 3;
+    const reviewRequested = isReviewRequestedFromLocation();
 
     state.review.available = available;
-    state.review.enabled = available && !!config.defaultEnabled;
+    state.review.enabled = available && (reviewRequested || !!config.defaultEnabled);
     state.review.label = label;
-    state.review.slideIds = new Set(slideIds.filter((slideId) => typeof slideId === 'string' && slideId));
-    state.review.reviewMinutes = Number.isFinite(reviewMinutes) && reviewMinutes > 0 ? reviewMinutes : 0;
+    state.review.slideIds = new Set(slideIds);
+    state.review.reviewMinutes = Number.isFinite(reviewMinutes) && reviewMinutes > 0
+      ? reviewMinutes
+      : (derivedConfig ? derivedConfig.reviewMinutes : 0);
     state.review.fullMinutes = Number.isFinite(fullMinutes) && fullMinutes > 0 ? fullMinutes : 0;
   }
 
@@ -179,6 +192,88 @@
 
   function getCourseId() {
     return parseInt(getMeta('course-id') || '0', 10);
+  }
+
+  function isReviewRequestedFromLocation() {
+    if (!window.URLSearchParams) {
+      return false;
+    }
+
+    const params = new URLSearchParams(window.location.search || '');
+    const review = (params.get('review') || '').trim().toLowerCase();
+    return ['1', 'true', 'yes', 'review'].includes(review);
+  }
+
+  function normalizeForReviewLabel(value) {
+    return String(value || '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+  }
+
+  function deriveAutoReviewConfig() {
+    const total = state.slides.length;
+    if (total < 6) {
+      return null;
+    }
+
+    const seen = new Set();
+    const selected = [];
+    const targetCount = Math.min(total - 1, Math.max(6, Math.ceil(total * 0.45)));
+    const keywordPattern = /goal|objective|summary|takeaway|pearl|review|red flag|danger|algorithm|triage|recognition|assessment|approach|management|treatment|shock|resusc|disposition|complication|escalation|imaging|first|critical|airway|stroke|sepsis|diagnosis/i;
+
+    const addSlide = (slide) => {
+      if (!slide || seen.has(slide.slideId)) {
+        return;
+      }
+
+      seen.add(slide.slideId);
+      selected.push(slide);
+    };
+
+    state.slides.forEach((slide, index) => {
+      const label = normalizeForReviewLabel(slide.navLabel);
+      if (index === 0 || slide.kind === 'quiz' || slide.kind === 'completion') {
+        addSlide(slide);
+        return;
+      }
+
+      if (index <= 2 && /goal|objective|start/.test(label)) {
+        addSlide(slide);
+        return;
+      }
+
+      if (keywordPattern.test(label)) {
+        addSlide(slide);
+      }
+    });
+
+    if (selected.length < targetCount) {
+      const remaining = state.slides.filter((slide) => !seen.has(slide.slideId) && slide.kind === 'content');
+      const needed = Math.min(targetCount - selected.length, remaining.length);
+      if (needed > 0) {
+        const step = remaining.length / needed;
+        for (let i = 0; i < needed; i += 1) {
+          const candidate = remaining[Math.min(remaining.length - 1, Math.floor(i * step))];
+          addSlide(candidate);
+        }
+      }
+    }
+
+    const ordered = state.slides.filter((slide) => seen.has(slide.slideId));
+    if (ordered.length < 3 || ordered.length >= total) {
+      return null;
+    }
+
+    const fullMinutes = parseInt(String(getMeta('course-estimated-minutes') || '0'), 10);
+    const reviewMinutes = fullMinutes > 0
+      ? Math.max(3, Math.min(fullMinutes, Math.ceil(fullMinutes * 0.45)))
+      : 0;
+
+    return {
+      slideIds: ordered.map((slide) => slide.slideId),
+      reviewMinutes,
+    };
   }
 
   function getNotesScopeKey(scopeType, slideId) {
@@ -346,6 +441,29 @@
         ? `${visibleCount} high-yield stops`
         : `${state.totalSlides} stops`;
     }
+
+    syncTopbarDensity();
+  }
+
+  function syncTopbarDensity() {
+    if (!elements.body || !elements.topbar || !elements.topbarPrimary || !elements.topbarMeta) {
+      return;
+    }
+
+    if (window.innerWidth <= 960) {
+      elements.body.classList.remove('shell-topbar-compact');
+      return;
+    }
+
+    const topbarWidth = elements.topbar.clientWidth || 0;
+    const primaryWidth = elements.topbarPrimary.offsetWidth || 0;
+    const metaWidth = elements.topbarMeta.scrollWidth || 0;
+    const minimumCenterWidth = elements.topbarCenter ? 220 : 0;
+    const reserveGap = 56;
+    const shouldCompact = topbarWidth > 0
+      && (primaryWidth + metaWidth + minimumCenterWidth + reserveGap) > topbarWidth;
+
+    elements.body.classList.toggle('shell-topbar-compact', shouldCompact);
   }
 
   function announceSlide(slide) {
@@ -431,6 +549,32 @@
 
     if (label) {
       label.textContent = active ? 'Full Course' : state.review.label;
+    }
+  }
+
+  function injectReviewUi() {
+    const topbarCluster = document.querySelector('.course-shell-topbar__cluster--meta');
+    if (!topbarCluster || document.getElementById('course-shell-review-toggle')) {
+      return;
+    }
+
+    const reviewButton = document.createElement('button');
+    reviewButton.type = 'button';
+    reviewButton.className = 'course-shell-review-btn';
+    reviewButton.id = 'course-shell-review-toggle';
+    reviewButton.setAttribute('aria-pressed', 'false');
+    reviewButton.setAttribute('aria-label', 'Enter quick review mode');
+    reviewButton.innerHTML = '<i class="fas fa-bolt"></i><span>Quick Review</span>';
+
+    const bookmarkButton = document.getElementById('course-shell-bookmark-toggle');
+    const notesButton = document.getElementById('course-shell-notes-toggle');
+    const focusButton = document.getElementById('course-shell-focus-toggle');
+    const referenceNode = bookmarkButton || notesButton || focusButton;
+
+    if (referenceNode && referenceNode.parentNode === topbarCluster) {
+      topbarCluster.insertBefore(reviewButton, referenceNode);
+    } else {
+      topbarCluster.appendChild(reviewButton);
     }
   }
 
@@ -844,6 +988,7 @@
     updateFocusButton();
     updateReviewButton();
     updateNotesButton();
+    syncTopbarDensity();
   }
 
   function setDrawerOpen(isOpen, options) {
@@ -1477,6 +1622,129 @@
     return container?.getAttribute('data-correct-answer') || '';
   }
 
+  function escapeHtml(value) {
+    return String(value || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function getQuizOptionDetails(container, answerKey) {
+    if (!(container instanceof HTMLElement) || !answerKey) {
+      return { key: String(answerKey || ''), text: '' };
+    }
+
+    const options = Array.from(container.querySelectorAll('.quiz-option[data-answer]'));
+    const match = options.find((option) => option.getAttribute('data-answer') === answerKey);
+    const text = match?.querySelector('.option-text')?.textContent?.replace(/\s+/g, ' ').trim() || '';
+
+    return {
+      key: String(answerKey || ''),
+      text,
+    };
+  }
+
+  function renderQuizExplanation(explanationDiv, isCorrect, details) {
+    if (!(explanationDiv instanceof HTMLElement)) {
+      return;
+    }
+
+    const heading = explanationDiv.querySelector('h4');
+    const paragraph = explanationDiv.querySelector('p');
+    const baseExplanation = String(details.explanation || '').trim()
+      || paragraph?.textContent?.replace(/\s+/g, ' ').trim()
+      || (isCorrect
+        ? 'This answer matches the key principle the course is reinforcing.'
+        : 'Review the best answer and reasoning before moving on.');
+
+    let summary = explanationDiv.querySelector('.quiz-explanation__summary');
+    if (!(summary instanceof HTMLElement)) {
+      summary = document.createElement('div');
+      summary.className = 'quiz-explanation__summary';
+      explanationDiv.insertBefore(summary, paragraph || explanationDiv.firstChild);
+    }
+
+    const selectedLabel = details.selected.text
+      ? `${details.selected.key}. ${details.selected.text}`
+      : details.selected.key;
+    const correctLabel = details.correct.text
+      ? `${details.correct.key}. ${details.correct.text}`
+      : details.correct.key;
+
+    if (heading instanceof HTMLElement) {
+      heading.innerHTML = isCorrect
+        ? '<i class="fas fa-info-circle"></i> Why this is right'
+        : '<i class="fas fa-info-circle"></i> Why the correct answer is better';
+    }
+
+    summary.innerHTML = isCorrect
+      ? `
+        <span class="quiz-explanation__summary-label">You chose</span>
+        <strong>${escapeHtml(selectedLabel)}</strong>
+      `
+      : `
+        <span class="quiz-explanation__summary-label">You chose</span>
+        <strong>${escapeHtml(selectedLabel)}</strong>
+        <span class="quiz-explanation__summary-label">Best answer</span>
+        <strong>${escapeHtml(correctLabel)}</strong>
+      `;
+
+    if (paragraph instanceof HTMLElement) {
+      paragraph.textContent = baseExplanation;
+    }
+
+    explanationDiv.dataset.state = isCorrect ? 'correct' : 'incorrect';
+    explanationDiv.style.display = 'block';
+    explanationDiv.classList.add('show');
+  }
+
+  function recordQuestionAttempt(payload) {
+    if (!window.fetch || !window.FormData) {
+      return;
+    }
+
+    const courseId = parseInt(getMeta('course-id') || '0', 10);
+    const csrfToken = getMeta('csrf-token');
+    if (!courseId || !csrfToken) {
+      return;
+    }
+
+    let endpoint = '';
+    try {
+      endpoint = new URL('../../api/save_question_attempt.php', window.location.href).toString();
+    } catch (error) {
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('csrf_token', csrfToken);
+    formData.append('course_id', String(courseId));
+    formData.append('question_key', String(payload.questionKey || ''));
+    formData.append('question_prompt', String(payload.questionPrompt || ''));
+    formData.append('selected_answer_key', String(payload.selectedAnswerKey || ''));
+    formData.append('selected_answer_text', String(payload.selectedAnswerText || ''));
+    formData.append('correct_answer_key', String(payload.correctAnswerKey || ''));
+    formData.append('correct_answer_text', String(payload.correctAnswerText || ''));
+    formData.append('explanation', String(payload.explanation || ''));
+    formData.append('slide_id', String(payload.slideId || ''));
+    formData.append('slide_index', String(payload.slideIndex || ''));
+    formData.append('nav_label', String(payload.navLabel || ''));
+    formData.append('is_correct', payload.isCorrect ? '1' : '0');
+
+    fetch(endpoint, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+      },
+      body: formData,
+    }).catch(() => {
+      // Silent failure: quiz feedback should never break because review tracking is unavailable.
+    });
+  }
+
   function selectOption(qNum, answer, el) {
     const container = document.getElementById(`quiz${qNum}-options`);
     const feedbackDiv = document.getElementById(`quizFeedback${qNum}`);
@@ -1488,6 +1756,7 @@
 
     const correctAnswer = getCorrectAnswer(qNum);
     const options = container.querySelectorAll('.quiz-option');
+    const slide = container.closest('.slide');
 
     container.setAttribute('data-answered', '1');
     options.forEach((opt) => {
@@ -1500,11 +1769,18 @@
     el.setAttribute('aria-pressed', 'true');
 
     const isCorrect = answer === correctAnswer;
+    const selectedOption = getQuizOptionDetails(container, answer);
+    const correctOption = getQuizOptionDetails(container, correctAnswer);
+    const questionPrompt = container.getAttribute('data-question-prompt') || '';
+    const explanation = container.getAttribute('data-question-explanation') || '';
+    const rawQuestionKey = container.getAttribute('data-question-key') || `quiz-${qNum}`;
+    const courseId = parseInt(getMeta('course-id') || '0', 10);
+    const questionKey = courseId ? `course-${courseId}:${rawQuestionKey}` : rawQuestionKey;
 
     if (feedbackDiv) {
       feedbackDiv.innerHTML = isCorrect
-        ? '<div class="highlight-box success"><h4><i class="fas fa-check-circle"></i> Correct!</h4><p>Well done. That answer matches the safest course principle from this module.</p></div>'
-        : '<div class="highlight-box danger"><h4><i class="fas fa-times-circle"></i> Incorrect</h4><p>The correct answer is highlighted below. Review the explanation before moving on.</p></div>';
+        ? `<div class="highlight-box success"><h4><i class="fas fa-check-circle"></i> Correct</h4><p>You chose <strong>${escapeHtml(selectedOption.key)}</strong>${selectedOption.text ? `: ${escapeHtml(selectedOption.text)}` : ''}. That matches the key teaching point on this question.</p></div>`
+        : `<div class="highlight-box danger"><h4><i class="fas fa-times-circle"></i> Not the best answer</h4><p>You chose <strong>${escapeHtml(selectedOption.key)}</strong>${selectedOption.text ? `: ${escapeHtml(selectedOption.text)}` : ''}. Review why <strong>${escapeHtml(correctOption.key)}</strong>${correctOption.text ? `: ${escapeHtml(correctOption.text)}` : ''} is the safer choice.</p></div>`;
       feedbackDiv.style.display = 'block';
     }
 
@@ -1519,9 +1795,25 @@
       });
     }
 
-    if (explanationDiv) {
-      explanationDiv.style.display = 'block';
-    }
+    renderQuizExplanation(explanationDiv, isCorrect, {
+      selected: selectedOption,
+      correct: correctOption,
+      explanation,
+    });
+
+    recordQuestionAttempt({
+      questionKey,
+      questionPrompt,
+      selectedAnswerKey: selectedOption.key,
+      selectedAnswerText: selectedOption.text,
+      correctAnswerKey: correctOption.key,
+      correctAnswerText: correctOption.text,
+      explanation,
+      slideId: slide?.getAttribute('data-slide-id') || '',
+      slideIndex: slide?.getAttribute('data-slide-index') || '',
+      navLabel: slide?.getAttribute('data-nav-label') || `Question ${qNum}`,
+      isCorrect,
+    });
 
     const isFinalQuestion = !document.getElementById(`quiz${qNum + 1}-options`);
     if (isFinalQuestion) {
@@ -1857,6 +2149,7 @@
     if (state.desktopMedia) {
       const handleViewportChange = () => {
         applyResponsiveDrawerDefaults();
+        syncTopbarDensity();
       };
 
       if (typeof state.desktopMedia.addEventListener === 'function') {
@@ -1865,6 +2158,8 @@
         state.desktopMedia.addListener(handleViewportChange);
       }
     }
+
+    window.addEventListener('resize', syncTopbarDensity, { passive: true });
   }
 
   function deriveLegacySlideLabel(slide, index) {
@@ -1961,6 +2256,10 @@
 
   function captureElements() {
     elements.body = document.body;
+    elements.topbar = document.getElementById('course-shell-topbar');
+    elements.topbarPrimary = elements.topbar?.querySelector('.course-shell-topbar__cluster');
+    elements.topbarCenter = elements.topbar?.querySelector('.course-shell-topbar__center');
+    elements.topbarMeta = elements.topbar?.querySelector('.course-shell-topbar__cluster--meta');
     elements.progressFill = document.getElementById('progress-fill');
     elements.drawer = document.getElementById('course-shell-drawer');
     elements.drawerToggle = document.getElementById('course-shell-drawer-toggle');
@@ -1996,6 +2295,7 @@
     collectSlides();
     readBookmarkConfig();
     readReviewConfig();
+    injectReviewUi();
     readNotesConfig();
     injectNotesUi();
     captureElements();
