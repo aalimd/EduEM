@@ -139,6 +139,7 @@ $error = $error ?? '';
 $loginNextTarget = function_exists('getAuthNextTarget') ? getAuthNextTarget(null, false) : $loginNextTarget;
 $verifyEmailUrl = function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('verify_email.php', $loginNextTarget) : 'verify_email.php';
 $registerPageUrl = function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('register.php', $loginNextTarget) : 'register.php';
+$refreshLoginUrl = function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('login.php', $loginNextTarget) : 'login.php';
 $homePageUrl = '../index.php';
 
 // Check for timeout cookie
@@ -167,6 +168,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Security token missing. Please refresh the page and try again.';
             // Don't count CSRF errors against rate limit - regenerate token instead
             regenerateCSRFToken();
+            $csrfToken = $_SESSION['csrf_token'] ?? $csrfToken;
         } elseif (validateCSRFToken($csrfToken)) {
             $csrfValid = true;
         } else {
@@ -175,6 +177,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ' - IP: ' . ($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
             // Don't count CSRF errors against rate limit - regenerate token instead
             regenerateCSRFToken();
+            $csrfToken = $_SESSION['csrf_token'] ?? $csrfToken;
         }
 
         if ($csrfValid) {
@@ -557,16 +560,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
 
         <?php if ($error): ?>
-            <div class="auth-notice error">
+            <?php
+            $isSecurityRecoveryError = strpos($error, 'Security check failed') !== false
+                || strpos($error, 'Security token missing') !== false;
+            ?>
+            <div class="auth-notice error" <?php echo $isSecurityRecoveryError ? 'data-csrf-recovery="true"' : ''; ?>>
                 <div class="flex items-center mb-2">
                     <i class="fas fa-exclamation-circle mr-2"></i>
                     <span><?php echo htmlspecialchars($error); ?></span>
                 </div>
-                <?php if (strpos($error, 'Security check failed') !== false): ?>
-                    <button type="button" onclick="refreshCSRFToken()"
-                        class="text-sm bg-red-100 hover:bg-red-200 text-red-800 px-3 py-1 rounded transition">
-                        <i class="fas fa-refresh mr-1"></i>Refresh and Retry
-                    </button>
+                <?php if ($isSecurityRecoveryError): ?>
+                    <p class="text-sm opacity-90">
+                        We already refreshed the security token for this sign-in page. Enter your password again and try once more,
+                        or reload the page for a clean restart.
+                    </p>
+                    <div class="mt-3 flex flex-wrap gap-3">
+                        <a href="<?php echo htmlspecialchars($refreshLoginUrl); ?>" data-csrf-refresh-btn
+                            class="inline-flex items-center rounded-xl border border-red-200 bg-white/80 px-4 py-2 text-sm font-semibold text-red-700 shadow-sm transition hover:border-red-300 hover:bg-white dark:border-red-900/40 dark:bg-slate-800/70 dark:text-red-200">
+                            <i class="fas fa-refresh mr-2"></i>
+                            Reload page
+                        </a>
+                    </div>
                 <?php endif; ?>
             </div>
         <?php endif; ?>
@@ -712,10 +726,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Auto-refresh CSRF token every 45 minutes (before 1-hour expiry)
         let csrfRefreshInterval = null;
 
-        function refreshCSRFToken(showMessage = true) {
+        function refreshCSRFToken(showMessage = true, trigger = null) {
+            const fallbackUrl = <?php echo json_encode($refreshLoginUrl, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+            const recoveryNotice = document.querySelector('[data-csrf-recovery]');
+            const csrfInput = document.getElementById('csrf_token');
+
+            if (trigger) {
+                trigger.setAttribute('aria-busy', 'true');
+                trigger.classList.add('opacity-70', 'pointer-events-none');
+            }
+
             // Generate new token via AJAX or refresh page
-            fetch(window.location.href, {
+            fetch(fallbackUrl || window.location.href, {
                 method: 'GET',
+                credentials: 'same-origin',
+                cache: 'no-store',
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest'
                 }
@@ -727,30 +752,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     const doc = parser.parseFromString(html, 'text/html');
                     const newToken = doc.querySelector('#csrf_token')?.value;
 
-                    if (newToken) {
-                        document.getElementById('csrf_token').value = newToken;
-                        console.log('CSRF token refreshed successfully');
+                    if (newToken && csrfInput) {
+                        csrfInput.value = newToken;
 
                         if (showMessage) {
-                            // Show success message
-                            const errorDiv = document.querySelector('.bg-red-50');
-                            if (errorDiv) {
-                                errorDiv.innerHTML = `
-                                <div class="flex items-center mb-2">
-                                    <i class="fas fa-check-circle mr-2 text-green-600"></i>
-                                    <span class="text-green-700">Security token refreshed. Please try logging in again.</span>
-                                </div>
-                            `;
-                                errorDiv.className = 'bg-green-50 text-green-700 p-3 rounded-lg mb-6';
+                            if (recoveryNotice) {
+                                recoveryNotice.classList.remove('error');
+                                recoveryNotice.classList.add('success');
+                                recoveryNotice.innerHTML = `
+                                    <div class="flex items-start gap-3">
+                                        <i class="fas fa-check-circle mt-1"></i>
+                                        <div>
+                                            <div class="font-semibold">Security token refreshed.</div>
+                                            <p class="mt-1 text-sm opacity-90">Your sign-in page is ready again. Enter your password and continue, or reload once more if you want a clean start.</p>
+                                        </div>
+                                    </div>
+                                `;
                             }
                         }
+                    } else {
+                        window.location.href = fallbackUrl || window.location.href;
                     }
                 })
                 .catch(error => {
                     console.error('Failed to refresh CSRF token:', error);
-                    if (showMessage) {
-                        // Fallback: reload the page
-                        window.location.reload();
+                    window.location.href = fallbackUrl || window.location.href;
+                })
+                .finally(() => {
+                    if (trigger) {
+                        trigger.removeAttribute('aria-busy');
+                        trigger.classList.remove('opacity-70', 'pointer-events-none');
                     }
                 });
         }
@@ -775,6 +806,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 refreshCSRFToken(false);
                 startCSRFAutoRefresh();
             }
+        });
+
+        document.querySelectorAll('[data-csrf-refresh-btn]').forEach((button) => {
+            button.addEventListener('click', function (event) {
+                event.preventDefault();
+                refreshCSRFToken(true, button);
+            });
         });
     </script>
     <script>
