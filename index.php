@@ -732,7 +732,6 @@ $appName = htmlspecialchars(getAppBrandName(), ENT_QUOTES, 'UTF-8');
                                 <p class="text-[11px] uppercase tracking-[0.24em] text-white/50 font-semibold">Platform Preview</p>
                                 <p class="text-white font-semibold mt-1">Focused bedside learning, fast enough for the ED.</p>
                             </div>
-                            <span class="px-3 py-1 rounded-full border border-white/15 bg-white/8 text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-100">Visitor-safe demo</span>
                         </div>
                         <div class="grid grid-cols-3 gap-4 text-center">
                             <div class="rounded-2xl p-5 bg-white/10 border border-white/10 float-stat">
@@ -921,7 +920,7 @@ $appName = htmlspecialchars(getAppBrandName(), ENT_QUOTES, 'UTF-8');
                                         <span
                                             class="px-3 py-1 bg-gradient-to-r from-emerald-500 to-blue-500 text-white rounded-full text-xs font-bold uppercase tracking-wider">Free Demo</span>
                                     </div>
-                                    <p class="text-slate-600 dark:text-slate-300 text-sm md:text-base">See exactly how the platform teaches: a full visitor-safe sample covering abdominal pain approach, red flags, imaging selection, and quiz-based reinforcement.</p>
+                                    <p class="text-slate-600 dark:text-slate-300 text-sm md:text-base">See exactly how the platform teaches: a full sample lesson covering abdominal pain approach, red flags, imaging selection, and quiz-based reinforcement.</p>
                                 </div>
                             </div>
                             <div class="flex flex-col gap-3 md:items-end">
