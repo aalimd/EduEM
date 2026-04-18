@@ -192,3 +192,59 @@ body {
     box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
     border-color: rgba(5, 150, 105, 0.6);
 }
+
+@media (hover: none) {
+    .auth-primary-btn:hover,
+    .auth-secondary-btn:hover,
+    .auth-danger-btn:hover {
+        transform: none;
+        box-shadow: inherit;
+    }
+}
+
+@supports not (selector(:focus-visible)) {
+    .auth-theme-toggle:focus,
+    .auth-primary-btn:focus,
+    .auth-secondary-btn:focus,
+    .auth-danger-btn:focus,
+    .auth-focus-input:focus,
+    a:focus,
+    button:focus {
+        outline: 3px solid rgba(37, 99, 235, 0.42);
+        outline-offset: 3px;
+    }
+
+    [data-theme="dark"] .auth-theme-toggle:focus,
+    [data-theme="dark"] .auth-primary-btn:focus,
+    [data-theme="dark"] .auth-secondary-btn:focus,
+    [data-theme="dark"] .auth-danger-btn:focus,
+    [data-theme="dark"] .auth-focus-input:focus,
+    [data-theme="dark"] a:focus,
+    [data-theme="dark"] button:focus {
+        outline-color: rgba(125, 211, 252, 0.7);
+    }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .auth-surface-card,
+    .auth-theme-toggle {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
+    .auth-surface-card {
+        background: rgba(255, 255, 255, 0.97);
+    }
+
+    [data-theme="dark"] .auth-surface-card {
+        background: rgba(15, 23, 42, 0.97);
+    }
+
+    .auth-theme-toggle {
+        background: rgba(255, 255, 255, 0.96);
+    }
+
+    [data-theme="dark"] .auth-theme-toggle {
+        background: rgba(15, 23, 42, 0.96);
+    }
+}

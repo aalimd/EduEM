@@ -894,6 +894,7 @@ try {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?php echo isset($_SESSION['csrf_token']) ? courseShellEscape($_SESSION['csrf_token']) : ''; ?>">
     <meta name="course-id" content="<?php echo (int) $courseId; ?>">
+    <meta name="course-title" content="<?php echo courseShellEscape($courseTitle); ?>">
     <meta name="course-author" content="<?php echo courseShellEscape($authorName); ?>">
     <meta name="course-year" content="<?php echo courseShellEscape($courseYear); ?>">
     <meta name="course-estimated-minutes" content="<?php echo (int) $estimatedMinutes; ?>">
@@ -919,7 +920,7 @@ try {
                 'fullMinutes' => $estimatedMinutes,
             ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES); ?>;
         </script>
-        <script nonce="<?php echo $cspNonce; ?>" src="../../assets/script.js?v=2.4"></script>
+        <script nonce="<?php echo $cspNonce; ?>" src="../../assets/script.js?v=2.5"></script>
         <script nonce="<?php echo $cspNonce; ?>" src="../../assets/js/course_shell.js?v=6"></script>
     <?php endif; ?>
 
@@ -929,7 +930,7 @@ try {
     <link rel="stylesheet" href="../../assets/css/course-components.css">
     <link rel="stylesheet" href="../../assets/css/course-animations.css">
     <link rel="stylesheet" href="../../assets/css/course-dark-mode.css">
-    <link rel="stylesheet" href="../../assets/css/course-shell-ui.css?v=6">
+    <link rel="stylesheet" href="../../assets/css/course-shell-ui.css?v=9">
     <link rel="stylesheet" href="../../css/style.css">
     <link rel="stylesheet" href="../../css/course_style.css">
     <?php if ($inlineStyle !== ''): ?>
@@ -1500,12 +1501,38 @@ try {
                             <?php endif; ?>
 
                             <div class="text-center">
-                                <div class="highlight-box success p-8 text-center mb-6">
-                                    <i class="fas fa-trophy text-6xl mb-4" style="color: var(--highlight-success-border);"></i>
-                                    <h2 class="text-2xl font-bold mb-2">Congratulations!</h2>
-                                    <p class="text-lg" style="margin: 0;"><?php echo courseShellEscape($completionMessage); ?></p>
+                                <div class="course-shell-completion-panel">
+                                    <div class="course-shell-completion-panel__hero">
+                                        <span class="course-shell-completion-panel__eyebrow">Final step</span>
+                                        <div class="course-shell-completion-panel__icon">
+                                            <i class="fas fa-award"></i>
+                                        </div>
+                                        <h3>Record your completion</h3>
+                                        <p><?php echo courseShellEscape($completionMessage); ?></p>
+                                    </div>
+                                    <div class="course-shell-completion-panel__benefits">
+                                        <div class="course-shell-completion-panel__benefit">
+                                            <i class="fas fa-chart-line"></i>
+                                            <span>Dashboard updated</span>
+                                        </div>
+                                        <div class="course-shell-completion-panel__benefit">
+                                            <i class="fas fa-bolt"></i>
+                                            <span>Quick Review ready</span>
+                                        </div>
+                                        <div class="course-shell-completion-panel__benefit">
+                                            <i class="fas fa-certificate"></i>
+                                            <span>Certificate when available</span>
+                                        </div>
+                                    </div>
+                                    <button class="btn js-complete-btn course-shell-complete-btn" type="button">
+                                        <i class="fas fa-check-circle"></i>
+                                        <span>Record Completion</span>
+                                    </button>
+                                    <p class="course-shell-completion-panel__hint">
+                                        We will save your completion, update your learning record, and make your certificate available when this course supports it.
+                                    </p>
+                                    <div class="course-shell-completion-inline-status" id="course-shell-completion-inline-status" hidden aria-live="polite" aria-atomic="true"></div>
                                 </div>
-                                <button class="btn js-complete-btn" type="button">Complete Course</button>
                             </div>
                             <div class="text-center mt-8 text-sm" style="color: var(--text-tertiary);">
                                 <p>This educational module is intended to support safe, evidence-informed clinical care pathways.</p>

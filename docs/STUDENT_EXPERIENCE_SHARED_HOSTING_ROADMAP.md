@@ -145,6 +145,12 @@ Implementation note:
 
 - Dashboard refinement is now live in [student/dashboard.php](/Applications/XAMPP/xamppfiles/htdocs/EduBasic/student/dashboard.php).
 - The top dashboard area now works as a lightweight `Learning Command Center` with stronger action hierarchy, resume context, next-step actions, and better empty states.
+- The shared course-completion experience is now upgraded for shell and hybrid courses:
+  - a more premium final completion slide in the shared shell
+  - a shared success dialog with dashboard, quick review, course library, and certificate actions
+  - better inline completion confirmation on the final slide
+  - cleaner failure handling without raw alert-heavy UX
+  - lightweight, shared-hosting-safe implementation using the existing completion endpoint
 
 ---
 
@@ -235,6 +241,13 @@ Implementation note:
   - adaptive compact top bar behavior on crowded desktop widths
   - improved mobile/top-bar reachability for notes, save-slide, review, focus, and theme controls
   - quieter inactive actions and drawer states so the content remains the visual priority
+  - a stronger shared visual polish layer for preserve-first / hybrid courses so older inline course surfaces inherit better containers, hero banners, cards, quiz options, and spacing without per-course rewrites
+  - shell stylesheet version bumping so hosted deployments pick up visual improvements reliably instead of serving stale cached shell CSS
+  - cross-browser hardening for shared UI layers:
+    - blur/glass fallbacks when `backdrop-filter` is weak or unsupported
+    - better focus fallbacks when `:focus-visible` is not available
+    - reduced sticky-hover behavior on touch browsers
+    - safer title wrapping fallbacks on browsers without `text-wrap: balance`
   - no new infrastructure, database load, or background processing
 
 ---

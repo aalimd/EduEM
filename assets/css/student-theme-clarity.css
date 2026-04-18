@@ -133,3 +133,27 @@ body.role-student textarea:focus-visible {
   outline-offset: 2px;
 }
 
+@supports not (selector(:focus-visible)) {
+  body.role-student a:focus,
+  body.role-student button:focus,
+  body.role-student input:focus,
+  body.role-student select:focus,
+  body.role-student textarea:focus {
+    outline: 2px solid var(--student-focus);
+    outline-offset: 2px;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body.role-student .course-card,
+  body.role-student .stat-card,
+  body.role-student .chart-card,
+  body.role-student .assessment-card,
+  body.role-student .notification-card,
+  body.role-student .profile-card,
+  body.role-student .subscription-card,
+  body.role-student .plan-card {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}

@@ -6,6 +6,7 @@
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../includes/api_response.php';
 require_once __DIR__ . '/../includes/progress_service.php';
+require_once __DIR__ . '/../includes/certificate_functions.php';
 
 $user = getCurrentUser();
 requireFullActivation();
@@ -38,9 +39,26 @@ try {
         ApiResponse::sendError($result['message'], 'COMPLETION_FAILED');
     }
 
+    $courseTitle = null;
+    $certificateAvailable = (bool) ($result['certificate_generated'] ?? false);
+    try {
+        $courseStmt = $db->prepare("SELECT title FROM courses WHERE id = ?");
+        $courseStmt->execute([$courseId]);
+        $courseTitle = $courseStmt->fetchColumn() ?: null;
+    } catch (Exception $courseLookupError) {
+        error_log("mark_complete.php course lookup failed: " . $courseLookupError->getMessage());
+    }
+
+    if (!$certificateAvailable && function_exists('getCertificateForUserCourse')) {
+        $certificateAvailable = (bool) getCertificateForUserCourse((int) $user['id'], $courseId);
+    }
+
     ApiResponse::sendSuccess($result['message'], [
         'certificate_generated' => $result['certificate_generated'] ?? false,
-        'enrollment_id' => $result['enrollment_id'] ?? null
+        'certificate_available' => $certificateAvailable,
+        'enrollment_id' => $result['enrollment_id'] ?? null,
+        'already_completed' => (bool) ($result['already_completed'] ?? false),
+        'course_title' => $courseTitle,
     ]);
 } catch (Exception $e) {
     error_log("mark_complete.php error: " . $e->getMessage());

@@ -439,6 +439,36 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
             transform: scale(1);
         }
 
+        @media (hover: none) {
+            .nav-btn:hover {
+                background: transparent;
+            }
+        }
+
+        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+            .glass-header,
+            .premium-dropdown {
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+            }
+
+            .glass-header {
+                background: rgba(255, 255, 255, 0.96);
+            }
+
+            [data-theme="dark"] .glass-header {
+                background: rgba(15, 23, 42, 0.96);
+            }
+
+            .premium-dropdown {
+                background: rgba(255, 255, 255, 0.98);
+            }
+
+            [data-theme="dark"] .premium-dropdown {
+                background: rgba(30, 41, 59, 0.98);
+            }
+        }
+
         /* User Avatar Ring */
         .avatar-ring {
             background: var(--accent-gradient);

@@ -259,6 +259,38 @@ $appName = htmlspecialchars(getAppBrandName(), ENT_QUOTES, 'UTF-8');
             color: rgb(110 231 183);
         }
 
+        @media (hover: none) {
+            .card:hover {
+                transform: none;
+                box-shadow: 0 22px 40px -34px rgba(15, 23, 42, 0.35);
+            }
+        }
+
+        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+            .glass,
+            .glass-dark,
+            .author-box {
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+            }
+
+            .glass {
+                background: rgba(248, 250, 252, 0.94);
+            }
+
+            .glass-dark {
+                background: rgba(3, 10, 22, 0.94);
+            }
+
+            .author-box {
+                background: rgba(255, 255, 255, 0.97);
+            }
+
+            .dark .author-box {
+                background: rgba(3, 10, 22, 0.97);
+            }
+        }
+
         /* Tags */
         .tag {
             font-size: .7rem;

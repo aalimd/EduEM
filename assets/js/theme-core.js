@@ -37,11 +37,13 @@
         html.setAttribute('data-theme', next);
         html.classList.toggle('dark', next === 'dark');
         html.classList.toggle('dark-mode', next === 'dark');
+        html.style.colorScheme = next;
         if (document.body) {
             document.body.classList.toggle('dark-mode', next === 'dark');
         }
         if (persist) {
             safeSet('theme', next);
+            safeSet('edu-platform-theme', next);
         }
         try {
             window.dispatchEvent(new CustomEvent('themechange', { detail: { theme: next } }));
@@ -72,6 +74,21 @@
     };
 
     apply(getStored() || getSystem(), false);
+
+    if (window.matchMedia) {
+        const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+        const handleSystemThemeChange = () => {
+            if (!getStored()) {
+                apply(getSystem(), false);
+            }
+        };
+
+        if (typeof systemTheme.addEventListener === 'function') {
+            systemTheme.addEventListener('change', handleSystemThemeChange);
+        } else if (typeof systemTheme.addListener === 'function') {
+            systemTheme.addListener(handleSystemThemeChange);
+        }
+    }
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', ensureBodySync, { once: true });

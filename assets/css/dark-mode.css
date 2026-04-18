@@ -320,6 +320,44 @@ tbody tr:hover {
   background-color: #374151;
 }
 
+@media (hover: none) {
+  .btn-primary:hover,
+  .theme-toggle-btn:hover,
+  [data-theme="light"] .theme-toggle-btn:hover,
+  [data-theme="dark"] .theme-toggle-btn:hover {
+    background-color: inherit;
+    color: inherit;
+  }
+
+  .theme-toggle-btn:hover i {
+    transform: none;
+  }
+}
+
+@supports not (selector(:focus-visible)) {
+  a:focus,
+  button:focus,
+  input:focus,
+  textarea:focus,
+  select:focus {
+    outline: 2px solid rgba(37, 99, 235, 0.42);
+    outline-offset: 2px;
+  }
+
+  [data-theme="dark"] a:focus,
+  [data-theme="dark"] button:focus,
+  [data-theme="dark"] input:focus,
+  [data-theme="dark"] textarea:focus,
+  [data-theme="dark"] select:focus,
+  .dark a:focus,
+  .dark button:focus,
+  .dark input:focus,
+  .dark textarea:focus,
+  .dark select:focus {
+    outline-color: rgba(125, 211, 252, 0.7);
+  }
+}
+
 /* Smooth transitions for theme changes */
 * {
   transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;

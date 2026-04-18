@@ -103,7 +103,7 @@ function ensureRuntimeScriptIncluded($content)
 function ensureScriptJsVersion($content)
 {
     if (strpos($content, 'assets/script.js') === false) return $content;
-    $content = preg_replace('/assets\\/script\\.js\\?v=[0-9.]+/i', 'assets/script.js?v=2.4', $content);
+    $content = preg_replace('/assets\\/script\\.js\\?v=[0-9.]+/i', 'assets/script.js?v=2.5', $content);
     return $content;
 }
 

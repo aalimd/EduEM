@@ -46,6 +46,7 @@
         html.setAttribute('data-theme', next);
         html.classList.toggle('dark', next === 'dark');
         html.classList.toggle('dark-mode', next === 'dark');
+        html.style.colorScheme = next;
 
         if (document.body) {
             document.body.classList.toggle('dark-mode', next === 'dark');
@@ -53,6 +54,7 @@
 
         if (persist) {
             safeSet('theme', next);
+            safeSet('edu-platform-theme', next);
         }
 
         try {
@@ -63,6 +65,21 @@
 
     const initial = getStored() || getSystem();
     window.__eduApplyTheme(initial, false);
+
+    if (window.matchMedia) {
+        const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+        const handleSystemThemeChange = () => {
+            if (!getStored()) {
+                window.__eduApplyTheme(getSystem(), false);
+            }
+        };
+
+        if (typeof systemTheme.addEventListener === 'function') {
+            systemTheme.addEventListener('change', handleSystemThemeChange);
+        } else if (typeof systemTheme.addListener === 'function') {
+            systemTheme.addListener(handleSystemThemeChange);
+        }
+    }
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => {
@@ -1074,6 +1091,330 @@ document.addEventListener('DOMContentLoaded', () => {
  * 
  * Or use handleCourseCompletion() if COURSE_ID and CSRF token are set globally
  */
+function getEduAppBasePath() {
+    const path = window.location.pathname || '/';
+    const markers = ['/courses/', '/student/', '/auth/', '/admin/', '/instructor/', '/supervisor/', '/mentor/', '/certificates/'];
+
+    for (const marker of markers) {
+        const index = path.indexOf(marker);
+        if (index !== -1) {
+            return `${path.slice(0, index + 1)}`;
+        }
+    }
+
+    return path.endsWith('/') ? path : path.replace(/[^/]*$/, '');
+}
+
+function buildEduAppUrl(relativePath) {
+    const cleaned = String(relativePath || '').replace(/^\/+/, '');
+    const url = new URL(cleaned, `${window.location.origin}${getEduAppBasePath()}`);
+    return `${url.pathname}${url.search}${url.hash}`;
+}
+
+function normalizeEduAppRedirect(target) {
+    if (!target) {
+        return '';
+    }
+
+    const raw = String(target).trim();
+    if (/^https?:\/\//i.test(raw)) {
+        return raw;
+    }
+
+    if (raw.startsWith('/')) {
+        return raw;
+    }
+
+    const cleaned = raw.replace(/^(\.\.\/)+/, '').replace(/^\/+/, '');
+    return buildEduAppUrl(cleaned);
+}
+
+function getStudentAreaUrl(relativePath) {
+    return buildEduAppUrl(`student/${String(relativePath || '').replace(/^\/+/, '')}`);
+}
+
+function getCertificatesAreaUrl(relativePath) {
+    return buildEduAppUrl(`certificates/${String(relativePath || '').replace(/^\/+/, '')}`);
+}
+
+function eduEscapeHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function getCurrentCourseTitle(fallback) {
+    const candidates = [
+        document.querySelector('meta[name="course-title"]')?.getAttribute('content'),
+        document.querySelector('.course-shell-topbar__title')?.textContent,
+        document.querySelector('.slide.active .header h1')?.textContent,
+        document.querySelector('.slide.active .course-title')?.textContent,
+        document.querySelector('h1')?.textContent,
+        document.title,
+        fallback
+    ];
+
+    for (const candidate of candidates) {
+        const text = String(candidate || '').replace(/\s+/g, ' ').trim();
+        if (text) {
+            return text;
+        }
+    }
+
+    return 'Course';
+}
+
+function getCourseCompletionLinks() {
+    const reviewUrl = new URL(window.location.href);
+    reviewUrl.searchParams.set('review', '1');
+
+    return {
+        dashboard: getStudentAreaUrl('dashboard.php'),
+        courses: getStudentAreaUrl('courses.php'),
+        certificates: getCertificatesAreaUrl('my_certificates.php'),
+        review: `${reviewUrl.pathname}${reviewUrl.search}${reviewUrl.hash}`
+    };
+}
+
+function closeCourseCompletionDialog() {
+    const dialog = document.querySelector('.edu-course-completion-dialog');
+    if (dialog) {
+        dialog.remove();
+    }
+
+    document.body.classList.remove('course-completion-open');
+    if (document.body.hasAttribute('data-course-shell')) {
+        document.body.classList.remove('shell-overlay-open');
+    }
+}
+
+function renderInlineCompletionStatus(payload) {
+    const host = document.getElementById('course-shell-completion-inline-status');
+    if (!host) {
+        return;
+    }
+
+    const alreadyCompleted = Boolean(payload.already_completed);
+    const certificateAvailable = Boolean(payload.certificate_available);
+    const links = getCourseCompletionLinks();
+
+    host.hidden = false;
+    host.innerHTML = `
+        <div class="course-shell-completion-inline-status__icon">
+            <i class="fas ${alreadyCompleted ? 'fa-check-double' : 'fa-circle-check'}"></i>
+        </div>
+        <div class="course-shell-completion-inline-status__copy">
+            <h3>${alreadyCompleted ? 'Completion already recorded' : 'Completion recorded successfully'}</h3>
+            <p>${eduEscapeHtml(payload.message || 'Your learning record has been updated and you can continue with your next step whenever you are ready.')}</p>
+        </div>
+        <div class="course-shell-completion-inline-status__actions">
+            <a href="${links.dashboard}" class="course-shell-completion-inline-status__link">Dashboard</a>
+            ${certificateAvailable ? `<a href="${links.certificates}" class="course-shell-completion-inline-status__link">Certificates</a>` : ''}
+        </div>
+    `;
+}
+
+function showCourseCompletionDialog(options = {}) {
+    closeCourseCompletionDialog();
+
+    const kind = options.kind === 'error' ? 'error' : 'success';
+    const actions = Array.isArray(options.actions) ? options.actions.filter(Boolean) : [];
+    const metrics = Array.isArray(options.metrics) ? options.metrics.filter(Boolean) : [];
+    const tips = Array.isArray(options.tips) ? options.tips.filter(Boolean) : [];
+
+    const dialog = document.createElement('div');
+    dialog.className = `edu-course-completion-dialog edu-course-completion-dialog--${kind}`;
+    dialog.innerHTML = `
+        <div class="edu-course-completion-dialog__backdrop" data-completion-close="true"></div>
+        <div class="edu-course-completion-dialog__panel" role="dialog" aria-modal="true" aria-labelledby="edu-course-completion-title">
+            <button type="button" class="edu-course-completion-dialog__close" aria-label="Close completion message" data-completion-close="true">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="edu-course-completion-dialog__hero">
+                <span class="edu-course-completion-dialog__eyebrow">${eduEscapeHtml(options.eyebrow || (kind === 'success' ? 'Learning record updated' : 'Completion needs attention'))}</span>
+                <div class="edu-course-completion-dialog__icon">
+                    <i class="fas ${eduEscapeHtml(options.icon || (kind === 'success' ? 'fa-award' : 'fa-circle-exclamation'))}"></i>
+                </div>
+                <h2 id="edu-course-completion-title">${eduEscapeHtml(options.title || (kind === 'success' ? 'Course completed' : 'Completion could not be recorded'))}</h2>
+                <p>${eduEscapeHtml(options.message || '')}</p>
+            </div>
+            ${metrics.length ? `
+                <div class="edu-course-completion-dialog__metrics">
+                    ${metrics.map((metric) => `
+                        <div class="edu-course-completion-dialog__metric">
+                            <span class="edu-course-completion-dialog__metric-label">${eduEscapeHtml(metric.label || '')}</span>
+                            <strong>${eduEscapeHtml(metric.value || '')}</strong>
+                        </div>
+                    `).join('')}
+                </div>
+            ` : ''}
+            ${tips.length ? `
+                <div class="edu-course-completion-dialog__tips">
+                    ${tips.map((tip) => `<div class="edu-course-completion-dialog__tip"><i class="fas fa-check"></i><span>${eduEscapeHtml(tip)}</span></div>`).join('')}
+                </div>
+            ` : ''}
+            <div class="edu-course-completion-dialog__actions">
+                ${actions.map((action) => action.href
+                    ? `<a href="${eduEscapeHtml(action.href)}" class="edu-course-completion-dialog__action edu-course-completion-dialog__action--${eduEscapeHtml(action.tone || 'secondary')}">${action.icon ? `<i class="fas ${eduEscapeHtml(action.icon)}"></i>` : ''}<span>${eduEscapeHtml(action.label || 'Continue')}</span></a>`
+                    : `<button type="button" class="edu-course-completion-dialog__action edu-course-completion-dialog__action--${eduEscapeHtml(action.tone || 'secondary')}" ${action.close ? 'data-completion-close="true"' : ''}>${action.icon ? `<i class="fas ${eduEscapeHtml(action.icon)}"></i>` : ''}<span>${eduEscapeHtml(action.label || 'Continue')}</span></button>`
+                ).join('')}
+            </div>
+        </div>
+    `;
+
+    dialog.addEventListener('click', (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) {
+            return;
+        }
+
+        if (target.closest('[data-completion-close="true"]')) {
+            closeCourseCompletionDialog();
+        }
+    });
+
+    document.body.appendChild(dialog);
+    document.body.classList.add('course-completion-open');
+    if (document.body.hasAttribute('data-course-shell')) {
+        document.body.classList.add('shell-overlay-open');
+    }
+}
+
+function buildCompletionSuccessConfig(payload = {}) {
+    const links = getCourseCompletionLinks();
+    const alreadyCompleted = Boolean(payload.already_completed);
+    const certificateAvailable = Boolean(payload.certificate_available);
+    const courseTitle = getCurrentCourseTitle(payload.course_title || 'Course');
+
+    return {
+        kind: 'success',
+        eyebrow: alreadyCompleted ? 'Completion already on file' : 'Course finished successfully',
+        icon: alreadyCompleted ? 'fa-circle-check' : 'fa-trophy',
+        title: alreadyCompleted ? `${courseTitle} is already complete` : `${courseTitle} is complete`,
+        message: alreadyCompleted
+            ? 'Your completion was already recorded, so everything is still up to date. You can review the course, return to your dashboard, or open your certificates.'
+            : 'Your progress has been saved, your dashboard has been updated, and your learning record is now ready for your next step.',
+        metrics: [
+            { label: 'Status', value: 'Completed' },
+            { label: 'Progress', value: '100%' },
+            { label: 'Certificate', value: certificateAvailable ? 'Ready' : 'Tracked' }
+        ],
+        tips: certificateAvailable
+            ? [
+                'Your completion is now visible in the dashboard and course library.',
+                'Your certificate is available in My Certificates.',
+                'Use Quick Review whenever you want a shorter high-yield refresher.'
+            ]
+            : [
+                'Your completion is now visible in the dashboard and course library.',
+                'Use Quick Review whenever you want a shorter high-yield refresher.',
+                'You can keep studying or move straight into your next course.'
+            ],
+        actions: [
+            { href: links.dashboard, label: 'Open Dashboard', tone: 'primary', icon: 'fa-chart-line' },
+            { href: links.review, label: 'Quick Review', tone: 'secondary', icon: 'fa-bolt' },
+            certificateAvailable ? { href: links.certificates, label: 'My Certificates', tone: 'accent', icon: 'fa-certificate' } : null,
+            { href: links.courses, label: 'Back to Courses', tone: 'ghost', icon: 'fa-grid-2' },
+            { label: 'Keep Reviewing Here', tone: 'ghost', icon: 'fa-book-open', close: true }
+        ]
+    };
+}
+
+function buildCompletionErrorConfig(payload = {}) {
+    const message = String(payload.message || 'We could not record course completion right now. Please try again.');
+    const redirect = normalizeEduAppRedirect(payload.redirect || '');
+    const lowerMessage = message.toLowerCase();
+    const looksAssessmentRelated = lowerMessage.includes('assessment') || lowerMessage.includes('pass');
+    const looksLoginRelated = lowerMessage.includes('login') || redirect.includes('/auth/login.php');
+    const looksSubscriptionRelated = lowerMessage.includes('subscription') || redirect.includes('/student/subscription.php');
+
+    return {
+        kind: 'error',
+        eyebrow: looksAssessmentRelated ? 'One more step required' : 'Completion needs attention',
+        icon: looksAssessmentRelated ? 'fa-clipboard-check' : 'fa-circle-exclamation',
+        title: looksAssessmentRelated
+            ? 'Complete the requirement first'
+            : (looksLoginRelated ? 'Sign in again to continue' : 'Completion could not be recorded'),
+        message,
+        metrics: [
+            { label: 'Course status', value: 'Still in progress' },
+            { label: 'Next action', value: looksAssessmentRelated ? 'Finish the assessment' : 'Try again' }
+        ],
+        tips: looksSubscriptionRelated
+            ? [
+                'Your course progress is still safe.',
+                'Once subscription access is restored, you can complete the course normally.',
+                'Use the button below to continue to the subscription page.'
+            ]
+            : [
+                'Your course progress is still safe.',
+                'You can retry completion after addressing the message above.',
+                'If the issue persists, refresh the page once and try again.'
+            ],
+        actions: [
+            redirect ? {
+                href: redirect,
+                label: looksSubscriptionRelated ? 'Open Subscription' : (looksLoginRelated ? 'Go to Login' : 'Continue'),
+                tone: 'primary',
+                icon: looksSubscriptionRelated ? 'fa-credit-card' : 'fa-arrow-right'
+            } : null,
+            { label: 'Keep Learning', tone: 'ghost', icon: 'fa-book-open', close: true }
+        ]
+    };
+}
+
+function setCompletionButtonsPending(completionButtons, originalTexts) {
+    completionButtons.forEach((button, index) => {
+        originalTexts[index] = button.innerHTML;
+        button.disabled = true;
+        button.setAttribute('aria-busy', 'true');
+        button.classList.add('is-pending');
+        button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Recording completion...';
+    });
+}
+
+function restoreCompletionButtons(completionButtons, originalTexts) {
+    completionButtons.forEach((button, index) => {
+        button.disabled = false;
+        button.removeAttribute('aria-busy');
+        button.classList.remove('is-pending');
+        button.innerHTML = originalTexts[index] || 'Complete Course <i class="fas fa-check-circle"></i>';
+    });
+}
+
+function markCompletionButtonsDone(completionButtons) {
+    completionButtons.forEach((button) => {
+        button.disabled = true;
+        button.removeAttribute('aria-busy');
+        button.classList.remove('is-pending');
+        button.classList.add('is-completed');
+        button.innerHTML = '<i class="fas fa-circle-check mr-2"></i>Completion Recorded';
+    });
+}
+
+function parseCourseCompletionResponse(response) {
+    const contentType = response.headers.get('content-type') || '';
+    if (contentType.includes('application/json')) {
+        return response.json();
+    }
+
+    return response.text().then((text) => {
+        const trimmed = text.trim();
+        if (trimmed.startsWith('<!') || trimmed.startsWith('<html')) {
+            throw new Error('Server returned an error page. Please refresh the page and try again.');
+        }
+
+        try {
+            return JSON.parse(trimmed);
+        } catch (error) {
+            throw new Error('Invalid server response format. Please refresh the page and try again.');
+        }
+    });
+}
+
 window.markCourseAsCompleted = function (courseId, csrfToken) {
     // Validate inputs
     if (!courseId || !csrfToken) {
@@ -1084,7 +1425,9 @@ window.markCourseAsCompleted = function (courseId, csrfToken) {
             (typeof CSRF_TOKEN !== 'undefined' ? CSRF_TOKEN : null);
 
         if (!courseId || !csrfToken) {
-            alert('Course completion error: Missing required information. Please refresh the page.');
+            showCourseCompletionDialog(buildCompletionErrorConfig({
+                message: 'Missing required course information. Please refresh the page and try again.'
+            }));
             return;
         }
     }
@@ -1097,11 +1440,7 @@ window.markCourseAsCompleted = function (courseId, csrfToken) {
     // Support both legacy completion buttons and the newer shell-based course buttons.
     const completionButtons = document.querySelectorAll('.complete-btn, .js-complete-btn');
     const originalTexts = [];
-    completionButtons.forEach((button, index) => {
-        originalTexts[index] = button.innerHTML;
-        button.disabled = true;
-        button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Completing...';
-    });
+    setCompletionButtonsPending(completionButtons, originalTexts);
 
     // Determine the correct path to update_progress.php
     // Courses are typically in courses/CourseName/index.php, so we need ../../student/
@@ -1118,68 +1457,24 @@ window.markCourseAsCompleted = function (courseId, csrfToken) {
             'X-Requested-With': 'XMLHttpRequest' // Critical: This tells the server it's an AJAX request
         }
     })
-        .then(response => {
-            // Check if response is JSON
-            const contentType = response.headers.get('content-type');
-            if (contentType && contentType.indexOf('application/json') !== -1) {
-                return response.json();
-            } else {
-                // If not JSON, check if it's an error response
-                if (!response.ok) {
-                    return response.text().then(text => {
-                        // If it's HTML (error page), throw a meaningful error
-                        if (text.trim().startsWith('<!') || text.trim().startsWith('<html')) {
-                            throw new Error('Server returned an error page. Please refresh the page and try again.');
-                        }
-                        // Try to parse as JSON even if content-type is wrong
-                        try {
-                            const jsonData = JSON.parse(text);
-                            return jsonData;
-                        } catch (e) {
-                            throw new Error('Server returned an error page instead of JSON. Please refresh the page and try again.');
-                        }
-                    });
-                }
-                // Try to parse as text first
-                return response.text().then(text => {
-                    if (text.trim().startsWith('<!') || text.trim().startsWith('<html')) {
-                        throw new Error('Server returned an error page instead of JSON. Please refresh the page and try again.');
-                    }
-                    try {
-                        return JSON.parse(text);
-                    } catch (e) {
-                        throw new Error('Invalid server response format. Please refresh the page and try again.');
-                    }
-                });
-            }
-        })
+        .then(parseCourseCompletionResponse)
         .then(data => {
             if (data.success) {
-                // Show completion message
-                showCompletionMessage();
-                // Hide completion buttons
-                completionButtons.forEach(button => {
-                    button.style.display = 'none';
-                });
+                markCompletionButtonsDone(completionButtons);
+                renderInlineCompletionStatus(data);
+                showCompletionMessage(data);
             } else {
-                // Handle error
                 console.error('Error marking course as completed:', data.message);
-                alert('Error: ' + (data.message || 'Failed to mark course as completed. Please try again.'));
-                // Re-enable buttons
-                completionButtons.forEach((button, index) => {
-                    button.disabled = false;
-                    button.innerHTML = originalTexts[index] || 'Mark as Complete <i class="fas fa-check-circle"></i>';
-                });
+                showCourseCompletionDialog(buildCompletionErrorConfig(data));
+                restoreCompletionButtons(completionButtons, originalTexts);
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            alert('Network error: ' + error.message + '\n\nPlease check your connection and try again.');
-            // Re-enable buttons
-            completionButtons.forEach((button, index) => {
-                button.disabled = false;
-                button.innerHTML = originalTexts[index] || 'Mark as Complete <i class="fas fa-check-circle"></i>';
-            });
+            showCourseCompletionDialog(buildCompletionErrorConfig({
+                message: `Network issue: ${error.message} Please check your connection and try again.`
+            }));
+            restoreCompletionButtons(completionButtons, originalTexts);
         });
 };
 
@@ -1193,7 +1488,9 @@ window.handleCourseCompletion = function () {
         (typeof CSRF_TOKEN !== 'undefined' ? CSRF_TOKEN : null);
 
     if (!courseId || !csrfToken) {
-        alert('Course completion error: Missing course ID or security token. Please refresh the page.');
+        showCourseCompletionDialog(buildCompletionErrorConfig({
+            message: 'Missing course ID or security token. Please refresh the page and try again.'
+        }));
         return;
     }
 
@@ -1201,33 +1498,8 @@ window.handleCourseCompletion = function () {
 };
 
 // Function to show completion message
-window.showCompletionMessage = function () {
-    // Determine the correct path to courses.php
-    // Courses are typically in courses/CourseName/index.php, so we need ../../student/
-    const coursesPath = window.location.pathname.includes('/courses/')
-        ? '../../student/courses.php'
-        : '../student/courses.php';
-
-    // Create completion message element
-    const completionSlide = document.createElement('div');
-    completionSlide.className = 'slide active';
-    completionSlide.id = 'completionSlide';
-    completionSlide.innerHTML = `
-        <div class="container">
-            <div class="header">
-                <h1>Course Completed!</h1>
-                <p>Congratulations on finishing this course</p>
-            </div>
-            <div class="content text-center">
-                <div class="text-6xl text-green-500 mb-6">✓</div>
-                <h2 class="section-title">Well Done!</h2>
-                <p class="text-xl mb-6">You have successfully completed this course.</p>
-                <p class="mb-8">Your progress has been saved to your dashboard.</p>
-                <a href="${coursesPath}" class="btn">Back to Courses</a>
-            </div>
-        </div>
-        `;
-    document.body.appendChild(completionSlide);
+window.showCompletionMessage = function (payload = {}) {
+    showCourseCompletionDialog(buildCompletionSuccessConfig(payload));
 };
 
 /**
