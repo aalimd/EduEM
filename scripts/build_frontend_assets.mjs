@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const projectRoot = path.resolve(__dirname, "..");
+const tailwindBrowserRuntimeVersion = "3.4.17";
+const tailwindBrowserRuntimeUrl = `https://cdn.tailwindcss.com/${tailwindBrowserRuntimeVersion}`;
 
 const ensureDir = (dirPath) => {
   fs.mkdirSync(dirPath, { recursive: true });
@@ -26,6 +28,36 @@ const copyDirectory = (sourceDir, destinationDir) => {
     }
     copyFile(sourcePath, destinationPath);
   }
+};
+
+const ensureTailwindBrowserRuntime = async () => {
+  const tailwindDir = path.join(vendorRoot, "tailwind");
+  const destinationPath = path.join(
+    tailwindDir,
+    `tailwind-browser-${tailwindBrowserRuntimeVersion}.min.js`
+  );
+
+  ensureDir(tailwindDir);
+
+  if (fs.existsSync(destinationPath) && fs.statSync(destinationPath).size > 0) {
+    return destinationPath;
+  }
+
+  const response = await fetch(tailwindBrowserRuntimeUrl, {
+    headers: {
+      "User-Agent": "EduBasic-frontend-build"
+    }
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Failed to download Tailwind browser runtime (${response.status} ${response.statusText})`
+    );
+  }
+
+  const source = Buffer.from(await response.arrayBuffer());
+  fs.writeFileSync(destinationPath, source);
+  return destinationPath;
 };
 
 const fontDefinitions = {
@@ -101,6 +133,9 @@ copyFile(
   path.join(fontAwesomeDestinationRoot, "css", "all.min.css")
 );
 
+const tailwindRuntimePath = await ensureTailwindBrowserRuntime();
+
 console.log("OK");
 console.log("Generated assets/css/site-fonts.css");
 console.log("Copied assets/vendor/fontawesome");
+console.log(`Ensured ${path.relative(projectRoot, tailwindRuntimePath)}`);

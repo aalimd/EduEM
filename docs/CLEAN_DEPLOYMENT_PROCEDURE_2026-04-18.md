@@ -88,6 +88,7 @@ This generates and refreshes:
 - `assets/css/tailwind-public.css`
 - `assets/css/site-fonts.css`
 - `assets/vendor/fontawesome/`
+- `assets/vendor/tailwind/tailwind-browser-3.4.17.min.js`
 
 These are static deploy artifacts. Shared hosting does not need Node.js at runtime.
 
