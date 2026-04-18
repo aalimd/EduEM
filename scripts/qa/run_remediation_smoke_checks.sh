@@ -222,6 +222,25 @@ check_asset_cache_header() {
   fi
 }
 
+check_vendor_asset_availability() {
+  local fontawesome_status
+  local tailwind_runtime_status
+
+  fontawesome_status="$(final_http_status "$BASE_URL/assets/vendor/fontawesome/css/all.min.css")"
+  if [[ "$fontawesome_status" == "200" ]]; then
+    pass "Self-hosted Font Awesome CSS is reachable"
+  else
+    fail "Expected self-hosted Font Awesome CSS to return 200, got $fontawesome_status"
+  fi
+
+  tailwind_runtime_status="$(final_http_status "$BASE_URL/assets/vendor/tailwind/tailwind-browser-3.4.17.min.js")"
+  if [[ "$tailwind_runtime_status" == "200" ]]; then
+    pass "Self-hosted Tailwind browser runtime is reachable"
+  else
+    fail "Expected self-hosted Tailwind browser runtime to return 200, got $tailwind_runtime_status"
+  fi
+}
+
 check_versioned_assets() {
   local page_name="$1"
   local page_url="$2"
@@ -382,6 +401,7 @@ main() {
   check_bootstrap_defaults
   check_rollback_restore_preview
   check_asset_cache_header
+  check_vendor_asset_availability
   check_versioned_assets "Login" "$BASE_URL/auth/login.php"
   check_versioned_assets "Reset password" "$BASE_URL/auth/reset_password.php"
   check_local_frontend_assets "Login" "$BASE_URL/auth/login.php"

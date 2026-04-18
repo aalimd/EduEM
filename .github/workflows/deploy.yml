@@ -18,6 +18,24 @@ jobs:
       - name: 🚚 Get latest code
         uses: actions/checkout@v4
 
+      - name: 🟢 Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: 📦 Install frontend build dependencies
+        run: npm ci
+
+      - name: 🛠️ Build deployable frontend assets
+        run: npm run build:frontend
+
+      - name: ✅ Verify deployable vendor assets exist
+        run: |
+          test -f assets/vendor/fontawesome/css/all.min.css
+          test -f assets/vendor/fontawesome/webfonts/fa-solid-900.woff2
+          test -f assets/vendor/tailwind/tailwind-browser-3.4.17.min.js
+
       - name: 📂 Sync files (FTP)
         uses: SamKirkland/FTP-Deploy-Action@4.3.0
         with:
