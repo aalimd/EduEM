@@ -13,7 +13,7 @@ header('X-XSS-Protection: 1; mode=block');
 header('Referrer-Policy: no-referrer');
 
 $cspNonce = base64_encode(random_bytes(16));
-$cspHeader = "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; script-src 'self' 'nonce-{$cspNonce}'; object-src 'none'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self'";
+$cspHeader = "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; script-src 'self' 'nonce-{$cspNonce}'; object-src 'none'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'";
 header('Content-Security-Policy: ' . $cspHeader);
 
 
@@ -63,20 +63,20 @@ try {
     <meta name="course-total-slides" content="<?php echo (int) $totalSlides; ?>">
     <title><?php echo htmlspecialchars($courseTitle); ?></title>
     <!-- Font Awesome 6.5.1 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../assets/vendor/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/site-fonts.css">
     <!-- Using local production-ready Tailwind CSS -->
     <link rel="stylesheet" href="../../css/tailwind.min.css">
     <link rel="stylesheet" href="../../assets/css/course-variables.css">
-    <link rel="stylesheet" href="../../assets/css/course-shell-ui.css?v=9">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-shell-ui.css', '../../'), ENT_QUOTES); ?>">
     <script nonce="<?php echo $cspNonce; ?>">
         window.DISABLE_FLOATING_BUTTONS = true;
         window.COURSE_ID = <?php echo (int) $courseId; ?>;
         window.EDU_SHELL_COURSE = true;
         window.EDU_SHELL_BOOKMARKS = <?php echo json_encode($bookmarkConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES); ?>;
     </script>
-    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/script.js?v=2.5"></script>
-    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/js/course_shell.js?v=6"></script>
+    <script nonce="<?php echo $cspNonce; ?>" src="<?php echo htmlspecialchars(asset_relative_url('assets/script.js', '../../'), ENT_QUOTES); ?>"></script>
+    <script nonce="<?php echo $cspNonce; ?>" src="<?php echo htmlspecialchars(asset_relative_url('assets/js/course_shell.js', '../../'), ENT_QUOTES); ?>"></script>
     <style>
         /* Base styles */
         html {
@@ -999,7 +999,7 @@ try {
     <link rel="stylesheet" href="../../css/style.css">
     <link rel="stylesheet" href="../../css/course_style.css">
 
-    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/course_event_runtime.js?v=2" defer></script>
+    <script nonce="<?php echo $cspNonce; ?>" src="<?php echo htmlspecialchars(asset_relative_url('assets/course_event_runtime.js', '../../'), ENT_QUOTES); ?>" defer></script>
 </head>
 
 <body data-on-contextmenu="return false;" data-course-shell="1">

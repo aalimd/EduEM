@@ -9,9 +9,11 @@ require_once dirname(__FILE__) . '/../config/env.php';
 require_once dirname(__FILE__) . '/../includes/hostinger_compatibility.php';
 require_once dirname(__FILE__) . '/../includes/session_manager.php';
 require_once dirname(__FILE__) . '/../includes/csrf.php';
+require_once dirname(__FILE__) . '/../includes/security.php';
 require_once dirname(__FILE__) . '/../config/db.php';
 require_once dirname(__FILE__) . '/../includes/email_functions.php';
 require_once dirname(__FILE__) . '/../includes/error_handler.php';
+require_once dirname(__FILE__) . '/../includes/asset_helpers.php';
 
 SessionManager::initialize();
 
@@ -30,6 +32,65 @@ $error = '';
 $success = '';
 $token = $_GET['token'] ?? '';
 $showForm = false;
+$resetRequestId = 0;
+$userId = null;
+$userEmail = null;
+$userName = null;
+
+if (!function_exists('storePasswordResetToken')) {
+    function storePasswordResetToken(string $token): string
+    {
+        return 'hash:' . password_hash($token, PASSWORD_DEFAULT);
+    }
+}
+
+if (!function_exists('passwordResetTokenMatches')) {
+    function passwordResetTokenMatches(string $submittedToken, string $storedToken): bool
+    {
+        if ($submittedToken === '' || $storedToken === '') {
+            return false;
+        }
+
+        if (strpos($storedToken, 'hash:') === 0) {
+            return password_verify($submittedToken, substr($storedToken, 5));
+        }
+
+        return hash_equals($storedToken, $submittedToken);
+    }
+}
+
+if (!function_exists('findValidPasswordResetRequest')) {
+    function findValidPasswordResetRequest(PDO $db, string $submittedToken)
+    {
+        $baseSql = "SELECT pr.id AS reset_id, pr.token AS stored_token, u.id, u.email, u.first_name, pr.created_at
+                    FROM password_resets pr
+                    JOIN users u ON pr.user_id = u.id
+                    WHERE pr.used = 0
+                    AND pr.expires_at > NOW()
+                    AND u.is_active = 1
+                    AND u.email_verified = 1";
+
+        $stmt = $db->prepare($baseSql . " AND pr.token = ? LIMIT 1");
+        $stmt->execute([$submittedToken]);
+        $directMatch = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($directMatch && passwordResetTokenMatches($submittedToken, (string) ($directMatch['stored_token'] ?? ''))) {
+            return $directMatch;
+        }
+
+        $stmt = $db->query($baseSql . " AND pr.token LIKE 'hash:%' ORDER BY pr.created_at DESC");
+        if (!$stmt) {
+            return null;
+        }
+
+        while ($candidate = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            if (passwordResetTokenMatches($submittedToken, (string) ($candidate['stored_token'] ?? ''))) {
+                return $candidate;
+            }
+        }
+
+        return null;
+    }
+}
 
 // Verify token and get user info
 if (!empty($token)) {
@@ -39,15 +100,10 @@ if (!empty($token)) {
             throw new Exception('Database connection unavailable');
         }
 
-        $stmt = $db->prepare("SELECT u.id, u.email, u.first_name, pr.created_at
-                             FROM password_resets pr
-                             JOIN users u ON pr.user_id = u.id
-                             WHERE pr.token = ? AND pr.used = 0 AND pr.expires_at > NOW()
-                             AND u.is_active = 1 AND u.email_verified = 1");
-        $stmt->execute([$token]);
-        $resetRequest = $stmt->fetch(PDO::FETCH_ASSOC);
+        $resetRequest = findValidPasswordResetRequest($db, $token);
 
         if ($resetRequest) {
+            $resetRequestId = (int) ($resetRequest['reset_id'] ?? 0);
             $userId = $resetRequest['id'];
             $userEmail = $resetRequest['email'];
             $userName = $resetRequest['first_name'];
@@ -76,7 +132,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reset_password'])) {
             $error = 'Password must be at least 8 characters long.';
         } elseif ($newPassword !== $confirmPassword) {
             $error = 'Passwords do not match.';
-        } elseif (!isset($userId)) {
+        } elseif (!isset($userId) || (int) $userId <= 0 || $resetRequestId <= 0) {
             $error = 'Invalid reset request.';
         } else {
             try {
@@ -86,15 +142,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reset_password'])) {
                 }
 
                 // Hash the new password
-                $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
+                $hashedPassword = function_exists('hashPassword')
+                    ? hashPassword($newPassword)
+                    : password_hash($newPassword, PASSWORD_DEFAULT);
+
+                $db->beginTransaction();
 
                 // Update user password
                 $stmt = $db->prepare("UPDATE users SET password = ?, updated_at = NOW() WHERE id = ?");
                 $stmt->execute([$hashedPassword, $userId]);
 
                 // Mark reset token as used
-                $stmt = $db->prepare("UPDATE password_resets SET used = 1, used_at = NOW() WHERE token = ?");
-                $stmt->execute([$token]);
+                $stmt = $db->prepare("UPDATE password_resets SET used = 1, used_at = NOW() WHERE id = ? AND user_id = ? AND used = 0");
+                $stmt->execute([$resetRequestId, $userId]);
+                $db->commit();
 
                 // Log the password reset
                 error_log("Password reset successful for user ID: $userId");
@@ -103,6 +164,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reset_password'])) {
                 $showForm = false;
 
             } catch (Throwable $e) {
+                if (isset($db) && $db instanceof PDO && $db->inTransaction()) {
+                    $db->rollBack();
+                }
                 error_log("Password reset error: " . $e->getMessage());
                 $error = 'An error occurred while resetting your password. Please try again.';
             }
@@ -123,6 +187,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
             $error = 'Please enter your email address.';
         } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $error = 'Please enter a valid email address.';
+        } elseif (function_exists('checkRateLimit') && !checkRateLimit('password_reset_ip_' . md5((string) $clientIP), 5, 900)) {
+            $error = 'Too many password reset requests from your network. Please wait 15 minutes before trying again.';
+        } elseif (function_exists('checkRateLimit') && !checkRateLimit('password_reset_email_' . md5(strtolower($email)), 3, 900)) {
+            $error = 'Too many password reset requests for this account. Please wait 15 minutes before trying again.';
         } else {
             try {
                 $db = getDB();
@@ -148,6 +216,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
                     if ($user) {
                         // Generate reset token
                         $resetToken = bin2hex(random_bytes(32));
+                        $storedResetToken = storePasswordResetToken($resetToken);
 
                         // Invalidate any prior unused reset links before issuing a new one.
                         $db->beginTransaction();
@@ -156,7 +225,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
 
                         $stmt = $db->prepare("INSERT INTO password_resets (user_id, token, expires_at, created_at)
                                              VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 1 HOUR), NOW())");
-                        $stmt->execute([$user['id'], $resetToken]);
+                        $stmt->execute([$user['id'], $storedResetToken]);
                         $db->commit();
 
                         // Send reset email
@@ -193,28 +262,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(getAppPageTitle('Reset Password'), ENT_QUOTES); ?></title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: ['class', '[data-theme="dark"]'],
-            theme: {
-                extend: {
-                    colors: {
-                        dark: {
-                            bg: '#0f172a',    // slate-900
-                            surface: '#1e293b', // slate-800
-                            border: '#334155',  // slate-700
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <link rel="stylesheet" href="../assets/css/dark-mode.css">
-    <link rel="stylesheet" href="../assets/css/auth-surfaces.css">
-    <script src="../assets/js/theme-core.js"></script>
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/site-fonts.css', '../'), ENT_QUOTES); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/vendor/fontawesome/css/all.min.css', '../'), ENT_QUOTES); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/tailwind-public.css', '../'), ENT_QUOTES); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/dark-mode.css', '../'), ENT_QUOTES); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/auth-surfaces.css', '../'), ENT_QUOTES); ?>">
+    <script src="<?php echo htmlspecialchars(asset_relative_url('assets/js/theme-core.js', '../'), ENT_QUOTES); ?>"></script>
     <style>
         .brand-icon {
             background: linear-gradient(135deg, #047857, #0f766e 55%, #2563eb);
@@ -301,6 +354,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
             <form method="POST" autocomplete="off" id="resetForm">
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
                 <input type="hidden" name="reset_password" value="1">
+                <input type="hidden" name="reset_request_id" value="<?php echo (int) $resetRequestId; ?>">
 
                 <div class="mb-5">
                     <label for="password" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">New
@@ -434,7 +488,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
             endpoint: '../public_announcements.php'
         };
     </script>
-    <script src="../assets/js/public-announcements.js"></script>
+    <script src="<?php echo htmlspecialchars(asset_relative_url('assets/js/public-announcements.js', '../'), ENT_QUOTES); ?>"></script>
 </body>
 
 </html>

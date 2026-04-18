@@ -200,7 +200,7 @@ $showDetails = $settings['show_course_details'] ?? 1;
     <link
         href="https://fonts.googleapis.com/css2?family=<?php echo urlencode($titleFont); ?>:wght@400;600;700&family=<?php echo urlencode($bodyFont); ?>:wght@300;400;500;600&family=Great+Vibes&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/vendor/fontawesome/css/all.min.css">
     <!-- PDF generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>

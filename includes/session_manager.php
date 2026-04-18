@@ -14,6 +14,11 @@ class SessionManager
     private static $initializationFailed = false;
     private const DB_TOUCH_INTERVAL_SECONDS = 60;
 
+    private static function shouldLogDebug(): bool
+    {
+        return EnvLoader::isDebug() && php_sapi_name() !== 'cli';
+    }
+
     /**
      * Normalize an IP address for storage in VARCHAR(45) DB fields.
      * Reverse proxies may send a comma-separated list in X-Forwarded-For.
@@ -68,7 +73,7 @@ class SessionManager
                 $errorMsg = "Session initialization failed: Headers already sent at {$file}:{$line}. Session configuration must happen before any HTML output.";
                 error_log($errorMsg);
 
-                if (EnvLoader::isDebug()) {
+                if (self::shouldLogDebug()) {
                     throw new RuntimeException($errorMsg);
                 }
 
@@ -190,12 +195,12 @@ class SessionManager
             self::checkSessionTimeout();
 
             self::$initialized = true;
-            if (EnvLoader::isDebug()) {
+            if (self::shouldLogDebug()) {
                 error_log("Session initialized successfully");
             }
             return true;
         } catch (Exception $e) {
-            if (EnvLoader::isDebug()) {
+            if (self::shouldLogDebug()) {
                 error_log("Session initialization error: " . $e->getMessage());
             }
             // Don't throw the exception, allow the application to continue
@@ -302,7 +307,7 @@ class SessionManager
      */
     public static function destroy()
     {
-        if (EnvLoader::isDebug()) {
+        if (self::shouldLogDebug()) {
             error_log("Destroying session");
         }
 
@@ -390,7 +395,7 @@ class SessionManager
         if ($isLoggedIn) {
             $isLoggedIn = self::touchDbSession() === true;
         }
-        if (EnvLoader::isDebug()) {
+        if (self::shouldLogDebug()) {
             error_log("isLoggedIn check: " . ($isLoggedIn ? 'true' : 'false'));
         }
         return $isLoggedIn;
@@ -407,7 +412,7 @@ class SessionManager
         // CRITICAL: If not logged in, definitely not activated
         if ($userId === null) {
             if (!self::isLoggedIn()) {
-                if (EnvLoader::isDebug()) {
+                if (self::shouldLogDebug()) {
                     error_log("isFullyActivated: User not logged in");
                 }
                 return false;
@@ -417,7 +422,7 @@ class SessionManager
 
         // Validate user ID
         if (!is_numeric($userId) || $userId <= 0) {
-            if (EnvLoader::isDebug()) {
+            if (self::shouldLogDebug()) {
                 error_log("Invalid user ID in isFullyActivated: " . $userId);
             }
             return false;
@@ -427,7 +432,7 @@ class SessionManager
             $db = getDB();
             if (!$db) {
                 // CRITICAL: Database connection failed - force verification
-                if (EnvLoader::isDebug()) {
+                if (self::shouldLogDebug()) {
                     error_log("Database connection failed in isFullyActivated for user $userId - forcing verification");
                 }
                 return false;
@@ -445,7 +450,7 @@ class SessionManager
             $user = $stmt->fetch();
 
             if (!$user) {
-                if (EnvLoader::isDebug()) {
+                if (self::shouldLogDebug()) {
                     error_log("User $userId not found in database");
                 }
                 return false;
@@ -463,21 +468,21 @@ class SessionManager
 
             // CRITICAL: Check if user is fully activated
             if (!$user['email_verified']) {
-                if (EnvLoader::isDebug()) {
+                if (self::shouldLogDebug()) {
                     error_log("isFullyActivated: Email verification required for user $userId");
                 }
                 return false;
             }
 
             if (!$user['admin_approved']) {
-                if (EnvLoader::isDebug()) {
+                if (self::shouldLogDebug()) {
                     error_log("isFullyActivated: Admin approval required for user $userId");
                 }
                 return false;
             }
 
             if (!$user['is_active']) {
-                if (EnvLoader::isDebug()) {
+                if (self::shouldLogDebug()) {
                     error_log("isFullyActivated: Account activation required for user $userId");
                 }
                 return false;
@@ -500,7 +505,7 @@ class SessionManager
                     $hasActiveSubscription = (int) $stmt->fetchColumn() > 0;
                     $_SESSION['has_active_subscription'] = $hasActiveSubscription ? 1 : 0;
                     if (!$hasActiveSubscription) {
-                        if (EnvLoader::isDebug()) {
+                        if (self::shouldLogDebug()) {
                             error_log("isFullyActivated: Active subscription required for user $userId");
                         }
                         return false;
@@ -509,14 +514,14 @@ class SessionManager
             }
 
             // CRITICAL: All checks passed - user is fully activated
-            if (EnvLoader::isDebug()) {
+            if (self::shouldLogDebug()) {
                 error_log("isFullyActivated: User $userId is fully activated");
             }
             return true;
 
         } catch (Exception $e) {
             // CRITICAL: ANY error forces verification
-            if (EnvLoader::isDebug()) {
+            if (self::shouldLogDebug()) {
                 error_log("Critical error in isFullyActivated for user $userId: " . $e->getMessage());
             }
             return false;
@@ -543,7 +548,7 @@ class SessionManager
             'is_shared_account' => $_SESSION['is_shared_account'] ?? 0
         ];
 
-        if (EnvLoader::isDebug()) {
+        if (self::shouldLogDebug()) {
             error_log("getCurrentUser returning: " . print_r($user, true));
         }
         return $user;
@@ -614,7 +619,7 @@ class SessionManager
             'ip_address' => $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? 'unknown'
         ]);
 
-        if (EnvLoader::isDebug()) {
+        if (self::shouldLogDebug()) {
             error_log("User login: " . $user['username'] . " (ID: " . $user['id'] . ") from IP: " . ($_SERVER['REMOTE_ADDR'] ?? 'unknown') . " - email_verified: " . ($user['email_verified'] ?? 'not set') . ", admin_approved: " . ($user['admin_approved'] ?? 'not set') . ", is_active: " . ($user['is_active'] ?? 'not set'));
         }
     }
@@ -637,7 +642,7 @@ class SessionManager
                 ]);
             }
 
-            if (EnvLoader::isDebug()) {
+            if (self::shouldLogDebug()) {
                 error_log("User logout: " . $username . " from IP: " . ($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
             }
         }

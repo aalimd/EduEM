@@ -16,27 +16,53 @@ function shouldExclude(string $relPath): bool
 
     $exact = [
         '.env',
+        '.git',
+        '.github',
+        'node_modules',
         'install/.installed',
         'install/.rate_limits',
         'install/install_log.txt',
         'edu_platform.db',
+        'release',
+        'reports',
     ];
     if (in_array($relPath, $exact, true)) return true;
 
     $prefixes = [
+        '.git/',
+        '.github/',
+        'node_modules/',
         '.trae/',
         '.cursor/',
         '.qoder/',
-        'tmp/',
-        'backups/',
         'reports/',
+        'release/',
     ];
     foreach ($prefixes as $p) {
         if (str_starts_with($relPath, $p)) return true;
     }
 
+    if (str_starts_with($relPath, 'uploads/')) {
+        $allowedUploadFiles = [
+            'uploads/.htaccess',
+            'uploads/manage.php',
+            'uploads/browse.php',
+            'uploads/download.php',
+        ];
+        return !in_array($relPath, $allowedUploadFiles, true);
+    }
+
+    if (str_starts_with($relPath, 'tmp/')) {
+        return $relPath !== 'tmp/.htaccess';
+    }
+
     if (str_starts_with($relPath, 'logs/')) {
         if ($relPath === 'logs/.htaccess') return false;
+        return true;
+    }
+
+    if (str_starts_with($relPath, 'backups/')) {
+        if ($relPath === 'backups/.htaccess') return false;
         return true;
     }
 
@@ -100,4 +126,3 @@ $zip->close();
 echo "OK\n";
 echo "ZIP=$zipPath\n";
 echo "NOTE=Upload this zip to hosting, then open /install/\n";
-

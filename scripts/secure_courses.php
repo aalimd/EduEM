@@ -52,7 +52,7 @@ function ensureCspNonceBlock($php)
     }
 
     $insert = "\n\n\$cspNonce = base64_encode(random_bytes(16));\n" .
-        "\$cspHeader = \"default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; script-src 'self' 'nonce-{\$cspNonce}'; object-src 'none'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self'\";\n" .
+        "\$cspHeader = \"default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; script-src 'self' 'nonce-{\$cspNonce}'; object-src 'none'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'\";\n" .
         "header('Content-Security-Policy: ' . \$cspHeader);\n";
 
     $after = $pos + strlen($needle);
@@ -87,12 +87,20 @@ function convertInlineHandlersToDataOn($content)
 
 function ensureRuntimeScriptIncluded($content)
 {
-    if (strpos($content, 'assets/course_event_runtime.js') !== false) {
-        $content = preg_replace('/course_event_runtime\\.js\\?v=\\d+/i', 'course_event_runtime.js?v=2', $content);
+    if (strpos($content, "asset_relative_url('assets/course_event_runtime.js'") !== false) {
         return $content;
     }
 
-    $scriptTag = '<script src="../../assets/course_event_runtime.js?v=2" defer></script>';
+    if (strpos($content, 'assets/course_event_runtime.js') !== false) {
+        $content = preg_replace(
+            '/<script([^>]*)src="..\\/..\\/assets\\/course_event_runtime\\.js\\?v=[0-9.]+"([^>]*)><\\/script>/i',
+            '<script$1src="<?php echo htmlspecialchars(asset_relative_url(\'assets/course_event_runtime.js\', \'../../\'), ENT_QUOTES); ?>"$2></script>',
+            $content
+        );
+        return $content;
+    }
+
+    $scriptTag = '<script src="<?php echo htmlspecialchars(asset_relative_url(\'assets/course_event_runtime.js\', \'../../\'), ENT_QUOTES); ?>" defer></script>';
 
     $headClose = stripos($content, '</head>');
     if ($headClose === false) return $content;
@@ -100,10 +108,138 @@ function ensureRuntimeScriptIncluded($content)
     return substr($content, 0, $headClose) . "\n    " . $scriptTag . "\n" . substr($content, $headClose);
 }
 
-function ensureScriptJsVersion($content)
+function ensureCourseShellCssReference($content)
 {
+    if (strpos($content, "asset_relative_url('assets/css/course-shell-ui.css'") !== false) {
+        return $content;
+    }
+
+    if (strpos($content, 'assets/css/course-shell-ui.css') === false) return $content;
+
+    return preg_replace(
+        '/href="..\\/..\\/assets\\/css\\/course-shell-ui\\.css\\?v=[0-9.]+"/i',
+        'href="<?php echo htmlspecialchars(asset_relative_url(\'assets/css/course-shell-ui.css\', \'../../\'), ENT_QUOTES); ?>"',
+        $content
+    );
+}
+
+function ensureScriptJsReference($content)
+{
+    if (strpos($content, "asset_relative_url('assets/script.js'") !== false) {
+        return $content;
+    }
+
     if (strpos($content, 'assets/script.js') === false) return $content;
-    $content = preg_replace('/assets\\/script\\.js\\?v=[0-9.]+/i', 'assets/script.js?v=2.5', $content);
+
+    $content = preg_replace(
+        '/src="..\\/..\\/assets\\/script\\.js\\?v=[0-9.]+"/i',
+        'src="<?php echo htmlspecialchars(asset_relative_url(\'assets/script.js\', \'../../\'), ENT_QUOTES); ?>"',
+        $content
+    );
+
+    return $content;
+}
+
+function ensureCourseShellJsReference($content)
+{
+    if (strpos($content, "asset_relative_url('assets/js/course_shell.js'") !== false) {
+        return $content;
+    }
+
+    if (strpos($content, 'assets/js/course_shell.js') === false) return $content;
+
+    return preg_replace(
+        '/src="..\\/..\\/assets\\/js\\/course_shell\\.js\\?v=[0-9.]+"/i',
+        'src="<?php echo htmlspecialchars(asset_relative_url(\'assets/js/course_shell.js\', \'../../\'), ENT_QUOTES); ?>"',
+        $content
+    );
+}
+
+function ensureTailwindBrowserRuntimeReference($content)
+{
+    if (strpos($content, "asset_relative_url('assets/vendor/tailwind/tailwind-browser-3.4.17.min.js'") !== false) {
+        return $content;
+    }
+
+    if (
+        strpos($content, 'cdn.tailwindcss.com') === false &&
+        strpos($content, 'assets/vendor/tailwind/tailwind-browser-3.4.17.min.js') === false
+    ) {
+        return $content;
+    }
+
+    return preg_replace(
+        '/<script([^>]*)src="(?:https:\\/\\/cdn\\.tailwindcss\\.com(?:\\/[^"]*)?|..\\/..\\/assets\\/vendor\\/tailwind\\/tailwind-browser-3\\.4\\.17\\.min\\.js(?:\\?[^"]*)?)"([^>]*)><\\/script>/i',
+        '<script$1src="<?php echo htmlspecialchars(asset_relative_url(\'assets/vendor/tailwind/tailwind-browser-3.4.17.min.js\', \'../../\'), ENT_QUOTES); ?>"$2></script>',
+        $content
+    );
+}
+
+function insertHeadMarkup($content, $markup)
+{
+    $headClose = stripos($content, '</head>');
+    if ($headClose === false) {
+        return $content;
+    }
+
+    return substr($content, 0, $headClose) . "\n    " . $markup . "\n" . substr($content, $headClose);
+}
+
+function ensureSiteFontsReference($content)
+{
+    $replacement = 'href="../../assets/css/site-fonts.css"';
+
+    if (strpos($content, 'assets/css/site-fonts.css') !== false) {
+        return preg_replace(
+            '/href="(?:\\.\\.\\/){1,2}assets\\/css\\/site-fonts\\.css(?:\\?[^"]*)?"/i',
+            $replacement,
+            $content
+        );
+    }
+
+    if (stripos($content, 'fonts.googleapis.com') !== false) {
+        $updated = preg_replace(
+            '/<link[^>]+href="https:\\/\\/fonts\\.googleapis\\.com\\/css2\\?[^"]*"[^>]*>\\s*/i',
+            '    <link rel="stylesheet" href="../../assets/css/site-fonts.css">' . "\n",
+            $content,
+            1
+        );
+        if (is_string($updated)) {
+            return $updated;
+        }
+    }
+
+    return $content;
+}
+
+function ensureFontAwesomeReference($content)
+{
+    $replacement = 'href="../../assets/vendor/fontawesome/css/all.min.css"';
+
+    if (strpos($content, 'assets/vendor/fontawesome/css/all.min.css') !== false) {
+        return preg_replace(
+            '/href="(?:\\.\\.\\/){1,2}assets\\/vendor\\/fontawesome\\/css\\/all\\.min\\.css(?:\\?[^"]*)?"/i',
+            $replacement,
+            $content
+        );
+    }
+
+    if (stripos($content, 'cdnjs.cloudflare.com/ajax/libs/font-awesome') !== false) {
+        $updated = preg_replace(
+            '/<link[^>]+href="https:\\/\\/cdnjs\\.cloudflare\\.com\\/ajax\\/libs\\/font-awesome\\/[^"]+\\/css\\/all(?:\\.min)?\\.css[^"]*"[^>]*>\\s*/i',
+            '    <link rel="stylesheet" href="../../assets/vendor/fontawesome/css/all.min.css">' . "\n",
+            $content,
+            1
+        );
+        if (is_string($updated)) {
+            return $updated;
+        }
+    }
+
+    if (preg_match('/\\bfa[srlbd]?\\s+fa-/i', $content)) {
+        return insertHeadMarkup($content, '<link rel="stylesheet" href="../../assets/vendor/fontawesome/css/all.min.css">');
+    }
+
     return $content;
 }
 
@@ -149,7 +285,12 @@ foreach ($files as $file) {
     }
 
     $content = ensureRuntimeScriptIncluded($content);
-    $content = ensureScriptJsVersion($content);
+    $content = ensureCourseShellCssReference($content);
+    $content = ensureScriptJsReference($content);
+    $content = ensureCourseShellJsReference($content);
+    $content = ensureTailwindBrowserRuntimeReference($content);
+    $content = ensureFontAwesomeReference($content);
+    $content = ensureSiteFontsReference($content);
     $content = addNonceToScriptTags($content);
     $content = convertInlineHandlersToDataOn($content);
 

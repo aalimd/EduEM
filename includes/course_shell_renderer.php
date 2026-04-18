@@ -2,6 +2,7 @@
 require_once __DIR__ . '/course_auth.php';
 require_once __DIR__ . '/course_bookmarks.php';
 require_once __DIR__ . '/student_notes.php';
+require_once __DIR__ . '/asset_helpers.php';
 
 if (!isset($courseConfig) || !is_array($courseConfig)) {
     http_response_code(500);
@@ -495,9 +496,9 @@ header('Referrer-Policy: no-referrer');
 $cspNonce = base64_encode(random_bytes(16));
 $noJs = isset($_GET['no_js']) && $_GET['no_js'] === '1';
 if ($noJs) {
-    header("Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; script-src 'none'; object-src 'none'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self'");
+    header("Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; script-src 'none'; object-src 'none'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'");
 } else {
-    $cspHeader = "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; script-src 'self' 'nonce-{$cspNonce}'; object-src 'none'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; connect-src 'self'";
+    $cspHeader = "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; script-src 'self' 'nonce-{$cspNonce}'; object-src 'none'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'";
     header('Content-Security-Policy: ' . $cspHeader);
 }
 
@@ -901,9 +902,9 @@ try {
     <meta name="course-total-slides" content="<?php echo (int) $totalSlides; ?>">
     <title><?php echo courseShellEscape($courseTitle); ?></title>
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../../css/tailwind.min.css">
+    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/vendor/fontawesome/css/all.min.css', '../../')); ?>">
+    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/site-fonts.css', '../../')); ?>">
+    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('css/tailwind.min.css', '../../')); ?>">
     <?php if (!$noJs): ?>
         <script nonce="<?php echo $cspNonce; ?>">
             window.DISABLE_FLOATING_BUTTONS = true;
@@ -920,25 +921,25 @@ try {
                 'fullMinutes' => $estimatedMinutes,
             ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES); ?>;
         </script>
-        <script nonce="<?php echo $cspNonce; ?>" src="../../assets/script.js?v=2.5"></script>
-        <script nonce="<?php echo $cspNonce; ?>" src="../../assets/js/course_shell.js?v=6"></script>
+        <script nonce="<?php echo $cspNonce; ?>" src="<?php echo courseShellEscape(asset_relative_url('assets/script.js', '../../')); ?>"></script>
+        <script nonce="<?php echo $cspNonce; ?>" src="<?php echo courseShellEscape(asset_relative_url('assets/js/course_shell.js', '../../')); ?>"></script>
     <?php endif; ?>
 
-    <link rel="stylesheet" href="../../assets/css/course-variables.css">
-    <link rel="stylesheet" href="../../assets/css/themes/<?php echo courseShellEscape($themeFile); ?>">
-    <link rel="stylesheet" href="../../assets/css/course-base.css">
-    <link rel="stylesheet" href="../../assets/css/course-components.css">
-    <link rel="stylesheet" href="../../assets/css/course-animations.css">
-    <link rel="stylesheet" href="../../assets/css/course-dark-mode.css">
-    <link rel="stylesheet" href="../../assets/css/course-shell-ui.css?v=9">
-    <link rel="stylesheet" href="../../css/style.css">
-    <link rel="stylesheet" href="../../css/course_style.css">
+    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/course-variables.css', '../../')); ?>">
+    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/themes/' . $themeFile, '../../')); ?>">
+    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/course-base.css', '../../')); ?>">
+    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/course-components.css', '../../')); ?>">
+    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/course-animations.css', '../../')); ?>">
+    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/course-dark-mode.css', '../../')); ?>">
+    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/course-shell-ui.css', '../../')); ?>">
+    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('css/style.css', '../../')); ?>">
+    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('css/course_style.css', '../../')); ?>">
     <?php if ($inlineStyle !== ''): ?>
         <style>
 <?php echo $inlineStyle . "\n"; ?>
         </style>
     <?php endif; ?>
-    <script nonce="<?php echo $cspNonce; ?>" src="../../assets/course_event_runtime.js?v=2" defer></script>
+    <script nonce="<?php echo $cspNonce; ?>" src="<?php echo courseShellEscape(asset_relative_url('assets/course_event_runtime.js', '../../')); ?>" defer></script>
     <?php if ($inlineScript !== ''): ?>
         <script nonce="<?php echo $cspNonce; ?>">
 <?php echo $inlineScript . "\n"; ?>

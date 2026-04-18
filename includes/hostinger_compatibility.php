@@ -371,6 +371,10 @@ function getOptimizedDBConnection()
  */
 function initHostingerCompatibility()
 {
+    if (php_sapi_name() === 'cli') {
+        return;
+    }
+
     // Log system information
     logSystemInfo();
 

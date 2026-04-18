@@ -10,13 +10,46 @@ class PerformanceMonitor {
     private static $startTime;
     private static $memoryStart;
     private static $queries = [];
-    private static $enabled = true;
+    private static $enabled = false;
+    private static $configurationLoaded = false;
+    private static $requestShouldBeTracked = false;
+    private static $sampleRate = 1.0;
+
+    /**
+     * Load configuration once per request.
+     */
+    private static function loadConfiguration() {
+        if (self::$configurationLoaded) {
+            return;
+        }
+
+        self::$configurationLoaded = true;
+
+        $enabled = EnvLoader::get('PERFORMANCE_MONITOR_ENABLED', 'false');
+        self::$enabled = filter_var($enabled, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? false;
+
+        $sampleRate = (float) EnvLoader::get('PERFORMANCE_MONITOR_SAMPLE_RATE', '1');
+        self::$sampleRate = max(0.0, min(1.0, $sampleRate));
+
+        if (!self::$enabled) {
+            self::$requestShouldBeTracked = false;
+            return;
+        }
+
+        if (self::$sampleRate >= 1.0) {
+            self::$requestShouldBeTracked = true;
+            return;
+        }
+
+        self::$requestShouldBeTracked = (mt_rand(1, 10000) <= (int) round(self::$sampleRate * 10000));
+    }
     
     /**
      * Start performance monitoring
      */
     public static function start() {
-        if (!self::$enabled) return;
+        self::loadConfiguration();
+        if (!self::$enabled || !self::$requestShouldBeTracked) return;
 
         self::$startTime = microtime(true);
         self::$memoryStart = memory_get_usage(true);
@@ -26,7 +59,8 @@ class PerformanceMonitor {
      * End performance monitoring and log results
      */
     public static function end($label = 'page_load') {
-        if (!self::$enabled || !self::$startTime) return;
+        self::loadConfiguration();
+        if (!self::$enabled || !self::$requestShouldBeTracked || !self::$startTime) return;
 
         $endTime = microtime(true);
         $endMemory = memory_get_usage(true);
@@ -56,7 +90,8 @@ class PerformanceMonitor {
      * Track database query
      */
     public static function trackQuery($query, $executionTime) {
-        if (!self::$enabled) return;
+        self::loadConfiguration();
+        if (!self::$enabled || !self::$requestShouldBeTracked) return;
 
         self::$queries[] = [
             'query' => substr($query, 0, 100) . (strlen($query) > 100 ? '...' : ''),
@@ -210,7 +245,9 @@ class PerformanceMonitor {
      * Enable or disable monitoring
      */
     public static function setEnabled($enabled) {
+        self::$configurationLoaded = true;
         self::$enabled = (bool)$enabled;
+        self::$requestShouldBeTracked = self::$enabled;
     }
 }
 

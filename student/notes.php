@@ -90,7 +90,7 @@ $prefillScope = isset($_GET['scope']) ? studentNoteNormalizeScopeType((string) $
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<link rel="stylesheet" href="<?php echo $basePath; ?>assets/css/student-notes.css?v=1">
+<link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/css/student-notes.css', $basePath), ENT_QUOTES); ?>">
 
 <div class="study-notes-page">
     <section class="study-notes-hero">

@@ -35,10 +35,11 @@ $orgName = $settings['organization_name'] ?? (function_exists('getAppBrandName')
     <title>Verify Certificate -
         <?php echo htmlspecialchars($orgName); ?>
     </title>
+    <link rel="stylesheet" href="../assets/css/site-fonts.css">
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/vendor/fontawesome/css/all.min.css">
     <style>
         * {
             margin: 0;

@@ -16,6 +16,8 @@ require_once dirname(__FILE__) . '/../config/env.php';
 
 // Include session manager for user context
 require_once dirname(__FILE__) . '/session_manager.php';
+require_once dirname(__FILE__) . '/hostinger_compatibility.php';
+require_once dirname(__FILE__) . '/asset_helpers.php';
 
 // Initialize session
 SessionManager::initialize();
@@ -24,6 +26,9 @@ SessionManager::initialize();
 $user = SessionManager::getCurrentUser();
 $isLoggedIn = $user !== null;
 $userRole = $user ? $user['role'] : 'student';
+$assetBasePath = function_exists('getAppBasePath') && getAppBasePath() !== ''
+    ? getAppBasePath()
+    : '/';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -31,9 +36,9 @@ $userRole = $user ? $user['role'] : 'student';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(getAppPageTitle('Server Error'), ENT_QUOTES); ?></title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/css/site-fonts.css', $assetBasePath), ENT_QUOTES); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/vendor/fontawesome/css/all.min.css', $assetBasePath), ENT_QUOTES); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/css/tailwind-public.css', $assetBasePath), ENT_QUOTES); ?>">
     <style>
         body {
             font-family: 'Inter', sans-serif;

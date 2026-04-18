@@ -2289,6 +2289,26 @@
     elements.navItems = Array.from(document.querySelectorAll('[data-shell-nav-item]'));
   }
 
+  function optimizeStageImages() {
+    const stage = elements.stage || document.getElementById('course-shell-stage');
+    if (!stage) {
+      return;
+    }
+
+    Array.from(stage.querySelectorAll('img')).forEach((img) => {
+      if (!img.hasAttribute('decoding')) {
+        img.setAttribute('decoding', 'async');
+      }
+
+      if (!img.hasAttribute('loading')) {
+        const slide = img.closest('.slide');
+        const rawIndex = slide ? (slide.getAttribute('data-slide-index') || '') : '';
+        const slideIndex = parseInt(rawIndex || '0', 10);
+        img.setAttribute('loading', slideIndex === 1 ? 'eager' : 'lazy');
+      }
+    });
+  }
+
   function init() {
     document.addEventListener('contextmenu', (event) => event.preventDefault());
 
@@ -2299,6 +2319,7 @@
     readNotesConfig();
     injectNotesUi();
     captureElements();
+    optimizeStageImages();
     ensureDrawerNavItems();
     if (!state.totalSlides) {
       return;

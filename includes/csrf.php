@@ -4,6 +4,8 @@
 
 require_once __DIR__ . '/../config/env.php';
 require_once __DIR__ . '/session_manager.php';
+require_once __DIR__ . '/hostinger_compatibility.php';
+require_once __DIR__ . '/asset_helpers.php';
 
 // Note: Session initialization is handled in auth.php to prevent conflicts
 // Do not initialize here as it can cause issues with include order
@@ -192,14 +194,21 @@ function requireCSRFToken()
 
             // Check if we can display HTML
             if (isset($_SERVER['HTTP_ACCEPT']) && strpos($_SERVER['HTTP_ACCEPT'], 'text/html') !== false) {
+                $assetBasePath = function_exists('getAppBasePath') && getAppBasePath() !== ''
+                    ? getAppBasePath()
+                    : '/';
+                $siteFontsUrl = htmlspecialchars(asset_url('assets/css/site-fonts.css', $assetBasePath), ENT_QUOTES);
+                $fontAwesomeUrl = htmlspecialchars(asset_url('assets/vendor/fontawesome/css/all.min.css', $assetBasePath), ENT_QUOTES);
+                $tailwindUrl = htmlspecialchars(asset_url('assets/css/tailwind-public.css', $assetBasePath), ENT_QUOTES);
                 echo '<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Security Error</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="' . $siteFontsUrl . '">
+    <link rel="stylesheet" href="' . $fontAwesomeUrl . '">
+    <link rel="stylesheet" href="' . $tailwindUrl . '">
     <style>body { font-family: "Inter", sans-serif; }</style>
 </head>
 <body class="bg-gray-50 min-h-screen flex items-center justify-center p-4">

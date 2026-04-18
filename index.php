@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/system_settings.php';
+require_once __DIR__ . '/includes/asset_helpers.php';
 
 $appName = htmlspecialchars(getAppBrandName(), ENT_QUOTES, 'UTF-8');
 ?>
@@ -10,26 +11,9 @@ $appName = htmlspecialchars(getAppBrandName(), ENT_QUOTES, 'UTF-8');
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= $appName ?> - Emergency Medicine Education</title>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        primary: { DEFAULT: '#059669', dark: '#047857', light: '#34d399' },
-                        accent: { DEFAULT: '#f59e0b', dark: '#d97706' },
-                        ink: '#0f172a',
-                    },
-                    fontFamily: {
-                        sans: ['Outfit', 'system-ui', '-apple-system', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/site-fonts.css', ''), ENT_QUOTES); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/vendor/fontawesome/css/all.min.css', ''), ENT_QUOTES); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/tailwind-public.css', ''), ENT_QUOTES); ?>">
     <script>
         (function initLandingTheme() {
             const root = document.documentElement;
@@ -1491,7 +1475,7 @@ $appName = htmlspecialchars(getAppBrandName(), ENT_QUOTES, 'UTF-8');
             endpoint: 'public_announcements.php'
         };
     </script>
-    <script src="assets/js/public-announcements.js"></script>
+    <script src="<?php echo htmlspecialchars(asset_relative_url('assets/js/public-announcements.js'), ENT_QUOTES); ?>"></script>
 </body>
 
 </html>

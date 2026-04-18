@@ -1,25 +1,22 @@
 # Uploads directory security
-# This folder contains a few trusted PHP entrypoints (manage/browse/download) plus user-uploaded content.
-# Block any unexpected script execution, especially in subdirectories.
+# Only the trusted PHP entrypoints in this folder should ever be web-reachable.
+# Uploaded binaries are served through the application, not by direct URL.
 
 Options -Indexes -MultiViews
 
+Require all denied
+
+<Files "manage.php">
+  Require all granted
+</Files>
+<Files "browse.php">
+  Require all granted
+</Files>
+<Files "download.php">
+  Require all granted
+</Files>
+
 # Prevent access to sensitive files
-<FilesMatch "\.(htaccess|htpasswd|ini|log|sh|inc|bak|backup|sql|env)$">
+<FilesMatch "\.(htaccess|htpasswd|ini|log|sh|inc|bak|backup|sql|env|db|sqlite|sqlite3)$">
   Require all denied
 </FilesMatch>
-
-<IfModule mod_rewrite.c>
-  RewriteEngine On
-
-  # Allow only the known PHP tools in this directory
-  RewriteRule ^(manage|browse|download)\.php$ - [L,NC]
-
-  # Block PHP execution anywhere else under /uploads (including subdirectories)
-  RewriteRule ^.+/.*\.(php|phtml|phar|php[0-9]?)$ - [F,L,NC]
-  RewriteRule ^.*\.(php|phtml|phar|php[0-9]?)$ - [F,L,NC]
-
-  # Block other common script extensions
-  RewriteRule ^.*\.(cgi|pl|asp|aspx|jsp|sh)$ - [F,L,NC]
-</IfModule>
-

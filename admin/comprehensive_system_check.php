@@ -259,7 +259,7 @@ $coreIncludes = [
     'subscription_functions.php', 'course_auth.php', 'course_content_manager.php',
     'instructor_course_manager.php', 'hostinger_compatibility.php',
     'https_enforce.php', 'cors_helper.php', 'performance_monitor.php',
-    'query_optimizer.php', 'session_optimizer.php', '404.php', '500.php'
+    'session_optimizer.php', '404.php', '500.php'
 ];
 
 foreach ($coreIncludes as $include) {

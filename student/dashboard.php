@@ -463,7 +463,7 @@ $nextBestSteps = array_slice($nextBestSteps, 0, 3);
 
 <script src="<?php echo $basePath; ?>assets/js/chart.umd.min.js"></script>
 
-<link rel="stylesheet" href="<?php echo $basePath; ?>assets/css/dashboard.css?v=2">
+<link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/css/dashboard.css', $basePath), ENT_QUOTES); ?>">
 
 <div class="dashboard-container">
     <!-- Welcome Banner -->

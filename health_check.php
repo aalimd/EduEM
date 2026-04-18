@@ -12,6 +12,8 @@
 require_once __DIR__ . '/config/env.php';
 require_once __DIR__ . '/includes/system_settings.php';
 require_once __DIR__ . '/includes/health_auth.php';
+require_once __DIR__ . '/includes/hostinger_compatibility.php';
+require_once __DIR__ . '/includes/asset_helpers.php';
 
 // Set content type based on request
 $isApi = isset($_GET['format']) && $_GET['format'] === 'json';
@@ -321,7 +323,12 @@ if ($isApi || $isCli) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(getAppPageTitle('System Health Check'), ENT_QUOTES); ?></title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <?php
+    $assetBasePath = function_exists('getAppBasePath') && getAppBasePath() !== ''
+        ? getAppBasePath()
+        : '/';
+    ?>
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/css/site-fonts.css', $assetBasePath), ENT_QUOTES); ?>">
     <style>
         * {
             box-sizing: border-box;

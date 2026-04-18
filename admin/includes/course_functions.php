@@ -445,8 +445,8 @@ require_once '../../includes/course_auth.php';
     <meta name=\"csrf-token\" content=\"<?php echo isset(\$_SESSION['csrf_token']) ? htmlspecialchars(\$_SESSION['csrf_token']) : ''; ?>\">
     <meta name=\"course-id\" content=\"<?php echo (int)(CURRENT_COURSE_ID ?? 0); ?>\">
     <title>{$safe_title} - {$brandNameEsc}</title>
-    <link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css\">
-    <link href=\"https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap\" rel=\"stylesheet\">
+    <link rel=\"stylesheet\" href=\"../../assets/vendor/fontawesome/css/all.min.css\">
+    <link rel=\"stylesheet\" href=\"../../assets/css/site-fonts.css\">
     <link rel=\"stylesheet\" href=\"../../assets/css/dark-mode.css\" data-edu-dark-mode=\"1\">
     <script>
     (function () {
@@ -503,7 +503,7 @@ require_once '../../includes/course_auth.php';
         window.__eduApplyTheme(resolveTheme(), false);
     })();
     </script>
-    <script src=\"https://cdn.tailwindcss.com\"></script>
+    <script src=\"../../assets/vendor/tailwind/tailwind-browser-3.4.17.min.js\"></script>
     <style>
         body { font-family: Inter, sans-serif; margin: 0; padding: 0; background: var(--bg-primary); color: var(--text-primary); }
         .course-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }

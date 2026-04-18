@@ -4,7 +4,13 @@
  * User-friendly internal server error page
  */
 require_once __DIR__ . '/includes/system_settings.php';
+require_once __DIR__ . '/includes/hostinger_compatibility.php';
+require_once __DIR__ . '/includes/asset_helpers.php';
+
 $pageTitle = 'Server Error';
+$assetBasePath = function_exists('getAppBasePath') && getAppBasePath() !== ''
+    ? getAppBasePath()
+    : '/';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -12,8 +18,9 @@ $pageTitle = 'Server Error';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(getAppPageTitle($pageTitle), ENT_QUOTES); ?></title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/css/site-fonts.css', $assetBasePath), ENT_QUOTES); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/vendor/fontawesome/css/all.min.css', $assetBasePath), ENT_QUOTES); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/css/tailwind-public.css', $assetBasePath), ENT_QUOTES); ?>">
 </head>
 <body class="bg-gray-50">
     <div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">

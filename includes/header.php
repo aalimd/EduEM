@@ -4,6 +4,7 @@
 
 // Include CSRF protection
 require_once __DIR__ . '/csrf.php';
+require_once __DIR__ . '/asset_helpers.php';
 
 // Include HTTPS enforcement
 require_once __DIR__ . '/https_enforce.php';
@@ -293,43 +294,19 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
             } catch (e) { }
         })();
     </script>
-    <script src="<?php echo $basePath; ?>assets/js/theme-core.js"></script>
-    <link rel="stylesheet" href="<?php echo $basePath; ?>css/tailwind.min.css">
-
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: ['class', '[data-theme="dark"]'],
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#2563eb', // blue-600
-                        secondary: '#475569', // slate-600
-                        dark: {
-                            bg: '#0f172a',    // slate-900
-                            surface: '#1e293b', // slate-800
-                            border: '#334155',  // slate-700
-                        }
-                    },
-                    boxShadow: {
-                        'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.15)',
-                    }
-                }
-            }
-        }
-    </script>
+    <script src="<?php echo htmlspecialchars(asset_url('assets/js/theme-core.js', $basePath), ENT_QUOTES); ?>"></script>
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('css/tailwind.min.css', $basePath), ENT_QUOTES); ?>">
 
     <!-- Fonts & Icons -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/css/site-fonts.css', $basePath), ENT_QUOTES); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/vendor/fontawesome/css/all.min.css', $basePath), ENT_QUOTES); ?>">
 
     <!-- CSS Files -->
-    <link rel="stylesheet" href="<?php echo $basePath; ?>assets/responsive.css">
-    <link rel="stylesheet" href="<?php echo $basePath; ?>assets/style.css">
-    <link rel="stylesheet" href="<?php echo $basePath; ?>assets/css/dark-mode.css">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/responsive.css', $basePath), ENT_QUOTES); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/style.css', $basePath), ENT_QUOTES); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/css/dark-mode.css', $basePath), ENT_QUOTES); ?>">
     <?php if ($isStudentThemeContext): ?>
-        <link rel="stylesheet" href="<?php echo $basePath; ?>assets/css/student-theme-clarity.css">
+        <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/css/student-theme-clarity.css', $basePath), ENT_QUOTES); ?>">
     <?php endif; ?>
 
     <!-- Premium Header Styles -->

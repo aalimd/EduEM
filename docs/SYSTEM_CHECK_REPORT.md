@@ -106,7 +106,7 @@ All core include files are present:
 - Error Handling: `error_handler.php`, `404.php`, `500.php`
 - UI Components: `header.php`, `footer.php`
 - Utilities: `validation.php`, `hostinger_compatibility.php`, `https_enforce.php`, `cors_helper.php`
-- Performance: `performance_monitor.php`, `query_optimizer.php`, `session_optimizer.php`
+- Performance: `performance_monitor.php`, `session_optimizer.php`
 - Logging: `audit_log.php`
 
 ### Configuration Files (8/8) ✅

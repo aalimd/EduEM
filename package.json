@@ -1,0 +1,19 @@
+{
+  "name": "edubasic-frontend-assets",
+  "private": true,
+  "description": "Build-only frontend asset pipeline for local Tailwind, fonts, and icons.",
+  "scripts": {
+    "build:vendor": "node scripts/build_frontend_assets.mjs",
+    "build:tailwind:app": "tailwindcss -c tailwind.app.config.js -i ./assets/css/tailwind-app.source.css -o ./css/tailwind.min.css --minify",
+    "build:tailwind:public": "tailwindcss -c tailwind.public.config.js -i ./assets/css/tailwind-public.source.css -o ./assets/css/tailwind-public.css --minify",
+    "build:frontend": "npm run build:vendor && npm run build:tailwind:app && npm run build:tailwind:public"
+  },
+  "devDependencies": {
+    "@fontsource/inter": "5.2.8",
+    "@fontsource/outfit": "5.2.8",
+    "@fontsource/tajawal": "5.2.7",
+    "@fontsource/cairo": "5.2.7",
+    "@fortawesome/fontawesome-free": "6.5.2",
+    "tailwindcss": "3.4.13"
+  }
+}

@@ -34,6 +34,25 @@ foreach ($requiredDirectories as $dir) {
     }
 }
 
+// Re-create deny rules for runtime directories that may be excluded from deployment archives
+// and then auto-created at runtime. This keeps temp/log/backup paths non-public by default.
+$runtimeGuards = [
+    __DIR__ . '/tmp/.htaccess' => "Options -Indexes -MultiViews\nRequire all denied\n",
+    __DIR__ . '/logs/.htaccess' => "Options -Indexes -MultiViews\nRequire all denied\n",
+    __DIR__ . '/backups/.htaccess' => "Options -Indexes -MultiViews\nRequire all denied\n",
+];
+
+foreach ($runtimeGuards as $guardPath => $contents) {
+    $guardDir = dirname($guardPath);
+    if (!is_dir($guardDir)) {
+        continue;
+    }
+
+    if (!file_exists($guardPath)) {
+        @file_put_contents($guardPath, $contents, LOCK_EX);
+    }
+}
+
 // Hostinger compatibility helpers (safe for CLI)
 require_once __DIR__ . '/includes/hostinger_compatibility.php';
 
@@ -66,6 +85,7 @@ SessionManager::initialize();
 // Core auth helpers (requireLogin, checkRole, etc.)
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/csrf.php';
+require_once __DIR__ . '/includes/asset_helpers.php';
 
 // Check maintenance mode early (but allow admin access)
 // Only check if not in CLI mode and not already on allowed pages
@@ -86,9 +106,23 @@ if (php_sapi_name() !== 'cli') {
     }
 }
 
-// Performance monitoring and optimization
-require_once __DIR__ . '/includes/performance_monitor.php';
-require_once __DIR__ . '/includes/query_optimizer.php';
+$envFlagEnabled = static function (string $key, bool $default = false): bool {
+    $fallback = $default ? 'true' : 'false';
+    $rawValue = class_exists('EnvLoader') ? EnvLoader::get($key, $fallback) : $fallback;
+
+    if (is_bool($rawValue)) {
+        return $rawValue;
+    }
+
+    $normalized = filter_var($rawValue, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+    return $normalized === null ? $default : $normalized;
+};
+
+// Performance instrumentation and experimental query helpers stay opt-in so
+// normal traffic does not pay for logging or request-local "caching" overhead.
+if ($envFlagEnabled('PERFORMANCE_MONITOR_ENABLED', false)) {
+    require_once __DIR__ . '/includes/performance_monitor.php';
+}
 
 // Notifications, audit log, validation are common helpers many pages use
 require_once __DIR__ . '/includes/notifications.php';

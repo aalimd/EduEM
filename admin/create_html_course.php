@@ -118,11 +118,11 @@ header(\'Content-Type: text/html; charset=utf-8\');
     <meta name="course-id" content="' . (int) $courseId . '">
     <title>' . $safeCourseTitle . '</title>
     <!-- Font Awesome for icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/vendor/fontawesome/css/all.min.css">
     <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../../assets/css/site-fonts.css">
+    <!-- Self-hosted Tailwind browser runtime for instructor-authored utility classes -->
+    <script src="../../assets/vendor/tailwind/tailwind-browser-3.4.17.min.js"></script>
     <style>
         /* Pass the current course ID to JavaScript */
         :root {

@@ -84,7 +84,7 @@ if ($bookmarkFeatureAvailable) {
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<link rel="stylesheet" href="<?php echo $basePath; ?>assets/css/clinical-pearls.css?v=1">
+<link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/css/clinical-pearls.css', $basePath), ENT_QUOTES); ?>">
 
 <div class="pearls-page">
     <section class="pearls-hero">
