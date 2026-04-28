@@ -559,44 +559,49 @@ $appName = htmlspecialchars(getAppBrandName(), ENT_QUOTES, 'UTF-8');
         </div>
     </div>
 
-    <!-- Ramadan Modal -->
-    <div id="ramadan-modal"
-        class="fixed inset-0 bg-slate-900/95 flex items-center justify-center p-4 z-[9998] hidden transition-opacity duration-300">
-        <div id="ramadan-modal-content"
-            class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-lg p-8 text-center border border-amber-200 dark:border-amber-900/50 relative overflow-hidden transform scale-95 opacity-0 transition-all duration-300">
-            <!-- Decorative background elements -->
-            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-amber-300 via-amber-500 to-amber-300">
-            </div>
-            <div class="absolute top-0 right-0 -mt-10 -mr-10 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl"></div>
-            <div class="absolute bottom-0 left-0 -mb-10 -ml-10 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl"></div>
+    <!-- Welcome Modal -->
+    <div id="welcome-modal"
+        class="fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 z-[9998] hidden transition-opacity duration-300">
+        <div id="welcome-modal-content"
+            class="bg-white/95 dark:bg-slate-900/95 rounded-2xl shadow-2xl shadow-slate-950/20 w-full max-w-lg p-8 text-center border border-white/80 dark:border-white/10 relative overflow-hidden transform scale-95 opacity-0 transition-all duration-300">
+            <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 via-blue-500 to-sky-400"></div>
+            <div class="absolute inset-0 bg-gradient-to-br from-emerald-500/[0.08] via-transparent to-blue-500/[0.08] pointer-events-none"></div>
 
-            <div class="w-20 h-20 mx-auto mb-6 flex items-center justify-center relative">
-                <div class="absolute inset-0 bg-amber-500/20 rounded-full animate-ping"></div>
+            <div class="relative">
                 <div
-                    class="relative w-20 h-20 rounded-full bg-gradient-to-br from-amber-100 to-amber-200 dark:from-amber-900/40 dark:to-amber-800/40 flex items-center justify-center border border-amber-200 dark:border-amber-700">
-                    <i class="fas fa-moon text-4xl text-amber-600 dark:text-amber-400"></i>
+                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-200 text-xs font-bold uppercase tracking-wider mb-5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    Free registration
                 </div>
-                <i class="fas fa-star text-amber-400 absolute top-0 right-0 text-lg animate-pulse"
-                    style="animation-delay: 0.5s"></i>
-                <i class="fas fa-star text-amber-400 absolute bottom-2 left-0 text-sm animate-pulse"
-                    style="animation-delay: 1s"></i>
             </div>
 
-            <h2 class="text-3xl font-bold mb-2 font-serif text-slate-800 dark:text-slate-100">Ramadan Kareem</h2>
-            <div class="w-24 h-1 bg-gradient-to-r from-transparent via-amber-500 to-transparent mx-auto mb-6"></div>
+            <div class="w-16 h-16 mx-auto mb-6 flex items-center justify-center relative">
+                <div
+                    class="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-blue-500 flex items-center justify-center shadow-lg shadow-emerald-950/20">
+                    <i class="fas fa-graduation-cap text-3xl text-white"></i>
+                </div>
+            </div>
 
-            <p class="text-slate-600 dark:text-slate-300 mb-8 leading-relaxed text-lg">
-                Wishing you a blessed month filled with peace, prosperity, and spiritual growth. May your days be
-                illuminated with light and grace.
-            </p>
+            <h2 class="text-3xl font-extrabold mb-3 text-slate-900 dark:text-white">Welcome to EM Edu | أهلاً بكم</h2>
 
-            <p class="text-sm text-amber-700 dark:text-amber-300 font-semibold mb-4">
+            <div class="text-slate-600 dark:text-slate-300 mb-8 leading-relaxed text-base md:text-lg space-y-4">
+                <p>
+                    Registration is free. Take your time, explore the lessons, and use EM Edu as a simple place to
+                    study emergency medicine step by step.
+                </p>
+                <p dir="rtl" lang="ar">
+                    التسجيل مجاني. خذوا وقتكم في تصفح الدروس، واجعلوا EM Edu مساحة بسيطة تساعدكم على تعلّم طب
+                    الطوارئ خطوة بخطوة.
+                </p>
+            </div>
+
+            <p class="text-sm text-emerald-700 dark:text-emerald-300 font-semibold mb-4">
                 Dr. AbdulRahman Alzahrani
             </p>
 
-            <button id="ramadan-close-btn"
-                class="w-full px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-bold text-lg shadow-lg hover:shadow-amber-500/30 transition-all duration-300 transform hover:scale-[1.02] btn-ripple">
-                Ramadan Mubarak
+            <button id="welcome-close-btn"
+                class="w-full px-6 py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 via-blue-500 to-emerald-600 hover:from-emerald-600 hover:via-blue-600 hover:to-emerald-700 text-white font-bold text-lg shadow-lg shadow-emerald-950/20 hover:shadow-emerald-500/30 transition-all duration-300 transform hover:scale-[1.02] btn-ripple">
+                Start Learning | ابدأ التعلم
             </button>
         </div>
     </div>
@@ -697,7 +702,7 @@ $appName = htmlspecialchars(getAppBrandName(), ENT_QUOTES, 'UTF-8');
                         </div>
                     </div>
 
-                    <!-- Ramadan Gift Credentials -->
+                    <!-- Primary actions -->
                     <div class="flex flex-col sm:flex-row gap-3">
                         <a href="auth/login.php"
                             class="inline-flex items-center justify-center px-6 py-3.5 rounded-xl bg-white text-slate-900 hover:bg-slate-100 transition-all duration-300 font-semibold shadow-lg hover:shadow-xl transform hover:scale-[1.02] btn-ripple">
@@ -1307,9 +1312,9 @@ $appName = htmlspecialchars(getAppBrandName(), ENT_QUOTES, 'UTF-8');
         const disclaimerContent = document.getElementById('disclaimer-modal-content');
         const agreeBtn = document.getElementById('agree-btn');
 
-        const ramadanModal = document.getElementById('ramadan-modal');
-        const ramadanContent = document.getElementById('ramadan-modal-content');
-        const ramadanCloseBtn = document.getElementById('ramadan-close-btn');
+        const welcomeModal = document.getElementById('welcome-modal');
+        const welcomeContent = document.getElementById('welcome-modal-content');
+        const welcomeCloseBtn = document.getElementById('welcome-close-btn');
 
         function showModal(modal, content) {
             modal.classList.remove('hidden');
@@ -1329,7 +1334,7 @@ $appName = htmlspecialchars(getAppBrandName(), ENT_QUOTES, 'UTF-8');
             setTimeout(() => {
                 modal.classList.add('hidden');
                 // Only remove blocking if no other modals are open
-                if (disclaimerModal.classList.contains('hidden') && ramadanModal.classList.contains('hidden')) {
+                if (disclaimerModal.classList.contains('hidden') && welcomeModal.classList.contains('hidden')) {
                     document.body.classList.remove('modal-open');
                 }
             }, 300);
@@ -1337,10 +1342,10 @@ $appName = htmlspecialchars(getAppBrandName(), ENT_QUOTES, 'UTF-8');
 
         // Landing page should not block guests with acknowledgement.
         // Acknowledgement is now enforced server-side after login.
-        const hasSeenRamadan = localStorage.getItem('ramadan_seen_2026'); // seasonal key
+        const hasSeenWelcome = localStorage.getItem('welcome_seen_2026');
 
-        if (!hasSeenRamadan) {
-            showModal(ramadanModal, ramadanContent);
+        if (!hasSeenWelcome) {
+            showModal(welcomeModal, welcomeContent);
         }
 
         if (agreeBtn) {
@@ -1348,17 +1353,16 @@ $appName = htmlspecialchars(getAppBrandName(), ENT_QUOTES, 'UTF-8');
                 localStorage.setItem('edu_beta_agreed_v1', 'true');
                 hideModal(disclaimerModal, disclaimerContent);
 
-                // Check for Ramadan modal after closing disclaimer
-                if (!hasSeenRamadan) {
-                    setTimeout(() => showModal(ramadanModal, ramadanContent), 300);
+                if (!hasSeenWelcome) {
+                    setTimeout(() => showModal(welcomeModal, welcomeContent), 300);
                 }
             });
         }
 
-        if (ramadanCloseBtn) {
-            ramadanCloseBtn.addEventListener('click', () => {
-                localStorage.setItem('ramadan_seen_2026', 'true');
-                hideModal(ramadanModal, ramadanContent);
+        if (welcomeCloseBtn) {
+            welcomeCloseBtn.addEventListener('click', () => {
+                localStorage.setItem('welcome_seen_2026', 'true');
+                hideModal(welcomeModal, welcomeContent);
             });
         }
 
