@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../../includes/legacy_course_shell.php';
+require_once __DIR__ . '/../../includes/asset_helpers.php';
 
 // Public demo course for visitors. This intentionally bypasses auth and
 // tracking so guests can preview course quality without a student account.
