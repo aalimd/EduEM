@@ -51,6 +51,53 @@ if (!function_exists('renderPwaHeadTags')) {
     <link rel="icon" type="image/png" sizes="512x512" href="<?php echo htmlspecialchars($icon512, ENT_QUOTES); ?>">
     <link rel="apple-touch-icon" href="<?php echo htmlspecialchars($appleIcon, ENT_QUOTES); ?>">
     <script defer src="<?php echo htmlspecialchars($registerScript, ENT_QUOTES); ?>"></script>
+    <script defer src="<?php echo htmlspecialchars(pwa_asset_url('assets/js/pwa-install.js'), ENT_QUOTES); ?>"></script>
         <?php
     }
 }
+
+if (!function_exists('renderPwaInstallUI')) {
+    /**
+     * Renders PWA installation UI components (hidden by default)
+     */
+    function renderPwaInstallUI(): void
+    {
+        ?>
+        <!-- iOS Install Instructions Banner (Hidden) -->
+        <div id="pwa-ios-banner" class="hidden fixed bottom-4 left-4 right-4 z-[100] bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-2xl border border-blue-100 dark:border-blue-900 animate-bounce-subtle">
+            <div class="flex items-start gap-4">
+                <div class="w-12 h-12 rounded-xl bg-blue-500 flex items-center justify-center text-white flex-shrink-0">
+                    <i class="fas fa-mobile-alt text-xl"></i>
+                </div>
+                <div class="flex-1">
+                    <h4 class="font-bold text-slate-900 dark:text-white text-sm">Install on your iPhone</h4>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tap the <i class="fa-solid fa-share-from-square mx-1"></i> share button and then <strong>"Add to Home Screen"</strong> for the best experience.</p>
+                </div>
+                <button onclick="document.getElementById('pwa-ios-banner').remove()" class="text-slate-400 hover:text-slate-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Android/Desktop Install Prompt (Hidden) -->
+        <div id="pwa-install-banner" class="hidden fixed bottom-4 left-4 right-4 z-[100] bg-gradient-to-r from-blue-600 to-indigo-700 p-4 rounded-2xl shadow-2xl text-white">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center text-white flex-shrink-0">
+                    <i class="fas fa-download text-xl"></i>
+                </div>
+                <div class="flex-1">
+                    <h4 class="font-bold text-sm">Install EduBasic App</h4>
+                    <p class="text-xs text-white/80 mt-1">Add to your home screen for offline access and faster learning.</p>
+                </div>
+                <button id="pwa-install-btn" class="px-4 py-2 bg-white text-blue-600 rounded-lg font-bold text-xs hover:bg-blue-50 transition-colors">
+                    Install Now
+                </button>
+                <button onclick="document.getElementById('pwa-install-banner').remove()" class="text-white/60 hover:text-white">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+        <?php
+    }
+}
+

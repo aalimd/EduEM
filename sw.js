@@ -20,6 +20,7 @@ const CORE_ASSETS = [
     'assets/style.css',
     'assets/js/theme-core.js',
     'assets/js/pwa-register.js',
+    'assets/js/pwa-install.js',
     'assets/js/public-announcements.js',
     'assets/vendor/fontawesome/css/all.min.css',
     'assets/icons/icon-192.png',

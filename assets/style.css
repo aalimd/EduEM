@@ -492,3 +492,41 @@ body {
         grid-template-columns: repeat(2, 1fr);
     }
 }
+
+/* PWA Animations */
+@keyframes bounce-subtle {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+.animate-bounce-subtle {
+    animation: bounce-subtle 3s ease-in-out infinite;
+}
+
+/* Ensure PWA triggers are handled correctly */
+.pwa-install-trigger.hidden {
+    display: none !important;
+}
+
+/* iOS Splash Screen Support */
+@media (display-mode: standalone) {
+    /* Hide specific UI elements when running as app */
+    .pwa-hide-in-app {
+        display: none !important;
+    }
+    
+    /* Add safe-area padding for notched devices */
+    body {
+        padding-top: env(safe-area-inset-top, 20px);
+        padding-bottom: env(safe-area-inset-bottom, 20px);
+    }
+    
+    .glass-header {
+        padding-top: env(safe-area-inset-top, 0);
+        height: calc(4rem + env(safe-area-inset-top, 0));
+    }
+    
+    #main-sidebar {
+        padding-top: env(safe-area-inset-top, 0);
+    }
+}

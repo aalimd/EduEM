@@ -33,6 +33,7 @@ $roleMenus = [
         ['type' => 'link', 'title' => 'Subscription', 'icon' => 'fas fa-crown', 'link' => 'student/subscription.php'],
         ['type' => 'link', 'title' => 'Forums', 'icon' => 'fas fa-comments', 'link' => 'forums/index.php'],
         ['type' => 'link', 'title' => 'Profile', 'icon' => 'fas fa-user', 'link' => 'student/profile.php'],
+        ['type' => 'link', 'title' => 'Install App', 'icon' => 'fas fa-download', 'link' => '#', 'id' => 'pwa-install-sidebar-btn'],
     ],
     'instructor' => [
         ['type' => 'header', 'title' => 'Teaching Management'],
@@ -44,6 +45,7 @@ $roleMenus = [
         ['type' => 'link', 'title' => 'File Management', 'icon' => 'fas fa-folder-open', 'link' => 'uploads/manage.php'],
         ['type' => 'link', 'title' => 'Forums', 'icon' => 'fas fa-comments', 'link' => 'forums/index.php'],
         ['type' => 'link', 'title' => 'Profile', 'icon' => 'fas fa-user-circle', 'link' => 'instructor/profile.php'],
+        ['type' => 'link', 'title' => 'Install App', 'icon' => 'fas fa-download', 'link' => '#', 'id' => 'pwa-install-sidebar-btn'],
     ],
     'mentor' => [
         ['type' => 'header', 'title' => 'Mentorship'],
@@ -54,6 +56,7 @@ $roleMenus = [
         ['type' => 'link', 'title' => 'Forums', 'icon' => 'fas fa-comments', 'link' => 'forums/index.php'],
         ['type' => 'link', 'title' => 'Notifications', 'icon' => 'fas fa-bell', 'link' => 'mentor/notifications.php'],
         ['type' => 'link', 'title' => 'Profile', 'icon' => 'fas fa-user', 'link' => 'mentor/profile.php'],
+        ['type' => 'link', 'title' => 'Install App', 'icon' => 'fas fa-download', 'link' => '#', 'id' => 'pwa-install-sidebar-btn'],
     ],
     'supervisor' => [
         ['type' => 'header', 'title' => 'Supervision'],
@@ -65,6 +68,7 @@ $roleMenus = [
         ['type' => 'link', 'title' => 'System Progress', 'icon' => 'fas fa-chart-bar', 'link' => 'supervisor/progress.php'],
         ['type' => 'link', 'title' => 'Certificates', 'icon' => 'fas fa-certificate', 'link' => 'certificates/admin_certificates.php'],
         ['type' => 'link', 'title' => 'Profile', 'icon' => 'fas fa-user-cog', 'link' => 'supervisor/profile.php'],
+        ['type' => 'link', 'title' => 'Install App', 'icon' => 'fas fa-download', 'link' => '#', 'id' => 'pwa-install-sidebar-btn'],
     ],
 ];
 
@@ -106,6 +110,7 @@ $menus['admin'] = [
     ['type' => 'dropdown', 'title' => 'Instructor Menu', 'icon' => 'fas fa-chalkboard-teacher', 'items' => $roleMenus['instructor']],
     ['type' => 'dropdown', 'title' => 'Supervisor Menu', 'icon' => 'fas fa-user-tie', 'items' => $roleMenus['supervisor']],
     ['type' => 'dropdown', 'title' => 'Mentor Menu', 'icon' => 'fas fa-hands-helping', 'items' => $roleMenus['mentor']],
+    ['type' => 'link', 'title' => 'Install App', 'icon' => 'fas fa-download', 'link' => '#', 'id' => 'pwa-install-sidebar-btn'],
 ];
 
 // Fallback for unknown role
@@ -365,7 +370,8 @@ $currentMenu = $menus[$role] ?? $menus['student'];
                 ?>
                 <div class="relative sidebar-link-item group">
                     <a href="<?php echo toCleanUrl($linkHref); ?>"
-                        class="flex items-center px-4 py-3.5 text-[14px] font-medium rounded-xl transition-all duration-200 mb-1 w-full <?php echo $isLinkActive ? 'bg-gradient-to-r from-blue-50 to-white dark:from-blue-900/20 dark:to-slate-900 text-blue-600 dark:text-blue-400 shadow-[0_2px_8px_rgba(37,99,235,0.08)] ring-1 ring-blue-100/50 dark:ring-blue-800/30' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-800 hover:text-gray-900 dark:hover:text-white'; ?>">
+                        <?php if (isset($item['id'])): ?>id="<?php echo $item['id']; ?>"<?php endif; ?>
+                        class="flex items-center px-4 py-3.5 text-[14px] font-medium rounded-xl transition-all duration-200 mb-1 w-full <?php echo $isLinkActive ? 'bg-gradient-to-r from-blue-50 to-white dark:from-blue-900/20 dark:to-slate-900 text-blue-600 dark:text-blue-400 shadow-[0_2px_8px_rgba(37,99,235,0.08)] ring-1 ring-blue-100/50 dark:ring-blue-800/30' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-800 hover:text-gray-900 dark:hover:text-white'; ?> <?php echo (isset($item['id']) && $item['id'] === 'pwa-install-sidebar-btn') ? 'hidden pwa-install-trigger' : ''; ?>">
                         <div class="flex items-center sidebar-link-content w-full">
                             <i
                                 class="<?php echo $item['icon']; ?> w-5 h-5 mr-3 text-center transition-transform sidebar-icon <?php echo $isLinkActive ? 'scale-110 text-blue-600 dark:text-blue-400' : 'group-hover:scale-110 text-gray-400 dark:text-gray-500'; ?>"></i>
@@ -517,3 +523,4 @@ $currentMenu = $menus[$role] ?? $menus['student'];
         }
     });
 </script>
+<?php renderPwaInstallUI(); ?>
