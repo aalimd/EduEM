@@ -5,6 +5,7 @@
 // Include CSRF protection
 require_once __DIR__ . '/csrf.php';
 require_once __DIR__ . '/asset_helpers.php';
+require_once __DIR__ . '/pwa.php';
 
 // Include HTTPS enforcement
 require_once __DIR__ . '/https_enforce.php';
@@ -124,6 +125,7 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
     <meta name="base-path" content="<?php echo htmlspecialchars($baseUrlPath); ?>">
     <meta name="csrf-token" content="<?php echo htmlspecialchars($csrf_token); ?>">
     <title><?php echo htmlspecialchars($pageTitle); ?></title>
+    <?php renderPwaHeadTags(function_exists('getAppBrandName') ? getAppBrandName() : 'EM Edu Platform', false); ?>
 
     <script>
         // CSRF helper:

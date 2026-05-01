@@ -1,6 +1,7 @@
 <?php
 // Enhanced login controller: uses secure session manager, CSRF validation, and env-based configuration.
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../includes/pwa.php';
 // Database connection is already handled in bootstrap via getDB() normally, but login has legacy direct includes.
 // We'll keep DB include if it's not in bootstrap yet, but bootstrap DOES include it (or at least env).
 // Bootstrap includes: env, error_handler, hostinger_compatibility, session_manager, auth, csrf.
@@ -375,6 +376,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(getAppPageTitle('Login'), ENT_QUOTES); ?></title>
+    <?php renderPwaHeadTags(function_exists('getAppBrandName') ? getAppBrandName() : 'EduBasic'); ?>
     <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/site-fonts.css', '../'), ENT_QUOTES); ?>">
     <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/vendor/fontawesome/css/all.min.css', '../'), ENT_QUOTES); ?>">
     <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/tailwind-public.css', '../'), ENT_QUOTES); ?>">

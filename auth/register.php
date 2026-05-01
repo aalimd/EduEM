@@ -2,6 +2,7 @@
 // auth/register.php
 
 require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../includes/pwa.php';
 
 // Safe require helper
 function safeRequire($file) {
@@ -41,6 +42,7 @@ $loginPageUrl = function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(getAppPageTitle('Register'), ENT_QUOTES); ?></title>
+    <?php renderPwaHeadTags(function_exists('getAppBrandName') ? getAppBrandName() : 'EduBasic'); ?>
     <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/site-fonts.css', '../'), ENT_QUOTES); ?>">
     <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/vendor/fontawesome/css/all.min.css', '../'), ENT_QUOTES); ?>">
     <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/tailwind-public.css', '../'), ENT_QUOTES); ?>">
