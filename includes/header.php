@@ -517,8 +517,6 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
     </style>
 
     <script src="<?php echo htmlspecialchars(asset_url('assets/js/theme-core.js', $basePath), ENT_QUOTES); ?>"></script>
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('css/tailwind.min.css', $basePath), ENT_QUOTES); ?>">
-
     <!-- Fonts & Icons -->
     <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/css/site-fonts.css', $basePath), ENT_QUOTES); ?>">
     <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/vendor/fontawesome/css/all.min.css', $basePath), ENT_QUOTES); ?>">
@@ -530,6 +528,9 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
     <?php if ($isStudentThemeContext): ?>
         <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/css/student-theme-clarity.css', $basePath), ENT_QUOTES); ?>">
     <?php endif; ?>
+
+    <!-- Tailwind (Loaded Last for Utility Overrides) -->
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('css/tailwind.min.css', $basePath), ENT_QUOTES); ?>">
 </head>
 
 <body
