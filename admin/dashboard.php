@@ -565,25 +565,23 @@ foreach ($roleDistribution as $role) {
 
             charts.forEach((chart) => {
                 if (!chart) return;
-                chart.options.plugins = chart.options.plugins || {};
-                chart.options.plugins.legend = chart.options.plugins.legend || {};
-                chart.options.plugins.legend.labels = chart.options.plugins.legend.labels || {};
-                chart.options.plugins.legend.labels.color = tickColor;
+                
+                // Directly set properties to avoid Proxy setter recursion in Chart.js v4+
+                if (chart.options.plugins?.legend?.labels) {
+                    chart.options.plugins.legend.labels.color = tickColor;
+                }
 
                 if (chart.options.scales?.x) {
-                    chart.options.scales.x.ticks = chart.options.scales.x.ticks || {};
-                    chart.options.scales.x.ticks.color = tickColor;
-                    chart.options.scales.x.grid = chart.options.scales.x.grid || {};
-                    chart.options.scales.x.grid.color = gridColor;
+                    if (chart.options.scales.x.ticks) chart.options.scales.x.ticks.color = tickColor;
+                    if (chart.options.scales.x.grid) chart.options.scales.x.grid.color = gridColor;
                 }
+                
                 if (chart.options.scales?.y) {
-                    chart.options.scales.y.ticks = chart.options.scales.y.ticks || {};
-                    chart.options.scales.y.ticks.color = tickColor;
-                    chart.options.scales.y.grid = chart.options.scales.y.grid || {};
-                    chart.options.scales.y.grid.color = gridColor;
+                    if (chart.options.scales.y.ticks) chart.options.scales.y.ticks.color = tickColor;
+                    if (chart.options.scales.y.grid) chart.options.scales.y.grid.color = gridColor;
                 }
 
-                chart.update();
+                chart.update('none');
             });
         };
 

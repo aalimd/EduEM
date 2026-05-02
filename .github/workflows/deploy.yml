@@ -42,9 +42,10 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ${{ vars.FTP_PROTOCOL != '' && vars.FTP_PROTOCOL || 'ftps' }}
-          port: ${{ vars.FTP_PORT != '' && vars.FTP_PORT || 21 }}
-          security: ${{ vars.FTP_SECURITY != '' && vars.FTP_SECURITY || 'loose' }}
+          protocol: ftps
+          port: 21
+          security: loose
+          timeout: 536870912
 
           exclude: |
             **/.git*
