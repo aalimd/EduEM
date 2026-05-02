@@ -807,6 +807,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         };
     </script>
     <script src="<?php echo htmlspecialchars(asset_relative_url('assets/js/public-announcements.js', '../'), ENT_QUOTES); ?>"></script>
+    <?php renderPwaInstallUI(); ?>
 </body>
 
 </html>

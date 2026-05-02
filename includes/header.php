@@ -296,22 +296,7 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
             } catch (e) { }
         })();
     </script>
-    <script src="<?php echo htmlspecialchars(asset_url('assets/js/theme-core.js', $basePath), ENT_QUOTES); ?>"></script>
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('css/tailwind.min.css', $basePath), ENT_QUOTES); ?>">
-
-    <!-- Fonts & Icons -->
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/css/site-fonts.css', $basePath), ENT_QUOTES); ?>">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/vendor/fontawesome/css/all.min.css', $basePath), ENT_QUOTES); ?>">
-
-    <!-- CSS Files -->
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/responsive.css', $basePath), ENT_QUOTES); ?>">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/style.css', $basePath), ENT_QUOTES); ?>">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/css/dark-mode.css', $basePath), ENT_QUOTES); ?>">
-    <?php if ($isStudentThemeContext): ?>
-        <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/css/student-theme-clarity.css', $basePath), ENT_QUOTES); ?>">
-    <?php endif; ?>
-
-    <!-- Premium Header Styles -->
+    <!-- Premium Header Styles (Loaded first so utilities can override) -->
     <style>
         :root {
             /* Light Mode Variables */
@@ -530,6 +515,21 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
             transition: padding-left 0.3s cubic-bezier(0.4, 0, 0.2, 1), margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
     </style>
+
+    <script src="<?php echo htmlspecialchars(asset_url('assets/js/theme-core.js', $basePath), ENT_QUOTES); ?>"></script>
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('css/tailwind.min.css', $basePath), ENT_QUOTES); ?>">
+
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/css/site-fonts.css', $basePath), ENT_QUOTES); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/vendor/fontawesome/css/all.min.css', $basePath), ENT_QUOTES); ?>">
+
+    <!-- CSS Files -->
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/responsive.css', $basePath), ENT_QUOTES); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/style.css', $basePath), ENT_QUOTES); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/css/dark-mode.css', $basePath), ENT_QUOTES); ?>">
+    <?php if ($isStudentThemeContext): ?>
+        <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/css/student-theme-clarity.css', $basePath), ENT_QUOTES); ?>">
+    <?php endif; ?>
 </head>
 
 <body
@@ -797,6 +797,7 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
         if (isset($_SESSION['user_id'])) {
             include_once __DIR__ . '/sidebar.php';
         }
+        renderPwaInstallUI();
         ?>
 
         <!-- Main Content (Opens here, closes in footer.php) -->

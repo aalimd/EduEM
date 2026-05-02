@@ -523,4 +523,3 @@ $currentMenu = $menus[$role] ?? $menus['student'];
         }
     });
 </script>
-<?php renderPwaInstallUI(); ?>
