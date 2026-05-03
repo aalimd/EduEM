@@ -682,6 +682,10 @@ if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($curre
                                         <i class="fas fa-note-sticky w-5 text-gray-400"></i> Study Notes
                                     </a>
                                 <?php endif; ?>
+                                <button onclick="openPwaInstallGuide()"
+                                    class="w-full flex items-center gap-3 px-3 py-2 text-sm text-blue-600 dark:text-blue-400 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/10 transition-colors">
+                                    <i class="fas fa-mobile-screen w-5"></i> Install App
+                                </button>
                                 <div class="my-1 border-t border-gray-100 dark:border-slate-700"></div>
                                 <a href="<?php echo toCleanUrl($basePath . 'auth/logout.php'); ?>"
                                     class="flex items-center gap-3 px-3 py-2 text-sm text-red-600 dark:text-red-400 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors">

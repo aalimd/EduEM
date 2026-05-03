@@ -28,6 +28,12 @@
         if (installBanner) installBanner.classList.remove('hidden');
     });
 
+    // Proactive check: Show triggers for all users who haven't installed the app yet
+    if (!isStandalone) {
+        const triggers = document.querySelectorAll('.pwa-install-trigger');
+        triggers.forEach(el => el.classList.remove('hidden'));
+    }
+
     const triggerInstall = async () => {
         if (!deferredPrompt) return;
         
@@ -49,6 +55,9 @@
         if (installBanner) installBanner.classList.add('hidden');
     };
 
+    // Expose triggerInstall to window so it can be called from the guide modal
+    window.triggerPwaInstall = triggerInstall;
+
     if (installBtn) {
         installBtn.addEventListener('click', triggerInstall);
     }
@@ -64,13 +73,34 @@
     // iOS specific handling
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
     if (isIOS && !isStandalone) {
+        // Show all install UI elements
+        const triggers = document.querySelectorAll('.pwa-install-trigger');
+        triggers.forEach(el => el.classList.remove('hidden'));
+
         // Show iOS specific "Add to Home Screen" instructions
         if (iosBanner) iosBanner.classList.remove('hidden');
+        
+        // Update iOS banner to open the full guide on click (optional, but good for better UX)
+        if (iosBanner) {
+            const textContent = iosBanner.querySelector('.flex-1');
+            if (textContent) {
+                textContent.style.cursor = 'pointer';
+                textContent.addEventListener('click', () => {
+                    if (typeof openPwaInstallGuide === 'function') {
+                        openPwaInstallGuide();
+                        iosBanner.classList.add('hidden');
+                    }
+                });
+            }
+        }
+
         // We can also show the sidebar button but with a different action (showing instructions)
         if (installBtn) {
             installBtn.classList.remove('hidden');
             installBtn.addEventListener('click', () => {
-                if (iosBanner) {
+                if (typeof openPwaInstallGuide === 'function') {
+                    openPwaInstallGuide();
+                } else if (iosBanner) {
                     iosBanner.classList.remove('hidden');
                     iosBanner.scrollIntoView({ behavior: 'smooth' });
                 } else {
@@ -78,12 +108,29 @@
                 }
             });
         }
+
+        // Also show the sidebar button if it exists
+        if (sidebarBtn) {
+            sidebarBtn.classList.remove('hidden');
+            sidebarBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (typeof openPwaInstallGuide === 'function') {
+                    openPwaInstallGuide();
+                }
+            });
+        }
     }
 
     window.addEventListener('appinstalled', (evt) => {
         console.log('EduBasic was installed');
-        if (installBtn) installBtn.classList.add('hidden');
-        if (installBanner) installBanner.classList.add('hidden');
-        if (iosBanner) iosBanner.classList.add('hidden');
+        const elementsToHide = [installBtn, installBanner, iosBanner, sidebarBtn];
+        elementsToHide.forEach(el => {
+            if (el) el.classList.add('hidden');
+        });
+        
+        const triggers = document.querySelectorAll('.pwa-install-trigger');
+        triggers.forEach(el => el.classList.add('hidden'));
+
+        if (typeof closePwaInstallGuide === 'function') closePwaInstallGuide();
     });
 })();
