@@ -915,6 +915,8 @@ $appName = htmlspecialchars(getAppBrandName(), ENT_QUOTES, 'UTF-8');
                     class="filter-btn px-4 py-2 rounded-full ring-1 ring-slate-200 dark:ring-white/10 bg-white/90 dark:bg-slate-800/90 font-medium transition-all hover:scale-105 hover:bg-slate-50 dark:hover:bg-slate-700">OB/GYN</button>
                 <button data-filter="endocrine"
                     class="filter-btn px-4 py-2 rounded-full ring-1 ring-slate-200 dark:ring-white/10 bg-white/90 dark:bg-slate-800/90 font-medium transition-all hover:scale-105 hover:bg-slate-50 dark:hover:bg-slate-700">Endocrine</button>
+                <button data-filter="hajj"
+                    class="filter-btn px-4 py-2 rounded-full ring-1 ring-slate-200 dark:ring-white/10 bg-white/90 dark:bg-slate-800/90 font-medium transition-all hover:scale-105 hover:bg-slate-50 dark:hover:bg-slate-700">Mass Gathering</button>
             </div>
 
             <!-- Featured Demo Course -->
@@ -1210,6 +1212,67 @@ $appName = htmlspecialchars(getAppBrandName(), ENT_QUOTES, 'UTF-8');
                     <div class="font-bold text-lg mb-2">Sepsis Management</div>
                     <p class="text-sm text-slate-600 dark:text-slate-400">Modern, evidence-based sepsis and septic shock
                         care.</p>
+                </a>
+
+                <!-- Hajj Readiness Series -->
+                <a href="courses/HajjHeatIllnesses/"
+                    class="block card bg-white ring-1 ring-slate-200 rounded-2xl p-6 dark:bg-slate-900/60 dark:ring-white/10"
+                    data-tags="hajj heatstroke exhaustion dehydration heat pilgrimage sunstroke" data-cat="hajj">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div
+                            class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center feature-icon">
+                            <i class="fa-solid fa-temperature-high"></i>
+                        </div>
+                        <span
+                            class="ml-auto tag bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 px-3 py-1.5 rounded-full">Mass Gathering</span>
+                    </div>
+                    <div class="font-bold text-lg mb-2">Hajj Heat-Related Illnesses</div>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">Heat exhaustion, heatstroke, and field response planning.</p>
+                </a>
+
+                <a href="courses/HajjCardiovascularEmergencies/"
+                    class="block card bg-white ring-1 ring-slate-200 rounded-2xl p-6 dark:bg-slate-900/60 dark:ring-white/10"
+                    data-tags="hajj chest pain heart syncope pilgrimage cardiovascular arrhythmia" data-cat="hajj">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div
+                            class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center feature-icon">
+                            <i class="fa-solid fa-heart-pulse"></i>
+                        </div>
+                        <span
+                            class="ml-auto tag bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 px-3 py-1.5 rounded-full">Mass Gathering</span>
+                    </div>
+                    <div class="font-bold text-lg mb-2">Hajj Cardiovascular Emergencies</div>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">Cardiac recognition and management in pilgrimage settings.</p>
+                </a>
+
+                <a href="courses/HajjRespiratoryInfectionControl/"
+                    class="block card bg-white ring-1 ring-slate-200 rounded-2xl p-6 dark:bg-slate-900/60 dark:ring-white/10"
+                    data-tags="hajj respiratory infection pneumonia mask pilgrimage vaccination" data-cat="hajj">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div
+                            class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center feature-icon">
+                            <i class="fa-solid fa-lungs-virus"></i>
+                        </div>
+                        <span
+                            class="ml-auto tag bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 px-3 py-1.5 rounded-full">Mass Gathering</span>
+                    </div>
+                    <div class="font-bold text-lg mb-2">Hajj Respiratory Infection Control</div>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">Triage and control of respiratory threats in crowds.</p>
+                </a>
+
+                <a href="courses/HajjCrowdTraumaFirstResponse/"
+                    class="block card bg-white ring-1 ring-slate-200 rounded-2xl p-6 dark:bg-slate-900/60 dark:ring-white/10"
+                    data-tags="hajj trauma falls crowd crush first aid pilgrimage sprains hypoglycemia" data-cat="hajj">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div
+                            class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center feature-icon">
+                            <i class="fa-solid fa-people-group"></i>
+                        </div>
+                        <span
+                            class="ml-auto tag bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 px-3 py-1.5 rounded-full">Mass Gathering</span>
+                    </div>
+                    <div class="font-bold text-lg mb-2">Hajj Crowd Trauma & Response</div>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">First response for crowd-related injury and escalation.</p>
                 </a>
             </div>
 

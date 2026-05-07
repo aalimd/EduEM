@@ -144,10 +144,10 @@ try {
         ['title' => 'Burn Management', 'description' => 'Comprehensive management of thermal, chemical, and electrical burns, including Parkland Formula and ABA referral criteria.', 'level' => 'advanced', 'duration_hours' => 3, 'directory_name' => 'BurnManagement', 'subscription_level' => 'free', 'is_active' => 1, 'category_name' => 'Emergency Medicine'],
         ['title' => 'Aortic Dissection', 'description' => 'Critical assessment and rapid management of acute aortic dissection.', 'level' => 'advanced', 'duration_hours' => 2, 'directory_name' => 'AorticDissection', 'subscription_level' => 'free', 'is_active' => 1, 'category_name' => 'Emergency Medicine'],
         ['title' => 'Acute Coronary Syndrome', 'description' => 'Recognition, risk stratification, and early emergency management of acute coronary syndrome.', 'level' => 'advanced', 'duration_hours' => 3, 'directory_name' => 'AcuteCoronarySyndrome', 'subscription_level' => 'free', 'is_active' => 1, 'category_name' => 'Emergency Medicine'],
-        ['title' => 'Hajj Heat-Related Illnesses', 'description' => 'Heat exhaustion, heatstroke, dehydration, and field response planning for Hajj pilgrims and frontline teams.', 'level' => 'advanced', 'duration_hours' => 2, 'directory_name' => 'HajjHeatIllnesses', 'subscription_level' => 'free', 'is_active' => 1, 'category_name' => 'Emergency Medicine'],
-        ['title' => 'Hajj Cardiovascular Emergencies', 'description' => 'Pilgrimage-focused recognition and early management of chest pain, heart failure, syncope, and arrhythmia risk during Hajj.', 'level' => 'advanced', 'duration_hours' => 2, 'directory_name' => 'HajjCardiovascularEmergencies', 'subscription_level' => 'free', 'is_active' => 1, 'category_name' => 'Emergency Medicine'],
-        ['title' => 'Hajj Respiratory Infection Control', 'description' => 'Vaccination, masking, asthma optimization, pneumonia recognition, and respiratory triage for Hajj mass-gathering care.', 'level' => 'intermediate', 'duration_hours' => 2, 'directory_name' => 'HajjRespiratoryInfectionControl', 'subscription_level' => 'free', 'is_active' => 1, 'category_name' => 'Emergency Medicine'],
-        ['title' => 'Hajj Crowd Trauma and First Response', 'description' => 'First response for falls, sprains, nosebleeds, hypoglycemia, crush risk, and escalation during Hajj movement.', 'level' => 'intermediate', 'duration_hours' => 2, 'directory_name' => 'HajjCrowdTraumaFirstResponse', 'subscription_level' => 'free', 'is_active' => 1, 'category_name' => 'Emergency Medicine'],
+        ['title' => 'Hajj Heat-Related Illnesses', 'description' => 'Heat exhaustion, heatstroke, dehydration, and field response planning for Hajj pilgrims and frontline teams.', 'level' => 'advanced', 'duration_hours' => 2, 'directory_name' => 'HajjHeatIllnesses', 'subscription_level' => 'free', 'is_active' => 1, 'category_name' => 'Mass Gathering Medicine'],
+        ['title' => 'Hajj Cardiovascular Emergencies', 'description' => 'Pilgrimage-focused recognition and early management of chest pain, heart failure, syncope, and arrhythmia risk during Hajj.', 'level' => 'advanced', 'duration_hours' => 2, 'directory_name' => 'HajjCardiovascularEmergencies', 'subscription_level' => 'free', 'is_active' => 1, 'category_name' => 'Mass Gathering Medicine'],
+        ['title' => 'Hajj Respiratory Infection Control', 'description' => 'Vaccination, masking, asthma optimization, pneumonia recognition, and respiratory triage for Hajj mass-gathering care.', 'level' => 'intermediate', 'duration_hours' => 2, 'directory_name' => 'HajjRespiratoryInfectionControl', 'subscription_level' => 'free', 'is_active' => 1, 'category_name' => 'Mass Gathering Medicine'],
+        ['title' => 'Hajj Crowd Trauma and First Response', 'description' => 'First response for falls, sprains, nosebleeds, hypoglycemia, crush risk, and escalation during Hajj movement.', 'level' => 'intermediate', 'duration_hours' => 2, 'directory_name' => 'HajjCrowdTraumaFirstResponse', 'subscription_level' => 'free', 'is_active' => 1, 'category_name' => 'Mass Gathering Medicine'],
         ['title' => 'Fever in Adult', 'description' => 'Fever assessment and treatment in emergency department', 'level' => 'beginner', 'duration_hours' => 4, 'directory_name' => 'AdultFever', 'subscription_level' => 'all', 'is_active' => 1, 'category_name' => 'Emergency Medicine'],
     ];
 
@@ -161,6 +161,15 @@ try {
 
     $courseColumns = getCoursesTableColumns($db);
     $hasCategoryId = isset($courseColumns['category_id']);
+
+    // Ensure Mass Gathering Medicine category exists
+    try {
+        $db->prepare("INSERT IGNORE INTO categories (name, slug, description, icon, color, is_active, display_order) VALUES (?, ?, ?, ?, ?, ?, ?)")
+           ->execute(['Mass Gathering Medicine', 'mass-gathering-medicine', 'Courses specialized for pilgrims, crowds, and large events.', 'fa-people-group', '#10B981', 1, 10]);
+    } catch (Exception $e) {
+        // Table might not exist yet, or other issue - ignore as we have fallbacks
+    }
+
     $categories = loadCourseCategories($db);
 
     $selectExisting = $db->prepare("
