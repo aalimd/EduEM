@@ -59,6 +59,9 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'AbdominalPain');
         window.COURSE_ID = <?php echo (int) $courseId; ?>;
         window.EDU_SHELL_COURSE = true;
         window.EDU_SHELL_BOOKMARKS = <?php echo json_encode($bookmarkConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES); ?>;
+        // Keep the full legacy slide order for this course. Auto-generated review mode
+        // skips the quadrant differential slide when the dashboard appends ?review=1.
+        window.EDU_SHELL_REVIEW = { enabled: false };
     </script>
     <script nonce="<?php echo $cspNonce; ?>" src="<?php echo htmlspecialchars(asset_relative_url('assets/script.js', '../../'), ENT_QUOTES); ?>"></script>
     <script nonce="<?php echo $cspNonce; ?>" src="<?php echo htmlspecialchars(asset_relative_url('assets/js/course_shell.js', '../../'), ENT_QUOTES); ?>"></script>
@@ -1157,27 +1160,8 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'AbdominalPain');
                 return;
             }
 
-            // Arrow keys for navigation
-            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-                e.preventDefault();
-                nextSlide();
-                return;
-            }
-            if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-                e.preventDefault();
-                prevSlide();
-                return;
-            }
-            if (e.key === 'Home') {
-                e.preventDefault();
-                showSlide(1);
-                return;
-            }
-            if (e.key === 'End') {
-                e.preventDefault();
-                showSlide(totalSlides);
-                return;
-            }
+            // Keyboard navigation is handled by course_shell.js
+
 
             // Copy protection
             if (e.ctrlKey || e.metaKey) {
@@ -1301,7 +1285,7 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'AbdominalPain');
     <div class="slide" id="slide2">
         <div class="container">
             <div class="header">
-                <h1>Differential by Quadrant</h1>
+                <h1>Differential Diagnosis by Quadrant</h1>
                 <p>Thinking Anatomically</p>
             </div>
             <div class="content">

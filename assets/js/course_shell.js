@@ -220,7 +220,7 @@
     const seen = new Set();
     const selected = [];
     const targetCount = Math.min(total - 1, Math.max(6, Math.ceil(total * 0.45)));
-    const keywordPattern = /goal|objective|summary|takeaway|pearl|review|red flag|danger|algorithm|triage|recognition|assessment|approach|management|treatment|shock|resusc|disposition|complication|escalation|imaging|first|critical|airway|stroke|sepsis|diagnosis/i;
+    const keywordPattern = /goal|objective|summary|takeaway|pearl|review|red flag|danger|algorithm|triage|recognition|assessment|approach|management|treatment|shock|resusc|disposition|complication|escalation|imaging|first|critical|airway|stroke|sepsis|diagnosis|differential|quadrant|exam|physical|history|presentation/i;
 
     const addSlide = (slide) => {
       if (!slide || seen.has(slide.slideId)) {
