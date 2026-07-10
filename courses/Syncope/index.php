@@ -26,6 +26,17 @@ $syncopeSlides = [
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Definition',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The first syncope decision is whether the event was actually syncope at all.',
+            ],
+        ],
         'pearl' => 'The first syncope decision is whether the event was actually syncope at all.',
     ],
     [
@@ -188,6 +199,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Investigations',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'A normal ECG does not rule out cardiac syncope, but skipping the ECG is still a major miss.',
+            ],
+        ],
         'pearl' => 'A normal ECG does not rule out cardiac syncope, but skipping the ECG is still a major miss.',
     ],
     [
@@ -314,6 +336,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Reflex Syncope',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'A good vasovagal story is reassuring only when the ECG, vitals, and recovery pattern also fit.',
+            ],
+        ],
         'pearl' => 'A good vasovagal story is reassuring only when the ECG, vitals, and recovery pattern also fit.',
     ],
     [
@@ -382,6 +415,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Orthostatic and Autonomic',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Medication review is part of the syncope exam, especially in older adults and polypharmacy patients.',
+            ],
+        ],
         'pearl' => 'Medication review is part of the syncope exam, especially in older adults and polypharmacy patients.',
     ],
     [
@@ -410,6 +454,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Neurologic Mimics',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'A witness description is one of the most valuable “tests” in unexplained transient loss of consciousness.',
+            ],
+        ],
         'pearl' => 'A witness description is one of the most valuable “tests” in unexplained transient loss of consciousness.',
     ],
     [
@@ -455,6 +510,17 @@ HTML,
             'explanation' => 'A classic vasovagal story with normal ECG and reassuring standing vitals is the safest discharge pattern among these options.',
             'success_message' => 'Correct. This is the classic low-risk discharge story.',
             'failure_message' => 'Look for the reflex pattern with a reassuring ECG and no cardiac red flags.',
+        ],
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Disposition',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Syncope discharge should be a defended decision, not a default when the patient looks well again.',
+            ],
         ],
         'pearl' => 'Syncope discharge should be a defended decision, not a default when the patient looks well again.',
     ],
@@ -844,24 +910,22 @@ JS,
     'quiz' => $quizData,
     'references' => [
         [
-            'title' => 'Clinical Guidelines',
+            'title' => 'Primary Guidelines',
             'icon' => 'fas fa-file-medical',
             'tone' => 'primary',
             'items' => [
-                '2017 ACC/AHA/HRS Guideline for the Evaluation and Management of Patients With Syncope',
-                '2018 ESC Guidelines for the Diagnosis and Management of Syncope',
-                'Canadian Syncope Risk Score validation studies in ED populations',
-                '2025 Annals of Emergency Medicine secondary analysis comparing the Canadian Syncope Risk Score with final ED diagnosis',
-            ],
-        ],
-        [
-            'title' => 'Practice Resources',
-            'icon' => 'fas fa-stethoscope',
-            'tone' => 'success',
-            'items' => [
-                'Standing BP and ECG-centered bedside evaluation',
-                'Ambulatory rhythm monitoring for unexplained recurrent syncope',
-                'Driving and recurrence counseling frameworks',
+                [
+                    'text' => '2017 ACC/AHA/HRS Guideline for the Evaluation and Management of Patients With Syncope',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/28286221/',
+                ],
+                [
+                    'text' => 'ESC Guidelines for the diagnosis and management of syncope (2018)',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/29562304/',
+                ],
+                [
+                    'text' => 'ED risk stratification tools (e.g., Canadian Syncope Risk Score literature)',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/27520384/',
+                ]
             ],
         ],
     ],

@@ -57,15 +57,27 @@ if (!function_exists('sanitizeCourseHtmlContent')) {
         $entityFlags = ENT_QUOTES | (defined('ENT_HTML5') ? ENT_HTML5 : 0);
         $isDangerousUri = static function ($value) use ($entityFlags) {
             $decoded = html_entity_decode((string) $value, $entityFlags, 'UTF-8');
-            $normalized = preg_replace('/[\x00-\x20]+/u', '', $decoded);
+            // Decode nested entities a second time (defense against double-encoding).
+            $decoded = html_entity_decode($decoded, $entityFlags, 'UTF-8');
+            $normalized = preg_replace('/[\x00-\x20\x7f]+/u', '', $decoded);
             if ($normalized === null) {
                 $normalized = $decoded;
             }
+            // Remove common obfuscation separators used in javascript: URIs.
+            $normalized = str_replace(["\t", "\n", "\r", "\0", '`'], '', $normalized);
             $normalized = strtolower(trim($normalized));
             if ($normalized === '') {
                 return false;
             }
-            return preg_match('/^(?:javascript|vbscript|data):/i', $normalized) === 1;
+            // Block javascript/vbscript and non-image data: URIs.
+            if (preg_match('/^(?:javascript|vbscript|blob):/i', $normalized) === 1) {
+                return true;
+            }
+            if (strpos($normalized, 'data:') === 0) {
+                // Allow only safe image data URIs for course media.
+                return preg_match('#^data:image/(?:png|jpe?g|gif|webp);base64,#i', $normalized) !== 1;
+            }
+            return false;
         };
 
         // Sanitize quoted URI-bearing attributes.
@@ -108,6 +120,13 @@ if (!function_exists('sanitizeCourseHtmlContent')) {
             . '<figure><figcaption>';
 
         $html = strip_tags($html, $allowedTags);
+
+        // After strip_tags, re-run event-handler strip in case attributes remained on allowed tags.
+        $html = preg_replace(
+            '/\s+(?:on[a-z0-9_-]+|style|srcdoc|xmlns(?::[a-z0-9_-]+)?|formaction|action)\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/iu',
+            '',
+            $html
+        ) ?? $html;
 
         return trim((string) $html);
     }

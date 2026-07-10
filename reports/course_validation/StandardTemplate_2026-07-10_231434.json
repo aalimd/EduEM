@@ -1,0 +1,157 @@
+{
+    "course_name": "StandardTemplate",
+    "validation_date": "2026-07-10 23:14:34",
+    "slide_count": {
+        "total_by_id": 2,
+        "total_by_js": 2,
+        "total_by_div": 6,
+        "consistency": false
+    },
+    "mcq": {
+        "slide_count": 1,
+        "js_question_count": 0,
+        "slides": [
+            {
+                "number": 1,
+                "option_count": 1,
+                "has_correct_answer": 1,
+                "has_explanation": 1,
+                "meets_requirements": false
+            }
+        ],
+        "meets_minimum": false
+    },
+    "core_knowledge": {
+        "count": 0,
+        "slides": [],
+        "meets_minimum": false
+    },
+    "navigation": {
+        "next_buttons": 0,
+        "prev_buttons": 0,
+        "keyboard_navigation": 0,
+        "has_menu": false,
+        "button_class_variations": 5,
+        "issues": []
+    },
+    "accessibility": {
+        "images_without_alt": 0,
+        "has_semantic_html": false,
+        "has_aria_labels": false,
+        "heading_count": 22,
+        "heading_structure": [
+            {
+                "level": 3,
+                "text": " Decision Table Placeholder"
+            },
+            {
+                "level": 3,
+                "text": "Mimic 1"
+            },
+            {
+                "level": 3,
+                "text": "Mimic 2"
+            },
+            {
+                "level": 1,
+                "text": " "
+            },
+            {
+                "level": 2,
+                "text": "How to Use This Template"
+            },
+            {
+                "level": 3,
+                "text": "Core Scaffold"
+            },
+            {
+                "level": 3,
+                "text": "Author Notes"
+            },
+            {
+                "level": 1,
+                "text": " Template Goals"
+            },
+            {
+                "level": 1,
+                "text": ""
+            },
+            {
+                "level": 2,
+                "text": ""
+            },
+            {
+                "level": 1,
+                "text": " Template Summary"
+            },
+            {
+                "level": 1,
+                "text": " "
+            },
+            {
+                "level": 2,
+                "text": "Question "
+            },
+            {
+                "level": 4,
+                "text": " Explanation"
+            },
+            {
+                "level": 1,
+                "text": "Template Complete"
+            },
+            {
+                "level": 2,
+                "text": "Final Author QA"
+            },
+            {
+                "level": 4,
+                "text": "Reference Checklist"
+            },
+            {
+                "level": 4,
+                "text": "Release Checklist"
+            },
+            {
+                "level": 3,
+                "text": "Teaching Depth"
+            },
+            {
+                "level": 3,
+                "text": "Clinical Utility"
+            },
+            {
+                "level": 3,
+                "text": "Publication Discipline"
+            },
+            {
+                "level": 2,
+                "text": "Template Review Finished"
+            }
+        ]
+    },
+    "multimedia": {
+        "image_count": 0,
+        "video_count": 0,
+        "audio_count": 0,
+        "images": []
+    },
+    "summary_closing": {
+        "summary_slides": [
+            1
+        ],
+        "closing_slides": [],
+        "has_summary": true,
+        "has_closing": false
+    },
+    "compliance": {
+        "score": 10,
+        "max_score": 100,
+        "percentage": 10,
+        "issues": [
+            "CRITICAL: Only 0 core knowledge slides found (minimum 20 required)",
+            "CRITICAL: Only 1 MCQ slides found (minimum 5 required)"
+        ],
+        "status": "NON_COMPLIANT"
+    }
+}

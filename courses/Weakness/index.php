@@ -26,6 +26,17 @@ $weaknessSlides = [
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Weakness Vs Fatigue',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The weakness workup becomes much safer the moment we stop treating “weak” as a single disease.',
+            ],
+        ],
         'pearl' => 'The weakness workup becomes much safer the moment we stop treating “weak” as a single disease.',
     ],
     [
@@ -207,6 +218,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'History and Exam',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Ask about breathing and swallowing in every progressive weakness patient, not only after the diagnosis seems “neuromuscular.”',
+            ],
+        ],
         'pearl' => 'Ask about breathing and swallowing in every progressive weakness patient, not only after the diagnosis seems “neuromuscular.”',
     ],
     [
@@ -246,6 +268,17 @@ HTML,
             'explanation' => 'Progressive symmetric ascending weakness with areflexia after a recent infection is the classic emergency pattern for Guillain-Barre syndrome.',
             'success_message' => 'Correct. That is the ascending-areflexic pattern we should catch early.',
             'failure_message' => 'Think of the symmetric ascending patient with reflex loss after a recent infectious trigger.',
+        ],
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Dangerous Pathways',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Weakness becomes dangerous when the pattern is progressive, respiratory, bulbar, or central.',
+            ],
         ],
         'pearl' => 'Weakness becomes dangerous when the pattern is progressive, respiratory, bulbar, or central.',
     ],
@@ -332,6 +365,17 @@ HTML,
             'success_message' => 'Correct. This is an ICU problem, not a routine observation patient.',
             'failure_message' => 'Look for the patient whose breathing and bulbar function are starting to fail.',
         ],
+        'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Respiratory and ICU Risk',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'If the weakness is reaching the diaphragm or bulbar muscles, the disposition question is answered for you.',
+            ],
+        ],
         'pearl' => 'If the weakness is reaching the diaphragm or bulbar muscles, the disposition question is answered for you.',
     ],
     [
@@ -362,6 +406,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Disposition',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The safest weakness discharge is the one where we can explain both the cause and why the dangerous alternatives are unlikely.',
+            ],
+        ],
         'pearl' => 'The safest weakness discharge is the one where we can explain both the cause and why the dangerous alternatives are unlikely.',
     ],
 ];

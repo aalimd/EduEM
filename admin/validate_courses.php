@@ -11,10 +11,13 @@ requireFullActivation();
 $pageTitle = 'Course Validation';
 $user = getCurrentUser();
 
-require_once __DIR__ . '/../includes/header.php';
-
-// Include the validator class
+// Load validator library BEFORE any HTML output (must not send CLI-only headers).
+if (!defined('COURSE_VALIDATOR_LIB')) {
+    define('COURSE_VALIDATOR_LIB', true);
+}
 require_once __DIR__ . '/../scripts/validate_course_structure.php';
+
+require_once __DIR__ . '/../includes/header.php';
 
 $selectedCourseRaw = trim((string) ($_GET['course'] ?? ''));
 $selectedCourse = '';

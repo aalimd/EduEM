@@ -64,8 +64,9 @@ if ($db && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 $optionalTables = ['enrollments', 'progress', 'payment_transactions', 'user_activation_logs', 'sessions', 'payment_methods'];
                 foreach ($optionalTables as $table) {
                     try {
-                        $stmt = $db->query("SHOW TABLES LIKE '$table'");
-                        $tableExists[$table] = $stmt && $stmt->fetchColumn() !== false;
+                        $tableExists[$table] = function_exists('dbTableExists')
+                            ? dbTableExists($db, $table)
+                            : false;
                     } catch (Exception $e) {
                         $tableExists[$table] = false;
                     }
@@ -315,7 +316,12 @@ if ($db && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     ];
 
                     foreach ($tablesToClean as $table => $column) {
-                        $stmt = $db->prepare("DELETE FROM $table WHERE $column = ?");
+                        $tableQuoted = function_exists('quoteSqlIdentifier') ? quoteSqlIdentifier($table) : null;
+                        $columnQuoted = function_exists('quoteSqlIdentifier') ? quoteSqlIdentifier($column) : null;
+                        if ($tableQuoted === null || $columnQuoted === null) {
+                            throw new RuntimeException('Invalid GDPR cleanup identifier');
+                        }
+                        $stmt = $db->prepare("DELETE FROM {$tableQuoted} WHERE {$columnQuoted} = ?");
                         $stmt->execute([$userId]);
                     }
 

@@ -764,7 +764,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     error_log("Rollback error: " . $rollbackError->getMessage());
                 }
             }
-            $error = "Error: " . $e->getMessage();
+            $error = function_exists('publicErrorMessage') ? publicErrorMessage($e, 'Unable to create course. Please try again.') : 'Unable to create course. Please try again.';
             error_log("Course creation error: " . $e->getMessage());
         }
     }

@@ -97,9 +97,7 @@ function validateCSRFToken($token)
         return true;
     }
 
-    error_log('CSRF validation failed: Token mismatch for IP: ' . ($_SERVER['REMOTE_ADDR'] ?? 'unknown') .
-        ' - Session token: ' . substr($_SESSION['csrf_token'], 0, 10) . '...' .
-        ' - Submitted token: ' . substr($token, 0, 10) . '...');
+    error_log('CSRF validation failed: Token mismatch for IP: ' . ($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
 
     return false;
 }
@@ -157,10 +155,19 @@ function csrfTokenField()
 function requireCSRFToken()
 {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        // Support both standard form posts and JSON/AJAX requests.
+        // Support standard form posts, AJAX headers, and JSON bodies.
         $token = (string) ($_POST['csrf_token'] ?? '');
         if ($token === '' && isset($_SERVER['HTTP_X_CSRF_TOKEN'])) {
             $token = (string) $_SERVER['HTTP_X_CSRF_TOKEN'];
+        }
+        // Some clients send Authorization-style custom headers inconsistently cased.
+        if ($token === '') {
+            foreach ($_SERVER as $key => $value) {
+                if (strtoupper((string) $key) === 'HTTP_X_CSRF_TOKEN') {
+                    $token = (string) $value;
+                    break;
+                }
+            }
         }
 
         if ($token === '' || !validateCSRFToken($token)) {

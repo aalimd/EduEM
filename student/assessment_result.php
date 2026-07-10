@@ -32,6 +32,7 @@ try {
             $attemptUserColumn = 'user_id';
         }
     } catch (Exception $e) {
+        error_log('assessment_result column probe: ' . $e->getMessage());
     }
 
     $stmt = $db->prepare("

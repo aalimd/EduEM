@@ -1,11 +1,17 @@
 <?php
+if (PHP_SAPI !== 'cli' && !defined('CLI_ACCESS')) {
+    http_response_code(403);
+    header('Content-Type: text/plain; charset=utf-8');
+    exit("403 Forbidden: This script is CLI-only.\n");
+}
+
 /**
  * Subscription System Setup Script
  * Initializes the subscription system database schema and default data
  */
 
-require_once __DIR__ . '/../config/db.php';
-require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../../config/db.php';
+require_once __DIR__ . '/../../includes/auth.php';
 
 // Only allow admin or CLI execution
 if (php_sapi_name() !== 'cli' && (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin')) {
@@ -55,7 +61,7 @@ class SubscriptionSetup
     {
         echo "📄 Executing database schema...\n";
 
-        $schemaFile = __DIR__ . '/../config/subscription_schema.sql';
+        $schemaFile = __DIR__ . '/../../config/subscription_schema.sql';
 
         if (!file_exists($schemaFile)) {
             throw new Exception("Schema file not found: {$schemaFile}");
@@ -98,7 +104,11 @@ class SubscriptionSetup
 
         foreach ($requiredTables as $table) {
             try {
-                $stmt = $this->db->query("SELECT 1 FROM {$table} LIMIT 1");
+                if (!preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', (string) $table)) {
+                    throw new InvalidArgumentException('Invalid table name');
+                }
+                $quoted = '`' . str_replace('`', '``', $table) . '`';
+                $stmt = $this->db->query("SELECT 1 FROM {$quoted} LIMIT 1");
                 if ($stmt === false) {
                     $this->errors[] = "Table '{$table}' was not created";
                 }

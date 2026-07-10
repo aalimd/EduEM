@@ -1,4 +1,11 @@
 <?php
+if (PHP_SAPI !== 'cli' && !defined('CLI_ACCESS')) {
+    http_response_code(403);
+    header('Content-Type: text/plain; charset=utf-8');
+    exit("403 Forbidden: This script is CLI-only.
+");
+}
+
 /**
  * Database backup script for Hostinger cron jobs
  * This script should be run via cron job for automated backups
@@ -36,12 +43,26 @@ $timestamp = date('Y-m-d_H-i-s');
 $backup_file = $backup_dir . '/edu_em_backup_' . $timestamp . '.sql';
 
 try {
-    // Try mysqldump first (works on some shared hosting)
-    $command = "mysqldump --host=" . DB_HOST . " --user=" . DB_USER . " --password='" . escapeshellarg($db_pass) . "' " . DB_NAME . " > " . escapeshellarg($backup_file) . " 2>&1";
-
+    // Prefer mysqldump with a temporary defaults file so the password is not
+    // exposed on the process command line (ps / shell history).
+    $return_var = 1;
     $output = [];
-    $return_var = 0;
-    exec($command, $output, $return_var);
+    $defaultsFile = tempnam(sys_get_temp_dir(), 'edubasic_my_');
+    if ($defaultsFile !== false) {
+        @chmod($defaultsFile, 0600);
+        $cnf = "[client]\n"
+            . "host=" . DB_HOST . "\n"
+            . "user=" . DB_USER . "\n"
+            . "password=" . str_replace(["\n", "\r"], '', (string) $db_pass) . "\n";
+        if (@file_put_contents($defaultsFile, $cnf) !== false) {
+            $command = "mysqldump --defaults-extra-file=" . escapeshellarg($defaultsFile)
+                . " --single-transaction --routines --triggers "
+                . escapeshellarg(DB_NAME)
+                . " > " . escapeshellarg($backup_file) . " 2>&1";
+            exec($command, $output, $return_var);
+        }
+        @unlink($defaultsFile);
+    }
 
     if ($return_var === 0) {
         // mysqldump succeeded
@@ -61,17 +82,23 @@ try {
         $sql .= "SET FOREIGN_KEY_CHECKS = 0;\n\n";
 
         foreach ($tables as $table) {
+            // Only allow safe MySQL identifiers from SHOW TABLES
+            if (!preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', (string) $table)) {
+                continue;
+            }
+            $quotedTable = '`' . str_replace('`', '``', $table) . '`';
+
             // Get table structure
-            $stmt = $pdo->query("SHOW CREATE TABLE `$table`");
+            $stmt = $pdo->query("SHOW CREATE TABLE {$quotedTable}");
             $createTable = $stmt->fetch(PDO::FETCH_ASSOC);
             $sql .= $createTable['Create Table'] . ";\n\n";
 
             // Get table data
-            $stmt = $pdo->query("SELECT * FROM `$table`");
+            $stmt = $pdo->query("SELECT * FROM {$quotedTable}");
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             if (!empty($rows)) {
-                $sql .= "INSERT INTO `$table` VALUES\n";
+                $sql .= "INSERT INTO {$quotedTable} VALUES\n";
                 $values = [];
                 foreach ($rows as $row) {
                     $rowValues = [];

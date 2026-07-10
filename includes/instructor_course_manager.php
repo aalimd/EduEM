@@ -122,11 +122,32 @@ class InstructorCourseManager {
             // Start transaction to ensure atomicity
             self::$db->beginTransaction();
 
+            // Unique slug without requiring a filesystem folder.
+            $baseDirectoryName = $directoryName;
+            $suffix = 0;
+            while (true) {
+                $check = self::$db->prepare("SELECT id FROM courses WHERE directory_name = ? LIMIT 1");
+                $check->execute([$directoryName]);
+                if (!$check->fetch()) {
+                    break;
+                }
+                $suffix++;
+                $directoryName = $baseDirectoryName . $suffix;
+            }
+
+            $defaultContent = '<div class="course-content"><h2>Welcome to '
+                . htmlspecialchars((string) $title, ENT_QUOTES, 'UTF-8')
+                . '</h2><p>'
+                . htmlspecialchars((string) $description, ENT_QUOTES, 'UTF-8')
+                . '</p><p>Course content will be added here.</p></div>';
+            $defaultContent = self::sanitizeCourseContent($defaultContent);
+
+            // DB-first model (same as createHtmlCourse / admin HTML courses).
             $stmt = self::$db->prepare("
                 INSERT INTO courses (
                     title, description, instructor_id, category, category_id, level,
-                    duration_hours, directory_name, subscription_level, is_active, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'all', 1, NOW(), NOW())
+                    duration_hours, directory_name, html_content, subscription_level, is_active, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'all', 1, NOW(), NOW())
             ");
 
             $stmt->execute([
@@ -137,32 +158,11 @@ class InstructorCourseManager {
                 (int) $categoryRow['id'],
                 $level,
                 $duration,
-                $directoryName
+                $directoryName,
+                $defaultContent
             ]);
 
             $courseId = self::$db->lastInsertId();
-
-            // Check if directory already exists on filesystem (inside transaction)
-            $coursePath = __DIR__ . '/../courses/' . $directoryName;
-            if (file_exists($coursePath)) {
-                self::$db->rollBack();
-                throw new Exception('Course directory already exists on filesystem. Please try again.');
-            }
-
-            // Create course directory and basic file
-            $directoryCreated = self::createCourseDirectory($coursePath);
-
-            if (!$directoryCreated) {
-                self::$db->rollBack();
-                throw new Exception('Failed to create course directory. Please try again.');
-            }
-
-            // Create basic course file with default content
-            $defaultContent = '<div class="course-content"><h2>Welcome to ' . htmlspecialchars($title) . '</h2><p>' . htmlspecialchars($description) . '</p><p>Course content will be added here.</p></div>';
-            if (!self::createCourseFile($coursePath, $defaultContent, $title, $courseId)) {
-                self::$db->rollBack();
-                throw new Exception('Failed to create course file. Please try again.');
-            }
 
             // Commit transaction only if everything succeeded
             self::$db->commit();
@@ -224,12 +224,27 @@ class InstructorCourseManager {
             // Start transaction to ensure atomicity
             self::$db->beginTransaction();
 
-            // Insert course record
+            // Ensure unique directory_name (slug) without requiring a filesystem folder.
+            $baseDirectoryName = $directoryName;
+            $suffix = 0;
+            while (true) {
+                $check = self::$db->prepare("SELECT id FROM courses WHERE directory_name = ? LIMIT 1");
+                $check->execute([$directoryName]);
+                if (!$check->fetch()) {
+                    break;
+                }
+                $suffix++;
+                $directoryName = $baseDirectoryName . $suffix;
+            }
+
+            // DB-first model (matches admin/create_html_course.php):
+            // store sanitized HTML in courses.html_content and serve via student/view_course.php.
+            // Do not generate executable PHP under courses/ for CMS-created content.
             $stmt = self::$db->prepare("
                 INSERT INTO courses (
                     title, description, instructor_id, category, category_id, level,
-                    duration_hours, directory_name, subscription_level, is_active, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'all', 1, NOW(), NOW())
+                    duration_hours, directory_name, html_content, subscription_level, is_active, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'all', 1, NOW(), NOW())
             ");
 
             $stmt->execute([
@@ -240,28 +255,11 @@ class InstructorCourseManager {
                 (int) $categoryRow['id'],
                 $level,
                 1, // Default 1 hour for HTML courses
-                $directoryName
+                $directoryName,
+                $sanitizedHtml
             ]);
 
             $courseId = self::$db->lastInsertId();
-
-            // Check if directory already exists on filesystem (inside transaction)
-            $coursePath = __DIR__ . '/../courses/' . $directoryName;
-            if (file_exists($coursePath)) {
-                self::$db->rollBack();
-                throw new Exception('Course directory already exists on filesystem. Please try again.');
-            }
-
-            // Create course directory and file
-            if (!self::createCourseDirectory($coursePath)) {
-                self::$db->rollBack();
-                throw new Exception('Failed to create course directory');
-            }
-
-            if (!self::createCourseFile($coursePath, $sanitizedHtml, $title, $courseId)) {
-                self::$db->rollBack();
-                throw new Exception('Failed to create course file');
-            }
 
             // Commit transaction only if everything succeeded
             self::$db->commit();
@@ -318,16 +316,30 @@ class InstructorCourseManager {
      * Create course PHP file with proper authentication wrapper
      */
     private static function createCourseFile($coursePath, $content, $title, $courseId) {
-        $filePath = $coursePath . '/index.php';
+        $coursesRoot = realpath(__DIR__ . '/../courses');
+        $coursePathReal = realpath($coursePath);
+        if ($coursesRoot === false || $coursePathReal === false) {
+            error_log('createCourseFile: invalid courses root or course path');
+            return false;
+        }
+        $coursesRootNorm = rtrim(str_replace('\\', '/', $coursesRoot), '/');
+        $coursePathNorm = str_replace('\\', '/', $coursePathReal);
+        if ($coursePathNorm !== $coursesRootNorm && strpos($coursePathNorm, $coursesRootNorm . '/') !== 0) {
+            error_log('createCourseFile: path escape blocked for ' . $coursePath);
+            return false;
+        }
+
+        $filePath = $coursePathReal . DIRECTORY_SEPARATOR . 'index.php';
 
         // Generate secure course template
         $courseTemplate = self::generateCourseTemplate($content, $title, $courseId);
 
         try {
-            if (file_put_contents($filePath, $courseTemplate) === false) {
+            if (file_put_contents($filePath, $courseTemplate, LOCK_EX) === false) {
                 error_log("Failed to write course file: $filePath");
                 return false;
             }
+            @chmod($filePath, 0644);
             return true;
         } catch (Exception $e) {
             error_log("Error writing course file $filePath: " . $e->getMessage());
@@ -336,49 +348,57 @@ class InstructorCourseManager {
     }
 
     /**
-     * Generate secure course template
+     * Generate secure course template.
+     * CRITICAL: never interpolate user strings into PHP source with quotes —
+     * use var_export so titles/content cannot break out into executable PHP.
      */
     private static function generateCourseTemplate($content, $title, $courseId) {
-        return "<?php
-// Secure course content with authentication
-require_once '../../includes/course_auth.php';
+        $titleExport = var_export((string) $title, true);
+        $contentExport = var_export((string) $content, true);
+        $courseIdInt = (int) $courseId;
 
-// Set content type
+        return <<<PHP
+<?php
+// Secure course content with authentication (auto-generated; do not edit by hand)
+require_once __DIR__ . '/../../includes/course_auth.php';
+
 header('Content-Type: text/html; charset=utf-8');
-?><!DOCTYPE html>
-<html lang=\"en\">
+
+\$_courseTitle = {$titleExport};
+\$_courseHtml = {$contentExport};
+\$_courseId = {$courseIdInt};
+?>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-    <meta charset=\"UTF-8\">
-    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">
-    <meta name=\"csrf-token\" content=\"<?php echo isset(\$_SESSION['csrf_token']) ? htmlspecialchars(\$_SESSION['csrf_token']) : ''; ?>\">
-    <meta name=\"course-id\" content=\"{$courseId}\">
-    <title><?php echo htmlspecialchars('{$title}', ENT_QUOTES, 'UTF-8'); ?></title>
-    <link rel=\"stylesheet\" href=\"../../assets/course_template.css\">
-    <script src=\"../../assets/course_template.js\"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<?php echo isset(\$_SESSION['csrf_token']) ? htmlspecialchars((string) \$_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') : ''; ?>">
+    <meta name="course-id" content="<?php echo (int) \$_courseId; ?>">
+    <title><?php echo htmlspecialchars((string) \$_courseTitle, ENT_QUOTES, 'UTF-8'); ?></title>
+    <link rel="stylesheet" href="../../assets/course_template.css">
+    <script src="../../assets/course_template.js"></script>
 </head>
 <body>
-    <div class=\"course-header\">
-        <h1><?php echo htmlspecialchars('{$title}', ENT_QUOTES, 'UTF-8'); ?></h1>
-        <div class=\"course-actions\">
-            <a href=\"../../student/courses.php\" class=\"btn btn-secondary\">← Back to Courses</a>
-            <button class=\"btn btn-primary\">Mark as Complete</button>
+    <div class="course-header">
+        <h1><?php echo htmlspecialchars((string) \$_courseTitle, ENT_QUOTES, 'UTF-8'); ?></h1>
+        <div class="course-actions">
+            <a href="../../student/courses.php" class="btn btn-secondary">← Back to Courses</a>
+            <button class="btn btn-primary" type="button" onclick="handleCourseCompletion()">Mark as Complete</button>
         </div>
     </div>
 
-    <div class=\"course-content\">
-        {$content}
+    <div class="course-content">
+        <?php echo \$_courseHtml; // pre-sanitized HTML from sanitizeCourseHtmlContent() ?>
     </div>
 
     <script>
-        // Set global course ID for JavaScript access
-        window.COURSE_ID = {$courseId};
-        const CURRENT_COURSE_ID = {$courseId};
-
-        // Use standardized completion function if available
+        window.COURSE_ID = <?php echo (int) \$_courseId; ?>;
+        var CURRENT_COURSE_ID = <?php echo (int) \$_courseId; ?>;
         if (typeof handleCourseCompletion === 'undefined') {
-            window.handleCourseCompletion = function() {
+            window.handleCourseCompletion = function () {
                 if (typeof markCourseComplete === 'function') {
-                    markCourseComplete({$courseId});
+                    markCourseComplete(<?php echo (int) \$_courseId; ?>);
                 } else {
                     alert('Course completion function not available. Please refresh the page.');
                 }
@@ -386,7 +406,8 @@ header('Content-Type: text/html; charset=utf-8');
         }
     </script>
 </body>
-</html>";
+</html>
+PHP;
     }
 
     /**
@@ -504,11 +525,11 @@ header('Content-Type: text/html; charset=utf-8');
         }
 
         try {
-            // Update course record
+            // Update course record including html_content (source of truth for CMS courses)
             $stmt = self::$db->prepare("
                 UPDATE courses
                 SET title = ?, description = ?, category = ?, category_id = ?, level = ?,
-                    duration_hours = ?, is_active = ?, updated_at = NOW()
+                    duration_hours = ?, is_active = ?, html_content = ?, updated_at = NOW()
                 WHERE id = ?
             ");
 
@@ -520,6 +541,7 @@ header('Content-Type: text/html; charset=utf-8');
                 $level,
                 1, // Default 1 hour for HTML courses
                 $isActive,
+                $sanitizedHtml,
                 $courseId
             ]);
 
@@ -536,12 +558,10 @@ header('Content-Type: text/html; charset=utf-8');
                 throw new Exception('Course not found after update');
             }
 
-            // Update course file
+            // Optional legacy sync: if an old static course file exists, keep it aligned.
             $coursePath = __DIR__ . '/../courses/' . $course['directory_name'];
-            if (file_exists($coursePath)) {
-                if (!self::createCourseFile($coursePath, $sanitizedHtml, $title, $courseId)) {
-                    throw new Exception('Failed to update course file');
-                }
+            if (is_dir($coursePath) && is_file($coursePath . '/index.php')) {
+                self::createCourseFile($coursePath, $sanitizedHtml, $title, $courseId);
             }
 
             return ['course_id' => $courseId];

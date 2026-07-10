@@ -198,6 +198,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'History and Exam',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The dyspnea exam is really a reassessment of physiology, not just auscultation.',
+            ],
+        ],
         'pearl' => 'The dyspnea exam is really a reassessment of physiology, not just auscultation.',
     ],
     [
@@ -222,6 +233,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Initial Tests',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'In dyspnea, the best test is the one that changes what we do in the next hour.',
+            ],
+        ],
         'pearl' => 'In dyspnea, the best test is the one that changes what we do in the next hour.',
     ],
     [
@@ -289,6 +311,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Cardiac Dyspnea',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Cardiac dyspnea is a preload-and-afterload problem as much as it is an oxygen problem.',
+            ],
+        ],
         'pearl' => 'Cardiac dyspnea is a preload-and-afterload problem as much as it is an oxygen problem.',
     ],
     [
@@ -329,6 +362,17 @@ HTML,
             'success_message' => 'Correct. Controlled oxygen is part of good COPD exacerbation care.',
             'failure_message' => 'Think about controlled oxygen rather than maximal saturation in many COPD exacerbations.',
         ],
+        'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Obstructive Dyspnea',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The wheezing patient becomes high risk when ventilation starts failing, not only when oxygen starts falling.',
+            ],
+        ],
         'pearl' => 'The wheezing patient becomes high risk when ventilation starts failing, not only when oxygen starts falling.',
     ],
     [
@@ -359,6 +403,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Disposition',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Dyspnea is safest to discharge only after the patient looks and breathes better, not just after the monitor looks better.',
+            ],
+        ],
         'pearl' => 'Dyspnea is safest to discharge only after the patient looks and breathes better, not just after the monitor looks better.',
     ],
 ];

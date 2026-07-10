@@ -25,6 +25,17 @@ $sedationSlides = [
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Rescue Mindset',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Sedation safety is measured by rescue readiness, not by how confident the team feels about one favorite drug.',
+            ],
+        ],
         'pearl' => 'Sedation safety is measured by rescue readiness, not by how confident the team feels about one favorite drug.',
     ],
     [
@@ -186,6 +197,17 @@ HTML,
         'subtitle' => 'Do not cancel emergency care casually, but also do not pretend aspiration risk disappears.',
         'heading_html' => '<i class="fas fa-scale-balanced"></i> Sedation decisions live at the intersection of urgency and aspiration risk',
         'content_html' => 'Modern emergency sedation guidance does not treat fasting status as an automatic stop sign for urgent painful procedures, but it does require honest risk discussion and planning. Aspiration risk should be balanced against the urgency of reduction, drainage, repair, or imaging. The safest decision is the one that acknowledges the risk and builds a mitigation plan rather than ignoring the question.',
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Fasting and Urgency',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Fasting is a risk modifier, not the sole determinant of whether an emergency procedure can happen.',
+            ],
+        ],
         'pearl' => 'Fasting is a risk modifier, not the sole determinant of whether an emergency procedure can happen.',
     ],
     [
@@ -275,6 +297,17 @@ HTML,
         'subtitle' => 'Their strengths are different enough that the wrong habit can create the wrong complication.',
         'heading_html' => '<i class="fas fa-stethoscope"></i> Match the drug to the risk you are most trying to avoid',
         'content_html' => 'Ketamine may be especially helpful when pain control and airway reflex preservation matter, though it does not eliminate airway vigilance. Propofol may be a good fit when rapid offset is valuable and the team can handle apnea or hypotension. “Ketofol” may reduce some extremes of each drug in selected settings, but it is not a substitute for monitoring and dose discipline.',
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Ketamine and Propofol',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'No sedation drug removes the need for airway rescue planning.',
+            ],
+        ],
         'pearl' => 'No sedation drug removes the need for airway rescue planning.',
     ],
     [
@@ -310,6 +343,17 @@ HTML,
             'success_message' => 'Correct. Rescue the airway and ventilation first.',
             'failure_message' => 'The right answer is airway and ventilation support now.',
         ],
+        'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Adverse Event Rescue',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Sedation complications are usually survivable when the first rescue steps happen immediately.',
+            ],
+        ],
         'pearl' => 'Sedation complications are usually survivable when the first rescue steps happen immediately.',
     ],
     [
@@ -318,6 +362,17 @@ HTML,
         'subtitle' => 'Waking up is not the same as being discharge-ready.',
         'heading_html' => '<i class="fas fa-house-medical"></i> The patient should leave only when the sedation risk has truly drifted back down',
         'content_html' => 'Discharge after procedural sedation should require adequate mental status recovery, airway stability, hemodynamic stability, pain or procedure control, and reliable post-procedure supervision when needed. The team should document the sedative used, adverse events, recovery course, and discharge instructions rather than treating the case as “done” the moment the procedure is over.',
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Recovery and Discharge',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The safe end of sedation is documented recovery, not simply the end of the procedure.',
+            ],
+        ],
         'pearl' => 'The safe end of sedation is documented recovery, not simply the end of the procedure.',
     ],
 ];

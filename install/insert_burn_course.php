@@ -1,4 +1,10 @@
 <?php
+if (PHP_SAPI !== 'cli' && !defined('CLI_ACCESS')) {
+    http_response_code(403);
+    header('Content-Type: text/plain; charset=utf-8');
+    exit("403 Forbidden: This script is CLI-only.\n");
+}
+
 $courseContentSource = __DIR__ . '/../courses/BurnManagement/content_source.php';
 if (is_file($courseContentSource)) {
     require_once $courseContentSource;

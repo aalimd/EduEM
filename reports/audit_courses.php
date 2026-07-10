@@ -1,5 +1,19 @@
 <?php
-$coursesDir = __DIR__ . '/courses';
+/**
+ * Course structure audit — admin / CLI only.
+ * Note: directory is also blocked by reports/.htaccess for web access.
+ */
+if (PHP_SAPI !== 'cli') {
+    require_once __DIR__ . '/../includes/auth.php';
+    checkRole('admin');
+    requireFullActivation();
+}
+
+header('Content-Type: application/json; charset=utf-8');
+header('X-Robots-Tag: noindex, nofollow');
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+
+$coursesDir = __DIR__ . '/../courses';
 $results = [];
 
 $dirs = array_filter(glob($coursesDir . '/*'), 'is_dir');
@@ -62,5 +76,4 @@ foreach ($dirs as $dir) {
     ];
 }
 
-header('Content-Type: application/json');
-echo json_encode($results, JSON_PRETTY_PRINT);
+echo json_encode($results, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);

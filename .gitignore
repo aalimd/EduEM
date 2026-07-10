@@ -16,6 +16,10 @@ release/*
 !tmp/.htaccess
 !uploads/.htaccess
 !backups/.htaccess
+!release/.htaccess
+
+# Installer lock (created after setup; re-create per environment)
+install/.installed
 
 # Dependency/build artifacts
 node_modules/

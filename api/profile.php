@@ -28,10 +28,8 @@ if (in_array($action, $mutatingActions, true) && (($_SERVER['REQUEST_METHOD'] ??
 }
 
 try {
-    // Require login + full activation for all non-health actions (also enforces CSRF on POST).
-    if (!in_array($action, ['health_check'], true)) {
-        requireFullActivation();
-    }
+    // All profile actions require a fully activated session (also enforces CSRF on POST).
+    requireFullActivation();
 
     $user = getCurrentUser();
     $response = ['success' => false, 'message' => 'Invalid action'];
@@ -270,10 +268,10 @@ try {
             break;
 
         case 'health_check':
-            // Simple health check
+            // Authenticated liveness only
             $response = [
                 'success' => true,
-                'message' => 'Profile API is operational',
+                'status' => 'ok',
                 'timestamp' => date('c')
             ];
             break;

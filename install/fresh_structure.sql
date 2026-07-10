@@ -635,6 +635,7 @@ CREATE TABLE `enrollments` (
   `enrollment_date` timestamp NOT NULL DEFAULT current_timestamp(),
   `completion_status` enum('not_started', 'in_progress', 'completed') NOT NULL DEFAULT 'not_started',
   `progress_percentage` int(11) NOT NULL DEFAULT 0,
+  `current_slide` int(11) NOT NULL DEFAULT 1,
   `completion_date` timestamp NULL DEFAULT NULL,
   `certificate_issued` tinyint(1) NOT NULL DEFAULT 0,
   `last_accessed` timestamp NULL DEFAULT NULL,
@@ -3348,3 +3349,20 @@ BEGIN
   END IF;
 END//
 DELIMITER ;
+
+-- -----------------------------------------------------------
+
+--
+-- Table structure for table `persistent_tokens`
+--
+
+CREATE TABLE IF NOT EXISTS `persistent_tokens` (
+    `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `user_id` INT UNSIGNED NOT NULL,
+    `token_hash` VARCHAR(64) NOT NULL,
+    `expires_at` DATETIME NOT NULL,
+    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX `idx_token_hash` (`token_hash`),
+    INDEX `idx_user_id` (`user_id`),
+    INDEX `idx_expires_at` (`expires_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

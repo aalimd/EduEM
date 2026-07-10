@@ -83,8 +83,7 @@ $requiredTables = [
 foreach ($requiredTables as $table) {
     $totalChecks++;
     try {
-        $stmt = $db->query("SHOW TABLES LIKE '$table'");
-        if ($stmt && $stmt->fetchColumn() !== false) {
+        if (function_exists('dbTableExists') ? dbTableExists($db, $table) : false) {
             $successes[] = "Table '$table' exists";
             $checks[] = ['category' => 'Database Tables', 'check' => "Table: $table", 'status' => '✅ PASS', 'details' => 'Table exists'];
         } else {
@@ -92,8 +91,9 @@ foreach ($requiredTables as $table) {
             $checks[] = ['category' => 'Database Tables', 'check' => "Table: $table", 'status' => '❌ FAIL', 'details' => 'Table missing'];
         }
     } catch (Exception $e) {
-        $criticalIssues[] = "Error checking table '$table': " . $e->getMessage();
-        $checks[] = ['category' => 'Database Tables', 'check' => "Table: $table", 'status' => '❌ FAIL', 'details' => $e->getMessage()];
+        error_log("comprehensive_system_check table check failed for {$table}: " . $e->getMessage());
+        $criticalIssues[] = "Error checking table '$table'";
+        $checks[] = ['category' => 'Database Tables', 'check' => "Table: $table", 'status' => '❌ FAIL', 'details' => 'Check failed'];
     }
 }
 
@@ -104,14 +104,18 @@ echo "<h2 class='text-2xl font-bold mb-4 mt-8'>👑 Admin Interfaces Check</h2>"
 $adminPages = [
     'users.php', 'courses.php', 'course_access.php', 'user_activation.php',
     'system_settings.php', 'email_templates.php', 'reports.php',
-    'sessions.php', 'bulk_users.php', 'gdpr_compliance.php', 
-    'audit_logs.php', 'notifications.php', 'payment_methods.php', 
-    'payment_transactions.php', 'subscriptions.php', 'dashboard.php',
+    'sessions.php', 'bulk_users.php', 'gdpr_compliance.php',
+    'audit_logs.php', 'notifications.php', 'payment_methods.php',
+    'payment_center.php', 'subscriptions.php', 'dashboard.php',
     'profile.php', 'create_course.php', 'create_html_course.php',
     'edit_html_course.php', 'edit_user.php', 'categories.php',
-    'assignments.php', 'course_permissions.php', 'preview_course.php',
+    'assignments.php', 'course_plan_assignment.php', 'preview_course.php',
     'export_courses.php', 'sync_courses.php', 'validate_courses.php',
-    'complete_system_check.php', 'system_check.php'
+    'announcements.php', 'subscription_control_center.php',
+    'backup_management.php', 'database_updates.php',
+    // Legacy aliases (thin redirects) — keep reachable for old bookmarks
+    'complete_system_check.php', 'system_check.php',
+    'payment_transactions.php', 'course_permissions.php', 'subscription_orders.php',
 ];
 
 foreach ($adminPages as $page) {

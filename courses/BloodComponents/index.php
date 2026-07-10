@@ -2520,6 +2520,19 @@ try {
                 }
             });
         </script>
+
+<!-- EDU_EVIDENCE_FOOTER: auto-updated clinical source trail -->
+<section class="edu-evidence-footer" aria-label="Key evidence sources" style="max-width:56rem;margin:2rem auto;padding:1.25rem 1.5rem;border:1px solid #e5e7eb;border-radius:0.75rem;background:#f8fafc;">
+  <h2 style="font-size:1.1rem;font-weight:700;color:#0f172a;margin:0 0 0.5rem 0;"><i class="fas fa-book-medical" aria-hidden="true"></i> Key Evidence Sources</h2>
+  <p style="font-size:0.85rem;color:#475569;margin:0 0 0.75rem 0;">Primary guidelines and landmark sources for this module. Confirm local protocols and the newest society updates before practice change.</p>
+  <ul style="margin:0;padding-left:1.1rem;font-size:0.9rem;color:#1e293b;">
+    <li style="margin:0.35rem 0;"><a href="https://www.aabb.org/" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;text-decoration:underline;">AABB standards and massive transfusion principles for hemorrhage resuscitation</a></li>
+    <li style="margin:0.35rem 0;"><a href="https://pubmed.ncbi.nlm.nih.gov/25647203/" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;text-decoration:underline;">PROPPR trial: balanced blood product ratios in severe trauma hemorrhage</a></li>
+    <li style="margin:0.35rem 0;"><a href="https://pubmed.ncbi.nlm.nih.gov/20554319/" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;text-decoration:underline;">Tranexamic acid in trauma (CRASH-2) evidence context</a></li>
+  </ul>
+  <p style="font-size:0.75rem;color:#64748b;margin:0.75rem 0 0 0;">Evidence trail last reviewed: 2026-07 (portfolio quality pass). Educational content — not a substitute for clinical judgment.</p>
+</section>
+
 </body>
 
 </html>

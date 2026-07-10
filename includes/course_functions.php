@@ -183,6 +183,7 @@ function enrollUser($userId, $courseId)
                     return ['success' => false, 'message' => 'Already enrolled', 'enrollment_id' => $existingEnrollment['id']];
                 }
             } catch (Exception $ignored) {
+                error_log('Enrollment duplicate lookup failed: ' . $ignored->getMessage());
             }
         }
 

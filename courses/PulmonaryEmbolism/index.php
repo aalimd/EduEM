@@ -1,537 +1,480 @@
 <?php
-require_once __DIR__ . '/../../includes/course_auth.php';
-require_once __DIR__ . '/../../includes/legacy_course_shell.php';
-
-header('Content-Type: text/html; charset=utf-8');
-header('X-Frame-Options: DENY');
-header('X-Content-Type-Options: nosniff');
-header('X-XSS-Protection: 1; mode=block');
-header('Referrer-Policy: no-referrer');
-
-$cspNonce = base64_encode(random_bytes(16));
-$noJs = isset($_GET['no_js']) && $_GET['no_js'] === '1';
-if ($noJs) {
-    header("Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; script-src 'none'; object-src 'none'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'");
-} else {
-    $cspHeader = "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; script-src 'self' 'nonce-{$cspNonce}'; object-src 'none'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'";
-    header('Content-Security-Policy: ' . $cspHeader);
-}
-
-// Course Metadata
-$courseTitle = 'Pulmonary Embolism';
-$courseSubtitle = 'Diagnosis, Risk Stratification, and Management';
-$courseId = (int) ($course_id ?? 0);
-$courseRole = 'student';
-$authorName = 'AAliMD';
-$courseYear = date('Y');
-$publishable = true;
-
-if ($publishable !== true) {
-    http_response_code(404);
-    exit('Internal template only. Copy this folder into a new course directory before publishing.');
-}
-
-$contentSlides = [
+/**
+ * Pulmonary Embolism — shared shell course
+ * Evidence-aligned EM teaching (ESC PE, PERC/Wells, risk strata)
+ * Last evidence review: 2026-07
+ */
+$peSlides = [
     [
-        'title' => 'Topic Overview',
-        'subtitle' => 'The Urgency of Pulmonary Embolism',
-        'heading' => 'Why Pulmonary Embolism Matters',
-        'content' => 'Pulmonary embolism (PE) is a life-threatening cause of cardiovascular collapse and hypoxia. It is known as the "great masquerader" because its symptoms often mimic other common conditions. Missing a PE can result in sudden right heart failure and death, making early consideration and systematic risk stratification essential in the emergency department.',
-        'pearl' => 'Always consider PE in any patient with unexplained dyspnea, tachycardia, or chest pain.',
+        'nav_title' => 'Why PE Matters',
+        'title_html' => '<i class="fas fa-lungs text-cyan-100"></i> Pulmonary Embolism Is The Great Masquerader',
+        'subtitle' => 'Missed PE can mean sudden right-heart failure and death',
+        'heading_html' => '<i class="fas fa-bolt"></i> Keep PE on the differential for unexplained dyspnea, tachycardia, or chest pain',
+        'content_html' => 'Pulmonary embolism (PE) is a life-threatening cause of cardiovascular collapse and hypoxia. Symptoms often mimic pneumonia, ACS, anxiety, and COPD exacerbation. Early consideration plus systematic risk stratification are essential emergency skills.',
+        'flashcards' => [[
+            'tone' => 'warning',
+            'front_eyebrow' => 'Suspicion',
+            'front_title' => 'When should PE enter your mind?',
+            'front_body' => 'Name three classic entry complaints.',
+            'back_eyebrow' => 'Answer',
+            'back_title' => 'Dyspnea, tachycardia, chest pain',
+            'back_body' => 'Also consider unexplained syncope, new AF, and hypoxia with clear lungs.',
+        ]],
+        'pearl' => 'Always consider PE in unexplained dyspnea, tachycardia, or chest pain — especially when the story does not fit a single simple diagnosis.',
     ],
     [
-        'title' => 'Core Pathophysiology',
-        'subtitle' => 'Mechanism of Disease',
-        'heading' => 'Right Ventricular Strain and Hypoxia',
-        'content' => 'A thrombus lodging in the pulmonary arterial tree causes an abrupt increase in pulmonary vascular resistance. The right ventricle (RV) is thin-walled and not designed to pump against high resistance. This leads to acute RV dilation, bowing of the interventricular septum, and ultimately right heart failure and obstructive shock. Additionally, the resulting V/Q mismatch causes profound hypoxemia.',
-        'pearl' => 'The morbidity of a massive PE is driven by acute right ventricular failure (obstructive shock), not just hypoxia.',
+        'nav_title' => 'Pathophysiology',
+        'title_html' => '<i class="fas fa-heart-pulse text-rose-100"></i> Right Ventricular Strain And Obstructive Shock',
+        'subtitle' => 'The thin-walled RV is the weak link',
+        'heading_html' => '<i class="fas fa-diagram-project"></i> Clot load raises PVR → RV failure → systemic collapse',
+        'content_html' => 'Thrombus in the pulmonary arteries abruptly increases pulmonary vascular resistance. The right ventricle dilates, the septum bows leftward, left ventricular filling falls, and obstructive shock develops. V/Q mismatch drives hypoxemia, but death is often from RV failure, not hypoxia alone.',
+        'flashcards' => [[
+            'tone' => 'danger',
+            'front_eyebrow' => 'Mechanism',
+            'front_title' => 'What kills in massive PE?',
+            'front_body' => 'Hypoxia alone, or acute RV failure?',
+            'back_eyebrow' => 'Answer',
+            'back_title' => 'Acute right ventricular failure',
+            'back_body' => 'Obstructive shock from RV overload is the central threat.',
+        ]],
+        'pearl' => 'Massive PE morbidity is driven by acute right ventricular failure (obstructive shock), not just low oxygen saturation.',
     ],
     [
-        'title' => 'Epidemiology and Risk',
-        'subtitle' => 'Who Gets This and Why',
-        'heading' => 'Virchow\'s Triad in Action',
-        'content' => 'Risk factors for PE trace back to Virchow\'s Triad: endothelial injury, venous stasis, and hypercoagulability. High-risk patients include those with active malignancy, recent major surgery or trauma, prolonged immobility, pregnancy, and those taking exogenous estrogen (OCPs or hormone replacement therapy). Prior history of DVT or PE is also a massive red flag.',
-        'pearl' => 'Always ask female patients of childbearing age about oral contraceptive use and recent pregnancies.',
+        'nav_title' => 'Risk Factors',
+        'title_html' => '<i class="fas fa-user-injured text-amber-100"></i> Virchow\'s Triad In Real Patients',
+        'subtitle' => 'Stasis, injury, hypercoagulability',
+        'heading_html' => '<i class="fas fa-list-check"></i> Ask the history that changes pretest probability',
+        'content_html' => 'High-yield risks include active malignancy, recent major surgery or trauma, prolonged immobility, prior VTE, pregnancy/postpartum state, and exogenous estrogen. Prior DVT/PE is a major red flag. Risk factors raise pretest probability — they do not alone make the diagnosis.',
+        'extra_html' => <<<'HTML'
+<div class="grid-3 mt-6">
+    <div class="icon-card"><i class="fas fa-bed"></i><h3>Stasis</h3><p>Immobility, travel, hospitalization, cast, paralysis.</p></div>
+    <div class="icon-card"><i class="fas fa-band-aid"></i><h3>Injury</h3><p>Surgery, trauma, central lines, inflammation.</p></div>
+    <div class="icon-card"><i class="fas fa-droplet"></i><h3>Hypercoagulable</h3><p>Cancer, estrogen, pregnancy, inherited/acquired thrombophilia.</p></div>
+</div>
+HTML,
+        'flashcards' => [[
+            'tone' => 'info',
+            'front_eyebrow' => 'History',
+            'front_title' => 'What estrogen-related question matters?',
+            'front_body' => 'In reproductive-age patients…',
+            'back_eyebrow' => 'Answer',
+            'back_title' => 'OCP / HRT / pregnancy-postpartum',
+            'back_body' => 'Exogenous estrogen and pregnancy-related states elevate VTE risk.',
+        ]],
+        'pearl' => 'Always ask about oral contraceptives, pregnancy, and recent postpartum status when relevant.',
     ],
     [
-        'title' => 'Clinical Presentation',
-        'subtitle' => 'Typical and Atypical Features',
-        'heading' => 'The "Great Masquerader"',
-        'content' => 'The classic triad of dyspnea, pleuritic chest pain, and hemoptysis is actually rare. Patients most commonly present with sudden-onset shortness of breath and tachycardia. Beware of atypical presentations, such as new-onset atrial fibrillation, isolated syncope, or unexplained hypotension without a clear infectious source.',
-        'pearl' => 'Syncope can be the only presenting symptom of a massive PE due to a transient drop in cardiac output.',
+        'nav_title' => 'Presentation',
+        'title_html' => '<i class="fas fa-stethoscope text-sky-100"></i> Typical And Atypical Presentations',
+        'subtitle' => 'The classic triad is uncommon',
+        'heading_html' => '<i class="fas fa-masks-theater"></i> Dyspnea and tachycardia dominate; syncope can be the only clue',
+        'content_html' => 'Sudden dyspnea and tachycardia are common. Pleuritic pain and hemoptysis are less consistent. Atypical entries include new atrial fibrillation, isolated syncope, unexplained hypotension, and “COPD not responding to usual therapy.”',
+        'flashcards' => [[
+            'tone' => 'warning',
+            'front_eyebrow' => 'Atypical',
+            'front_title' => 'Can syncope alone be PE?',
+            'front_body' => 'Yes or no?',
+            'back_eyebrow' => 'Answer',
+            'back_title' => 'Yes',
+            'back_body' => 'Transient RV outflow obstruction can cause cerebral hypoperfusion and syncope.',
+        ]],
+        'pearl' => 'Syncope can be the only presenting symptom of a high-risk PE.',
     ],
     [
-        'title' => 'Focused Examination',
-        'subtitle' => 'Findings That Change Management',
-        'heading' => 'What to Look For',
-        'content' => 'Examine the lower extremities for unilateral leg swelling, warmth, or tenderness, which highly suggests a DVT. Listen to the lungs—patients with PE often have clear lungs despite significant hypoxia. Evaluate for signs of right heart strain, such as a loud P2, jugular venous distension (JVD), or a right ventricular heave.',
-        'pearl' => 'Clear lungs in a hypoxic, dyspneic patient should significantly raise your suspicion for a pulmonary embolism.',
+        'nav_title' => 'Exam Clues',
+        'title_html' => '<i class="fas fa-hand-holding-medical text-emerald-100"></i> Findings That Change Management',
+        'subtitle' => 'Leg signs, clear lungs, and RV strain markers',
+        'heading_html' => '<i class="fas fa-search"></i> Look for DVT clues and right-heart strain',
+        'content_html' => 'Check for unilateral leg swelling or calf tenderness. Lungs may be clear despite hypoxia. Strain clues include loud P2, JVD, RV heave, and ECG changes. Hemodynamic instability redefines the entire pathway toward massive PE care.',
+        'pearl' => 'Clear lungs in a hypoxic, dyspneic patient should raise PE suspicion.',
     ],
     [
-        'title' => 'Initial Tests',
-        'subtitle' => 'First-Line Diagnostics',
-        'heading' => 'ECG, CXR, and Labs',
-        'content' => 'Order an ECG, CXR, Troponin, and BNP. The CXR is often normal but is crucial to rule out pneumonia or pneumothorax. Classic (but rare) CXR findings include Hampton\'s hump and Westermark sign. The ECG typically shows sinus tachycardia, but look for signs of RV strain: T-wave inversions in V1-V4, new RBBB, or the classic S1Q3T3 pattern.',
-        'pearl' => 'Sinus tachycardia is the most common ECG finding in PE. The S1Q3T3 pattern is classic but insensitive.',
-        'extra_html' => '<div class="card mt-6"><h3 style="font-weight:700; margin-bottom:1rem;"><i class="fas fa-table" style="color: var(--primary);"></i> Diagnostic Test Utility</h3><table style="width:100%; border-collapse: collapse;"><thead><tr><th style="text-align:left; padding:0.75rem; border-bottom:1px solid #d1d5db;">Test</th><th style="text-align:left; padding:0.75rem; border-bottom:1px solid #d1d5db;">Utility</th><th style="text-align:left; padding:0.75rem; border-bottom:1px solid #d1d5db;">Pitfall</th></tr></thead><tbody><tr><td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">ECG</td><td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Identify RV strain / arrhythmias</td><td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Often normal except for tachycardia</td></tr><tr><td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">CXR</td><td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Rule out other causes of hypoxia</td><td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Rarely shows direct signs of PE</td></tr><tr><td style="padding:0.75rem;">Troponin/BNP</td><td style="padding:0.75rem;">Assess for myocardial strain (prognostic)</td><td style="padding:0.75rem;">Elevated levels don\'t diagnose PE, they stratify risk</td></tr></tbody></table></div>',
+        'nav_title' => 'First Tests',
+        'title_html' => '<i class="fas fa-file-waveform text-violet-100"></i> ECG, CXR, Troponin, BNP',
+        'subtitle' => 'First-line tests support risk and rule out mimics',
+        'heading_html' => '<i class="fas fa-vials"></i> Sinus tachycardia is common; S1Q3T3 is classic but insensitive',
+        'content_html' => 'Order ECG and CXR early. CXR often excludes alternative causes more than it diagnoses PE. Troponin/BNP help risk-stratify RV strain after PE is found (or highly suspected). ECG may show sinus tach, T-wave inversions V1–V4, new RBBB, or S1Q3T3.',
+        'extra_html' => <<<'HTML'
+<div class="card mt-6">
+    <h3 style="font-weight:700;margin-bottom:0.75rem;"><i class="fas fa-table"></i> Test utility</h3>
+    <ul class="space-y-2">
+        <li><strong>ECG:</strong> strain / arrhythmia clues — often only sinus tach.</li>
+        <li><strong>CXR:</strong> exclude pneumonia/PTX; rarely shows Hampton or Westermark.</li>
+        <li><strong>Troponin/BNP:</strong> prognostic strain markers, not PE diagnostic tests.</li>
+    </ul>
+</div>
+HTML,
+        'flashcards' => [[
+            'tone' => 'primary',
+            'front_eyebrow' => 'ECG',
+            'front_title' => 'Most common ECG finding in PE?',
+            'front_body' => 'S1Q3T3 or something simpler?',
+            'back_eyebrow' => 'Answer',
+            'back_title' => 'Sinus tachycardia',
+            'back_body' => 'S1Q3T3 is classic but uncommon; do not wait for it.',
+        ]],
+        'pearl' => 'Sinus tachycardia is the most common ECG finding in PE.',
     ],
     [
-        'title' => 'Risk Stratification',
-        'subtitle' => 'Pretest Probability and Scoring',
-        'heading' => 'PERC, Wells, and D-Dimer',
-        'content' => 'First, determine the clinical gestalt. For low-probability patients, use the PERC rule; if negative, PE is ruled out without a D-dimer. For low/moderate probability, calculate the Wells or Geneva score. If testing is indicated, order a D-dimer. Remember to use age-adjusted D-dimer thresholds for patients over 50 (Age x 10 = cutoff).',
-        'pearl' => 'Never apply the PERC rule to a patient with a moderate or high pretest probability of PE.',
+        'nav_title' => 'Pretest Pathway',
+        'title_html' => '<i class="fas fa-scale-balanced text-indigo-100"></i> PERC, Wells, And Age-Adjusted D-Dimer',
+        'subtitle' => 'Match testing intensity to pretest probability',
+        'heading_html' => '<i class="fas fa-route"></i> Low gestalt → PERC; testing pathway → D-dimer or straight to CTPA',
+        'content_html' => 'Start with clinical gestalt. For truly low-probability patients, PERC can avoid testing if negative. Never use PERC in moderate/high probability or pregnancy. For patients who need testing, use Wells/Geneva frameworks and D-dimer with age-adjusted thresholds (age × 10 ng/mL FEU for age >50 in many pathways). High probability patients generally need imaging, not a D-dimer rule-out.',
+        'extra_html' => <<<'HTML'
+<div class="bp-interactive-block mt-6" data-pe-path-root>
+    <div class="bp-choice-grid bp-choice-grid--wide">
+        <button type="button" class="bp-choice is-active" data-pe-path="low">
+            <span class="bp-choice-icon"><i class="fas fa-leaf"></i></span>
+            <span class="bp-choice-body"><strong>Low probability</strong><span>Gestalt low — consider PERC.</span></span>
+        </button>
+        <button type="button" class="bp-choice" data-pe-path="mod">
+            <span class="bp-choice-icon"><i class="fas fa-vial"></i></span>
+            <span class="bp-choice-body"><strong>Intermediate</strong><span>D-dimer (age-adjusted) pathway.</span></span>
+        </button>
+        <button type="button" class="bp-choice" data-pe-path="high">
+            <span class="bp-choice-icon"><i class="fas fa-lungs"></i></span>
+            <span class="bp-choice-body"><strong>High probability</strong><span>Image — do not rely on D-dimer alone.</span></span>
+        </button>
+        <button type="button" class="bp-choice" data-pe-path="unstable">
+            <span class="bp-choice-icon"><i class="fas fa-bolt"></i></span>
+            <span class="bp-choice-body"><strong>Unstable</strong><span>Resuscitate; bedside echo; consider empiric therapy.</span></span>
+        </button>
+    </div>
+    <div class="bp-detail-panel">
+        <div class="bp-detail is-visible" data-pe-path-detail="low">
+            <h3>Low probability</h3>
+            <p>If PERC is fully negative, further PE testing may be unnecessary. If PERC fails, move to D-dimer rather than skipping straight to CT in many pathways.</p>
+        </div>
+        <div class="bp-detail" data-pe-path-detail="mod" hidden>
+            <h3>Intermediate probability</h3>
+            <p>Use D-dimer with age adjustment when appropriate. Positive D-dimer → CTPA (or V/Q when CT contraindicated).</p>
+        </div>
+        <div class="bp-detail" data-pe-path-detail="high" hidden>
+            <h3>High probability</h3>
+            <p>Proceed to definitive imaging. A negative D-dimer does not safely exclude PE when pretest probability is high.</p>
+        </div>
+        <div class="bp-detail" data-pe-path-detail="unstable" hidden>
+            <h3>Unstable / high-risk physiology</h3>
+            <p>ABC support, cautious fluids, pressors as needed, bedside echo for RV strain, expedited CT if stable enough, or consider reperfusion if massive PE physiology is clear and alternatives are excluded as best as possible.</p>
+        </div>
+    </div>
+</div>
+HTML,
+        'flashcards' => [[
+            'tone' => 'danger',
+            'front_eyebrow' => 'PERC',
+            'front_title' => 'Can you PERC a high-probability patient?',
+            'front_body' => 'Yes or no?',
+            'back_eyebrow' => 'Answer',
+            'back_title' => 'No',
+            'back_body' => 'PERC is only for low pretest probability. Wrong population = false reassurance.',
+        ]],
+        'pearl' => 'Never apply PERC to moderate/high pretest probability — or to pregnant patients (not validated).',
     ],
     [
-        'title' => 'Differential Diagnosis',
-        'subtitle' => 'Dangerous Mimics',
-        'heading' => 'What Else Could It Be?',
-        'content' => 'Always consider the other deadly causes of chest pain and dyspnea: Acute Coronary Syndrome (ACS), Thoracic Aortic Dissection, Tension Pneumothorax, and Cardiac Tamponade. Carefully review the ECG and CXR, and consider a bedside echocardiogram to help differentiate between these conditions.',
-        'pearl' => 'Thrombolytics given for a suspected PE in a patient who actually has an aortic dissection can be fatal.',
-        'extra_html' => '<div class="grid-2 mt-6"><div class="card"><h3 style="font-weight:700; margin-bottom:0.75rem;">ACS</h3><p>Both present with chest pain, ECG changes, and elevated troponin. ACS typically has a central, crushing pain, whereas PE pain is often pleuritic.</p></div><div class="card"><h3 style="font-weight:700; margin-bottom:0.75rem;">Aortic Dissection</h3><p>Presents with sudden, tearing chest/back pain. An asymmetric pulse or a widened mediastinum on CXR points away from PE and towards dissection.</p></div></div>',
+        'nav_title' => 'Deadly Mimics',
+        'title_html' => '<i class="fas fa-skull text-red-100"></i> ACS, Dissection, PTX, Tamponade',
+        'subtitle' => 'Wrong diagnosis + wrong lytics can kill',
+        'heading_html' => '<i class="fas fa-shield-halved"></i> Keep the alternate killers on the same page',
+        'content_html' => 'Chest pain/dyspnea differentials include ACS, aortic dissection, tension pneumothorax, and tamponade. ECG, CXR, and bedside echo help sort physiology. Thrombolytics for presumed PE in an undiagnosed aortic dissection can be catastrophic.',
+        'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card"><h3 style="font-weight:700;margin-bottom:0.5rem;">ACS</h3><p>Central pressure-like pain, ischemic ECG, troponin rise — may coexist with PE rarely, but treat the dominant syndrome carefully.</p></div>
+    <div class="card"><h3 style="font-weight:700;margin-bottom:0.5rem;">Dissection</h3><p>Sudden tearing pain, pulse deficit, neurologic signs, widened mediastinum — do not give PE-dose lytics blindly.</p></div>
+</div>
+HTML,
+        'pearl' => 'Thrombolytics for presumed PE in an actual aortic dissection can be fatal.',
     ],
     [
-        'title' => 'Immediate ED Actions',
-        'subtitle' => 'The First Hour',
-        'heading' => 'Resuscitation and Imaging',
-        'content' => 'Apply supplemental oxygen, establish large-bore IV access, and place the patient on a cardiac monitor. Perform a bedside POCUS echocardiogram to look for a dilated right ventricle or the "D-sign". If the patient is stable and pretest probability is moderate-to-high, expedite a CT Pulmonary Angiogram (CTPA).',
-        'pearl' => 'In an unstable patient where CTPA is not feasible, a bedside echo showing severe RV dilation can justify empiric thrombolysis.',
+        'nav_title' => 'First Hour Actions',
+        'title_html' => '<i class="fas fa-truck-medical text-orange-100"></i> Oxygen, Access, Monitor, POCUS, Imaging',
+        'subtitle' => 'Stabilize while you confirm',
+        'heading_html' => '<i class="fas fa-heart-circle-bolt"></i> Bedside echo can show RV strain when CT is delayed',
+        'content_html' => 'Provide oxygen for hypoxemia, large-bore IV access, continuous monitoring. Bedside echo looking for RV dilation/D-sign can support high-risk physiology. Stable moderate/high probability patients need expedited CTPA when feasible.',
+        'pearl' => 'In an unstable patient who cannot go to CT, severe RV dilation on echo plus high clinical suspicion may support reperfusion decisions after team discussion.',
     ],
     [
-        'title' => 'Treatment Step 1',
-        'subtitle' => 'Anticoagulation',
-        'heading' => 'Initiating Therapy',
-        'content' => 'If clinical suspicion is high and imaging will be delayed, start anticoagulation empirically. Standard options include Low Molecular Weight Heparin (LMWH, e.g., Enoxaparin) or Unfractionated Heparin (if the patient has renal failure or may need imminent procedures). Direct Oral Anticoagulants (DOACs) like Apixaban or Rivaroxaban are frequently used for stable patients.',
-        'pearl' => 'Do not delay anticoagulation for a CT scan in a highly suspicious, stable patient with no bleeding contraindications.',
+        'nav_title' => 'Anticoagulation',
+        'title_html' => '<i class="fas fa-syringe text-teal-100"></i> Start Therapy When Suspicion Is High',
+        'subtitle' => 'Do not let imaging logistics create a treatment vacuum',
+        'heading_html' => '<i class="fas fa-clock"></i> Empiric anticoagulation if delay + high suspicion + low bleed risk',
+        'content_html' => 'If suspicion is high and imaging will be delayed, start anticoagulation when bleeding risk allows. Options include LMWH, UFH (renal failure / procedures / instability), or pathway-appropriate DOAC strategies for selected stable patients after diagnosis. Local protocols and contraindications always win.',
+        'flashcards' => [[
+            'tone' => 'success',
+            'front_eyebrow' => 'Timing',
+            'front_title' => 'High suspicion, CT delayed, no bleed risk — what next?',
+            'front_body' => 'Wait for the scan, or anticoagulate?',
+            'back_eyebrow' => 'Answer',
+            'back_title' => 'Anticoagulate (if safe)',
+            'back_body' => 'Do not leave a high-probability PE untreated while logistics catch up.',
+        ]],
+        'pearl' => 'Do not delay anticoagulation for CT logistics in a highly suspicious stable patient without bleeding contraindications.',
     ],
     [
-        'title' => 'Treatment Step 2',
-        'subtitle' => 'Submassive PE Management',
-        'heading' => 'The Intermediate-Risk Patient',
-        'content' => 'A submassive PE involves normal blood pressure but evidence of right heart strain (on echo or CT) and/or elevated cardiac biomarkers (Troponin/BNP). These patients require close monitoring in a step-down or ICU setting. Consider involving a Pulmonary Embolism Response Team (PERT) for potential catheter-directed thrombolysis or half-dose systemic thrombolytics.',
-        'pearl' => 'Submassive PE patients can decompensate rapidly; aggressive fluid resuscitation can worsen RV failure. Use fluids very cautiously.',
+        'nav_title' => 'Intermediate Risk',
+        'title_html' => '<i class="fas fa-gauge-high text-yellow-100"></i> Submassive / Intermediate-Risk PE',
+        'subtitle' => 'Normal BP with RV strain or biomarker injury',
+        'heading_html' => '<i class="fas fa-hospital"></i> Monitor closely; consider PERT / advanced options',
+        'content_html' => 'Intermediate-risk PE: hemodynamic stability with RV strain (echo/CT) and/or elevated troponin/BNP. Admit to a monitored setting. Involve PERT where available for catheter-directed therapy or selected thrombolysis discussions. Use fluids very cautiously — excess volume can worsen RV failure.',
+        'pearl' => 'Submassive PE can decompensate rapidly; aggressive fluids may worsen RV output.',
     ],
     [
-        'title' => 'Procedures or Advanced Support',
-        'subtitle' => 'Massive PE Management',
-        'heading' => 'The High-Risk Patient',
-        'content' => 'A massive PE presents with sustained hypotension, cardiogenic shock, or cardiac arrest. The immediate treatment of choice is systemic thrombolysis (e.g., Alteplase). If thrombolysis is contraindicated or fails, consult cardiothoracic surgery or interventional radiology immediately for surgical embolectomy or catheter-based interventions. ECMO may be considered as a bridge.',
-        'pearl' => 'In massive PE with obstructive shock, push norepinephrine early to maintain systemic pressure and preserve RV coronary perfusion.',
+        'nav_title' => 'High-Risk PE',
+        'title_html' => '<i class="fas fa-skull-crossbones text-red-200"></i> Massive PE Needs Reperfusion Thinking',
+        'subtitle' => 'Hypotension, shock, or arrest',
+        'heading_html' => '<i class="fas fa-bolt"></i> Systemic thrombolysis when indicated; escalate if fails or contraindicated',
+        'content_html' => 'Massive/high-risk PE presents with sustained hypotension, shock, or arrest. First-line reperfusion is often systemic thrombolysis when not contraindicated. If lytics fail or are contraindicated, pursue catheter or surgical embolectomy pathways and consider ECMO as a bridge in selected centers. Support RV coronary perfusion with early norepinephrine when shocked.',
+        'flashcards' => [[
+            'tone' => 'danger',
+            'front_eyebrow' => 'Shock',
+            'front_title' => 'First-line pressor idea in massive PE shock?',
+            'front_body' => 'Why norepinephrine early?',
+            'back_eyebrow' => 'Answer',
+            'back_title' => 'Support systemic pressure / RV perfusion',
+            'back_body' => 'Hypotension worsens RV ischemia; early pressor support is often preferred over large fluid boluses.',
+        ]],
+        'pearl' => 'In massive PE obstructive shock, push norepinephrine early to preserve RV coronary perfusion.',
     ],
     [
-        'title' => 'Complications',
-        'subtitle' => 'What Can Go Wrong',
-        'heading' => 'Deterioration and Arrest',
-        'content' => 'Watch closely for sudden hemodynamic collapse. A common mode of cardiac arrest in massive PE is Pulseless Electrical Activity (PEA). Additionally, over-resuscitating with IV fluids can push the intra-ventricular septum further into the left ventricle, fatally dropping cardiac output.',
-        'pearl' => 'PEA arrest in the context of known or highly suspected DVT/PE is an indication for systemic thrombolysis during CPR.',
+        'nav_title' => 'Arrest &amp; Pitfalls',
+        'title_html' => '<i class="fas fa-heart-crack text-rose-100"></i> PEA Arrest And Common Errors',
+        'subtitle' => 'Know the failure modes',
+        'heading_html' => '<i class="fas fa-triangle-exclamation"></i> PEA + suspected PE may justify thrombolysis during CPR',
+        'content_html' => 'Massive PE arrest often presents as PEA. Over-resuscitation with fluids can further impair LV filling. Common pitfalls: D-dimer in high-probability patients, forgetting age-adjusted D-dimer, anchoring on COPD/anxiety, and missing PE after syncope.',
+        'pearl' => 'A negative D-dimer does not rule out PE when pretest probability is high.',
     ],
     [
-        'title' => 'Special Populations',
-        'subtitle' => 'Pregnancy',
-        'heading' => 'Diagnosis During Pregnancy',
-        'content' => 'PE is a leading cause of maternal mortality. D-dimer naturally increases during pregnancy, making standard cutoffs less useful (though a negative D-dimer in the first trimester is still helpful). If imaging is required, a V/Q scan is often preferred to reduce breast radiation, though CTPA is also safe and acceptable.',
-        'pearl' => 'Do not use the PERC rule in pregnant patients, as it has not been validated for this population.',
+        'nav_title' => 'Pregnancy',
+        'title_html' => '<i class="fas fa-person-pregnant text-pink-100"></i> PE Evaluation In Pregnancy',
+        'subtitle' => 'A leading cause of maternal mortality',
+        'heading_html' => '<i class="fas fa-baby"></i> Do not under-test; choose imaging wisely',
+        'content_html' => 'Standard D-dimer rises in pregnancy; pathways differ by trimester and local protocol. PERC is not validated in pregnancy. When imaging is needed, V/Q or CTPA may both be acceptable depending on chest radiograph, local expertise, and counseling. Treat maternal life-threatening PE as an emergency.',
+        'pearl' => 'Do not use PERC in pregnant patients — it has not been validated for this population.',
     ],
     [
-        'title' => 'Pitfalls',
-        'subtitle' => 'Common Errors',
-        'heading' => 'Where We Go Wrong',
-        'content' => '1. Ordering a D-dimer on a high-probability patient (they need a CTPA regardless of the result). 2. Forgetting to age-adjust the D-dimer for patients over 50. 3. Anchoring on a COPD or asthma exacerbation without considering PE when the patient is not responding to standard therapies. 4. Discharging a patient with syncope without considering PE.',
-        'pearl' => 'A negative D-dimer in a high-pretest-probability patient does not rule out a pulmonary embolism.',
+        'nav_title' => 'Disposition',
+        'title_html' => '<i class="fas fa-door-open text-green-100"></i> PESI / sPESI And Safe Discharge',
+        'subtitle' => 'Not every PE needs a multi-day admission',
+        'heading_html' => '<i class="fas fa-house-medical"></i> Low-risk + logistics + follow-up = outpatient possible',
+        'content_html' => 'Use PESI or sPESI plus clinical judgment. sPESI 0 with good supports and no major bleed risk can be considered for early discharge on a DOAC when local pathways allow. RV strain or elevated biomarkers generally need admission/monitoring. Before discharge, confirm the patient can obtain anticoagulation immediately.',
+        'flashcards' => [[
+            'tone' => 'success',
+            'front_eyebrow' => 'Discharge',
+            'front_title' => 'Critical logistics before home DOAC?',
+            'front_body' => 'What must you ensure?',
+            'back_eyebrow' => 'Answer',
+            'back_title' => 'Can obtain and start the drug today',
+            'back_body' => 'A perfect sPESI score fails if the patient leaves without anticoagulation in hand.',
+        ]],
+        'pearl' => 'Before discharging PE, ensure the patient can afford and immediately obtain their anticoagulant.',
     ],
     [
-        'title' => 'Disposition',
-        'subtitle' => 'Admit vs. Discharge',
-        'heading' => 'Using the PESI Score',
-        'content' => 'Determine disposition using the Pulmonary Embolism Severity Index (PESI) or simplified PESI (sPESI). Patients with a sPESI of 0 who have good social support and no bleeding risks are excellent candidates for direct discharge on a DOAC. Patients with elevated biomarkers or RV strain require admission, often to a monitored bed or ICU.',
-        'pearl' => 'Before discharging a patient with a PE, ensure they can actually afford and obtain their DOAC prescription immediately.',
-    ],
-    [
-        'title' => 'Follow-Up and Prevention',
-        'subtitle' => 'Outpatient Care',
-        'heading' => 'Beyond the Emergency Department',
-        'content' => 'Patients discharged on a DOAC need clear instructions on bleeding risks and adherence. Follow-up should be arranged with primary care or hematology. For unprovoked PEs, especially in older patients, an outpatient workup for occult malignancy may be necessary.',
-        'pearl' => 'Ensure the patient understands that DOACs have no dietary restrictions (unlike Warfarin), but adherence is absolutely critical.',
+        'nav_title' => 'Follow-Up',
+        'title_html' => '<i class="fas fa-calendar-check text-blue-100"></i> Prevention And Continuity',
+        'subtitle' => 'Beyond the ED bay',
+        'heading_html' => '<i class="fas fa-user-doctor"></i> Bleeding education, adherence, and unprovoked-PE workup',
+        'content_html' => 'Counsel on bleeding risk, adherence, and return precautions. Arrange PCP/hematology follow-up. For unprovoked PE, outpatient evaluation for occult malignancy or thrombophilia may be considered based on age and context — not always an ED task, but the handoff matters.',
+        'pearl' => 'DOACs need strict adherence; missed doses reopen clot risk quickly.',
     ],
 ];
 
 $quizData = [
     [
-        'q' => 'A 65-year-old female presents with acute shortness of breath and right-sided chest pain that worsens with deep inspiration. Which of the following is an atypical presentation that should still raise suspicion for a massive Pulmonary Embolism?',
+        'q' => 'Which atypical presentation should still raise suspicion for high-risk PE?',
         'opts' => [
-            'A' => 'Gradual onset exertional dyspnea over 3 months',
+            'A' => 'Gradual exertional dyspnea over 3 months only',
             'B' => 'Isolated syncope without chest pain',
-            'C' => 'Productive cough with yellow sputum',
-            'D' => 'Chest pain that is reproducible with palpation'
+            'C' => 'Productive yellow sputum with fever for a week',
+            'D' => 'Chest wall pain fully reproducible by palpation only',
         ],
         'ans' => 'B',
-        'exp' => 'Syncope is a known presentation of massive PE, caused by a sudden, transient obstruction of right ventricular outflow leading to a drop in cardiac output and cerebral hypoperfusion.',
+        'exp' => 'Syncope can reflect transient RV outflow obstruction and cerebral hypoperfusion in high-risk PE.',
     ],
     [
-        'q' => 'Which of the following patients is the MOST appropriate candidate for applying the PERC (Pulmonary Embolism Rule-out Criteria) rule?',
+        'q' => 'Who is the most appropriate candidate for the PERC rule?',
         'opts' => [
-            'A' => 'A 30-year-old female with sudden dyspnea and right leg swelling (High pretest probability)',
-            'B' => 'A 45-year-old male with dyspnea, tachycardia, and active lung cancer (Moderate pretest probability)',
-            'C' => 'A 25-year-old male with sharp chest pain after a coughing fit, normal vitals, and a clinical gestalt of low probability',
-            'D' => 'A 28-year-old pregnant female with pleuritic chest pain'
+            'A' => 'High pretest probability with unilateral leg swelling',
+            'B' => 'Moderate probability with active cancer',
+            'C' => 'Low gestalt probability, young, normal vitals, no PERC positives',
+            'D' => 'Pregnant patient with pleuritic pain',
         ],
         'ans' => 'C',
-        'exp' => 'The PERC rule should ONLY be applied to patients with a low pretest probability (clinical gestalt). It is not validated for pregnant patients and should never be used in moderate or high-risk patients.',
+        'exp' => 'PERC applies only to low pretest probability and is not validated in pregnancy.',
     ],
     [
-        'q' => 'A 72-year-old male with low pretest probability for PE has a D-dimer ordered. What is his age-adjusted D-dimer threshold for a negative result?',
+        'q' => 'Age-adjusted D-dimer threshold for a 72-year-old (ng/mL FEU, age × 10 rule)?',
         'opts' => [
-            'A' => '500 ng/mL',
-            'B' => '650 ng/mL',
-            'C' => '720 ng/mL',
-            'D' => '1000 ng/mL'
+            'A' => '500',
+            'B' => '650',
+            'C' => '720',
+            'D' => '1000',
         ],
         'ans' => 'C',
-        'exp' => 'For patients over the age of 50, the age-adjusted D-dimer cutoff is calculated as Age x 10. For a 72-year-old, the threshold is 720 ng/mL.',
+        'exp' => 'For age >50, many pathways use age × 10 (72 × 10 = 720).',
     ],
     [
-        'q' => 'A patient is diagnosed with a Submassive (Intermediate-Risk) Pulmonary Embolism. What are the defining characteristics of a submassive PE compared to a massive PE?',
+        'q' => 'Defining features of intermediate-risk (submassive) PE versus high-risk (massive) PE?',
         'opts' => [
-            'A' => 'Hemodynamic instability and cardiogenic shock',
-            'B' => 'Normal blood pressure with evidence of right ventricular strain or elevated cardiac biomarkers',
-            'C' => 'Normal blood pressure and no signs of right heart strain',
-            'D' => 'Cardiac arrest with Pulseless Electrical Activity (PEA)'
+            'A' => 'Sustained hypotension and shock',
+            'B' => 'Normal blood pressure with RV strain and/or elevated cardiac biomarkers',
+            'C' => 'Normal BP and no RV strain markers',
+            'D' => 'PEA arrest only',
         ],
         'ans' => 'B',
-        'exp' => 'Submassive PE is defined by the presence of right ventricular strain (on echo or CT) or myocardial necrosis (elevated troponin) in a patient who is hemodynamically stable (normal blood pressure). Massive PE is defined by hemodynamic instability.',
+        'exp' => 'Intermediate-risk PE is hemodynamically stable with RV/biomarker injury; massive PE is defined by instability.',
     ],
     [
-        'q' => 'You are considering discharging a 40-year-old male newly diagnosed with a small PE. His vitals are stable, his sPESI score is 0, and he has no bleeding risks. What is the most critical logistical step before discharge?',
+        'q' => 'Most critical logistics step before discharging a low-risk PE on a DOAC?',
         'opts' => [
-            'A' => 'Ordering a screening colonoscopy prior to discharge',
-            'B' => 'Administering a dose of Alteplase in the ED',
-            'C' => 'Ensuring he can afford and immediately obtain his prescribed DOAC (e.g., Apixaban)',
-            'D' => 'Consulting cardiothoracic surgery for an embolectomy'
+            'A' => 'Screening colonoscopy before leaving the ED',
+            'B' => 'Empiric full-dose alteplase in the ED',
+            'C' => 'Confirm the patient can obtain and start the DOAC immediately',
+            'D' => 'Urgent embolectomy consult for all small PEs',
         ],
         'ans' => 'C',
-        'exp' => 'For outpatient management of low-risk PE, it is absolutely essential that the patient can reliably access and start their oral anticoagulation immediately upon discharge.',
+        'exp' => 'Outpatient PE pathways fail if anticoagulation does not start the same day.',
+    ],
+    [
+        'q' => 'Why avoid large empiric fluid boluses in shocked PE with RV strain?',
+        'opts' => [
+            'A' => 'Fluids always cause anaphylaxis',
+            'B' => 'Excess volume can worsen septal bowing and LV filling',
+            'C' => 'Fluids dissolve clot too quickly',
+            'D' => 'Fluids invalidate the D-dimer',
+        ],
+        'ans' => 'B',
+        'exp' => 'Over-filling a failing RV can further impair left-sided output; use fluids cautiously and support pressure.',
     ],
 ];
 
-$totalSlides = 2 + count($contentSlides) + 1 + count($quizData) + 1;
-$estimatedMinutes = 20;
-$backToCoursesUrl = rtrim(getBasePath(), '/') . '/student/courses.php';
-$backLinkLabel = 'Back to Courses';
-$bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'PulmonaryEmbolism');
-?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="<?php echo isset($_SESSION['csrf_token']) ? htmlspecialchars($_SESSION['csrf_token']) : ''; ?>">
-    <meta name="course-id" content="<?php echo (int) $courseId; ?>">
-    <meta name="course-author" content="<?php echo htmlspecialchars($authorName, ENT_QUOTES, 'UTF-8'); ?>">
-    <meta name="course-year" content="<?php echo htmlspecialchars($courseYear, ENT_QUOTES, 'UTF-8'); ?>">
-    <meta name="course-estimated-minutes" content="<?php echo (int) $estimatedMinutes; ?>">
-    <meta name="course-total-slides" content="<?php echo (int) $totalSlides; ?>">
-    <title><?php echo htmlspecialchars($courseTitle); ?></title>
+$courseConfig = [
+    'title' => 'Pulmonary Embolism',
+    'subtitle' => 'Suspicion, testing pathways, risk strata, and ED management',
+    'author' => 'AAliMD',
+    'year' => '2026',
+    'theme' => 'theme-dyspnea.css',
+    'estimated_minutes' => 24,
+    'hero' => [
+        'icon' => 'fas fa-lungs',
+        'section_icon' => 'fas fa-heart-pulse',
+        'headline' => 'A practical ED map for PE that does not miss high-risk physiology',
+        'body_html' => 'From PERC and age-adjusted D-dimer to CTPA, anticoagulation timing, intermediate-risk monitoring, and massive PE reperfusion thinking — built for bedside decisions.',
+        'stats' => [
+            ['icon' => 'fas fa-book-open', 'title' => count($peSlides) . ' Learning Slides', 'text' => 'Pathophysiology to disposition'],
+            ['icon' => 'fas fa-route', 'title' => 'Interactive Path', 'text' => 'Low · Intermediate · High · Unstable'],
+            ['icon' => 'fas fa-clipboard-check', 'title' => count($quizData) . ' Quiz Items', 'text' => 'PERC, D-dimer, risk strata'],
+        ],
+        'callout_icon' => 'fas fa-exclamation-triangle',
+        'callout_title' => 'Core PE Rule',
+        'callout_tone' => 'warning',
+        'callout_body_html' => 'Match testing to pretest probability. PERC is for low gestalt only. High probability needs imaging — not false reassurance from D-dimer.',
+    ],
+    'objectives' => [
+        [
+            'title' => 'Knowledge Goals',
+            'icon' => 'fas fa-lightbulb',
+            'tone' => 'primary',
+            'items' => [
+                'Explain RV failure as the driver of high-risk PE physiology.',
+                'Apply PERC/Wells-style thinking and age-adjusted D-dimer correctly.',
+                'Differentiate low, intermediate, and high-risk PE management pathways.',
+            ],
+        ],
+        [
+            'title' => 'Clinical Skills',
+            'icon' => 'fas fa-stethoscope',
+            'tone' => 'success',
+            'items' => [
+                'Choose when to anticoagulate before imaging.',
+                'Use bedside clues and echo/CT strain markers for risk strata.',
+                'Disposition low-risk PE safely with real-world anticoagulation logistics.',
+            ],
+        ],
+    ],
+    'inline_style' => <<<'CSS'
+.bp-interactive-block{margin-top:1rem}
+.bp-choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.75rem}
+.bp-choice-grid--wide{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.bp-choice{display:flex;gap:.65rem;align-items:flex-start;text-align:left;border:1px solid var(--border-color,#e5e7eb);border-radius:.85rem;background:var(--bg-secondary,#fff);padding:.85rem;cursor:pointer;transition:border-color .15s ease,box-shadow .15s ease}
+.bp-choice:hover,.bp-choice:focus-visible{border-color:var(--primary,#2563eb);outline:none;box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.bp-choice.is-active{border-color:var(--primary,#2563eb);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.bp-choice-icon{width:2rem;height:2rem;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:rgba(37,99,235,.1);color:var(--primary,#2563eb);flex-shrink:0}
+.bp-choice-body{display:flex;flex-direction:column;gap:.2rem;font-size:.9rem;color:var(--text-secondary,#475569)}
+.bp-choice-body strong{color:var(--text-primary,#0f172a);font-size:.95rem}
+.bp-detail-panel{margin-top:.9rem}
+.bp-detail{border:1px solid var(--border-color,#e5e7eb);border-radius:.85rem;padding:1rem 1.1rem;background:var(--bg-secondary,#f8fafc)}
+.bp-detail h3{margin:0 0 .4rem;font-size:1rem;font-weight:700}
+.bp-detail p{margin:0;color:var(--text-secondary,#475569);line-height:1.5}
+CSS,
+    'inline_script' => <<<'JS'
+(function(){
+  function init(){
+    document.querySelectorAll('[data-pe-path-root]').forEach(function(root){
+      var buttons=root.querySelectorAll('[data-pe-path]');
+      var details=root.querySelectorAll('[data-pe-path-detail]');
+      buttons.forEach(function(btn){
+        btn.addEventListener('click',function(){
+          var key=btn.getAttribute('data-pe-path');
+          buttons.forEach(function(b){b.classList.toggle('is-active',b===btn);});
+          details.forEach(function(panel){
+            var match=panel.getAttribute('data-pe-path-detail')===key;
+            panel.hidden=!match;
+            panel.classList.toggle('is-visible',match);
+          });
+        });
+      });
+    });
+  }
+  if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',init,{once:true});}
+  else{init();}
+})();
+JS,
+    'slides' => $peSlides,
+    'summary' => [
+        'core_points' => [
+            'Suspect PE broadly; confirm with probability-matched testing.',
+            'PERC is for low gestalt only; high probability needs imaging.',
+            'Intermediate-risk PE needs monitoring; high-risk PE needs reperfusion thinking.',
+            'Anticoagulation logistics determine whether outpatient PE is actually safe.',
+        ],
+        'pearl_points' => [
+            'RV failure, not hypoxia alone, drives massive PE death.',
+            'Age-adjust D-dimer; never D-dimer-rule-out high probability patients.',
+            'Caution fluids in RV strain; support blood pressure early in shock.',
+            'Pregnancy pathways differ — do not PERC pregnant patients.',
+        ],
+        'callout_html' => 'Use the interactive path sorter before the quiz to lock probability-based testing.',
+    ],
+    'quiz' => $quizData,
+    'references' => [
+        [
+            'title' => 'Primary Guidelines',
+            'icon' => 'fas fa-file-medical',
+            'tone' => 'primary',
+            'items' => [
+                ['text' => 'ESC 2019 Guidelines for the diagnosis and management of acute pulmonary embolism', 'url' => 'https://pubmed.ncbi.nlm.nih.gov/31497889/'],
+                ['text' => 'ACEP clinical policies / PE evaluation resources', 'url' => 'https://www.acep.org/patient-care/clinical-policies/'],
+                ['text' => 'PERC rule derivation/validation literature (Kline et al.)', 'url' => 'https://pubmed.ncbi.nlm.nih.gov/18342961/'],
+            ],
+        ],
+        [
+            'title' => 'Risk Tools & Practice',
+            'icon' => 'fas fa-stethoscope',
+            'tone' => 'warning',
+            'items' => [
+                ['text' => 'Age-adjusted D-dimer strategies in suspected PE', 'url' => 'https://pubmed.ncbi.nlm.nih.gov/24635712/'],
+                ['text' => 'PESI / simplified PESI severity indexing for disposition', 'url' => 'https://pubmed.ncbi.nlm.nih.gov/16014596/'],
+                ['text' => 'YEARS algorithm context for PE workups', 'url' => 'https://pubmed.ncbi.nlm.nih.gov/28555590/'],
+            ],
+        ],
+    ],
+    'completion_cards' => [
+        ['icon' => 'fas fa-route', 'title' => 'Probability Pathways', 'text' => 'You can match PERC, D-dimer, and CTPA to the right pretest risk.'],
+        ['icon' => 'fas fa-heart-pulse', 'title' => 'Risk Strata', 'text' => 'You can separate low, intermediate, and high-risk PE physiology.'],
+        ['icon' => 'fas fa-house-medical', 'title' => 'Safe Disposition', 'text' => 'You know when outpatient DOAC pathways are realistic — and when they are not.'],
+    ],
+    'completion_message' => 'You have successfully completed the Pulmonary Embolism course.',
+];
 
-    <link rel="stylesheet" href="../../assets/vendor/fontawesome/css/all.min.css">
-    <link rel="stylesheet" href="../../assets/css/site-fonts.css">
-    <link rel="stylesheet" href="../../css/tailwind.min.css">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-shell-ui.css', '../../'), ENT_QUOTES); ?>">
-    <?php if (!$noJs): ?>
-        <script nonce="<?php echo $cspNonce; ?>">
-            window.DISABLE_FLOATING_BUTTONS = true;
-            window.COURSE_ID = <?php echo (int) $courseId; ?>;
-            window.EDU_SHELL_COURSE = true;
-            window.EDU_SHELL_BOOKMARKS = <?php echo json_encode($bookmarkConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES); ?>;
-        </script>
-        <script nonce="<?php echo $cspNonce; ?>" src="<?php echo htmlspecialchars(asset_relative_url('assets/script.js', '../../'), ENT_QUOTES); ?>"></script>
-        <script nonce="<?php echo $cspNonce; ?>" src="<?php echo htmlspecialchars(asset_relative_url('assets/js/course_shell.js', '../../'), ENT_QUOTES); ?>"></script>
-        <script nonce="<?php echo $cspNonce; ?>" src="<?php echo htmlspecialchars(asset_relative_url('courses/PulmonaryEmbolism/course.js', '../../'), ENT_QUOTES); ?>"></script>
-    <?php endif; ?>
-
-    <link rel="stylesheet" href="../../assets/css/course-variables.css">
-    <link rel="stylesheet" href="../../assets/css/themes/theme-standard.css">
-    <link rel="stylesheet" href="../../assets/css/course-base.css">
-    <link rel="stylesheet" href="../../assets/css/course-components.css">
-    <link rel="stylesheet" href="../../assets/css/course-animations.css">
-    <link rel="stylesheet" href="../../assets/css/course-dark-mode.css">
-    <link rel="stylesheet" href="../../css/style.css">
-    <link rel="stylesheet" href="../../css/course_style.css">
-    <script nonce="<?php echo $cspNonce; ?>" src="<?php echo htmlspecialchars(asset_relative_url('assets/course_event_runtime.js', '../../'), ENT_QUOTES); ?>" defer></script>
-</head>
-<body data-course-shell="1">
-
-    <?php renderLegacyCourseShellStart(
-        $courseTitle,
-        $courseSubtitle,
-        $estimatedMinutes,
-        $totalSlides,
-        $backToCoursesUrl,
-        $bookmarkConfig,
-        $backLinkLabel
-    ); ?>
-
-    <!-- Title Slide -->
-    <div class="slide active" id="slide1">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-lungs pulse" style="color: var(--primary);"></i> <?php echo htmlspecialchars($courseTitle); ?></h1>
-                <p><?php echo htmlspecialchars($courseSubtitle); ?> | <?php echo htmlspecialchars($courseYear); ?> Edition</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Introduction</h2>
-                <p class="mb-6" style="font-size: 1.1rem; color: var(--gray-600); line-height: 1.75;">
-                    Welcome to the Pulmonary Embolism course. This module covers the critical pathophysiology, risk stratification, 
-                    diagnostic strategies, and evidence-based management of PE in the emergency setting.
-                </p>
-
-                <div class="grid-2 mt-6">
-                    <div class="icon-card">
-                        <i class="fas fa-stethoscope"></i>
-                        <h3>Clinical Focus</h3>
-                        <p>Recognize typical and atypical presentations of PE.</p>
-                    </div>
-                    <div class="icon-card">
-                        <i class="fas fa-chart-line"></i>
-                        <h3>Risk Stratification</h3>
-                        <p>Master the use of PERC, Wells, and age-adjusted D-dimer.</p>
-                    </div>
-                </div>
-
-                <div class="nav-buttons mt-6">
-                    <div></div>
-                    <button class="btn btn-primary" data-nav="next">
-                        Start Course <i class="fas fa-arrow-right"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="slide" id="slide2">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-bullseye"></i> Learning Objectives</h1>
-                <p>What You Will Learn in This Course</p>
-            </div>
-            <div class="content">
-                <div class="grid-2">
-                    <div class="card">
-                        <h3 style="font-weight: 700; color: var(--primary-dark); margin-bottom: 1rem;">
-                            <i class="fas fa-book-open" style="color: var(--warning);"></i> Core Concepts
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>✓ Understand RV strain and obstructive shock</li>
-                            <li>✓ Apply clinical decision rules accurately</li>
-                            <li>✓ Navigate massive and submassive PE algorithms</li>
-                        </ul>
-                    </div>
-                    <div class="card">
-                        <h3 style="font-weight: 700; color: var(--success-dark); margin-bottom: 1rem;">
-                            <i class="fas fa-gem" style="color: var(--success);"></i> High-Yield Skills
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>✓ Age-adjusted D-dimer application</li>
-                            <li>✓ Distinguishing PE from dangerous mimics</li>
-                            <li>✓ Safe disposition using the PESI score</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="nav-buttons">
-                    <button class="btn btn-secondary" data-nav="prev">
-                        <i class="fas fa-arrow-left"></i> Previous
-                    </button>
-                    <button class="btn btn-primary" data-nav="next">
-                        Continue <i class="fas fa-arrow-right"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Content Slides -->
-    <?php
-    $slideCounter = 3;
-    foreach ($contentSlides as $slide):
-        ?>
-        <div class="slide" id="slide<?php echo $slideCounter; ?>">
-            <div class="container">
-                <div class="header">
-                    <h1><?php echo htmlspecialchars($slide['title']); ?></h1>
-                    <p><?php echo htmlspecialchars($slide['subtitle']); ?></p>
-                </div>
-                <div class="content">
-                    <h2 class="section-title"><?php echo htmlspecialchars($slide['heading']); ?></h2>
-
-                    <p class="mb-6" style="font-size: 1.05rem; color: var(--gray-700); line-height: 1.8;">
-                        <?php echo htmlspecialchars($slide['content']); ?>
-                    </p>
-
-                    <?php if (!empty($slide['extra_html'])): ?>
-                        <?php echo $slide['extra_html']; ?>
-                    <?php endif; ?>
-
-                    <div class="highlight-box mt-6" style="background-color: var(--warning-light); border-left: 4px solid var(--warning);">
-                        <h4 style="font-weight: 700; margin-bottom: 0.5rem; color: var(--warning-dark);">
-                            <i class="fas fa-lightbulb"></i> Clinical Pearl
-                        </h4>
-                        <p style="margin: 0; color: var(--gray-800);"><?php echo htmlspecialchars($slide['pearl']); ?></p>
-                    </div>
-
-                    <div class="nav-buttons">
-                        <button class="btn btn-secondary" data-nav="prev">
-                            <i class="fas fa-arrow-left"></i> Previous
-                        </button>
-                        <button class="btn btn-primary" data-nav="next">
-                            Next <i class="fas fa-arrow-right"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <?php
-        $slideCounter++;
-    endforeach;
-    $summarySlideNum = $slideCounter;
-    ?>
-
-    <!-- Summary Slide -->
-    <div class="slide" id="slide<?php echo $summarySlideNum; ?>">
-        <div class="container">
-            <div class="header">
-                <h1><i class="fas fa-clipboard-list"></i> Course Summary</h1>
-                <p>High-Yield Review</p>
-            </div>
-            <div class="content">
-                <div class="grid-2">
-                    <div class="card" style="border-left: 4px solid var(--success);">
-                        <h3 style="font-weight: 700; color: var(--success-dark); margin-bottom: 1rem;">
-                            <i class="fas fa-check-double"></i> Key Takeaways
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• PE is a disease of RV strain and obstructive shock.</li>
-                            <li>• Use PERC for low risk, Wells for pretest probability.</li>
-                            <li>• Always age-adjust D-dimers (Age x 10) for >50 yrs.</li>
-                            <li>• Syncope is a critical atypical presentation of PE.</li>
-                        </ul>
-                    </div>
-                    <div class="card" style="border-left: 4px solid var(--primary);">
-                        <h3 style="font-weight: 700; color: var(--primary-dark); margin-bottom: 1rem;">
-                            <i class="fas fa-triangle-exclamation"></i> Watch Out For
-                        </h3>
-                        <ul class="space-y-3" style="list-style: none; padding: 0;">
-                            <li>• Never apply PERC to moderate/high-risk patients.</li>
-                            <li>• A normal ECG does NOT rule out PE.</li>
-                            <li>• Be cautious with IV fluids in submassive/massive PE.</li>
-                            <li>• Ensure access to DOACs before outpatient discharge.</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="nav-buttons mt-6">
-                    <button class="btn btn-secondary" data-nav="prev">
-                        <i class="fas fa-arrow-left"></i> Previous
-                    </button>
-                    <button class="btn btn-success" data-nav="next">
-                        <i class="fas fa-question-circle"></i> Start Quiz
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Quiz Slides -->
-    <?php
-    $quizTitles = ['Question 1 of 5', 'Question 2 of 5', 'Question 3 of 5', 'Question 4 of 5', 'Final Question'];
-    foreach ($quizData as $idx => $quiz):
-        $q = $idx + 1;
-        $slideNum = $summarySlideNum + $q;
-        ?>
-        <div class="slide" id="slide<?php echo $slideNum; ?>">
-            <div class="container">
-                <div class="header">
-                    <h1><i class="fas fa-question-circle"></i> <?php echo $quizTitles[$q - 1]; ?></h1>
-                    <p>Knowledge Check</p>
-                </div>
-                <div class="content">
-                    <h2 class="section-title">Question <?php echo $q; ?></h2>
-                    <p class="mb-6" style="font-size: 1.1rem; color: var(--gray-800); font-weight: 500;">
-                        <?php echo htmlspecialchars($quiz['q']); ?>
-                    </p>
-
-                    <div id="quiz<?php echo $q; ?>-options" class="space-y-3"
-                        data-correct-answer="<?php echo htmlspecialchars($quiz['ans']); ?>">
-                        <?php foreach ($quiz['opts'] as $letter => $text): ?>
-                            <div class="quiz-option" data-q="<?php echo $q; ?>" data-answer="<?php echo $letter; ?>">
-                                <span class="option-letter"><?php echo $letter; ?></span>
-                                <span><?php echo htmlspecialchars($text); ?></span>
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
-
-                    <div id="quizFeedback<?php echo $q; ?>" class="quiz-feedback mt-4 mb-4" style="display: none;"></div>
-                    <div id="quiz<?php echo $q; ?>-explanation" class="quiz-explanation" style="display: none;">
-                        <h4><i class="fas fa-info-circle"></i> Explanation</h4>
-                        <p><?php echo htmlspecialchars($quiz['exp']); ?></p>
-                    </div>
-
-                    <?php if ($q === 5): ?>
-                        <div class="highlight-box success mt-6" id="completion-message" style="display: none;">
-                            <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
-                                <i class="fas fa-medal"></i> Quiz Complete
-                            </h4>
-                            <p style="margin: 0;">Great job! You have completed the knowledge check.</p>
-                        </div>
-                    <?php endif; ?>
-
-                    <div class="nav-buttons">
-                        <button class="btn btn-secondary" data-nav="prev">
-                            <i class="fas fa-arrow-left"></i> Previous
-                        </button>
-                        <?php if ($q < 5): ?>
-                            <button class="btn btn-primary" data-nav="next">
-                                Next Question <i class="fas fa-arrow-right"></i>
-                            </button>
-                        <?php else: ?>
-                            <button class="btn btn-success" data-nav="next">
-                                Finish Course <i class="fas fa-flag-checkered"></i>
-                            </button>
-                        <?php endif; ?>
-                    </div>
-                </div>
-            </div>
-        </div>
-    <?php endforeach; ?>
-
-    <!-- Completion Slide -->
-    <div class="slide" id="slide<?php echo $summarySlideNum + count($quizData) + 1; ?>">
-        <div class="container">
-            <div class="header">
-                <h1>Course Complete</h1>
-                <p><?php echo htmlspecialchars($courseTitle); ?> - Congratulations!</p>
-            </div>
-            <div class="content">
-                <h2 class="section-title">Well Done!</h2>
-                
-                <div class="text-center">
-                    <div class="bg-green-50 p-8 rounded-lg mb-6">
-                        <i class="fas fa-certificate text-6xl text-green-600 mb-4"></i>
-                        <h2 class="text-2xl font-bold text-green-800 mb-2">You Have Finished the Course</h2>
-                        <p class="text-lg text-green-700">Your progress has been recorded successfully.</p>
-                    </div>
-                    <button class="btn js-complete-btn" style="background-color: var(--primary); color: white; padding: 10px 20px; font-size: 1.1rem; border-radius: 6px;">
-                        Mark as Complete & Return
-                    </button>
-                </div>
-                
-                <div class="nav-buttons mt-8">
-                    <button class="btn btn-secondary" data-nav="prev"><i class="fas fa-arrow-left"></i> Previous</button>
-                    <button class="btn" data-slide-target="1">Review Course <i class="fas fa-redo"></i></button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <?php renderLegacyCourseShellEnd(); ?>
-</body>
-</html>
+require_once __DIR__ . '/../../includes/course_shell_renderer.php';

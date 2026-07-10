@@ -260,6 +260,17 @@ HTML,
     </ul>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Spontaneous Episodes',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Self-limited dizziness is not automatically benign if the vascular story is plausible.',
+            ],
+        ],
         'pearl' => 'Self-limited dizziness is not automatically benign if the vascular story is plausible.',
     ],
     [
@@ -304,6 +315,17 @@ HTML,
             'success_message' => 'Correct. That bedside result is not a reassurance signal.',
             'failure_message' => 'Look for the AVS patient whose bedside exam fails to support a peripheral story.',
         ],
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Imaging Choices',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Imaging should answer an active central question, not compensate for a missing clinical framework.',
+            ],
+        ],
         'pearl' => 'Imaging should answer an active central question, not compensate for a missing clinical framework.',
     ],
     [
@@ -328,6 +350,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Vestibular Neuritis',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Vestibular neuritis is a positive peripheral diagnosis, not the name we give undifferentiated dizziness.',
+            ],
+        ],
         'pearl' => 'Vestibular neuritis is a positive peripheral diagnosis, not the name we give undifferentiated dizziness.',
     ],
     [
@@ -347,6 +380,17 @@ HTML,
     </ul>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Non-Vestibular Mimics',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'If the story sounds like presyncope, do not trap the patient in a vertigo workup.',
+            ],
+        ],
         'pearl' => 'If the story sounds like presyncope, do not trap the patient in a vertigo workup.',
     ],
     [
@@ -377,6 +421,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Disposition',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'A patient with unresolved gait danger is not ready for a reassuring discharge speech.',
+            ],
+        ],
         'pearl' => 'A patient with unresolved gait danger is not ready for a reassuring discharge speech.',
     ],
 ];

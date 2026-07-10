@@ -816,18 +816,33 @@ JS,
             'icon' => 'fas fa-book-medical',
             'tone' => 'primary',
             'items' => [
-                'World Allergy Organization anaphylaxis guidance',
-                'AAAAI/ACAAI anaphylaxis practice parameter updates',
-                'Resuscitation Council UK anaphylaxis guidance',
+                [
+                    'text' => 'AAAAI/ACAAI Anaphylaxis: A 2023 practice parameter update',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/38108678/',
+                ],
+                [
+                    'text' => 'World Allergy Organization anaphylaxis guidance (updated statements)',
+                    'url' => 'https://www.worldallergyorganizationjournal.org/',
+                ],
+                [
+                    'text' => 'Resuscitation Council UK: Emergency treatment of anaphylaxis guidelines',
+                    'url' => 'https://www.resus.org.uk/library/additional-guidance/guidance-anaphylaxis',
+                ]
             ],
         ],
         [
             'title' => 'Clinical Use',
-            'icon' => 'fas fa-stethoscope',
+            'icon' => 'fas fa-syringe',
             'tone' => 'success',
             'items' => [
-                'Use this module alongside your local airway, shock, and emergency medication pathways.',
-                'Device training and discharge instructions should be practiced, not just prescribed.',
+                [
+                    'text' => 'IM epinephrine is first-line; antihistamines and steroids are adjuncts only',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/38108678/',
+                ],
+                [
+                    'text' => 'Risk-stratified observation and biphasic-reaction counseling after stabilization',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/38108678/',
+                ]
             ],
         ],
     ],

@@ -1,4 +1,16 @@
 <?php
+// Block direct web hits of this config file (include-only).
+if (PHP_SAPI !== 'cli') {
+    $envScript = str_replace('\\', '/', (string) (__FILE__ ?? ''));
+    $requestScript = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_FILENAME'] ?? ''));
+    if ($envScript !== '' && $requestScript !== '' && @realpath($envScript) === @realpath($requestScript)) {
+        http_response_code(403);
+        header('Content-Type: text/plain; charset=utf-8');
+        header('X-Robots-Tag: noindex, nofollow');
+        exit("403 Forbidden\n");
+    }
+}
+
 /**
  * Environment Variables Loader
  * Securely loads environment variables for the application
@@ -87,21 +99,11 @@ class EnvLoader
             if (file_exists($envFile)) {
                 $lines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
                 foreach ($lines as $line) {
-                    if (strpos(trim($line), '#') === 0 || strpos(trim($line), '//') === 0) {
+                    $parsed = self::parseEnvLine($line);
+                    if ($parsed === null) {
                         continue;
                     }
-                    if (strpos($line, '=') !== false) {
-                        list($key, $value) = explode('=', $line, 2);
-                        $key = trim($key);
-                        $value = trim($value);
-                        if (
-                            (strpos($value, '"') === 0 && strrpos($value, '"') === strlen($value) - 1) ||
-                            (strpos($value, "'") === 0 && strrpos($value, "'") === strlen($value) - 1)
-                        ) {
-                            $value = substr($value, 1, -1);
-                        }
-                        self::$vars[$key] = $value;
-                    }
+                    self::$vars[$parsed[0]] = $parsed[1];
                 }
             }
         }
@@ -176,36 +178,76 @@ class EnvLoader
             $lines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
 
             foreach ($lines as $line) {
-                // Skip comments
-                if (strpos(trim($line), '#') === 0 || strpos(trim($line), '//') === 0) {
+                $parsed = self::parseEnvLine($line);
+                if ($parsed === null) {
                     continue;
                 }
 
-                // Parse key=value pairs
-                if (strpos($line, '=') !== false) {
-                    list($key, $value) = explode('=', $line, 2);
-                    $key = trim($key);
-                    $value = trim($value);
+                [$key, $value] = $parsed;
+                self::$vars[$key] = $value;
 
-                    // Remove quotes if present
-                    if (
-                        (strpos($value, '"') === 0 && strrpos($value, '"') === strlen($value) - 1) ||
-                        (strpos($value, "'") === 0 && strrpos($value, "'") === strlen($value) - 1)
-                    ) {
-                        $value = substr($value, 1, -1);
-                    }
-
-                    self::$vars[$key] = $value;
-
-                    // Set in $_ENV and putenv for compatibility
-                    $_ENV[$key] = $value;
-                    putenv("$key=$value");
-                }
+                // Set in $_ENV and putenv for compatibility
+                $_ENV[$key] = $value;
+                putenv("$key=$value");
             }
         }
 
         self::$loaded = true;
         return true;
+    }
+
+    /**
+     * Parse a single .env line into [key, value] or null if not a assignment.
+     * Supports quoted values and trailing inline comments outside quotes.
+     *
+     * @return array{0:string,1:string}|null
+     */
+    private static function parseEnvLine($line)
+    {
+        $line = trim((string) $line);
+        if ($line === '' || $line[0] === '#' || strpos($line, '//') === 0) {
+            return null;
+        }
+
+        if (strpos($line, '=') === false) {
+            return null;
+        }
+
+        list($key, $value) = explode('=', $line, 2);
+        $key = trim($key);
+        if ($key === '' || !preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $key)) {
+            return null;
+        }
+
+        $value = trim($value);
+
+        // Double-quoted value
+        if ($value !== '' && $value[0] === '"') {
+            if (preg_match('/^"((?:\\\\.|[^"\\\\])*)"/', $value, $m)) {
+                $value = stripcslashes($m[1]);
+            } else {
+                // Unclosed quote — take rest after first quote (fail closed to empty for secrets safety)
+                $value = substr($value, 1);
+            }
+        } elseif ($value !== '' && $value[0] === "'") {
+            // Single-quoted value (no escape expansion)
+            if (preg_match("/^'([^']*)'/", $value, $m)) {
+                $value = $m[1];
+            } else {
+                $value = substr($value, 1);
+            }
+        } else {
+            // Unquoted: strip inline comments
+            if (preg_match('/\s+#/', $value)) {
+                $value = preg_replace('/\s+#.*$/', '', $value);
+            }
+            if (preg_match('/\s+\/\//', $value)) {
+                $value = preg_replace('/\s+\/\/.*$/', '', $value);
+            }
+            $value = trim((string) $value);
+        }
+
+        return [$key, $value];
     }
 
     /**

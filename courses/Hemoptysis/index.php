@@ -25,6 +25,17 @@ $hemoptysisSlides = [
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Why It Matters',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The unstable hemoptysis patient is primarily an airway emergency with a vascular cause, not a “coughing blood” complaint.',
+            ],
+        ],
         'pearl' => 'The unstable hemoptysis patient is primarily an airway emergency with a vascular cause, not a “coughing blood” complaint.',
     ],
     [
@@ -372,6 +383,17 @@ HTML,
             'success_message' => 'Correct. Lung-down positioning is a simple but high-value airway-protective move.',
             'failure_message' => 'Protect the nonbleeding lung by putting the known bleeding side down.',
         ],
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Initial Stabilization',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'A correctly positioned patient can buy time before the bronchoscope or embolization team arrives.',
+            ],
+        ],
         'pearl' => 'A correctly positioned patient can buy time before the bronchoscope or embolization team arrives.',
     ],
     [
@@ -439,6 +461,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Airway and Bronchoscopy',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'An airway you cannot suction or scope is only partially controlled in major hemoptysis.',
+            ],
+        ],
         'pearl' => 'An airway you cannot suction or scope is only partially controlled in major hemoptysis.',
     ],
     [
@@ -483,6 +516,17 @@ HTML,
             'success_message' => 'Correct. BAE is one of the key reasons CT/CTA matters so much in this course.',
             'failure_message' => 'Think about the intervention that directly targets the bronchial arterial source in most major bleeds.',
         ],
+        'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Definitive Intervention',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The CT scanner and the embolization suite are often part of the same life-saving pathway.',
+            ],
+        ],
         'pearl' => 'The CT scanner and the embolization suite are often part of the same life-saving pathway.',
     ],
     [
@@ -513,6 +557,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Nonmassive and Disposition',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'A stable smoker with recurrent hemoptysis and a “normal chest x-ray” is not finished just because the ED shift is.',
+            ],
+        ],
         'pearl' => 'A stable smoker with recurrent hemoptysis and a “normal chest x-ray” is not finished just because the ED shift is.',
     ],
 ];
@@ -820,6 +875,15 @@ JS,
             'icon' => 'fas fa-x-ray',
             'tone' => 'primary',
             'items' => [
+                [
+                    'text' => 'BTS guideline for investigation of massive haemoptysis pathways (context)',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/20627904/',
+                ],
+                [
+                    'text' => 'Clinical approach to life-threatening hemoptysis',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/31477734/',
+                ],
+
                 [
                     'text' => 'ACR Appropriateness Criteria: Hemoptysis',
                     'url' => 'https://pubmed.ncbi.nlm.nih.gov/32370959/',

@@ -1,4 +1,10 @@
 <?php
+if (PHP_SAPI !== 'cli' && !defined('CLI_ACCESS')) {
+    http_response_code(403);
+    header('Content-Type: text/plain; charset=utf-8');
+    exit("403 Forbidden: This script is CLI-only.\n");
+}
+
 /**
  * Script to remove duplicate keydown event listeners from course files
  * Removes the duplicate listener at the beginning, keeps the one at the end

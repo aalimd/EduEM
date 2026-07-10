@@ -112,6 +112,55 @@ class CronJobManager {
     }
 
     /**
+     * Allow only local PHP scripts under scripts/ (defense-in-depth against DB-stored command abuse).
+     */
+    private function isAllowedCronCommand($command) {
+        $command = trim((string) $command);
+        if ($command === '' || strlen($command) > 1024) {
+            return false;
+        }
+        // Reject shell metacharacters that enable chaining / injection.
+        if (preg_match('/[;&|`$()<>\\\\\n\r]/', $command)) {
+            return false;
+        }
+
+        // Expected forms:
+        //   php /abs/path/scripts/foo.php
+        //   php scripts/foo.php
+        //   /usr/bin/php scripts/session_cleanup.php
+        if (!preg_match('/^(?:[A-Za-z0-9_\\/.+-]*php(?:\\d+(?:\\.\\d+)*)?)\\s+(.+\\.php)$/', $command, $m)) {
+            return false;
+        }
+
+        $scriptArg = trim($m[1], " \t\"'");
+        $scriptsRoot = realpath(__DIR__);
+        if ($scriptsRoot === false) {
+            return false;
+        }
+
+        $candidate = $scriptArg;
+        if ($scriptArg[0] !== '/' && !preg_match('/^[A-Za-z]:[\\\\\\/]/', $scriptArg)) {
+            $candidate = $scriptsRoot . DIRECTORY_SEPARATOR . ltrim(str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $scriptArg), DIRECTORY_SEPARATOR);
+            // Also allow project-relative "scripts/..."
+            if (!is_file($candidate) && strpos($scriptArg, 'scripts/') === 0) {
+                $candidate = dirname($scriptsRoot) . DIRECTORY_SEPARATOR . str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $scriptArg);
+            }
+        }
+
+        $resolved = realpath($candidate);
+        if ($resolved === false || !is_file($resolved)) {
+            return false;
+        }
+
+        $scriptsRootPrefix = $scriptsRoot . DIRECTORY_SEPARATOR;
+        if (strpos($resolved, $scriptsRootPrefix) !== 0 && $resolved !== $scriptsRoot) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
      * Execute a cron job
      */
     public function executeJob($job) {
@@ -131,7 +180,11 @@ class CronJobManager {
             $output = [];
             $returnCode = 0;
 
-            if (function_exists('exec')) {
+            if (!$this->isAllowedCronCommand($command)) {
+                echo "Error: command rejected by allowlist (only php scripts under scripts/ are permitted)\n";
+                $output = ['Command rejected by security allowlist'];
+                $returnCode = 1;
+            } elseif (function_exists('exec')) {
                 exec($command . ' 2>&1', $output, $returnCode);
             } else {
                 // Fallback for systems without exec

@@ -213,6 +213,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'History',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The question “Is this different from your usual headache?” is one of the highest-yield questions in the visit.',
+            ],
+        ],
         'pearl' => 'The question “Is this different from your usual headache?” is one of the highest-yield questions in the visit.',
     ],
     [
@@ -243,6 +254,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Exam',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'A normal neuro exam lowers risk but does not eliminate subarachnoid hemorrhage or meningitis.',
+            ],
+        ],
         'pearl' => 'A normal neuro exam lowers risk but does not eliminate subarachnoid hemorrhage or meningitis.',
     ],
     [
@@ -310,6 +332,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'SAH',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'A patient can have a normal exam and still have a dangerous SAH. Do not let normality bias erase the onset story.',
+            ],
+        ],
         'pearl' => 'A patient can have a normal exam and still have a dangerous SAH. Do not let normality bias erase the onset story.',
     ],
     [
@@ -349,6 +382,17 @@ HTML,
             'explanation' => 'Suspected meningitis is time-critical. A normal CT does not rule it out, and antimicrobials should not be delayed while the lumbar puncture plan is finalized.',
             'success_message' => 'Correct. Suspected meningitis is a treat-now headache syndrome.',
             'failure_message' => 'Do not let a normal CT create false reassurance in suspected meningitis.',
+        ],
+        'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Meningitis and Other Secondary',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Normal head CT does not clear meningitis. If the syndrome fits, treatment has to move.',
+            ],
         ],
         'pearl' => 'Normal head CT does not clear meningitis. If the syndrome fits, treatment has to move.',
     ],
@@ -492,6 +536,17 @@ HTML,
             'success_message' => 'Correct. High-flow oxygen is one of the practical ED wins in cluster headache.',
             'failure_message' => 'Think of the fast, evidence-based abortive that works right in the ED.',
         ],
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'ED Treatment',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Opioids are not a shortcut through careful headache medicine. They often create a worse return visit later.',
+            ],
+        ],
         'pearl' => 'Opioids are not a shortcut through careful headache medicine. They often create a worse return visit later.',
     ],
     [
@@ -522,6 +577,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Disposition',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Reassessment is part of headache treatment. The patient you discharge should look safer after the ED visit than when they arrived.',
+            ],
+        ],
         'pearl' => 'Reassessment is part of headache treatment. The patient you discharge should look safer after the ED visit than when they arrived.',
     ],
 ];

@@ -16,6 +16,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
     exit;
 }
 
+// Authenticated users only (course catalog is not a public API surface).
+requireLogin();
+
 // Get action
 $action = (string) ($_GET['action'] ?? 'search');
 $allowedActions = ['search', 'autocomplete', 'categories', 'stats'];
@@ -32,10 +35,14 @@ try {
             if (strlen($query) > 200) {
                 $query = substr($query, 0, 200);
             }
+            $category = isset($_GET['category']) ? trim((string) $_GET['category']) : '';
+            if (strlen($category) > 100) {
+                $category = substr($category, 0, 100);
+            }
             $filters = [
-                'category' => $_GET['category'] ?? null,
+                'category' => $category !== '' ? $category : null,
                 'difficulty' => $_GET['difficulty'] ?? null,
-                'instructor_id' => $_GET['instructor_id'] ?? null
+                'instructor_id' => isset($_GET['instructor_id']) ? (int) $_GET['instructor_id'] : null
             ];
             $limit = isset($_GET['limit']) ? (int) $_GET['limit'] : 20;
             $limit = max(1, min(50, $limit));

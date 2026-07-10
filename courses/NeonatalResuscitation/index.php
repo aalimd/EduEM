@@ -1,269 +1,330 @@
 <?php
+/**
+ * Neonatal Resuscitation — AHA/AAP 2025-aligned shell course
+ * Educational overview for ED / delivery-room decision-making.
+ * Confirm local NRP protocol, drug concentrations, and team roles before practice change.
+ * Evidence review: 2026-07 (AHA/AAP 2025 Neonatal Resuscitation Guidelines + NRP algorithm principles)
+ */
 $nrpSlides = [
     [
         'nav_title' => 'Preparation',
-        'title_html' => '<i class="fas fa-baby text-sky-100"></i> Neonatal Resuscitation Starts Before the Baby Arrives',
-        'subtitle' => 'The safest resuscitation team is already briefed, warmed, equipped, and role-assigned.',
-        'heading_html' => '<i class="fas fa-people-group"></i> Preparation is the first resuscitation step',
-        'content_html' => 'Neonatal resuscitation outcomes depend heavily on preparation. The team should know gestational age, expected number of babies, amniotic fluid concerns, maternal risk factors, and whether extra airway or vascular support may be needed. Warmth, ventilation equipment, oxygen blending, pulse oximetry, and medication readiness should be confirmed before delivery.',
+        'title_html' => '<i class="fas fa-baby text-sky-100"></i> Neonatal Resuscitation Starts Before The Baby Arrives',
+        'subtitle' => '2025 guidance: anticipation, checklist, briefing, and a dedicated newborn clinician',
+        'heading_html' => '<i class="fas fa-people-group"></i> Every birth needs readiness — high-risk births need a prepared team',
+        'content_html' => 'The 2025 AHA/AAP neonatal guidelines emphasize the Newborn Chain of Care from prenatal prevention through recovery. At least one trained person whose only responsibility is the newborn should attend every birth. Use a risk assessment, equipment checklist, and pre-birth briefing (roles, expected interventions, cord plan). Know gestational age, multiple gestation, amniotic fluid concerns, maternal conditions, and whether advanced airway or vascular access may be needed.',
         'extra_html' => <<<'HTML'
 <div class="grid-3 mt-6">
-    <div class="icon-card">
-        <i class="fas fa-temperature-high"></i>
-        <h3>Warmth</h3>
-        <p>Thermal control matters immediately, especially in preterm infants.</p>
-    </div>
-    <div class="icon-card">
-        <i class="fas fa-lungs"></i>
-        <h3>Ventilation Gear</h3>
-        <p>Mask, T-piece or bag, suction, alternative airway tools, and oxygen strategy must be checked first.</p>
-    </div>
-    <div class="icon-card">
-        <i class="fas fa-user-nurse"></i>
-        <h3>Clear Roles</h3>
-        <p>One person leads, one ventilates, one tracks heart rate and timing, and one prepares escalation.</p>
-    </div>
+    <div class="icon-card"><i class="fas fa-clipboard-check"></i><h3>Checklist</h3><p>Warmer, ventilation devices, suction, oxygen blender, pulse oximeter, ECG capability, UVC/IO kit, epinephrine drawn and labeled.</p></div>
+    <div class="icon-card"><i class="fas fa-user-nurse"></i><h3>Roles</h3><p>Leader, airway/ventilation, HR/time keeper, access/medications, family communicator when staffing allows.</p></div>
+    <div class="icon-card"><i class="fas fa-temperature-high"></i><h3>Thermoregulation</h3><p>Target core temperature 36.5–37.5 °C. Hypothermia and hyperthermia both worsen outcomes.</p></div>
 </div>
 HTML,
-        'pearl' => 'In neonatal resuscitation, equipment confusion is a clinical problem, not only an operational problem.',
+        'flashcards' => [[
+            'tone' => 'primary',
+            'front_eyebrow' => '2025 message',
+            'front_title' => 'Minimum staffing for every birth?',
+            'front_body' => 'What is the dedicated-person rule?',
+            'back_eyebrow' => 'Answer',
+            'back_title' => '≥1 trained person whose only job is the newborn',
+            'back_body' => 'High-risk births need a full advanced team briefed before delivery.',
+        ]],
+        'pearl' => 'Equipment confusion is a clinical failure mode — checklists prevent it.',
     ],
     [
-        'nav_title' => 'Initial Questions',
-        'title_html' => '<i class="fas fa-clipboard-list text-indigo-100"></i> The Opening Questions Quickly Sort Who Needs Routine Care and Who Needs Intervention',
-        'subtitle' => 'Term? Good tone? Breathing or crying? These are high-value first seconds.',
-        'heading_html' => '<i class="fas fa-list-check"></i> First assessment is about vigor, breathing, and transition',
-        'content_html' => 'The initial neonatal assessment asks whether the infant is term, has good tone, and is breathing or crying. A vigorous newborn with reassuring answers moves toward routine care and observation. A baby who is apneic, gasping, limp, or clearly not transitioning well needs active resuscitation and the team must move without delay.',
+        'nav_title' => 'Cord Management',
+        'title_html' => '<i class="fas fa-link text-rose-100"></i> Deferred Cord Clamping Is Part Of Transition Care',
+        'subtitle' => 'Most vigorous newborns: defer clamping ≥60 seconds when feasible',
+        'heading_html' => '<i class="fas fa-clock"></i> Plan the cord strategy with obstetrics before the baby is out',
+        'content_html' => 'For term and preterm infants who do not need immediate resuscitation, deferred (delayed) cord clamping for at least 60 seconds is beneficial versus immediate clamping. Initial steps such as drying and stimulation can often proceed with the cord intact. Intact cord milking may be considered in selected nonvigorous late-preterm/term scenarios per guideline context, but should not be used as a routine substitute for deferred clamping in vigorous infants, and intact milking is not recommended under 28 weeks because of IVH risk. If immediate resuscitation is required, prioritize airway/ventilation — local protocols guide cord timing during rescue.',
+        'flashcards' => [[
+            'tone' => 'info',
+            'front_eyebrow' => 'Cord',
+            'front_title' => 'Minimum deferred clamp time for most non-resuscitation newborns?',
+            'front_body' => '30 seconds or ≥60 seconds?',
+            'back_eyebrow' => 'Answer',
+            'back_title' => 'At least 60 seconds',
+            'back_body' => '2025 guidance supports deferred clamping ≥60 s when the infant does not need immediate resuscitation.',
+        ]],
+        'pearl' => 'Deferred cord clamping is a transition intervention — coordinate it; do not invent it mid-code.',
+    ],
+    [
+        'nav_title' => 'Initial Assessment',
+        'title_html' => '<i class="fas fa-clipboard-list text-indigo-100"></i> Term? Tone? Breathing Or Crying?',
+        'subtitle' => 'Most babies need only facilitation of normal transition',
+        'heading_html' => '<i class="fas fa-list-check"></i> Three questions sort routine care from active support',
+        'content_html' => 'Open with: Is the baby term? Does the baby have good tone? Is the baby breathing or crying? A vigorous term newborn who is breathing/crying can often remain skin-to-skin with ongoing observation. Apnea, gasping, poor tone, or failed transition moves the infant to the radiant warmer for initial steps and possible PPV. About 5–10% of newborns need help to breathe; ~1% need advanced measures.',
         'extra_html' => <<<'HTML'
 <div class="nrx-lab mt-6" data-nrx-vigor-root>
     <div class="nrx-lab__intro">
-        <span class="nrx-lab__eyebrow">Bring back the opening assessment drill</span>
+        <span class="nrx-lab__eyebrow">Opening assessment drill</span>
         <h3>Tap the bedside question you are asking out loud</h3>
-        <p>The first branch in newborn resuscitation is not abstract. It is built from term status, tone, and breathing.</p>
+        <p>The first branch is not abstract — it is term status, tone, and breathing.</p>
     </div>
     <div class="nrx-chip-grid">
-        <button type="button" class="nrx-chip is-active" data-key="term">
-            <span class="nrx-chip__title">Term?</span>
-            <span class="nrx-chip__meta">How much transition reserve should you expect?</span>
-        </button>
-        <button type="button" class="nrx-chip" data-key="tone">
-            <span class="nrx-chip__title">Tone?</span>
-            <span class="nrx-chip__meta">Is the baby vigorous or depressed?</span>
-        </button>
-        <button type="button" class="nrx-chip" data-key="breathing">
-            <span class="nrx-chip__title">Breathing?</span>
-            <span class="nrx-chip__meta">Crying, gasping, or apnea?</span>
-        </button>
-        <button type="button" class="nrx-chip" data-key="branch">
-            <span class="nrx-chip__title">Decision branch</span>
-            <span class="nrx-chip__meta">Routine care or radiant warmer?</span>
-        </button>
+        <button type="button" class="nrx-chip is-active" data-key="term"><span class="nrx-chip__title">Term?</span><span class="nrx-chip__meta">Transition reserve</span></button>
+        <button type="button" class="nrx-chip" data-key="tone"><span class="nrx-chip__title">Tone?</span><span class="nrx-chip__meta">Vigorous vs depressed</span></button>
+        <button type="button" class="nrx-chip" data-key="breathing"><span class="nrx-chip__title">Breathing?</span><span class="nrx-chip__meta">Cry, gasp, or apnea</span></button>
+        <button type="button" class="nrx-chip" data-key="branch"><span class="nrx-chip__title">Decision</span><span class="nrx-chip__meta">Skin-to-skin vs warmer</span></button>
     </div>
     <div class="nrx-panel">
         <div class="nrx-panel__eyebrow" data-role="eyebrow"></div>
         <h3 data-role="title"></h3>
         <p data-role="body"></p>
         <div class="nrx-panel__grid">
-            <div class="nrx-panel__fact">
-                <span data-role="signal_label"></span>
-                <p data-role="signal"></p>
-            </div>
-            <div class="nrx-panel__fact">
-                <span data-role="move_label"></span>
-                <p data-role="move"></p>
-            </div>
+            <div class="nrx-panel__fact"><span data-role="signal_label"></span><p data-role="signal"></p></div>
+            <div class="nrx-panel__fact"><span data-role="move_label"></span><p data-role="move"></p></div>
         </div>
     </div>
 </div>
 HTML,
-        'pearl' => 'The first neonatal branch is vigor and breathing, not memorizing the entire algorithm before acting.',
-    ],
-    [
-        'nav_title' => 'Golden Minute',
-        'title_html' => '<i class="fas fa-stopwatch text-amber-100"></i> The Golden Minute Is About Starting Effective Ventilation Fast When It Is Needed',
-        'subtitle' => 'Ventilation remains the main life-saving intervention in newborn resuscitation.',
-        'heading_html' => '<i class="fas fa-clock"></i> In neonatal resuscitation, time to effective breaths matters more than theatrical speed',
-        'content_html' => 'The golden minute concept emphasizes that if the infant is apneic, gasping, or has a low heart rate due to failed transition, effective positive-pressure ventilation should begin promptly. The focus is on effective chest movement and response, not merely on rushing through motions.',
-        'flashcards' => [[
-            'tone' => 'warning',
-            'front_eyebrow' => 'Core principle',
-            'front_title' => 'What is the central life-saving intervention in most neonatal resuscitations?',
-            'front_body' => 'Answer before flipping.',
-            'back_eyebrow' => 'Answer',
-            'back_title' => 'Effective ventilation',
-            'back_body' => 'Most newborn resuscitation failures are ventilation failures before they are medication failures.',
-        ]],
-        'pearl' => 'The newborn who is not ventilated effectively will not be rescued by compressions alone.',
+        'pearl' => 'Say the branch aloud so the whole room moves together.',
     ],
     [
         'nav_title' => 'Initial Steps',
-        'title_html' => '<i class="fas fa-hand-holding-medical text-cyan-100"></i> Warm, Position, Clear Only When Needed, Dry, Stimulate, and Reassess',
-        'subtitle' => 'Routine suctioning is not a reflex action for vigorous newborns.',
-        'heading_html' => '<i class="fas fa-baby-carriage"></i> The early steps are simple, but they work only if the reassessment is honest',
-        'content_html' => 'Initial neonatal steps include warming, positioning the airway, clearing secretions only when they obstruct breathing or ventilation, drying, stimulation, and reassessing breathing and heart rate. Routine suctioning in a vigorous newborn is not recommended. The room should pause to reassess after the initial steps rather than assuming they worked.',
-        'pearl' => 'The point of the initial steps is to improve breathing and heart rate, not to perform a ritual unchanged in every baby.',
+        'title_html' => '<i class="fas fa-hand-holding-medical text-cyan-100"></i> Warm, Position, Clear Only If Needed, Dry, Stimulate, Reassess',
+        'subtitle' => 'Routine suctioning is not recommended — meconium or clear fluid',
+        'heading_html' => '<i class="fas fa-ban"></i> 2025: no routine oral/nasal/ETT suctioning',
+        'content_html' => 'Provide warmth (skin-to-skin when appropriate; radiant warmer and adjuncts for resuscitation/preterm). Position the airway (sniffing). Clear the mouth/nose only if secretions obstruct breathing or ventilation. Dry and stimulate; do not let prolonged rubbing delay PPV. Routine suctioning of vigorous or nonvigorous infants for meconium-stained fluid is not recommended and can delay ventilation. If ventilation fails corrective steps and obstruction is suspected (meconium, mucus, blood), targeted suction including tracheal suction may be needed.',
+        'flashcards' => [[
+            'tone' => 'warning',
+            'front_eyebrow' => 'Suction',
+            'front_title' => 'Routine deep suction for meconium?',
+            'front_body' => 'Recommended or not?',
+            'back_eyebrow' => 'Answer',
+            'back_title' => 'Not routine',
+            'back_body' => 'Suction when the airway appears obstructed or ventilation is ineffective after corrective steps — do not delay PPV for ritual suctioning.',
+        ]],
+        'pearl' => 'Wiping and selective suction beat automatic deep suction that steals time from breaths.',
     ],
     [
-        'nav_title' => 'PPV',
-        'title_html' => '<i class="fas fa-mask-ventilator text-emerald-100"></i> Positive-Pressure Ventilation Is the Critical Skill in Neonatal Resuscitation',
-        'subtitle' => 'Chest movement and heart-rate response tell you whether the ventilation is effective.',
-        'heading_html' => '<i class="fas fa-lungs"></i> Effective PPV is judged by the baby, not by the confidence of the operator',
-        'content_html' => 'When PPV is started, the team should look for visible chest movement and improvement in heart rate. If the baby is not responding, the priority is to improve ventilation quality rather than jumping too quickly to downstream steps. A falling or persistently low heart rate usually means the ventilation still is not effective enough.',
+        'nav_title' => 'Golden Minute',
+        'title_html' => '<i class="fas fa-stopwatch text-amber-100"></i> Start Effective Ventilation Fast When Transition Fails',
+        'subtitle' => 'Apnea, gasping, or HR &lt; 100 after initial steps → assisted ventilation',
+        'heading_html' => '<i class="fas fa-lungs"></i> Effective lung inflation is the priority in newborn resuscitation',
+        'content_html' => 'If the infant is apneic, gasping, or has a heart rate below 100/min despite initial steps, begin positive-pressure ventilation promptly — ideally within the first minute of life when indicated. Judge success by rising heart rate and chest movement, not by theatrical speed. Delaying ventilation increases mortality risk.',
+        'flashcards' => [[
+            'tone' => 'danger',
+            'front_eyebrow' => 'Core',
+            'front_title' => 'Central life-saving intervention?',
+            'front_body' => 'Epinephrine or ventilation?',
+            'back_eyebrow' => 'Answer',
+            'back_title' => 'Effective ventilation',
+            'back_body' => 'Most newborn problems are ventilation failures before they are medication failures.',
+        ]],
+        'pearl' => 'A baby who is not ventilated effectively will not be rescued by compressions alone.',
+    ],
+    [
+        'nav_title' => 'PPV &amp; Airway',
+        'title_html' => '<i class="fas fa-mask-ventilator text-emerald-100"></i> Face Mask First; Fix Leak; Use LMA Or ETT When Needed',
+        'subtitle' => 'HR rise is the primary marker of effective ventilation',
+        'heading_html' => '<i class="fas fa-wave-square"></i> If HR stays &lt; 100 and is not rising, improve ventilation — often with an alternative airway',
+        'content_html' => 'Start PPV with a face mask or, when appropriate, a laryngeal mask (supraglottic airway). Leak and obstruction are common with masks — correct them early. Visible chest movement and improving heart rate define effectiveness. If HR remains &lt; 100/min without improvement, place an alternative airway (laryngeal mask or endotracheal tube). For spontaneously breathing preterms with work of breathing or hypoxia, CPAP may help establish FRC. Use a cardiac monitor (ECG) when resuscitation progresses — it is faster/more accurate for HR than intermittent auscultation alone; pulse oximetry guides oxygen.',
         'micro_check' => [
             'tone' => 'danger',
             'eyebrow' => 'Critical branch',
-            'title' => 'Quick NRP Decision',
+            'title' => 'Persistent bradycardia on PPV',
             'prompt' => 'A newborn remains bradycardic after ventilation begins. What should the team think first?',
             'options' => [
-                'A' => 'The baby definitely needs epinephrine immediately',
-                'B' => 'Ventilation may still be ineffective and should be optimized',
-                'C' => 'Skip to discharge planning',
-                'D' => 'Heart rate does not matter in newborn resuscitation',
+                'A' => 'Give epinephrine immediately',
+                'B' => 'Ventilation may still be ineffective — optimize (MR SOPA / advanced airway)',
+                'C' => 'Heart rate does not matter in newborns',
+                'D' => 'Skip to volume expansion only',
             ],
             'answer' => 'B',
-            'explanation' => 'Persistent bradycardia after starting PPV often means ventilation quality is still inadequate and must be corrected first.',
-            'success_message' => 'Correct. Optimize ventilation first.',
-            'failure_message' => 'In neonatal resuscitation, persistent bradycardia usually points back to ventilation quality first.',
+            'explanation' => 'Persistent low HR after starting PPV usually means ventilation quality is still inadequate.',
+            'success_message' => 'Correct — optimize ventilation first.',
+            'failure_message' => 'In neonatal resuscitation, low HR after PPV points back to ventilation quality first.',
         ],
-        'pearl' => 'The heart rate is often the report card for your ventilation.',
+        'flashcards' => [[
+            'tone' => 'success',
+            'front_eyebrow' => 'PPV',
+            'front_title' => 'Best real-time report card for breaths?',
+            'front_body' => 'Color alone, or HR + chest movement?',
+            'back_eyebrow' => 'Answer',
+            'back_title' => 'Rising heart rate + chest movement',
+            'back_body' => 'HR is the primary indicator of effective neonatal ventilation.',
+        ]],
+        'pearl' => 'The heart rate is the report card for your ventilation.',
+    ],
+    [
+        'nav_title' => 'Oxygen Targets',
+        'title_html' => '<i class="fas fa-percentage text-sky-100"></i> Start Low, Titrate To Preductal SpO₂ Targets',
+        'subtitle' => 'Pulse oximetry guides oxygen — avoid both hypoxia and hyperoxia',
+        'heading_html' => '<i class="fas fa-gauge"></i> Term ≈ 21% start; preterm often 21–30% (very preterm may need more)',
+        'content_html' => 'Initiate ventilation with air (21% oxygen) in term and late-preterm infants. Preterm infants 32–35 weeks often start at 21–30% oxygen. Very preterm infants (&lt;32 weeks) may require higher initial oxygen (often 30% up to higher concentrations) to meet targets — titrate with pulse oximetry. Approximate preductal SpO₂ goals after birth: ~60–65% at 1 min, 65–70% at 2 min, 70–75% at 3 min, 75–80% at 4 min, 80–85% at 5 min, and 85–95% by 10 min. During chest compressions, use 100% oxygen.',
+        'extra_html' => <<<'HTML'
+<div class="card mt-6">
+    <h3 style="font-weight:700;margin-bottom:0.75rem;"><i class="fas fa-table"></i> Preductal SpO₂ time targets (approximate NRP ranges)</h3>
+    <ul class="space-y-1">
+        <li><strong>1 min:</strong> 60–65% &nbsp;|&nbsp; <strong>2 min:</strong> 65–70% &nbsp;|&nbsp; <strong>3 min:</strong> 70–75%</li>
+        <li><strong>4 min:</strong> 75–80% &nbsp;|&nbsp; <strong>5 min:</strong> 80–85% &nbsp;|&nbsp; <strong>10 min:</strong> 85–95%</li>
+    </ul>
+    <p style="margin:0.75rem 0 0;font-size:0.9rem;color:var(--text-secondary);">Place the oximeter on the right hand/wrist (preductal). Confirm blender/device settings with your local NRP card.</p>
+</div>
+HTML,
+        'flashcards' => [[
+            'tone' => 'info',
+            'front_eyebrow' => 'Oxygen',
+            'front_title' => 'Starting FiO₂ for a term baby on PPV?',
+            'front_body' => '100% or 21%?',
+            'back_eyebrow' => 'Answer',
+            'back_title' => '21% (room air), then titrate',
+            'back_body' => 'Start air in term/late preterm; use SpO₂ targets. Use 100% O₂ once compressions start.',
+        ]],
+        'pearl' => 'Oxygen is a drug — start rationally and titrate to SpO₂, not to habit.',
     ],
     [
         'nav_title' => 'MR SOPA',
-        'title_html' => '<i class="fas fa-screwdriver-wrench text-violet-100"></i> MR SOPA Is a Ventilation Correction Sequence, Not a Memory Game',
-        'subtitle' => 'Use it when chest movement is poor and the baby is not responding.',
-        'heading_html' => '<i class="fas fa-toolbox"></i> Structured troubleshooting prevents wasted seconds',
-        'content_html' => 'When PPV is not producing chest movement, the NRP corrective sequence MR SOPA should be used: mask adjustment, reposition airway, suction if needed, open mouth, pressure increase, and alternative airway. The purpose is not simply recitation. It is to achieve effective ventilation fast.',
+        'title_html' => '<i class="fas fa-screwdriver-wrench text-violet-100"></i> MR SOPA: Ventilation Corrective Steps',
+        'subtitle' => 'Use when chest movement is poor or HR is not rising',
+        'heading_html' => '<i class="fas fa-toolbox"></i> Structured troubleshooting beats random pressure increases',
+        'content_html' => 'When PPV fails to move the chest or raise the heart rate, run MR SOPA: Mask adjustment, Reposition airway, Suction mouth/nose if needed, Open mouth, Pressure increase, Alternative airway (LMA or ETT). The goal is effective ventilation within seconds, not perfect recitation. 2025 guidance stresses alternative airway when face-mask ventilation does not raise HR.',
         'extra_html' => <<<'HTML'
 <div class="card mt-6" style="border-left: 4px solid var(--primary);">
-    <h3 style="font-weight: 700; margin-bottom: 1rem;"><i class="fas fa-list-ol"></i> MR SOPA sequence</h3>
+    <h3 style="font-weight:700;margin-bottom:0.75rem;"><i class="fas fa-list-ol"></i> MR SOPA</h3>
     <ul class="space-y-2">
-        <li>Mask adjustment</li>
-        <li>Reposition airway</li>
-        <li>Suction mouth and nose only when needed</li>
-        <li>Open mouth</li>
-        <li>Pressure increase</li>
-        <li>Alternative airway</li>
+        <li><strong>M</strong> — Mask adjustment (seal)</li>
+        <li><strong>R</strong> — Reposition airway (sniffing)</li>
+        <li><strong>S</strong> — Suction mouth and nose if obstructed</li>
+        <li><strong>O</strong> — Open mouth</li>
+        <li><strong>P</strong> — Pressure increase</li>
+        <li><strong>A</strong> — Alternative airway (laryngeal mask or endotracheal tube)</li>
     </ul>
 </div>
 <div class="nrx-lab mt-6" data-nrx-mrsopa-root>
     <div class="nrx-lab__intro">
-        <span class="nrx-lab__eyebrow">Restore the old corrective-steps interaction</span>
-        <h3>Choose the MR SOPA step you are using right now</h3>
-        <p>This should feel like a rescue sequence, not a memorization test. Each step exists to create real chest movement.</p>
+        <span class="nrx-lab__eyebrow">Corrective-steps lab</span>
+        <h3>Choose the MR SOPA step you are using</h3>
+        <p>Each step exists to create real chest movement and a rising HR.</p>
     </div>
     <div class="nrx-chip-grid">
-        <button type="button" class="nrx-chip is-active" data-key="mask">
-            <span class="nrx-chip__title">M</span>
-            <span class="nrx-chip__meta">Mask adjustment</span>
-        </button>
-        <button type="button" class="nrx-chip" data-key="reposition">
-            <span class="nrx-chip__title">R</span>
-            <span class="nrx-chip__meta">Reposition airway</span>
-        </button>
-        <button type="button" class="nrx-chip" data-key="suction">
-            <span class="nrx-chip__title">S / O</span>
-            <span class="nrx-chip__meta">Suction and open mouth</span>
-        </button>
-        <button type="button" class="nrx-chip" data-key="pressure">
-            <span class="nrx-chip__title">P</span>
-            <span class="nrx-chip__meta">Pressure increase</span>
-        </button>
-        <button type="button" class="nrx-chip" data-key="airway">
-            <span class="nrx-chip__title">A</span>
-            <span class="nrx-chip__meta">Alternative airway</span>
-        </button>
+        <button type="button" class="nrx-chip is-active" data-key="mask"><span class="nrx-chip__title">M</span><span class="nrx-chip__meta">Mask</span></button>
+        <button type="button" class="nrx-chip" data-key="reposition"><span class="nrx-chip__title">R</span><span class="nrx-chip__meta">Reposition</span></button>
+        <button type="button" class="nrx-chip" data-key="suction"><span class="nrx-chip__title">S / O</span><span class="nrx-chip__meta">Suction / Open</span></button>
+        <button type="button" class="nrx-chip" data-key="pressure"><span class="nrx-chip__title">P</span><span class="nrx-chip__meta">Pressure</span></button>
+        <button type="button" class="nrx-chip" data-key="airway"><span class="nrx-chip__title">A</span><span class="nrx-chip__meta">Alt airway</span></button>
     </div>
     <div class="nrx-panel">
         <div class="nrx-panel__eyebrow" data-role="eyebrow"></div>
         <h3 data-role="title"></h3>
         <p data-role="body"></p>
         <div class="nrx-panel__grid">
-            <div class="nrx-panel__fact">
-                <span data-role="signal_label"></span>
-                <p data-role="signal"></p>
-            </div>
-            <div class="nrx-panel__fact">
-                <span data-role="move_label"></span>
-                <p data-role="move"></p>
-            </div>
+            <div class="nrx-panel__fact"><span data-role="signal_label"></span><p data-role="signal"></p></div>
+            <div class="nrx-panel__fact"><span data-role="move_label"></span><p data-role="move"></p></div>
         </div>
     </div>
 </div>
 HTML,
-        'pearl' => 'MR SOPA is only useful if it ends with effective chest movement.',
+        'pearl' => 'MR SOPA only counts if it ends in chest movement and a rising HR.',
     ],
     [
         'nav_title' => 'Compressions',
-        'title_html' => '<i class="fas fa-heart-circle-bolt text-red-100"></i> Chest Compressions Enter Only After Effective Ventilation Is Established',
-        'subtitle' => 'Most neonatal bradycardia is respiratory in origin until proven otherwise.',
-        'heading_html' => '<i class="fas fa-heart-pulse"></i> Compressions do not replace poor ventilation',
-        'content_html' => 'Chest compressions are indicated when the heart rate remains below the threshold despite effective ventilation. This is why the team must be confident the ventilation is actually effective before declaring the baby a compressions problem. Coordination, correct technique, and reassessment remain critical.',
-        'pearl' => 'If the ventilation is poor, compressions can become a false escalation.',
+        'title_html' => '<i class="fas fa-heart-circle-bolt text-red-100"></i> Compressions If HR Remains &lt; 60 After Effective Ventilation',
+        'subtitle' => 'Preferably after ventilation via an advanced airway',
+        'heading_html' => '<i class="fas fa-hand-back-fist"></i> 3:1 ratio · 2-thumb encircling hands · 100% oxygen',
+        'content_html' => 'Start chest compressions when the heart rate remains &lt; 60/min despite about 30 seconds of ventilation that moves the chest, preferably through an endotracheal tube or laryngeal mask (2025). Use the 2-thumb–encircling hands technique (preferred). Coordinate compressions and ventilations at a 3:1 ratio (~90 compressions and 30 ventilations per minute). Increase inspired oxygen to 100% during compressions. Reassess HR frequently (ECG preferred). Do not start compressions before ventilation is effective — respiratory bradycardia is the usual problem.',
+        'flashcards' => [[
+            'tone' => 'danger',
+            'front_eyebrow' => 'Threshold',
+            'front_title' => 'Compression HR threshold?',
+            'front_body' => 'After effective ventilation…',
+            'back_eyebrow' => 'Answer',
+            'back_title' => 'HR remains &lt; 60/min',
+            'back_body' => 'Then 3:1 compressions with 100% O₂, preferably with advanced airway ventilation.',
+        ]],
+        'pearl' => 'If ventilation is poor, compressions are a false escalation.',
     ],
     [
-        'nav_title' => 'Epinephrine and Volume',
-        'title_html' => '<i class="fas fa-syringe text-pink-100"></i> Medications and Volume Come After Ventilation and Compressions Are Already Working Well',
-        'subtitle' => 'Epinephrine is not the opening act in newborn resuscitation.',
-        'heading_html' => '<i class="fas fa-vials"></i> Medication timing is safest when the basic physiology is already being supported well',
-        'content_html' => 'Epinephrine and volume expansion should be considered only after the team has established effective ventilation and appropriate compressions, and when the infant still is not responding as expected. Umbilical venous access may be required. Volume expansion becomes especially relevant when blood loss or shock is suspected.',
+        'nav_title' => 'Access &amp; Epinephrine',
+        'title_html' => '<i class="fas fa-syringe text-pink-100"></i> UVC Preferred · IO Acceptable · Epinephrine Late',
+        'subtitle' => 'Give epi if HR stays &lt; 60 after compressions + effective ventilation',
+        'heading_html' => '<i class="fas fa-vial"></i> Intravascular route first; ET epi only while gaining access',
+        'content_html' => 'Establish intravascular access when medications or volume are needed. Umbilical venous catheter (UVC) is preferred; intraosseous (IO) access is acceptable if UVC is not feasible (2025). Give epinephrine if HR remains &lt; 60/min despite ~60 seconds of coordinated compressions with adequate ventilation. Prefer IV/IO (UVC) epinephrine; endotracheal dosing may be used temporarily while vascular access is obtained. Common educational dosing (confirm local NRP card/concentration): IV/IO epinephrine 0.01–0.03 mg/kg (often taught as 0.1–0.3 mL/kg of 0.1 mg/mL / 1:10,000 solution), repeated every 3–5 minutes as needed; ET doses are higher (commonly 0.05–0.1 mg/kg) and less reliable. Flush IV doses and keep ventilation/compressions high-quality.',
         'extra_html' => <<<'HTML'
+<div class="grid-2 mt-6">
+    <div class="card" style="border-left:4px solid var(--danger);">
+        <h3 style="font-weight:700;margin-bottom:0.5rem;">Epinephrine cues</h3>
+        <ul class="space-y-1">
+            <li>Indication: HR &lt; 60 after effective vent + compressions</li>
+            <li>Best route: UVC/IV (IO if needed)</li>
+            <li>ET: bridge only while gaining access</li>
+            <li>Repeat q3–5 min if HR still &lt; 60</li>
+        </ul>
+    </div>
+    <div class="card" style="border-left:4px solid var(--warning);">
+        <h3 style="font-weight:700;margin-bottom:0.5rem;">Volume expansion</h3>
+        <ul class="space-y-1">
+            <li>Use when blood loss known/suspected and no response to epi</li>
+            <li>Isotonic crystalloid or blood — typically ~10 mL/kg educational bolus</li>
+            <li>Think abruptio, previa, feto-maternal hemorrhage, cord rupture</li>
+        </ul>
+    </div>
+</div>
 <div class="nrx-lab mt-6" data-nrx-escalation-root>
     <div class="nrx-lab__intro">
-        <span class="nrx-lab__eyebrow">Restore the escalation-threshold drill</span>
-        <h3>Pick the heart-rate branch and see the next move</h3>
-        <p>The algorithm gets easier when the team links each heart-rate bucket to one specific action.</p>
+        <span class="nrx-lab__eyebrow">Heart-rate escalation lab</span>
+        <h3>Pick the HR branch and see the next move</h3>
     </div>
     <div class="nrx-chip-grid">
-        <button type="button" class="nrx-chip is-active" data-key="routine">
-            <span class="nrx-chip__title">HR ≥ 100</span>
-            <span class="nrx-chip__meta">Breathing and transition improving</span>
-        </button>
-        <button type="button" class="nrx-chip" data-key="ppv">
-            <span class="nrx-chip__title">HR &lt; 100</span>
-            <span class="nrx-chip__meta">Ventilation problem until proven otherwise</span>
-        </button>
-        <button type="button" class="nrx-chip" data-key="compressions">
-            <span class="nrx-chip__title">HR &lt; 60 after effective PPV</span>
-            <span class="nrx-chip__meta">Start coordinated compressions</span>
-        </button>
-        <button type="button" class="nrx-chip" data-key="epi">
-            <span class="nrx-chip__title">Persistent HR &lt; 60</span>
-            <span class="nrx-chip__meta">After ventilation + compressions</span>
-        </button>
+        <button type="button" class="nrx-chip is-active" data-key="routine"><span class="nrx-chip__title">HR ≥ 100</span><span class="nrx-chip__meta">Improving transition</span></button>
+        <button type="button" class="nrx-chip" data-key="ppv"><span class="nrx-chip__title">HR &lt; 100</span><span class="nrx-chip__meta">Ventilate / optimize</span></button>
+        <button type="button" class="nrx-chip" data-key="compressions"><span class="nrx-chip__title">HR &lt; 60 after PPV</span><span class="nrx-chip__meta">Compressions + 100% O₂</span></button>
+        <button type="button" class="nrx-chip" data-key="epi"><span class="nrx-chip__title">HR still &lt; 60</span><span class="nrx-chip__meta">Epi + access + volume?</span></button>
     </div>
     <div class="nrx-panel">
         <div class="nrx-panel__eyebrow" data-role="eyebrow"></div>
         <h3 data-role="title"></h3>
         <p data-role="body"></p>
         <div class="nrx-panel__grid">
-            <div class="nrx-panel__fact">
-                <span data-role="signal_label"></span>
-                <p data-role="signal"></p>
-            </div>
-            <div class="nrx-panel__fact">
-                <span data-role="move_label"></span>
-                <p data-role="move"></p>
-            </div>
+            <div class="nrx-panel__fact"><span data-role="signal_label"></span><p data-role="signal"></p></div>
+            <div class="nrx-panel__fact"><span data-role="move_label"></span><p data-role="move"></p></div>
         </div>
     </div>
 </div>
 HTML,
-        'pearl' => 'If the basics are weak, the medication sequence will look worse than it really is.',
+        'flashcards' => [[
+            'tone' => 'warning',
+            'front_eyebrow' => 'Access',
+            'front_title' => 'Preferred medication route in newborn code?',
+            'front_body' => 'ET first forever, or UVC/IV (IO if needed)?',
+            'back_eyebrow' => 'Answer',
+            'back_title' => 'UVC/IV preferred; IO acceptable; ET temporary',
+            'back_body' => '2025: intravascular epinephrine preferred; ET while obtaining access.',
+        ]],
+        'pearl' => 'Epinephrine is late rescue — not the opening act.',
+    ],
+    [
+        'nav_title' => 'Special Situations',
+        'title_html' => '<i class="fas fa-triangle-exclamation text-orange-100"></i> Preterm, Meconium, And Persistent Failure',
+        'subtitle' => 'Same priorities — different risks and adjuncts',
+        'heading_html' => '<i class="fas fa-baby-carriage"></i> Thermoregulation and airway obstruction matter disproportionately',
+        'content_html' => 'Preterm infants lose heat rapidly — use radiant warmer, plastic wrap/bag with cap, higher ambient temperature, and humidified gases when available; monitor to avoid hyperthermia too. Meconium-stained fluid no longer triggers routine intubation/suction of nonvigorous infants; ventilate first and suction only for obstruction. If HR remains undetectable after ~20 minutes of effective complete resuscitation, discuss redirection of care with the team and family (2025). Always consider reversible causes (pneumothorax, hypovolemia, airway malposition — DOPE-style thinking for intubated infants).',
+        'pearl' => 'If everything is “done” and nothing works, re-check the airway, bilateral breath sounds, and blood loss story.',
     ],
     [
         'nav_title' => 'Post-Resuscitation',
-        'title_html' => '<i class="fas fa-temperature-three-quarters text-teal-100"></i> Post-Resuscitation Care Matters Because Survival Is Not the End of the Case',
-        'subtitle' => 'Temperature, glucose, seizures, oxygenation, and transfer planning all matter after initial stabilization.',
-        'heading_html' => '<i class="fas fa-bed-pulse"></i> The next phase is stabilization and neuroprotection',
-        'content_html' => 'After return of adequate breathing and circulation, the infant still needs careful support: temperature control, glucose monitoring, oxygen and ventilation reassessment, seizure monitoring, blood pressure attention, and transfer or NICU coordination when appropriate. Therapeutic hypothermia considerations may arise in eligible infants with hypoxic-ischemic injury pathways.',
-        'pearl' => 'A baby who survives the first minutes can still deteriorate if the stabilization phase is handled casually.',
+        'title_html' => '<i class="fas fa-temperature-three-quarters text-teal-100"></i> Stabilization Is Still Resuscitation',
+        'subtitle' => 'Temperature, glucose, oxygenation, seizures, BP, transfer',
+        'heading_html' => '<i class="fas fa-bed-pulse"></i> Infants needing more than initial steps need monitoring',
+        'content_html' => 'After HR and breathing improve, continue thermoregulation (36.5–37.5 °C), check glucose, reassess oxygen/ventilation needs, watch for seizures, support blood pressure, and arrange NICU/transfer when advanced measures were used. Therapeutic hypothermia may be considered for eligible infants with hypoxic-ischemic encephalopathy pathways — activate local protocol early. Document interventions, times, and response.',
+        'flashcards' => [[
+            'tone' => 'success',
+            'front_eyebrow' => 'Temp',
+            'front_title' => 'Target newborn temperature range?',
+            'front_body' => 'After birth through stabilization…',
+            'back_eyebrow' => 'Answer',
+            'back_title' => '36.5–37.5 °C',
+            'back_body' => 'Both hypothermia and hyperthermia are associated with harm.',
+        ]],
+        'pearl' => 'A baby who survives the first minutes can still deteriorate if stabilization is casual.',
     ],
     [
-        'nav_title' => 'Ethics and Communication',
-        'title_html' => '<i class="fas fa-comments text-indigo-100"></i> Team Communication, Family Communication, and Ethical Decision-Making Still Belong in the Resuscitation Room',
-        'subtitle' => 'The technical algorithm is only part of the work.',
-        'heading_html' => '<i class="fas fa-scale-balanced"></i> The team should know when to continue, escalate, transfer, and communicate honestly',
-        'content_html' => 'Neonatal resuscitation care includes shared language, documentation, family communication, and thoughtful handling of prolonged unsuccessful resuscitation. Ethical decisions should follow current NRP and institutional frameworks rather than being improvised under stress.',
-        'pearl' => 'A technically strong resuscitation still needs clear leadership and communication.',
+        'nav_title' => 'Team &amp; Ethics',
+        'title_html' => '<i class="fas fa-comments text-indigo-100"></i> Communication, Training, And Stopping Rules',
+        'subtitle' => '2025: train as teams; include family in the chain of care',
+        'heading_html' => '<i class="fas fa-scale-balanced"></i> Technical skill without leadership is incomplete care',
+        'content_html' => 'Use closed-loop communication, role clarity, and debriefing. Institutions should provide booster training and simulation because advanced neonatal codes are rare. When all effective steps are completed and no heart rate is detected by about 20 minutes, discuss redirection of care with the team and family. Ethical decisions follow NRP/institutional frameworks — not improvisation under stress.',
+        'pearl' => 'A technically strong resuscitation still needs clear leadership and honest family communication.',
     ],
 ];
 
@@ -272,66 +333,88 @@ $quizData = [
         'q' => 'What is the most important life-saving intervention in most neonatal resuscitations?',
         'opts' => [
             'A' => 'Immediate epinephrine',
-            'B' => 'Effective ventilation',
+            'B' => 'Effective ventilation of the lungs',
             'C' => 'Immediate chest compressions for every infant',
-            'D' => 'Routine suctioning',
+            'D' => 'Routine deep suctioning',
         ],
         'ans' => 'B',
-        'exp' => 'Ventilation is the core intervention in most neonatal resuscitation events.',
+        'exp' => '2025 top messages: effective ventilation with rising HR is the priority for newborns who need resuscitation.',
     ],
     [
-        'q' => 'What should the team think first when heart rate remains low after PPV begins?',
+        'q' => 'For most vigorous newborns who do not need immediate resuscitation, deferred cord clamping should be at least:',
         'opts' => [
-            'A' => 'Ventilation may still be ineffective',
-            'B' => 'Skip directly to discharge',
-            'C' => 'Heart rate is not relevant',
-            'D' => 'Stop monitoring',
+            'A' => '10 seconds',
+            'B' => '30 seconds',
+            'C' => '60 seconds',
+            'D' => '10 minutes',
         ],
-        'ans' => 'A',
-        'exp' => 'Persistent bradycardia often means ventilation still needs correction.',
+        'ans' => 'C',
+        'exp' => '2025 guidance supports deferred cord clamping for at least 60 seconds when immediate resuscitation is not required.',
     ],
     [
-        'q' => 'What is the purpose of MR SOPA?',
+        'q' => 'When should chest compressions begin in neonatal resuscitation?',
         'opts' => [
-            'A' => 'A medication checklist',
-            'B' => 'A ventilation corrective sequence when chest movement is poor',
-            'C' => 'A discharge score',
-            'D' => 'A family communication script',
-        ],
-        'ans' => 'B',
-        'exp' => 'MR SOPA is the structured corrective sequence for ineffective ventilation.',
-    ],
-    [
-        'q' => 'When do chest compressions belong in neonatal resuscitation?',
-        'opts' => [
-            'A' => 'Before trying ventilation',
-            'B' => 'Only after effective ventilation has been established and the heart rate remains critically low',
-            'C' => 'For every apneic baby automatically',
-            'D' => 'Only after discharge',
+            'A' => 'Before any ventilation attempt',
+            'B' => 'If HR remains < 60/min after effective ventilation (preferably with advanced airway)',
+            'C' => 'For every baby with meconium-stained fluid',
+            'D' => 'Only after epinephrine fails',
         ],
         'ans' => 'B',
-        'exp' => 'Compressions come after effective ventilation has been established and the heart rate remains low.',
+        'exp' => 'Compressions if HR < 60 after appropriate ventilation corrective steps, preferably including ETT or LMA.',
     ],
     [
-        'q' => 'Which statement about post-resuscitation care is best?',
+        'q' => 'Preferred epinephrine route when HR stays < 60 after compressions and ventilation?',
         'opts' => [
-            'A' => 'The case ends once the baby cries',
-            'B' => 'Post-resuscitation care includes temperature, glucose, oxygenation, neurologic monitoring, and transfer planning',
-            'C' => 'Monitoring is unnecessary after initial stabilization',
-            'D' => 'Family communication is optional',
+            'A' => 'Endotracheal forever as first choice',
+            'B' => 'Intravascular (UVC/IV); IO if UVC not feasible; ET only while gaining access',
+            'C' => 'Intramuscular thigh only',
+            'D' => 'Subcutaneous',
         ],
         'ans' => 'B',
-        'exp' => 'Post-resuscitation stabilization remains a critical part of neonatal care.',
+        'exp' => '2025: intravascular epinephrine preferred; ET may be considered while vascular access is obtained; IO acceptable if UVC not feasible.',
+    ],
+    [
+        'q' => 'Correct coordinated compression-to-ventilation ratio in neonatal resuscitation?',
+        'opts' => [
+            'A' => '15:2',
+            'B' => '30:2',
+            'C' => '3:1 (about 90 compressions and 30 ventilations per minute)',
+            'D' => '5:1 continuous asynchronous',
+        ],
+        'ans' => 'C',
+        'exp' => 'Use 3 compressions to 1 ventilation with the 2-thumb encircling technique and 100% oxygen during compressions.',
+    ],
+    [
+        'q' => 'Starting oxygen concentration for PPV in a term newborn (before compressions)?',
+        'opts' => [
+            'A' => 'Always 100%',
+            'B' => '21% (room air), titrated to SpO₂ targets',
+            'C' => '50% fixed for 10 minutes',
+            'D' => 'No oxygen blender needed ever',
+        ],
+        'ans' => 'B',
+        'exp' => 'Term/late preterm: start 21% and titrate with pulse oximetry to minute-specific SpO₂ targets; use 100% O₂ once compressions start.',
+    ],
+    [
+        'q' => 'Which statement about suctioning is most consistent with current guidance?',
+        'opts' => [
+            'A' => 'All meconium-stained babies need immediate intubation and tracheal suction',
+            'B' => 'Routine oral/nasal/ETT suctioning is not recommended; suction when the airway is obstructed or ventilation fails',
+            'C' => 'Never suction even if the trachea is plugged and the chest will not rise',
+            'D' => 'Suction replaces the need for PPV',
+        ],
+        'ans' => 'B',
+        'exp' => '2025: avoid routine suctioning (clear or meconium). Suction for obstruction; do not delay ventilation.',
     ],
 ];
 
 $courseConfig = [
     'title' => 'Neonatal Resuscitation',
-    'subtitle' => 'Preparation, Golden Minute, Effective Ventilation, MR SOPA, Compressions, Medications, and Post-Resuscitation Care',
+    'subtitle' => 'AHA/AAP 2025-aligned: preparation, ventilation first, MR SOPA, compressions, epi/access, and post-care',
     'author' => 'AAliMD',
     'year' => '2026',
     'theme' => 'theme-neonatal-resuscitation.css',
-    'estimated_minutes' => 22,
+    'estimated_minutes' => 28,
     'inline_style' => <<<'CSS'
 .nrx-lab {
     display: grid;
@@ -478,38 +561,38 @@ CSS,
         term: {
             eyebrow: 'Initial assessment',
             title: 'Term?',
-            body: 'A term infant usually has more transition reserve, but prematurity should immediately widen concern about temperature loss, respiratory failure, and the need for extra support.',
+            body: 'Term infants usually have more transition reserve, but any baby can need help. Prematurity raises risk for heat loss, respiratory failure, and advanced support.',
             signalLabel: 'What the answer means',
-            signal: 'Preterm does not guarantee resuscitation, but it lowers the margin for delay and error.',
+            signal: 'Preterm status should widen your preparation, not freeze decision-making.',
             moveLabel: 'Best next move',
-            move: 'If preterm or high risk, keep the warmer, ventilation gear, and escalation help mentally “closer” from the first second.'
+            move: 'If preterm or high risk, keep warmer adjuncts, blender, and advanced help immediately available.'
         },
         tone: {
             eyebrow: 'Initial assessment',
             title: 'Tone?',
-            body: 'Good flexed tone points toward better transition. A limp baby should push you toward active support instead of watchful optimism.',
+            body: 'Good flexed tone supports routine transition. A limp baby should move you toward active support without delay.',
             signalLabel: 'What the answer means',
-            signal: 'Poor tone is a vigor red flag and often pairs with ineffective breathing or poor perfusion.',
+            signal: 'Poor tone is a vigor red flag often paired with ineffective breathing.',
             moveLabel: 'Best next move',
-            move: 'Bring the infant to the warmer, start the initial steps, and reassess breathing and heart rate without delay.'
+            move: 'To the warmer: initial steps and rapid reassessment of breathing and heart rate.'
         },
         breathing: {
             eyebrow: 'Initial assessment',
             title: 'Breathing or crying?',
-            body: 'A vigorous cry is reassuring. Gasping or apnea is not partial success; it is a ventilation problem until corrected.',
+            body: 'A vigorous cry is reassuring. Gasping or apnea is a ventilation problem until corrected.',
             signalLabel: 'What the answer means',
-            signal: 'Breathing quality is one of the fastest clues to whether this baby will need PPV.',
+            signal: 'Breathing quality is one of the fastest clues that PPV may be required.',
             moveLabel: 'Best next move',
-            move: 'If the baby is apneic or gasping, move toward effective ventilation fast rather than waiting for spontaneous recovery.'
+            move: 'If apneic or gasping after initial steps, start effective PPV promptly.'
         },
         branch: {
             eyebrow: 'Decision branch',
-            title: 'Routine care or radiant warmer?',
-            body: 'If the baby is term, has good tone, and is breathing or crying, routine care is reasonable. A “no” to any of those questions moves the infant into active assessment and support.',
+            title: 'Skin-to-skin vs radiant warmer?',
+            body: 'Term + good tone + breathing/crying often means routine care skin-to-skin. Any “no” moves the infant into active assessment and support.',
             signalLabel: 'What the answer means',
-            signal: 'This branch turns the first three observations into action instead of letting the team hover indecisively.',
+            signal: 'This branch turns the first observations into coordinated action.',
             moveLabel: 'Best next move',
-            move: 'Say the branch aloud so the whole room moves together: routine care versus active resuscitation steps.'
+            move: 'Say the branch aloud so the room moves together.'
         }
     };
 
@@ -517,86 +600,86 @@ CSS,
         mask: {
             eyebrow: 'MR SOPA',
             title: 'Mask adjustment',
-            body: 'The fastest fix is often seal-related. Re-seat the mask and make the interface honest before assuming the baby needs a bigger intervention.',
+            body: 'The fastest fix is often seal-related. Re-seat the mask before escalating blindly.',
             signalLabel: 'Use this when',
-            signal: 'You have poor chest rise and suspect leak around the mask or poor hand position.',
+            signal: 'Poor chest rise with suspected leak or poor hand position.',
             moveLabel: 'Goal',
-            move: 'Get visible chest movement before advancing down the sequence.'
+            move: 'Visible chest movement before advancing the sequence.'
         },
         reposition: {
             eyebrow: 'MR SOPA',
             title: 'Reposition airway',
-            body: 'The sniffing position is not cosmetic. A small head tilt change can rescue ineffective ventilation fast.',
+            body: 'Sniffing position is not cosmetic — a small head-position change can restore ventilation.',
             signalLabel: 'Use this when',
-            signal: 'Seal seems acceptable but the airway still looks closed or the chest is not rising.',
+            signal: 'Seal seems OK but the airway still looks closed.',
             moveLabel: 'Goal',
-            move: 'Restore alignment and reassess chest motion and heart-rate response immediately.'
+            move: 'Restore alignment; reassess chest motion and HR response.'
         },
         suction: {
             eyebrow: 'MR SOPA',
             title: 'Suction and open mouth',
-            body: 'Secretions, a closed mouth, or upper-airway obstruction can make decent pressure look ineffective.',
+            body: 'Secretions or a closed mouth can make decent pressure look ineffective. Suction only when obstruction is likely.',
             signalLabel: 'Use this when',
-            signal: 'You suspect secretions or a blocked oral passage are preventing airflow.',
+            signal: 'Suspected secretions/blockage preventing airflow.',
             moveLabel: 'Goal',
-            move: 'Clear only what matters and create a patent path for the next assisted breath.'
+            move: 'Create a patent path for the next assisted breath without delaying ventilation.'
         },
         pressure: {
             eyebrow: 'MR SOPA',
             title: 'Pressure increase',
-            body: 'If the interface and airway are optimized but the chest still barely moves, increase pressure thoughtfully rather than endlessly repeating weak breaths.',
+            body: 'If seal and airway are optimized but the chest barely moves, increase pressure thoughtfully.',
             signalLabel: 'Use this when',
-            signal: 'You have a good seal and position but inadequate chest rise.',
+            signal: 'Good seal/position but inadequate chest rise.',
             moveLabel: 'Goal',
             move: 'Deliver effective ventilation, not just a prettier rhythm.'
         },
         airway: {
             eyebrow: 'MR SOPA',
-            title: 'Alternative airway',
-            body: 'If mask ventilation is still not working, the team has to stop pretending the mask is enough and move to a more definitive airway.',
+            title: 'Alternative airway (LMA or ETT)',
+            body: 'If mask ventilation still fails, stop pretending the mask is enough. 2025 emphasizes alternative airway when HR does not rise.',
             signalLabel: 'Use this when',
-            signal: 'The chest is still not moving after the earlier corrective steps.',
+            signal: 'Chest still not moving / HR not rising after earlier steps.',
             moveLabel: 'Goal',
-            move: 'Place an advanced airway promptly so the resuscitation can progress on a real ventilatory foundation.'
+            move: 'Place LMA or ETT promptly so resuscitation proceeds on a real ventilatory foundation.'
         }
     };
 
     const escalationData = {
         routine: {
             eyebrow: 'Heart-rate branch',
-            title: 'HR at or above 100',
-            body: 'If the baby is breathing effectively and the heart rate is up, the pathway shifts toward observation, support, and ongoing reassessment.',
+            title: 'HR ≥ 100 with improving breathing',
+            body: 'Transition is improving. Continue thermal care, monitoring, and decide on routine vs post-resuscitation observation.',
             signalLabel: 'What this means',
-            signal: 'The transition is improving and the immediate rescue phase may be ending.',
+            signal: 'Immediate rescue phase may be ending — do not abandon temperature and glucose vigilance.',
             moveLabel: 'Best next move',
-            move: 'Continue thermal control, monitor, and decide whether the infant needs routine care or post-resuscitation support.'
+            move: 'Support transition; monitor; plan disposition with parent contact when stable.'
         },
         ppv: {
             eyebrow: 'Heart-rate branch',
-            title: 'HR below 100',
-            body: 'This is a ventilation problem until proven otherwise. PPV belongs early and the team should judge success by chest movement and heart-rate response.',
+            title: 'HR < 100',
+            body: 'This is a ventilation problem until proven otherwise. Start/optimize PPV; use MR SOPA and advanced airway as needed.',
             signalLabel: 'What this means',
-            signal: 'Do not jump to compressions just because the heart rate is low.',
+            signal: 'Do not jump to compressions solely because HR is low.',
             moveLabel: 'Best next move',
-            move: 'Start or optimize PPV and reassess quickly.'
+            move: 'Effective PPV now; ECG/pulse oximetry as resuscitation escalates; reassess every 15–30 seconds.'
         },
         compressions: {
             eyebrow: 'Heart-rate branch',
-            title: 'HR below 60 after effective PPV',
-            body: 'Now the algorithm truly widens. Chest compressions belong only after the team is confident the ventilation is effective.',
+            title: 'HR remains < 60 after effective ventilation',
+            body: 'Start coordinated 3:1 chest compressions with 100% oxygen, preferably after advanced airway ventilation is established.',
             signalLabel: 'What this means',
-            signal: 'Poor PPV still masquerades as a compressions indication, so be sure the basics are real.',
+            signal: 'Confirm ventilation is truly effective before labeling this a compressions problem.',
             moveLabel: 'Best next move',
-            move: 'Start coordinated 3:1 compressions with 100% oxygen while maintaining effective ventilation.'
+            move: '2-thumb technique, 3:1 ratio (~90 compressions / 30 ventilations per min), 100% O₂, continuous quality reassessment.'
         },
         epi: {
             eyebrow: 'Heart-rate branch',
-            title: 'Persistent HR below 60 after compressions and ventilation',
-            body: 'Epinephrine is a late escalation step in neonatal resuscitation, not the first rescue move.',
+            title: 'HR still < 60 after compressions + ventilation',
+            body: 'Give epinephrine preferentially via UVC/IV (IO if needed). ET epi only while access is obtained. Consider volume if blood loss is suspected.',
             signalLabel: 'What this means',
-            signal: 'The team has already established effective ventilation and coordinated compressions, yet the heart rate remains critically low.',
+            signal: 'Basics are in place but HR remains critically low — meds and reversible causes now matter.',
             moveLabel: 'Best next move',
-            move: 'Give epinephrine by the preferred route, think about access and possible blood loss, and keep the fundamentals strong.'
+            move: 'IV/IO epi 0.01–0.03 mg/kg (confirm local card), q3–5 min; UVC preferred; think hypovolemia/pneumothorax if no response.'
         }
     };
 
@@ -612,7 +695,6 @@ CSS,
                 moveLabel: root.querySelector('[data-role="move_label"]'),
                 move: root.querySelector('[data-role="move"]')
             };
-
             function render(key) {
                 const item = data[key];
                 if (!item) return;
@@ -625,12 +707,8 @@ CSS,
                 nodes.moveLabel.textContent = item.moveLabel;
                 nodes.move.textContent = item.move;
             }
-
             chips.forEach((chip) => chip.addEventListener('click', () => render(chip.dataset.key)));
-
-            if (chips[0]) {
-                render(chips[0].dataset.key);
-            }
+            if (chips[0]) render(chips[0].dataset.key);
         });
     }
 
@@ -641,80 +719,83 @@ CSS,
 JS,
     'hero' => [
         'icon' => 'fas fa-baby',
-        'eyebrow' => 'Resuscitation Skills Course',
-        'title' => 'Neonatal resuscitation becomes safer when the team treats preparation and effective ventilation as the center of the algorithm.',
-        'description' => 'This shell course teaches the newborn resuscitation approach: pre-delivery preparation, initial assessment, golden minute, effective PPV, MR SOPA, compressions, medications, post-resuscitation stabilization, and ethical communication.',
+        'eyebrow' => 'AHA / AAP 2025-aligned educational module',
+        'title' => 'Neonatal resuscitation: ventilation first, then structured escalation',
+        'description' => 'Updated to reflect 2025 AHA/AAP neonatal life-support priorities: deferred cord clamping, selective suctioning, SpO₂-guided oxygen, MR SOPA with LMA/ETT, compressions at HR < 60 after effective ventilation, UVC/IO access, and intravascular epinephrine.',
         'highlights' => [
-            ['icon' => 'fas fa-book-open', 'title' => count($nrpSlides) . ' Learning Slides', 'text' => 'From pre-brief to post-resuscitation care'],
-            ['icon' => 'fas fa-lungs', 'title' => 'Ventilation First', 'text' => 'Most neonatal resuscitation problems are solved through effective ventilation'],
-            ['icon' => 'fas fa-clipboard-check', 'title' => count($quizData) . ' Quiz Questions', 'text' => 'Rapid retention for NRP-critical decisions'],
+            ['icon' => 'fas fa-book-open', 'title' => count($nrpSlides) . ' Learning Slides', 'text' => 'Chain of care from prep through post-resuscitation'],
+            ['icon' => 'fas fa-lungs', 'title' => 'Ventilation First', 'text' => 'HR rise is the report card for effective breaths'],
+            ['icon' => 'fas fa-clipboard-check', 'title' => count($quizData) . ' Quiz Questions', 'text' => 'Cord, O₂, 3:1, epi route, suction rules'],
         ],
-        'callout_title' => 'Clinical Theme',
-        'callout_html' => 'Use this course as a neonatal resuscitation map anchored to preparation, effective breaths, honest reassessment, and team clarity.',
+        'callout_title' => 'Practice note',
+        'callout_html' => 'Educational overview aligned with 2025 AHA/AAP neonatal guidelines. Confirm drug concentrations, device settings, and local NRP protocols before clinical use.',
     ],
     'objectives' => [
         [
             'title' => 'Knowledge Goals',
             'icon' => 'fas fa-brain',
             'items' => [
-                'Recognize the opening NRP questions and why effective ventilation dominates the early pathway',
-                'Understand when MR SOPA, compressions, medications, and post-resuscitation support belong',
-                'Identify the role of preparation, communication, and stabilization after initial recovery',
+                'Apply 2025 priorities: deferred cord clamping when appropriate, ventilation first, SpO₂-guided oxygen',
+                'State HR thresholds for PPV focus (<100) and compressions (<60 after effective ventilation)',
+                'Know 3:1 compressions, 100% O₂ during compressions, UVC/IO preference, and epi timing/route',
             ],
         ],
         [
             'title' => 'Clinical Skills',
             'icon' => 'fas fa-stethoscope',
             'items' => [
-                'Run a clearer team-based newborn resuscitation sequence from preparation through reassessment',
-                'Use heart-rate response to judge ventilation quality more accurately',
-                'Make safer escalation and post-resuscitation support decisions for compromised infants',
+                'Run MR SOPA to achieve chest movement and rising HR',
+                'Avoid routine suctioning that delays ventilation',
+                'Plan post-resuscitation monitoring, temperature targets, and escalation communication',
             ],
         ],
     ],
     'slides' => $nrpSlides,
     'summary' => [
         'core_points' => [
-            'Preparation is the first step in neonatal resuscitation',
-            'Effective ventilation is the key life-saving intervention in most newborn resuscitations',
-            'Persistent bradycardia often points back to inadequate ventilation first',
-            'Post-resuscitation stabilization is part of the resuscitation, not an afterthought',
+            'Prepare with checklist, roles, and risk stratification before every birth',
+            'Deferred cord clamping ≥60 s for most newborns not needing immediate rescue',
+            'Effective ventilation is the priority; rising HR confirms success',
+            'Compressions if HR < 60 after effective ventilation (preferably advanced airway): 3:1, 100% O₂',
+            'Epinephrine via UVC/IV (IO if needed) if HR stays < 60 after compressions; ET only as bridge',
+            'Post-care: temperature 36.5–37.5 °C, glucose, oxygenation, seizures, transfer',
         ],
         'pearl_points' => [
-            'MR SOPA only matters if it leads to better chest movement and heart-rate response',
-            'Compressions should not outrun ventilation quality',
-            'Medication decisions come after the fundamentals are working well',
-            'Family and team communication are part of expert neonatal care',
+            'No routine suctioning for clear or meconium fluid',
+            'Start term PPV in 21% O₂; titrate to minute SpO₂ targets',
+            'MR SOPA ends with LMA/ETT when the mask fails',
+            'If no HR after ~20 minutes of complete effective resuscitation, discuss redirection of care',
         ],
-        'callout_html' => 'Use the quiz to lock in the golden-minute mindset, PPV priorities, MR SOPA purpose, compression timing, and post-resuscitation care.',
+        'callout_html' => 'Use the interactive labs to lock HR branches, MR SOPA, and the 2025 escalation order before the quiz.',
     ],
     'quiz' => $quizData,
     'references' => [
         [
-            'title' => 'NRP and AHA Guidance',
+            'title' => 'Primary 2025 Guidelines',
             'icon' => 'fas fa-book-medical',
             'tone' => 'primary',
             'items' => [
-                ['text' => 'AHA / ILCOR Neonatal Resuscitation Highlights (2025 update pathway)', 'url' => 'https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/neonatal-resuscitation'],
-                ['text' => 'Neonatal Resuscitation: 2020 AHA Guidelines for CPR and ECC', 'url' => 'https://www.ahajournals.org/doi/10.1161/CIR.0000000000000902'],
-                ['text' => 'Neonatal Resuscitation: Updated Guidelines from the AHA (AAFP summary)', 'url' => 'https://www.aafp.org/pubs/afp/issues/2021/1000/p425.html'],
+                ['text' => '2025 AHA and AAP Guidelines: Part 5 Neonatal Resuscitation (CPR & ECC hub)', 'url' => 'https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/neonatal-resuscitation'],
+                ['text' => '2025 Neonatal Resuscitation Algorithm (AHA PDF)', 'url' => 'https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/1-2-Algorithm-Neonatal-Resuscitation-250129.pdf'],
+                ['text' => 'Neonatal Resuscitation: 2020 AHA Guidelines for CPR and ECC (prior full set context)', 'url' => 'https://www.ahajournals.org/doi/10.1161/CIR.0000000000000902'],
             ],
         ],
         [
-            'title' => 'Operational Support',
-            'icon' => 'fas fa-temperature-three-quarters',
+            'title' => 'Practice Support',
+            'icon' => 'fas fa-stethoscope',
             'tone' => 'warning',
             'items' => [
-                'Use these references alongside local NRP training standards, delivery-room checklists, and NICU transfer pathways.',
+                ['text' => 'AAFP summary of AHA neonatal resuscitation guidance', 'url' => 'https://www.aafp.org/pubs/afp/issues/2021/1000/p425.html'],
+                ['text' => 'Use with local NRP provider materials, drug cards, and NICU transfer pathways', 'url' => 'https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/neonatal-resuscitation'],
             ],
         ],
     ],
     'completion_cards' => [
-        ['icon' => 'fas fa-baby', 'title' => 'Preparation Mindset', 'text' => 'You now have a stronger pre-brief and equipment-readiness approach to neonatal resuscitation.'],
-        ['icon' => 'fas fa-lungs', 'title' => 'Ventilation First', 'text' => 'You strengthened the central role of effective PPV and heart-rate response in newborn rescue.'],
-        ['icon' => 'fas fa-bed-pulse', 'title' => 'Beyond the First Minute', 'text' => 'You can now think more clearly about escalation, stabilization, and post-resuscitation support.'],
+        ['icon' => 'fas fa-baby', 'title' => '2025-Ready Mindset', 'text' => 'You can brief, prepare, and start with ventilation-first priorities aligned to current guidance.'],
+        ['icon' => 'fas fa-lungs', 'title' => 'Numbers That Matter', 'text' => 'You know HR < 100 / < 60 branches, SpO₂ targets, 3:1 compressions, and epi route preference.'],
+        ['icon' => 'fas fa-bed-pulse', 'title' => 'After The Code', 'text' => 'You can plan temperature, glucose, monitoring, and family communication after ROSC-equivalent recovery.'],
     ],
-    'completion_message' => 'You have successfully completed the Neonatal Resuscitation course.',
+    'completion_message' => 'You have completed the 2025-aligned Neonatal Resuscitation educational module. Confirm all doses and device settings against your local NRP card before clinical use.',
 ];
 
 require_once __DIR__ . '/../../includes/course_shell_renderer.php';

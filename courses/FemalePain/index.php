@@ -220,6 +220,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'History and Exam',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Pelvic pain history is most useful when it is built to expose ectopic, torsion, or PID rather than to prove a vague diagnosis.',
+            ],
+        ],
         'pearl' => 'Pelvic pain history is most useful when it is built to expose ectopic, torsion, or PID rather than to prove a vague diagnosis.',
     ],
     [
@@ -259,6 +270,17 @@ HTML,
             'explanation' => 'Positive pregnancy testing with pelvic pain and bleeding is already ectopic territory, and syncope raises rupture concern.',
             'success_message' => 'Correct. That patient needs rupture-aware ectopic escalation.',
             'failure_message' => 'Look for the pregnancy-associated pain-and-bleeding pattern, especially when syncope or instability is present.',
+        ],
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Ectopic Pathway',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'A positive pregnancy test turns pelvic pain into an ectopic problem until proven otherwise.',
+            ],
         ],
         'pearl' => 'A positive pregnancy test turns pelvic pain into an ectopic problem until proven otherwise.',
     ],
@@ -344,6 +366,17 @@ HTML,
             'explanation' => 'CDC guidance supports presumptive PID treatment when at-risk patients have pelvic pain, no alternate clear cause, and one of the minimum pelvic tenderness criteria.',
             'success_message' => 'Correct. PID is safer to treat early than to miss.',
             'failure_message' => 'Look for the patient whose pelvic tenderness meets the CDC low-threshold treatment logic.',
+        ],
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'PID and TOA',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'PID is one of the few ED diagnoses where being too strict up front can cause long-term harm.',
+            ],
         ],
         'pearl' => 'PID is one of the few ED diagnoses where being too strict up front can cause long-term harm.',
     ],
@@ -453,6 +486,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Disposition',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The safest pelvic-pain disposition is the one that explicitly proves why ectopic, torsion, and serious infection are not being missed.',
+            ],
+        ],
         'pearl' => 'The safest pelvic-pain disposition is the one that explicitly proves why ectopic, torsion, and serious infection are not being missed.',
     ],
 ];

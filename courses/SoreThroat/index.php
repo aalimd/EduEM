@@ -432,6 +432,17 @@ HTML,
             'success_message' => 'Correct. That is the abscess pattern that needs escalation.',
             'failure_message' => 'Look for unilateral pain plus trismus, muffled voice, and uvular deviation.',
         ],
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'PTA and Deep Neck',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'If the sore throat becomes asymmetric, trismus-heavy, and voice-changing, stop thinking routine pharyngitis.',
+            ],
+        ],
         'pearl' => 'If the sore throat becomes asymmetric, trismus-heavy, and voice-changing, stop thinking routine pharyngitis.',
     ],
     [
@@ -456,6 +467,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Epiglottitis',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Epiglottitis is one of the few sore throat diagnoses where the airway strategy matters more than the exact microbiology in the first minutes.',
+            ],
+        ],
         'pearl' => 'Epiglottitis is one of the few sore throat diagnoses where the airway strategy matters more than the exact microbiology in the first minutes.',
     ],
     [
@@ -486,6 +508,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Disposition',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Sore throat is safest to discharge only after we answer the airway question, not just the antibiotic question.',
+            ],
+        ],
         'pearl' => 'Sore throat is safest to discharge only after we answer the airway question, not just the antibiotic question.',
     ],
 ];

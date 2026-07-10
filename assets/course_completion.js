@@ -125,7 +125,7 @@
                 } else {
                     // Handle error
                     console.error('Error marking course as completed:', data.message);
-                    alert('Error: ' + (data.message || 'Failed to mark course as completed. Please try again.'));
+                    window.showCompletionError(data.message || 'Failed to mark course as completed. Please try again.');
 
                     // Re-enable buttons
                     completionButtons.forEach((button, index) => {
@@ -136,9 +136,7 @@
             })
             .catch(error => {
                 console.error('Network error:', error);
-                // Show user-friendly error message
-                const errorMessage = error.message || 'An unexpected error occurred. Please try again.';
-                alert('Error completing course: ' + errorMessage + '\n\nPlease check your connection and try again.');
+                window.showCompletionError(error.message || 'An unexpected error occurred. Please try again.');
 
                 // Re-enable buttons
                 completionButtons.forEach((button, index) => {
@@ -159,21 +157,31 @@
             button.style.display = 'none';
         });
 
-        // Show success alert
-        alert('🎉 Course completed successfully!\n\nYour progress has been saved. You can view it in your dashboard.');
-
-        // Optionally redirect after a delay
+        // Show success toast
+        const toast = document.createElement('div');
+        toast.className = 'completion-toast completion-toast--success';
+        toast.innerHTML = '<div class="completion-toast__icon">🎉</div><div class="completion-toast__content"><strong>Course Completed!</strong><p>Your progress has been saved. Certificate available in your dashboard.</p></div>';
+        document.body.appendChild(toast);
+        requestAnimationFrame(() => toast.classList.add('completion-toast--visible'));
         setTimeout(() => {
-            // Try to redirect to courses page
-            const coursesPath = window.location.pathname.includes('/courses/')
-                ? '../../student/courses.php'
-                : '../student/courses.php';
+            toast.classList.remove('completion-toast--visible');
+            setTimeout(() => toast.remove(), 300);
+        }, 4000);
+    };
 
-            // Only redirect if user hasn't navigated away
-            if (document.visibilityState === 'visible') {
-                window.location.href = coursesPath;
-            }
-        }, 2000);
+    /**
+     * Show completion error toast
+     */
+    window.showCompletionError = function (message) {
+        const toast = document.createElement('div');
+        toast.className = 'completion-toast completion-toast--error';
+        toast.innerHTML = '<div class="completion-toast__icon">⚠️</div><div class="completion-toast__content"><strong style="color: var(--danger);">Error</strong><p>' + message + '</p></div>';
+        document.body.appendChild(toast);
+        requestAnimationFrame(() => toast.classList.add('completion-toast--visible'));
+        setTimeout(() => {
+            toast.classList.remove('completion-toast--visible');
+            setTimeout(() => toast.remove(), 300);
+        }, 5000);
     };
 
     /**

@@ -20,6 +20,17 @@ $chestPainSlides = [
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Why Chest Pain Matters',
+                'front_body' => 'What is the highest-yield takeaway?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Approach chest pain as a triage problem first and a diagnostic elegance problem second.',
+            ],
+        ],
         'pearl' => 'Approach chest pain as a triage problem first and a diagnostic elegance problem second.',
     ],
     [
@@ -158,6 +169,17 @@ HTML,
             'success_message' => 'Correct. The ECG is the first decisive chest pain test.',
             'failure_message' => 'The chest pain workup should not drift before the first ECG is recorded and reviewed.',
         ],
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'First 10 Minutes',
+                'front_body' => 'What is the highest-yield takeaway?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'A delayed ECG is one of the easiest chest pain errors to prevent.',
+            ],
+        ],
         'pearl' => 'A delayed ECG is one of the easiest chest pain errors to prevent.',
     ],
     [
@@ -188,6 +210,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Stabilization',
+                'front_body' => 'What is the highest-yield takeaway?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'A normal-looking monitor can coexist with an unsafe bedside picture. Reassess the patient, not just the screen.',
+            ],
+        ],
         'pearl' => 'A normal-looking monitor can coexist with an unsafe bedside picture. Reassess the patient, not just the screen.',
     ],
     [
@@ -218,6 +251,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'History and Exam',
+                'front_body' => 'What is the highest-yield takeaway?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Chest pain history is not about collecting every adjective. It is about finding the clues that change what is dangerous.',
+            ],
+        ],
         'pearl' => 'Chest pain history is not about collecting every adjective. It is about finding the clues that change what is dangerous.',
     ],
     [
@@ -296,6 +340,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'danger',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Biomarkers and Imaging',
+                'front_body' => 'What is the highest-yield takeaway?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Good chest pain testing is targeted. Every test should answer a specific dangerous question.',
+            ],
+        ],
         'pearl' => 'Good chest pain testing is targeted. Every test should answer a specific dangerous question.',
     ],
     [
@@ -880,23 +935,37 @@ JS,
     'quiz' => $quizData,
     'references' => [
         [
-            'title' => 'Clinical Guidelines',
+            'title' => 'Primary Guidelines',
             'icon' => 'fas fa-file-medical',
             'tone' => 'primary',
             'items' => [
-                'AHA/ACC chest pain and acute coronary syndrome guidance',
-                'High-sensitivity troponin rapid testing pathways',
-                'Structured PE pretest probability and CTA escalation principles',
+                [
+                    'text' => '2021 AHA/ACC/ASE/CHEST/SAEM/SCCT/SCMR Guideline for Evaluation and Diagnosis of Chest Pain',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/34709879/',
+                ],
+                [
+                    'text' => '2025 ACC/AHA/ACEP/NAEMSP/SCAI Guideline for the Management of Patients With Acute Coronary Syndromes',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/40014670/',
+                ],
+                [
+                    'text' => 'ESC 0/1-hour high-sensitivity troponin algorithms for NSTE-ACS pathways',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/37622654/',
+                ]
             ],
         ],
         [
-            'title' => 'Practice Resources',
+            'title' => 'Risk Tools & Alternate Killers',
             'icon' => 'fas fa-stethoscope',
-            'tone' => 'success',
+            'tone' => 'warning',
             'items' => [
-                'HEART and EDACS bedside risk tools',
-                'POCUS for chest pain physiology and pericardial assessment',
-                'Reperfusion timing and alternate-killer redirection strategies',
+                [
+                    'text' => 'HEART score for ED chest pain risk stratification',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/23465250/',
+                ],
+                [
+                    'text' => 'Keep PE, aortic dissection, tamponade, pneumothorax, and esophageal catastrophe on the differential',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/34709879/',
+                ]
             ],
         ],
     ],

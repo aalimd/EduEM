@@ -125,6 +125,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'TIA Pathway',
+                'front_body' => 'What is the highest-yield takeaway?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Never let symptom resolution downgrade the urgency of a high-risk TIA story.',
+            ],
+        ],
         'pearl' => 'Never let symptom resolution downgrade the urgency of a high-risk TIA story.',
     ],
     [
@@ -232,6 +243,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'NIHSS and Labs',
+                'front_body' => 'What is the highest-yield takeaway?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'NIHSS helps, but the decision to treat still depends on whether the deficit is disabling in real life.',
+            ],
+        ],
         'pearl' => 'NIHSS helps, but the decision to treat still depends on whether the deficit is disabling in real life.',
     ],
     [
@@ -260,6 +282,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Localization',
+                'front_body' => 'What is the highest-yield takeaway?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Posterior circulation strokes are easier to miss because their deficits can look “nonspecific” under pressure.',
+            ],
+        ],
         'pearl' => 'Posterior circulation strokes are easier to miss because their deficits can look “nonspecific” under pressure.',
     ],
     [
@@ -302,6 +335,17 @@ HTML,
             'explanation' => 'Non-contrast CT is the rapid first study because it rules out intracranial hemorrhage, the major immediate contraindication to thrombolysis.',
             'success_message' => 'Correct. Non-contrast CT is still the essential first imaging move.',
             'failure_message' => 'The first priority is excluding hemorrhage quickly, which is why non-contrast CT comes first.',
+        ],
+        'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Imaging',
+                'front_body' => 'What is the highest-yield takeaway?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Do not order elegant imaging before you have ordered the imaging that changes the first dangerous decision.',
+            ],
         ],
         'pearl' => 'Do not order elegant imaging before you have ordered the imaging that changes the first dangerous decision.',
     ],
@@ -479,6 +523,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'danger',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Blood Pressure',
+                'front_body' => 'What is the highest-yield takeaway?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The wrong blood pressure target can be harmful. Always ask which stroke pathway the patient is on first.',
+            ],
+        ],
         'pearl' => 'The wrong blood pressure target can be harmful. Always ask which stroke pathway the patient is on first.',
     ],
     [
@@ -936,23 +991,51 @@ JS,
     'quiz' => $quizData,
     'references' => [
         [
-            'title' => 'Clinical Guidelines',
+            'title' => 'Primary Guidelines',
             'icon' => 'fas fa-file-medical',
             'tone' => 'primary',
             'items' => [
-                '2026 AHA/ASA Guideline for the Early Management of Acute Ischemic Stroke',
-                '2024 ACEP Clinical Policy on Thrombolytics for Acute Ischemic Stroke',
-                '2022 AHA/ASA Guideline for the Management of Spontaneous Intracerebral Hemorrhage',
+
+                [
+                    'text' => 'AHA/ASA 2019 Update: Early Management of Acute Ischemic Stroke',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/31662037/',
+                ],
+                [
+                    'text' => 'Tenecteplase vs alteplase evidence context for eligible AIS patients',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/29766745/',
+                ],
+                [
+                    'text' => 'AHA stroke guidelines and professional resources hub',
+                    'url' => 'https://www.stroke.org/en/professionals/stroke-resource-library/guidelines',
+                ],
+
+                [
+                    'text' => '2019 Update to the 2018 AHA/ASA Guidelines for Early Management of Acute Ischemic Stroke',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/31662037/',
+                ],
+                [
+                    'text' => 'AHA/ASA guidelines hub for stroke systems and reperfusion',
+                    'url' => 'https://www.stroke.org/en/professionals/stroke-resource-library/guidelines',
+                ],
+                [
+                    'text' => 'Endovascular thrombectomy evidence base for large-vessel occlusion',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/31662037/',
+                ]
             ],
         ],
         [
-            'title' => 'Practice Resources',
-            'icon' => 'fas fa-stethoscope',
-            'tone' => 'success',
+            'title' => 'Time-Critical Care',
+            'icon' => 'fas fa-clock',
+            'tone' => 'warning',
             'items' => [
-                'NIH Stroke Scale and LVO recognition tools',
-                'Stroke imaging and transfer system workflows',
-                'Secondary prevention and rhythm-monitoring pathways for cryptogenic stroke',
+                [
+                    'text' => 'IV thrombolysis within eligible time windows (typically up to 4.5 h for selected patients)',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/31662037/',
+                ],
+                [
+                    'text' => 'BP generally <185/110 mm Hg before IV thrombolysis when indicated',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/31662037/',
+                ]
             ],
         ],
     ],

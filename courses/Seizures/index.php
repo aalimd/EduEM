@@ -150,6 +150,17 @@ HTML,
             'success_message' => 'Correct. Treat first, image later.',
             'failure_message' => 'The right move is immediate first-line therapy, not diagnostic delay.',
         ],
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'First-Line Treatment',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The fastest adequate route beats the ideal route you do not have yet.',
+            ],
+        ],
         'pearl' => 'The fastest adequate route beats the ideal route you do not have yet.',
     ],
     [
@@ -202,6 +213,17 @@ HTML,
     </ul>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Refractory Status',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The later the escalation, the harder seizure control becomes.',
+            ],
+        ],
         'pearl' => 'The later the escalation, the harder seizure control becomes.',
     ],
     [
@@ -315,6 +337,17 @@ HTML,
             'explanation' => 'Persistent abnormal mental status after apparent seizure control is a classic reason to think about nonconvulsive status.',
             'success_message' => 'Correct. EEG becomes important when the mental status recovery is wrong.',
             'failure_message' => 'Look for the patient who never truly wakes up.',
+        ],
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Nonconvulsive Concern',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Post-ictal and nonconvulsive status can look similar until EEG separates them.',
+            ],
         ],
         'pearl' => 'Post-ictal and nonconvulsive status can look similar until EEG separates them.',
     ],
@@ -438,6 +471,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Disposition',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'If you cannot explain the seizure or trust the recovery, the patient is not really disposition-ready.',
+            ],
+        ],
         'pearl' => 'If you cannot explain the seizure or trust the recovery, the patient is not really disposition-ready.',
     ],
 ];

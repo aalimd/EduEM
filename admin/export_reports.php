@@ -174,13 +174,17 @@ try {
     $stmt->execute([$startDate, $endDate, $startDate, $endDate, $startDate, $endDate]);
     $responseData['activity_trends'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    // System Health
+    // System Health (table names are fixed allowlist + quoted identifiers)
     $tables = ['users', 'courses', 'enrollments', 'progress', 'sessions'];
     $totalRecords = 0;
     foreach ($tables as $table) {
-        $stmt = $db->query("SELECT COUNT(*) as count FROM $table");
+        $quoted = function_exists('quoteSqlIdentifier') ? quoteSqlIdentifier($table) : null;
+        if ($quoted === null) {
+            continue;
+        }
+        $stmt = $db->query("SELECT COUNT(*) as count FROM {$quoted}");
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
-        $totalRecords += $result['count'];
+        $totalRecords += (int) ($result['count'] ?? 0);
     }
     $responseData['system_health']['total_db_records'] = $totalRecords;
 

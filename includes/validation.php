@@ -207,12 +207,24 @@ function validateFileUpload($file, $allowedTypes = ['jpg', 'jpeg', 'png', 'gif',
  */
 function generateSecureFilename($originalName)
 {
+    $originalName = basename((string) $originalName);
     $ext = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
     $basename = pathinfo($originalName, PATHINFO_FILENAME);
 
+    $allowedExtensions = [
+        'pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx',
+        'txt', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'zip',
+    ];
+    if ($ext === '' || !in_array($ext, $allowedExtensions, true)) {
+        $ext = 'bin';
+    }
+
     // Clean basename
-    $basename = preg_replace('/[^a-zA-Z0-9_-]/', '', $basename);
-    $basename = substr($basename, 0, 50); // Limit length
+    $basename = preg_replace('/[^a-zA-Z0-9_-]/', '', (string) $basename);
+    $basename = substr((string) $basename, 0, 50); // Limit length
+    if ($basename === '') {
+        $basename = 'file';
+    }
 
     // Add timestamp for uniqueness
     $timestamp = date('YmdHis');

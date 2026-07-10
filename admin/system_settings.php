@@ -144,14 +144,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     }
 
                     $envUpdates = [
-                        'APP_NAME' => '"' . str_replace('"', '', $settings['site_name']) . '"',
+                        'APP_NAME' => $settings['site_name'],
                         'SUBSCRIPTION_SYSTEM_ENABLED' => $subscriptionSystemEnabled,
                         'SUBSCRIPTION_REQUIRED_FOR_REGISTRATION' => $subscriptionRequiredForRegistration,
                         'SUBSCRIPTION_ACTIVATION_REQUIRED' => $subscriptionActivationRequired,
                         'DEFAULT_SUBSCRIPTION_PLAN' => (string) $defaultSubscriptionPlan,
                     ];
 
-                    // Handle Email Settings (.env update)
+                    // Handle Email Settings (.env update) — values are allowlisted + validated.
                     if (isset($_POST['mail_host'])) {
                         $mailFromName = trim((string) ($_POST['mail_from_name'] ?? ''));
                         if ($mailFromName === '' || $mailFromName === $previousSiteName) {
@@ -159,32 +159,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                         }
 
                         $envUpdates += [
-                            'MAIL_HOST' => $_POST['mail_host'],
-                            'MAIL_PORT' => $_POST['mail_port'],
-                            'MAIL_USERNAME' => $_POST['mail_username'],
-                            'MAIL_PASSWORD' => $_POST['mail_password'],
-                            'MAIL_ENCRYPTION' => $_POST['mail_encryption'],
-                            'MAIL_FROM_ADDRESS' => $_POST['mail_from_address'],
-                            'MAIL_FROM_NAME' => '"' . str_replace('"', '', $mailFromName) . '"',
+                            'MAIL_HOST' => trim((string) ($_POST['mail_host'] ?? '')),
+                            'MAIL_PORT' => trim((string) ($_POST['mail_port'] ?? '')),
+                            'MAIL_USERNAME' => trim((string) ($_POST['mail_username'] ?? '')),
+                            'MAIL_PASSWORD' => (string) ($_POST['mail_password'] ?? ''),
+                            'MAIL_ENCRYPTION' => trim((string) ($_POST['mail_encryption'] ?? '')),
+                            'MAIL_FROM_ADDRESS' => trim((string) ($_POST['mail_from_address'] ?? '')),
+                            'MAIL_FROM_NAME' => $mailFromName,
                         ];
                     }
 
-                    $envPath = __DIR__ . '/../.env';
-                    if (file_exists($envPath)) {
-                        $envContent = file_get_contents($envPath);
-                        foreach ($envUpdates as $key => $val) {
-                            if ($key === 'MAIL_PASSWORD' && $val === '********') {
-                                continue; // Skip password update if unchanged placeholder
-                            }
-                            $pattern = "/^{$key}=(.*)$/m";
-                            $safeVal = str_replace(["\r", "\n", "\0"], '', (string) $val);
-                            if (preg_match($pattern, $envContent)) {
-                                $envContent = preg_replace($pattern, "{$key}={$safeVal}", $envContent);
-                            } else {
-                                $envContent .= "\n{$key}={$safeVal}";
-                            }
+                    if (!function_exists('updateEnvFileValues')) {
+                        require_once __DIR__ . '/../includes/security.php';
+                    }
+                    if (function_exists('updateEnvFileValues')) {
+                        if (!updateEnvFileValues($envUpdates)) {
+                            error_log('system_settings: failed to update .env safely (path/permissions/validation).');
                         }
-                        file_put_contents($envPath, $envContent);
                     }
 
                     // Log the action

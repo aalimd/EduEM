@@ -15,10 +15,15 @@ $db = getDB();
 // Get certificate by ID or by course/student
 $cert_id = isset($_GET['cert_id']) ? (int) $_GET['cert_id'] : 0;
 $course_id = isset($_GET['course_id']) ? (int) $_GET['course_id'] : 0;
-$student_id = isset($_GET['student_id']) ? (int) $_GET['student_id'] : $user['id'];
+// Students may only request their own certificate id unless staff.
+$requestedStudentId = isset($_GET['student_id']) ? (int) $_GET['student_id'] : (int) $user['id'];
+$role = strtolower((string) ($user['role'] ?? ''));
+$isStaff = in_array($role, ['admin', 'supervisor', 'instructor'], true);
+$student_id = $isStaff ? $requestedStudentId : (int) $user['id'];
 
 // Verify user has permission to view this certificate
-if ($user['role'] !== 'admin' && $user['role'] !== 'supervisor' && $user['role'] !== 'instructor' && $student_id !== $user['id']) {
+if (!$isStaff && $student_id !== (int) $user['id']) {
+    http_response_code(403);
     die('Access denied');
 }
 
@@ -75,7 +80,8 @@ if ($cert_id > 0) {
                 $cert_id = issueCertificate($student_id, $course_id, $enrollment['enrollment_id']);
                 $certificate = getCertificateById($cert_id);
             } catch (Exception $e) {
-                die('Error issuing certificate: ' . htmlspecialchars($e->getMessage()));
+                error_log('Certificate issue failed: ' . $e->getMessage());
+                die(function_exists('publicErrorMessage') ? htmlspecialchars(publicErrorMessage($e, 'Error issuing certificate. Please try again.'), ENT_QUOTES, 'UTF-8') : 'Error issuing certificate. Please try again.');
             }
         } else {
             die('Certificate not available - course not completed');

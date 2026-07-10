@@ -1,0 +1,3 @@
+# Admin helper libraries are include-only (never direct web entrypoints).
+Options -Indexes -MultiViews
+Require all denied

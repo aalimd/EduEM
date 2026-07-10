@@ -1,0 +1,95 @@
+{
+    "course_name": "Diarrhea",
+    "validation_date": "2026-07-10 23:14:34",
+    "slide_count": {
+        "total_by_id": 0,
+        "total_by_js": null,
+        "total_by_div": 0,
+        "consistency": false
+    },
+    "mcq": {
+        "slide_count": 0,
+        "js_question_count": 0,
+        "slides": [],
+        "meets_minimum": false
+    },
+    "core_knowledge": {
+        "count": 0,
+        "slides": [],
+        "meets_minimum": false
+    },
+    "navigation": {
+        "next_buttons": 0,
+        "prev_buttons": 0,
+        "keyboard_navigation": 0,
+        "has_menu": false,
+        "button_class_variations": 0,
+        "issues": []
+    },
+    "accessibility": {
+        "images_without_alt": 0,
+        "has_semantic_html": false,
+        "has_aria_labels": false,
+        "heading_count": 9,
+        "heading_structure": [
+            {
+                "level": 3,
+                "text": "Volume Status"
+            },
+            {
+                "level": 3,
+                "text": "Systemic Toxicity"
+            },
+            {
+                "level": 3,
+                "text": "Red Flags"
+            },
+            {
+                "level": 3,
+                "text": "Key Characteristics"
+            },
+            {
+                "level": 3,
+                "text": "High-Risk Populations"
+            },
+            {
+                "level": 3,
+                "text": "When to order blood work"
+            },
+            {
+                "level": 3,
+                "text": "When to order stool studies"
+            },
+            {
+                "level": 3,
+                "text": "Antibiotics: Yes or No?"
+            },
+            {
+                "level": 3,
+                "text": "C. difficile Treatment"
+            }
+        ]
+    },
+    "multimedia": {
+        "image_count": 0,
+        "video_count": 0,
+        "audio_count": 0,
+        "images": []
+    },
+    "summary_closing": {
+        "summary_slides": [],
+        "closing_slides": [],
+        "has_summary": false,
+        "has_closing": false
+    },
+    "compliance": {
+        "score": 10,
+        "max_score": 100,
+        "percentage": 10,
+        "issues": [
+            "CRITICAL: Only 0 core knowledge slides found (minimum 20 required)",
+            "CRITICAL: Only 0 MCQ slides found (minimum 5 required)"
+        ],
+        "status": "NON_COMPLIANT"
+    }
+}

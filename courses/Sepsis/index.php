@@ -484,7 +484,7 @@ HTML,
         'title_html' => '<i class="fas fa-syringe text-red-200"></i> Vasopressors',
         'subtitle' => 'What to start when fluids are not enough',
         'heading_html' => '<i class="fas fa-bolt"></i> Norepinephrine leads septic shock support',
-        'content_html' => 'When hypotension persists after initial resuscitation, septic shock needs vasopressor support without unnecessary delay. The 2026 adult guidelines recommend norepinephrine as the first-line agent. Vasopressin is commonly added on escalating norepinephrine doses, and epinephrine remains a useful next escalation for refractory shock.',
+        'content_html' => 'When hypotension persists after initial resuscitation, septic shock needs vasopressor support without unnecessary delay. The 2021 Surviving Sepsis Campaign adult guidelines recommend norepinephrine as the first-line agent. Vasopressin is commonly added on escalating norepinephrine doses, and epinephrine remains a useful next escalation for refractory shock.',
         'extra_html' => <<<'HTML'
 <div class="space-y-4 mt-6">
     <div class="card" style="border-left: 4px solid var(--primary);">
@@ -659,7 +659,7 @@ HTML,
         'title_html' => '<i class="fas fa-capsules text-purple-100"></i> Adjuncts and Stewardship',
         'subtitle' => 'What helps, what does not, and what should narrow',
         'heading_html' => '<i class="fas fa-sliders"></i> Shock support after the first bundle',
-        'content_html' => 'The 2026 adult guidelines suggest IV corticosteroids in septic shock, recommend insulin therapy when glucose reaches 180 mg/dL or higher, and continue to favor antimicrobial de-escalation and shorter treatment durations when source control is adequate. Supportive decisions should get smarter as diagnostic certainty improves.',
+        'content_html' => 'The 2021 Surviving Sepsis Campaign adult guidelines suggest IV corticosteroids in septic shock, recommend insulin therapy when glucose reaches 180 mg/dL or higher, and continue to favor antimicrobial de-escalation and shorter treatment durations when source control is adequate. Supportive decisions should get smarter as diagnostic certainty improves.',
         'extra_html' => <<<'HTML'
 <div class="grid-2 mt-6">
     <div class="card">
@@ -707,7 +707,7 @@ HTML,
         'title_html' => '<i class="fas fa-hospital-user text-emerald-100"></i> Recovery and Follow-Up',
         'subtitle' => 'Sepsis care does not end at survival',
         'heading_html' => '<i class="fas fa-route"></i> Think beyond discharge',
-        'content_html' => 'Sepsis survivors often leave the hospital with physical weakness, cognitive deficits, anxiety, depression, or recurrent care needs. The 2026 guidelines emphasize post-hospital follow-up, rehabilitation, mental-health support, medication reconciliation, and discharge planning that patients and families can realistically follow.',
+        'content_html' => 'Sepsis survivors often leave the hospital with physical weakness, cognitive deficits, anxiety, depression, or recurrent care needs. The Surviving Sepsis Campaign guidance emphasizes post-hospital follow-up, rehabilitation, mental-health support, medication reconciliation, and discharge planning that patients and families can realistically follow.',
         'extra_html' => <<<'HTML'
 <div class="grid-3 mt-6">
     <div class="card">
@@ -760,7 +760,7 @@ $quizData = [
             'D' => 'Norepinephrine',
         ],
         'ans' => 'D',
-        'exp' => 'The 2026 adult guidelines recommend norepinephrine as the first-line vasopressor for adult septic shock.',
+        'exp' => 'The 2021 Surviving Sepsis Campaign adult guidelines recommend norepinephrine as the first-line vasopressor for adult septic shock.',
     ],
     [
         'q' => 'What is the best description of source control in sepsis?',
@@ -774,7 +774,7 @@ $quizData = [
         'exp' => 'Source control means eliminating the focus of infection, such as draining an abscess, removing an infected line, or relieving obstruction.',
     ],
     [
-        'q' => 'At what glucose threshold do the 2026 adult guidelines recommend starting insulin therapy in sepsis or septic shock?',
+        'q' => 'At what glucose threshold do the 2021 Surviving Sepsis Campaign adult guidelines recommend starting insulin therapy in sepsis or septic shock?',
         'opts' => [
             'A' => '140 mg/dL',
             'B' => '160 mg/dL',
@@ -1032,24 +1032,36 @@ JS,
             'tone' => 'primary',
             'items' => [
                 [
-                    'text' => 'Surviving Sepsis Campaign Adult Guidelines (SCCM, 2026)',
+                    'text' => 'Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/34605781/',
+                ],
+                [
+                    'text' => 'SCCM Surviving Sepsis Campaign adult guidelines',
                     'url' => 'https://www.sccm.org/SurvivingSepsisCampaign/Guidelines/Adult-Patients',
                 ],
                 [
-                    'text' => 'Surviving Sepsis Campaign Pediatric Guidelines (SCCM, 2026)',
+                    'text' => 'SCCM Surviving Sepsis Campaign pediatric guidelines',
                     'url' => 'https://www.sccm.org/SurvivingSepsisCampaign/Guidelines/Pediatric-Patients',
                 ],
-                'Sepsis-3 consensus definitions for sepsis and septic shock (2016)',
+                [
+                    'text' => 'Sepsis-3 consensus definitions (Singer et al., 2016)',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/26903338/',
+                ]
             ],
         ],
         [
-            'title' => 'Practice Use',
+            'title' => 'Practice Focus',
             'icon' => 'fas fa-stethoscope',
             'tone' => 'success',
             'items' => [
-                'Early recognition with serial bedside reassessment, lactate, and organ dysfunction review',
-                'Dynamic fluid reassessment and norepinephrine-first shock management',
-                'Antimicrobial stewardship with de-escalation and shorter duration when source control is adequate',
+                [
+                    'text' => 'Antimicrobials immediately in septic shock / high-likelihood sepsis (ideally within 1 hour)',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/34605781/',
+                ],
+                [
+                    'text' => 'At least 30 mL/kg crystalloid for sepsis-induced hypoperfusion; norepinephrine first-line pressor; initial MAP ~65 mm Hg',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/34605781/',
+                ]
             ],
         ],
     ],

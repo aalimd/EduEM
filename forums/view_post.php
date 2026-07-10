@@ -95,7 +95,7 @@ try {
 if (!$post)
     die('Discussion post not found');
 
-// Handle reply submission
+// Handle reply submission (CSRF enforced by requireLogin() + explicit form token)
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'add_reply') {
     $content = trim($_POST['content'] ?? '');
@@ -353,8 +353,12 @@ require_once __DIR__ . '/../includes/header.php';
                     <div class="flex items-center gap-2 flex-wrap mb-2">
                         <span
                             class="font-semibold text-gray-900"><?php echo htmlspecialchars($post['author_name']); ?></span>
+                        <?php
+                        $roleLabel = preg_replace('/[^a-zA-Z]/', '', (string) ($post['author_role'] ?? 'Student'));
+                        $roleClass = strtolower($roleLabel !== '' ? $roleLabel : 'student');
+                        ?>
                         <span
-                            class="author-badge <?php echo strtolower($post['author_role']); ?>"><?php echo $post['author_role']; ?></span>
+                            class="author-badge <?php echo htmlspecialchars($roleClass, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($roleLabel !== '' ? $roleLabel : 'Student', ENT_QUOTES, 'UTF-8'); ?></span>
                         <span class="text-sm text-gray-500">•
                             <?php echo date('M j, Y \a\t g:i A', strtotime($post['created_at'])); ?></span>
                     </div>
@@ -385,8 +389,12 @@ require_once __DIR__ . '/../includes/header.php';
                             <div class="flex items-center gap-2 flex-wrap mb-2">
                                 <span
                                     class="font-semibold text-gray-900"><?php echo htmlspecialchars($reply['author_name']); ?></span>
+                                <?php
+                                $replyRoleLabel = preg_replace('/[^a-zA-Z]/', '', (string) ($reply['author_role'] ?? 'Student'));
+                                $replyRoleClass = strtolower($replyRoleLabel !== '' ? $replyRoleLabel : 'student');
+                                ?>
                                 <span
-                                    class="author-badge <?php echo strtolower($reply['author_role']); ?>"><?php echo $reply['author_role']; ?></span>
+                                    class="author-badge <?php echo htmlspecialchars($replyRoleClass, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($replyRoleLabel !== '' ? $replyRoleLabel : 'Student', ENT_QUOTES, 'UTF-8'); ?></span>
                                 <span class="text-sm text-gray-500">•
                                     <?php echo date('M j, Y \a\t g:i A', strtotime($reply['created_at'])); ?></span>
                             </div>
@@ -407,6 +415,7 @@ require_once __DIR__ . '/../includes/header.php';
         <?php else: ?>
             <form method="POST" class="reply-form">
                 <input type="hidden" name="action" value="add_reply">
+                <?php echo function_exists('csrfTokenField') ? csrfTokenField() : ''; ?>
                 <label class="block text-sm font-semibold text-gray-700 mb-2">Add a Reply</label>
                 <textarea name="content" class="form-textarea mb-3" rows="3" placeholder="Share your thoughts..."
                     required></textarea>

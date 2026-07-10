@@ -73,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     $error = 'Invalid action.';
             }
         } catch (Exception $e) {
-            $error = 'Error: ' . $e->getMessage();
+            $error = function_exists('publicErrorMessage') ? publicErrorMessage($e, 'Unable to update notifications. Please try again.') : 'Unable to update notifications. Please try again.';
             error_log("Mentor notifications error: " . $e->getMessage());
         }
     }

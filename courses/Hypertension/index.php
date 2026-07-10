@@ -176,6 +176,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Target-Organ Screen',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The ED hypertension workup should be aimed at the organ in danger, not at generating a generic hypertension panel.',
+            ],
+        ],
         'pearl' => 'The ED hypertension workup should be aimed at the organ in danger, not at generating a generic hypertension panel.',
     ],
     [
@@ -239,6 +250,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Controlled Lowering',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'In acute-care hypertension, the safest treatment speed is determined by the organ syndrome, not by how dramatic the triage number looks.',
+            ],
+        ],
         'pearl' => 'In acute-care hypertension, the safest treatment speed is determined by the organ syndrome, not by how dramatic the triage number looks.',
     ],
     [
@@ -314,6 +336,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Discharge and Follow-Up',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The right discharge plan for asymptomatic elevated BP is follow-up, access, and education, not just the lowest number we can force in the ED.',
+            ],
+        ],
         'pearl' => 'The right discharge plan for asymptomatic elevated BP is follow-up, access, and education, not just the lowest number we can force in the ED.',
     ],
 ];

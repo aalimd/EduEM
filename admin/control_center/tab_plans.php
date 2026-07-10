@@ -1,4 +1,12 @@
 <?php
+// Include-only: must be loaded via subscription control center / API dispatcher.
+if (!defined('SUBSCRIPTION_CONTROL_CONTEXT')) {
+    http_response_code(403);
+    header('Content-Type: text/plain; charset=utf-8');
+    header('X-Robots-Tag: noindex, nofollow');
+    exit("403 Forbidden\n");
+}
+
 $plans = $service->getPlansOverview(200);
 $features = $service->getSubscriptionFeaturesOverview(300);
 $faqs = $service->getSubscriptionFaqsOverview(300);

@@ -1,0 +1,597 @@
+{
+    "course_name": "AbdominalPain",
+    "validation_date": "2026-07-10 23:14:34",
+    "slide_count": {
+        "total_by_id": 28,
+        "total_by_js": 28,
+        "total_by_div": 28,
+        "consistency": true
+    },
+    "mcq": {
+        "slide_count": 5,
+        "js_question_count": 5,
+        "slides": [
+            {
+                "number": 1,
+                "option_count": 1,
+                "has_correct_answer": 0,
+                "has_explanation": 0,
+                "meets_requirements": false
+            },
+            {
+                "number": 24,
+                "option_count": 1,
+                "has_correct_answer": 0,
+                "has_explanation": 0,
+                "meets_requirements": false
+            },
+            {
+                "number": 25,
+                "option_count": 1,
+                "has_correct_answer": 0,
+                "has_explanation": 0,
+                "meets_requirements": false
+            },
+            {
+                "number": 26,
+                "option_count": 1,
+                "has_correct_answer": 0,
+                "has_explanation": 0,
+                "meets_requirements": false
+            },
+            {
+                "number": 27,
+                "option_count": 1,
+                "has_correct_answer": 0,
+                "has_explanation": 0,
+                "meets_requirements": false
+            }
+        ],
+        "meets_minimum": true
+    },
+    "core_knowledge": {
+        "count": 0,
+        "slides": [],
+        "meets_minimum": false
+    },
+    "navigation": {
+        "next_buttons": 27,
+        "prev_buttons": 27,
+        "keyboard_navigation": 1,
+        "has_menu": true,
+        "button_class_variations": 3,
+        "issues": []
+    },
+    "accessibility": {
+        "images_without_alt": 0,
+        "has_semantic_html": false,
+        "has_aria_labels": true,
+        "heading_count": 125,
+        "heading_structure": [
+            {
+                "level": 1,
+                "text": " "
+            },
+            {
+                "level": 2,
+                "text": "The Undifferentiated Abdomen"
+            },
+            {
+                "level": 3,
+                "text": "Location, Location, Location"
+            },
+            {
+                "level": 3,
+                "text": "Special Populations"
+            },
+            {
+                "level": 1,
+                "text": "Differential Diagnosis by Quadrant"
+            },
+            {
+                "level": 2,
+                "text": "Tap an Abdominal Area to Open the DDx"
+            },
+            {
+                "level": 3,
+                "text": "Right Upper Quadrant"
+            },
+            {
+                "level": 3,
+                "text": "Left Upper Quadrant"
+            },
+            {
+                "level": 3,
+                "text": "Right Lower Quadrant"
+            },
+            {
+                "level": 3,
+                "text": "Left Lower Quadrant"
+            },
+            {
+                "level": 3,
+                "text": "Epigastric"
+            },
+            {
+                "level": 3,
+                "text": "Diffuse \/ Generalized"
+            },
+            {
+                "level": 3,
+                "text": "Select an abdominal region"
+            },
+            {
+                "level": 1,
+                "text": "Initial Approach"
+            },
+            {
+                "level": 2,
+                "text": "History & Vitals"
+            },
+            {
+                "level": 2,
+                "text": "Physical Exam"
+            },
+            {
+                "level": 3,
+                "text": " Special Exam Maneuvers"
+            },
+            {
+                "level": 1,
+                "text": "Pain & Symptom Control"
+            },
+            {
+                "level": 2,
+                "text": "Provide Relief Early"
+            },
+            {
+                "level": 1,
+                "text": "The Workup: Labs"
+            },
+            {
+                "level": 2,
+                "text": "Targeted Blood & Urine Tests"
+            },
+            {
+                "level": 3,
+                "text": "CBC"
+            },
+            {
+                "level": 3,
+                "text": "BMP\/Chem-7"
+            },
+            {
+                "level": 3,
+                "text": "Lipase"
+            },
+            {
+                "level": 3,
+                "text": "Lactate (VBG)"
+            },
+            {
+                "level": 3,
+                "text": "LFTs"
+            },
+            {
+                "level": 3,
+                "text": "Beta-hCG"
+            },
+            {
+                "level": 3,
+                "text": "Urinalysis"
+            },
+            {
+                "level": 3,
+                "text": "Coags (PT\/INR)"
+            },
+            {
+                "level": 3,
+                "text": " Clinical Pearl"
+            },
+            {
+                "level": 1,
+                "text": "The Workup: Imaging"
+            },
+            {
+                "level": 2,
+                "text": "ACR Appropriateness Criteria"
+            },
+            {
+                "level": 3,
+                "text": "X-Ray (KUB)"
+            },
+            {
+                "level": 3,
+                "text": "Ultrasound (POCUS\/Radiology)"
+            },
+            {
+                "level": 3,
+                "text": "CT Scan"
+            },
+            {
+                "level": 3,
+                "text": "MRI"
+            },
+            {
+                "level": 3,
+                "text": " Image Wisely"
+            },
+            {
+                "level": 1,
+                "text": "Red Flags"
+            },
+            {
+                "level": 2,
+                "text": "Diagnoses with High Morbidity"
+            },
+            {
+                "level": 3,
+                "text": "AAA"
+            },
+            {
+                "level": 3,
+                "text": "Mesenteric Ischemia"
+            },
+            {
+                "level": 3,
+                "text": "Ectopic Pregnancy"
+            },
+            {
+                "level": 3,
+                "text": "Bowel Perforation"
+            },
+            {
+                "level": 3,
+                "text": "Torsion"
+            },
+            {
+                "level": 3,
+                "text": "MI"
+            },
+            {
+                "level": 3,
+                "text": " Surgical Consult"
+            },
+            {
+                "level": 1,
+                "text": "Summary & Disposition"
+            },
+            {
+                "level": 2,
+                "text": "Abdominal Pain Checklist"
+            },
+            {
+                "level": 3,
+                "text": " Discharge Instructions"
+            },
+            {
+                "level": 1,
+                "text": "Common Pitfalls"
+            },
+            {
+                "level": 2,
+                "text": "Diagnostic Errors to Avoid"
+            },
+            {
+                "level": 1,
+                "text": "Case Studies"
+            },
+            {
+                "level": 2,
+                "text": "Clinical Scenarios"
+            },
+            {
+                "level": 1,
+                "text": "Special Considerations"
+            },
+            {
+                "level": 2,
+                "text": "High-Risk Groups"
+            },
+            {
+                "level": 1,
+                "text": "Diagnostic Algorithms"
+            },
+            {
+                "level": 2,
+                "text": "Decision-Making Framework"
+            },
+            {
+                "level": 1,
+                "text": "When to Consult"
+            },
+            {
+                "level": 2,
+                "text": "Consultation Triggers"
+            },
+            {
+                "level": 1,
+                "text": "Pain Management Revisited"
+            },
+            {
+                "level": 2,
+                "text": "Beyond the Basics"
+            },
+            {
+                "level": 1,
+                "text": "Laboratory Interpretation"
+            },
+            {
+                "level": 2,
+                "text": "Understanding Lab Results"
+            },
+            {
+                "level": 4,
+                "text": "Cholangitis Pattern"
+            },
+            {
+                "level": 4,
+                "text": "Pancreatitis Pattern"
+            },
+            {
+                "level": 4,
+                "text": "Bowel Obstruction Pattern"
+            },
+            {
+                "level": 4,
+                "text": "Ischemia Pattern"
+            },
+            {
+                "level": 1,
+                "text": "Imaging Selection Guide"
+            },
+            {
+                "level": 2,
+                "text": "Choosing the Right Test"
+            },
+            {
+                "level": 3,
+                "text": " Radiation Awareness"
+            },
+            {
+                "level": 1,
+                "text": "Complications"
+            },
+            {
+                "level": 2,
+                "text": "Recognizing Deterioration"
+            },
+            {
+                "level": 1,
+                "text": "Follow-up Care"
+            },
+            {
+                "level": 2,
+                "text": "Discharge Planning"
+            },
+            {
+                "level": 1,
+                "text": "Quality Measures"
+            },
+            {
+                "level": 2,
+                "text": "Performance Indicators"
+            },
+            {
+                "level": 4,
+                "text": "Time to Analgesia"
+            },
+            {
+                "level": 4,
+                "text": "CT Utilization"
+            },
+            {
+                "level": 4,
+                "text": "Admission Rate"
+            },
+            {
+                "level": 4,
+                "text": "Patient Satisfaction"
+            },
+            {
+                "level": 1,
+                "text": "Special Populations"
+            },
+            {
+                "level": 2,
+                "text": "Pediatric, Geriatric, and Pregnant Patients"
+            },
+            {
+                "level": 1,
+                "text": "Advanced Considerations"
+            },
+            {
+                "level": 2,
+                "text": "Complex Scenarios"
+            },
+            {
+                "level": 4,
+                "text": "Perforation"
+            },
+            {
+                "level": 4,
+                "text": "Obstruction"
+            },
+            {
+                "level": 4,
+                "text": "Ischemia"
+            },
+            {
+                "level": 4,
+                "text": "Torsion"
+            },
+            {
+                "level": 4,
+                "text": "Immunocompromised"
+            },
+            {
+                "level": 4,
+                "text": "Post-operative"
+            },
+            {
+                "level": 4,
+                "text": "Psychiatric Patients"
+            },
+            {
+                "level": 4,
+                "text": "Substance Use"
+            },
+            {
+                "level": 1,
+                "text": "Final Review"
+            },
+            {
+                "level": 2,
+                "text": "Essential Takeaways"
+            },
+            {
+                "level": 3,
+                "text": "Stay Vigilant"
+            },
+            {
+                "level": 3,
+                "text": "Think Anatomically"
+            },
+            {
+                "level": 3,
+                "text": "Act Quickly"
+            },
+            {
+                "level": 1,
+                "text": "Quiz Question 1"
+            },
+            {
+                "level": 4,
+                "text": "Correct! Mesenteric Ischemia"
+            },
+            {
+                "level": 1,
+                "text": "Quiz Question 2"
+            },
+            {
+                "level": 4,
+                "text": "Correct! Transvaginal Ultrasound"
+            },
+            {
+                "level": 1,
+                "text": "Quiz Question 3"
+            },
+            {
+                "level": 4,
+                "text": "Correct! Elevated Alk Phos & Bilirubin"
+            },
+            {
+                "level": 1,
+                "text": "Quiz Question 4"
+            },
+            {
+                "level": 4,
+                "text": "Correct! Detecting free air or bowel obstruction"
+            },
+            {
+                "level": 1,
+                "text": "Quiz Question 5"
+            },
+            {
+                "level": 4,
+                "text": "Correct! Ketorolac"
+            },
+            {
+                "level": 1,
+                "text": "Course Completed!"
+            },
+            {
+                "level": 2,
+                "text": "Key Guidelines and Studies"
+            },
+            {
+                "level": 4,
+                "text": "Rosen's Emergency Medicine (10th Ed.)"
+            },
+            {
+                "level": 4,
+                "text": "Current Guidance (2026 review)"
+            },
+            {
+                "level": 2,
+                "text": "Congratulations!"
+            },
+            {
+                "level": 3,
+                "text": "Select an abdominal region"
+            },
+            {
+                "level": 3,
+                "text": "${region.title}"
+            },
+            {
+                "level": 4,
+                "text": "High-yield DDx"
+            },
+            {
+                "level": 4,
+                "text": "Do not miss"
+            },
+            {
+                "level": 4,
+                "text": "Best first move"
+            },
+            {
+                "level": 4,
+                "text": " Correct!"
+            },
+            {
+                "level": 4,
+                "text": " Incorrect"
+            },
+            {
+                "level": 3,
+                "text": "Abdominal Aortic Aneurysm (AAA)"
+            },
+            {
+                "level": 3,
+                "text": "Mesenteric Ischemia"
+            },
+            {
+                "level": 3,
+                "text": "Ectopic Pregnancy"
+            },
+            {
+                "level": 3,
+                "text": "Bowel Perforation"
+            },
+            {
+                "level": 3,
+                "text": "Testicular\/Ovarian Torsion"
+            },
+            {
+                "level": 3,
+                "text": "Myocardial Infarction"
+            }
+        ]
+    },
+    "multimedia": {
+        "image_count": 0,
+        "video_count": 0,
+        "audio_count": 0,
+        "images": []
+    },
+    "summary_closing": {
+        "summary_slides": [
+            1,
+            9
+        ],
+        "closing_slides": [],
+        "has_summary": true,
+        "has_closing": false
+    },
+    "compliance": {
+        "score": 60,
+        "max_score": 100,
+        "percentage": 60,
+        "issues": [
+            "CRITICAL: Only 0 core knowledge slides found (minimum 20 required)"
+        ],
+        "status": "NEEDS_IMPROVEMENT"
+    }
+}

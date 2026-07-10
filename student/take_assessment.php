@@ -124,14 +124,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_assessment']))
     try {
         $db->beginTransaction();
 
-        // Determine column name
+        // Determine column name (schema may use student_id or user_id)
         $attemptUserColumn = 'student_id';
         try {
-            $colStmt = $this->db->query("SHOW COLUMNS FROM student_assessment_attempts LIKE 'user_id'");
+            $colStmt = $db->query("SHOW COLUMNS FROM student_assessment_attempts LIKE 'user_id'");
             if ($colStmt && $colStmt->fetch()) {
                 $attemptUserColumn = 'user_id';
             }
         } catch (Exception $e) {
+            // Column probe only — default student_id remains valid
+            error_log('take_assessment column probe: ' . $e->getMessage());
         }
 
         // Create Attempt Record
@@ -220,7 +222,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_assessment']))
 
     } catch (Exception $e) {
         $db->rollBack();
-        $error = "Submission failed: " . $e->getMessage();
+        $error = function_exists('publicErrorMessage') ? publicErrorMessage($e, 'Submission failed. Please try again.') : 'Submission failed. Please try again.';
     }
 }
 

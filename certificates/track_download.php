@@ -6,14 +6,15 @@
 
 require_once '../includes/auth.php';
 require_once '../includes/certificate_functions.php';
-requireLogin();
+requireLogin(); // also enforces CSRF on POST
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     exit;
 }
 
-$cert_id = isset($_GET['cert_id']) ? (int) $_GET['cert_id'] : 0;
+// Prefer POST body; allow GET only as legacy fallback.
+$cert_id = (int) ($_POST['cert_id'] ?? $_GET['cert_id'] ?? 0);
 if ($cert_id <= 0) {
     http_response_code(400);
     exit;

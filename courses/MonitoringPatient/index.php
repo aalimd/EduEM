@@ -131,6 +131,17 @@ HTML,
             'success_message' => 'Correct. The score supports action and communication, not passive charting.',
             'failure_message' => 'The goal is shared deterioration language plus bedside action, not replacing judgment.',
         ],
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'NEWS2 and Escalation',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'A score is useful only if it changes what the team does next.',
+            ],
+        ],
         'pearl' => 'A score is useful only if it changes what the team does next.',
     ],
     [
@@ -196,6 +207,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'SpO2 Limits',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'A normal SpO2 is not permission to stop looking at the patient’s breathing.',
+            ],
+        ],
         'pearl' => 'A normal SpO2 is not permission to stop looking at the patient’s breathing.',
     ],
     [
@@ -242,6 +264,17 @@ HTML,
             'success_message' => 'Correct. ETCO2 often warns the team earlier than SpO2 alone.',
             'failure_message' => 'The key advantage is earlier ventilation detection, especially during sedation and oxygen use.',
         ],
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Capnography',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'If you care about early ventilation failure, capnography is often the monitor that sees it first.',
+            ],
+        ],
         'pearl' => 'If you care about early ventilation failure, capnography is often the monitor that sees it first.',
     ],
     [
@@ -270,6 +303,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Neuro and Urine Output',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'A new confusion signal or falling urine output can be the earliest warning that the patient is losing reserve.',
+            ],
+        ],
         'pearl' => 'A new confusion signal or falling urine output can be the earliest warning that the patient is losing reserve.',
     ],
     [

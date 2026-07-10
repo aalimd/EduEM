@@ -5,13 +5,14 @@ require_once '../includes/validation.php';
 checkRole('admin');
 
 $pageTitle = 'My Profile';
-require_once '../includes/header.php';
 
 $user = getCurrentUser();
 $twoFactorEnabled = false;
 $canChangeTwoFactor = true;
+$success = null;
+$error = null;
 
-// Get full user information
+// Get full user information BEFORE any HTML output (so redirects work).
 try {
     $db = getDB();
     $stmt = $db->prepare("SELECT id, username, email, first_name, last_name, role, two_factor_enabled FROM users WHERE id = ?");
@@ -37,7 +38,7 @@ try {
     $error = "Error loading profile information.";
 }
 
-// Handle form submissions
+// Handle form submissions before header.php
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['action'])) {
         try {
@@ -160,6 +161,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+
+require_once '../includes/header.php';
 ?>
 
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">

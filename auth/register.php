@@ -25,9 +25,11 @@ if (!$db) {
 
 // Initialize session if needed (Bootstrap does it, but redundant check is fine)
 try {
-    if (class_exists('SessionManager') && session_status() === PHP_SESSION_NONE)
+    if (class_exists('SessionManager') && session_status() === PHP_SESSION_NONE) {
         SessionManager::initialize();
+    }
 } catch (Exception $e) {
+    error_log('register.php session init: ' . $e->getMessage());
 }
 
 // Load Controller

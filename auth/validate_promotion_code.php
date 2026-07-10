@@ -2,15 +2,28 @@
 
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../includes/subscription_functions.php';
+require_once __DIR__ . '/../includes/security.php';
 
 header('Content-Type: application/json');
 header('X-Content-Type-Options: nosniff');
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     http_response_code(405);
     echo json_encode([
         'success' => false,
         'error' => 'Method not allowed.'
+    ]);
+    exit;
+}
+
+// Rate-limit promo probing (brute force of discount codes).
+$clientIP = getClientIP();
+if (!checkRateLimit('promo_validate_' . $clientIP, 20, 300)) {
+    http_response_code(429);
+    echo json_encode([
+        'success' => false,
+        'error' => 'Too many attempts. Please try again later.'
     ]);
     exit;
 }
@@ -27,6 +40,19 @@ if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
 $code = trim((string) ($_POST['promotion_code'] ?? ''));
 $planId = (int) ($_POST['plan_id'] ?? 0);
 $email = trim((string) ($_POST['email'] ?? ''));
+
+// Cap code length to reduce abuse payload size.
+if (strlen($code) > 64) {
+    $code = substr($code, 0, 64);
+}
+if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    http_response_code(422);
+    echo json_encode([
+        'success' => false,
+        'error' => 'Invalid email address.'
+    ]);
+    exit;
+}
 
 if ($planId <= 0) {
     http_response_code(422);

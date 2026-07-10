@@ -74,7 +74,8 @@ if ($editCourseId > 0) {
 
         // Get HTML content for HTML courses
         if ($editingCourse && $editingCourse['directory_name']) {
-            $courseFilePath = __DIR__ . '/../courses/' . $editingCourse['directory_name'] . '/index.php';
+            require_once __DIR__ . '/../includes/security.php';
+            $courseFilePath = resolveSafeCourseFilePath((string) ($editingCourse['directory_name'] ?? ''), 'index.php') ?? '';
             if (file_exists($courseFilePath)) {
                 $fileContent = file_get_contents($courseFilePath);
                 // Extract HTML content from the course template
@@ -168,8 +169,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     $error = 'Invalid action specified.';
             }
         } catch (Exception $e) {
-            $error = $e->getMessage();
-            error_log("Course creation/update error: " . $e->getMessage());
+            $error = function_exists('publicErrorMessage')
+                ? publicErrorMessage($e, 'Unable to save course. Please try again.')
+                : 'Unable to save course. Please try again.';
         }
     }
 }

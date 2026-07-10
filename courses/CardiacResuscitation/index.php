@@ -357,6 +357,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Nonshockable Rhythms',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'PEA is often the rhythm of a treatable cause that has not been named yet.',
+            ],
+        ],
         'pearl' => 'PEA is often the rhythm of a treatable cause that has not been named yet.',
     ],
     [
@@ -400,6 +411,17 @@ HTML,
             'success_message' => 'Correct. The best airway and access strategy is the one that protects the arrest workflow.',
             'failure_message' => 'Think about what preserves compressions and defibrillation while still advancing the resuscitation.',
         ],
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Airway and Access',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'An advanced airway that costs the team a shock or a minute of weak CPR is not an airway win.',
+            ],
+        ],
         'pearl' => 'An advanced airway that costs the team a shock or a minute of weak CPR is not an airway win.',
     ],
     [
@@ -428,6 +450,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Feedback During CPR',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Feedback devices help only when they protect CPR quality instead of distracting from it.',
+            ],
+        ],
         'pearl' => 'Feedback devices help only when they protect CPR quality instead of distracting from it.',
     ],
     [
@@ -482,6 +515,17 @@ HTML,
     </ul>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Team Dynamics and Debrief',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'When the code feels organized, survival work becomes easier for everyone in the room.',
+            ],
+        ],
         'pearl' => 'When the code feels organized, survival work becomes easier for everyone in the room.',
     ],
 ];

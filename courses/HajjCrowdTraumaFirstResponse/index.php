@@ -52,7 +52,18 @@ $courseConfig = [
             'heading_html' => "<i class='fas fa-users-between-lines'></i> Movement creates predictable injury patterns",
             'content_html' => "Saudi MOH\'s current Hajj injury guidance highlights falls, ankle sprains, hypoglycemia, nosebleeds, and bruises as common emergencies during pilgrim movement. CDC also reminds clinicians that trauma remains a major cause of injury and death during Hajj, especially when dense crowding creates crush hazards and slows rescue. That means a good Hajj health system must be ready for both simple first aid and rapid extraction from dangerous scenes.",
             'extra_html' => "<div class='grid-3 mt-6'><div class='card'><h3 style='font-weight:700; margin-bottom:0.75rem;'>Minor but common</h3><p>Bruises, blisters, nosebleeds, sprains, and simple falls.</p></div><div class='card'><h3 style='font-weight:700; margin-bottom:0.75rem;'>Hidden risk</h3><p>Head injury, dehydration, hypoglycemia, and delayed deterioration after collapse.</p></div><div class='card'><h3 style='font-weight:700; margin-bottom:0.75rem;'>High-stakes event</h3><p>Crowd compression or crush with limited rescue access.</p></div></div>",
-            'pearl' => 'The first scene question is not only "What happened?" but also "Is this crowd still a threat to the patient and responders?"',
+            'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Why Injuries Matter',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The first scene question is not only "What happened?" but also "Is this crowd still a threat to the patient and responders?"',
+            ],
+        ],
+        'pearl' => 'The first scene question is not only "What happened?" but also "Is this crowd still a threat to the patient and responders?"',
         ],
         [
             'nav_title' => 'Falls and Footwear',
@@ -61,7 +72,18 @@ $courseConfig = [
             'heading_html' => "<i class='fas fa-person-walking'></i> Many Hajj injuries start with avoidable mechanics",
             'content_html' => "Saudi MOH\'s 2025 common injury guidance advises pilgrims to wear proper footwear and avoid slippery surfaces and steep climbs to reduce fall-related injury. This sounds basic, but it is operationally powerful because tired, dehydrated pilgrims moving in a crowd are more likely to misstep. Prevention is especially important for older adults, people with neuropathy, and anyone already unstable from heat or chronic disease.",
             'extra_html' => "<div class='highlight-box info mt-6'><h4 style='font-weight:700; margin-bottom:0.5rem;'><i class='fas fa-shield-heart'></i> Practical prevention message</h4><p style='margin:0;'>Footwear, pacing, hydration, and not forcing movement on slippery or steep paths are part of Hajj injury prevention, not comfort extras.</p></div>",
-            'pearl' => 'A pilgrim who is already dizzy, hypoglycemic, or overheated is a fall case waiting to happen.',
+            'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Falls and Footwear',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'A pilgrim who is already dizzy, hypoglycemic, or overheated is a fall case waiting to happen.',
+            ],
+        ],
+        'pearl' => 'A pilgrim who is already dizzy, hypoglycemic, or overheated is a fall case waiting to happen.',
         ],
         [
             'nav_title' => 'Sprains and Bruises',
@@ -70,7 +92,18 @@ $courseConfig = [
             'heading_html' => "<i class='fas fa-suitcase-medical'></i> Know what first aid actually helps",
             'content_html' => "Saudi MOH guidance recommends <strong>cold compresses, elevation of the foot, and avoidance of pressure on the injured area</strong> for ankle sprains or bruises. These are appropriate first steps when the injury is isolated and the patient can still be assessed safely. But deformity, inability to bear weight, severe swelling, neurovascular symptoms, or associated collapse should shift the case from simple first aid to facility evaluation.",
             'extra_html' => "<div class='card mt-6' style='border-left: 4px solid var(--success);'><h3 style='font-weight:700; margin-bottom:1rem;'><i class='fas fa-list-check'></i> On-scene sprain sequence</h3><ol class='space-y-2' style='padding-left:1.25rem;'><li>Stop further walking and move the pilgrim out of crowd flow.</li><li>Apply a cold compress.</li><li>Elevate the injured limb when possible.</li><li>Avoid continued pressure or forced completion of the ritual.</li><li>Escalate if weight bearing is not possible or the injury looks unstable.</li></ol></div>",
-            'pearl' => 'The wrong next step after a sprain is not lack of ice. It is forcing the pilgrim to keep walking on it.',
+            'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Sprains and Bruises',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The wrong next step after a sprain is not lack of ice. It is forcing the pilgrim to keep walking on it.',
+            ],
+        ],
+        'pearl' => 'The wrong next step after a sprain is not lack of ice. It is forcing the pilgrim to keep walking on it.',
         ],
         [
             'nav_title' => 'Fracture and Neurovascular Checks',
@@ -79,7 +112,18 @@ $courseConfig = [
             'heading_html' => "<i class='fas fa-hand-holding-medical'></i> Deformity, severe pain, and circulation concerns need a different pathway",
             'content_html' => "A pilgrim with marked swelling, deformity, severe tenderness, inability to bear weight, numbness, pallor, or a cold distal limb may have more than a simple sprain. In a crowded Hajj environment, the immediate priorities are to stop further movement, support the limb gently, assess distal sensation and perfusion, and escalate toward facility care. The mistake to avoid is encouraging continued walking because the ritual route still looks short.",
             'extra_html' => "<div class='grid-2 mt-6'><div class='card'><h3 style='font-weight:700; margin-bottom:0.75rem;'>Think unstable injury when</h3><ul class='space-y-2'><li>The limb looks deformed</li><li>Weight bearing is impossible</li><li>Pain is severe and localized</li><li>There is numbness or poor distal color</li></ul></div><div class='card'><h3 style='font-weight:700; margin-bottom:0.75rem;'>Immediate priorities</h3><ul class='space-y-2'><li>Stop walking and support the limb</li><li>Check pulses, color, warmth, and sensation</li><li>Keep the patient out of dense crowd flow</li><li>Escalate for facility evaluation</li></ul></div></div>",
-            'pearl' => 'The neurovascular check is what prevents a bad limb injury from being mislabeled as a minor stop-and-go problem.',
+            'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Fracture and Neurovascular Checks',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The neurovascular check is what prevents a bad limb injury from being mislabeled as a minor stop-and-go problem.',
+            ],
+        ],
+        'pearl' => 'The neurovascular check is what prevents a bad limb injury from being mislabeled as a minor stop-and-go problem.',
         ],
         [
             'nav_title' => 'Nosebleeds and Minor Bleeding',
@@ -88,7 +132,18 @@ $courseConfig = [
             'heading_html' => "<i class='fas fa-face-grin-beam-sweat'></i> Heat and dryness make epistaxis common",
             'content_html' => "Saudi injury guidance notes that nosebleeds during Hajj are often related to heat or dehydration. The recommended first aid is straightforward: <strong>sit the pilgrim down, lean forward, and apply gentle pressure to the nose for 10 minutes</strong>. If bleeding persists, the pilgrim should go to the nearest health facility or call 937 for advice and support.",
             'extra_html' => "<div class='grid-2 mt-6'><div class='card'><h3 style='font-weight:700; margin-bottom:0.75rem;'>Do</h3><ul class='space-y-2'><li>Sit forward</li><li>Pinch and hold steady pressure</li><li>Reassess after the full interval</li></ul></div><div class='card'><h3 style='font-weight:700; margin-bottom:0.75rem;'>Escalate when</h3><ul class='space-y-2'><li>Bleeding persists despite first aid</li><li>The patient is anticoagulated or unstable</li><li>There is associated trauma, syncope, or airway concern</li></ul></div></div>",
-            'pearl' => 'Minor bleeding becomes a major problem when it is paired with anticoagulation, collapse, or airway compromise.',
+            'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Nosebleeds and Minor Bleeding',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Minor bleeding becomes a major problem when it is paired with anticoagulation, collapse, or airway compromise.',
+            ],
+        ],
+        'pearl' => 'Minor bleeding becomes a major problem when it is paired with anticoagulation, collapse, or airway compromise.',
         ],
         [
             'nav_title' => 'Hypoglycemia in Motion',
@@ -97,7 +152,18 @@ $courseConfig = [
             'heading_html' => "<i class='fas fa-chart-line'></i> Think glucose whenever weakness seems out of proportion",
             'content_html' => "Saudi MOH\'s common injury update also highlights hypoglycemia and advises pilgrims with diabetes to monitor glucose regularly and eat balanced snacks. During Hajj, long walking, delayed meals, heat, and medication timing changes can quickly create symptomatic hypoglycemia. Tremor, sweating, confusion, weakness, or near-syncope should trigger point-of-care glucose assessment whenever available and immediate treatment according to the local protocol.",
             'extra_html' => "<div class='highlight-box warning mt-6'><h4 style='font-weight:700; margin-bottom:0.5rem;'><i class='fas fa-cookie-bite'></i> Diabetes safety principle</h4><p style='margin:0;'>A diabetic pilgrim who is sweating and weak in the heat may have heat illness, hypoglycemia, or both. Do not anchor too early.</p></div>",
-            'pearl' => 'If the story includes diabetes, long exertion, and poor intake, check glucose early instead of assuming heat alone.',
+            'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Hypoglycemia in Motion',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'If the story includes diabetes, long exertion, and poor intake, check glucose early instead of assuming heat alone.',
+            ],
+        ],
+        'pearl' => 'If the story includes diabetes, long exertion, and poor intake, check glucose early instead of assuming heat alone.',
         ],
         [
             'nav_title' => 'Crush and Crowd Collapse',
@@ -106,7 +172,18 @@ $courseConfig = [
             'heading_html' => "<i class='fas fa-siren'></i> Compression injury is an immediate rescue problem",
             'content_html' => "CDC emphasizes that trauma is a major cause of injury and death during Hajj and notes that deadly crowd crush events have occurred when dense movement breaks down. Death in these events often results from <strong>asphyxiation or head trauma</strong>, and rescue is harder because emergency services struggle to reach the patient. Any crowd-compressed patient, collapsed patient, or trampled patient deserves rapid extraction, airway-breathing-circulation assessment, and low threshold for hospital transfer.",
             'extra_html' => "<div class='card mt-6' style='border-top: 4px solid var(--danger);'><h3 style='font-weight:700; margin-bottom:1rem;'><i class='fas fa-triangle-exclamation'></i> Crush red flags</h3><ul class='space-y-2'><li>Reduced consciousness or confusion</li><li>Chest compression or breathing difficulty</li><li>Head injury or loss of consciousness</li><li>Severe limb pain, swelling, or inability to move</li><li>Delayed rescue from a tightly packed crowd</li></ul></div>",
-            'pearl' => 'In crowd trauma, airway and scene control often matter more than the first bandage.',
+            'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Crush and Crowd Collapse',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'In crowd trauma, airway and scene control often matter more than the first bandage.',
+            ],
+        ],
+        'pearl' => 'In crowd trauma, airway and scene control often matter more than the first bandage.',
         ],
         [
             'nav_title' => 'Head Injury',
@@ -131,7 +208,18 @@ $courseConfig = [
                 'success_message' => 'Correct. This is not a routine “walk it off” fall.',
                 'failure_message' => 'A head strike on anticoagulation should not be normalized because the patient is still awake.',
             ],
-            'pearl' => 'A good-looking patient can still have a bad head-injury story.',
+            'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Head Injury',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'A good-looking patient can still have a bad head-injury story.',
+            ],
+        ],
+        'pearl' => 'A good-looking patient can still have a bad head-injury story.',
         ],
         [
             'nav_title' => 'Scene Command',

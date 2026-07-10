@@ -1,4 +1,12 @@
 <?php
+// Include-only: must be loaded via subscription control center / API dispatcher.
+if (!defined('SUBSCRIPTION_CONTROL_CONTEXT')) {
+    http_response_code(403);
+    header('Content-Type: text/plain; charset=utf-8');
+    header('X-Robots-Tag: noindex, nofollow');
+    exit("403 Forbidden\n");
+}
+
 $statusFilter = trim((string) ($_GET['status'] ?? ''));
 $providerFilter = trim((string) ($_GET['provider'] ?? ''));
 $methodFilter = (int) ($_GET['payment_method'] ?? 0);

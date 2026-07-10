@@ -77,7 +77,7 @@ body.no-select {
    MAIN CONTAINER
    ═══════════════════════════════════════════════════ */
 .container {
-    max-width: 1100px;
+    max-width: min(1120px, 100%);
     width: 100%;
     background: var(--bg-card);
     backdrop-filter: blur(20px);
@@ -140,10 +140,10 @@ body.no-select {
 
 .header h1 {
     font-size: clamp(1.75rem, 5vw, var(--font-size-4xl));
-    font-weight: var(--font-weight-extrabold);
+    font-weight: var(--font-weight-bold);
     margin-bottom: var(--space-sm);
     position: relative;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    text-shadow: 0 2px 15px rgba(0, 0, 0, 0.35);
 }
 
 .header p {
@@ -151,6 +151,7 @@ body.no-select {
     opacity: 0.95;
     position: relative;
     font-weight: var(--font-weight-medium);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.25);
 }
 
 /* ═══════════════════════════════════════════════════

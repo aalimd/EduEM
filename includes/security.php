@@ -169,49 +169,234 @@ function sanitizeFilename($filename)
 }
 
 /**
- * Check if file upload is safe
+ * Check if file upload is safe for course materials / general document uploads.
+ * Enforces size, extension allowlist, MIME match, and rejects multi-extension tricks.
+ *
+ * @param array $file $_FILES[...] entry
+ * @return bool
  */
 function isSafeFileUpload($file)
 {
-    // Check file size (max 10MB)
-    if ($file['size'] > 10485760) {
+    if (!is_array($file) || empty($file['tmp_name']) || !is_uploaded_file($file['tmp_name'])) {
         return false;
     }
 
-    // Check MIME type
-    $allowedMimes = [
-        'image/jpeg',
-        'image/png',
-        'image/gif',
-        'image/webp',
-        'application/pdf',
-        'text/plain',
-        'application/msword',
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    // Check file size (max 10MB)
+    if (($file['size'] ?? 0) > 10485760 || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+        return false;
+    }
+
+    $originalName = (string) ($file['name'] ?? '');
+    if ($originalName === '' || strpos($originalName, "\0") !== false || strlen($originalName) > 255) {
+        return false;
+    }
+
+    // Reject double / chained dangerous extensions (e.g. shell.php.pdf, file.phtml.zip)
+    $lowerName = strtolower($originalName);
+    if (preg_match('/\.(php\d*|phtml|phar|cgi|pl|asp|aspx|jsp|htaccess|htpasswd)(\.|$)/i', $lowerName)) {
+        return false;
+    }
+
+    $extension = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
+    $allowedExtensions = [
+        'pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx',
+        'txt', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'zip',
     ];
+    if ($extension === '' || !in_array($extension, $allowedExtensions, true)) {
+        return false;
+    }
 
     $finfo = finfo_open(FILEINFO_MIME_TYPE);
-    $mimeType = finfo_file($finfo, $file['tmp_name']);
+    if ($finfo === false) {
+        return false;
+    }
+    $mimeType = (string) finfo_file($finfo, $file['tmp_name']);
     finfo_close($finfo);
 
-    if (!in_array($mimeType, $allowedMimes)) {
+    // Map of extensions to allowed MIME types (browser/OS variance included)
+    $allowedMimesByExt = [
+        'pdf' => ['application/pdf'],
+        'doc' => ['application/msword', 'application/octet-stream'],
+        'docx' => [
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'application/zip',
+            'application/octet-stream',
+        ],
+        'ppt' => ['application/vnd.ms-powerpoint', 'application/octet-stream'],
+        'pptx' => [
+            'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+            'application/zip',
+            'application/octet-stream',
+        ],
+        'xls' => ['application/vnd.ms-excel', 'application/octet-stream'],
+        'xlsx' => [
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'application/zip',
+            'application/octet-stream',
+        ],
+        'txt' => ['text/plain'],
+        'jpg' => ['image/jpeg'],
+        'jpeg' => ['image/jpeg'],
+        'png' => ['image/png'],
+        'gif' => ['image/gif'],
+        'webp' => ['image/webp'],
+        'zip' => ['application/zip', 'application/x-zip-compressed', 'application/octet-stream'],
+    ];
+
+    $allowedForExt = $allowedMimesByExt[$extension] ?? [];
+    if ($allowedForExt === [] || !in_array($mimeType, $allowedForExt, true)) {
         return false;
     }
 
-    // Check file extension matches MIME type
-    $extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-    $mimeToExt = [
-        'image/jpeg' => ['jpg', 'jpeg'],
-        'image/png' => ['png'],
-        'image/gif' => ['gif'],
-        'image/webp' => ['webp'],
-        'application/pdf' => ['pdf'],
-        'text/plain' => ['txt'],
-        'application/msword' => ['doc'],
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => ['docx']
-    ];
+    // Extra guard for text uploads: block PHP open tags
+    if ($extension === 'txt') {
+        $sample = (string) @file_get_contents($file['tmp_name'], false, null, 0, 4096);
+        if ($sample !== '' && preg_match('/<\?(php|=)|<script/i', $sample)) {
+            return false;
+        }
+    }
 
-    return isset($mimeToExt[$mimeType]) && in_array($extension, $mimeToExt[$mimeType]);
+    return true;
+}
+
+/**
+ * Sanitize a Content-Type value before sending it as a response header.
+ */
+function sanitizeContentTypeHeader($contentType, $fallback = 'application/octet-stream')
+{
+    $contentType = trim((string) $contentType);
+    if ($contentType === '' || !preg_match('#^[a-z0-9.+/-]+$#i', $contentType)) {
+        return $fallback;
+    }
+    return strtolower($contentType);
+}
+
+/**
+ * Safely update allowlisted keys in the project .env file.
+ * Prevents key injection, newline injection, and path traversal.
+ *
+ * @param array $updates Map of KEY => value (value without surrounding quotes unless needed)
+ * @param string|null $envPath Absolute path; defaults to project .env
+ * @return bool
+ */
+function updateEnvFileValues(array $updates, $envPath = null)
+{
+    $projectRoot = realpath(dirname(__DIR__));
+    if ($projectRoot === false) {
+        return false;
+    }
+
+    $envPath = $envPath ?: ($projectRoot . DIRECTORY_SEPARATOR . '.env');
+    $envReal = realpath($envPath);
+    // File must exist and remain under project root (do not create/replace arbitrary paths).
+    if ($envReal === false || !is_file($envReal) || !is_writable($envReal)) {
+        return false;
+    }
+    $projectNorm = rtrim(str_replace('\\', '/', $projectRoot), '/');
+    $envNorm = str_replace('\\', '/', $envReal);
+    if ($envNorm !== $projectNorm . '/.env' && strpos($envNorm, $projectNorm . '/') !== 0) {
+        return false;
+    }
+    if (basename($envReal) !== '.env') {
+        return false;
+    }
+
+    $allowedKeys = [
+        'APP_NAME',
+        'APP_URL',
+        'APP_ENV',
+        'APP_DEBUG',
+        'SUBSCRIPTION_SYSTEM_ENABLED',
+        'SUBSCRIPTION_REQUIRED_FOR_REGISTRATION',
+        'SUBSCRIPTION_ACTIVATION_REQUIRED',
+        'DEFAULT_SUBSCRIPTION_PLAN',
+        'MAIL_HOST',
+        'MAIL_PORT',
+        'MAIL_USERNAME',
+        'MAIL_PASSWORD',
+        'MAIL_ENCRYPTION',
+        'MAIL_FROM_ADDRESS',
+        'MAIL_FROM_NAME',
+        'MAIL_MAILER',
+        'MAIL_DEBUG',
+    ];
+    $allowedLookup = array_fill_keys($allowedKeys, true);
+
+    $content = file_get_contents($envReal);
+    if ($content === false) {
+        return false;
+    }
+
+    foreach ($updates as $key => $val) {
+        $key = (string) $key;
+        if (!isset($allowedLookup[$key]) || !preg_match('/^[A-Z][A-Z0-9_]*$/', $key)) {
+            error_log('updateEnvFileValues: blocked non-allowlisted key ' . $key);
+            continue;
+        }
+
+        if ($key === 'MAIL_PASSWORD' && (string) $val === '********') {
+            continue;
+        }
+
+        // Normalize value: strip CR/LF/NUL and dangerous control chars.
+        $safeVal = str_replace(["\r", "\n", "\0"], '', (string) $val);
+        $safeVal = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $safeVal) ?? $safeVal;
+
+        // Per-key light validation
+        if ($key === 'MAIL_PORT' && $safeVal !== '' && !preg_match('/^\d{1,5}$/', $safeVal)) {
+            continue;
+        }
+        if ($key === 'MAIL_ENCRYPTION') {
+            $enc = strtolower(trim($safeVal, " \t\"'"));
+            if (!in_array($enc, ['tls', 'ssl', 'none', 'starttls', ''], true)) {
+                continue;
+            }
+            $safeVal = $enc;
+        }
+        if (in_array($key, ['MAIL_FROM_ADDRESS', 'admin_email'], true) || $key === 'MAIL_FROM_ADDRESS') {
+            $email = trim($safeVal, " \t\"'");
+            if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                continue;
+            }
+        }
+        if (in_array($key, ['SUBSCRIPTION_SYSTEM_ENABLED', 'SUBSCRIPTION_REQUIRED_FOR_REGISTRATION', 'SUBSCRIPTION_ACTIVATION_REQUIRED', 'APP_DEBUG', 'MAIL_DEBUG'], true)) {
+            $boolish = strtolower(trim($safeVal, " \t\"'"));
+            if (!in_array($boolish, ['true', 'false', '1', '0', 'yes', 'no', 'on', 'off'], true)) {
+                continue;
+            }
+        }
+        if ($key === 'MAIL_HOST') {
+            $host = trim($safeVal, " \t\"'");
+            if ($host !== '' && !preg_match('/^[A-Za-z0-9._:-]+$/', $host)) {
+                continue;
+            }
+            $safeVal = $host;
+        }
+
+        // Quote values that contain spaces or special shell-ish characters.
+        if ($safeVal !== '' && !preg_match('/^".*"$/', $safeVal) && preg_match('/[\s#\'\\\\]/', $safeVal)) {
+            $safeVal = '"' . str_replace(['\\', '"'], ['\\\\', '\\"'], $safeVal) . '"';
+        }
+
+        $pattern = '/^' . preg_quote($key, '/') . '=.*$/m';
+        if (preg_match($pattern, $content)) {
+            $content = preg_replace($pattern, $key . '=' . $safeVal, $content, 1);
+        } else {
+            $content = rtrim($content) . "\n" . $key . '=' . $safeVal . "\n";
+        }
+    }
+
+    $tmp = $envReal . '.tmp.' . bin2hex(random_bytes(4));
+    if (file_put_contents($tmp, $content, LOCK_EX) === false) {
+        return false;
+    }
+    @chmod($tmp, 0600);
+    if (!@rename($tmp, $envReal)) {
+        @unlink($tmp);
+        return false;
+    }
+    @chmod($envReal, 0600);
+    return true;
 }
 
 /**
@@ -342,6 +527,194 @@ function cleanupRateLimitCache()
         if (is_file($file) && ($now - filemtime($file)) > 3600) { // Delete files older than 1 hour
             @unlink($file);
         }
+    }
+}
+
+/**
+ * Validate a course directory slug (prevents path traversal when building paths).
+ *
+ * @param string $directoryName
+ * @return bool
+ */
+function isSafeCourseDirectoryName($directoryName)
+{
+    $directoryName = (string) $directoryName;
+    if ($directoryName === '' || strlen($directoryName) > 120) {
+        return false;
+    }
+    // Letters, numbers, underscore, hyphen only — no slashes, dots, or spaces.
+    return (bool) preg_match('/^[A-Za-z0-9_-]+$/', $directoryName);
+}
+
+/**
+ * Resolve a path under the courses/ tree if directory_name is safe.
+ *
+ * @param string $directoryName
+ * @param string $relativeFile e.g. 'index.php'
+ * @return string|null Absolute path or null if unsafe/missing root
+ */
+function resolveSafeCourseFilePath($directoryName, $relativeFile = 'index.php')
+{
+    if (!isSafeCourseDirectoryName($directoryName)) {
+        return null;
+    }
+    $relativeFile = ltrim(str_replace(['\\', "\0"], '', (string) $relativeFile), '/');
+    if ($relativeFile === '' || strpos($relativeFile, '..') !== false) {
+        return null;
+    }
+    $coursesRoot = realpath(__DIR__ . '/../courses');
+    if ($coursesRoot === false) {
+        return null;
+    }
+    $candidate = $coursesRoot . DIRECTORY_SEPARATOR . $directoryName . DIRECTORY_SEPARATOR . $relativeFile;
+    // File may not exist yet; still ensure the resolved directory stays under courses root.
+    $parent = realpath(dirname($candidate));
+    if ($parent === false) {
+        // Parent may not exist; verify by string prefix after normalizing.
+        $normalized = $coursesRoot . DIRECTORY_SEPARATOR . $directoryName;
+        if (strpos($normalized, $coursesRoot . DIRECTORY_SEPARATOR) !== 0) {
+            return null;
+        }
+        return $candidate;
+    }
+    if (strpos($parent, $coursesRoot) !== 0) {
+        return null;
+    }
+    return $candidate;
+}
+
+/**
+ * Sanitize a CSS color value for safe embedding in style attributes.
+ * Allows #hex, rgb()/rgba(), and a small set of named colors.
+ *
+ * @param string $color
+ * @param string $fallback
+ * @return string
+ */
+function sanitizeCssColor($color, $fallback = '#1e40af')
+{
+    $color = trim((string) $color);
+    if ($color === '') {
+        return $fallback;
+    }
+    if (preg_match('/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/', $color)) {
+        return $color;
+    }
+    if (preg_match('/^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}(?:\s*,\s*(?:0|1|0?\.\d+))?\s*\)$/', $color)) {
+        return $color;
+    }
+    $allowed = ['transparent', 'white', 'black', 'red', 'blue', 'green', 'gray', 'grey', 'navy', 'orange', 'purple'];
+    if (in_array(strtolower($color), $allowed, true)) {
+        return strtolower($color);
+    }
+    return $fallback;
+}
+
+/**
+ * Set a cookie with secure defaults (HttpOnly, SameSite=Lax, Secure when HTTPS).
+ *
+ * @param string $name
+ * @param string $value
+ * @param int $expires Unix timestamp
+ * @param string $path
+ * @param bool $httpOnly
+ */
+function setSecureCookie($name, $value, $expires = 0, $path = '/', $httpOnly = true)
+{
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')
+        || (!empty($_SERVER['SERVER_PORT']) && (int) $_SERVER['SERVER_PORT'] === 443);
+
+    if (PHP_VERSION_ID >= 70300) {
+        setcookie((string) $name, (string) $value, [
+            'expires' => (int) $expires,
+            'path' => (string) $path,
+            'secure' => $isHttps,
+            'httponly' => (bool) $httpOnly,
+            'samesite' => 'Lax',
+        ]);
+        return;
+    }
+
+    // PHP < 7.3 fallback (no native SameSite param)
+    setcookie((string) $name, (string) $value, (int) $expires, (string) $path . '; samesite=Lax', '', $isHttps, (bool) $httpOnly);
+}
+
+/**
+ * Build a safe Content-Disposition attachment header value.
+ * Prevents header injection and cross-site download tricks via crafted filenames.
+ *
+ * @param string $filename Original/download filename
+ * @return string Full header value (without the "Content-Disposition: " prefix)
+ */
+function buildSafeContentDisposition($filename)
+{
+    $name = basename(str_replace(["\r", "\n", "\0"], '', (string) $filename));
+    $name = trim($name);
+    if ($name === '' || $name === '.' || $name === '..') {
+        $name = 'download.bin';
+    }
+
+    // ASCII fallback for older clients
+    $ascii = preg_replace('/[^\x20-\x7E]/', '_', $name);
+    $ascii = str_replace(['"', '\\', ';'], '_', (string) $ascii);
+    if ($ascii === '') {
+        $ascii = 'download.bin';
+    }
+
+    $utf8 = rawurlencode($name);
+    return 'attachment; filename="' . $ascii . '"; filename*=UTF-8\'\'' . $utf8;
+}
+
+/**
+ * Validate an outbound redirect URL used for external resource links.
+ * Only https is allowed; blocks javascript: and other schemes.
+ *
+ * @param string $url
+ * @return string|null Sanitized URL or null if invalid
+ */
+function sanitizeOutboundHttpsUrl($url)
+{
+    $url = trim((string) $url);
+    if ($url === '' || strlen($url) > 2048) {
+        return null;
+    }
+    if (preg_match('/[\x00-\x1F\x7F]/', $url)) {
+        return null;
+    }
+    if (!filter_var($url, FILTER_VALIDATE_URL)) {
+        return null;
+    }
+    $parts = parse_url($url);
+    if (!$parts || empty($parts['host'])) {
+        return null;
+    }
+    $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+    if ($scheme !== 'https') {
+        return null;
+    }
+    // Block credentials in URL (user:pass@host)
+    if (isset($parts['user']) || isset($parts['pass'])) {
+        return null;
+    }
+    return $url;
+}
+
+/**
+ * Shared CLI-only gate for ops scripts (defense in depth beyond .htaccess).
+ */
+if (!function_exists('requireCliOnly')) {
+    function requireCliOnly($message = "403 Forbidden: This script is CLI-only.\n")
+    {
+        if (PHP_SAPI === 'cli' || defined('CLI_ACCESS')) {
+            return;
+        }
+        http_response_code(403);
+        header('Content-Type: text/plain; charset=utf-8');
+        header('X-Robots-Tag: noindex, nofollow');
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('X-Content-Type-Options: nosniff');
+        exit($message);
     }
 }
 

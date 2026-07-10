@@ -28,16 +28,61 @@ if (in_array($action, $mutatingActions, true) && (($_SERVER['REQUEST_METHOD'] ??
 }
 
 try {
-    // Require login + full activation for all non-health actions (also enforces CSRF on POST).
-    if (!in_array($action, ['health_check'], true)) {
-        requireFullActivation();
-    }
+    // Require login + full activation (also enforces CSRF on POST).
+    requireFullActivation();
 
     $user = getCurrentUser();
     $isStudentUser = $user && strtolower((string) ($user['role'] ?? '')) === 'student';
     $response = ['success' => false, 'message' => 'Invalid action'];
 
     switch ($action) {
+        // Aliases used by some clients / older frontends
+        case 'list':
+        case 'my_courses':
+        case 'enrolled':
+        case 'status':
+            $action = 'get_enrollments';
+            // fall through intentionally is not valid in PHP switch without goto;
+            // handle by re-dispatch below via shared block.
+            // phpcs:ignore
+        case 'get_enrollments':
+            // Get user's enrollments
+            if (!$user) {
+                $response = ['success' => false, 'message' => 'User not authenticated'];
+            } else {
+                $db = getDB();
+                $stmt = $db->prepare("
+                    SELECT
+                        e.id as enrollment_id,
+                        c.id as course_id,
+                        c.title,
+                        c.description,
+                        c.directory_name,
+                        e.enrollment_date,
+                        e.completion_status,
+                        e.progress_percentage,
+                        e.last_accessed
+                    FROM enrollments e
+                    JOIN courses c ON e.course_id = c.id
+                    WHERE e.student_id = ? AND c.is_active = 1
+                    ORDER BY e.enrollment_date DESC
+                ");
+                $stmt->execute([$user['id']]);
+                $enrollments = $stmt->fetchAll(PDO::FETCH_ASSOC);
+                if (function_exists('hasAccessToCourse')) {
+                    $enrollments = array_values(array_filter($enrollments, function ($course) use ($user) {
+                        return hasAccessToCourse((int) ($user['id'] ?? 0), (int) ($course['course_id'] ?? 0));
+                    }));
+                }
+
+                $response = [
+                    'success' => true,
+                    'enrollments' => $enrollments,
+                    'count' => count($enrollments)
+                ];
+            }
+            break;
+
         case 'enroll':
             // Enroll in a course
             if (!$user) {
@@ -115,44 +160,6 @@ try {
             }
             break;
 
-        case 'get_enrollments':
-            // Get user's enrollments
-            if (!$user) {
-                $response = ['success' => false, 'message' => 'User not authenticated'];
-            } else {
-                $db = getDB();
-                $stmt = $db->prepare("
-                    SELECT
-                        e.id as enrollment_id,
-                        c.id as course_id,
-                        c.title,
-                        c.description,
-                        c.directory_name,
-                        e.enrollment_date,
-                        e.completion_status,
-                        e.progress_percentage,
-                        e.last_accessed
-                    FROM enrollments e
-                    JOIN courses c ON e.course_id = c.id
-                    WHERE e.student_id = ? AND c.is_active = 1
-                    ORDER BY e.enrollment_date DESC
-                ");
-                $stmt->execute([$user['id']]);
-                $enrollments = $stmt->fetchAll(PDO::FETCH_ASSOC);
-                if (function_exists('hasAccessToCourse')) {
-                    $enrollments = array_values(array_filter($enrollments, function ($course) use ($user) {
-                        return hasAccessToCourse((int) ($user['id'] ?? 0), (int) ($course['course_id'] ?? 0));
-                    }));
-                }
-
-                $response = [
-                    'success' => true,
-                    'enrollments' => $enrollments,
-                    'count' => count($enrollments)
-                ];
-            }
-            break;
-
         case 'get_available_courses':
             // Get courses available for enrollment
             if (!$user) {
@@ -201,10 +208,9 @@ try {
             break;
 
         case 'health_check':
-            // Simple health check
             $response = [
                 'success' => true,
-                'message' => 'Enrollment API is operational',
+                'status' => 'ok',
                 'timestamp' => date('c')
             ];
             break;

@@ -151,6 +151,17 @@ HTML,
             'success_message' => 'Correct. Treat the reversible threat while keeping the rest of the workup moving.',
             'failure_message' => 'This is an early naloxone-and-ventilation scenario, not a wait-for-imaging scenario.',
         ],
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Reversible Killers',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Naloxone is most powerful when it is part of an organized first-minute plan, not a substitute for one.',
+            ],
+        ],
         'pearl' => 'Naloxone is most powerful when it is part of an organized first-minute plan, not a substitute for one.',
     ],
     [
@@ -264,6 +275,17 @@ HTML,
     </ul>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Tox and Metabolic',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Profound coma can still be a reversible metabolic problem if the team looks for it early enough.',
+            ],
+        ],
         'pearl' => 'Profound coma can still be a reversible metabolic problem if the team looks for it early enough.',
     ],
     [
@@ -294,6 +316,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Imaging and Labs',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The right scan is powerful. The reflex scan in every unresponsive patient is not the same thing.',
+            ],
+        ],
         'pearl' => 'The right scan is powerful. The reflex scan in every unresponsive patient is not the same thing.',
     ],
     [
@@ -464,6 +497,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Post-Arrest and Disposition',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'A coma case is only partially managed if the receiving team cannot tell what still scares you most.',
+            ],
+        ],
         'pearl' => 'A coma case is only partially managed if the receiving team cannot tell what still scares you most.',
     ],
 ];

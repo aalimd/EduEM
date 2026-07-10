@@ -39,7 +39,7 @@ if (!$hasAccess) {
     die('<div style="text-align:center;padding:4rem;"><h1>Access Denied</h1><p>You are not enrolled in this course.</p><a href="index.php">Back to Forums</a></div>');
 }
 
-// Handle new post submission
+// Handle new post submission (CSRF enforced by requireLogin() + explicit form token)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'new_post') {
     $title = trim($_POST['title'] ?? '');
     $content = trim($_POST['content'] ?? '');
@@ -454,8 +454,12 @@ try {
                                     <div class="post-meta-item">
                                         <i class="fas fa-user"></i>
                                         <span><?php echo htmlspecialchars($post['author_name']); ?></span>
+                                        <?php
+                                        $roleLabel = preg_replace('/[^a-zA-Z]/', '', (string) ($post['author_role'] ?? 'Student'));
+                                        $roleClass = strtolower($roleLabel !== '' ? $roleLabel : 'student');
+                                        ?>
                                         <span
-                                            class="author-badge <?php echo strtolower($post['author_role']); ?>"><?php echo $post['author_role']; ?></span>
+                                            class="author-badge <?php echo htmlspecialchars($roleClass, ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($roleLabel !== '' ? $roleLabel : 'Student', ENT_QUOTES, 'UTF-8'); ?></span>
                                     </div>
                                     <div class="post-meta-item"><i
                                             class="fas fa-clock"></i><?php echo date('M j, Y', strtotime($post['created_at'])); ?>
@@ -486,6 +490,7 @@ try {
         </div>
         <form method="POST">
             <input type="hidden" name="action" value="new_post">
+            <?php echo function_exists('csrfTokenField') ? csrfTokenField() : ''; ?>
             <div class="modal-body">
                 <div class="form-group">
                     <label class="form-label">Discussion Title *</label>

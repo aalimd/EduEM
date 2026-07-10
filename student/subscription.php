@@ -193,7 +193,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     break;
             }
         } catch (Exception $e) {
-            $error = 'Error: ' . $e->getMessage();
+            $error = function_exists('publicErrorMessage') ? publicErrorMessage($e, 'Unable to process subscription request. Please try again.') : 'Unable to process subscription request. Please try again.';
         }
     }
 }

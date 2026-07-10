@@ -171,6 +171,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'History Map',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'In fever, the difference between routine and dangerous is often hidden in the exposure history.',
+            ],
+        ],
         'pearl' => 'In fever, the difference between routine and dangerous is often hidden in the exposure history.',
     ],
     [
@@ -204,6 +215,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Source-Focused Exam',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'A careful skin, line, and back exam frequently outperforms another broad panel of labs.',
+            ],
+        ],
         'pearl' => 'A careful skin, line, and back exam frequently outperforms another broad panel of labs.',
     ],
     [
@@ -290,6 +312,17 @@ HTML,
             'success_message' => 'Correct. This is a resuscitation-first fever patient.',
             'failure_message' => 'The unstable febrile patient needs treatment and source evaluation in parallel, not serially.',
         ],
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Serious Infection Red Flags',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The febrile patient with poor perfusion has already moved beyond “simple fever.”',
+            ],
+        ],
         'pearl' => 'The febrile patient with poor perfusion has already moved beyond “simple fever.”',
     ],
     [
@@ -323,6 +356,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Syndrome Clues',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Source-directed fever care is faster, safer, and more antibiotic-smart than a generic “pan-culture and hope” approach.',
+            ],
+        ],
         'pearl' => 'Source-directed fever care is faster, safer, and more antibiotic-smart than a generic “pan-culture and hope” approach.',
     ],
     [
@@ -407,6 +451,17 @@ HTML,
             'success_message' => 'Correct. This is a heat emergency, not a routine infectious fever pattern.',
             'failure_message' => 'Think of the collapse after heat exposure with severe neurologic dysfunction.',
         ],
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Travel and Mimics',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The travel history and medication list are often the difference between a smart fever workup and a misleading one.',
+            ],
+        ],
         'pearl' => 'The travel history and medication list are often the difference between a smart fever workup and a misleading one.',
     ],
     [
@@ -437,6 +492,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Antibiotics and Disposition',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Fever discharge is safe only when the clinician can explain why the patient is low risk and what should trigger immediate return.',
+            ],
+        ],
         'pearl' => 'Fever discharge is safe only when the clinician can explain why the patient is low risk and what should trigger immediate return.',
     ],
 ];

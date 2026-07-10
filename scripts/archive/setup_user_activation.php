@@ -1,11 +1,17 @@
 <?php
+if (PHP_SAPI !== 'cli' && !defined('CLI_ACCESS')) {
+    http_response_code(403);
+    header('Content-Type: text/plain; charset=utf-8');
+    exit("403 Forbidden: This script is CLI-only.\n");
+}
+
 /**
  * Setup User Activation System
  * Initializes the user activation and email verification features
  */
 
-require_once __DIR__ . '/../config/db.php';
-require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../../config/db.php';
+require_once __DIR__ . '/../../includes/auth.php';
 
 // Only allow admin or CLI execution
 if (php_sapi_name() !== 'cli' && (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin')) {
@@ -53,7 +59,7 @@ class UserActivationSetup
     {
         echo "📄 Executing user activation schema...\n";
 
-        $schemaFile = __DIR__ . '/../config/user_activation_schema.sql';
+        $schemaFile = __DIR__ . '/../../config/user_activation_schema.sql';
 
         if (!file_exists($schemaFile)) {
             throw new Exception("Schema file not found: {$schemaFile}");
@@ -95,7 +101,11 @@ class UserActivationSetup
 
         foreach ($requiredTables as $table) {
             try {
-                $stmt = $this->db->query("SELECT 1 FROM {$table} LIMIT 1");
+                if (!preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', (string) $table)) {
+                    throw new InvalidArgumentException('Invalid table name');
+                }
+                $quoted = '`' . str_replace('`', '``', $table) . '`';
+                $stmt = $this->db->query("SELECT 1 FROM {$quoted} LIMIT 1");
                 if ($stmt === false) {
                     $this->errors[] = "{$table} table was not created";
                 }

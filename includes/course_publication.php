@@ -64,10 +64,13 @@ if (!function_exists('isCourseStudentLaunchable')) {
     function isCourseStudentLaunchable(string $directoryName = '', string $htmlContent = ''): bool
     {
         $directoryName = trim($directoryName);
+
+        // Published static module (primary for hand-authored EM courses).
         if ($directoryName !== '' && getCourseDirectoryIndexPath($directoryName) !== null) {
             return isCourseDirectoryPublished($directoryName);
         }
 
+        // CMS-created content living only in the database.
         return trim($htmlContent) !== '';
     }
 }

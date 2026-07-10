@@ -84,9 +84,21 @@ $dirs[] = __DIR__ . '/../exports';
 
 $filePath = null;
 foreach ($dirs as $dir) {
-    $candidate = rtrim((string) $dir, '/\\') . DIRECTORY_SEPARATOR . $filename;
-    if (is_file($candidate)) {
-        $filePath = $candidate;
+    $root = realpath((string) $dir);
+    if ($root === false || !is_dir($root)) {
+        // Directory may not exist yet for this environment.
+        continue;
+    }
+    $candidate = $root . DIRECTORY_SEPARATOR . $filename;
+    $resolved = realpath($candidate);
+    if ($resolved === false || !is_file($resolved)) {
+        continue;
+    }
+    $rootNorm = rtrim(str_replace('\\', '/', $root), '/');
+    $resolvedNorm = str_replace('\\', '/', $resolved);
+    // Containment: resolved file must remain under the export directory root.
+    if ($resolvedNorm === $rootNorm || strpos($resolvedNorm, $rootNorm . '/') === 0) {
+        $filePath = $resolved;
         break;
     }
 }
@@ -101,7 +113,10 @@ if (!$filePath) {
 // Stream file
 header('X-Content-Type-Options: nosniff');
 header('Content-Type: application/json; charset=utf-8');
-header('Content-Disposition: attachment; filename="' . str_replace('"', '', $filename) . '"');
+if (!function_exists('buildSafeContentDisposition')) {
+    require_once __DIR__ . '/../includes/security.php';
+}
+header('Content-Disposition: ' . buildSafeContentDisposition($filename));
 $size = @filesize($filePath);
 if (is_int($size) && $size > 0) {
     header('Content-Length: ' . $size);

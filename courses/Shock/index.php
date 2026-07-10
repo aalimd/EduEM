@@ -1164,23 +1164,37 @@ JS,
     'quiz' => $quizData,
     'references' => [
         [
-            'title' => 'Core Emergency Guidance',
+            'title' => 'Primary Guidelines',
             'icon' => 'fas fa-file-medical',
             'tone' => 'primary',
             'items' => [
-                'Surviving Sepsis Campaign guidance for sepsis and septic shock resuscitation',
-                'ATLS hemorrhage control and massive transfusion principles',
-                'Current emergency medicine shock, vasoactive support, and POCUS best practices',
+                [
+                    'text' => 'Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/34605781/',
+                ],
+                [
+                    'text' => 'SCCM Surviving Sepsis Campaign adult guidelines hub',
+                    'url' => 'https://www.sccm.org/SurvivingSepsisCampaign/Guidelines/Adult-Patients',
+                ],
+                [
+                    'text' => 'ATLS shock classification and hemorrhage control principles',
+                    'url' => 'https://www.facs.org/quality-programs/trauma/education/advanced-trauma-life-support/',
+                ]
             ],
         ],
         [
-            'title' => 'Bedside Practice Themes',
-            'icon' => 'fas fa-stethoscope',
-            'tone' => 'success',
+            'title' => 'Vasopressors & Physiology',
+            'icon' => 'fas fa-heart-pulse',
+            'tone' => 'warning',
             'items' => [
-                'Dynamic fluid responsiveness and lactate-guided reassessment',
-                'RUSH exam integration for undifferentiated hypotension',
-                'Cause-specific pathways for cardiogenic, obstructive, hemorrhagic, and anaphylactic shock',
+                [
+                    'text' => 'Norepinephrine first-line in septic shock; MAP target typically 65 mm Hg initially',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/34605781/',
+                ],
+                [
+                    'text' => 'Distinguish hypovolemic, distributive, cardiogenic, and obstructive shock at the bedside',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/34605781/',
+                ]
             ],
         ],
     ],

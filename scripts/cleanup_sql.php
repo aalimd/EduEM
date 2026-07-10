@@ -1,4 +1,11 @@
 <?php
+if (PHP_SAPI !== 'cli' && !defined('CLI_ACCESS')) {
+    http_response_code(403);
+    header('Content-Type: text/plain; charset=utf-8');
+    exit("403 Forbidden: This script is CLI-only.
+");
+}
+
 // Script to clean Duplicate Indexes in SQL File
 $inputFile = __DIR__ . '/../edu_platform_local_fixed.sql';
 $outputFile = __DIR__ . '/../edu_platform_cleaned.sql';

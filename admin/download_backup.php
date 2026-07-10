@@ -58,7 +58,10 @@ if (preg_match('/\.sql\z/i', $filename)) {
 
 header('X-Content-Type-Options: nosniff');
 header('Content-Type: ' . $contentType);
-header('Content-Disposition: attachment; filename="' . str_replace('"', '', $filename) . '"');
+if (!function_exists('buildSafeContentDisposition')) {
+    require_once __DIR__ . '/../includes/security.php';
+}
+header('Content-Disposition: ' . buildSafeContentDisposition($filename));
 $size = @filesize($filePath);
 if (is_int($size) && $size > 0) {
     header('Content-Length: ' . $size);

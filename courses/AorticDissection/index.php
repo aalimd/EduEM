@@ -13,6 +13,17 @@ $aorticSlides = [
         'subtitle' => 'The Intimal Tear',
         'heading' => 'How Dissections Form',
         'content_html' => 'An aortic dissection begins with a tear in the innermost layer of the aortic wall (the intima). Blood surges through this tear, separating the intima from the media and creating a "false lumen." This false lumen can propagate proximally towards the heart or distally down the descending aorta, compromising blood flow to vital organs.',
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Pathophysiology',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The tear most commonly occurs in regions of high shear stress: the right lateral wall of the ascending aorta or the descending aorta distal to the ligamentum arteriosum.',
+            ],
+        ],
         'pearl' => 'The tear most commonly occurs in regions of high shear stress: the right lateral wall of the ascending aorta or the descending aorta distal to the ligamentum arteriosum.',
     ],
     [
@@ -63,6 +74,17 @@ $aorticSlides = [
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Stanford A vs B',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'If the ascending aorta is involved at all, it is a Type A dissection and requires immediate surgical consultation.',
+            ],
+        ],
         'pearl' => 'If the ascending aorta is involved at all, it is a Type A dissection and requires immediate surgical consultation.',
     ],
     [
@@ -71,6 +93,17 @@ HTML,
         'subtitle' => 'The "Tearing" Pain',
         'heading' => 'Recognizing the Classic Symptoms',
         'content_html' => 'The most common symptom is abrupt onset of severe "tearing" or "ripping" chest or back pain. Unlike acute coronary syndrome (ACS), which often crescendos, dissection pain is typically maximal at onset. The pain may migrate as the dissection propagates down the aorta.',
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Presentation',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Beware of painless dissections, which can present primarily with neurologic deficits such as syncope or stroke due to carotid or spinal artery involvement.',
+            ],
+        ],
         'pearl' => 'Beware of painless dissections, which can present primarily with neurologic deficits such as syncope or stroke due to carotid or spinal artery involvement.',
     ],
     [
@@ -79,6 +112,17 @@ HTML,
         'subtitle' => 'Who Deserves More Suspicion',
         'heading' => 'History Clues That Increase Pretest Probability',
         'content_html' => 'Known thoracic aneurysm, connective tissue disease (e.g., Marfan syndrome), bicuspid aortic valve, recent aortic manipulation, resistant hypertension, stimulant use, and a family history of acute aortic syndrome should all raise suspicion. Pregnancy and the early postpartum period also increase risk, especially in patients with underlying aortopathy.',
+        'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'High-Risk History',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'When the pain is abrupt and the history includes an aortic risk factor, do not let an initially normal ECG or chest X-ray falsely reassure you.',
+            ],
+        ],
         'pearl' => 'When the pain is abrupt and the history includes an aortic risk factor, do not let an initially normal ECG or chest X-ray falsely reassure you.',
     ],
     [
@@ -87,6 +131,17 @@ HTML,
         'subtitle' => 'Targeted Assessment',
         'heading' => 'Finding the Clues',
         'content_html' => 'Key physical exam findings include pulse deficits (comparing radials or femorals), a blood pressure differential of more than 20 mmHg between arms, and a new diastolic murmur of aortic regurgitation. Also assess for signs of malperfusion, such as a cold extremity or focal neurologic deficits.',
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Physical Exam',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Normal symmetric pulses do not rule out an aortic dissection. Up to 80% of patients have symmetric pulses on initial presentation.',
+            ],
+        ],
         'pearl' => 'Normal symmetric pulses do not rule out an aortic dissection. Up to 80% of patients have symmetric pulses on initial presentation.',
     ],
     [
@@ -95,6 +150,17 @@ HTML,
         'subtitle' => 'ADD-RS and D-Dimer',
         'heading' => 'Using Decision Tools Carefully',
         'content_html' => 'The Aortic Dissection Detection Risk Score (ADD-RS) helps structure bedside suspicion using high-risk history, exam findings, and imaging clues. In selected low-risk patients, a low ADD-RS combined with a negative D-dimer can support further rule-out pathways, but neither test should override strong clinical suspicion.',
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'ADD-RS & D-dimer',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Do not use D-dimer as a stand-alone rule-out test when the story sounds like acute aortic syndrome. If suspicion remains moderate or high, proceed to definitive imaging.',
+            ],
+        ],
         'pearl' => 'Do not use D-dimer as a stand-alone rule-out test when the story sounds like acute aortic syndrome. If suspicion remains moderate or high, proceed to definitive imaging.',
     ],
     [
@@ -103,6 +169,17 @@ HTML,
         'subtitle' => 'CXR and ECG',
         'heading' => 'Ruling Out STEMI and Identifying Signs',
         'content_html' => 'ECG is crucial to rule out STEMI, but remember that a Type A dissection can involve the right coronary artery and cause an inferior STEMI pattern. Chest X-ray classically shows a widened mediastinum or abnormal aortic contour.',
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'ECG and CXR',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Roughly 12-20% of patients with a confirmed aortic dissection have a completely normal chest X-ray. Do not rely on CXR to rule it out.',
+            ],
+        ],
         'pearl' => 'Roughly 12-20% of patients with a confirmed aortic dissection have a completely normal chest X-ray. Do not rely on CXR to rule it out.',
     ],
     [
@@ -111,6 +188,17 @@ HTML,
         'subtitle' => 'Dissection vs Other Killers',
         'heading' => 'Comparing Dangerous Chest Pain Patterns',
         'content_html' => 'The differential includes ACS, pulmonary embolism, esophageal rupture, tension pneumothorax, pericardial tamponade, and perforated abdominal catastrophe. Dissection overlaps with ACS more than many clinicians expect because it may produce ischemic ECG changes, troponin elevation, and diaphoresis. The pain tempo, pulse findings, and neurologic or limb symptoms often provide the best separation.',
+        'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Differential',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Dissection is one of the most important reasons not to reflexively anticoagulate every severe chest pain patient before you finish the bedside exam.',
+            ],
+        ],
         'pearl' => 'Dissection is one of the most important reasons not to reflexively anticoagulate every severe chest pain patient before you finish the bedside exam.',
         'extra_html' => '<div class="card mt-6"><h3 style="font-weight:700; margin-bottom:1rem;"><i class="fas fa-table" style="color: var(--primary);"></i> Differential Table</h3><table style="width:100%; border-collapse: collapse;"><thead><tr><th style="text-align:left; padding:0.75rem; border-bottom:1px solid #d1d5db;">Diagnosis</th><th style="text-align:left; padding:0.75rem; border-bottom:1px solid #d1d5db;">Typical Pattern</th><th style="text-align:left; padding:0.75rem; border-bottom:1px solid #d1d5db;">Clue</th></tr></thead><tbody><tr><td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">ACS</td><td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Pressure, crescendo pain</td><td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Dynamic ischemic ECG</td></tr><tr><td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Pulmonary embolism</td><td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Dyspnea, pleuritic pain</td><td style="padding:0.75rem; border-bottom:1px solid #e5e7eb;">Hypoxemia, RV strain</td></tr><tr><td style="padding:0.75rem;">Aortic dissection</td><td style="padding:0.75rem;">Abrupt maximal pain</td><td style="padding:0.75rem;">Pulse/BP differential, neuro deficit</td></tr></tbody></table></div>',
     ],
@@ -652,21 +740,42 @@ JS,
     'quiz' => $quizData,
     'references' => [
         [
-            'title' => 'Clinical Guidelines',
-            'icon' => 'fas fa-book-medical',
-            'tone' => 'success',
+            'title' => 'Primary Guidelines',
+            'icon' => 'fas fa-file-medical',
+            'tone' => 'primary',
             'items' => [
-                '2022 ACC/AHA Guideline for the Diagnosis and Management of Aortic Disease',
-                'ADD-RS and D-dimer evidence reviews for acute aortic syndrome rule-out',
+                [
+                    'text' => 'ESC 2014 aortic diseases guideline (classic framework; use with newer ACC/AHA 2022)',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/25173340/',
+                ],
+                [
+                    'text' => 'IRAD observational insights into acute aortic dissection presentation',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/10824076/',
+                ],
+
+                [
+                    'text' => '2022 ACC/AHA Guideline for the Diagnosis and Management of Aortic Disease',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/36322642/',
+                ],
+                [
+                    'text' => 'AHA scientific focus: acute aortic syndromes and anti-impulse therapy principles',
+                    'url' => 'https://www.ahajournals.org/doi/10.1161/CIR.0000000000001106',
+                ]
             ],
         ],
         [
-            'title' => 'Additional Reading',
-            'icon' => 'fas fa-diagram-project',
+            'title' => 'Practice Focus',
+            'icon' => 'fas fa-stethoscope',
             'tone' => 'warning',
             'items' => [
-                'IRAD (International Registry of Acute Aortic Dissection) updates',
-                'Type B dissection reviews focused on malperfusion and TEVAR',
+                [
+                    'text' => 'Stanford classification drives surgical vs medical pathway',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/36322642/',
+                ],
+                [
+                    'text' => 'Heart-rate and BP control before vasodilators in type A/B acute syndromes',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/36322642/',
+                ]
             ],
         ],
     ],

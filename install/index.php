@@ -37,6 +37,17 @@ $csrfToken = $_SESSION['install_csrf'];
 // ============================================================================
 $isInstalled = file_exists(LOCK_FILE) || (file_exists(ENV_FILE) && filesize(ENV_FILE) > 100);
 
+// When already installed, do not serve the installer UI over the web.
+// (CLI reinstall is intentional ops; web reinstall is a common attack surface.)
+if ($isInstalled && PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    header('Content-Type: text/plain; charset=utf-8');
+    header('X-Robots-Tag: noindex, nofollow');
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('X-Content-Type-Options: nosniff');
+    exit("403 Forbidden: Installer is disabled because the system is already installed.\n");
+}
+
 // ============================================================================
 // SYSTEM REQUIREMENTS CHECK
 // ============================================================================

@@ -1,12 +1,18 @@
 <?php
+if (PHP_SAPI !== 'cli' && !defined('CLI_ACCESS')) {
+    http_response_code(403);
+    header('Content-Type: text/plain; charset=utf-8');
+    exit("403 Forbidden: This script is CLI-only.\n");
+}
+
 /**
  * Setup Course Permissions System
  * Initializes the granular course permissions for subscription plans
  */
 
-require_once __DIR__ . '/../config/db.php';
-require_once __DIR__ . '/../includes/auth.php';
-require_once __DIR__ . '/../includes/subscription_functions.php';
+require_once __DIR__ . '/../../config/db.php';
+require_once __DIR__ . '/../../includes/auth.php';
+require_once __DIR__ . '/../../includes/subscription_functions.php';
 
 // Only allow admin or CLI execution
 if (php_sapi_name() !== 'cli' && (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin')) {
@@ -54,7 +60,7 @@ class CoursePermissionsSetup
     {
         echo "📄 Executing course permissions schema...\n";
 
-        $schemaFile = __DIR__ . '/../config/course_subscription_permissions.sql';
+        $schemaFile = __DIR__ . '/../../config/course_subscription_permissions.sql';
 
         if (!file_exists($schemaFile)) {
             throw new Exception("Schema file not found: {$schemaFile}");

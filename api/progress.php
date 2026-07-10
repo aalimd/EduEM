@@ -28,10 +28,8 @@ if (in_array($action, $mutatingActions, true) && (($_SERVER['REQUEST_METHOD'] ??
 }
 
 try {
-    // Require login + full activation for all non-health actions (also enforces CSRF on POST).
-    if (!in_array($action, ['health_check'], true)) {
-        requireFullActivation();
-    }
+    // Require login + full activation (also enforces CSRF on POST).
+    requireFullActivation();
 
     $user = getCurrentUser();
     $studentOnlyActions = ['get_progress', 'update_progress', 'mark_completed', 'get_user_progress'];
@@ -264,10 +262,9 @@ try {
             break;
 
         case 'health_check':
-            // Simple health check
             $response = [
                 'success' => true,
-                'message' => 'Progress API is operational',
+                'status' => 'ok',
                 'timestamp' => date('c')
             ];
             break;

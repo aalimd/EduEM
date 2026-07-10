@@ -115,12 +115,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $success_message = "$count courses updated successfully";
             }
         } catch (Exception $e) {
+            $error_message = function_exists('publicErrorMessage')
+                ? publicErrorMessage($e, 'Unable to assign instructors. Please try again.')
+                : 'Unable to assign instructors. Please try again.';
             if ($isAjax) {
                 header('Content-Type: application/json');
-                echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+                echo json_encode(['success' => false, 'message' => $error_message]);
                 exit;
             }
-            $error_message = $e->getMessage();
         }
     }
 }

@@ -92,9 +92,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? 'verify_code'
     if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
         $error = 'Security check failed. Please refresh and try again.';
     } else {
+        // Rate-limit 2FA code guesses (6-digit codes are brute-forceable without this).
+        require_once __DIR__ . '/../includes/security.php';
+        $verifyRateKey = '2fa_verify_' . (int) $pendingUserId . '_' . md5((string) getClientIP());
+        if (!checkRateLimit($verifyRateKey, 10, 600)) {
+            $error = 'Too many verification attempts. Please wait and try again, or request a new code.';
+        }
+
         $submittedCode = trim($_POST['verification_code'] ?? '');
 
-        if (empty($submittedCode)) {
+        if (!empty($error)) {
+            // Keep existing rate-limit / CSRF error
+        } elseif (empty($submittedCode)) {
             $error = 'Please enter the verification code.';
         } elseif (!preg_match('/^[0-9]{6}$/', $submittedCode)) {
             $error = 'Verification code must be exactly 6 digits.';

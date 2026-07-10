@@ -52,7 +52,18 @@ $courseConfig = [
             'heading_html' => "<i class='fas fa-people-group'></i> Hajj creates ideal transmission conditions",
             'content_html' => "CDC\'s current Hajj guidance states that respiratory tract infections are common during Hajj and that pneumonia is among the most common causes of hospital admission. Even outdoors, crowd density can reach <strong>nine pilgrims per square meter</strong>, which increases the probability of transmission of viral and bacterial respiratory disease. Dust, sleep disruption, heat, and exertion make the airway even less forgiving.",
             'extra_html' => "<div class='grid-3 mt-6'><div class='card'><h3 style='font-weight:700; margin-bottom:0.75rem;'>Crowding</h3><p>Close contact amplifies droplet and contact spread.</p></div><div class='card'><h3 style='font-weight:700; margin-bottom:0.75rem;'>Dust and smoke</h3><p>These aggravate asthma and can blur infection versus irritation.</p></div><div class='card'><h3 style='font-weight:700; margin-bottom:0.75rem;'>International mixing</h3><p>Pilgrims arrive from many regions with different pathogen burdens.</p></div></div>",
-            'pearl' => 'If a pilgrim becomes breathless during Hajj, assume both infection and non-infectious triggers are on the table until you sort them out.',
+            'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Why Respiratory Disease Spreads',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'If a pilgrim becomes breathless during Hajj, assume both infection and non-infectious triggers are on the table until you sort them out.',
+            ],
+        ],
+        'pearl' => 'If a pilgrim becomes breathless during Hajj, assume both infection and non-infectious triggers are on the table until you sort them out.',
         ],
         [
             'nav_title' => 'Vaccines and Entry Protection',
@@ -61,7 +72,18 @@ $courseConfig = [
             'heading_html' => "<i class='fas fa-certificate'></i> Respiratory protection starts before arrival",
             'content_html' => "Saudi Arabia\'s 1447H (2026) Hajj health requirements require meningococcal vaccination for all Hajj travelers and identify COVID-19 documentation requirements for specified groups. The same document advises all travelers to receive the updated seasonal influenza vaccine and to remain current on routine immunizations. CDC similarly recommends influenza vaccination and attention to pneumococcal vaccination in older or comorbid pilgrims. Vaccination does not remove all respiratory risk, but it changes the severity landscape in a mass gathering.",
             'extra_html' => "<div class='card mt-6' style='border-left: 4px solid var(--success);'><h3 style='font-weight:700; margin-bottom:1rem;'><i class='fas fa-list-check'></i> Pre-travel respiratory package</h3><ul class='space-y-2'><li>Meningococcal ACYW documentation as required by Saudi regulations</li><li>Influenza update before travel</li><li>COVID-19 documentation according to current Saudi requirements</li><li>Routine immunizations and indicated pneumococcal vaccines for high-risk groups</li></ul></div>",
-            'pearl' => 'In Hajj prevention, the important question is not only "Was the pilgrim vaccinated?" but also "Was the right pilgrim optimized for the right risk?"',
+            'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Vaccines and Entry Protection',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'In Hajj prevention, the important question is not only "Was the pilgrim vaccinated?" but also "Was the right pilgrim optimized for the right risk?"',
+            ],
+        ],
+        'pearl' => 'In Hajj prevention, the important question is not only "Was the pilgrim vaccinated?" but also "Was the right pilgrim optimized for the right risk?"',
         ],
         [
             'nav_title' => 'Prevention Bundle',
@@ -70,7 +92,18 @@ $courseConfig = [
             'heading_html' => "<i class='fas fa-shield'></i> Masking, hand hygiene, and etiquette reduce spread",
             'content_html' => "Saudi Hajj requirements advise pilgrims to wash hands after coughing or sneezing, use disposable tissues, wear regular face masks during rituals and in crowded places, avoid contact with people who appear ill, and avoid sharing personal belongings. CDC adds cough etiquette, hand sanitizer when soap and water are not available, and physical distancing where feasible. None of these measures is glamorous, but together they form the highest-yield respiratory control package in a dense pilgrimage setting.",
             'extra_html' => "<div class='highlight-box success mt-6'><h4 style='font-weight:700; margin-bottom:0.5rem;'><i class='fas fa-mask-face'></i> The operational bundle</h4><p style='margin:0;'>Masks in crowds, hand hygiene before and after contact, cough etiquette, avoiding visibly ill close contacts when possible, and not sharing personal respiratory items are the bedrock habits to reinforce all season.</p></div>",
-            'pearl' => 'A prevention measure only counts if it is operationally easy enough that people will keep doing it while tired.',
+            'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Prevention Bundle',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'A prevention measure only counts if it is operationally easy enough that people will keep doing it while tired.',
+            ],
+        ],
+        'pearl' => 'A prevention measure only counts if it is operationally easy enough that people will keep doing it while tired.',
         ],
         [
             'nav_title' => 'Asthma and Chronic Lung Disease',
@@ -79,7 +112,18 @@ $courseConfig = [
             'heading_html' => "<i class='fas fa-prescription-bottle-medical'></i> Prepare the airway before dust and crowding do",
             'content_html' => "Saudi guidance for asthmatics advises pre-travel physician review, enough inhalers carried in an appropriate manner, and rest after each ritual. It also notes that crowding, dust, smoke, infection, and motion can trigger attacks. CDC specifically recommends prescribing adequate supplies of portable respiratory medications and notes that inhalers are easier to transport than nebulizers. A pilgrim who depends on a device that is not immediately accessible is already at risk.",
             'extra_html' => "<div class='grid-2 mt-6'><div class='card'><h3 style='font-weight:700; margin-bottom:0.75rem;'>Pre-ritual advice</h3><ul class='space-y-2'><li>Review inhaler technique before travel</li><li>Carry rescue medication on the person, not in distant luggage</li><li>Plan rest breaks after each major ritual effort</li></ul></div><div class='card'><h3 style='font-weight:700; margin-bottom:0.75rem;'>Trigger control</h3><ul class='space-y-2'><li>Avoid dense dust or smoke exposure when possible</li><li>Use the prescribed bronchodilator plan before exertion if indicated</li><li>Escalate early when relief is incomplete</li></ul></div></div>",
-            'pearl' => 'Portable, accessible inhalers beat perfect plans that are left behind in the tent or hotel.',
+            'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Asthma and Chronic Lung Disease',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Portable, accessible inhalers beat perfect plans that are left behind in the tent or hotel.',
+            ],
+        ],
+        'pearl' => 'Portable, accessible inhalers beat perfect plans that are left behind in the tent or hotel.',
         ],
         [
             'nav_title' => 'Common Syndromes',
@@ -112,7 +156,18 @@ $courseConfig = [
   </div>
 </div>
 HTML,
-            'pearl' => 'The sick respiratory pilgrim often looks tired before they look dramatic.',
+            'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Common Syndromes',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The sick respiratory pilgrim often looks tired before they look dramatic.',
+            ],
+        ],
+        'pearl' => 'The sick respiratory pilgrim often looks tired before they look dramatic.',
         ],
         [
             'nav_title' => 'Pneumonia Severity',
@@ -121,7 +176,18 @@ HTML,
             'heading_html' => "<i class='fas fa-bed-pulse'></i> Hypoxia, frailty, and systemic illness turn a common syndrome into a dangerous one",
             'content_html' => "Pneumonia is common enough during Hajj that it can be normalized, but it remains one of the most important admission diagnoses. A pilgrim with fever, cough, focal findings, and new oxygen need should not be treated like a routine upper respiratory case. Hypoxia, confusion, dehydration, frailty, severe comorbidity, or inability to manage safely in crowded lodging should push the case toward higher-level care and away from immediate return to rituals.",
             'extra_html' => "<div class='grid-2 mt-6'><div class='card'><h3 style='font-weight:700; margin-bottom:0.75rem;'>Danger clues</h3><ul class='space-y-2'><li>Low oxygen saturation or rising oxygen need</li><li>Confusion, exhaustion, or inability to walk safely</li><li>Systemic illness with poor intake or dehydration</li><li>Frailty or major chronic disease on top of infection</li></ul></div><div class='card'><h3 style='font-weight:700; margin-bottom:0.75rem;'>Safer outpatient pattern</h3><ul class='space-y-2'><li>Mild illness with stable oxygenation</li><li>Reliable medications, fluids, and follow-up</li><li>Supportive lodging environment</li><li>Clear return precautions</li></ul></div></div>",
-            'pearl' => 'During Hajj, pneumonia disposition is often decided by oxygenation and living conditions as much as by auscultation.',
+            'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Pneumonia Severity',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'During Hajj, pneumonia disposition is often decided by oxygenation and living conditions as much as by auscultation.',
+            ],
+        ],
+        'pearl' => 'During Hajj, pneumonia disposition is often decided by oxygenation and living conditions as much as by auscultation.',
         ],
         [
             'nav_title' => 'Pneumonia, MERS, and Special Pathogens',
@@ -130,7 +196,18 @@ HTML,
             'heading_html' => "<i class='fas fa-magnifying-glass-chart'></i> Use exposure clues and severity clues together",
             'content_html' => "CDC notes that pneumonia remains a common reason for Hajj admission and reminds clinicians about MERS risk in relation to camel exposure and raw or undercooked camel products. CDC also flags the importance of tuberculosis awareness because pilgrims arrive from areas with high TB burden. Saudi Hajj requirements echo the need to avoid camels in farms, markets, or barns. Persistent cough, fever, hypoxia, focal findings, high-risk exposures, or severe systemic illness should move the workup beyond a simple 'Hajj cold.'",
             'extra_html' => "<div class='grid-2 mt-6'><div class='card'><h3 style='font-weight:700; margin-bottom:0.75rem;'>Think MERS risk when</h3><p>There is camel exposure, raw camel product exposure, or severe lower respiratory disease with relevant epidemiology.</p></div><div class='card'><h3 style='font-weight:700; margin-bottom:0.75rem;'>Think TB follow-up when</h3><p>There is persistent cough, constitutional symptoms, or concern about exposure in a pilgrim from a high-burden setting.</p></div></div>",
-            'pearl' => 'Mass gathering medicine is not only about common pathogens. It is about knowing when the pattern is too severe or too specific to ignore.',
+            'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Pneumonia, MERS, and Special Pathogens',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Mass gathering medicine is not only about common pathogens. It is about knowing when the pattern is too severe or too specific to ignore.',
+            ],
+        ],
+        'pearl' => 'Mass gathering medicine is not only about common pathogens. It is about knowing when the pattern is too severe or too specific to ignore.',
         ],
         [
             'nav_title' => 'Field Oxygen and Inhalers',

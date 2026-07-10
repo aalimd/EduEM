@@ -1,21 +1,41 @@
 <?php
 /**
  * Get Course Floating Buttons API
- * Returns active floating buttons for course pages
- * 
- * This API is called by course JavaScript to dynamically load buttons
+ * Returns active floating buttons for course pages.
+ * Authenticated users only (course runtime is login-gated).
  */
 
-// Use secure CORS helper
 require_once __DIR__ . '/../includes/cors_helper.php';
 setSecureCORSHeaders();
 
 // Prevent caching
-header("Cache-Control: no-cache, no-store, must-revalidate, max-age=0");
-header("Pragma: no-cache");
-header("Expires: 0");
+header('Cache-Control: no-cache, no-store, must-revalidate, max-age=0');
+header('Pragma: no-cache');
+header('Expires: 0');
+header('X-Content-Type-Options: nosniff');
 
 require_once __DIR__ . '/../bootstrap.php';
+
+// Course pages require a session; do not expose button payloads publicly.
+if (!SessionManager::isLoggedIn()) {
+    http_response_code(401);
+    echo json_encode([
+        'success' => false,
+        'message' => 'Authentication required',
+        'buttons' => []
+    ]);
+    exit;
+}
+
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
+    http_response_code(405);
+    echo json_encode([
+        'success' => false,
+        'message' => 'Method not allowed',
+        'buttons' => []
+    ]);
+    exit;
+}
 
 try {
     $db = getDB();
@@ -44,20 +64,22 @@ try {
     $buttons = [];
     foreach ($allButtons as $button) {
         // Check if button should show on this course
-        if ($button['show_on_all_courses']) {
+        if (!empty($button['show_on_all_courses'])) {
             $buttons[] = $button;
-        } elseif ($courseId && $button['specific_course_ids']) {
-            $specificIds = json_decode($button['specific_course_ids'], true);
-            if (is_array($specificIds) && in_array($courseId, $specificIds)) {
+        } elseif ($courseId && !empty($button['specific_course_ids'])) {
+            $specificIds = json_decode((string) $button['specific_course_ids'], true);
+            if (is_array($specificIds) && in_array($courseId, $specificIds, false)) {
                 $buttons[] = $button;
             }
         }
     }
 
-    // Clean up output (remove internal fields)
-    $output = array_map(function ($btn) {
-        unset($btn['show_on_all_courses']);
-        unset($btn['specific_course_ids']);
+    // Clean up output (remove internal fields; cap content size)
+    $output = array_map(static function ($btn) {
+        unset($btn['show_on_all_courses'], $btn['specific_course_ids']);
+        if (isset($btn['action_content']) && is_string($btn['action_content']) && strlen($btn['action_content']) > 10000) {
+            $btn['action_content'] = substr($btn['action_content'], 0, 10000);
+        }
         return $btn;
     }, $buttons);
 
@@ -68,7 +90,7 @@ try {
     ]);
 
 } catch (PDOException $e) {
-    error_log("get_course_buttons.php error: " . $e->getMessage());
+    error_log('get_course_buttons.php error: ' . $e->getMessage());
     http_response_code(500);
     echo json_encode([
         'success' => false,
@@ -76,7 +98,7 @@ try {
         'buttons' => []
     ]);
 } catch (Exception $e) {
-    error_log("get_course_buttons.php error: " . $e->getMessage());
+    error_log('get_course_buttons.php error: ' . $e->getMessage());
     http_response_code(500);
     echo json_encode([
         'success' => false,
@@ -84,4 +106,3 @@ try {
         'buttons' => []
     ]);
 }
-?>

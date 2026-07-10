@@ -1,11 +1,16 @@
 <?php
 /**
  * Script to create missing notification indexes
- * Run this through your browser or command line
- * 
- * Usage: php create_missing_indexes.php
- * Or access via browser: http://yoursite.com/config/create_missing_indexes.php
+ *
+ * Usage (CLI only): php config/create_missing_indexes.php
+ * Web access is blocked (config/.htaccess + CLI guard).
  */
+
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    header('Content-Type: text/plain; charset=utf-8');
+    exit("403 Forbidden: CLI only.\n");
+}
 
 require_once __DIR__ . '/../config/db.php';
 

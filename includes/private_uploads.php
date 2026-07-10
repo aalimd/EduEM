@@ -169,25 +169,42 @@ if (!function_exists('resolveCourseUploadStoragePath')) {
             ];
         }
 
-        $privatePath = getPrivateCourseUploadsRoot() . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relativePath);
-        if (is_file($privatePath)) {
+        $privateRoot = realpath(getPrivateCourseUploadsRoot()) ?: getPrivateCourseUploadsRoot();
+        $legacyRoot = realpath(getLegacyCourseUploadsRoot()) ?: getLegacyCourseUploadsRoot();
+        $privatePath = $privateRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relativePath);
+        $legacyPath = $legacyRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relativePath);
+
+        $pathIsInside = static function ($candidate, $root) {
+            $resolved = realpath($candidate);
+            $rootResolved = realpath($root) ?: $root;
+            if ($resolved === false || $rootResolved === false || $rootResolved === '') {
+                return false;
+            }
+            $rootResolved = rtrim(str_replace('\\', '/', $rootResolved), '/');
+            $resolvedNorm = str_replace('\\', '/', $resolved);
+            return $resolvedNorm === $rootResolved
+                || strpos($resolvedNorm, $rootResolved . '/') === 0;
+        };
+
+        if (is_file($privatePath) && $pathIsInside($privatePath, $privateRoot)) {
+            $resolvedPrivate = realpath($privatePath) ?: $privatePath;
             return [
                 'relative_path' => $relativePath,
-                'path' => $privatePath,
+                'path' => $resolvedPrivate,
                 'source' => 'private',
-                'private_path' => $privatePath,
-                'legacy_path' => getLegacyCourseUploadsRoot() . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relativePath),
+                'private_path' => $resolvedPrivate,
+                'legacy_path' => $legacyPath,
             ];
         }
 
-        $legacyPath = getLegacyCourseUploadsRoot() . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relativePath);
-        if (is_file($legacyPath)) {
+        if (is_file($legacyPath) && $pathIsInside($legacyPath, $legacyRoot)) {
+            $resolvedLegacy = realpath($legacyPath) ?: $legacyPath;
             return [
                 'relative_path' => $relativePath,
-                'path' => $legacyPath,
+                'path' => $resolvedLegacy,
                 'source' => 'legacy',
                 'private_path' => $privatePath,
-                'legacy_path' => $legacyPath,
+                'legacy_path' => $resolvedLegacy,
             ];
         }
 

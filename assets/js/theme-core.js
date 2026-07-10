@@ -35,12 +35,7 @@
     const apply = (theme, persist = true) => {
         const next = normalize(theme) || getStored() || getSystem();
         html.setAttribute('data-theme', next);
-        html.classList.toggle('dark', next === 'dark');
-        html.classList.toggle('dark-mode', next === 'dark');
         html.style.colorScheme = next;
-        if (document.body) {
-            document.body.classList.toggle('dark-mode', next === 'dark');
-        }
         if (persist) {
             safeSet('theme', next);
             safeSet('edu-platform-theme', next);
@@ -58,19 +53,11 @@
 
     const toggle = (persist = true) => set(get() === 'dark' ? 'light' : 'dark', persist);
 
-    const ensureBodySync = () => {
-        const t = get();
-        if (document.body) {
-            document.body.classList.toggle('dark-mode', t === 'dark');
-        }
-    };
-
     window.EduTheme = {
         get,
         set,
         toggle,
-        apply,
-        ensureBodySync
+        apply
     };
 
     apply(getStored() || getSystem(), false);
@@ -88,11 +75,5 @@
         } else if (typeof systemTheme.addListener === 'function') {
             systemTheme.addListener(handleSystemThemeChange);
         }
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', ensureBodySync, { once: true });
-    } else {
-        ensureBodySync();
     }
 })();

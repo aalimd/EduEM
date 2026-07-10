@@ -81,7 +81,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $next_revision = ($result['max_revision'] ?? 0) + 1;
 
                 // Fix: Read the actual course content from file
-                $courseFilePath = __DIR__ . '/../courses/' . $course['directory_name'] . '/index.php';
+                require_once __DIR__ . '/../includes/security.php';
+                $courseFilePath = resolveSafeCourseFilePath((string) ($course['directory_name'] ?? ''), 'index.php') ?? '';
                 $content = '';
 
                 if (file_exists($courseFilePath)) {

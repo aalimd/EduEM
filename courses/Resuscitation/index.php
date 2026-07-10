@@ -717,7 +717,7 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'Resuscitation');
             </div>
             <div class="content">
                 <h2 class="section-title">Evidence-Based Resuscitation</h2>
-                <p class="text-lg text-gray-700 mb-6">This curriculum is aligned with the <strong>2025 AHA Guidelines for CPR & ECC</strong>, the <strong>2025 ERC/ESICM Post-Resuscitation Care Guidelines</strong>, <strong>Surviving Sepsis Campaign 2026</strong>, and <strong>ATLS (11th Ed)</strong>. Focused on high-acuity resuscitation and post-ROSC care.</p>
+                <p class="text-lg text-gray-700 mb-6">This curriculum is aligned with the <strong>2025 AHA Guidelines for CPR & ECC</strong>, the <strong>2025 ERC/ESICM Post-Resuscitation Care Guidelines</strong>, <strong>Surviving Sepsis Campaign 2021</strong>, and <strong>ATLS (11th Ed)</strong>. Focused on high-acuity resuscitation and post-ROSC care.</p>
                 <div class="icon-container">
                     <div class="icon-card">
                         <i class="fas fa-project-diagram text-blue-600"></i>
@@ -2225,6 +2225,19 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'Resuscitation');
             }
         }
     </script>
+
+<!-- EDU_EVIDENCE_FOOTER: auto-updated clinical source trail -->
+<section class="edu-evidence-footer" aria-label="Key evidence sources" style="max-width:56rem;margin:2rem auto;padding:1.25rem 1.5rem;border:1px solid #e5e7eb;border-radius:0.75rem;background:#f8fafc;">
+  <h2 style="font-size:1.1rem;font-weight:700;color:#0f172a;margin:0 0 0.5rem 0;"><i class="fas fa-book-medical" aria-hidden="true"></i> Key Evidence Sources</h2>
+  <p style="font-size:0.85rem;color:#475569;margin:0 0 0.75rem 0;">Primary guidelines and landmark sources for this module. Confirm local protocols and the newest society updates before practice change.</p>
+  <ul style="margin:0;padding-left:1.1rem;font-size:0.9rem;color:#1e293b;">
+    <li style="margin:0.35rem 0;"><a href="https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;text-decoration:underline;">2025 AHA Guidelines for CPR and ECC</a></li>
+    <li style="margin:0.35rem 0;"><a href="https://pubmed.ncbi.nlm.nih.gov/34605781/" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;text-decoration:underline;">Surviving Sepsis Campaign 2021 (when arrest/shock is septic)</a></li>
+    <li style="margin:0.35rem 0;"><a href="https://www.facs.org/quality-programs/trauma/education/advanced-trauma-life-support/" target="_blank" rel="noopener noreferrer" style="color:#1d4ed8;text-decoration:underline;">ATLS primary survey and hemorrhage control priorities</a></li>
+  </ul>
+  <p style="font-size:0.75rem;color:#64748b;margin:0.75rem 0 0 0;">Evidence trail last reviewed: 2026-07 (portfolio quality pass). Educational content — not a substitute for clinical judgment.</p>
+</section>
+
 </body>
 
 </html>

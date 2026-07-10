@@ -423,6 +423,53 @@ class ProgressService
     }
 
     /**
+     * Save user's current slide position for resume feature
+     * 
+     * @param int $userId User ID
+     * @param int $courseId Course ID
+     * @param int $slideNumber Current slide number
+     * @return bool
+     */
+    public function saveCurrentSlide($userId, $courseId, $slideNumber)
+    {
+        try {
+            $stmt = $this->db->prepare("
+                UPDATE enrollments 
+                SET current_slide = ?, last_accessed = NOW()
+                WHERE student_id = ? AND course_id = ?
+            ");
+            $stmt->execute([(int)$slideNumber, (int)$userId, (int)$courseId]);
+            return true;
+        } catch (PDOException $e) {
+            error_log("ProgressService::saveCurrentSlide error: " . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Get user's last saved slide position for resume feature
+     * 
+     * @param int $userId User ID
+     * @param int $courseId Course ID
+     * @return int Slide number (defaults to 1)
+     */
+    public function getCurrentSlide($userId, $courseId)
+    {
+        try {
+            $stmt = $this->db->prepare("
+                SELECT current_slide FROM enrollments 
+                WHERE student_id = ? AND course_id = ?
+            ");
+            $stmt->execute([(int)$userId, (int)$courseId]);
+            $result = $stmt->fetch(PDO::FETCH_ASSOC);
+            return $result ? (int)$result['current_slide'] : 1;
+        } catch (PDOException $e) {
+            error_log("ProgressService::getCurrentSlide error: " . $e->getMessage());
+            return 1;
+        }
+    }
+
+    /**
      * Check if user meets assessment requirements for course completion
      * 
      * @param int $userId User ID
@@ -450,6 +497,7 @@ class ProgressService
                     $attemptUserColumn = 'user_id';
                 }
             } catch (Exception $e) {
+                error_log('ProgressService assessment column probe: ' . $e->getMessage());
             }
 
             // 2. Check each assessment
@@ -528,6 +576,7 @@ class ProgressService
                     $attemptUserColumn = 'user_id';
                 }
             } catch (Exception $e) {
+                error_log('ProgressService resetEnrollment column probe: ' . $e->getMessage());
             }
 
             // First get attempt IDs to delete answers

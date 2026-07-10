@@ -2,6 +2,9 @@
   const FOCUS_STORAGE_KEY = 'edu_em_course_shell_focus_mode';
   const DESKTOP_DRAWER_QUERY = '(min-width: 1200px)';
   const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+  let slideSaveTimeout = null;
+  let notesDraftTimeout = null;
+  const NOTES_DRAFT_PREFIX = 'edu_notes_draft_';
 
   function getMeta(name) {
     return document.querySelector(`meta[name="${name}"]`)?.getAttribute('content') || '';
@@ -23,6 +26,14 @@
     }
   }
 
+  function safeStorageRemove(key) {
+    try {
+      window.localStorage.removeItem(key);
+    } catch (error) {
+      // Ignore
+    }
+  }
+
   function prefersReducedMotion() {
     return !!(window.matchMedia && window.matchMedia(REDUCED_MOTION_QUERY).matches);
   }
@@ -33,6 +44,51 @@
     } catch (error) {
       window.scrollTo(0, 0);
     }
+  }
+
+  function saveSlidePositionToServer(slideNumber) {
+    const courseId = parseInt(getMeta('course-id') || '0', 10);
+    if (!courseId) return;
+
+    const csrfToken = getMeta('csrf-token') || '';
+    const headers = {
+      'Content-Type': 'application/json',
+      'X-Requested-With': 'XMLHttpRequest'
+    };
+    if (csrfToken) {
+      headers['X-CSRF-Token'] = csrfToken;
+    }
+
+    fetch('../../api/save_slide_position.php', {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify({
+        course_id: courseId,
+        slide_number: slideNumber,
+        csrf_token: csrfToken
+      }),
+      credentials: 'same-origin'
+    }).catch(() => {});
+  }
+
+  function debouncedSaveSlide(slideNumber) {
+    if (slideSaveTimeout) clearTimeout(slideSaveTimeout);
+    slideSaveTimeout = setTimeout(() => {
+      saveSlidePositionToServer(slideNumber);
+    }, 2000);
+  }
+
+  function showToast(message, type) {
+    var toast = document.createElement('div');
+    toast.className = 'course-shell-toast course-shell-toast--' + (type || 'info');
+    var icon = type === 'error' ? '⚠️' : type === 'success' ? '✓' : 'ℹ️';
+    toast.innerHTML = '<span class="course-shell-toast__icon">' + icon + '</span><span class="course-shell-toast__text">' + message + '</span>';
+    document.body.appendChild(toast);
+    requestAnimationFrame(function () { toast.classList.add('course-shell-toast--visible'); });
+    setTimeout(function () {
+      toast.classList.remove('course-shell-toast--visible');
+      setTimeout(function () { toast.remove(); }, 300);
+    }, 4000);
   }
 
   function clamp(value, min, max) {
@@ -1054,15 +1110,21 @@
   }
 
   function resolveInitialSlideFromLocation() {
-    if (!window.URLSearchParams) {
-      return 1;
+    if (window.URLSearchParams) {
+      const params = new URLSearchParams(window.location.search || '');
+      const requestedSlide = (params.get('slide') || '').trim();
+      if (requestedSlide) {
+        const parsed = parseInt(requestedSlide, 10);
+        if (parsed > 0) return parsed;
+      }
     }
 
-    const params = new URLSearchParams(window.location.search || '');
-    const requestedSlide = (params.get('slide') || '').trim();
-    if (!requestedSlide) {
-      return 1;
+    const savedSlide = parseInt(window.EDU_INITIAL_SLIDE || '0', 10);
+    if (savedSlide > 1) {
+      return Math.min(savedSlide, state.totalSlides);
     }
+
+    return 1;
 
     if (/^\d+$/.test(requestedSlide)) {
       return clamp(parseInt(requestedSlide, 10), 1, state.totalSlides);
@@ -1086,7 +1148,7 @@
     const csrfToken = getMeta('csrf-token');
 
     if (!slide || !courseId || !csrfToken) {
-      window.alert('Bookmark info is missing. Please refresh the page and try again.');
+      showToast('Bookmark info is missing. Please refresh the page.');
       return;
     }
 
@@ -1127,7 +1189,7 @@
 
       emitBookmarkChange(slide, payload.bookmarked);
     } catch (error) {
-      window.alert(error.message || 'Could not update bookmark.');
+      showToast(error.message || 'Could not update bookmark.', 'error');
     } finally {
       state.bookmarks.pending = false;
       state.bookmarks.pendingAction = 'save';
@@ -1193,7 +1255,19 @@
     const meta = getCurrentNotesScopeMeta(state.notes.scopeType);
     const noteKey = getNotesScopeKey(meta.scopeType, meta.slideId);
     const savedNote = state.notes.notesByKey.get(noteKey) || null;
-    const draftNote = state.notes.draftsByKey.get(noteKey);
+    var draftNote = state.notes.draftsByKey.get(noteKey);
+    if (typeof draftNote !== 'string') {
+      var stored = safeStorageGet(NOTES_DRAFT_PREFIX + noteKey);
+      if (stored) {
+        try {
+          var parsed = JSON.parse(stored);
+          if (parsed && typeof parsed.text === 'string') {
+            draftNote = parsed.text;
+            state.notes.draftsByKey.set(noteKey, draftNote);
+          }
+        } catch (e) {}
+      }
+    }
     const value = typeof draftNote === 'string'
       ? draftNote
       : (savedNote?.note_text || '');
@@ -1285,6 +1359,10 @@
     const noteKey = getNotesScopeKey(meta.scopeType, meta.slideId);
     const normalizedValue = value.slice(0, state.notes.maxLength);
     state.notes.draftsByKey.set(noteKey, normalizedValue);
+    if (notesDraftTimeout) clearTimeout(notesDraftTimeout);
+    notesDraftTimeout = setTimeout(function () {
+      safeStorageSet(NOTES_DRAFT_PREFIX + noteKey, JSON.stringify({ text: normalizedValue, updatedAt: Date.now() }));
+    }, 2000);
     setNotesStatus('Unsaved draft. Choose Save when you are ready.', 'muted');
     updateNotesCharCount(normalizedValue);
     updateNotesButton();
@@ -1301,7 +1379,7 @@
     const noteText = (elements.notesTextarea?.value || '').trim();
 
     if (!courseId || !csrfToken) {
-      window.alert('Note info is missing. Please refresh the page and try again.');
+      showToast('Note info is missing. Please refresh the page.');
       return;
     }
 
@@ -1354,6 +1432,7 @@
         state.notes.notesByKey.set(noteKey, note);
       }
       state.notes.draftsByKey.delete(noteKey);
+      safeStorageRemove(NOTES_DRAFT_PREFIX + noteKey);
       finalStatusMessage = 'Study note saved.';
       finalStatusTone = 'success';
     } catch (error) {
@@ -1388,12 +1467,13 @@
     }
 
     if (!courseId || !csrfToken) {
-      window.alert('Note info is missing. Please refresh the page and try again.');
+      showToast('Note info is missing. Please refresh the page.');
       return;
     }
 
     if (!hasSavedNote) {
       state.notes.draftsByKey.delete(noteKey);
+      safeStorageRemove(NOTES_DRAFT_PREFIX + noteKey);
       renderNotesPanel();
       return;
     }
@@ -1434,6 +1514,7 @@
 
       state.notes.notesByKey.delete(noteKey);
       state.notes.draftsByKey.delete(noteKey);
+      safeStorageRemove(NOTES_DRAFT_PREFIX + noteKey);
       finalStatusMessage = 'Study note removed.';
       finalStatusTone = 'success';
     } catch (error) {
@@ -1496,6 +1577,8 @@
     if (shouldScroll) {
       scrollToTop();
     }
+
+    debouncedSaveSlide(nextSlide);
 
     const activeSlide = getSlideObject(nextSlide);
     if (activeSlide) {
@@ -1821,6 +1904,21 @@
       if (message) {
         message.style.display = 'block';
       }
+      var correctCount = 0;
+      var totalCount = 0;
+      state.slides.forEach(function (slide) {
+        if (slide && slide.quizResults) {
+          totalCount++;
+          if (slide.quizResults.isCorrect) correctCount++;
+        }
+      });
+      if (totalCount > 0) {
+        var summaryEl = document.createElement('div');
+        summaryEl.className = 'quiz-score-summary';
+        summaryEl.innerHTML = '<div class="quiz-score-summary__score">' + correctCount + ' / ' + totalCount + '</div><div class="quiz-score-summary__label">Knowledge Check Complete</div>';
+        var completionContainer = (message && message.parentNode) || document.querySelector('.quiz-completion');
+        if (completionContainer) completionContainer.appendChild(summaryEl);
+      }
     }
   }
 
@@ -1834,14 +1932,14 @@
   function showCopyrightInfo() {
     const authorName = getMeta('course-author') || 'Emergency Medicine Education';
     const year = getMeta('course-year') || new Date().getFullYear();
-    alert(`© ${year} ${authorName}\n\nAll content is for educational purposes only and is not intended as individual medical advice.`);
+    showToast('© ' + year + ' ' + authorName + ' — For educational purposes only.');
   }
 
   function handleCourseCompletion() {
     const courseId = parseInt(getMeta('course-id') || '0', 10);
     const csrfToken = getMeta('csrf-token');
     if (!courseId || !csrfToken) {
-      alert('Missing course info. Please refresh the page.');
+      showToast('Missing course info. Please refresh the page.');
       return;
     }
 
@@ -1918,7 +2016,7 @@
       const deltaY = state.touch.lastY - state.touch.startY;
       resetTouchTracking();
 
-      if (Math.abs(deltaX) < 72 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) {
+      if (Math.abs(deltaX) < 50 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) {
         return;
       }
 
@@ -1976,9 +2074,6 @@
           break;
       }
 
-      if ((event.ctrlKey || event.metaKey) && ['c', 's', 'u'].includes(event.key.toLowerCase())) {
-        event.preventDefault();
-      }
     });
   }
 
@@ -2220,6 +2315,22 @@
     });
 
     elements.navItems = Array.from(document.querySelectorAll('[data-shell-nav-item]'));
+    injectDrawerCloseButton();
+  }
+
+  function injectDrawerCloseButton() {
+    var drawer = elements.drawer;
+    if (!drawer) return;
+    var existing = drawer.querySelector('.course-shell-drawer__close-btn');
+    if (existing) return;
+    var header = drawer.querySelector('.course-shell-drawer__header');
+    if (!header) return;
+    var closeBtn = document.createElement('button');
+    closeBtn.className = 'course-shell-drawer__close-btn';
+    closeBtn.setAttribute('aria-label', 'Close navigation');
+    closeBtn.innerHTML = '<i class="fas fa-times"></i>';
+    closeBtn.addEventListener('click', function () { setDrawerOpen(false); });
+    header.appendChild(closeBtn);
   }
 
   function collectSlides() {
@@ -2310,8 +2421,6 @@
   }
 
   function init() {
-    document.addEventListener('contextmenu', (event) => event.preventDefault());
-
     collectSlides();
     readBookmarkConfig();
     readReviewConfig();
@@ -2321,6 +2430,7 @@
     captureElements();
     optimizeStageImages();
     ensureDrawerNavItems();
+    injectDrawerCloseButton();
     if (!state.totalSlides) {
       return;
     }
@@ -2330,8 +2440,12 @@
     state.drawerOpen = isDesktopLayout() && !state.focusMode;
 
     bindUi();
-    bindLegacySlideObserver();
     syncShellLayout();
+
+    window.addEventListener('beforeunload', () => {
+      saveSlidePositionToServer(state.currentSlide);
+    });
+
     showSlide(resolveInitialSlideFromLocation(), { scroll: false, revealActiveNav: false });
     updateDrawerNav(true);
 
@@ -2342,6 +2456,8 @@
         openNotesPanel(requestedScope);
       }
     }
+
+    startHeartbeat();
 
     window.showSlide = showSlide;
     window.nextSlide = nextSlide;
@@ -2355,6 +2471,20 @@
     window.handleCourseCompletion = handleCourseCompletion;
     window.closeAuthorBox = closeAuthorBox;
     window.showCopyrightInfo = showCopyrightInfo;
+  }
+
+  var HEARTBEAT_INTERVAL_MS = 600000; // 10 minutes
+
+  function startHeartbeat() {
+    function ping() {
+      fetch('../../api/heartbeat.php', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      }).catch(function () {});
+    }
+    ping();
+    setInterval(ping, HEARTBEAT_INTERVAL_MS);
   }
 
   if (document.readyState === 'loading') {

@@ -1,0 +1,4 @@
+# Include-only fragments for the Subscription Control Center.
+# HTTP access must go through subscription_control_api.php / subscription_control_center.php.
+Options -Indexes -MultiViews
+Require all denied

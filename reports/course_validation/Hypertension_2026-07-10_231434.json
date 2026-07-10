@@ -1,0 +1,143 @@
+{
+    "course_name": "Hypertension",
+    "validation_date": "2026-07-10 23:14:34",
+    "slide_count": {
+        "total_by_id": 0,
+        "total_by_js": null,
+        "total_by_div": 0,
+        "consistency": false
+    },
+    "mcq": {
+        "slide_count": 0,
+        "js_question_count": 0,
+        "slides": [],
+        "meets_minimum": false
+    },
+    "core_knowledge": {
+        "count": 0,
+        "slides": [],
+        "meets_minimum": false
+    },
+    "navigation": {
+        "next_buttons": 0,
+        "prev_buttons": 0,
+        "keyboard_navigation": 0,
+        "has_menu": false,
+        "button_class_variations": 0,
+        "issues": []
+    },
+    "accessibility": {
+        "images_without_alt": 0,
+        "has_semantic_html": false,
+        "has_aria_labels": false,
+        "heading_count": 21,
+        "heading_structure": [
+            {
+                "level": 3,
+                "text": " Confirm the measurement first"
+            },
+            {
+                "level": 3,
+                "text": " Reversible pressure drivers"
+            },
+            {
+                "level": 3,
+                "text": " The real emergency split"
+            },
+            {
+                "level": 3,
+                "text": "Hypertensive Emergency"
+            },
+            {
+                "level": 3,
+                "text": "Asymptomatic Elevated BP"
+            },
+            {
+                "level": 3,
+                "text": " Asymptomatic markedly elevated BP"
+            },
+            {
+                "level": 3,
+                "text": " Cardiopulmonary or aortic syndrome"
+            },
+            {
+                "level": 3,
+                "text": " Neurologic injury lane"
+            },
+            {
+                "level": 3,
+                "text": " Pregnancy or postpartum severe hypertension"
+            },
+            {
+                "level": 3,
+                "text": "Brain"
+            },
+            {
+                "level": 3,
+                "text": "Heart \/ Lungs \/ Aorta"
+            },
+            {
+                "level": 3,
+                "text": "Kidney \/ Pregnancy"
+            },
+            {
+                "level": 3,
+                "text": "When Broad ED Testing Often Is Not Needed"
+            },
+            {
+                "level": 3,
+                "text": "When Testing Should Escalate"
+            },
+            {
+                "level": 3,
+                "text": "Emergency"
+            },
+            {
+                "level": 3,
+                "text": "Do Not Overshoot"
+            },
+            {
+                "level": 3,
+                "text": "No Injury"
+            },
+            {
+                "level": 3,
+                "text": "Examples Of Compelling Conditions"
+            },
+            {
+                "level": 3,
+                "text": "Pregnancy And Postpartum"
+            },
+            {
+                "level": 3,
+                "text": "Safer Discharge Pattern"
+            },
+            {
+                "level": 3,
+                "text": "Do Not Discharge Casually"
+            }
+        ]
+    },
+    "multimedia": {
+        "image_count": 0,
+        "video_count": 0,
+        "audio_count": 0,
+        "images": []
+    },
+    "summary_closing": {
+        "summary_slides": [],
+        "closing_slides": [],
+        "has_summary": false,
+        "has_closing": false
+    },
+    "compliance": {
+        "score": 10,
+        "max_score": 100,
+        "percentage": 10,
+        "issues": [
+            "CRITICAL: Only 0 core knowledge slides found (minimum 20 required)",
+            "CRITICAL: Only 0 MCQ slides found (minimum 5 required)"
+        ],
+        "status": "NON_COMPLIANT"
+    }
+}

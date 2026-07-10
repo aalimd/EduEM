@@ -1,11 +1,17 @@
 <?php
+if (PHP_SAPI !== 'cli' && !defined('CLI_ACCESS')) {
+    http_response_code(403);
+    header('Content-Type: text/plain; charset=utf-8');
+    exit("403 Forbidden: This script is CLI-only.\n");
+}
+
 /**
  * Fix Course Issues Script
  * This script identifies and fixes common issues with recently created courses
  * including missing database entries, permissions, and directory problems.
  */
 
-require_once __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../../bootstrap.php';
 
 // Only allow CLI or admin access
 $user = getCurrentUser();

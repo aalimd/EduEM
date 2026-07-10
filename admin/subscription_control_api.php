@@ -7,6 +7,11 @@
 require_once '../bootstrap.php';
 requireLoginAndRole('admin');
 
+// Allow include-only control_center fragments for this request.
+if (!defined('SUBSCRIPTION_CONTROL_CONTEXT')) {
+    define('SUBSCRIPTION_CONTROL_CONTEXT', true);
+}
+
 require_once '../includes/services/subscription_control_service.php';
 require_once __DIR__ . '/control_center/api_helpers.php';
 

@@ -77,7 +77,8 @@ if (!function_exists('findValidPasswordResetRequest')) {
             return $directMatch;
         }
 
-        $stmt = $db->query($baseSql . " AND pr.token LIKE 'hash:%' ORDER BY pr.created_at DESC");
+        // Bound CPU cost of hash verification (DoS protection): only recent candidates.
+        $stmt = $db->query($baseSql . " AND pr.token LIKE 'hash:%' ORDER BY pr.created_at DESC LIMIT 50");
         if (!$stmt) {
             return null;
         }
@@ -95,21 +96,30 @@ if (!function_exists('findValidPasswordResetRequest')) {
 // Verify token and get user info
 if (!empty($token)) {
     try {
-        $db = getDB();
-        if (!$db) {
-            throw new Exception('Database connection unavailable');
-        }
+        // Rate-limit token probing by IP
+        $clientIP = function_exists('getClientIP') ? getClientIP() : ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+        $tokenRateLimited = function_exists('checkRateLimit')
+            && !checkRateLimit('password_reset_token_' . md5((string) $clientIP), 20, 900);
 
-        $resetRequest = findValidPasswordResetRequest($db, $token);
-
-        if ($resetRequest) {
-            $resetRequestId = (int) ($resetRequest['reset_id'] ?? 0);
-            $userId = $resetRequest['id'];
-            $userEmail = $resetRequest['email'];
-            $userName = $resetRequest['first_name'];
-            $showForm = true;
+        if ($tokenRateLimited) {
+            $error = 'Too many reset attempts. Please try again later.';
         } else {
-            $error = 'Invalid or expired password reset link. Please request a new one.';
+            $db = getDB();
+            if (!$db) {
+                throw new Exception('Database connection unavailable');
+            }
+
+            $resetRequest = findValidPasswordResetRequest($db, $token);
+
+            if ($resetRequest) {
+                $resetRequestId = (int) ($resetRequest['reset_id'] ?? 0);
+                $userId = $resetRequest['id'];
+                $userEmail = $resetRequest['email'];
+                $userName = $resetRequest['first_name'];
+                $showForm = true;
+            } else {
+                $error = 'Invalid or expired password reset link. Please request a new one.';
+            }
         }
     } catch (Throwable $e) {
         error_log("Password reset verification error: " . $e->getMessage());

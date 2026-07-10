@@ -252,6 +252,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'History and Exam',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The vomiting history gets safer when we ask about pregnancy, cannabis, diabetes, surgery, and neurologic symptoms every time.',
+            ],
+        ],
         'pearl' => 'The vomiting history gets safer when we ask about pregnancy, cannabis, diabetes, surgery, and neurologic symptoms every time.',
     ],
     [
@@ -317,6 +328,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Stabilization',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The patient who cannot hold down fluids has not passed the discharge test yet, even if the antiemetic briefly worked.',
+            ],
+        ],
         'pearl' => 'The patient who cannot hold down fluids has not passed the discharge test yet, even if the antiemetic briefly worked.',
     ],
     [
@@ -504,6 +526,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Pregnancy and Disposition',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The vomiting patient passes the discharge test only when the team has rechecked both physiology and diagnosis.',
+            ],
+        ],
         'pearl' => 'The vomiting patient passes the discharge test only when the team has rechecked both physiology and diagnosis.',
     ],
 ];

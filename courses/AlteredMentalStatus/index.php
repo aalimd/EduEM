@@ -66,6 +66,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Phenotype First',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'A quiet delirious patient can be more dangerous than the loud one because the room underreacts.',
+            ],
+        ],
         'pearl' => 'A quiet delirious patient can be more dangerous than the loud one because the room underreacts.',
     ],
     [
@@ -90,6 +101,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'History and Exam',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'In AMS, “I do not know the baseline” is itself a high-risk finding, not neutral information.',
+            ],
+        ],
         'pearl' => 'In AMS, “I do not know the baseline” is itself a high-risk finding, not neutral information.',
     ],
     [
@@ -210,6 +232,17 @@ HTML,
             'success_message' => 'Correct. Glucose belongs in the opening minute.',
             'failure_message' => 'Think about the fastest reversible cause you can diagnose right now at bedside.',
         ],
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Immediate Reversible Causes',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'If you skipped glucose, you have not really started the AMS workup yet.',
+            ],
+        ],
         'pearl' => 'If you skipped glucose, you have not really started the AMS workup yet.',
     ],
     [
@@ -307,6 +340,17 @@ HTML,
             'success_message' => 'Correct. That pattern should rapidly widen the infection branch.',
             'failure_message' => 'Look for the headache-fever-meningismus pattern and severe systemic clues.',
         ],
+        'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Infection and Sepsis',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The absence of a textbook triad does not make CNS infection safe to dismiss.',
+            ],
+        ],
         'pearl' => 'The absence of a textbook triad does not make CNS infection safe to dismiss.',
     ],
     [
@@ -325,6 +369,17 @@ HTML,
     </ul>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Toxic-Metabolic',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Intoxication is common in AMS, but it should never be allowed to become a diagnostic blindfold.',
+            ],
+        ],
         'pearl' => 'Intoxication is common in AMS, but it should never be allowed to become a diagnostic blindfold.',
     ],
     [
@@ -355,6 +410,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Imaging and Tests',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'A normal first story does not always cancel the CT; persistent unexplained AMS keeps imaging alive.',
+            ],
+        ],
         'pearl' => 'A normal first story does not always cancel the CT; persistent unexplained AMS keeps imaging alive.',
     ],
     [
@@ -379,6 +445,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Delirium and Special Groups',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Delirium is a medical emergency, not a personality description.',
+            ],
+        ],
         'pearl' => 'Delirium is a medical emergency, not a personality description.',
     ],
     [

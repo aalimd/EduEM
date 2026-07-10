@@ -7,12 +7,25 @@
 // Minimal bootstrap - we need DB but not full auth
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../includes/certificate_functions.php';
+require_once __DIR__ . '/../includes/security.php';
 
 $searchTerm = trim((string) ($_GET['code'] ?? $_POST['code'] ?? ''));
+// Cap length to reduce abuse payloads
+if (strlen($searchTerm) > 128) {
+    $searchTerm = substr($searchTerm, 0, 128);
+}
 $result = null;
 $searched = false;
 
 if ($searchTerm !== '') {
+    $clientIP = getClientIP();
+    // Rate-limit public certificate lookups (enumeration protection)
+    if (!checkRateLimit('cert_verify_' . $clientIP, 30, 300)) {
+        http_response_code(429);
+        header('Content-Type: text/plain; charset=utf-8');
+        exit('Too many verification attempts. Please try again later.');
+    }
+
     $searched = true;
     // Try by certificate number first, then by verification code
     $result = verifyCertificate($searchTerm);
@@ -22,8 +35,8 @@ if ($searchTerm !== '') {
 }
 
 $settings = getCertificateSettings();
-$primaryColor = $settings['primary_color'] ?? '#1e40af';
-$accentColor = $settings['accent_color'] ?? '#60a5fa';
+$primaryColor = sanitizeCssColor($settings['primary_color'] ?? '#1e40af', '#1e40af');
+$accentColor = sanitizeCssColor($settings['accent_color'] ?? '#60a5fa', '#60a5fa');
 $orgName = $settings['organization_name'] ?? (function_exists('getAppBrandName') ? getAppBrandName() : 'EM Edu Platform');
 ?>
 <!DOCTYPE html>

@@ -674,23 +674,37 @@ JS,
     'quiz' => $quizData,
     'references' => [
         [
-            'title' => 'Clinical Guidelines',
+            'title' => 'Primary Guidelines',
             'icon' => 'fas fa-file-medical',
             'tone' => 'primary',
             'items' => [
-                '2025 ACC/AHA/ACEP/NAEMSP/SCAI Guideline for the Management of Patients With Acute Coronary Syndromes',
-                '2023 ESC Acute Coronary Syndromes Guidelines',
-                'High-sensitivity troponin 0/1h and 0/2h rapid diagnostic algorithms',
+                [
+                    'text' => '2025 ACC/AHA/ACEP/NAEMSP/SCAI Guideline for the Management of Patients With Acute Coronary Syndromes',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/40014670/',
+                ],
+                [
+                    'text' => '2023 ESC Guidelines for the management of acute coronary syndromes',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/37622654/',
+                ],
+                [
+                    'text' => 'High-sensitivity cardiac troponin rapid rule-out pathways (0/1h, 0/2h)',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/33257946/',
+                ]
             ],
         ],
         [
-            'title' => 'Practice Resources',
+            'title' => 'Practice Focus',
             'icon' => 'fas fa-stethoscope',
             'tone' => 'success',
             'items' => [
-                'Immediate STEMI reperfusion and DAPT protocols',
-                'Individualized cardiogenic shock mechanical support',
-                'Secondary prevention and risk stratification resources',
+                [
+                    'text' => 'Aspirin loading early; supplemental oxygen only if hypoxemic (SpO2 typically <90%)',
+                    'url' => 'https://www.ahajournals.org/doi/10.1161/CIR.0000000000001309',
+                ],
+                [
+                    'text' => 'STEMI and STEMI-equivalent patterns require immediate reperfusion planning',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/40014670/',
+                ]
             ],
         ],
     ],

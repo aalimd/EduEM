@@ -558,7 +558,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         } catch (PDOException $e) {
                             // Only ignore if the payment_transactions table doesn't exist (SQLSTATE 42S02)
                             if ($e->getCode() !== '42S02') {
-                                $error = 'Error checking payment transactions: ' . $e->getMessage();
+                                $error = function_exists('publicErrorMessage') ? publicErrorMessage($e, 'Unable to check payment transactions. Please try again.') : 'Unable to check payment transactions. Please try again.';
                                 break;
                             }
                         }
@@ -609,8 +609,7 @@ function autoSetupSubscriptionSystem()
         $requiredTables = ['subscription_plans', 'subscription_features', 'plan_features', 'system_settings'];
 
         foreach ($requiredTables as $table) {
-            $stmt = $db->query("SHOW TABLES LIKE '$table'");
-            if (!$stmt || $stmt->fetchColumn() === false) {
+            if (!(function_exists('dbTableExists') ? dbTableExists($db, $table) : false)) {
                 $tablesExist = false;
                 break;
             }

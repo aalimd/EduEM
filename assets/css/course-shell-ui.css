@@ -160,7 +160,7 @@ body[data-course-shell] .course-shell-topbar__eyebrow {
 
 body[data-course-shell] .course-shell-topbar__title {
     font-size: 1.05rem;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--text-primary);
     white-space: nowrap;
     overflow: hidden;
@@ -297,23 +297,23 @@ html[data-theme="dark"] body[data-course-shell] .course-shell-review-btn {
 }
 
 body[data-course-shell] .course-shell-review-btn i {
-    color: #0f766e;
+    color: var(--secondary);
 }
 
 html[data-theme="dark"] body[data-course-shell] .course-shell-review-btn i {
-    color: #67e8f9;
+    color: var(--secondary-light);
 }
 
 body[data-course-shell] .course-shell-review-btn.is-active {
-    color: #ecfeff;
-    background: linear-gradient(135deg, #0f766e 0%, #0284c7 100%);
-    border-color: rgba(6, 182, 212, 0.52);
-    box-shadow: 0 16px 32px -22px rgba(14, 116, 144, 0.55);
+    color: var(--text-inverse);
+    background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+    border-color: color-mix(in srgb, var(--secondary) 52%, transparent);
+    box-shadow: 0 16px 32px -22px color-mix(in srgb, var(--secondary) 55%, transparent);
 }
 
 html[data-theme="dark"] body[data-course-shell] .course-shell-review-btn.is-active {
-    color: #f8fafc;
-    background: linear-gradient(135deg, #0f766e 0%, #1d4ed8 100%);
+    color: var(--text-inverse);
+    background: linear-gradient(135deg, var(--secondary) 0%, var(--primary-dark) 100%);
     border-color: rgba(125, 211, 252, 0.44);
 }
 
@@ -326,34 +326,34 @@ html[data-theme="dark"] body[data-course-shell] .course-shell-notes-btn {
 }
 
 body[data-course-shell] .course-shell-notes-btn i {
-    color: #7c3aed;
+    color: var(--accent);
 }
 
 html[data-theme="dark"] body[data-course-shell] .course-shell-notes-btn i {
-    color: #d8b4fe;
+    color: var(--accent-light);
 }
 
 body[data-course-shell] .course-shell-notes-btn.has-note {
-    color: #be185d;
-    border-color: rgba(236, 72, 153, 0.26);
-    box-shadow: 0 14px 30px -22px rgba(236, 72, 153, 0.42);
+    color: var(--accent-dark);
+    border-color: color-mix(in srgb, var(--accent) 26%, transparent);
+    box-shadow: 0 14px 30px -22px color-mix(in srgb, var(--accent) 42%, transparent);
 }
 
 html[data-theme="dark"] body[data-course-shell] .course-shell-notes-btn.has-note {
-    color: #f9a8d4;
+    color: var(--accent-light);
     border-color: rgba(244, 114, 182, 0.28);
 }
 
 body[data-course-shell] .course-shell-notes-btn.is-active {
-    color: #ffffff;
-    background: linear-gradient(135deg, #be185d 0%, #7c3aed 100%);
-    border-color: rgba(244, 114, 182, 0.44);
-    box-shadow: 0 18px 34px -24px rgba(168, 85, 247, 0.56);
+    color: var(--text-inverse);
+    background: linear-gradient(135deg, var(--accent-dark) 0%, var(--accent) 100%);
+    border-color: color-mix(in srgb, var(--accent) 44%, transparent);
+    box-shadow: 0 18px 34px -24px color-mix(in srgb, var(--accent) 56%, transparent);
 }
 
 html[data-theme="dark"] body[data-course-shell] .course-shell-notes-btn.is-active {
-    color: #fdf4ff;
-    background: linear-gradient(135deg, #be185d 0%, #4f46e5 100%);
+    color: var(--text-inverse);
+    background: linear-gradient(135deg, var(--accent-dark) 0%, var(--accent) 100%);
     border-color: rgba(216, 180, 254, 0.38);
 }
 
@@ -411,7 +411,7 @@ body[data-course-shell] .course-shell-notes-sheet__header {
 body[data-course-shell] .course-shell-notes-sheet__copy h2 {
     margin: 0.25rem 0 0;
     font-size: 1.18rem;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--text-primary);
     line-height: 1.2;
 }
@@ -419,7 +419,7 @@ body[data-course-shell] .course-shell-notes-sheet__copy h2 {
 body[data-course-shell] .course-shell-notes-sheet__eyebrow {
     margin: 0;
     font-size: 0.72rem;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--course-shell-muted);
@@ -507,10 +507,10 @@ body[data-course-shell] .course-shell-notes-scope__btn:hover {
 }
 
 body[data-course-shell] .course-shell-notes-scope__btn.is-active {
-    color: #ffffff;
+    color: var(--text-inverse);
     border-color: transparent;
-    background: linear-gradient(135deg, #0f766e 0%, #2563eb 100%);
-    box-shadow: 0 14px 30px -24px rgba(37, 99, 235, 0.55);
+    background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+    box-shadow: 0 14px 30px -24px color-mix(in srgb, var(--primary) 55%, transparent);
 }
 
 body[data-course-shell] .course-shell-notes-body {
@@ -628,10 +628,10 @@ body[data-course-shell] .course-shell-notes-action--secondary {
 
 body[data-course-shell] .course-shell-notes-action--primary {
     margin-left: auto;
-    background: linear-gradient(135deg, #059669 0%, #2563eb 100%);
-    color: #ffffff;
+    background: linear-gradient(135deg, var(--success) 0%, var(--primary) 100%);
+    color: var(--text-inverse);
     border-color: transparent;
-    box-shadow: 0 18px 32px -24px rgba(37, 99, 235, 0.48);
+    box-shadow: 0 18px 32px -24px color-mix(in srgb, var(--primary) 48%, transparent);
 }
 
 html[data-theme="dark"] body[data-course-shell] .course-shell-notes-action--secondary {
@@ -717,7 +717,7 @@ body[data-course-shell] .course-shell-flashcard__face--back {
 
 body[data-course-shell] .course-shell-flashcard__eyebrow {
     font-size: 0.72rem;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--course-shell-muted);
@@ -725,7 +725,7 @@ body[data-course-shell] .course-shell-flashcard__eyebrow {
 
 body[data-course-shell] .course-shell-flashcard__title {
     font-size: 1.05rem;
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1.35;
     color: var(--text-primary);
 }
@@ -790,7 +790,7 @@ body[data-course-shell] .course-shell-microcheck__header {
 
 body[data-course-shell] .course-shell-microcheck__eyebrow {
     font-size: 0.72rem;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--course-shell-muted);
@@ -799,7 +799,7 @@ body[data-course-shell] .course-shell-microcheck__eyebrow {
 body[data-course-shell] .course-shell-microcheck__title {
     margin: 0;
     font-size: 1.02rem;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--text-primary);
 }
 
@@ -865,7 +865,7 @@ body[data-course-shell] .course-shell-microcheck__option-key {
     border-radius: 999px;
     background: rgba(37, 99, 235, 0.12);
     color: var(--course-shell-microcheck-accent);
-    font-weight: 800;
+    font-weight: 700;
 }
 
 body[data-course-shell] .course-shell-microcheck__option-text {
@@ -886,7 +886,7 @@ body[data-course-shell] .course-shell-microcheck__explanation {
 body[data-course-shell] .course-shell-microcheck__explanation h4 {
     margin: 0 0 0.55rem;
     font-size: 0.95rem;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--text-primary);
 }
 
@@ -943,7 +943,7 @@ html[data-theme="dark"] body[data-course-shell] .quiz-explanation__summary {
 
 body[data-course-shell] .quiz-explanation__summary-label {
     font-size: 0.72rem;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--course-shell-muted);
@@ -1038,6 +1038,36 @@ body[data-course-shell] .course-shell-drawer__header {
     gap: 0.5rem;
     padding-bottom: 0.9rem;
     border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    position: relative;
+}
+
+body[data-course-shell] .course-shell-drawer__close-btn {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    body[data-course-shell] .course-shell-drawer__close-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 44px;
+        height: 44px;
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        cursor: pointer;
+        border-radius: var(--radius-full);
+        font-size: 1.25rem;
+        transition: background var(--transition-fast), color var(--transition-fast);
+    }
+
+    body[data-course-shell] .course-shell-drawer__close-btn:hover {
+        background: var(--bg-card-hover);
+        color: var(--text-primary);
+    }
 }
 
 body[data-course-shell] .course-shell-drawer__eyebrow {
@@ -1050,7 +1080,7 @@ body[data-course-shell] .course-shell-drawer__eyebrow {
 
 body[data-course-shell] .course-shell-drawer__title {
     font-size: 1.08rem;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--text-primary);
 }
 
@@ -1121,7 +1151,7 @@ body[data-course-shell] .course-shell-drawer__item-index {
     border-radius: 1rem;
     background: linear-gradient(135deg, rgba(226, 232, 240, 0.9), rgba(203, 213, 225, 0.92));
     color: #334155;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: 0.04em;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.46);
 }
@@ -1306,7 +1336,7 @@ body[data-course-shell] .course-shell-completion-panel__eyebrow {
     border: 1px solid rgba(16, 185, 129, 0.14);
     color: var(--success-dark);
     font-size: 0.76rem;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
 }
@@ -1420,7 +1450,7 @@ body[data-course-shell] .course-shell-completion-inline-status__copy p {
 
 body[data-course-shell] .course-shell-completion-inline-status__copy h3 {
     font-size: 1rem;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--text-primary);
 }
 
@@ -1457,10 +1487,10 @@ html[data-theme="dark"] body[data-course-shell] .course-shell-completion-inline-
 
 body[data-course-shell] .complete-btn.is-completed,
 body[data-course-shell] .js-complete-btn.is-completed {
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.95), rgba(37, 99, 235, 0.9)) !important;
-    border-color: rgba(16, 185, 129, 0.24) !important;
-    color: #fff !important;
-    opacity: 1 !important;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.95), rgba(37, 99, 235, 0.9));
+    border-color: rgba(16, 185, 129, 0.24);
+    color: #fff;
+    opacity: 1;
 }
 
 body[data-course-shell] .complete-btn.is-pending,
@@ -1538,7 +1568,7 @@ html[data-theme="dark"] .edu-course-completion-dialog__close {
     padding: 0.45rem 0.8rem;
     border-radius: 999px;
     font-size: 0.76rem;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--text-secondary);
@@ -1554,12 +1584,12 @@ html[data-theme="dark"] .edu-course-completion-dialog__close {
     border-radius: 1.35rem;
     font-size: 1.7rem;
     color: #fff;
-    background: linear-gradient(135deg, #10b981, #2563eb);
-    box-shadow: 0 22px 40px -30px rgba(37, 99, 235, 0.55);
+    background: linear-gradient(135deg, var(--success), var(--primary));
+    box-shadow: 0 22px 40px -30px color-mix(in srgb, var(--primary) 55%, transparent);
 }
 
 .edu-course-completion-dialog--error .edu-course-completion-dialog__icon {
-    background: linear-gradient(135deg, #f59e0b, #ef4444);
+    background: linear-gradient(135deg, var(--warning), var(--danger));
 }
 
 .edu-course-completion-dialog__hero h2,
@@ -1668,13 +1698,13 @@ html[data-theme="dark"] .edu-course-completion-dialog__tips {
 }
 
 .edu-course-completion-dialog__action--primary {
-    background: linear-gradient(135deg, #10b981, #2563eb);
-    color: #fff;
-    box-shadow: 0 18px 32px -26px rgba(37, 99, 235, 0.5);
+    background: linear-gradient(135deg, var(--success), var(--primary));
+    color: var(--text-inverse);
+    box-shadow: 0 18px 32px -26px color-mix(in srgb, var(--primary) 50%, transparent);
 }
 
 .edu-course-completion-dialog__action--secondary {
-    background: rgba(37, 99, 235, 0.08);
+    background: color-mix(in srgb, var(--primary) 8%, transparent);
     color: var(--text-primary);
 }
 
@@ -1706,18 +1736,18 @@ html[data-theme="dark"] .edu-course-completion-dialog__action--ghost {
  */
 body[data-course-shell] .course-shell-stage .container {
     position: relative;
-    width: min(1140px, 100%);
-    border-radius: 1.9rem !important;
-    border: 1px solid rgba(148, 163, 184, 0.16) !important;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 250, 252, 0.94) 100%) !important;
-    box-shadow: 0 34px 80px -48px rgba(15, 23, 42, 0.36) !important;
-    overflow: hidden !important;
+    width: min(1120px, 100%);
+    border-radius: 1.9rem;
+    border: 1px solid var(--course-shell-border);
+    background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-card-hover) 100%);
+    box-shadow: var(--shadow-2xl);
+    overflow: hidden;
 }
 
 html[data-theme="dark"] body[data-course-shell] .course-shell-stage .container {
-    border-color: rgba(71, 85, 105, 0.42) !important;
-    background: linear-gradient(180deg, rgba(15, 23, 42, 0.98) 0%, rgba(22, 30, 48, 0.98) 100%) !important;
-    box-shadow: 0 40px 84px -52px rgba(2, 6, 23, 0.72) !important;
+    border-color: rgba(71, 85, 105, 0.42);
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.98) 0%, rgba(22, 30, 48, 0.98) 100%);
+    box-shadow: var(--shadow-2xl);
 }
 
 body[data-course-shell] .course-shell-stage .container::before {
@@ -1738,10 +1768,10 @@ body[data-course-shell] .course-shell-stage .header,
 body[data-course-shell] .course-shell-stage .course-header,
 body[data-course-shell] .course-shell-stage .slide-title-banner {
     position: relative;
-    margin: 0.9rem !important;
-    border-radius: 1.6rem !important;
+    margin: 0.9rem;
+    border-radius: 1.6rem;
     overflow: hidden;
-    padding: clamp(2rem, 4vw, 2.9rem) clamp(1.4rem, 4vw, 2.6rem) !important;
+    padding: clamp(2rem, 4vw, 2.9rem) clamp(1.4rem, 4vw, 2.6rem);
     box-shadow: 0 28px 60px -38px rgba(15, 23, 42, 0.32);
 }
 
@@ -1778,15 +1808,15 @@ body[data-course-shell] .course-shell-stage .header .course-subtitle {
 
 body[data-course-shell] .course-shell-stage .content,
 body[data-course-shell] .course-shell-stage .slide-content {
-    padding: clamp(1.4rem, 3vw, 2.3rem) !important;
+    padding: clamp(1.4rem, 3vw, 2.3rem);
 }
 
 body[data-course-shell] .course-shell-stage .section-title {
-    margin-bottom: 1.35rem !important;
-    border-left-width: 4px !important;
-    padding-left: 0.95rem !important;
-    font-size: clamp(1.55rem, 3vw, 2.1rem) !important;
-    font-weight: 800 !important;
+    margin-bottom: 1.35rem;
+    border-left-width: 4px;
+    padding-left: 0.95rem;
+    font-size: clamp(1.55rem, 3vw, 2.1rem);
+    font-weight: 700;
     letter-spacing: -0.03em;
     line-height: 1.08;
 }
@@ -1801,7 +1831,7 @@ body[data-course-shell] .course-shell-stage .slide-content li {
 body[data-course-shell] .course-shell-stage .icon-container,
 body[data-course-shell] .course-shell-stage .grid-2,
 body[data-course-shell] .course-shell-stage .grid-3 {
-    gap: 1.15rem !important;
+    gap: 1.15rem;
 }
 
 body[data-course-shell] .course-shell-stage .icon-card,
@@ -1809,10 +1839,10 @@ body[data-course-shell] .course-shell-stage .card,
 body[data-course-shell] .course-shell-stage .highlight-box,
 body[data-course-shell] .course-shell-stage .question-box,
 body[data-course-shell] .course-shell-stage .quiz-question {
-    border-radius: 1.35rem !important;
-    border: 1px solid rgba(148, 163, 184, 0.14) !important;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 250, 252, 0.92) 100%) !important;
-    box-shadow: 0 24px 48px -36px rgba(15, 23, 42, 0.28) !important;
+    border-radius: 1.35rem;
+    border: 1px solid var(--course-shell-border);
+    background: var(--bg-card);
+    box-shadow: 0 24px 48px -36px rgba(15, 23, 42, 0.28);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
 }
@@ -1822,9 +1852,9 @@ html[data-theme="dark"] body[data-course-shell] .course-shell-stage .card,
 html[data-theme="dark"] body[data-course-shell] .course-shell-stage .highlight-box,
 html[data-theme="dark"] body[data-course-shell] .course-shell-stage .question-box,
 html[data-theme="dark"] body[data-course-shell] .course-shell-stage .quiz-question {
-    border-color: rgba(71, 85, 105, 0.42) !important;
-    background: linear-gradient(180deg, rgba(30, 41, 59, 0.92) 0%, rgba(15, 23, 42, 0.96) 100%) !important;
-    box-shadow: 0 28px 56px -40px rgba(2, 6, 23, 0.58) !important;
+    border-color: rgba(71, 85, 105, 0.42);
+    background: linear-gradient(180deg, rgba(30, 41, 59, 0.92) 0%, rgba(15, 23, 42, 0.96) 100%);
+    box-shadow: 0 28px 56px -40px rgba(2, 6, 23, 0.58);
 }
 
 body[data-course-shell] .course-shell-stage .icon-card,
@@ -1835,8 +1865,8 @@ body[data-course-shell] .course-shell-stage .card {
 body[data-course-shell] .course-shell-stage .icon-card:hover,
 body[data-course-shell] .course-shell-stage .card:hover {
     transform: translateY(-2px);
-    border-color: rgba(20, 184, 166, 0.24) !important;
-    box-shadow: 0 30px 56px -36px rgba(13, 148, 136, 0.2) !important;
+    border-color: var(--secondary);
+    box-shadow: 0 30px 56px -36px color-mix(in srgb, var(--secondary) 20%, transparent);
 }
 
 body[data-course-shell] .course-shell-stage .icon-card i {
@@ -1844,21 +1874,21 @@ body[data-course-shell] .course-shell-stage .icon-card i {
 }
 
 body[data-course-shell] .course-shell-stage .quiz-option {
-    border-radius: 1.15rem !important;
-    border-width: 1px !important;
-    border-color: rgba(148, 163, 184, 0.2) !important;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(248, 250, 252, 0.94) 100%) !important;
+    border-radius: 1.15rem;
+    border-width: 1px;
+    border-color: var(--course-shell-border);
+    background: var(--bg-card);
     box-shadow: 0 14px 30px -28px rgba(15, 23, 42, 0.24);
 }
 
 html[data-theme="dark"] body[data-course-shell] .course-shell-stage .quiz-option {
-    border-color: rgba(71, 85, 105, 0.52) !important;
-    background: linear-gradient(180deg, rgba(30, 41, 59, 0.92) 0%, rgba(15, 23, 42, 0.95) 100%) !important;
+    border-color: rgba(71, 85, 105, 0.52);
+    background: linear-gradient(180deg, rgba(30, 41, 59, 0.92) 0%, rgba(15, 23, 42, 0.95) 100%);
 }
 
 body[data-course-shell] .course-shell-stage .quiz-option:hover {
     transform: translateY(-1px);
-    border-color: rgba(20, 184, 166, 0.34) !important;
+    border-color: color-mix(in srgb, var(--secondary) 34%, transparent);
     box-shadow: 0 20px 34px -28px rgba(13, 148, 136, 0.22);
 }
 
@@ -1869,9 +1899,9 @@ body[data-course-shell] .course-shell-stage .option-letter {
 
 body[data-course-shell] .course-shell-stage .btn,
 body[data-course-shell] .course-shell-stage .quiz-submit-btn {
-    border-radius: 999px !important;
-    padding-inline: 1.25rem !important;
-    font-weight: 700 !important;
+    border-radius: 999px;
+    padding-inline: 1.25rem;
+    font-weight: 700;
     box-shadow: 0 16px 30px -24px rgba(15, 23, 42, 0.26);
 }
 
@@ -1890,7 +1920,7 @@ body[data-course-shell] .course-shell-stage table {
 
 @media (min-width: 1200px) {
     body[data-course-shell] .course-shell-backdrop {
-        display: none !important;
+        display: none;
     }
 
     body[data-course-shell].shell-drawer-open .course-shell-stage {
@@ -1983,13 +2013,34 @@ body[data-course-shell] .course-shell-stage table {
     }
 
     body[data-course-shell] .course-shell-topbar__center {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        min-width: 0;
+        flex: 0 1 auto;
+        overflow: hidden;
+    }
+
+    body[data-course-shell] .course-shell-topbar__center .course-shell-topbar__title {
+        font-size: 0.85rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 140px;
+    }
+
+    body[data-course-shell] .course-shell-topbar__center .course-shell-topbar__section {
+        display: none;
+    }
+
+    body[data-course-shell] .course-shell-topbar__center .course-shell-topbar__eyebrow {
         display: none;
     }
 
     body[data-course-shell] .course-shell-chip {
-        min-height: 36px;
-        padding: 0 0.75rem;
-        font-size: 0.78rem;
+        min-height: 44px;
+        padding: 0 0.85rem;
+        font-size: 0.82rem;
     }
 
     body[data-course-shell] .course-shell-review-btn,
@@ -1997,9 +2048,9 @@ body[data-course-shell] .course-shell-stage table {
     body[data-course-shell] .course-shell-bookmark-btn,
     body[data-course-shell] .course-shell-focus-btn,
     body[data-course-shell] .course-shell-theme-btn {
-        min-height: 38px;
-        padding: 0 0.8rem;
-        font-size: 0.78rem;
+        min-height: 44px;
+        padding: 0 0.9rem;
+        font-size: 0.82rem;
         gap: 0.4rem;
     }
 
@@ -2011,9 +2062,9 @@ body[data-course-shell] .course-shell-stage table {
     }
 
     body[data-course-shell] .course-shell-topbar .theme-toggle-btn.course-shell-theme-btn {
-        width: 38px;
-        min-width: 38px;
-        height: 38px;
+        width: 44px;
+        min-width: 44px;
+        height: 44px;
     }
 
     body[data-course-shell] .course-shell-notes-sheet {
@@ -2269,4 +2320,178 @@ body[data-course-shell] .course-shell-stage table {
         max-width: 100%;
         overflow-wrap: anywhere;
     }
+}
+
+/* ═══════════════════════════════════════════════════
+   TOAST NOTIFICATIONS
+   ═══════════════════════════════════════════════════ */
+body[data-course-shell] .course-shell-toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--bg-card);
+    border: 1px solid var(--course-shell-border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-md) var(--space-lg);
+    box-shadow: var(--shadow-xl);
+    z-index: var(--z-popover);
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    transition: transform var(--transition-spring), opacity var(--transition-normal);
+    opacity: 0;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    max-width: min(90vw, 480px);
+}
+
+body[data-course-shell] .course-shell-toast--visible {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+}
+
+body[data-course-shell] .course-shell-toast--error {
+    border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.08), var(--bg-card));
+}
+
+body[data-course-shell] .course-shell-toast--success {
+    border-color: color-mix(in srgb, var(--success) 40%, transparent);
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), var(--bg-card));
+}
+
+body[data-course-shell] .course-shell-toast__icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+body[data-course-shell] .course-shell-toast__text {
+    color: var(--text-primary);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+}
+
+/* ═══════════════════════════════════════════════════
+   COMPLETION TOAST (shared with course_completion.js)
+   ═══════════════════════════════════════════════════ */
+.completion-toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--bg-card);
+    border: 1px solid var(--course-shell-border);
+    border-radius: var(--radius-xl);
+    padding: var(--space-lg);
+    box-shadow: var(--shadow-xl);
+    z-index: var(--z-popover);
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    transition: transform var(--transition-spring), opacity var(--transition-normal);
+    opacity: 0;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    max-width: min(90vw, 480px);
+}
+
+.completion-toast--visible {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+}
+
+.completion-toast__icon {
+    font-size: 2rem;
+    flex-shrink: 0;
+}
+
+.completion-toast strong {
+    color: var(--text-primary);
+    font-weight: var(--font-weight-bold);
+    display: block;
+}
+
+.completion-toast p {
+    color: var(--text-secondary);
+    font-size: var(--font-size-sm);
+    margin: 0.25rem 0 0;
+}
+
+.completion-toast--error {
+    border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+}
+
+.completion-toast--success {
+    border-color: color-mix(in srgb, var(--success) 40%, transparent);
+}
+
+html[data-theme="dark"] body[data-course-shell] .course-shell-toast,
+html[data-theme="dark"] .completion-toast {
+    background: linear-gradient(180deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.98));
+}
+
+
+/* Evidence trail footer (shell + legacy modules) */
+.edu-evidence-footer {
+    max-width: 56rem;
+    margin: 2rem auto 2.5rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid color-mix(in srgb, var(--border-color, #e5e7eb) 100%, transparent);
+    border-radius: 0.9rem;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--bg-secondary, #f8fafc) 92%, #fff), var(--bg-secondary, #f8fafc));
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+.edu-evidence-footer h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary, #0f172a);
+    margin: 0 0 0.45rem;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+.edu-evidence-footer p {
+    font-size: 0.85rem;
+    color: var(--text-secondary, #475569);
+    margin: 0 0 0.75rem;
+    line-height: 1.45;
+}
+.edu-evidence-footer ul {
+    margin: 0;
+    padding-left: 1.15rem;
+}
+.edu-evidence-footer li {
+    margin: 0.4rem 0;
+    color: var(--text-primary, #1e293b);
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+.edu-evidence-footer a {
+    color: var(--primary, #1d4ed8) !important;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.edu-evidence-footer a:hover {
+    color: var(--primary-dark, #1e40af) !important;
+}
+html[data-theme="dark"] .edu-evidence-footer,
+.dark .edu-evidence-footer {
+    background: linear-gradient(180deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
+    border-color: rgba(148, 163, 184, 0.25);
+    box-shadow: none;
+}
+html[data-theme="dark"] .edu-evidence-footer h2,
+.dark .edu-evidence-footer h2 {
+    color: #f1f5f9;
+}
+html[data-theme="dark"] .edu-evidence-footer p,
+html[data-theme="dark"] .edu-evidence-footer li,
+.dark .edu-evidence-footer p,
+.dark .edu-evidence-footer li {
+    color: #cbd5e1;
+}
+html[data-theme="dark"] .edu-evidence-footer a,
+.dark .edu-evidence-footer a {
+    color: #93c5fd !important;
 }

@@ -100,13 +100,11 @@ try {
             break;
 
         case 'simple':
-            // Simple health check (no authentication required)
+            // Authenticated liveness (endpoint is admin/token gated above)
             $response = [
                 'success' => true,
-                'status' => 'healthy',
-                'message' => getAppBrandName() . ' is operational',
-                'timestamp' => date('c'),
-                'version' => '1.0.0'
+                'status' => 'ok',
+                'timestamp' => date('c')
             ];
             break;
 

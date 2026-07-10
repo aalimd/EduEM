@@ -555,7 +555,7 @@ $estimatedMinutes = courseShellEstimateMinutes(
     $completionMessage
 );
 
-$minimumSlides = max(21, (int) ($courseConfig['minimum_slides'] ?? 21));
+$minimumSlides = max(0, (int) ($courseConfig['minimum_slides'] ?? 0));
 $quizTitles = ['Question 1 of 5', 'Question 2 of 5', 'Question 3 of 5', 'Question 4 of 5', 'Final Question'];
 $normalizedObjectiveGroups = array_values(array_filter($objectiveGroups, static function ($group) {
     return is_array($group);
@@ -625,14 +625,6 @@ foreach ($normalizedReferenceSections as $idx => $referenceSection) {
     ];
 }
 
-$baseSlideCount = 1
-    + count($objectiveSlideEntries)
-    + count($contentSlideEntries)
-    + count($summarySlideEntries)
-    + count($quizData)
-    + count($referenceSlideEntries)
-    + 1;
-$neededReviewSlides = max(0, $minimumSlides - $baseSlideCount);
 $reviewItems = [];
 
 foreach ($contentSlideEntries as $entry) {
@@ -691,27 +683,9 @@ foreach ($normalizedObjectiveGroups as $group) {
     }
 }
 
-if (empty($reviewItems)) {
-    foreach ($contentSlideEntries as $entry) {
-        $reviewItems[] = [
-            'label' => $entry['label'],
-            'text' => 'Revisit this section before the knowledge check to lock in the key workflow.',
-            'tone' => 'primary',
-        ];
-    }
-}
-
-while (count($reviewItems) < $neededReviewSlides) {
-    $reviewItems[] = [
-        'label' => 'Rapid Review',
-        'text' => 'Pause here to revisit the previous sections and rehearse the safest next steps before the assessment.',
-        'tone' => 'primary',
-    ];
-}
-
 $reviewSlideEntries = [];
-if ($neededReviewSlides > 0) {
-    $reviewChunks = courseShellChunkArray($reviewItems, (int) ceil(count($reviewItems) / $neededReviewSlides));
+if (!empty($reviewItems)) {
+    $reviewChunks = courseShellChunkArray($reviewItems, max(1, (int) ceil(count($reviewItems) / 4)));
     foreach ($reviewChunks as $idx => $chunk) {
         $reviewSlideEntries[] = [
             'id' => 'review-' . ($idx + 1),
@@ -872,9 +846,11 @@ $notesConfig = [
     'maxLength' => 2000,
 ];
 
+$initialSlide = 1;
 try {
     $currentUser = class_exists('SessionManager') ? SessionManager::getCurrentUser() : null;
-    if ($currentUser && strtolower((string) ($currentUser['role'] ?? '')) === 'student') {
+    $isStudent = $currentUser && strtolower((string) ($currentUser['role'] ?? '')) === 'student';
+    if ($isStudent) {
         $db = function_exists('getDB') ? getDB() : null;
         if ($db instanceof PDO && courseBookmarksTableExists($db) && $courseId > 0) {
             $bookmarkConfig['enabled'] = true;
@@ -884,16 +860,21 @@ try {
             $notesConfig['enabled'] = true;
             $notesConfig['featureAvailable'] = true;
         }
+        if ($db instanceof PDO && $courseId > 0) {
+            require_once __DIR__ . '/progress_service.php';
+            $progressService = new ProgressService($db);
+            $initialSlide = $progressService->getCurrentSlide((int) $currentUser['id'], $courseId);
+        }
     }
 } catch (Exception $e) {
-    error_log('Course shell bookmark init failed: ' . $e->getMessage());
+    error_log('Course shell init failed: ' . $e->getMessage());
 }
 ?><!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="<?php echo isset($_SESSION['csrf_token']) ? courseShellEscape($_SESSION['csrf_token']) : ''; ?>">
+    <meta name="csrf-token" content="<?php echo function_exists('generateCSRFToken') ? courseShellEscape(generateCSRFToken()) : (isset($_SESSION['csrf_token']) ? courseShellEscape($_SESSION['csrf_token']) : ''); ?>">
     <meta name="course-id" content="<?php echo (int) $courseId; ?>">
     <meta name="course-title" content="<?php echo courseShellEscape($courseTitle); ?>">
     <meta name="course-author" content="<?php echo courseShellEscape($authorName); ?>">
@@ -912,6 +893,7 @@ try {
             window.EDU_SHELL_COURSE = true;
             window.EDU_SHELL_BOOKMARKS = <?php echo json_encode($bookmarkConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES); ?>;
             window.EDU_SHELL_NOTES = <?php echo json_encode($notesConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES); ?>;
+            window.EDU_INITIAL_SLIDE = <?php echo (int) $initialSlide; ?>;
             window.EDU_SHELL_REVIEW = <?php echo json_encode([
                 'enabled' => $quickReviewAvailable,
                 'defaultEnabled' => $quickReviewDefaultEnabled,
@@ -932,8 +914,6 @@ try {
     <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/course-animations.css', '../../')); ?>">
     <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/course-dark-mode.css', '../../')); ?>">
     <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/course-shell-ui.css', '../../')); ?>">
-    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('css/style.css', '../../')); ?>">
-    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('css/course_style.css', '../../')); ?>">
     <?php if ($inlineStyle !== ''): ?>
         <style>
 <?php echo $inlineStyle . "\n"; ?>
@@ -1502,6 +1482,21 @@ try {
                             <?php endif; ?>
 
                             <div class="text-center">
+                                <?php if (!empty($quizData)): ?>
+                                <div class="course-shell-completion-requirements" style="background: color-mix(in srgb, var(--primary) 6%, transparent); border-radius: 1rem; padding: 1.25rem; margin-bottom: 1.5rem; text-align: left;">
+                                    <h4 style="font-weight: 700; font-size: 0.9rem; margin: 0 0 0.75rem; color: var(--text-primary);">Requirements to complete</h4>
+                                    <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem;">
+                                        <li style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--text-secondary);">
+                                            <i class="fas fa-check-circle" style="color: var(--success); width: 1rem;"></i>
+                                            <span>View all slides</span>
+                                        </li>
+                                        <li style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--text-secondary);">
+                                            <i class="fas fa-pen-to-square" style="color: var(--primary); width: 1rem;"></i>
+                                            <span>Pass the Knowledge Check (<?php echo courseShellEscape($quizData[0]['passing_score'] ?? '80'); ?>% or higher)</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <?php endif; ?>
                                 <div class="course-shell-completion-panel">
                                     <div class="course-shell-completion-panel__hero">
                                         <span class="course-shell-completion-panel__eyebrow">Final step</span>

@@ -147,7 +147,11 @@ $homePageUrl = '../index.php';
 if (isset($_COOKIE['session_timeout'])) {
     $error = 'Your session has expired due to inactivity. Please log in again.';
     // Clear the cookie
-    setcookie('session_timeout', '', time() - 3600, '/');
+    if (function_exists('setSecureCookie')) {
+        setSecureCookie('session_timeout', '', time() - 3600, '/', false);
+    } else {
+        setcookie('session_timeout', '', time() - 3600, '/');
+    }
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -211,7 +215,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $user['is_shared_account'] = 0;
                     }
 
-                    if ($user && password_verify($password, $user['password'])) {
+                    // Constant-time-ish failure path: always run password_verify to reduce
+                    // user-enumeration timing differences when the account does not exist.
+                    $passwordHash = is_array($user) ? (string) ($user['password'] ?? '') : '';
+                    if ($passwordHash === '' || !preg_match('/^\$2[ayb]\$/', $passwordHash)) {
+                        $passwordHash = '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG';
+                    }
+                    $passwordOk = password_verify($password, $passwordHash);
+
+                    if ($user && $passwordOk) {
                         // Check email verification
                         if (!$user['email_verified']) {
                             $postVerificationTarget = function_exists('getAuthNextTarget')
@@ -295,6 +307,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             // ── End 2FA Check ──
 
                             SessionManager::login($user);
+
+                            if (!empty($_POST['remember_me'])) {
+                                $token = bin2hex(random_bytes(32));
+                                $tokenHash = hash('sha256', $token);
+                                $expiresAt = date('Y-m-d H:i:s', time() + 86400 * 30);
+                                try {
+                                    $stmt = $db->prepare("INSERT INTO persistent_tokens (user_id, token_hash, expires_at, created_at) VALUES (?, ?, ?, NOW())");
+                                    $stmt->execute([$user['id'], $tokenHash, $expiresAt]);
+                                    if (function_exists('setSecureCookie')) {
+                                        setSecureCookie('persistent_token', $token, time() + 86400 * 30, '/', true);
+                                    } else {
+                                        setcookie('persistent_token', $token, time() + 86400 * 30, '/', '', !empty($_SERVER['HTTPS']), true);
+                                    }
+                                } catch (Throwable $e) {
+                                    error_log('Failed to create persistent token: ' . $e->getMessage());
+                                }
+                            }
 
                             $redirectUrl = function_exists('getAuthNextTarget') ? getAuthNextTarget(null, false) : $loginNextTarget;
 
@@ -657,6 +686,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         placeholder="Enter your password" required>
                 </div>
 
+            </div>
+
+            <div class="mb-4 flex items-center">
+                <input type="checkbox" id="remember_me" name="remember_me" value="1"
+                    class="h-4 w-4 text-emerald-600 focus:ring-emerald-500 border-gray-300 dark:border-slate-600 rounded bg-white dark:bg-slate-700">
+                <label for="remember_me" class="ml-2 block text-sm text-gray-700 dark:text-gray-300 cursor-pointer select-none">
+                    Remember me
+                </label>
             </div>
 
             <button type="submit"

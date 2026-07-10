@@ -762,10 +762,10 @@ function requireLogin()
     // Check maintenance mode first (before login check)
     checkMaintenanceMode();
 
-    // Debug logging only in development
+    // Debug logging only in development — never dump full session (tokens/PII).
     if (EnvLoader::isDebug()) {
-        error_log("requireLogin called. isLoggedIn: " . (SessionManager::isLoggedIn() ? 'true' : 'false'));
-        error_log("Session data: " . print_r($_SESSION, true));
+        error_log('requireLogin called. isLoggedIn: ' . (SessionManager::isLoggedIn() ? 'true' : 'false')
+            . ' role=' . (string) ($_SESSION['role'] ?? ''));
     }
 
     $isAjax = !empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) == 'xmlhttprequest';

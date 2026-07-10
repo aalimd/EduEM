@@ -1,4 +1,16 @@
 <?php
+/**
+ * Codebase static analyzer — admin / CLI only.
+ */
+if (PHP_SAPI !== 'cli') {
+    require_once __DIR__ . '/includes/auth.php';
+    checkRole('admin');
+    requireFullActivation();
+    header('Content-Type: text/plain; charset=utf-8');
+    header('X-Robots-Tag: noindex, nofollow');
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+}
+
 // Simple PHP analyzer for EduBasic codebase
 $iterator = new RecursiveIteratorIterator(
     new RecursiveDirectoryIterator(__DIR__)

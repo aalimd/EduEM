@@ -1,0 +1,348 @@
+{
+    "course_name": "MV",
+    "validation_date": "2026-07-10 23:14:34",
+    "slide_count": {
+        "total_by_id": 29,
+        "total_by_js": 29,
+        "total_by_div": 25,
+        "consistency": false
+    },
+    "mcq": {
+        "slide_count": 1,
+        "js_question_count": 0,
+        "slides": [
+            {
+                "number": 1,
+                "option_count": 4,
+                "has_correct_answer": 1,
+                "has_explanation": 0,
+                "meets_requirements": false
+            }
+        ],
+        "meets_minimum": false
+    },
+    "core_knowledge": {
+        "count": 1,
+        "slides": [
+            {
+                "number": 2,
+                "has_images": 0,
+                "has_diagrams": 0,
+                "word_count": 65
+            }
+        ],
+        "meets_minimum": false
+    },
+    "navigation": {
+        "next_buttons": 27,
+        "prev_buttons": 26,
+        "keyboard_navigation": 1,
+        "has_menu": true,
+        "button_class_variations": 8,
+        "issues": []
+    },
+    "accessibility": {
+        "images_without_alt": 0,
+        "has_semantic_html": true,
+        "has_aria_labels": true,
+        "heading_count": 68,
+        "heading_structure": [
+            {
+                "level": 2,
+                "text": ""
+            },
+            {
+                "level": 1,
+                "text": ""
+            },
+            {
+                "level": 1,
+                "text": " "
+            },
+            {
+                "level": 2,
+                "text": "Welcome to Mechanical Ventilation"
+            },
+            {
+                "level": 3,
+                "text": " Learning Slides"
+            },
+            {
+                "level": 3,
+                "text": "5 Quiz Questions"
+            },
+            {
+                "level": 1,
+                "text": " Learning Objectives"
+            },
+            {
+                "level": 1,
+                "text": " Respiratory Physiology"
+            },
+            {
+                "level": 2,
+                "text": "The Respiratory System"
+            },
+            {
+                "level": 1,
+                "text": " Indications for Ventilation"
+            },
+            {
+                "level": 2,
+                "text": "Clinical Indications"
+            },
+            {
+                "level": 1,
+                "text": " Ventilator Modes"
+            },
+            {
+                "level": 2,
+                "text": "Common Ventilation Modes"
+            },
+            {
+                "level": 1,
+                "text": " Initial Settings"
+            },
+            {
+                "level": 2,
+                "text": "Basic Ventilator Parameters"
+            },
+            {
+                "level": 1,
+                "text": " Patient Monitoring"
+            },
+            {
+                "level": 2,
+                "text": "Clinical Assessment"
+            },
+            {
+                "level": 4,
+                "text": "Vital Signs"
+            },
+            {
+                "level": 4,
+                "text": "Ventilator Parameters"
+            },
+            {
+                "level": 4,
+                "text": "Laboratory Values"
+            },
+            {
+                "level": 1,
+                "text": " Arterial Blood Gases"
+            },
+            {
+                "level": 2,
+                "text": "ABG Interpretation"
+            },
+            {
+                "level": 1,
+                "text": " Complications"
+            },
+            {
+                "level": 2,
+                "text": "Common Complications"
+            },
+            {
+                "level": 1,
+                "text": " Sedation Management"
+            },
+            {
+                "level": 2,
+                "text": "Sedation Strategies"
+            },
+            {
+                "level": 1,
+                "text": " Liberation from Ventilation"
+            },
+            {
+                "level": 2,
+                "text": "Weaning Assessment"
+            },
+            {
+                "level": 1,
+                "text": " Non-Invasive Ventilation"
+            },
+            {
+                "level": 2,
+                "text": "NIV Indications"
+            },
+            {
+                "level": 1,
+                "text": " ARDS Management"
+            },
+            {
+                "level": 2,
+                "text": "Berlin Definition Criteria"
+            },
+            {
+                "level": 1,
+                "text": " Troubleshooting"
+            },
+            {
+                "level": 2,
+                "text": "Ventilator Alarms"
+            },
+            {
+                "level": 1,
+                "text": " Special Considerations"
+            },
+            {
+                "level": 2,
+                "text": "Pediatric Ventilation"
+            },
+            {
+                "level": 1,
+                "text": " Waveform Analysis"
+            },
+            {
+                "level": 2,
+                "text": "Pressure-Time Curves"
+            },
+            {
+                "level": 1,
+                "text": " Ethical Issues"
+            },
+            {
+                "level": 2,
+                "text": "End-of-Life Decisions"
+            },
+            {
+                "level": 1,
+                "text": " Infection Prevention"
+            },
+            {
+                "level": 2,
+                "text": "Ventilator-Associated Pneumonia"
+            },
+            {
+                "level": 4,
+                "text": "Head Positioning"
+            },
+            {
+                "level": 4,
+                "text": "Oral Care"
+            },
+            {
+                "level": 4,
+                "text": "Sedation Breaks"
+            },
+            {
+                "level": 1,
+                "text": " Advanced Ventilation"
+            },
+            {
+                "level": 2,
+                "text": "Innovative Approaches"
+            },
+            {
+                "level": 1,
+                "text": " Patient-Ventilator Dyssynchrony"
+            },
+            {
+                "level": 2,
+                "text": "When the Machine and Patient Are Fighting"
+            },
+            {
+                "level": 1,
+                "text": " Rescue Oxygenation Strategies"
+            },
+            {
+                "level": 2,
+                "text": "Escalation Beyond Basic Settings"
+            },
+            {
+                "level": 1,
+                "text": " Extubation Failure Prevention"
+            },
+            {
+                "level": 2,
+                "text": "A Successful SBT Is Not the Whole Story"
+            },
+            {
+                "level": 1,
+                "text": " Course Summary"
+            },
+            {
+                "level": 1,
+                "text": " "
+            },
+            {
+                "level": 2,
+                "text": "Question "
+            },
+            {
+                "level": 4,
+                "text": " Explanation"
+            },
+            {
+                "level": 4,
+                "text": " Explanation"
+            },
+            {
+                "level": 4,
+                "text": " Explanation"
+            },
+            {
+                "level": 4,
+                "text": " Explanation"
+            },
+            {
+                "level": 4,
+                "text": " Explanation"
+            },
+            {
+                "level": 1,
+                "text": "Course Completed!"
+            },
+            {
+                "level": 2,
+                "text": "Key Guidelines and Studies"
+            },
+            {
+                "level": 4,
+                "text": "ARDSNet Protocol"
+            },
+            {
+                "level": 4,
+                "text": "Weaning Guidelines"
+            },
+            {
+                "level": 2,
+                "text": "Congratulations!"
+            },
+            {
+                "level": 4,
+                "text": " Correct!"
+            },
+            {
+                "level": 4,
+                "text": " Incorrect"
+            }
+        ]
+    },
+    "multimedia": {
+        "image_count": 0,
+        "video_count": 0,
+        "audio_count": 0,
+        "images": []
+    },
+    "summary_closing": {
+        "summary_slides": [
+            1
+        ],
+        "closing_slides": [],
+        "has_summary": true,
+        "has_closing": false
+    },
+    "compliance": {
+        "score": 35,
+        "max_score": 100,
+        "percentage": 35,
+        "issues": [
+            "CRITICAL: Only 1 core knowledge slides found (minimum 20 required)",
+            "CRITICAL: Only 1 MCQ slides found (minimum 5 required)"
+        ],
+        "status": "NON_COMPLIANT"
+    }
+}

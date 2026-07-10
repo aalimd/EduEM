@@ -1,0 +1,629 @@
+{
+    "course_name": "Airway",
+    "validation_date": "2026-07-10 23:14:34",
+    "slide_count": {
+        "total_by_id": 28,
+        "total_by_js": 28,
+        "total_by_div": 28,
+        "consistency": true
+    },
+    "mcq": {
+        "slide_count": 5,
+        "js_question_count": 0,
+        "slides": [
+            {
+                "number": 1,
+                "option_count": 1,
+                "has_correct_answer": 1,
+                "has_explanation": 0,
+                "meets_requirements": false
+            },
+            {
+                "number": 24,
+                "option_count": 1,
+                "has_correct_answer": 0,
+                "has_explanation": 0,
+                "meets_requirements": false
+            },
+            {
+                "number": 25,
+                "option_count": 1,
+                "has_correct_answer": 0,
+                "has_explanation": 0,
+                "meets_requirements": false
+            },
+            {
+                "number": 26,
+                "option_count": 1,
+                "has_correct_answer": 0,
+                "has_explanation": 0,
+                "meets_requirements": false
+            },
+            {
+                "number": 27,
+                "option_count": 1,
+                "has_correct_answer": 0,
+                "has_explanation": 0,
+                "meets_requirements": false
+            }
+        ],
+        "meets_minimum": true
+    },
+    "core_knowledge": {
+        "count": 0,
+        "slides": [],
+        "meets_minimum": false
+    },
+    "navigation": {
+        "next_buttons": 28,
+        "prev_buttons": 28,
+        "keyboard_navigation": 1,
+        "has_menu": true,
+        "button_class_variations": 6,
+        "issues": []
+    },
+    "accessibility": {
+        "images_without_alt": 0,
+        "has_semantic_html": true,
+        "has_aria_labels": true,
+        "heading_count": 133,
+        "heading_structure": [
+            {
+                "level": 2,
+                "text": ""
+            },
+            {
+                "level": 1,
+                "text": ""
+            },
+            {
+                "level": 1,
+                "text": " "
+            },
+            {
+                "level": 2,
+                "text": "The Critical Skill"
+            },
+            {
+                "level": 3,
+                "text": "Hypoxic Brain Injury"
+            },
+            {
+                "level": 3,
+                "text": "Seconds Matter"
+            },
+            {
+                "level": 1,
+                "text": "Step 1: Airway Assessment"
+            },
+            {
+                "level": 2,
+                "text": "Will this be a difficult airway?"
+            },
+            {
+                "level": 3,
+                "text": "LEMON"
+            },
+            {
+                "level": 3,
+                "text": "MOANS"
+            },
+            {
+                "level": 3,
+                "text": "RODS"
+            },
+            {
+                "level": 3,
+                "text": "SHORT"
+            },
+            {
+                "level": 1,
+                "text": "Step 2: Preparation"
+            },
+            {
+                "level": 2,
+                "text": "Failing to Prepare is Preparing to Fail"
+            },
+            {
+                "level": 3,
+                "text": "S - Suction"
+            },
+            {
+                "level": 3,
+                "text": "O - Oxygen"
+            },
+            {
+                "level": 3,
+                "text": "A - Airway Equipment"
+            },
+            {
+                "level": 3,
+                "text": "P - Pharmacology"
+            },
+            {
+                "level": 3,
+                "text": "M - Monitoring"
+            },
+            {
+                "level": 3,
+                "text": "E - Environment"
+            },
+            {
+                "level": 3,
+                "text": " The Airway Checklist"
+            },
+            {
+                "level": 1,
+                "text": "Step 3: Preoxygenation & Positioning"
+            },
+            {
+                "level": 2,
+                "text": "Preoxygenation"
+            },
+            {
+                "level": 2,
+                "text": "Positioning"
+            },
+            {
+                "level": 1,
+                "text": "Step 4: RSI Pharmacology"
+            },
+            {
+                "level": 2,
+                "text": "Click Each Drug to See Key Info"
+            },
+            {
+                "level": 3,
+                "text": "Induction Agents (Sedatives)"
+            },
+            {
+                "level": 3,
+                "text": "Etomidate"
+            },
+            {
+                "level": 3,
+                "text": "Ketamine"
+            },
+            {
+                "level": 3,
+                "text": "Propofol"
+            },
+            {
+                "level": 3,
+                "text": "Paralytic Agents"
+            },
+            {
+                "level": 3,
+                "text": "Succinylcholine"
+            },
+            {
+                "level": 3,
+                "text": "Rocuronium"
+            },
+            {
+                "level": 1,
+                "text": "Step 5: The RSI Procedure"
+            },
+            {
+                "level": 2,
+                "text": "The 7 Ps of a Safe and Controlled Intubation"
+            },
+            {
+                "level": 3,
+                "text": "Preparation"
+            },
+            {
+                "level": 3,
+                "text": "Preoxygenation"
+            },
+            {
+                "level": 3,
+                "text": "Pre-treatment"
+            },
+            {
+                "level": 3,
+                "text": "Paralysis w\/ Induction"
+            },
+            {
+                "level": 3,
+                "text": "Placement & Proof"
+            },
+            {
+                "level": 3,
+                "text": "Post-intubation"
+            },
+            {
+                "level": 1,
+                "text": "Step 6: The Difficult & Failed Airway"
+            },
+            {
+                "level": 2,
+                "text": "What to do when Plan A fails."
+            },
+            {
+                "level": 3,
+                "text": "Plan B: The Supraglottic Airway (SGA)"
+            },
+            {
+                "level": 3,
+                "text": "Plan C: The CICO Emergency"
+            },
+            {
+                "level": 3,
+                "text": "Plan D: Front of Neck Access (FONA)"
+            },
+            {
+                "level": 3,
+                "text": " Video Laryngoscopy (VL) Pearl"
+            },
+            {
+                "level": 1,
+                "text": "Step 7: Post-Intubation Management"
+            },
+            {
+                "level": 2,
+                "text": "The \"DOPES\" Mnemonic for Crashing Vent Patients"
+            },
+            {
+                "level": 3,
+                "text": "D - Dislodgement"
+            },
+            {
+                "level": 3,
+                "text": "O - Obstruction"
+            },
+            {
+                "level": 3,
+                "text": "P - Pneumothorax"
+            },
+            {
+                "level": 3,
+                "text": "E - Equipment Failure"
+            },
+            {
+                "level": 3,
+                "text": "S - Stacked Breaths"
+            },
+            {
+                "level": 3,
+                "text": " Analgesia and Sedation First!"
+            },
+            {
+                "level": 1,
+                "text": "Summary"
+            },
+            {
+                "level": 2,
+                "text": "Airway Management Checklist"
+            },
+            {
+                "level": 1,
+                "text": "Failed Airway Algorithm"
+            },
+            {
+                "level": 2,
+                "text": "The Vortex Approach"
+            },
+            {
+                "level": 3,
+                "text": " Time is Critical"
+            },
+            {
+                "level": 1,
+                "text": "Surgical Airway"
+            },
+            {
+                "level": 2,
+                "text": "Emergency Surgical Airway"
+            },
+            {
+                "level": 3,
+                "text": " Key Points"
+            },
+            {
+                "level": 1,
+                "text": "Pediatric Airway"
+            },
+            {
+                "level": 2,
+                "text": "Anatomical Differences"
+            },
+            {
+                "level": 1,
+                "text": "RSI Pharmacology"
+            },
+            {
+                "level": 2,
+                "text": "Induction Agents"
+            },
+            {
+                "level": 4,
+                "text": "Etomidate (0.3 mg\/kg)"
+            },
+            {
+                "level": 4,
+                "text": "Ketamine (1-2 mg\/kg)"
+            },
+            {
+                "level": 4,
+                "text": "Propofol (1-2.5 mg\/kg)"
+            },
+            {
+                "level": 4,
+                "text": "Succinylcholine (1.5 mg\/kg)"
+            },
+            {
+                "level": 4,
+                "text": "Rocuronium (1.2 mg\/kg)"
+            },
+            {
+                "level": 4,
+                "text": "Vecuronium (0.1 mg\/kg)"
+            },
+            {
+                "level": 3,
+                "text": " Drug Selection"
+            },
+            {
+                "level": 1,
+                "text": "Airway Complications"
+            },
+            {
+                "level": 2,
+                "text": "Common Complications"
+            },
+            {
+                "level": 3,
+                "text": " Prevention"
+            },
+            {
+                "level": 1,
+                "text": "Extubation"
+            },
+            {
+                "level": 2,
+                "text": "Extubation Criteria"
+            },
+            {
+                "level": 1,
+                "text": "Pre-Hospital Airway"
+            },
+            {
+                "level": 2,
+                "text": "Field Airway Management"
+            },
+            {
+                "level": 3,
+                "text": " Field Challenges"
+            },
+            {
+                "level": 1,
+                "text": "Quality Improvement"
+            },
+            {
+                "level": 2,
+                "text": "Performance Measures"
+            },
+            {
+                "level": 1,
+                "text": "Special Situations"
+            },
+            {
+                "level": 2,
+                "text": "Complex Airway Scenarios"
+            },
+            {
+                "level": 1,
+                "text": "Documentation"
+            },
+            {
+                "level": 2,
+                "text": "Essential Documentation"
+            },
+            {
+                "level": 3,
+                "text": " Legal Protection"
+            },
+            {
+                "level": 1,
+                "text": "Advanced Techniques"
+            },
+            {
+                "level": 2,
+                "text": "Advanced Airway Management"
+            },
+            {
+                "level": 1,
+                "text": "Future Directions"
+            },
+            {
+                "level": 2,
+                "text": "Emerging Technologies"
+            },
+            {
+                "level": 3,
+                "text": " Team-Based Care"
+            },
+            {
+                "level": 1,
+                "text": "Summary"
+            },
+            {
+                "level": 2,
+                "text": "Key Takeaways"
+            },
+            {
+                "level": 3,
+                "text": "Systematic Approach"
+            },
+            {
+                "level": 3,
+                "text": "RSI Protocol"
+            },
+            {
+                "level": 3,
+                "text": "Confirmation"
+            },
+            {
+                "level": 1,
+                "text": "Quiz Question 1"
+            },
+            {
+                "level": 4,
+                "text": "Correct! Waveform Capnography (ETCO\u2082)"
+            },
+            {
+                "level": 1,
+                "text": "Quiz Question 2"
+            },
+            {
+                "level": 2,
+                "text": "Which mnemonic is used to assess for difficult bag-mask ventilation?"
+            },
+            {
+                "level": 4,
+                "text": "Correct! MOANS"
+            },
+            {
+                "level": 1,
+                "text": "Quiz Question 3"
+            },
+            {
+                "level": 4,
+                "text": "Correct! Call for additional help"
+            },
+            {
+                "level": 1,
+                "text": "Quiz Question 4"
+            },
+            {
+                "level": 4,
+                "text": "Correct! Rocuronium"
+            },
+            {
+                "level": 1,
+                "text": "Quiz Question 5"
+            },
+            {
+                "level": 4,
+                "text": "Correct! Supraglottic airway device"
+            },
+            {
+                "level": 1,
+                "text": "Course Completed!"
+            },
+            {
+                "level": 2,
+                "text": "Key Guidelines and Studies"
+            },
+            {
+                "level": 4,
+                "text": "Emergency & Resuscitation Guidance"
+            },
+            {
+                "level": 4,
+                "text": "Difficult Airway References"
+            },
+            {
+                "level": 2,
+                "text": "Congratulations!"
+            },
+            {
+                "level": 4,
+                "text": " Clinical decision table"
+            },
+            {
+                "level": 3,
+                "text": "LEMON - Difficult Laryngoscopy"
+            },
+            {
+                "level": 3,
+                "text": "MOANS - Difficult BVM Ventilation"
+            },
+            {
+                "level": 3,
+                "text": "RODS - Difficult Extraglottic Device"
+            },
+            {
+                "level": 3,
+                "text": "SHORT - Difficult Cricothyrotomy"
+            },
+            {
+                "level": 3,
+                "text": "Preparation"
+            },
+            {
+                "level": 3,
+                "text": "Preoxygenation"
+            },
+            {
+                "level": 3,
+                "text": "Pre-treatment"
+            },
+            {
+                "level": 3,
+                "text": "Paralysis with Induction"
+            },
+            {
+                "level": 3,
+                "text": "Placement & Proof"
+            },
+            {
+                "level": 3,
+                "text": "Post-intubation Management"
+            },
+            {
+                "level": 3,
+                "text": "Etomidate"
+            },
+            {
+                "level": 3,
+                "text": "Ketamine"
+            },
+            {
+                "level": 3,
+                "text": "Propofol"
+            },
+            {
+                "level": 3,
+                "text": "Succinylcholine"
+            },
+            {
+                "level": 3,
+                "text": "Rocuronium"
+            },
+            {
+                "level": 4,
+                "text": " Correct!"
+            },
+            {
+                "level": 4,
+                "text": " Incorrect"
+            }
+        ]
+    },
+    "multimedia": {
+        "image_count": 0,
+        "video_count": 0,
+        "audio_count": 0,
+        "images": []
+    },
+    "summary_closing": {
+        "summary_slides": [
+            1,
+            10
+        ],
+        "closing_slides": [],
+        "has_summary": true,
+        "has_closing": false
+    },
+    "compliance": {
+        "score": 60,
+        "max_score": 100,
+        "percentage": 60,
+        "issues": [
+            "CRITICAL: Only 0 core knowledge slides found (minimum 20 required)"
+        ],
+        "status": "NEEDS_IMPROVEMENT"
+    }
+}

@@ -6,12 +6,10 @@
 
 require_once __DIR__ . '/../bootstrap.php';
 
-// Security check - admin only
+// Security check - admin only (enforces login + CSRF on POST via requireLogin)
+checkRole('admin');
+requireFullActivation();
 $user = getCurrentUser();
-if (!$user || $user['role'] !== 'admin') {
-    header('Location: ../auth/login.php');
-    exit;
-}
 
 $db = getDB();
 $pageTitle = 'Course Buttons';
@@ -232,8 +230,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 	                    break;
 	            }
 	        } catch (Exception $e) {
-	            error_log("Course buttons error: " . $e->getMessage());
-	            $error_message = $e instanceof PDOException ? 'Database error occurred.' : $e->getMessage();
+	            $error_message = function_exists('publicErrorMessage')
+	                ? publicErrorMessage($e, $e instanceof PDOException ? 'Database error occurred.' : 'Unable to update course buttons. Please try again.')
+	                : ($e instanceof PDOException ? 'Database error occurred.' : 'Unable to update course buttons. Please try again.');
 	        }
 	    }
 	}

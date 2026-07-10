@@ -7,6 +7,7 @@
 
 require_once __DIR__ . '/../config/env.php';
 require_once __DIR__ . '/session_optimizer.php';
+require_once __DIR__ . '/security.php';
 
 class SessionManager
 {
@@ -21,40 +22,20 @@ class SessionManager
 
     /**
      * Normalize an IP address for storage in VARCHAR(45) DB fields.
-     * Reverse proxies may send a comma-separated list in X-Forwarded-For.
+     * Uses the shared getClientIP() helper so proxy headers are only trusted
+     * when TRUST_PROXY_HEADERS is explicitly enabled.
      */
     private static function getClientIpForStorage(): string
     {
-        $candidates = [
-            $_SERVER['HTTP_CF_CONNECTING_IP'] ?? '',
-            $_SERVER['HTTP_X_REAL_IP'] ?? '',
-            $_SERVER['HTTP_CLIENT_IP'] ?? '',
-            $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '',
-            $_SERVER['REMOTE_ADDR'] ?? '',
-        ];
-
-        foreach ($candidates as $candidate) {
-            $ip = trim((string) $candidate);
-            if ($ip === '') {
-                continue;
-            }
-
-            // Handle "client, proxy1, proxy2" format
-            if (strpos($ip, ',') !== false) {
-                $ip = trim(explode(',', $ip)[0]);
-            }
-
-            // Handle possible "1.2.3.4:1234" format (not valid for FILTER_VALIDATE_IP)
-            if (preg_match('/^\\d{1,3}(?:\\.\\d{1,3}){3}:\\d+$/', $ip)) {
-                $ip = explode(':', $ip)[0];
-            }
-
-            if (filter_var($ip, FILTER_VALIDATE_IP)) {
+        if (function_exists('getClientIP')) {
+            $ip = (string) getClientIP();
+            if ($ip !== '' && filter_var($ip, FILTER_VALIDATE_IP)) {
                 return $ip;
             }
         }
 
-        return 'unknown';
+        $remote = trim((string) ($_SERVER['REMOTE_ADDR'] ?? ''));
+        return filter_var($remote, FILTER_VALIDATE_IP) ? $remote : 'unknown';
     }
 
     /**
@@ -191,6 +172,11 @@ class SessionManager
                 $_SESSION['last_regeneration'] = time();
             }
 
+            // Try persistent token if no active session user
+            if (!isset($_SESSION['user_id'])) {
+                self::tryPersistentLogin();
+            }
+
             // Session timeout check
             self::checkSessionTimeout();
 
@@ -209,6 +195,89 @@ class SessionManager
     }
 
     /**
+     * Attempt to restore a session from a "Remember Me" persistent token cookie.
+     * Must enforce the same activation gates as password login (no disabled-account bypass).
+     */
+    private static function tryPersistentLogin()
+    {
+        $token = $_COOKIE['persistent_token'] ?? '';
+        if ($token === '' || !function_exists('getDB')) {
+            return;
+        }
+
+        // Reject obviously invalid token shapes early.
+        if (!preg_match('/^[a-f0-9]{64}$/i', $token)) {
+            if (function_exists('setSecureCookie')) {
+                setSecureCookie('persistent_token', '', time() - 3600, '/', true);
+            }
+            return;
+        }
+
+        $tokenHash = hash('sha256', $token);
+        try {
+            $db = getDB();
+            if (!$db) {
+                return;
+            }
+
+            $stmt = $db->prepare("
+                SELECT
+                    u.id, u.username, u.email, u.role, u.first_name, u.last_name,
+                    u.is_active, u.email_verified, u.admin_approved, u.password
+                FROM persistent_tokens pt
+                JOIN users u ON u.id = pt.user_id
+                WHERE pt.token_hash = ? AND pt.expires_at > NOW()
+                LIMIT 1
+            ");
+            $stmt->execute([$tokenHash]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            // Always consume the presented token (one-time) to reduce replay window.
+            $db->prepare("DELETE FROM persistent_tokens WHERE token_hash = ?")->execute([$tokenHash]);
+
+            if (!$row) {
+                if (function_exists('setSecureCookie')) {
+                    setSecureCookie('persistent_token', '', time() - 3600, '/', true);
+                }
+                return;
+            }
+
+            // Same gates as interactive login — do not restore banned/unverified accounts.
+            if (
+                (int) ($row['is_active'] ?? 0) !== 1
+                || (int) ($row['email_verified'] ?? 0) !== 1
+                || (int) ($row['admin_approved'] ?? 0) !== 1
+            ) {
+                // Wipe any remaining tokens for this user.
+                $db->prepare("DELETE FROM persistent_tokens WHERE user_id = ?")->execute([(int) $row['id']]);
+                if (function_exists('setSecureCookie')) {
+                    setSecureCookie('persistent_token', '', time() - 3600, '/', true);
+                }
+                error_log('Persistent login blocked for inactive/unverified user_id=' . (int) $row['id']);
+                return;
+            }
+
+            // Rotate remember-me token after successful validation.
+            $newToken = bin2hex(random_bytes(32));
+            $newHash = hash('sha256', $newToken);
+            $expiresAt = date('Y-m-d H:i:s', time() + 86400 * 30);
+            $db->prepare("INSERT INTO persistent_tokens (user_id, token_hash, expires_at, created_at) VALUES (?, ?, ?, NOW())")
+                ->execute([(int) $row['id'], $newHash, $expiresAt]);
+            if (function_exists('setSecureCookie')) {
+                setSecureCookie('persistent_token', $newToken, time() + 86400 * 30, '/', true);
+            } else {
+                setcookie('persistent_token', $newToken, time() + 86400 * 30, '/', '', !empty($_SERVER['HTTPS']), true);
+            }
+
+            // Full login path (session regenerate + session row + consistent session keys).
+            unset($row['password']);
+            self::login($row);
+        } catch (Exception $e) {
+            error_log('Persistent token login failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
      * Check for session timeout
      */
     private static function checkSessionTimeout()
@@ -218,7 +287,11 @@ class SessionManager
         if (isset($_SESSION['last_activity'])) {
             if (time() - $_SESSION['last_activity'] > $timeout) {
                 // Set cookie to show timeout message on login page
-                setcookie('session_timeout', '1', time() + 60, '/');
+                if (function_exists('setSecureCookie')) {
+                    setSecureCookie('session_timeout', '1', time() + 60, '/', false);
+                } else {
+                    setcookie('session_timeout', '1', time() + 60, '/');
+                }
                 self::destroy();
                 return false;
             }
@@ -328,21 +401,47 @@ class SessionManager
             error_log("Failed to mark DB session inactive: " . $e->getMessage());
         }
 
+        // Clean up persistent token cookie
+        if (isset($_COOKIE['persistent_token'])) {
+            $oldToken = $_COOKIE['persistent_token'];
+            $oldHash = hash('sha256', $oldToken);
+            try {
+                if (function_exists('getDB')) {
+                    $db = getDB();
+                    if ($db) {
+                        $db->prepare("DELETE FROM persistent_tokens WHERE token_hash = ?")->execute([$oldHash]);
+                    }
+                }
+            } catch (Exception $e) {
+                error_log("Failed to delete persistent token: " . $e->getMessage());
+            }
+            if (function_exists('setSecureCookie')) {
+                setSecureCookie('persistent_token', '', time() - 3600, '/', true);
+            } else {
+                setcookie('persistent_token', '', time() - 3600, '/');
+            }
+            unset($_COOKIE['persistent_token']);
+        }
+
         if (session_status() == PHP_SESSION_ACTIVE) {
             $_SESSION = array();
 
             // Delete session cookie
             if (ini_get("session.use_cookies")) {
                 $params = session_get_cookie_params();
-                setcookie(
-                    session_name(),
-                    '',
-                    time() - 42000,
-                    $params["path"],
-                    $params["domain"],
-                    $params["secure"],
-                    $params["httponly"]
-                );
+                if (function_exists('setSecureCookie')) {
+                    setSecureCookie(session_name(), '', time() - 42000, $params['path'] ?? '/', true);
+                } else {
+                    setcookie(
+                        session_name(),
+                        '',
+                        time() - 42000,
+                        $params["path"],
+                        $params["domain"],
+                        $params["secure"],
+                        $params["httponly"]
+                    );
+                }
             }
 
             session_destroy();
@@ -549,7 +648,7 @@ class SessionManager
         ];
 
         if (self::shouldLogDebug()) {
-            error_log("getCurrentUser returning: " . print_r($user, true));
+            error_log('getCurrentUser: id=' . (int) ($user['id'] ?? 0) . ' role=' . (string) ($user['role'] ?? ''));
         }
         return $user;
     }
@@ -611,16 +710,20 @@ class SessionManager
             error_log("Failed to update last_login for user " . $user['id'] . ": " . $e->getMessage());
         }
 
-        // Log login for security and audit
+        // Log login for security and audit (use trusted IP helper, not raw proxy headers)
         require_once 'audit_log.php';
+        $auditIp = function_exists('getClientIP') ? getClientIP() : (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
         AuditLog::logAuth('login_success', $user['id'], [
             'username' => $user['username'],
             'role' => $user['role'],
-            'ip_address' => $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? 'unknown'
+            'ip_address' => $auditIp
         ]);
 
         if (self::shouldLogDebug()) {
-            error_log("User login: " . $user['username'] . " (ID: " . $user['id'] . ") from IP: " . ($_SERVER['REMOTE_ADDR'] ?? 'unknown') . " - email_verified: " . ($user['email_verified'] ?? 'not set') . ", admin_approved: " . ($user['admin_approved'] ?? 'not set') . ", is_active: " . ($user['is_active'] ?? 'not set'));
+            error_log("User login: " . $user['username'] . " (ID: " . $user['id'] . ") from IP: " . $auditIp
+                . " - email_verified: " . ($user['email_verified'] ?? 'not set')
+                . ", admin_approved: " . ($user['admin_approved'] ?? 'not set')
+                . ", is_active: " . ($user['is_active'] ?? 'not set'));
         }
     }
 
@@ -636,9 +739,10 @@ class SessionManager
             // Log logout for audit
             if ($userId) {
                 require_once 'audit_log.php';
+                $auditIp = function_exists('getClientIP') ? getClientIP() : (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
                 AuditLog::logAuth('logout', $userId, [
                     'username' => $username,
-                    'ip_address' => $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? 'unknown'
+                    'ip_address' => $auditIp
                 ]);
             }
 

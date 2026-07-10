@@ -15,8 +15,16 @@ if (!function_exists('resolveStudentCourseUrl')) {
         $directoryName = trim((string) $directoryName);
         $htmlContent = (string) $htmlContent;
 
+        // Harmony rule (matches production data: most EM modules are static course folders):
+        // 1) Prefer published courses/{slug}/index.php for hand-authored modules.
+        // 2) Fall back to student/view_course.php for CMS-created content stored only in
+        //    courses.html_content (no published directory).
         if ($directoryName !== '' && isCourseDirectoryPublished($directoryName)) {
             return '../courses/' . rawurlencode($directoryName) . '/';
+        }
+
+        if (trim($htmlContent) !== '' || $courseId > 0) {
+            return 'view_course.php?id=' . $courseId;
         }
 
         return 'view_course.php?id=' . $courseId;

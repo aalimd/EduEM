@@ -18,6 +18,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
 }
 
 require_once __DIR__ . '/../config/env.php';
+require_once __DIR__ . '/../includes/security.php';
+
+// Rate-limit deploy attempts per IP (even with a valid key, reduce abuse blast radius).
+$clientIp = function_exists('getClientIP') ? getClientIP() : ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+if (!checkRateLimit('auto_deploy_' . $clientIp, 10, 600)) {
+    respondJson(429, [
+        'success' => false,
+        'message' => 'Too many deployment requests. Try again later.'
+    ]);
+}
 
 $expectedDeployKey = (string) EnvLoader::get('DEPLOY_KEY', '');
 $providedDeployKey = (string) ($_SERVER['HTTP_X_DEPLOY_KEY'] ?? '');
@@ -30,6 +40,7 @@ if ($expectedDeployKey === '') {
     ]);
 }
 
+// Constant-time compare; reject short/empty keys early without leaking length details.
 if ($providedDeployKey === '' || !hash_equals($expectedDeployKey, $providedDeployKey)) {
     respondJson(401, [
         'success' => false,
@@ -38,6 +49,7 @@ if ($providedDeployKey === '' || !hash_equals($expectedDeployKey, $providedDeplo
 }
 
 define('CLI_ACCESS', true);
+$debug = class_exists('EnvLoader') && EnvLoader::isDebug();
 
 ob_start();
 try {
@@ -55,29 +67,32 @@ try {
         $failedCount = (int) $result['failed'];
     }
 
-    if ($failedCount > 0) {
-        respondJson(500, [
-            'success' => false,
-            'message' => 'Database migration completed with failures.',
-            'result' => $result,
-            'output' => $output
-        ]);
+    $payload = [
+        'success' => $failedCount === 0,
+        'message' => $failedCount > 0
+            ? 'Database migration completed with failures.'
+            : 'Database migration completed successfully.',
+    ];
+    // Only include detailed migration output in debug mode.
+    if ($debug) {
+        $payload['result'] = $result;
+        $payload['output'] = $output;
+    } else {
+        $payload['failed'] = $failedCount;
     }
 
-    respondJson(200, [
-        'success' => true,
-        'message' => 'Database migration completed successfully.',
-        'result' => $result,
-        'output' => $output
-    ]);
+    respondJson($failedCount > 0 ? 500 : 200, $payload);
 } catch (Throwable $e) {
     $output = trim((string) ob_get_clean());
-    error_log('auto_deploy_db: ' . $e->getMessage());
-    respondJson(500, [
+    error_log('auto_deploy_db: ' . $e->getMessage() . ($output !== '' ? ' | ' . $output : ''));
+    $payload = [
         'success' => false,
         'message' => 'Database migration failed.',
-        'error' => $e->getMessage(),
-        'output' => $output
-    ]);
+    ];
+    if ($debug) {
+        $payload['error'] = $e->getMessage();
+        $payload['output'] = $output;
+    }
+    respondJson(500, $payload);
 }
 

@@ -4,6 +4,18 @@
  * Initializes environment, session, auth helpers, and shared DB access
  */
 
+// Prevent direct web hits of bootstrap.php (include-only entry).
+if (PHP_SAPI !== 'cli') {
+    $bootstrapScript = str_replace('\\', '/', (string) (__FILE__ ?? ''));
+    $requestScript = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_FILENAME'] ?? ''));
+    if ($bootstrapScript !== '' && $requestScript !== '' && realpath($bootstrapScript) === realpath($requestScript)) {
+        http_response_code(403);
+        header('Content-Type: text/plain; charset=utf-8');
+        header('X-Robots-Tag: noindex, nofollow');
+        exit("403 Forbidden\n");
+    }
+}
+
 // Always load environment configuration first
 require_once __DIR__ . '/config/env.php';
 require_once __DIR__ . '/includes/error_handler.php';
@@ -40,6 +52,12 @@ $runtimeGuards = [
     __DIR__ . '/tmp/.htaccess' => "Options -Indexes -MultiViews\nRequire all denied\n",
     __DIR__ . '/logs/.htaccess' => "Options -Indexes -MultiViews\nRequire all denied\n",
     __DIR__ . '/backups/.htaccess' => "Options -Indexes -MultiViews\nRequire all denied\n",
+    __DIR__ . '/includes/.htaccess' => "Options -Indexes -MultiViews\nRequire all denied\n",
+    __DIR__ . '/migrations/.htaccess' => "Options -Indexes -MultiViews\nRequire all denied\n",
+    __DIR__ . '/reports/.htaccess' => "Options -Indexes -MultiViews\nRequire all denied\n",
+    __DIR__ . '/release/.htaccess' => "Options -Indexes -MultiViews\nRequire all denied\n",
+    __DIR__ . '/config/.htaccess' => "<RequireAll>\n    Require all denied\n</RequireAll>\n",
+    __DIR__ . '/scripts/.htaccess' => "<RequireAll>\n    Require all denied\n</RequireAll>\n",
 ];
 
 foreach ($runtimeGuards as $guardPath => $contents) {
@@ -81,6 +99,22 @@ if (php_sapi_name() !== 'cli' && class_exists('EnvLoader') && EnvLoader::isLocal
 // Session management (idempotent)
 require_once __DIR__ . '/includes/session_manager.php';
 SessionManager::initialize();
+
+// Defense-in-depth security headers for PHP SAPIs that may not apply .htaccess
+// (e.g. some reverse proxies / php built-in server). Apache also sets these.
+if (PHP_SAPI !== 'cli' && !headers_sent()) {
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: DENY');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header('Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=(), usb=()');
+    header('Cross-Origin-Opener-Policy: same-origin');
+    // Do not force COEP/CORP here — course assets and same-origin API need careful tuning.
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
+    if ($isHttps) {
+        header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
+    }
+}
 
 // Core auth helpers (requireLogin, checkRole, etc.)
 require_once __DIR__ . '/includes/auth.php';

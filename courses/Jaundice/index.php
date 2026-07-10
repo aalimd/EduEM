@@ -25,6 +25,17 @@ $jaundiceSlides = [
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'First Look',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'A stable-appearing jaundiced patient can still be evolving into cholangitis or liver failure, so vitals and mental status matter as much as bilirubin.',
+            ],
+        ],
         'pearl' => 'A stable-appearing jaundiced patient can still be evolving into cholangitis or liver failure, so vitals and mental status matter as much as bilirubin.',
     ],
     [
@@ -72,6 +83,17 @@ HTML,
     </div>
 </section>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Bilirubin Pathway',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'If the learner understands where bilirubin is failing in the pathway, they stop memorizing jaundice and start reasoning through it.',
+            ],
+        ],
         'pearl' => 'If the learner understands where bilirubin is failing in the pathway, they stop memorizing jaundice and start reasoning through it.',
     ],
     [
@@ -149,6 +171,17 @@ HTML,
     </div>
 </section>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Pattern Sorter',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The right pattern split saves time, avoids the wrong imaging first, and makes the dangerous jaundice pathways stand out earlier.',
+            ],
+        ],
         'pearl' => 'The right pattern split saves time, avoids the wrong imaging first, and makes the dangerous jaundice pathways stand out earlier.',
     ],
     [
@@ -179,6 +212,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'History and Exam',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The jaundice workup becomes sharper when stool color, urine color, fever, pain, and mental status are asked on purpose.',
+            ],
+        ],
         'pearl' => 'The jaundice workup becomes sharper when stool color, urine color, fever, pain, and mental status are asked on purpose.',
     ],
     [
@@ -218,6 +262,17 @@ HTML,
             'explanation' => 'Acute liver failure is defined by acute liver injury with coagulopathy and clinically apparent encephalopathy in a patient without preexisting cirrhosis.',
             'success_message' => 'Correct. Encephalopathy plus coagulopathy changes the whole level of care.',
             'failure_message' => 'Think about the patient whose liver dysfunction has already reached the brain and the clotting system.',
+        ],
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Labs',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The most important jaundice lab may be the INR when the patient is getting sleepy or confused.',
+            ],
         ],
         'pearl' => 'The most important jaundice lab may be the INR when the patient is getting sleepy or confused.',
     ],
@@ -297,6 +352,17 @@ HTML,
             'explanation' => 'Fever, RUQ pain, jaundice, and systemic illness fit the high-risk biliary infection pattern.',
             'success_message' => 'Correct. That patient needs sepsis-minded biliary escalation.',
             'failure_message' => 'Look for the jaundiced patient who also has infection physiology and RUQ pain.',
+        ],
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Cholangitis',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Cholangitis is not just a liver-test problem; it is a source-control problem.',
+            ],
         ],
         'pearl' => 'Cholangitis is not just a liver-test problem; it is a source-control problem.',
     ],

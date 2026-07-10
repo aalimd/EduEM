@@ -152,6 +152,17 @@ HTML,
             'success_message' => 'Correct. Poor air movement plus exhaustion is the danger pattern.',
             'failure_message' => 'Look for fatigue and poor air movement rather than loud wheeze alone.',
         ],
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Asthma',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The worst asthma exam is often quieter, not louder.',
+            ],
+        ],
         'pearl' => 'The worst asthma exam is often quieter, not louder.',
     ],
     [
@@ -412,6 +423,17 @@ HTML,
             'success_message' => 'Correct. That is the pleural emergency pattern we act on immediately.',
             'failure_message' => 'Look for sudden unilateral respiratory findings with instability.',
         ],
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Pneumothorax',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Tension pneumothorax is a physiology problem first and an imaging problem second.',
+            ],
+        ],
         'pearl' => 'Tension pneumothorax is a physiology problem first and an imaging problem second.',
     ],
     [
@@ -475,6 +497,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Testing and Imaging',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'A respiratory workup should explain the physiology you are seeing, not distract from it.',
+            ],
+        ],
         'pearl' => 'A respiratory workup should explain the physiology you are seeing, not distract from it.',
     ],
     [
@@ -505,6 +538,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Disposition',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The real discharge test is whether the patient is safer now and still likely to be safe after leaving the ED.',
+            ],
+        ],
         'pearl' => 'The real discharge test is whether the patient is safer now and still likely to be safe after leaving the ED.',
     ],
 ];

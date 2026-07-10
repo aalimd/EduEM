@@ -7,7 +7,7 @@
 /* ═══════════════════════════════════════════════════
    DARK MODE VARIABLES
    ═══════════════════════════════════════════════════ */
-body.dark-mode {
+html[data-theme="dark"] body[data-course-shell] {
     /* Page Background */
     --bg-page: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
     --bg-card: rgba(30, 41, 59, 0.8);
@@ -38,7 +38,7 @@ body.dark-mode {
 /* ═══════════════════════════════════════════════════
    CONTAINER OVERRIDES
    ═══════════════════════════════════════════════════ */
-body.dark-mode .container {
+html[data-theme="dark"] body[data-course-shell] .container {
     background: var(--bg-card);
     backdrop-filter: blur(25px);
     -webkit-backdrop-filter: blur(25px);
@@ -50,68 +50,68 @@ body.dark-mode .container {
 /* ═══════════════════════════════════════════════════
    HEADER OVERRIDES
    ═══════════════════════════════════════════════════ */
-body.dark-mode .header {
+html[data-theme="dark"] body[data-course-shell] .header {
     background: linear-gradient(135deg,
             var(--primary-dark) 0%,
             var(--secondary-dark) 50%,
             var(--accent-dark) 100%);
 }
 
-body.dark-mode .header h1,
-body.dark-mode .header p {
+html[data-theme="dark"] body[data-course-shell] .header h1,
+html[data-theme="dark"] body[data-course-shell] .header p {
     color: var(--text-primary);
 }
 
 /* ═══════════════════════════════════════════════════
    SECTION TITLE OVERRIDES
    ═══════════════════════════════════════════════════ */
-body.dark-mode .section-title {
+html[data-theme="dark"] body[data-course-shell] .section-title {
     color: var(--text-primary);
 }
 
-body.dark-mode .section-title::before {
+html[data-theme="dark"] body[data-course-shell] .section-title::before {
     background: linear-gradient(180deg, var(--primary-light), var(--secondary-light));
 }
 
-body.dark-mode .section-title--line::after {
-    background: linear-gradient(to right, rgba(var(--primary-light), 0.5), transparent);
+html[data-theme="dark"] body[data-course-shell] .section-title--line::after {
+    background: linear-gradient(to right, rgba(var(--primary-rgb), 0.5), transparent);
 }
 
 /* ═══════════════════════════════════════════════════
    CARD OVERRIDES
    ═══════════════════════════════════════════════════ */
-body.dark-mode .card,
-body.dark-mode .icon-card {
+html[data-theme="dark"] body[data-course-shell] .card,
+html[data-theme="dark"] body[data-course-shell] .icon-card {
     background: var(--bg-card);
     border-color: var(--border-card);
 }
 
-body.dark-mode .card:hover,
-body.dark-mode .icon-card:hover {
+html[data-theme="dark"] body[data-course-shell] .card:hover,
+html[data-theme="dark"] body[data-course-shell] .icon-card:hover {
     background: var(--bg-card-hover);
     border-color: var(--primary-light);
     box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5),
-        0 0 20px rgba(var(--primary-light), 0.2);
+        0 0 20px rgba(var(--primary-rgb), 0.2);
 }
 
-body.dark-mode .icon-card h3 {
+html[data-theme="dark"] body[data-course-shell] .icon-card h3 {
     color: var(--text-primary);
 }
 
-body.dark-mode .icon-card p {
+html[data-theme="dark"] body[data-course-shell] .icon-card p {
     color: var(--text-muted);
 }
 
 /* ═══════════════════════════════════════════════════
    BUTTON OVERRIDES
    ═══════════════════════════════════════════════════ */
-body.dark-mode .btn-secondary {
+html[data-theme="dark"] body[data-course-shell] .btn-secondary {
     background: rgba(51, 65, 85, 0.8);
     border-color: var(--border-card);
     color: var(--text-secondary);
 }
 
-body.dark-mode .btn-secondary:hover {
+html[data-theme="dark"] body[data-course-shell] .btn-secondary:hover {
     background: rgba(71, 85, 105, 0.8);
     border-color: var(--primary-light);
     color: var(--text-primary);
@@ -120,31 +120,31 @@ body.dark-mode .btn-secondary:hover {
 /* ═══════════════════════════════════════════════════
    HIGHLIGHT BOX OVERRIDES
    ═══════════════════════════════════════════════════ */
-body.dark-mode .highlight-box {
+html[data-theme="dark"] body[data-course-shell] .highlight-box {
     background: linear-gradient(135deg,
             rgba(30, 58, 138, 0.3) 0%,
             rgba(30, 41, 59, 0.5) 100%);
 }
 
-body.dark-mode .highlight-box.warning {
+html[data-theme="dark"] body[data-course-shell] .highlight-box.warning {
     background: linear-gradient(135deg,
             rgba(180, 83, 9, 0.2) 0%,
             rgba(30, 41, 59, 0.5) 100%);
 }
 
-body.dark-mode .highlight-box.success {
+html[data-theme="dark"] body[data-course-shell] .highlight-box.success {
     background: linear-gradient(135deg,
             rgba(22, 101, 52, 0.2) 0%,
             rgba(30, 41, 59, 0.5) 100%);
 }
 
-body.dark-mode .highlight-box.danger {
+html[data-theme="dark"] body[data-course-shell] .highlight-box.danger {
     background: linear-gradient(135deg,
             rgba(153, 27, 27, 0.2) 0%,
             rgba(30, 41, 59, 0.5) 100%);
 }
 
-body.dark-mode .highlight-box.info {
+html[data-theme="dark"] body[data-course-shell] .highlight-box.info {
     background: linear-gradient(135deg,
             rgba(14, 116, 144, 0.2) 0%,
             rgba(30, 41, 59, 0.5) 100%);
@@ -153,27 +153,27 @@ body.dark-mode .highlight-box.info {
 /* ═══════════════════════════════════════════════════
    QUIZ OVERRIDES
    ═══════════════════════════════════════════════════ */
-body.dark-mode .quiz-option {
+html[data-theme="dark"] body[data-course-shell] .quiz-option {
     background: rgba(51, 65, 85, 0.5);
     border-color: var(--border-card);
 }
 
-body.dark-mode .quiz-option:hover:not(.disabled) {
+html[data-theme="dark"] body[data-course-shell] .quiz-option:hover:not(.disabled) {
     background: rgba(71, 85, 105, 0.6);
     border-color: var(--primary-light);
 }
 
-body.dark-mode .quiz-option .option-letter {
+html[data-theme="dark"] body[data-course-shell] .quiz-option .option-letter {
     background: rgba(71, 85, 105, 0.8);
     color: var(--text-muted);
 }
 
-body.dark-mode .quiz-option:hover:not(.disabled) .option-letter {
+html[data-theme="dark"] body[data-course-shell] .quiz-option:hover:not(.disabled) .option-letter {
     background: var(--primary);
     color: var(--text-inverse);
 }
 
-body.dark-mode .quiz-option.selected.correct {
+html[data-theme="dark"] body[data-course-shell] .quiz-option.selected.correct {
     background: linear-gradient(135deg,
             rgba(22, 101, 52, 0.3) 0%,
             rgba(34, 197, 94, 0.1) 100%);
@@ -181,7 +181,7 @@ body.dark-mode .quiz-option.selected.correct {
     color: var(--success-light);
 }
 
-body.dark-mode .quiz-option.selected.incorrect {
+html[data-theme="dark"] body[data-course-shell] .quiz-option.selected.incorrect {
     background: linear-gradient(135deg,
             rgba(153, 27, 27, 0.3) 0%,
             rgba(239, 68, 68, 0.1) 100%);
@@ -189,82 +189,82 @@ body.dark-mode .quiz-option.selected.incorrect {
     color: var(--danger-light);
 }
 
-body.dark-mode .quiz-explanation {
+html[data-theme="dark"] body[data-course-shell] .quiz-explanation {
     background: linear-gradient(135deg,
             rgba(30, 58, 138, 0.3) 0%,
             rgba(30, 41, 59, 0.5) 100%);
 }
 
-body.dark-mode .quiz-explanation h4 {
+html[data-theme="dark"] body[data-course-shell] .quiz-explanation h4 {
     color: var(--primary-light);
 }
 
 /* ═══════════════════════════════════════════════════
    TABLE OVERRIDES
    ═══════════════════════════════════════════════════ */
-body.dark-mode table {
+html[data-theme="dark"] body[data-course-shell] table {
     background: var(--bg-card);
 }
 
-body.dark-mode th {
+html[data-theme="dark"] body[data-course-shell] th {
     background: linear-gradient(135deg, var(--primary-dark), var(--primary));
 }
 
-body.dark-mode td {
+html[data-theme="dark"] body[data-course-shell] td {
     border-color: var(--border-card);
     color: var(--text-secondary);
 }
 
-body.dark-mode tr:hover {
+html[data-theme="dark"] body[data-course-shell] tr:hover {
     background: var(--bg-card-hover);
 }
 
 /* ═══════════════════════════════════════════════════
    FLOATING BUTTONS OVERRIDES
    ═══════════════════════════════════════════════════ */
-body.dark-mode .theme-toggle-btn {
+html[data-theme="dark"] body[data-course-shell] .theme-toggle-btn {
     background: rgba(51, 65, 85, 0.9);
     border-color: var(--border-card);
     color: var(--text-secondary);
 }
 
-body.dark-mode .theme-toggle-btn:hover {
+html[data-theme="dark"] body[data-course-shell] .theme-toggle-btn:hover {
     background: rgba(71, 85, 105, 0.9);
 }
 
-body.dark-mode .author-box {
+html[data-theme="dark"] body[data-course-shell] .author-box {
     background: rgba(30, 41, 59, 0.95);
     color: var(--text-secondary);
     border: 1px solid var(--border-card);
 }
 
-body.dark-mode .author-box a {
+html[data-theme="dark"] body[data-course-shell] .author-box a {
     color: var(--primary-light);
 }
 
 /* ═══════════════════════════════════════════════════
    PROGRESS BAR OVERRIDES
    ═══════════════════════════════════════════════════ */
-body.dark-mode .progress-bar {
+html[data-theme="dark"] body[data-course-shell] .progress-bar {
     background: rgba(51, 65, 85, 0.8);
 }
 
 /* ═══════════════════════════════════════════════════
    NAV BUTTONS OVERRIDES
    ═══════════════════════════════════════════════════ */
-body.dark-mode .nav-buttons {
+html[data-theme="dark"] body[data-course-shell] .nav-buttons {
     border-top-color: var(--border-card);
 }
 
 /* ═══════════════════════════════════════════════════
    TEXT SELECTIONS
    ═══════════════════════════════════════════════════ */
-body.dark-mode ::selection {
+html[data-theme="dark"] body[data-course-shell] ::selection {
     background: var(--primary);
     color: var(--text-inverse);
 }
 
-body.dark-mode ::-moz-selection {
+html[data-theme="dark"] body[data-course-shell] ::-moz-selection {
     background: var(--primary);
     color: var(--text-inverse);
 }
@@ -272,14 +272,14 @@ body.dark-mode ::-moz-selection {
 /* ═══════════════════════════════════════════════════
    LISTS
    ═══════════════════════════════════════════════════ */
-body.dark-mode .list-styled li::marker {
+html[data-theme="dark"] body[data-course-shell] .list-styled li::marker {
     color: var(--primary-light);
 }
 
 /* ═══════════════════════════════════════════════════
    SKELETON LOADING
    ═══════════════════════════════════════════════════ */
-body.dark-mode .skeleton {
+html[data-theme="dark"] body[data-course-shell] .skeleton {
     background: linear-gradient(90deg,
             rgba(51, 65, 85, 0.8) 0%,
             rgba(71, 85, 105, 0.8) 50%,

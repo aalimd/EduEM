@@ -42,13 +42,11 @@ if ($isMutating) {
 }
 
 try {
-    // Check authentication for most actions
-    if (!in_array($action, ['health_check'])) {
-        if (!SessionManager::isLoggedIn()) {
-            http_response_code(401);
-            echo json_encode(['success' => false, 'message' => 'Authentication required']);
-            exit;
-        }
+    // All notification API actions require authentication (no public health surface here).
+    if (!SessionManager::isLoggedIn()) {
+        http_response_code(401);
+        echo json_encode(['success' => false, 'message' => 'Authentication required']);
+        exit;
     }
 
     $user = getCurrentUser();
@@ -91,8 +89,9 @@ try {
             if (!$user) {
                 $response = ['success' => false, 'message' => 'User not authenticated'];
             } else {
-                $page = (int)($_GET['page'] ?? 1);
-                $limit = (int)($_GET['limit'] ?? 20);
+                $page = max(1, (int) ($_GET['page'] ?? 1));
+                $limit = (int) ($_GET['limit'] ?? 20);
+                $limit = max(1, min(50, $limit));
                 $offset = ($page - 1) * $limit;
 
                 $notifications = NotificationManager::getNotifications($user['id'], $limit, $offset);
@@ -178,74 +177,117 @@ try {
 
         case 'create':
             // Create a new notification (admin only)
-            if (!$user || $user['role'] !== 'admin') {
-                $response = ['success' => false, 'message' => 'Admin access required'];
+            if (!$user || ($user['role'] ?? '') !== 'admin') {
+                http_response_code(403);
+                echo json_encode(['success' => false, 'message' => 'Admin access required']);
+                exit;
+            }
+            $userId = (int) ($_POST['user_id'] ?? 0);
+            $title = trim((string) ($_POST['title'] ?? ''));
+            $message = trim((string) ($_POST['message'] ?? ''));
+            $type = strtolower(trim((string) ($_POST['type'] ?? 'info')));
+            $priority = strtolower(trim((string) ($_POST['priority'] ?? 'normal')));
+            $allowedTypes = ['info', 'success', 'warning', 'error', 'system'];
+            $allowedPriorities = ['low', 'normal', 'high', 'urgent'];
+            if (!in_array($type, $allowedTypes, true)) {
+                $type = 'info';
+            }
+            if (!in_array($priority, $allowedPriorities, true)) {
+                $priority = 'normal';
+            }
+            if (strlen($title) > 200) {
+                $title = substr($title, 0, 200);
+            }
+            if (strlen($message) > 5000) {
+                $message = substr($message, 0, 5000);
+            }
+
+            if ($userId <= 0 || $title === '' || $message === '') {
+                $response = ['success' => false, 'message' => 'Missing required fields'];
             } else {
-                $userId = (int)($_POST['user_id'] ?? 0);
-                $title = trim($_POST['title'] ?? '');
-                $message = trim($_POST['message'] ?? '');
-                $type = $_POST['type'] ?? 'info';
-                $priority = $_POST['priority'] ?? 'normal';
+                $notificationId = NotificationManager::createNotification(
+                    $userId, $title, $message, $type, $priority
+                );
 
-                if ($userId <= 0 || empty($title) || empty($message)) {
-                    $response = ['success' => false, 'message' => 'Missing required fields'];
+                if ($notificationId) {
+                    $response = [
+                        'success' => true,
+                        'message' => 'Notification created',
+                        'notification_id' => $notificationId
+                    ];
                 } else {
-                    $notificationId = NotificationManager::createNotification(
-                        $userId, $title, $message, $type, $priority
-                    );
-
-                    if ($notificationId) {
-                        $response = [
-                            'success' => true,
-                            'message' => 'Notification created',
-                            'notification_id' => $notificationId
-                        ];
-                    } else {
-                        $response = ['success' => false, 'message' => 'Failed to create notification'];
-                    }
+                    $response = ['success' => false, 'message' => 'Failed to create notification'];
                 }
             }
             break;
 
         case 'broadcast':
             // Create broadcast notification (admin only)
-            if (!$user || $user['role'] !== 'admin') {
-                $response = ['success' => false, 'message' => 'Admin access required'];
+            if (!$user || ($user['role'] ?? '') !== 'admin') {
+                http_response_code(403);
+                echo json_encode(['success' => false, 'message' => 'Admin access required']);
+                exit;
+            }
+            $title = trim((string) ($_POST['title'] ?? ''));
+            $message = trim((string) ($_POST['message'] ?? ''));
+            $type = strtolower(trim((string) ($_POST['type'] ?? 'info')));
+            $priority = strtolower(trim((string) ($_POST['priority'] ?? 'normal')));
+            $allowedTypes = ['info', 'success', 'warning', 'error', 'system'];
+            $allowedPriorities = ['low', 'normal', 'high', 'urgent'];
+            if (!in_array($type, $allowedTypes, true)) {
+                $type = 'info';
+            }
+            if (!in_array($priority, $allowedPriorities, true)) {
+                $priority = 'normal';
+            }
+            if (strlen($title) > 200) {
+                $title = substr($title, 0, 200);
+            }
+            if (strlen($message) > 5000) {
+                $message = substr($message, 0, 5000);
+            }
+            $targetRoles = isset($_POST['target_roles']) ? json_decode((string) $_POST['target_roles'], true) : null;
+            if (!is_array($targetRoles)) {
+                $targetRoles = null;
             } else {
-                $title = trim($_POST['title'] ?? '');
-                $message = trim($_POST['message'] ?? '');
-                $type = $_POST['type'] ?? 'info';
-                $priority = $_POST['priority'] ?? 'normal';
-                $targetRoles = isset($_POST['target_roles']) ? json_decode($_POST['target_roles'], true) : null;
-
-                if (empty($title) || empty($message)) {
-                    $response = ['success' => false, 'message' => 'Missing required fields'];
-                } else {
-                    $count = NotificationManager::createBroadcast(
-                        $title, $message, $type, $priority, $targetRoles
-                    );
-
-                    $response = [
-                        'success' => true,
-                        'message' => "Broadcast sent to $count users",
-                        'count' => $count
-                    ];
+                $allowedRoles = ['student', 'instructor', 'mentor', 'supervisor', 'admin'];
+                $targetRoles = array_values(array_intersect(
+                    array_map(static function ($role) {
+                        return strtolower(trim((string) $role));
+                    }, $targetRoles),
+                    $allowedRoles
+                ));
+                if ($targetRoles === []) {
+                    $targetRoles = null;
                 }
+            }
+
+            if ($title === '' || $message === '') {
+                $response = ['success' => false, 'message' => 'Missing required fields'];
+            } else {
+                $count = NotificationManager::createBroadcast(
+                    $title, $message, $type, $priority, $targetRoles
+                );
+
+                $response = [
+                    'success' => true,
+                    'message' => "Broadcast sent to $count users",
+                    'count' => $count
+                ];
             }
             break;
 
         case 'health_check':
-            // Health check endpoint
+            // Authenticated liveness only — no version/path disclosure.
             $response = [
                 'success' => true,
-                'status' => 'healthy',
-                'timestamp' => date('c'),
-                'version' => '1.0'
+                'status' => 'ok',
+                'timestamp' => date('c')
             ];
             break;
 
         default:
-            $response = ['success' => false, 'message' => 'Unknown action: ' . $action];
+            $response = ['success' => false, 'message' => 'Unknown action'];
     }
 
     // Return JSON response

@@ -1,8 +1,25 @@
 <?php
 /**
+ * Course Structure Validation Script / library
+ * - CLI entry: php scripts/archive/validate_course_structure.php <path>
+ * - Library: define COURSE_VALIDATOR_LIB before include (admin UI)
+ */
+
+// Block only when this file is the HTTP entrypoint.
+if (PHP_SAPI !== 'cli' && !defined('CLI_ACCESS') && !defined('COURSE_VALIDATOR_LIB')) {
+    $self = realpath(__FILE__);
+    $script = isset($_SERVER['SCRIPT_FILENAME']) ? realpath((string) $_SERVER['SCRIPT_FILENAME']) : false;
+    if ($self && $script && $self === $script) {
+        http_response_code(403);
+        header('Content-Type: text/plain; charset=utf-8');
+        exit("403 Forbidden: This script is CLI-only.\n");
+    }
+}
+
+/**
  * Course Structure Validation Script
  * Comprehensive validation of course modules according to requirements
- * 
+ *
  * Requirements:
  * - Minimum 20 core knowledge slides
  * - Minimum 5 MCQ slides
@@ -11,13 +28,20 @@
  * - Accessibility compliance
  */
 
-require_once __DIR__ . '/../../bootstrap.php';
+// Bootstrap only when not already loaded by the web app.
+if (!class_exists('SessionManager', false)) {
+    require_once __DIR__ . '/../../bootstrap.php';
+}
 
-// Only allow CLI or admin access
-$user = getCurrentUser();
-if (php_sapi_name() !== 'cli' && (!$user || $user['role'] !== 'admin')) {
-    header('HTTP/1.1 403 Forbidden');
-    die('Access denied. Admin only.');
+// When used as a web library, caller must already be an authenticated admin.
+// When used as CLI entry, allow without session.
+if (PHP_SAPI !== 'cli' && !defined('COURSE_VALIDATOR_LIB')) {
+    $user = function_exists('getCurrentUser') ? getCurrentUser() : null;
+    if (!$user || ($user['role'] ?? '') !== 'admin') {
+        http_response_code(403);
+        header('Content-Type: text/plain; charset=utf-8');
+        exit("Access denied. Admin only.\n");
+    }
 }
 
 class CourseValidator {

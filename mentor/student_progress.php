@@ -27,16 +27,23 @@ if (!$user || ($user['role'] !== 'mentor' && $user['role'] !== 'admin')) {
 	    exit;
 	}
 
-// Verify that this student is assigned to the current mentor
+// Verify that this student is assigned to the current mentor (admins may view any student)
 try {
     $db = getDB();
+    $isAdminViewer = (($user['role'] ?? '') === 'admin');
 
-    $stmt = $db->prepare("SELECT u.first_name, u.last_name, u.email, u.username FROM mentor_assignments ma JOIN users u ON ma.student_id = u.id WHERE ma.mentor_id = ? AND ma.student_id = ?");
-    $stmt->execute([$user['id'], $student_id]);
-    $student = $stmt->fetch();
+    if ($isAdminViewer) {
+        $stmt = $db->prepare("SELECT u.first_name, u.last_name, u.email, u.username FROM users u WHERE u.id = ? AND u.role = 'student' LIMIT 1");
+        $stmt->execute([$student_id]);
+        $student = $stmt->fetch();
+    } else {
+        $stmt = $db->prepare("SELECT u.first_name, u.last_name, u.email, u.username FROM mentor_assignments ma JOIN users u ON ma.student_id = u.id WHERE ma.mentor_id = ? AND ma.student_id = ?");
+        $stmt->execute([$user['id'], $student_id]);
+        $student = $stmt->fetch();
+    }
 
     if (!$student) {
-        // Student not assigned to this mentor
+        // Student not assigned to this mentor (or not found for admin)
         header('Location: students.php');
         exit;
     }

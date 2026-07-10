@@ -79,7 +79,18 @@ function courseExists($title, $directory_name)
  */
 function createCourseDirectory($directory_name, $course_title, $course_description, $course_id)
 {
-    $course_dir = "../courses/{$directory_name}";
+    if (!validateDirectoryName($directory_name)) {
+        error_log('createCourseDirectory blocked unsafe directory name');
+        return false;
+    }
+
+    $coursesRoot = realpath(__DIR__ . '/../../courses');
+    if ($coursesRoot === false) {
+        error_log('createCourseDirectory: courses root missing');
+        return false;
+    }
+
+    $course_dir = $coursesRoot . DIRECTORY_SEPARATOR . $directory_name;
 
     if (!is_dir($course_dir)) {
         // Create directory with proper permissions
@@ -88,14 +99,19 @@ function createCourseDirectory($directory_name, $course_title, $course_descripti
             return false;
         }
 
-        // Copy the standardized template to the course directory
-        $template_content = file_get_contents('../admin/course_template.php');
-        if (!$template_content) {
-            error_log("Failed to read course template file");
+        // Prefer generated secure index over copying admin template file.
+        $template_content = createCourseIndexFile($course_title, $course_description, $course_id, $directory_name);
+        if ($template_content === '' || $template_content === false) {
+            error_log("Failed to build course template content");
             return false;
         }
 
-        if (!file_put_contents("{$course_dir}/index.php", $template_content)) {
+        $courseDirReal = realpath($course_dir);
+        if ($courseDirReal === false) {
+            return false;
+        }
+        $indexPath = $courseDirReal . DIRECTORY_SEPARATOR . 'index.php';
+        if (file_put_contents($indexPath, $template_content, LOCK_EX) === false) {
             error_log("Failed to create course index.php file");
             return false;
         }
@@ -110,28 +126,33 @@ function createCourseDirectory($directory_name, $course_title, $course_descripti
 
 /**
  * Create the course index.php file content
+ * CRITICAL: use var_export for all dynamic values — never quote-interpolate user input into PHP.
  */
 function createCourseIndexFile($course_title, $course_description, $course_id, $directory_name)
 {
-    return "<?php
-require_once '../../includes/auth.php';
+    $titleExport = var_export((string) $course_title, true);
+    $dirExport = var_export((string) $directory_name, true);
+    $courseIdInt = (int) $course_id;
+
+    return <<<PHP
+<?php
+require_once __DIR__ . '/../../includes/auth.php';
 requireLogin();
 
-\$pageTitle = '" . addslashes($course_title) . "';
-require_once '../../includes/header.php';
-
 \$user = getCurrentUser();
-\$course_id = {$course_id};
+\$course_id = {$courseIdInt};
+\$directory_name = {$dirExport};
+\$pageTitle = {$titleExport};
 
-// Check if user has access to this course
+// Access check MUST run before header.php (which sends HTML output).
 try {
     \$db = getDB();
-    \$stmt = \$db->prepare(\"
+    \$stmt = \$db->prepare("
         SELECT c.* FROM courses c
         LEFT JOIN enrollments e ON c.id = e.course_id AND e.student_id = ?
         WHERE c.directory_name = ? AND c.is_active = 1
-    \");
-    \$stmt->execute([\$user['id'], '{$directory_name}']);
+    ");
+    \$stmt->execute([\$user['id'], \$directory_name]);
     \$course = \$stmt->fetch();
 
     if (!\$course) {
@@ -143,13 +164,15 @@ try {
     header('Location: ../../student/courses.php?error=system_error');
     exit;
 }
+
+require_once __DIR__ . '/../../includes/header.php';
 ?>
 
 <div class='course-container'>
     <div class='max-w-4xl mx-auto px-4 py-8'>
         <div class='bg-white rounded-lg shadow-md p-6'>
-            <h1 class='text-3xl font-bold text-gray-900 mb-4'><?php echo htmlspecialchars(\$course['title']); ?></h1>
-            <p class='text-gray-600 mb-6'><?php echo htmlspecialchars(\$course['description']); ?></p>
+            <h1 class='text-3xl font-bold text-gray-900 mb-4'><?php echo htmlspecialchars((string) (\$course['title'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></h1>
+            <p class='text-gray-600 mb-6'><?php echo htmlspecialchars((string) (\$course['description'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></p>
 
             <div class='course-content border-t pt-6'>
                 <div class='prose max-w-none'>
@@ -179,7 +202,7 @@ try {
                     </a>
 
                     <?php if (isUserAdmin()): ?>
-                    <a href='../../admin/edit_html_course.php?id=<?php echo \$course_id; ?>' class='inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700'>
+                    <a href='../../admin/edit_html_course.php?id=<?php echo (int) \$course_id; ?>' class='inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700'>
                         <i class='fas fa-edit mr-2'></i>
                         Edit content
                     </a>
@@ -190,8 +213,8 @@ try {
     </div>
 </div>
 
-<?php require_once '../../includes/footer.php'; ?>
-";
+<?php require_once __DIR__ . '/../../includes/footer.php'; ?>
+PHP;
 }
 
 /**
@@ -358,11 +381,33 @@ function sanitizeCourseData($data)
  */
 function createCourseIndexFileWithContent($course_title, $course_description, $course_id, $directory_name, $html_content = '')
 {
-    $course_dir = "../courses/{$directory_name}";
+    if (!function_exists('validateDirectoryName') || !validateDirectoryName($directory_name)) {
+        error_log('createCourseIndexFileWithContent blocked unsafe directory name');
+        return false;
+    }
+
+    $coursesRoot = realpath(__DIR__ . '/../../courses');
+    if ($coursesRoot === false || !is_dir($coursesRoot)) {
+        error_log('createCourseIndexFileWithContent: courses root missing');
+        return false;
+    }
+
+    $course_dir = $coursesRoot . DIRECTORY_SEPARATOR . $directory_name;
 
     // Create directory if it doesn't exist
     if (!is_dir($course_dir)) {
-        mkdir($course_dir, 0755, true);
+        if (!@mkdir($course_dir, 0755, true) && !is_dir($course_dir)) {
+            error_log('createCourseIndexFileWithContent: failed to create dir ' . $course_dir);
+            return false;
+        }
+    }
+
+    $courseDirReal = realpath($course_dir);
+    $rootNorm = rtrim(str_replace('\\', '/', $coursesRoot), '/');
+    $dirNorm = $courseDirReal ? str_replace('\\', '/', $courseDirReal) : '';
+    if ($courseDirReal === false || ($dirNorm !== $rootNorm && strpos($dirNorm, $rootNorm . '/') !== 0)) {
+        error_log('createCourseIndexFileWithContent: path escape blocked');
+        return false;
     }
 
     // Sanitize user HTML before embedding into the course file.
@@ -372,14 +417,15 @@ function createCourseIndexFileWithContent($course_title, $course_description, $c
     $courseHtml = generateCourseHtml($course_title, $course_description, $course_id, $directory_name, $sanitizedHtmlContent);
 
     // Write to index.php
-    $filePath = "{$course_dir}/index.php";
-    if (file_put_contents($filePath, $courseHtml)) {
+    $filePath = $courseDirReal . DIRECTORY_SEPARATOR . 'index.php';
+    if (file_put_contents($filePath, $courseHtml, LOCK_EX) !== false) {
+        @chmod($filePath, 0644);
         error_log("Course file created successfully: {$filePath}");
         return true;
-    } else {
-        error_log("Failed to create course file: {$filePath}");
-        return false;
     }
+
+    error_log("Failed to create course file: {$filePath}");
+    return false;
 }
 
 /**
@@ -387,9 +433,6 @@ function createCourseIndexFileWithContent($course_title, $course_description, $c
  */
 function generateCourseHtml($title, $description, $course_id, $directory_name, $html_content = '')
 {
-    $safe_title = htmlspecialchars($title);
-    $safe_description = htmlspecialchars($description);
-
     // If no custom HTML provided, use default template
     if (empty($html_content)) {
         $html_content = '
@@ -432,19 +475,27 @@ function generateCourseHtml($title, $description, $course_id, $directory_name, $
         </div>';
     }
 
-    $brandNameEsc = htmlspecialchars(function_exists('getAppBrandName') ? getAppBrandName() : 'EM Edu Platform', ENT_QUOTES);
+    // Export dynamics safely into PHP source (prevents quote/escape breakout).
+    $titleExport = var_export((string) $title, true);
+    $descExport = var_export((string) $description, true);
+    $htmlExport = var_export((string) $html_content, true);
+    $courseIdInt = (int) $course_id;
 
     return "<?php
-require_once '../../includes/course_auth.php';
+require_once __DIR__ . '/../../includes/course_auth.php';
+\$_courseTitle = {$titleExport};
+\$_courseDescription = {$descExport};
+\$_courseHtml = {$htmlExport};
+\$_courseId = {$courseIdInt};
 ?>
 <!DOCTYPE html>
 <html lang=\"en\">
 <head>
     <meta charset=\"UTF-8\">
     <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">
-    <meta name=\"csrf-token\" content=\"<?php echo isset(\$_SESSION['csrf_token']) ? htmlspecialchars(\$_SESSION['csrf_token']) : ''; ?>\">
-    <meta name=\"course-id\" content=\"<?php echo (int)(CURRENT_COURSE_ID ?? 0); ?>\">
-    <title>{$safe_title} - {$brandNameEsc}</title>
+    <meta name=\"csrf-token\" content=\"<?php echo isset(\$_SESSION['csrf_token']) ? htmlspecialchars((string) \$_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') : ''; ?>\">
+    <meta name=\"course-id\" content=\"<?php echo (int) \$_courseId; ?>\">
+    <title><?php echo htmlspecialchars((string) \$_courseTitle, ENT_QUOTES, 'UTF-8'); ?> - <?php echo htmlspecialchars(function_exists('getAppBrandName') ? getAppBrandName() : 'EM Edu Platform', ENT_QUOTES, 'UTF-8'); ?></title>
     <link rel=\"stylesheet\" href=\"../../assets/vendor/fontawesome/css/all.min.css\">
     <link rel=\"stylesheet\" href=\"../../assets/css/site-fonts.css\">
     <link rel=\"stylesheet\" href=\"../../assets/css/dark-mode.css\" data-edu-dark-mode=\"1\">
@@ -550,8 +601,8 @@ require_once '../../includes/course_auth.php';
         <div class=\"max-w-6xl mx-auto px-4 py-8\">
             <div class=\"flex items-center justify-between\">
                 <div class=\"flex-1\">
-                    <h1 class=\"text-3xl md:text-4xl font-bold mb-2\">{$safe_title}</h1>
-                    <p class=\"text-lg opacity-90\">{$safe_description}</p>
+                    <h1 class=\"text-3xl md:text-4xl font-bold mb-2\"><?php echo htmlspecialchars((string) \$_courseTitle, ENT_QUOTES, 'UTF-8'); ?></h1>
+                    <p class=\"text-lg opacity-90\"><?php echo htmlspecialchars((string) \$_courseDescription, ENT_QUOTES, 'UTF-8'); ?></p>
                 </div>
                 <div class=\"hidden md:block\">
                     <i class=\"fas fa-graduation-cap text-6xl opacity-20\"></i>
@@ -569,7 +620,7 @@ require_once '../../includes/course_auth.php';
 
     <!-- Course Content -->
     <div class=\"course-content\">
-        {$html_content}
+        <?php echo \$_courseHtml; // pre-sanitized HTML ?>
     </div>
 
     <!-- Course Actions -->
@@ -580,12 +631,12 @@ require_once '../../includes/course_auth.php';
             </a>
 
             <div class=\"flex gap-3\">
-                <a href=\"../../forums/course_forum.php?course_id={$course_id}\" class=\"inline-flex items-center px-6 py-3 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 transition duration-200\">
+                <a href=\"../../forums/course_forum.php?course_id=<?php echo (int) \$_courseId; ?>\" class=\"inline-flex items-center px-6 py-3 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 transition duration-200\">
                     <i class=\"fas fa-comments mr-2\"></i> Discussion Forum
                 </a>
 
                 <?php if (isUserAdmin()): ?>
-                <a href=\"../../admin/edit_html_course.php?id={$course_id}\" class=\"inline-flex items-center px-6 py-3 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 transition duration-200\">
+                <a href=\"../../admin/edit_html_course.php?id=<?php echo (int) \$_courseId; ?>\" class=\"inline-flex items-center px-6 py-3 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 transition duration-200\">
                     <i class=\"fas fa-edit mr-2\"></i> Edit Content
                 </a>
                 <?php endif; ?>
@@ -598,7 +649,7 @@ require_once '../../includes/course_auth.php';
     </div>
 
     <div id=\"author-box\" class=\"author-box\">
-        <span>Made by AAliMD 🇸🇦 – {$brandNameEsc}</span>
+        <span>Made by AAliMD 🇸🇦 – <?php echo htmlspecialchars(function_exists('getAppBrandName') ? getAppBrandName() : 'EM Edu Platform', ENT_QUOTES, 'UTF-8'); ?></span>
         <button type=\"button\" class=\"author-close-btn\" onclick=\"closeAuthorBox()\" aria-label=\"Hide credits\">&times;</button>
     </div>
 
@@ -645,13 +696,13 @@ require_once '../../includes/course_auth.php';
     })();
 
     // Set global course ID for JavaScript access
-    window.COURSE_ID = ' . $course_id . ';
-    const CURRENT_COURSE_ID = ' . $course_id . ';
+    window.COURSE_ID = <?php echo (int) \$_courseId; ?>;
+    const CURRENT_COURSE_ID = <?php echo (int) \$_courseId; ?>;
     
     // Enhanced progress tracking
     let progress = 0;
     const progressFill = document.getElementById('progressFill');
-    const courseId = ' . $course_id . ';
+    const courseId = <?php echo (int) \$_courseId; ?>;
 
     function updateProgress() {
         const scrollTop = window.pageYOffset;

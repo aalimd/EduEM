@@ -1,5 +1,17 @@
 <?php
 // Secure database configuration using environment variables with enhanced error handling
+// Block direct web hits of this config file (include-only).
+if (PHP_SAPI !== 'cli') {
+    $dbScript = str_replace('\\', '/', (string) (__FILE__ ?? ''));
+    $requestScript = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_FILENAME'] ?? ''));
+    if ($dbScript !== '' && $requestScript !== '' && realpath($dbScript) === realpath($requestScript)) {
+        http_response_code(403);
+        header('Content-Type: text/plain; charset=utf-8');
+        header('X-Robots-Tag: noindex, nofollow');
+        exit("403 Forbidden\n");
+    }
+}
+
 require_once __DIR__ . '/env.php';
 
 // Auto-detect environment

@@ -204,10 +204,13 @@ try {
     $allowedTables = ['users', 'courses', 'enrollments', 'progress', 'sessions'];
     $totalRecords = 0;
     foreach ($allowedTables as $table) {
-        // Table names are whitelisted, so this is safe
-        $stmt = $db->query("SELECT COUNT(*) as count FROM `" . $table . "`");
+        $quoted = function_exists('quoteSqlIdentifier') ? quoteSqlIdentifier($table) : null;
+        if ($quoted === null) {
+            continue;
+        }
+        $stmt = $db->query("SELECT COUNT(*) as count FROM {$quoted}");
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
-        $totalRecords += $result['count'];
+        $totalRecords += (int) ($result['count'] ?? 0);
     }
     $systemHealth['total_db_records'] = $totalRecords;
 

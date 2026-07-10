@@ -971,23 +971,31 @@ JS,
     'quiz' => $quizData,
     'references' => [
         [
-            'title' => 'Burn Care Frameworks',
+            'title' => 'Primary Guidelines',
             'icon' => 'fas fa-file-medical',
             'tone' => 'primary',
             'items' => [
-                'Advanced Burn Life Support (ABLS) approach to early burn resuscitation',
-                'American Burn Association burn-center referral criteria',
-                'Rule of Nines and palm method for emergency TBSA estimation',
-            ],
-        ],
-        [
-            'title' => 'Critical Practice Points',
-            'icon' => 'fas fa-stethoscope',
-            'tone' => 'success',
-            'items' => [
-                'Early airway management for inhalation injury',
-                'Urine-output guided fluid titration after the Parkland starting estimate',
-                'Management principles for chemical, electrical, and pediatric burn patients',
+                [
+                    'text' => 'American Burn Association educational resources',
+                    'url' => 'https://ameriburn.org/',
+                ],
+                [
+                    'text' => 'Advanced Burn Life Support principles overview',
+                    'url' => 'https://ameriburn.org/education/abls-program/',
+                ],
+
+                [
+                    'text' => 'American Burn Association: burn center referral criteria and fluid resuscitation principles',
+                    'url' => 'https://ameriburn.org/resources/burncenterreferralcriteria/',
+                ],
+                [
+                    'text' => 'ISBI Practice Guidelines for Burn Care (international consensus)',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/27542628/',
+                ],
+                [
+                    'text' => 'Parkland/modified fluid formulas and lactate Ringer preference in major burns',
+                    'url' => 'https://pubmed.ncbi.nlm.nih.gov/27542628/',
+                ]
             ],
         ],
     ],

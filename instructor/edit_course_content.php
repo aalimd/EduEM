@@ -57,12 +57,13 @@ if ($user['role'] === 'admin') {
     }
 }
 
-// Load existing course content
-$courseFilePath = __DIR__ . '/../courses/' . $course['directory_name'] . '/index.php';
+// Load existing course content (directory_name must be a safe slug — no path traversal)
+require_once __DIR__ . '/../includes/security.php';
+$courseFilePath = resolveSafeCourseFilePath((string) ($course['directory_name'] ?? ''), 'index.php');
 $content = '';
 $canEdit = true;
 
-if (file_exists($courseFilePath)) {
+if ($courseFilePath && file_exists($courseFilePath)) {
     $content = file_get_contents($courseFilePath);
 
     // Extract the HTML content from the PHP file (between the content divs)
@@ -73,7 +74,9 @@ if (file_exists($courseFilePath)) {
     }
 } else {
     $canEdit = false;
-    $error = "Course file not found. Please contact administrator.";
+    $error = isSafeCourseDirectoryName((string) ($course['directory_name'] ?? ''))
+        ? "Course file not found. Please contact administrator."
+        : "Invalid course directory configuration.";
 }
 
 // Handle form submission
@@ -89,11 +92,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_content'])) {
         $newContent = sanitizeCourseHtmlContent($newContent);
 
         try {
-            // Update database with new content instead of writing to file
+            // Source of truth for CMS content is the database.
             $stmt = $db->prepare("UPDATE courses SET html_content = ?, updated_at = NOW() WHERE id = ?");
             $result = $stmt->execute([$newContent, $courseId]);
 
             if ($result) {
+                $course['html_content'] = $newContent;
                 $message = '<div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">Course content updated successfully!</div>';
 
                 // Log the action

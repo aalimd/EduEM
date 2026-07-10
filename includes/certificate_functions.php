@@ -133,6 +133,7 @@ function issueCertificate($userId, $courseId, $enrollmentId)
             $certUserColumn = 'user_id';
         }
     } catch (Exception $e) {
+        error_log('issueCertificate column probe: ' . $e->getMessage());
     }
 
     // Check if already issued
@@ -210,6 +211,7 @@ function getUserCertificates($userId)
                 $certUserColumn = 'user_id';
             }
         } catch (Exception $e) {
+            error_log('getUserCertificates column probe: ' . $e->getMessage());
         }
 
         $stmt = $db->prepare("
@@ -365,6 +367,7 @@ function getCertificateForUserCourse($userId, $courseId)
                 $certUserColumn = 'user_id';
             }
         } catch (Exception $e) {
+            error_log('getCertificateForUserCourse column probe: ' . $e->getMessage());
         }
 
         $stmt = $db->prepare("

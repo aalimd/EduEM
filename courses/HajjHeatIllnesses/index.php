@@ -52,7 +52,18 @@ $courseConfig = [
             'heading_html' => "<i class='fas fa-map-location-dot'></i> The exposure pattern is built into the rituals",
             'content_html' => "Current CDC Hajj guidance notes that some pilgrims walk roughly <strong>55-65 km</strong> across the five days of Hajj. Saudi Ministry of Health guidance separately identifies high-incidence thermal injury zones such as <strong>Tawaf at noon, Upper Arafat at noon, and Mina/Jamarat during long crowded walks</strong>. That means heat injury is not a random complication. It is a predictable operational risk tied to route, timing, humidity, and exertion.",
             'extra_html' => "<div class='grid-3 mt-6'><div class='card' style='border-top: 4px solid var(--warning);'><h3 style='font-weight:700; margin-bottom:0.75rem;'>Arafat</h3><p>Long outdoor exposure with prayer, walking, and delayed self-reporting.</p></div><div class='card' style='border-top: 4px solid var(--secondary);'><h3 style='font-weight:700; margin-bottom:0.75rem;'>Tawaf</h3><p>Dense crowding, reflective heat, prolonged standing, and delayed access out of the flow.</p></div><div class='card' style='border-top: 4px solid var(--accent);'><h3 style='font-weight:700; margin-bottom:0.75rem;'>Mina and Jamarat</h3><p>Distance, crowd pressure, and exertion compound dehydration and fatigue.</p></div></div>",
-            'pearl' => 'Think geographically. When the route is hot, the next heat case is often minutes away, not hours away.',
+            'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Route Heat Risk',
+                'front_body' => 'What is the highest-yield takeaway?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Think geographically. When the route is hot, the next heat case is often minutes away, not hours away.',
+            ],
+        ],
+        'pearl' => 'Think geographically. When the route is hot, the next heat case is often minutes away, not hours away.',
         ],
         [
             'nav_title' => 'High-Risk Pilgrims',
@@ -61,7 +72,18 @@ $courseConfig = [
             'heading_html' => "<i class='fas fa-user-shield'></i> Vulnerability is usually visible before the event",
             'content_html' => "Heat risk rises sharply in older adults, pilgrims with chronic heart or lung disease, kidney disease, diabetes, obesity, fever, limited conditioning, recent illness, or poor hydration. Saudi health requirements for Hajj 1447H (2026) specifically warn that severe chronic disease can undermine the physical ability required for Hajj, and the same document highlights medications such as <strong>diuretics</strong> as agents that may worsen dehydration or interfere with heat exchange.",
             'extra_html' => "<div class='highlight-box info mt-6'><h4 style='font-weight:700; margin-bottom:0.5rem;'><i class='fas fa-notes-medical'></i> High-risk review before travel</h4><p style='margin:0;'>Ask about prior heat illness, routine diuretic use, poor mobility, missed medications, limited oral intake, and whether the pilgrim has a written medical summary. These details often predict who will decompensate in the crowd.</p></div>",
-            'pearl' => 'A tired pilgrim with diuretics, poor intake, and dizziness is already on the heat pathway even before the thermometer is high.',
+            'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'High-Risk Pilgrims',
+                'front_body' => 'What is the highest-yield takeaway?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'A tired pilgrim with diuretics, poor intake, and dizziness is already on the heat pathway even before the thermometer is high.',
+            ],
+        ],
+        'pearl' => 'A tired pilgrim with diuretics, poor intake, and dizziness is already on the heat pathway even before the thermometer is high.',
         ],
         [
             'nav_title' => 'Heat Illness Spectrum',
@@ -115,7 +137,18 @@ $courseConfig = [
   </div>
 </div>
 HTML,
-            'pearl' => 'Neurologic change is the line you cannot miss. Once confusion or seizure appears, treat as heatstroke until proven otherwise.',
+            'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Heat Illness Spectrum',
+                'front_body' => 'What is the highest-yield takeaway?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Neurologic change is the line you cannot miss. Once confusion or seizure appears, treat as heatstroke until proven otherwise.',
+            ],
+        ],
+        'pearl' => 'Neurologic change is the line you cannot miss. Once confusion or seizure appears, treat as heatstroke until proven otherwise.',
         ],
         [
             'nav_title' => 'Heat Exhaustion',
@@ -124,7 +157,18 @@ HTML,
             'heading_html' => "<i class='fas fa-stethoscope'></i> Recognize the pre-shock stage early",
             'content_html' => "Saudi MOH public guidance describes common early symptoms as <strong>headache, heavy sweating, nausea, weakness, extreme thirst, and vertigo</strong>. Many pilgrims will minimize these symptoms because they are trying to continue rituals. That is why teams need a low threshold to stop exertion, move the patient out of sun, begin cooling, and reassess after a short interval rather than waiting for obvious collapse.",
             'extra_html' => "<div class='grid-2 mt-6'><div class='card' style='border-top: 4px solid var(--success);'><h3 style='font-weight:700; margin-bottom:0.75rem;'>Usually present</h3><ul class='space-y-2'><li>Headache</li><li>Heavy sweating</li><li>Nausea or weakness</li><li>Extreme thirst</li><li>Dizziness when standing or walking</li></ul></div><div class='card' style='border-top: 4px solid var(--danger);'><h3 style='font-weight:700; margin-bottom:0.75rem;'>Escalation signs</h3><ul class='space-y-2'><li>Confusion or agitation</li><li>Syncope that does not rapidly clear</li><li>Persistent vomiting</li><li>Hypotension or poor perfusion</li><li>No improvement after active cooling</li></ul></div></div>",
-            'pearl' => 'If the patient does not clearly improve after early cooling and rest, stop treating it like a minor complaint.',
+            'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Heat Exhaustion',
+                'front_body' => 'What is the highest-yield takeaway?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'If the patient does not clearly improve after early cooling and rest, stop treating it like a minor complaint.',
+            ],
+        ],
+        'pearl' => 'If the patient does not clearly improve after early cooling and rest, stop treating it like a minor complaint.',
         ],
         [
             'nav_title' => 'Heatstroke Red Flags',
@@ -149,7 +193,18 @@ HTML,
                 'success_message' => 'Yes. Heatstroke is a time-critical cooling and transfer emergency.',
                 'failure_message' => 'This presentation should not be managed as simple exhaustion or delayed until more data arrives.',
             ],
-            'pearl' => 'Do not wait for a perfect temperature reading when the neurologic picture is already telling you the answer.',
+            'flashcards' => [
+            [
+                'tone' => 'danger',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Heatstroke Red Flags',
+                'front_body' => 'What is the highest-yield takeaway?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Do not wait for a perfect temperature reading when the neurologic picture is already telling you the answer.',
+            ],
+        ],
+        'pearl' => 'Do not wait for a perfect temperature reading when the neurologic picture is already telling you the answer.',
         ],
         [
             'nav_title' => 'First 5 Minutes',

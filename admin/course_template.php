@@ -2,9 +2,9 @@
 // Standard Course Template - EM Edu Platform
 // This template ensures all courses have identical structure, functions, and appearance
 
-// Protect this course content
-require_once '../../includes/course_auth.php';
-require_once '../../includes/html_sanitizer.php';
+// Protect this course content (admin path → includes/ is one level up)
+require_once __DIR__ . '/../includes/course_auth.php';
+require_once __DIR__ . '/../includes/html_sanitizer.php';
 
 // Set the content type to HTML
 header('Content-Type: text/html; charset=utf-8');
@@ -29,12 +29,10 @@ $renderCourseHtml = trim((string) $rawCourseHtml) !== ''
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars($course['title'] ?? 'Course'); ?> - <?php echo htmlspecialchars(function_exists('getAppBrandName') ? getAppBrandName() : 'EM Edu Platform', ENT_QUOTES); ?></title>
     <!-- Font Awesome for icons -->
-    <link rel="stylesheet" href="../../assets/vendor/fontawesome/css/all.min.css">
-    <!-- Google Fonts: Inter -->
-    <link rel="stylesheet" href="../../assets/css/site-fonts.css">
-    <!-- Self-hosted Tailwind browser runtime for instructor-authored utility classes -->
-    <script src="<?php echo htmlspecialchars(asset_relative_url('assets/vendor/tailwind/tailwind-browser-3.4.17.min.js', '../../'), ENT_QUOTES); ?>"></script>
-    <script src="../../assets/script.js"></script>
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(function_exists('asset_relative_url') ? asset_relative_url('assets/vendor/fontawesome/css/all.min.css', '../') : '../assets/vendor/fontawesome/css/all.min.css', ENT_QUOTES); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(function_exists('asset_relative_url') ? asset_relative_url('assets/css/site-fonts.css', '../') : '../assets/css/site-fonts.css', ENT_QUOTES); ?>">
+    <script src="<?php echo htmlspecialchars(function_exists('asset_relative_url') ? asset_relative_url('assets/vendor/tailwind/tailwind-browser-3.4.17.min.js', '../') : '../assets/vendor/tailwind/tailwind-browser-3.4.17.min.js', ENT_QUOTES); ?>"></script>
+    <script src="<?php echo htmlspecialchars(function_exists('asset_relative_url') ? asset_relative_url('assets/script.js', '../') : '../assets/script.js', ENT_QUOTES); ?>"></script>
     <style>
         /* CSS Custom Properties for theming */
         :root {

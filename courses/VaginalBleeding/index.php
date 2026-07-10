@@ -362,6 +362,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Medical Control',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The right acute AUB medication is the one that fits the patient’s bleeding severity and contraindications, not just the one we remember first.',
+            ],
+        ],
         'pearl' => 'The right acute AUB medication is the one that fits the patient’s bleeding severity and contraindications, not just the one we remember first.',
     ],
     [
@@ -386,6 +397,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Imaging',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'In vaginal bleeding, ultrasound usually answers the next question best after the pregnancy status is known.',
+            ],
+        ],
         'pearl' => 'In vaginal bleeding, ultrasound usually answers the next question best after the pregnancy status is known.',
     ],
     [
@@ -430,6 +452,17 @@ HTML,
             'success_message' => 'Correct. Postmenopausal bleeding deserves prompt structured evaluation.',
             'failure_message' => 'Think of postmenopausal bleeding as a malignancy-risk pathway until it is evaluated properly.',
         ],
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Postmenopausal',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Postmenopausal bleeding is a “do not minimize” complaint, even when the patient looks otherwise stable.',
+            ],
+        ],
         'pearl' => 'Postmenopausal bleeding is a “do not minimize” complaint, even when the patient looks otherwise stable.',
     ],
     [
@@ -460,6 +493,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Disposition',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The safest vaginal bleeding disposition is the one that proves why the patient is not on the hemorrhage, ectopic, or malignancy branch.',
+            ],
+        ],
         'pearl' => 'The safest vaginal bleeding disposition is the one that proves why the patient is not on the hemorrhage, ectopic, or malignancy branch.',
     ],
 ];

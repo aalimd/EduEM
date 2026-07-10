@@ -161,7 +161,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action'])) {
             if ($db->inTransaction()) {
                 $db->rollBack();
             }
-            $error_message = $e->getMessage();
+            $error_message = function_exists('publicErrorMessage')
+                ? publicErrorMessage($e, 'Unable to complete that course action. Please try again.')
+                : 'Unable to complete that course action. Please try again.';
             $notice_variant = 'error';
         }
     }

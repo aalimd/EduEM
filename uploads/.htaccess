@@ -1,22 +1,30 @@
 # Uploads directory security
-# Only the trusted PHP entrypoints in this folder should ever be web-reachable.
-# Uploaded binaries are served through the application, not by direct URL.
-
 Options -Indexes -MultiViews
 
-Require all denied
+# Map clean entry names to PHP files, then deny everything else.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(manage|browse|download)/?$ $1.php [L,QSA]
+  # After rewrite, only *.php entrypoints should execute; block nested paths.
+  RewriteRule ^course_ - [F,L]
+  RewriteRule ^.+/ - [F,L]
+</IfModule>
 
-<Files "manage.php">
-  Require all granted
-</Files>
-<Files "browse.php">
-  Require all granted
-</Files>
-<Files "download.php">
-  Require all granted
-</Files>
+# If rewrite unavailable, default deny with file allows
+<IfModule !mod_rewrite.c>
+  Require all denied
+  <Files "manage.php">
+    Require all granted
+  </Files>
+  <Files "browse.php">
+    Require all granted
+  </Files>
+  <Files "download.php">
+    Require all granted
+  </Files>
+</IfModule>
 
-# Prevent access to sensitive files
+# Always deny secrets
 <FilesMatch "\.(htaccess|htpasswd|ini|log|sh|inc|bak|backup|sql|env|db|sqlite|sqlite3)$">
   Require all denied
 </FilesMatch>

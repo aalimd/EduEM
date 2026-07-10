@@ -1,0 +1,255 @@
+{
+    "course_name": "Sepsis",
+    "validation_date": "2026-07-10 23:14:34",
+    "slide_count": {
+        "total_by_id": 0,
+        "total_by_js": null,
+        "total_by_div": 0,
+        "consistency": false
+    },
+    "mcq": {
+        "slide_count": 0,
+        "js_question_count": 0,
+        "slides": [],
+        "meets_minimum": false
+    },
+    "core_knowledge": {
+        "count": 0,
+        "slides": [],
+        "meets_minimum": false
+    },
+    "navigation": {
+        "next_buttons": 0,
+        "prev_buttons": 0,
+        "keyboard_navigation": 0,
+        "has_menu": false,
+        "button_class_variations": 0,
+        "issues": []
+    },
+    "accessibility": {
+        "images_without_alt": 0,
+        "has_semantic_html": false,
+        "has_aria_labels": false,
+        "heading_count": 49,
+        "heading_structure": [
+            {
+                "level": 3,
+                "text": "Rapid Recognition"
+            },
+            {
+                "level": 3,
+                "text": "Timely Treatment"
+            },
+            {
+                "level": 3,
+                "text": "Source Control"
+            },
+            {
+                "level": 4,
+                "text": "Use qSOFA as a warning tool, not a gatekeeper"
+            },
+            {
+                "level": 4,
+                "text": "Lactate exposes occult trouble"
+            },
+            {
+                "level": 4,
+                "text": "Bedside drift is often the earliest clue"
+            },
+            {
+                "level": 4,
+                "text": "Reassessment is part of recognition"
+            },
+            {
+                "level": 3,
+                "text": "Sepsis"
+            },
+            {
+                "level": 3,
+                "text": "Septic Shock"
+            },
+            {
+                "level": 3,
+                "text": "qSOFA Reminders"
+            },
+            {
+                "level": 3,
+                "text": "What Escalates Concern"
+            },
+            {
+                "level": 3,
+                "text": "Immediate Bedside Priorities"
+            },
+            {
+                "level": 3,
+                "text": "Initial Labs and Tests"
+            },
+            {
+                "level": 4,
+                "text": "Shock changes the clock"
+            },
+            {
+                "level": 4,
+                "text": "Possible sepsis without shock still needs urgency"
+            },
+            {
+                "level": 4,
+                "text": "Protect the patient more than the bottles"
+            },
+            {
+                "level": 4,
+                "text": "Choose the first regimen on purpose"
+            },
+            {
+                "level": 4,
+                "text": " Blood Cultures"
+            },
+            {
+                "level": 3,
+                "text": "Antibiotic Selection Principles"
+            },
+            {
+                "level": 4,
+                "text": "Why the opening bolus matters"
+            },
+            {
+                "level": 4,
+                "text": "Balanced crystalloids fit the first phase well"
+            },
+            {
+                "level": 4,
+                "text": "Reassess what is getting better"
+            },
+            {
+                "level": 4,
+                "text": "Know when to slow or pivot"
+            },
+            {
+                "level": 3,
+                "text": "Common Escalation Triggers"
+            },
+            {
+                "level": 3,
+                "text": "Stewardship Principles"
+            },
+            {
+                "level": 3,
+                "text": "What to Watch Improve"
+            },
+            {
+                "level": 3,
+                "text": "What Should Slow You Down"
+            },
+            {
+                "level": 3,
+                "text": "First-line: Norepinephrine"
+            },
+            {
+                "level": 3,
+                "text": "Second-line: Vasopressin"
+            },
+            {
+                "level": 3,
+                "text": "Refractory Shock: Epinephrine"
+            },
+            {
+                "level": 3,
+                "text": "Common Source-Control Moves"
+            },
+            {
+                "level": 3,
+                "text": "Operational Rule"
+            },
+            {
+                "level": 3,
+                "text": "Macro Goals"
+            },
+            {
+                "level": 3,
+                "text": "Perfusion Markers"
+            },
+            {
+                "level": 3,
+                "text": "Respiratory"
+            },
+            {
+                "level": 3,
+                "text": "Coagulation"
+            },
+            {
+                "level": 3,
+                "text": "Liver"
+            },
+            {
+                "level": 3,
+                "text": "Cardiovascular"
+            },
+            {
+                "level": 3,
+                "text": "Neurologic"
+            },
+            {
+                "level": 3,
+                "text": "Renal"
+            },
+            {
+                "level": 3,
+                "text": "Pediatric Sepsis"
+            },
+            {
+                "level": 3,
+                "text": "Elders and Immunocompromise"
+            },
+            {
+                "level": 3,
+                "text": "Common Major Complications"
+            },
+            {
+                "level": 3,
+                "text": "How the Bedside Plan Changes"
+            },
+            {
+                "level": 3,
+                "text": "Useful Adjuncts"
+            },
+            {
+                "level": 3,
+                "text": "What to Avoid Routinely"
+            },
+            {
+                "level": 3,
+                "text": "Physical"
+            },
+            {
+                "level": 3,
+                "text": "Cognitive"
+            },
+            {
+                "level": 3,
+                "text": "Psychological"
+            }
+        ]
+    },
+    "multimedia": {
+        "image_count": 0,
+        "video_count": 0,
+        "audio_count": 0,
+        "images": []
+    },
+    "summary_closing": {
+        "summary_slides": [],
+        "closing_slides": [],
+        "has_summary": false,
+        "has_closing": false
+    },
+    "compliance": {
+        "score": 10,
+        "max_score": 100,
+        "percentage": 10,
+        "issues": [
+            "CRITICAL: Only 0 core knowledge slides found (minimum 20 required)",
+            "CRITICAL: Only 0 MCQ slides found (minimum 5 required)"
+        ],
+        "status": "NON_COMPLIANT"
+    }
+}

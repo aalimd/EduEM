@@ -176,6 +176,17 @@ HTML,
             'success_message' => 'Correct. Quiet delirium is the miss we have to deliberately prevent.',
             'failure_message' => 'Look for the patient whose acute confusion is hidden by low activity rather than agitation.',
         ],
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Screen Fast',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'If the team never checks attention, the team is not really screening for delirium.',
+            ],
+        ],
         'pearl' => 'If the team never checks attention, the team is not really screening for delirium.',
     ],
     [
@@ -293,6 +304,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Testing and Imaging',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Delirium workups should be selective, but they should never be casual.',
+            ],
+        ],
         'pearl' => 'Delirium workups should be selective, but they should never be casual.',
     ],
     [
@@ -436,6 +458,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Disposition',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'If the patient is only calmer because the room is quieter, that is not the same as being better.',
+            ],
+        ],
         'pearl' => 'If the patient is only calmer because the room is quieter, that is not the same as being better.',
     ],
 ];

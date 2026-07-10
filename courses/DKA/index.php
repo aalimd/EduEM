@@ -297,6 +297,17 @@ HTML,
             'success_message' => 'Correct. Low potassium changes the order of DKA treatment.',
             'failure_message' => 'Insulin can worsen hypokalemia quickly. Potassium has to be corrected first here.',
         ],
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Potassium',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'One of the most dangerous DKA mistakes is treating the glucose while forgetting what insulin is about to do to potassium.',
+            ],
+        ],
         'pearl' => 'One of the most dangerous DKA mistakes is treating the glucose while forgetting what insulin is about to do to potassium.',
     ],
     [
@@ -391,6 +402,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Monitoring and Resolution',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Closing the gap is satisfying, but closing the ketones is what ends DKA.',
+            ],
+        ],
         'pearl' => 'Closing the gap is satisfying, but closing the ketones is what ends DKA.',
     ],
     [
@@ -415,6 +437,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Bicarb, Edema, Complications',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The patient who is “improving” biochemically can still be getting hurt by the way we are treating them.',
+            ],
+        ],
         'pearl' => 'The patient who is “improving” biochemically can still be getting hurt by the way we are treating them.',
     ],
     [
@@ -443,6 +476,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'High-Risk Adults',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Good DKA care is protocol-driven, but never protocol-blind. The sick adult with ESRD, heart failure, or pregnancy needs the same principles with a more careful pace.',
+            ],
+        ],
         'pearl' => 'Good DKA care is protocol-driven, but never protocol-blind. The sick adult with ESRD, heart failure, or pregnancy needs the same principles with a more careful pace.',
     ],
     [
@@ -487,6 +531,17 @@ HTML,
             'success_message' => 'Correct. Euglycemic DKA is the modern trap we need to keep catching.',
             'failure_message' => 'Near-normal glucose does not rule out DKA in an SGLT2 user with acidosis and ketones.',
         ],
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Special Situations',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The SGLT2 patient with vomiting and acidosis is a DKA patient until proven otherwise, even if the glucose looks deceptively calm.',
+            ],
+        ],
         'pearl' => 'The SGLT2 patient with vomiting and acidosis is a DKA patient until proven otherwise, even if the glucose looks deceptively calm.',
     ],
     [
@@ -515,6 +570,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Transition and Disposition',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'A DKA discharge is incomplete until the trigger, the insulin plan, and the follow-up plan are all safer than they were on arrival.',
+            ],
+        ],
         'pearl' => 'A DKA discharge is incomplete until the trigger, the insulin plan, and the follow-up plan are all safer than they were on arrival.',
     ],
 ];

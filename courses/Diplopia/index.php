@@ -245,6 +245,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Localize the Pattern',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'If the exam never states where the diplopia worsens, the localization workup is already weaker.',
+            ],
+        ],
         'pearl' => 'If the exam never states where the diplopia worsens, the localization workup is already weaker.',
     ],
     [
@@ -303,6 +314,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'info',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Brainstem and Cavernous Sinus',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'The extra neurologic sign that seems small is often the clue that makes the diplopia dangerous.',
+            ],
+        ],
         'pearl' => 'The extra neurologic sign that seems small is often the clue that makes the diplopia dangerous.',
     ],
     [
@@ -327,6 +349,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'warning',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Orbit and Trauma',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'A swollen painful orbit is not just an eye complaint. It is an imaging-and-escalation complaint.',
+            ],
+        ],
         'pearl' => 'A swollen painful orbit is not just an eye complaint. It is an imaging-and-escalation complaint.',
     ],
     [
@@ -370,6 +403,17 @@ HTML,
             'explanation' => 'New diplopia with headache and jaw claudication in an older adult should make GCA a high-priority emergency consideration.',
             'success_message' => 'Correct. That is a GCA-risk pattern until proved otherwise.',
             'failure_message' => 'Look for the older patient with new diplopia plus systemic ischemic clues.',
+        ],
+        'flashcards' => [
+            [
+                'tone' => 'success',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Myasthenia and GCA',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'Diplopia can be the first clue to a disease that threatens both eyes, not just eye movement comfort.',
+            ],
         ],
         'pearl' => 'Diplopia can be the first clue to a disease that threatens both eyes, not just eye movement comfort.',
     ],
@@ -490,6 +534,17 @@ HTML,
     </div>
 </div>
 HTML,
+        'flashcards' => [
+            [
+                'tone' => 'primary',
+                'front_eyebrow' => 'Recall',
+                'front_title' => 'Disposition',
+                'front_body' => 'What is the key takeaway from this slide?',
+                'back_eyebrow' => 'Pearl',
+                'back_title' => 'Remember',
+                'back_body' => 'In diplopia, the safest discharge is the one where you can clearly say why the dangerous pathways no longer fit.',
+            ],
+        ],
         'pearl' => 'In diplopia, the safest discharge is the one where you can clearly say why the dangerous pathways no longer fit.',
     ],
 ];
