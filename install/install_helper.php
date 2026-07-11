@@ -899,7 +899,9 @@ try {
                 }
 
                 // Create admin user
-                $hashedPassword = password_hash($adminPassword, PASSWORD_DEFAULT);
+                $hashedPassword = function_exists('hashPassword')
+                    ? hashPassword($adminPassword)
+                    : password_hash($adminPassword, PASSWORD_DEFAULT);
 
                 // Check if user exists
                 $stmt = $pdo->prepare("SELECT id FROM users WHERE username = ? OR email = ?");

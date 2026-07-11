@@ -194,6 +194,44 @@ function verifyPassword($password, $hash): bool
 }
 
 /**
+ * Whether a stored hash should be upgraded to the app's current algorithm/params.
+ */
+function passwordNeedsRehashApp(string $hash): bool
+{
+    if ($hash === '' || !isRecognizedPasswordHash($hash)) {
+        return true;
+    }
+    if (defined('PASSWORD_ARGON2ID')) {
+        return password_needs_rehash($hash, PASSWORD_ARGON2ID, [
+            'memory_cost' => 65536,
+            'time_cost' => 4,
+            'threads' => 3,
+        ]);
+    }
+    return password_needs_rehash($hash, PASSWORD_BCRYPT, ['cost' => 12]);
+}
+
+/**
+ * Persist a rehashed password after successful verify (algo upgrades).
+ */
+function upgradePasswordHashIfNeeded(PDO $db, int $userId, string $plainPassword, string $currentHash): void
+{
+    if ($userId <= 0 || $plainPassword === '' || !passwordNeedsRehashApp($currentHash)) {
+        return;
+    }
+    $newHash = hashPassword($plainPassword);
+    if (!is_string($newHash) || $newHash === '') {
+        return;
+    }
+    try {
+        $stmt = $db->prepare('UPDATE users SET password = ?, updated_at = NOW() WHERE id = ?');
+        $stmt->execute([$newHash, $userId]);
+    } catch (Throwable $e) {
+        error_log('Password rehash upgrade failed for user ' . $userId);
+    }
+}
+
+/**
  * Sanitize filename for secure file operations
  */
 function sanitizeFilename($filename): string

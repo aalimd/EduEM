@@ -209,8 +209,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if ($sharedColumnAvailable) {
                         $userFields .= ', is_shared_account';
                     }
-                    $stmt = $db->prepare("SELECT {$userFields} FROM users WHERE username = ? OR email = ? LIMIT 1");
-                    $stmt->execute([$username, $username]);
+                    // Match username exactly; email case-insensitive (common user mistake after reset).
+                    $stmt = $db->prepare(
+                        "SELECT {$userFields} FROM users WHERE username = ? OR email = ? OR LOWER(email) = LOWER(?) LIMIT 1"
+                    );
+                    $stmt->execute([$username, $username, $username]);
                     $user = $stmt->fetch();
                     if ($user && !$sharedColumnAvailable) {
                         $user['is_shared_account'] = 0;
@@ -223,6 +226,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $passwordOk = function_exists('verifyPassword')
                         ? verifyPassword($password, $passwordHash)
                         : ($passwordHash !== '' && password_verify($password, $passwordHash));
+
+                    // Upgrade legacy bcrypt (or weaker params) to current Argon2id after successful login.
+                    if ($user && $passwordOk && function_exists('upgradePasswordHashIfNeeded')) {
+                        upgradePasswordHashIfNeeded($db, (int) $user['id'], $password, $passwordHash);
+                    }
 
                     if ($user && $passwordOk) {
                         // Check email verification

@@ -76,8 +76,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                         throw new Exception('Username or email already exists');
                     }
 
-                    // Create user
-                    $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+                    // Create user (same hash pipeline as login / reset)
+                    $hashedPassword = function_exists('hashPassword')
+                        ? hashPassword($password)
+                        : password_hash($password, PASSWORD_DEFAULT);
                     $sharedColumnAvailable = function_exists('ensureUsersSharedAccountColumn')
                         ? ensureUsersSharedAccountColumn($db)
                         : false;
@@ -142,8 +144,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                         throw new Exception('Password must contain at least one uppercase letter, one lowercase letter, and one number');
                     }
 
-                    // Hash and update password
-                    $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
+                    // Hash and update password (Argon2id when available — login accepts all algos)
+                    $hashedPassword = function_exists('hashPassword')
+                        ? hashPassword($newPassword)
+                        : password_hash($newPassword, PASSWORD_DEFAULT);
+                    if (!is_string($hashedPassword) || $hashedPassword === '') {
+                        throw new Exception('Failed to hash password');
+                    }
                     $stmt = $db->prepare("UPDATE users SET password = ?, updated_at = NOW() WHERE id = ?");
                     $stmt->execute([$hashedPassword, $userId]);
                     if ($stmt->rowCount() <= 0) {

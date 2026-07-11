@@ -146,11 +146,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = 'New passwords do not match.';
             } elseif (!validatePassword($new_password)) {
                 $error = 'Password must be at least 8 characters and include uppercase, lowercase, and a number.';
-            } elseif (!isset($user['password']) || !password_verify($current_password, $user['password'])) {
+            } elseif (!isset($user['password']) || !(function_exists('verifyPassword') ? verifyPassword($current_password, (string) $user['password']) : password_verify($current_password, (string) $user['password']))) {
                 $error = 'Current password is incorrect.';
             } else {
                 try {
-                    $hashed_password = password_hash($new_password, PASSWORD_DEFAULT);
+                    $hashed_password = function_exists('hashPassword')
+                        ? hashPassword($new_password)
+                        : password_hash($new_password, PASSWORD_DEFAULT);
                     $stmt = $db->prepare("UPDATE users SET password = ? WHERE id = ?");
                     $stmt->execute([$hashed_password, $user['id'] ?? 0]);
                     $success = 'Password changed successfully.';

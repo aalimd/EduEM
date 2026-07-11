@@ -55,5 +55,41 @@ final class PasswordHashLoginTest extends TestCase
         $src = (string) file_get_contents(dirname(__DIR__) . '/auth/login.php');
         $this->assertStringNotContainsString("preg_match('/^\\$2[ayb]\\$/'", $src);
         $this->assertStringContainsString('verifyPassword', $src);
+        $this->assertStringContainsString('upgradePasswordHashIfNeeded', $src);
+        $this->assertStringContainsString('LOWER(email)', $src);
+    }
+
+    public function testResetFormPreservesTokenOnPost(): void
+    {
+        $src = (string) file_get_contents(dirname(__DIR__) . '/auth/reset_password.php');
+        $this->assertStringContainsString("\$_POST['token']", $src);
+        $this->assertStringContainsString('name="token"', $src);
+        $this->assertStringContainsString('hashPassword', $src);
+    }
+
+    public function testUserPasswordMutationsPreferHashPasswordHelper(): void
+    {
+        $files = [
+            'student/profile.php',
+            'admin/profile.php',
+            'admin/users.php',
+            'admin/edit_user.php',
+            'instructor/profile.php',
+            'mentor/profile.php',
+            'supervisor/profile.php',
+            'api/profile.php',
+            'auth/reset_password.php',
+            'includes/controllers/register_controller.php',
+        ];
+        foreach ($files as $rel) {
+            $path = dirname(__DIR__) . '/' . $rel;
+            $this->assertFileExists($path, $rel);
+            $src = (string) file_get_contents($path);
+            $this->assertStringContainsString(
+                'hashPassword',
+                $src,
+                "{$rel} should use hashPassword() for user passwords"
+            );
+        }
     }
 }

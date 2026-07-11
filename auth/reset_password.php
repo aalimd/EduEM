@@ -29,7 +29,8 @@ if (SessionManager::isLoggedIn()) {
 
 $error = '';
 $success = '';
-$token = $_GET['token'] ?? '';
+// Token may arrive via email link (GET) or hidden field on POST (must not drop it).
+$token = trim((string) ($_GET['token'] ?? $_POST['token'] ?? ''));
 $showForm = false;
 $resetRequestId = 0;
 $userId = null;
@@ -390,9 +391,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
             </div>
         <?php elseif ($showForm): ?>
             <!-- Password Reset Form -->
-            <form method="POST" autocomplete="off" id="resetForm">
+            <form method="POST" action="<?php echo htmlspecialchars(
+                'reset_password.php' . ($token !== '' ? ('?token=' . rawurlencode($token)) : ''),
+                ENT_QUOTES | ENT_SUBSTITUTE,
+                'UTF-8'
+            ); ?>" autocomplete="off" id="resetForm">
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                 <input type="hidden" name="reset_password" value="1">
+                <input type="hidden" name="token" value="<?php echo htmlspecialchars($token, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                 <input type="hidden" name="reset_request_id" value="<?php echo (int) $resetRequestId; ?>">
 
                 <div class="mb-5">

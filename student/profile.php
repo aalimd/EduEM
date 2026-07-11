@@ -189,8 +189,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 $stmt->execute([$_SESSION['user_id']]);
                                 $user_data = $stmt->fetch();
 
-                                if ($user_data && password_verify($current_password, $user_data['password'])) {
-                                    $hashedPassword = password_hash($new_password, PASSWORD_DEFAULT);
+                                if ($user_data && function_exists('verifyPassword') && verifyPassword($current_password, (string) $user_data['password'])) {
+                                    $hashedPassword = function_exists('hashPassword')
+                                        ? hashPassword($new_password)
+                                        : password_hash($new_password, PASSWORD_DEFAULT);
                                     $stmt = $db->prepare("UPDATE users SET password = ? WHERE id = ?");
                                     $stmt->execute([$hashedPassword, $_SESSION['user_id']]);
                                     $success = "Password changed successfully!";

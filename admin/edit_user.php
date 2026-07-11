@@ -176,8 +176,13 @@ if (!$userData) {
                         throw new Exception('Password must contain at least one uppercase letter, one lowercase letter, and one number');
                     }
 
-                    // Hash and update password
-                    $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
+                    // Hash and update password (same pipeline as login / reset)
+                    $hashedPassword = function_exists('hashPassword')
+                        ? hashPassword($newPassword)
+                        : password_hash($newPassword, PASSWORD_DEFAULT);
+                    if (!is_string($hashedPassword) || $hashedPassword === '') {
+                        throw new Exception('Failed to hash password');
+                    }
                     $stmt = $db->prepare("UPDATE users SET password = ?, updated_at = NOW() WHERE id = ?");
                     $stmt->execute([$hashedPassword, $userId]);
 

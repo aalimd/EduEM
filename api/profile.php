@@ -207,11 +207,13 @@ try {
                     $stmt->execute([$user['id']]);
                     $userData = $stmt->fetch();
 
-                    if (!$userData || !password_verify($currentPassword, $userData['password'])) {
+                    if (!$userData || !(function_exists('verifyPassword') ? verifyPassword($currentPassword, (string) $userData['password']) : password_verify($currentPassword, (string) $userData['password']))) {
                         $response = ['success' => false, 'message' => 'Current password is incorrect'];
                     } else {
-                        // Hash new password
-                        $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
+                        // Hash new password (same pipeline as login / reset)
+                        $hashedPassword = function_exists('hashPassword')
+                            ? hashPassword($newPassword)
+                            : password_hash($newPassword, PASSWORD_DEFAULT);
 
                         // Update password
                         $stmt = $db->prepare("UPDATE users SET password = ?, updated_at = NOW() WHERE id = ?");
