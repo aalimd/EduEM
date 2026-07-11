@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 require_once '../includes/auth.php';
 checkRole('admin');
 
@@ -28,7 +29,7 @@ if (!$course) {
     die('Course not found');
 }
 
-$pageTitle = 'Preview: ' . htmlspecialchars($course['title']);
+$pageTitle = 'Preview: ' . htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 require_once '../includes/header.php';
 ?>
 
@@ -57,7 +58,7 @@ require_once '../includes/header.php';
             <div class="h-64 bg-gradient-to-r from-blue-600 to-purple-600 flex items-center justify-center">
                 <div class="text-center text-white">
                     <i class="fas fa-book text-6xl mb-4 opacity-50"></i>
-                    <h2 class="text-3xl font-bold"><?php echo htmlspecialchars($course['title']); ?></h2>
+                    <h2 class="text-3xl font-bold"><?php echo htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h2>
                 </div>
             </div>
         </div>
@@ -69,7 +70,7 @@ require_once '../includes/header.php';
                     <div class="mb-6">
                         <h3 class="text-xl font-semibold text-gray-800 mb-3">About This Course</h3>
                         <p class="text-gray-600 leading-relaxed">
-                            <?php echo nl2br(htmlspecialchars($course['description'])); ?>
+                            <?php echo nl2br(htmlspecialchars($course['description'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')); ?>
                         </p>
                     </div>
 
@@ -107,14 +108,14 @@ require_once '../includes/header.php';
                         <div class="space-y-4">
                             <div class="flex justify-between items-center">
                                 <span class="text-sm text-gray-600">Category:</span>
-                                <span class="text-sm font-medium"><?php echo htmlspecialchars($course['category']); ?></span>
+                                <span class="text-sm font-medium"><?php echo htmlspecialchars($course['category'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                             </div>
 
                             <div class="flex justify-between items-center">
                                 <span class="text-sm text-gray-600">Instructor:</span>
                                 <span class="text-sm font-medium">
                                     <?php if ($course['first_name']): ?>
-                                        <?php echo htmlspecialchars($course['first_name'] . ' ' . $course['last_name']); ?>
+                                        <?php echo htmlspecialchars($course['first_name'] . ' ' . $course['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                     <?php else: ?>
                                         Not assigned
                                     <?php endif; ?>
@@ -194,7 +195,7 @@ require_once '../includes/header.php';
                 <h4 class="text-lg font-semibold text-blue-800 mb-2">Course Directory</h4>
                 <p class="text-blue-700 mb-3">This course content is located in:</p>
                 <code class="bg-blue-100 px-3 py-1 rounded text-blue-800 font-mono">
-                    courses/<?php echo htmlspecialchars($course['directory_name']); ?>/index.php
+                    courses/<?php echo htmlspecialchars($course['directory_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>/index.php
                 </code>
             </div>
         </div>

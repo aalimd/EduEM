@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Custom 500 Error Page
  * User-friendly internal server error page

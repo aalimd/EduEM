@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Maintenance Mode Page
  * Shown when maintenance mode is enabled
@@ -104,7 +105,7 @@ $pageTitle = 'Maintenance Mode';
                     <div class="flex items-center">
                         <i class="fas fa-user-circle mr-2"></i>
                         <span class="text-sm">
-                            Logged in as: <strong><?php echo htmlspecialchars($currentUser['username'] ?? 'User'); ?></strong>
+                            Logged in as: <strong><?php echo htmlspecialchars($currentUser['username'] ?? 'User', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></strong>
                         </span>
                     </div>
                 </div>
@@ -135,7 +136,7 @@ $pageTitle = 'Maintenance Mode';
             if ($supportEmail): 
             ?>
             <p class="text-xs text-gray-500 dark:text-gray-400 text-center mt-2">
-                Support: <a href="mailto:<?php echo htmlspecialchars($supportEmail); ?>" class="text-emerald-700 dark:text-emerald-300 hover:underline"><?php echo htmlspecialchars($supportEmail); ?></a>
+                Support: <a href="mailto:<?php echo htmlspecialchars($supportEmail, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" class="text-emerald-700 dark:text-emerald-300 hover:underline"><?php echo htmlspecialchars($supportEmail, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></a>
             </p>
             <?php endif; ?>
         </div>

@@ -1,10 +1,11 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Session Cleanup Script
  * Cleans up expired sessions and temporary files
  */
 
-if (!defined('CLI_ACCESS') && php_sapi_name() !== 'cli') {
+if (!defined('CLI_ACCESS') && PHP_SAPI !== 'cli') {
     die('This script can only be run from command line or with CLI_ACCESS defined');
 }
 
@@ -176,15 +177,15 @@ class SessionCleanupManager {
         try {
             // Database sessions
             $stmt = $this->db->query("SELECT COUNT(*) as count FROM sessions");
-            $stats['database_sessions'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
+            $stats['database_sessions'] = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['count'] ?? null);
 
             // Active sessions (last activity within 1 hour)
             $stmt = $this->db->query("SELECT COUNT(*) as count FROM sessions WHERE last_activity > DATE_SUB(NOW(), INTERVAL 1 HOUR)");
-            $stats['active_sessions'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
+            $stats['active_sessions'] = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['count'] ?? null);
 
             // Old sessions (older than 24 hours)
             $stmt = $this->db->query("SELECT COUNT(*) as count FROM sessions WHERE last_activity < DATE_SUB(NOW(), INTERVAL 24 HOUR)");
-            $stats['old_sessions'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
+            $stats['old_sessions'] = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['count'] ?? null);
 
         } catch (Exception $e) {
             $stats['error'] = $e->getMessage();
@@ -283,7 +284,7 @@ function showSessionStats() {
 }
 
 // Command line interface
-if (php_sapi_name() === 'cli') {
+if (PHP_SAPI === 'cli') {
     $command = $argv[1] ?? 'cleanup';
 
     switch ($command) {

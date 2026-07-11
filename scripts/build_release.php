@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 declare(strict_types=1);
 
 if (PHP_SAPI !== 'cli' && !defined('CLI_ACCESS')) {
@@ -73,7 +74,31 @@ function shouldExclude(string $relPath): bool
         return true;
     }
 
+    // Local-only / non-production artifacts
+    $localOnly = [
+        '.use-php84-fpm',
+        'composer.lock', // optional; regenerate on server if needed
+    ];
+    if (in_array($relPath, $localOnly, true)) {
+        return true;
+    }
+
+    // Dev vendor/tests not required on shared hosting (procedural app still works without Composer)
+    if (str_starts_with($relPath, 'vendor/') || str_starts_with($relPath, 'tests/')) {
+        return true;
+    }
+
     return false;
+}
+
+/**
+ * Strip local-only Apache PHP-FPM routing before packaging for Hostinger.
+ */
+function sanitizeHtaccessForRelease(string $contents): string
+{
+    $pattern = '/# BEGIN EDUBASIC_LOCAL_PHP84.*?# END EDUBASIC_LOCAL_PHP84\s*(?:# -+\s*)?/s';
+    $cleaned = preg_replace($pattern, '', $contents);
+    return is_string($cleaned) ? $cleaned : $contents;
 }
 
 function addFolderToZip(ZipArchive $zip, string $rootDir, string $folder, array &$added): void
@@ -100,7 +125,15 @@ function addFolderToZip(ZipArchive $zip, string $rootDir, string $folder, array 
         }
 
         if (!isset($added[$relPath])) {
-            $zip->addFile($absPath, $relPath);
+            if ($relPath === '.htaccess') {
+                $raw = file_get_contents($absPath);
+                if ($raw === false) {
+                    throw new RuntimeException("Unable to read .htaccess for release packaging");
+                }
+                $zip->addFromString($relPath, sanitizeHtaccessForRelease($raw));
+            } else {
+                $zip->addFile($absPath, $relPath);
+            }
             $added[$relPath] = true;
         }
     }

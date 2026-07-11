@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Instructor Course Creation and Editing Interface
  * Secure course creation and editing with proper validation and error handling

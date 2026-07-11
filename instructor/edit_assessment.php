@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Edit Assessment / Quiz Builder
  * Comprehensive interface for managing assessment questions and settings
@@ -132,7 +133,7 @@ try {
     // Handle error
 }
 
-$pageTitle = 'Edit Quiz: ' . htmlspecialchars($assessment['title']);
+$pageTitle = 'Edit Quiz: ' . htmlspecialchars($assessment['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 require_once '../includes/header.php';
 ?>
 
@@ -140,7 +141,7 @@ require_once '../includes/header.php';
     <!-- Header -->
     <div class="flex items-center justify-between mb-8">
         <div>
-            <div class="text-sm text-gray-500 mb-1">Course: <?php echo htmlspecialchars($assessment['course_title']); ?>
+            <div class="text-sm text-gray-500 mb-1">Course: <?php echo htmlspecialchars($assessment['course_title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
             </div>
             <h1 class="text-3xl font-bold text-gray-900">Quiz Builder</h1>
         </div>
@@ -184,7 +185,7 @@ require_once '../includes/header.php';
                                         </span>
                                         <span class="text-gray-500 text-xs">• <?php echo $q['points']; ?> pts</span>
                                     </div>
-                                    <h3 class="font-medium text-gray-900"><?php echo htmlspecialchars($q['question_text']); ?>
+                                    <h3 class="font-medium text-gray-900"><?php echo htmlspecialchars($q['question_text'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                     </h3>
 
                                     <!-- Options Preview -->
@@ -194,7 +195,7 @@ require_once '../includes/header.php';
                                                 <li class="<?php echo $opt['is_correct'] ? 'text-green-700 font-medium' : ''; ?>">
                                                     <i
                                                         class="fas fa-<?php echo $opt['is_correct'] ? 'check' : 'circle'; ?> mr-2 text-xs"></i>
-                                                    <?php echo htmlspecialchars($opt['option_text']); ?>
+                                                    <?php echo htmlspecialchars($opt['option_text'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                                 </li>
                                             <?php endforeach; ?>
                                         </ul>
@@ -228,13 +229,13 @@ require_once '../includes/header.php';
                         <div>
                             <label class="block text-sm font-medium text-gray-700">Title</label>
                             <input type="text" name="title"
-                                value="<?php echo htmlspecialchars($assessment['title']); ?>"
+                                value="<?php echo htmlspecialchars($assessment['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                                 class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700">Description</label>
                             <textarea name="description" rows="3"
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"><?php echo htmlspecialchars($assessment['description']); ?></textarea>
+                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"><?php echo htmlspecialchars($assessment['description'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></textarea>
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700">Passing Score (%)</label>

@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 require_once '../includes/auth.php';
 require_once '../includes/html_sanitizer.php';
 checkRole('admin');
@@ -116,18 +117,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="bg-white rounded-lg shadow">
     <div class="px-6 py-4 border-b">
         <h2 class="text-lg font-medium text-gray-900">Edit Course HTML Content</h2>
-        <p class="text-sm text-gray-600 mt-1">Editing course: <?php echo htmlspecialchars($course['title']); ?></p>
+        <p class="text-sm text-gray-600 mt-1">Editing course: <?php echo htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></p>
     </div>
 
     <?php if ($message): ?>
         <div class="bg-green-50 p-4 text-green-800">
-            <i class="fas fa-check-circle"></i> <?php echo htmlspecialchars($message); ?>
+            <i class="fas fa-check-circle"></i> <?php echo htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
     <?php endif; ?>
 
     <?php if ($error): ?>
         <div class="bg-red-50 p-4 text-red-800">
-            <i class="fas fa-exclamation-circle"></i> <?php echo htmlspecialchars($error); ?>
+            <i class="fas fa-exclamation-circle"></i> <?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
     <?php endif; ?>
 
@@ -136,12 +137,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Course Title *</label>
-                <input type="text" name="title" required value="<?php echo htmlspecialchars($course['title']); ?>"
+                <input type="text" name="title" required value="<?php echo htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                     class="w-full border border-gray-300 rounded-md px-3 py-2">
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Directory Name</label>
-                <input type="text" value="<?php echo htmlspecialchars($course['directory_name']); ?>" disabled
+                <input type="text" value="<?php echo htmlspecialchars($course['directory_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" disabled
                     class="w-full border border-gray-300 rounded-md px-3 py-2 bg-gray-50"
                     title="Cannot change directory name">
                 <small class="text-xs text-gray-500">Directory name cannot be changed</small>
@@ -155,7 +156,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <option value="">Select category</option>
                     <?php foreach ($courseCategories as $cat): ?>
                         <option value="<?php echo (int) $cat['id']; ?>" <?php echo ((int) ($course['category_id'] ?? 0)) === (int) $cat['id'] ? ' selected' : ''; ?>>
-                            <?php echo htmlspecialchars($cat['name']); ?>
+                            <?php echo htmlspecialchars($cat['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
@@ -163,7 +164,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
                 <textarea name="description" rows="2"
-                    class="w-full border border-gray-300 rounded-md px-3 py-2"><?php echo htmlspecialchars($course['description']); ?></textarea>
+                    class="w-full border border-gray-300 rounded-md px-3 py-2"><?php echo htmlspecialchars($course['description'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></textarea>
             </div>
         </div>
 
@@ -171,7 +172,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <label class="block text-sm font-medium text-gray-700 mb-1">HTML Content *</label>
             <textarea name="html_content" rows="20" required
                 class="w-full border border-gray-300 rounded-md px-3 py-2 font-mono text-sm"
-                placeholder="Paste your complete HTML content here..."><?php echo htmlspecialchars($userHtml); ?></textarea>
+                placeholder="Paste your complete HTML content here..."><?php echo htmlspecialchars($userHtml, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></textarea>
         </div>
 
         <div class="flex justify-between">

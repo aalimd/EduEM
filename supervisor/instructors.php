@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 require_once '../includes/auth.php';
 
 $user = getCurrentUser();
@@ -62,7 +63,7 @@ try {
                 </div>
                 <div class="ml-3">
                     <p class="text-sm font-medium text-red-800">
-                        <?php echo htmlspecialchars($error); ?>
+                        <?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                     </p>
                 </div>
             </div>
@@ -86,10 +87,10 @@ try {
                             </div>
                             <div class="ml-4">
                                 <h3 class="text-lg font-medium text-gray-900">
-                                    <?php echo htmlspecialchars($instructor['first_name'] . ' ' . $instructor['last_name']); ?>
+                                    <?php echo htmlspecialchars($instructor['first_name'] . ' ' . $instructor['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                 </h3>
                                 <p class="text-sm text-gray-500">
-                                    <?php echo htmlspecialchars($instructor['email']); ?>
+                                    <?php echo htmlspecialchars($instructor['email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                 </p>
                                 <p class="text-xs text-gray-500 mt-1">
                                     Courses: <?php echo (int) ($instructor['course_count'] ?? 0); ?> •

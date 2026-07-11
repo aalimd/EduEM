@@ -1,5 +1,5 @@
 <?php
-
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 declare(strict_types=1);
 
 if (PHP_SAPI !== 'cli') {

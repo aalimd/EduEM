@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 // Pending approval page for users waiting for admin approval
 require_once __DIR__ . '/../config/env.php';
 require_once __DIR__ . '/../includes/hostinger_compatibility.php';
@@ -154,14 +155,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['resend_request'])) {
         <?php if ($error): ?>
         <div class="auth-notice error mb-6 flex items-center">
             <i class="fas fa-exclamation-circle mr-2"></i>
-            <?php echo htmlspecialchars($error); ?>
+            <?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
         <?php endif; ?>
 
         <?php if ($success): ?>
         <div class="auth-notice success mb-6 flex items-center">
             <i class="fas fa-check-circle mr-2"></i>
-            <?php echo htmlspecialchars($success); ?>
+            <?php echo htmlspecialchars($success, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
         <?php endif; ?>
 

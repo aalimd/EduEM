@@ -1,25 +1,25 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Search API
  * AJAX endpoint for search functionality
  */
 
+declare(strict_types=1);
+
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/api_response.php';
 require_once __DIR__ . '/../includes/search_engine.php';
 
-header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
-    http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
-    exit;
+    ApiResponse::methodNotAllowed();
 }
 
 // Authenticated users only (course catalog is not a public API surface).
 requireLogin();
 
-// Get action
 $action = (string) ($_GET['action'] ?? 'search');
 $allowedActions = ['search', 'autocomplete', 'categories', 'stats'];
 if (!in_array($action, $allowedActions, true)) {
@@ -42,20 +42,18 @@ try {
             $filters = [
                 'category' => $category !== '' ? $category : null,
                 'difficulty' => $_GET['difficulty'] ?? null,
-                'instructor_id' => isset($_GET['instructor_id']) ? (int) $_GET['instructor_id'] : null
+                'instructor_id' => isset($_GET['instructor_id']) ? (int) $_GET['instructor_id'] : null,
             ];
             $limit = isset($_GET['limit']) ? (int) $_GET['limit'] : 20;
             $limit = max(1, min(50, $limit));
 
             $results = $search->search($query, $filters, $limit);
 
-            echo json_encode([
-                'success' => true,
+            ApiResponse::sendSuccess('OK', [
                 'results' => $results,
                 'count' => count($results),
-                'query' => $query
+                'query' => $query,
             ]);
-            break;
 
         case 'autocomplete':
             $query = (string) ($_GET['q'] ?? '');
@@ -67,39 +65,26 @@ try {
 
             $suggestions = $search->autocomplete($query, $limit);
 
-            echo json_encode([
-                'success' => true,
-                'suggestions' => $suggestions
+            ApiResponse::sendSuccess('OK', [
+                'suggestions' => $suggestions,
             ]);
-            break;
 
         case 'categories':
             $categories = $search->getCategories();
-
-            echo json_encode([
-                'success' => true,
-                'categories' => $categories
+            ApiResponse::sendSuccess('OK', [
+                'categories' => $categories,
             ]);
-            break;
 
         case 'stats':
             $stats = $search->getStats();
-
-            echo json_encode([
-                'success' => true,
-                'stats' => $stats
+            ApiResponse::sendSuccess('OK', [
+                'stats' => $stats,
             ]);
-            break;
 
         default:
-            http_response_code(400);
-            echo json_encode(['success' => false, 'message' => 'Invalid action']);
+            ApiResponse::sendError('Invalid action', 'INVALID_ACTION', [], 400);
     }
-} catch (Exception $e) {
-    error_log("Search API error: " . $e->getMessage());
-    http_response_code(500);
-    echo json_encode([
-        'success' => false,
-        'message' => 'An error occurred while searching'
-    ]);
+} catch (Throwable $e) {
+    error_log('Search API error: ' . $e->getMessage());
+    ApiResponse::sendError('An error occurred while searching', 'SEARCH_ERROR', [], 500);
 }

@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Course Enrollment API
  * RESTful API for course enrollment management
@@ -14,6 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 require_once '../bootstrap.php';
+require_once __DIR__ . '/../includes/api_response.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
@@ -22,9 +24,7 @@ header('X-Content-Type-Options: nosniff');
 $action = $_GET['action'] ?? $_POST['action'] ?? '';
 $mutatingActions = ['enroll', 'unenroll'];
 if (in_array($action, $mutatingActions, true) && (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST')) {
-    http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
-    exit;
+    ApiResponse::methodNotAllowed();
 }
 
 try {
@@ -227,5 +227,5 @@ try {
     $response = ['success' => false, 'message' => 'Internal server error'];
 }
 
-echo json_encode($response);
-?>
+// Preserve legacy always-HTTP-200 behavior; clients check `success`.
+ApiResponse::json($response, 200);

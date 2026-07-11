@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 // Enable error reporting for debugging
 // error_reporting(E_ALL);
 // Error reporting handled by error_handler.php

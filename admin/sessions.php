@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Session Management
  * Admin interface for viewing and managing active sessions
@@ -91,8 +92,8 @@ try {
 // Get expired sessions count
 try {
     $stmt = $db->query("SELECT COUNT(*) as expired_count FROM sessions WHERE is_active = 0 OR last_activity < DATE_SUB(NOW(), INTERVAL 24 HOUR)");
-    $expiredStats = $stmt->fetch(PDO::FETCH_ASSOC);
-    $expiredCount = $expiredStats['expired_count'];
+    $expiredStats = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+    $expiredCount = (int) ($expiredStats['expired_count'] ?? 0);
 } catch (Exception $e) {
     $expiredCount = 0;
 }

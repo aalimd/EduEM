@@ -1,0 +1,96 @@
+<?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
+
+declare(strict_types=1);
+
+namespace EduBasic\Security;
+
+/**
+ * Helpers to keep DB/mail credentials out of logs, HTML, and source defaults.
+ */
+final class Secrets
+{
+    /**
+     * Redact credential-like values from free-form log/debug strings.
+     */
+    public static function redact(string $message): string
+    {
+        $patterns = [
+            // password=... / passwd: ...
+            '/((?:password|passwd|pwd|secret|token|api[_-]?key|authorization)\s*[=:]\s*)([^\s\'"]+)/iu'
+                => '$1[REDACTED]',
+            // mysql DSN with user:pass@
+            '/(mysql:\/\/)([^:\s\/]+):([^@\s\/]+)@/iu' => '$1[REDACTED]:[REDACTED]@',
+            // SMTP AUTH PLAIN / LOGIN base64 blobs (common PHPMailer debug)
+            '/\bAUTH\s+(?:PLAIN|LOGIN)\s+[A-Za-z0-9+\/=]+/iu' => 'AUTH [REDACTED]',
+            // Zoho-enczapikey ...
+            '/(Zoho-enczapikey\s+)(\S+)/iu' => '$1[REDACTED]',
+            // Bearer tokens
+            '/(Bearer\s+)(\S+)/iu' => '$1[REDACTED]',
+        ];
+
+        $out = $message;
+        foreach ($patterns as $re => $replacement) {
+            $out = preg_replace($re, $replacement, $out) ?? $out;
+        }
+        return $out;
+    }
+
+    /**
+     * Safe DSN for logs: host/db only, never user/password.
+     */
+    public static function redactDsn(string $dsn): string
+    {
+        // mysql:unix_socket=/path;dbname=x or mysql:host=h;port=p;dbname=x
+        $dsn = preg_replace('/(unix_socket=)[^;]+/i', '$1[SOCKET]', $dsn) ?? $dsn;
+        return $dsn;
+    }
+
+    /**
+     * Mask email local-part for logs (a***@example.com).
+     */
+    public static function maskEmail(string $email): string
+    {
+        $email = trim($email);
+        if ($email === '' || !str_contains($email, '@')) {
+            return '[email]';
+        }
+        [$local, $domain] = explode('@', $email, 2);
+        if ($local === '') {
+            return '***@' . $domain;
+        }
+        $first = substr($local, 0, 1);
+        return $first . '***@' . $domain;
+    }
+
+    /**
+     * Whether a string looks like a real credential placeholder (empty / change_me).
+     */
+    public static function isUnsetSecret(?string $value): bool
+    {
+        if ($value === null) {
+            return true;
+        }
+        $v = trim($value);
+        if ($v === '') {
+            return true;
+        }
+        $placeholders = [
+            'change_me',
+            'local_dev_change_me',
+            'your_secure_password',
+            'replace_with_secure_deploy_key',
+            'password',
+            'secret',
+        ];
+        return in_array(strtolower($v), $placeholders, true);
+    }
+
+    /**
+     * error_log() wrapper that always redacts credential-like strings.
+     */
+    public static function log(string $message): void
+    {
+        error_log(self::redact($message));
+    }
+}

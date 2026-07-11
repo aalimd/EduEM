@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 $femalePainSlides = [
     [
         'nav_title' => 'First 5 Minutes',

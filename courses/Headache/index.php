@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 $headacheSlides = [
     [
         'nav_title' => 'Primary vs Secondary',

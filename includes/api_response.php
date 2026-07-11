@@ -1,46 +1,44 @@
 <?php
-/**
- * API Response Helper
- * Provides standardized response format for all API endpoints
- */
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 
+declare(strict_types=1);
+
+/**
+ * API Response Helper — standardized JSON for all API endpoints.
+ * Backed by EduBasic\Http\JsonResponse when Composer autoload is present.
+ */
 class ApiResponse
 {
     /**
-     * Create a success response
-     * 
-     * @param string $message Success message
-     * @param array $data Additional data to include
-     * @return array Response array
+     * @param array<string, mixed> $data
+     * @return array<string, mixed>
      */
-    public static function success($message, $data = [])
+    public static function success(string $message, array $data = []): array
     {
         return array_merge([
             'success' => true,
-            'message' => $message
+            'message' => $message,
+            'timestamp' => gmdate('c'),
         ], $data);
     }
 
     /**
-     * Create an error response
-     * 
-     * @param string $message Error message
-     * @param string|null $errorCode Error code for programmatic handling
-     * @param array $details Additional error details
-     * @return array Response array
+     * @param array<string, mixed> $details
+     * @return array<string, mixed>
      */
-    public static function error($message, $errorCode = null, $details = [])
+    public static function error(string $message, ?string $errorCode = null, array $details = []): array
     {
         $response = [
             'success' => false,
-            'message' => $message
+            'message' => $message,
+            'timestamp' => gmdate('c'),
         ];
 
-        if ($errorCode) {
+        if ($errorCode !== null && $errorCode !== '') {
             $response['error_code'] = $errorCode;
         }
 
-        if (!empty($details)) {
+        if ($details !== []) {
             $response['details'] = $details;
         }
 
@@ -48,82 +46,70 @@ class ApiResponse
     }
 
     /**
-     * Send JSON response and exit
-     * 
-     * @param array $response Response data
-     * @param int $statusCode HTTP status code
+     * @param array<string, mixed> $response
      */
-    public static function json($response, $statusCode = 200)
+    public static function json(array $response, int $statusCode = 200): never
     {
-        http_response_code($statusCode);
-        header('Content-Type: application/json; charset=utf-8');
-        echo json_encode($response);
+        if (class_exists(\EduBasic\Http\JsonResponse::class)) {
+            \EduBasic\Http\JsonResponse::send($response, $statusCode, true);
+        }
+
+        if (!headers_sent()) {
+            http_response_code($statusCode);
+            header('Content-Type: application/json; charset=utf-8');
+            header('X-Content-Type-Options: nosniff');
+            header('Cache-Control: no-store, no-cache, must-revalidate');
+        }
+
+        try {
+            echo json_encode($response, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        } catch (JsonException $e) {
+            echo '{"success":false,"message":"JSON encoding failed"}';
+        }
         exit;
     }
 
     /**
-     * Send success response as JSON and exit
-     * 
-     * @param string $message Success message
-     * @param array $data Additional data
-     * @param int $statusCode HTTP status code
+     * @param array<string, mixed> $data
      */
-    public static function sendSuccess($message, $data = [], $statusCode = 200)
+    public static function sendSuccess(string $message, array $data = [], int $statusCode = 200): never
     {
         self::json(self::success($message, $data), $statusCode);
     }
 
     /**
-     * Send error response as JSON and exit
-     * 
-     * @param string $message Error message
-     * @param string|null $errorCode Error code
-     * @param array $details Additional details
-     * @param int $statusCode HTTP status code
+     * @param array<string, mixed> $details
      */
-    public static function sendError($message, $errorCode = null, $details = [], $statusCode = 400)
+    public static function sendError(string $message, ?string $errorCode = null, array $details = [], int $statusCode = 400): never
     {
         self::json(self::error($message, $errorCode, $details), $statusCode);
     }
 
     /**
-     * Send validation error response
-     * 
-     * @param array $errors Validation errors
-     * @param string $message Main error message
+     * @param array<string, mixed> $errors
      */
-    public static function validationError($errors, $message = 'Validation failed')
+    public static function validationError(array $errors, string $message = 'Validation failed'): never
     {
         self::sendError($message, 'VALIDATION_ERROR', ['errors' => $errors], 422);
     }
 
-    /**
-     * Send unauthorized response
-     * 
-     * @param string $message Error message
-     */
-    public static function unauthorized($message = 'Authentication required')
+    public static function unauthorized(string $message = 'Authentication required'): never
     {
         self::sendError($message, 'UNAUTHORIZED', [], 401);
     }
 
-    /**
-     * Send forbidden response
-     * 
-     * @param string $message Error message
-     */
-    public static function forbidden($message = 'Access denied')
+    public static function forbidden(string $message = 'Access denied'): never
     {
         self::sendError($message, 'FORBIDDEN', [], 403);
     }
 
-    /**
-     * Send not found response
-     * 
-     * @param string $message Error message
-     */
-    public static function notFound($message = 'Resource not found')
+    public static function notFound(string $message = 'Resource not found'): never
     {
         self::sendError($message, 'NOT_FOUND', [], 404);
+    }
+
+    public static function methodNotAllowed(string $message = 'Method not allowed'): never
+    {
+        self::sendError($message, 'METHOD_NOT_ALLOWED', [], 405);
     }
 }

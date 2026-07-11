@@ -1,5 +1,5 @@
 <?php
-
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 require_once __DIR__ . '/course_publication.php';
 require_once __DIR__ . '/base_path.php';
 
@@ -70,7 +70,7 @@ if (!function_exists('appendQueryParamsToStudentUrl')) {
             return $baseUrl;
         }
 
-        $separator = strpos($baseUrl, '?') === false ? '?' : '&';
+        $separator = !str_contains($baseUrl, '?') ? '?' : '&';
         return $baseUrl . $separator . http_build_query($params, '', '&', PHP_QUERY_RFC3986);
     }
 }

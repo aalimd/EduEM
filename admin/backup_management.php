@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Backup Management
  * Admin interface for running and managing automated backups
@@ -57,9 +58,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             if ($backupResult === false) {
                 $error = 'Backup failed. Check output below for details.';
             } elseif (
-                strpos($backupOutput, 'SUCCESS') !== false ||
-                strpos($backupOutput, 'created successfully') !== false ||
-                strpos($backupOutput, 'Database backup created') !== false
+                str_contains($backupOutput, 'SUCCESS') ||
+                str_contains($backupOutput, 'created successfully') ||
+                str_contains($backupOutput, 'Database backup created')
             ) {
                 $success = 'Backup completed successfully!';
             } else {
@@ -138,7 +139,7 @@ if (is_dir($backupDir)) {
                 'name' => basename($file),
                 'size' => filesize($file),
                 'date' => filemtime($file),
-                'type' => (strpos($file, 'database_') !== false) ? 'Database' : 'Files'
+                'type' => (str_contains($file, 'database_')) ? 'Database' : 'Files'
             ];
         }
         // Sort by date descending
@@ -171,7 +172,7 @@ if (!function_exists('formatBytes')) {
         <div class="bg-green-50 p-4 border-b border-green-200">
             <div class="flex">
                 <i class="fas fa-check-circle text-green-400 mt-0.5"></i>
-                <p class="ml-3 text-sm text-green-800"><?php echo htmlspecialchars($success); ?></p>
+                <p class="ml-3 text-sm text-green-800"><?php echo htmlspecialchars($success, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></p>
             </div>
         </div>
     <?php endif; ?>
@@ -180,7 +181,7 @@ if (!function_exists('formatBytes')) {
         <div class="bg-red-50 p-4 border-b border-red-200">
             <div class="flex">
                 <i class="fas fa-exclamation-circle text-red-400 mt-0.5"></i>
-                <p class="ml-3 text-sm text-red-800"><?php echo htmlspecialchars($error); ?></p>
+                <p class="ml-3 text-sm text-red-800"><?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></p>
             </div>
         </div>
     <?php endif; ?>
@@ -204,7 +205,7 @@ if (!function_exists('formatBytes')) {
         <div class="p-6 border-b border-gray-200 bg-gray-50">
             <h3 class="text-md font-medium text-gray-900 mb-2">Backup Output</h3>
             <pre
-                class="bg-gray-800 text-green-400 p-4 rounded text-sm overflow-x-auto"><?php echo htmlspecialchars($backupOutput); ?></pre>
+                class="bg-gray-800 text-green-400 p-4 rounded text-sm overflow-x-auto"><?php echo htmlspecialchars($backupOutput, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></pre>
         </div>
     <?php endif; ?>
 
@@ -239,7 +240,7 @@ if (!function_exists('formatBytes')) {
                                     </span>
                                 </td>
                                 <td class="px-6 py-4 text-sm text-gray-900">
-                                    <?php echo htmlspecialchars($backup['name']); ?>
+                                    <?php echo htmlspecialchars($backup['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                     <?php echo formatBytes($backup['size']); ?>
@@ -255,7 +256,7 @@ if (!function_exists('formatBytes')) {
                                     <form method="POST" class="inline" onsubmit="return confirm('Delete this backup?');">
                                         <input type="hidden" name="action" value="delete_backup">
                                         <input type="hidden" name="filename"
-                                            value="<?php echo htmlspecialchars($backup['name']); ?>">
+                                            value="<?php echo htmlspecialchars($backup['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                                         <?php echo csrfTokenField(); ?>
                                         <button type="submit" class="text-red-600 hover:text-red-900">
                                             <i class="fas fa-trash"></i> Delete

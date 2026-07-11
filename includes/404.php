@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 // Enhanced 404 Error Page
 http_response_code(404);
 require_once dirname(__FILE__) . '/system_settings.php';

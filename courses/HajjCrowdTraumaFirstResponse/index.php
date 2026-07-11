@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 $courseConfig = [
     'title' => 'Hajj Crowd Trauma and First Response',
     'subtitle' => 'Falls, Sprains, Nosebleeds, Hypoglycemia, Crush Risk, and Immediate Escalation',

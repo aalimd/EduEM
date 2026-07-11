@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Two-Factor Authentication Helper
  * - Email OTP (legacy)
@@ -152,7 +153,7 @@ class TwoFactorAuth
             <p>You are receiving this email because a login attempt was made on your account with Two-Factor Authentication enabled.</p>
             <p>Your verification code is:</p>
             <div style=\"font-size:32px;font-weight:700;letter-spacing:8px;background:#eef2ff;border-radius:12px;padding:16px 24px;display:inline-block;color:#1e40af;margin:16px 0;\">"
-            . htmlspecialchars($code) .
+            . htmlspecialchars($code, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') .
             "</div>
             <p>This code will expire in <strong>" . self::CODE_EXPIRY_MINUTES . " minutes</strong>.</p>
             <p style=\"color:#64748b;font-size:13px;\">If you did not attempt to log in, please change your password immediately as someone may know your credentials.</p>";
@@ -160,7 +161,7 @@ class TwoFactorAuth
         $message = function_exists('buildEmailLayout')
             ? buildEmailLayout(
                 'Two-Factor Authentication',
-                'Hello ' . htmlspecialchars($firstName),
+                'Hello ' . htmlspecialchars($firstName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
                 $bodyHtml,
                 '',
                 '',

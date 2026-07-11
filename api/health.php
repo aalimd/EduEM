@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * System Health API
  * RESTful API for system health monitoring and diagnostics
@@ -17,6 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 require_once '../includes/auth.php';
+require_once __DIR__ . '/../includes/api_response.php';
 SessionManager::initialize();
 
 // Simple authorization guard: allow only logged-in admins or a valid header token
@@ -29,25 +31,18 @@ $expectedToken = EnvLoader::get('HEALTH_API_TOKEN', '');
 $isTokenValid = (bool) ($tokenCheck['valid'] ?? false);
 
 if (!empty($tokenCheck['query_token_supplied'])) {
-    http_response_code(400);
-    echo json_encode([
-        'success' => false,
-        'message' => 'Health tokens must be supplied in the Authorization header or X-Health-Token header.',
-        'timestamp' => date('c')
-    ]);
-    exit;
+    ApiResponse::sendError(
+        'Health tokens must be supplied in the Authorization header or X-Health-Token header.',
+        'BAD_TOKEN_SOURCE',
+        [],
+        400
+    );
 }
 
 $isAdmin = SessionManager::isLoggedIn() && function_exists('isUserAdmin') && isUserAdmin();
 
 if (!$isAdmin && !$isTokenValid) {
-    http_response_code(401);
-    echo json_encode([
-        'success' => false,
-        'message' => 'Unauthorized',
-        'timestamp' => date('c')
-    ]);
-    exit;
+    ApiResponse::unauthorized('Unauthorized');
 }
 
 // Get action from query parameter
@@ -122,7 +117,7 @@ try {
     ];
 }
 
-echo json_encode($response);
+ApiResponse::json($response, !empty($response['success']) ? 200 : 400);
 
 /**
  * Perform comprehensive health check
@@ -142,13 +137,25 @@ function performHealthCheck($detailed = false) {
     // Memory check
     $health['checks']['memory'] = checkMemoryHealth();
 
-    // PHP version check
+    // PHP version check (PHP 8.4+)
+    require_once __DIR__ . '/../includes/php_requirements.php';
+    $phpOk = edubasic_php_version_ok();
     $health['checks']['php'] = [
-        'status' => 'OK',
+        'status' => $phpOk ? 'OK' : 'FAIL',
         'version' => PHP_VERSION,
-        'required_version' => '7.4.0',
-        'satisfied' => version_compare(PHP_VERSION, '7.4.0', '>=')
+        'sapi' => PHP_SAPI,
+        'required_version' => EDUBASIC_MIN_PHP,
+        'recommended' => EDUBASIC_RECOMMENDED_PHP,
+        'app_version' => defined('EDUBASIC_APP_VERSION') ? EDUBASIC_APP_VERSION : null,
+        'satisfied' => $phpOk,
+        'missing_extensions' => edubasic_missing_extensions(),
     ];
+    if (class_exists(\EduBasic\Foundation\Version::class)) {
+        $health['checks']['php']['platform'] = \EduBasic\Foundation\Version::summary();
+    }
+    if (!$phpOk) {
+        $health['status'] = 'degraded';
+    }
 
     // Extensions check
     $health['checks']['extensions'] = checkRequiredExtensions();
@@ -204,7 +211,7 @@ function checkDatabaseHealth() {
                 ROUND(SUM(data_length + index_length) / 1024 / 1024, 2) as size_mb
                 FROM information_schema.tables
                 WHERE table_schema = DATABASE()");
-            $sizeResult = $stmt->fetch();
+            $sizeResult = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
             return [
                 'status' => 'OK',

@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Progress Tracking API
  * RESTful API for course progress management
@@ -14,6 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 require_once '../bootstrap.php';
+require_once __DIR__ . '/../includes/api_response.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
@@ -22,9 +24,7 @@ header('X-Content-Type-Options: nosniff');
 $action = $_GET['action'] ?? $_POST['action'] ?? '';
 $mutatingActions = ['update_progress', 'mark_completed'];
 if (in_array($action, $mutatingActions, true) && (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST')) {
-    http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
-    exit;
+    ApiResponse::methodNotAllowed();
 }
 
 try {
@@ -34,9 +34,8 @@ try {
     $user = getCurrentUser();
     $studentOnlyActions = ['get_progress', 'update_progress', 'mark_completed', 'get_user_progress'];
     if (in_array($action, $studentOnlyActions, true) && (!$user || strtolower((string) ($user['role'] ?? '')) !== 'student')) {
-        http_response_code($user ? 403 : 401);
-        echo json_encode(['success' => false, 'message' => 'Student access required']);
-        exit;
+        if (!$user) { ApiResponse::unauthorized(); }
+        ApiResponse::forbidden('Student access required');
     }
     $hasCourseAccess = static function ($userId, $courseId) {
         return function_exists('hasAccessToCourse') && hasAccessToCourse((int) $userId, (int) $courseId);
@@ -92,7 +91,7 @@ try {
                         GROUP BY e.id, e.completion_status, e.progress_percentage, e.last_accessed
                     ");
                     $stmt->execute([$enrollment['id']]);
-                    $overallProgress = $stmt->fetch();
+                    $overallProgress = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
                     $response = [
                         'success' => true,
@@ -278,5 +277,5 @@ try {
     $response = ['success' => false, 'message' => 'Internal server error'];
 }
 
-echo json_encode($response);
-?>
+// Preserve legacy always-HTTP-200 behavior; clients check `success`.
+ApiResponse::json($response, 200);

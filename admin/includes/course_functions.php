@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Course Management Helper Functions
  * Created for EM Edu Platform - Professional course creation and management

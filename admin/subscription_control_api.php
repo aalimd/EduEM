@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Subscription Control Center API
  * Phase 1: read-only endpoint dispatcher.

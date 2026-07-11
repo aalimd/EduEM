@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * My Certificates - Modern Premium Redesign
  * Display certificates with golden theme
@@ -414,8 +415,8 @@ require_once __DIR__ . '/../includes/header.php';
                 <div class="cert-card">
                     <div class="cert-preview">
                         <div class="cert-icon"><i class="fas fa-award"></i></div>
-                        <h3 class="text-xl font-bold mb-1"><?php echo htmlspecialchars($cert['course_title']); ?></h3>
-                        <p class="opacity-90 text-sm"><?php echo htmlspecialchars($cert['course_category'] ?? 'General'); ?></p>
+                        <h3 class="text-xl font-bold mb-1"><?php echo htmlspecialchars($cert['course_title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h3>
+                        <p class="opacity-90 text-sm"><?php echo htmlspecialchars($cert['course_category'] ?? 'General', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></p>
                     </div>
                     <div class="cert-body">
                         <div class="cert-detail">
@@ -432,7 +433,7 @@ require_once __DIR__ . '/../includes/header.php';
                             <div>
                                 <div class="text-xs text-gray-500">Certificate #</div>
                                 <div class="font-mono text-sm text-gray-900">
-                                    <?php echo htmlspecialchars($cert['certificate_number']); ?>
+                                    <?php echo htmlspecialchars($cert['certificate_number'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                 </div>
                             </div>
                         </div>

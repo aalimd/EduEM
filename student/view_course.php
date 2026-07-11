@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Dynamic Course Viewer
  * Secure replacement for static PHP file generation
@@ -126,7 +127,7 @@ if ($htmlContent === '') {
 // Sanitize content to prevent XSS.
 $htmlContent = sanitizeCourseHtmlContent($htmlContent);
 
-$pageTitle = htmlspecialchars($course['title']);
+$pageTitle = htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
         <!DOCTYPE html>
         <html lang="en">
@@ -134,7 +135,7 @@ $pageTitle = htmlspecialchars($course['title']);
         <head>
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <meta name="csrf-token" content="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
+            <meta name="csrf-token" content="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
             <meta name="course-id" content="<?php echo $courseId; ?>">
             <title>
                 <?php echo $pageTitle; ?>

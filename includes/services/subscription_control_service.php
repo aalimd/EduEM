@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Subscription Control Center Service
  * Read-focused data provider for unified admin control center.
@@ -3079,7 +3080,7 @@ class SubscriptionControlService
             $provider = strtolower(trim((string) ($transaction['provider'] ?? '')));
             $methodName = strtolower(trim((string) ($transaction['payment_method_name'] ?? '')));
             $isBankTransfer = in_array($provider, ['bank_transfer', 'manual'], true) ||
-                ($provider === '' && (strpos($methodName, 'bank') !== false || strpos($methodName, 'manual') !== false));
+                ($provider === '' && (str_contains($methodName, 'bank') || str_contains($methodName, 'manual')));
             if (!$isBankTransfer) {
                 return ['success' => false, 'error' => 'Notification is only supported for bank transfer payments.'];
             }
@@ -3569,20 +3570,10 @@ class SubscriptionControlService
         }
 
         try {
-            $stmt = $this->db->query("SHOW COLUMNS FROM subscription_plans LIKE 'level'");
-            $row = $stmt ? $stmt->fetch(PDO::FETCH_ASSOC) : null;
-            if (!$row || !isset($row['Type'])) {
-                return $fallback;
-            }
-            if (preg_match("/^enum\\((.*)\\)$/", (string) $row['Type'], $matches)) {
-                $values = str_getcsv($matches[1], ',', "'");
-                $values = array_values(array_filter(array_map(function ($value) {
-                    return strtolower(trim((string) $value));
-                }, $values), 'strlen'));
-                if (!empty($values)) {
-                    return $values;
-                }
-            }
+            return \EduBasic\Subscription\Schema::planLevelOptions(
+                $this->db instanceof PDO ? $this->db : null,
+                $fallback
+            );
         } catch (Exception $e) {
             error_log('SubscriptionControlService::getPlanLevelOptions failed: ' . $e->getMessage());
         }

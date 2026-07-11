@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * QR helpers for authenticator setup.
  * Prefers offline-friendly rendering; always pair with manual secret entry.

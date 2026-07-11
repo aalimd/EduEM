@@ -1,0 +1,49 @@
+{
+  "name": "edubasic/em-edu-platform",
+  "description": "EM Edu Platform (EduBasic) — emergency medicine e-learning",
+  "type": "project",
+  "license": "proprietary",
+  "require": {
+    "php": ">=8.4.0",
+    "ext-ctype": "*",
+    "ext-filter": "*",
+    "ext-hash": "*",
+    "ext-json": "*",
+    "ext-mbstring": "*",
+    "ext-openssl": "*",
+    "ext-pdo": "*",
+    "ext-pdo_mysql": "*",
+    "ext-session": "*",
+    "phpmailer/phpmailer": "^6.9"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^11.5"
+  },
+  "suggest": {
+    "ext-intl": "Better i18n and number formatting",
+    "ext-gd": "Certificate and image processing",
+    "ext-curl": "Outbound HTTP (mail webhooks, integrations)",
+    "ext-zip": "Backup and export archives",
+    "ext-fileinfo": "Safer upload MIME detection"
+  },
+  "autoload": {
+    "psr-4": {
+      "EduBasic\\": "src/"
+    }
+  },
+  "config": {
+    "sort-packages": true,
+    "platform": {
+      "php": "8.4.19"
+    },
+    "optimize-autoloader": true
+  },
+  "scripts": {
+    "check-platform": "php -r \"require 'includes/php_requirements.php'; edubasic_enforce_php_version(); echo 'PHP ' . PHP_VERSION . ' OK' . PHP_EOL;\"",
+    "audit-php84": "php scripts/audit_php84.php",
+    "test": "phpunit",
+    "lint": "find . -name '*.php' -not -path './vendor/*' -not -path './node_modules/*' -not -path './tmp/*' -not -path './backups/*' -not -path './release/*' -print0 | xargs -0 -n1 php -l"
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true
+}

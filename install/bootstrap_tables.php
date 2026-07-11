@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Database Bootstrap Script
  * Run this from CLI or include in installer to create required system tables.

@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 if (PHP_SAPI !== 'cli' && !defined('CLI_ACCESS')) {
     http_response_code(403);
     header('Content-Type: text/plain; charset=utf-8');
@@ -95,7 +96,7 @@ foreach ($lines as $line) {
 
     if ($inAlter) {
         // Detect End of ALTER TABLE
-        if (strpos(trim($line), ';') !== false) {
+        if (str_contains(trim($line), ';')) {
             $buffer[] = $line;
             // Process Buffer
             $cleaned = cleanBlock($buffer);

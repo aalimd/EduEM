@@ -1,5 +1,5 @@
 <?php
-
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 require_once __DIR__ . '/course_url_resolver.php';
 
 if (!function_exists('studentQuestionAttemptsCacheKey')) {

@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 // Include-only: must be loaded via subscription control center / API dispatcher.
 if (!defined('SUBSCRIPTION_CONTROL_CONTEXT')) {
     http_response_code(403);
@@ -207,7 +208,7 @@ foreach ($paymentMethods as $method) {
                     $provider = strtolower(trim((string) ($row['payment_provider'] ?? '')));
                     $methodName = strtolower(trim((string) ($row['payment_method_name'] ?? '')));
 	                    $isBankTransfer = in_array($provider, ['bank_transfer', 'manual'], true) ||
-	                        ($provider === '' && (strpos($methodName, 'bank') !== false || strpos($methodName, 'manual') !== false));
+	                        ($provider === '' && (str_contains($methodName, 'bank') || str_contains($methodName, 'manual')));
 	                    $fullName = trim((string) ($row['first_name'] ?? '') . ' ' . (string) ($row['last_name'] ?? ''));
                         $paymentMeta = function_exists('extractPromotionDetailsFromPaymentData')
                             ? extractPromotionDetailsFromPaymentData($row['payment_data'] ?? '')

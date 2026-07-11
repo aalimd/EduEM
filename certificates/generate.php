@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Certificate Generation - Premium Design
  * Generate and display completion certificates with ornamental design,
@@ -202,7 +203,7 @@ $showDetails = $settings['show_course_details'] ?? 1;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Certificate - <?php echo htmlspecialchars($certificate['course_title']); ?></title>
+    <title>Certificate - <?php echo htmlspecialchars($certificate['course_title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></title>
     <link
         href="https://fonts.googleapis.com/css2?family=<?php echo urlencode($titleFont); ?>:wght@400;600;700&family=<?php echo urlencode($bodyFont); ?>:wght@300;400;500;600&family=Great+Vibes&display=swap"
         rel="stylesheet">
@@ -768,13 +769,13 @@ $showDetails = $settings['show_course_details'] ?? 1;
             <!-- Header -->
             <div class="cert-header">
                 <?php if ($orgName): ?>
-                    <div class="org-name"><?php echo htmlspecialchars($orgName); ?></div>
+                    <div class="org-name"><?php echo htmlspecialchars($orgName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
                 <?php endif; ?>
                 <h1 class="cert-title">
-                    <?php echo htmlspecialchars($settings['certificate_title'] ?? 'Certificate of Completion'); ?>
+                    <?php echo htmlspecialchars($settings['certificate_title'] ?? 'Certificate of Completion', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                 </h1>
                 <div class="cert-subtitle">
-                    <?php echo htmlspecialchars($settings['certificate_subtitle'] ?? 'Awarded for Successful Course Completion'); ?>
+                    <?php echo htmlspecialchars($settings['certificate_subtitle'] ?? 'Awarded for Successful Course Completion', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                 </div>
                 <div class="divider">
                     <span class="line"></span>
@@ -788,21 +789,21 @@ $showDetails = $settings['show_course_details'] ?? 1;
                 <div class="cert-preamble">This is to certify that</div>
 
                 <div class="cert-student-name">
-                    <?php echo htmlspecialchars($certificate['student_name']); ?>
+                    <?php echo htmlspecialchars($certificate['student_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                 </div>
 
                 <div class="cert-body-text">
-                    <?php echo htmlspecialchars($settings['body_text'] ?? 'has successfully completed the course requirements and demonstrated proficiency in'); ?>
+                    <?php echo htmlspecialchars($settings['body_text'] ?? 'has successfully completed the course requirements and demonstrated proficiency in', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                 </div>
 
                 <?php if ($showDetails): ?>
                     <div class="course-box">
                         <div class="course-name">
-                            <?php echo htmlspecialchars($certificate['course_title']); ?>
+                            <?php echo htmlspecialchars($certificate['course_title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                         </div>
                         <div class="course-meta">
                             <?php if ($certificate['course_category']): ?>
-                                <?php echo htmlspecialchars($certificate['course_category']); ?>
+                                <?php echo htmlspecialchars($certificate['course_category'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                             <?php endif; ?>
                             <?php if ($showDate && $certificate['completion_date']): ?>
                                 &bull; Completed <?php echo date('F j, Y', strtotime($certificate['completion_date'])); ?>
@@ -813,7 +814,7 @@ $showDetails = $settings['show_course_details'] ?? 1;
 
                 <?php if ($settings['footer_text']): ?>
                     <div class="cert-footer-text">
-                        <?php echo htmlspecialchars($settings['footer_text']); ?>
+                        <?php echo htmlspecialchars($settings['footer_text'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                     </div>
                 <?php endif; ?>
             </div>
@@ -824,18 +825,18 @@ $showDetails = $settings['show_course_details'] ?? 1;
                     <?php foreach ($signatures as $sig): ?>
                         <div class="sig-item">
                             <?php if ($sig['signature_image']): ?>
-                                <img src="../uploads/certificates/signatures/<?php echo htmlspecialchars($sig['signature_image']); ?>"
+                                <img src="../uploads/certificates/signatures/<?php echo htmlspecialchars($sig['signature_image'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                                     alt="Signature">
                             <?php endif; ?>
                             <div class="sig-line"></div>
-                            <div class="sig-name"><?php echo htmlspecialchars($sig['name']); ?></div>
-                            <div class="sig-title"><?php echo htmlspecialchars($sig['title']); ?></div>
+                            <div class="sig-name"><?php echo htmlspecialchars($sig['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
+                            <div class="sig-title"><?php echo htmlspecialchars($sig['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
                         </div>
                     <?php endforeach; ?>
                 <?php elseif ($instructor_name): ?>
                     <div class="sig-item">
                         <div class="sig-line"></div>
-                        <div class="sig-name"><?php echo htmlspecialchars($instructor_name); ?></div>
+                        <div class="sig-name"><?php echo htmlspecialchars($instructor_name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
                         <div class="sig-title">Course Instructor</div>
                     </div>
                 <?php endif; ?>
@@ -845,11 +846,11 @@ $showDetails = $settings['show_course_details'] ?? 1;
             <div class="cert-footer">
                 <div class="cert-meta">
                     <?php if ($showCertNum): ?>
-                        <div><strong>Certificate #:</strong> <?php echo htmlspecialchars($certificate_number); ?></div>
+                        <div><strong>Certificate #:</strong> <?php echo htmlspecialchars($certificate_number, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
                     <?php endif; ?>
                     <div><strong>Issued:</strong> <?php echo date('F j, Y', strtotime($certificate['issue_date'])); ?>
                     </div>
-                    <div><strong>Verification:</strong> <?php echo htmlspecialchars($verification_code); ?></div>
+                    <div><strong>Verification:</strong> <?php echo htmlspecialchars($verification_code, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
                 </div>
                 <?php if ($showQR): ?>
                     <div class="qr-container" id="qrContainer">

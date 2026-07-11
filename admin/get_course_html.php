@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Get Course HTML Content API
  * Returns HTML content for a specific course for editing

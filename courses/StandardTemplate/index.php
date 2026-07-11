@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 require_once __DIR__ . '/../../includes/course_auth.php';
 require_once __DIR__ . '/../../includes/legacy_course_shell.php';
 
@@ -224,13 +225,13 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'StandardTemplate')
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token"
-        content="<?php echo isset($_SESSION['csrf_token']) ? htmlspecialchars($_SESSION['csrf_token']) : ''; ?>">
+        content="<?php echo isset($_SESSION['csrf_token']) ? htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : ''; ?>">
     <meta name="course-id" content="<?php echo (int) $courseId; ?>">
     <meta name="course-author" content="<?php echo htmlspecialchars($authorName, ENT_QUOTES, 'UTF-8'); ?>">
     <meta name="course-year" content="<?php echo htmlspecialchars($courseYear, ENT_QUOTES, 'UTF-8'); ?>">
     <meta name="course-estimated-minutes" content="<?php echo (int) $estimatedMinutes; ?>">
     <meta name="course-total-slides" content="<?php echo (int) $totalSlides; ?>">
-    <title><?php echo htmlspecialchars($courseTitle); ?></title>
+    <title><?php echo htmlspecialchars($courseTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></title>
 
     <link rel="stylesheet" href="../../assets/vendor/fontawesome/css/all.min.css">
     <link rel="stylesheet" href="../../assets/css/site-fonts.css">
@@ -276,8 +277,8 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'StandardTemplate')
     <div class="slide active" id="slide1">
         <div class="container">
             <div class="header">
-                <h1><i class="fas fa-layer-group pulse"></i> <?php echo htmlspecialchars($courseTitle); ?></h1>
-                <p><?php echo htmlspecialchars($courseSubtitle); ?> | <?php echo htmlspecialchars($courseYear); ?> Edition</p>
+                <h1><i class="fas fa-layer-group pulse"></i> <?php echo htmlspecialchars($courseTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h1>
+                <p><?php echo htmlspecialchars($courseSubtitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> | <?php echo htmlspecialchars($courseYear, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> Edition</p>
             </div>
             <div class="content">
                 <h2 class="section-title">How to Use This Template</h2>
@@ -367,14 +368,14 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'StandardTemplate')
         <div class="slide" id="slide<?php echo $slideCounter; ?>">
             <div class="container">
                 <div class="header">
-                    <h1><?php echo htmlspecialchars($slide['title']); ?></h1>
-                    <p><?php echo htmlspecialchars($slide['subtitle']); ?></p>
+                    <h1><?php echo htmlspecialchars($slide['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h1>
+                    <p><?php echo htmlspecialchars($slide['subtitle'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></p>
                 </div>
                 <div class="content">
-                    <h2 class="section-title"><?php echo htmlspecialchars($slide['heading']); ?></h2>
+                    <h2 class="section-title"><?php echo htmlspecialchars($slide['heading'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h2>
 
                     <p class="mb-6" style="font-size: 1.05rem; color: var(--gray-700); line-height: 1.8;">
-                        <?php echo htmlspecialchars($slide['content']); ?>
+                        <?php echo htmlspecialchars($slide['content'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                     </p>
 
                     <?php if (!empty($slide['extra_html'])): ?>
@@ -385,7 +386,7 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'StandardTemplate')
                         <h4 style="font-weight: 700; margin-bottom: 0.5rem;">
                             <i class="fas fa-star" style="color: var(--warning);"></i> Template Note
                         </h4>
-                        <p style="margin: 0;"><?php echo htmlspecialchars($slide['pearl']); ?></p>
+                        <p style="margin: 0;"><?php echo htmlspecialchars($slide['pearl'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></p>
                     </div>
 
                     <div class="nav-buttons">
@@ -472,15 +473,15 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'StandardTemplate')
                 <div class="content">
                     <h2 class="section-title">Question <?php echo $q; ?></h2>
                     <p class="mb-6" style="font-size: 1.1rem; color: var(--gray-800); font-weight: 500;">
-                        <?php echo htmlspecialchars($quiz['q']); ?>
+                        <?php echo htmlspecialchars($quiz['q'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                     </p>
 
                     <div id="quiz<?php echo $q; ?>-options" class="space-y-3"
-                        data-correct-answer="<?php echo htmlspecialchars($quiz['ans']); ?>">
+                        data-correct-answer="<?php echo htmlspecialchars($quiz['ans'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                         <?php foreach ($quiz['opts'] as $letter => $text): ?>
                             <div class="quiz-option" data-q="<?php echo $q; ?>" data-answer="<?php echo $letter; ?>">
                                 <span class="option-letter"><?php echo $letter; ?></span>
-                                <span><?php echo htmlspecialchars($text); ?></span>
+                                <span><?php echo htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                             </div>
                         <?php endforeach; ?>
                     </div>
@@ -488,7 +489,7 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'StandardTemplate')
                     <div id="quizFeedback<?php echo $q; ?>" class="quiz-feedback mt-4 mb-4" style="display: none;"></div>
                     <div id="quiz<?php echo $q; ?>-explanation" class="quiz-explanation" style="display: none;">
                         <h4><i class="fas fa-info-circle"></i> Explanation</h4>
-                        <p><?php echo htmlspecialchars($quiz['exp']); ?></p>
+                        <p><?php echo htmlspecialchars($quiz['exp'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></p>
                     </div>
 
                     <?php if ($q === 5): ?>
@@ -524,7 +525,7 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'StandardTemplate')
         <div class="container">
             <div class="header">
                 <h1>Template Complete</h1>
-                <p><?php echo htmlspecialchars($courseTitle); ?> - Author QA and Reference Checklist</p>
+                <p><?php echo htmlspecialchars($courseTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> - Author QA and Reference Checklist</p>
             </div>
             <div class="content">
                 <h2 class="section-title">Final Author QA</h2>

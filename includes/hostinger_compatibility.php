@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Hostinger Compatibility Layer
  * Ensures the application works properly on Hostinger shared hosting
@@ -95,7 +96,7 @@ function checkSystemResources()
     $uploadMax = ini_get('upload_max_filesize');
     $postMax = ini_get('post_max_size');
 
-    if ($uploadMax && strpos($uploadMax, 'M') !== false) {
+    if ($uploadMax && str_contains($uploadMax, 'M')) {
         $uploadBytes = (int) $uploadMax * 1024 * 1024;
         if ($uploadBytes < 10 * 1024 * 1024) { // Less than 10MB
             $issues[] = 'Low upload limit: ' . $uploadMax;
@@ -240,7 +241,7 @@ function normalizeServerPath($path, $docRoot = '')
         return '/';
     }
     $path = str_replace('\\', '/', $path);
-    if (strpos($path, '://') !== false) {
+    if (str_contains($path, '://')) {
         $parts = parse_url($path);
         $path = $parts['path'] ?? '/';
     }
@@ -269,7 +270,7 @@ function getNormalizedScriptName()
     $script = $_SERVER['SCRIPT_NAME'] ?? ($_SERVER['PHP_SELF'] ?? '');
     $docRoot = $_SERVER['DOCUMENT_ROOT'] ?? '';
     $normalized = normalizeServerPath($script, $docRoot);
-    if ($normalized === '/' || strpos($normalized, '/Applications/') !== false || strpos($normalized, '/xamppfiles/') !== false) {
+    if ($normalized === '/' || str_contains($normalized, '/Applications/') || str_contains($normalized, '/xamppfiles/')) {
         $requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
         if ($requestPath !== '') {
             $normalized = normalizeServerPath($requestPath, $docRoot);
@@ -323,7 +324,8 @@ function cleanupOldFiles($directory, $maxAge = 86400)
 }
 
 /**
- * Get database connection with Hostinger optimizations
+ * Get database connection with Hostinger optimizations.
+ * Credentials come only from .env via config/db.php (getDB) — no hardcoded fallbacks.
  */
 function getOptimizedDBConnection()
 {
@@ -331,35 +333,28 @@ function getOptimizedDBConnection()
 
     if ($pdo === null) {
         try {
-            // Database configuration
-            $host = defined('DB_HOST') ? DB_HOST : 'localhost';
-            $user = defined('DB_USER') ? DB_USER : 'root';
-            $pass = defined('DB_PASS') ? DB_PASS : '';
-            $name = defined('DB_NAME') ? DB_NAME : 'edu_platform_local';
-
-            $dsn = "mysql:host=$host;dbname=$name;charset=utf8mb4";
-
-            $options = [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_EMULATE_PREPARES => false,
-                PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci"
-            ];
-
-            // Hostinger-specific optimizations
-            if (isHostingerEnvironment()) {
-                $options[PDO::MYSQL_ATTR_USE_BUFFERED_QUERY] = true;
-                $options[PDO::ATTR_PERSISTENT] = false; // Disable persistent connections on shared hosting
+            if (!function_exists('getDB')) {
+                require_once __DIR__ . '/../config/db.php';
+            }
+            $pdo = getDB();
+            if (!$pdo instanceof PDO) {
+                throw new Exception('Database connection failed');
             }
 
-            $pdo = new PDO($dsn, $user, $pass, $options);
-
-            // Set connection timeout for shared hosting
-            $pdo->setAttribute(PDO::ATTR_TIMEOUT, 30);
-
-        } catch (PDOException $e) {
-            error_log("Database connection failed: " . $e->getMessage());
-            throw new Exception("Database connection failed");
+            // Hostinger-specific connection attributes when supported
+            if (function_exists('isHostingerEnvironment') && isHostingerEnvironment()) {
+                try {
+                    $pdo->setAttribute(PDO::ATTR_TIMEOUT, 30);
+                } catch (Throwable $ignored) {
+                    // Some drivers ignore timeout after connect
+                }
+            }
+        } catch (Throwable $e) {
+            $msg = class_exists(\EduBasic\Security\Secrets::class)
+                ? \EduBasic\Security\Secrets::redact($e->getMessage())
+                : 'connection error';
+            error_log('Database connection failed: ' . $msg);
+            throw new Exception('Database connection failed');
         }
     }
 
@@ -371,7 +366,7 @@ function getOptimizedDBConnection()
  */
 function initHostingerCompatibility()
 {
-    if (php_sapi_name() === 'cli') {
+    if (PHP_SAPI === 'cli') {
         return;
     }
 

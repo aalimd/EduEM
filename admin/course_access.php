@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 require_once '../includes/auth.php';
 checkRole('admin');
 
@@ -32,7 +33,7 @@ try {
                 </div>
                 <div class="ml-3">
                     <p class="text-sm font-medium text-red-800">
-                        <?php echo htmlspecialchars($error); ?>
+                        <?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                     </p>
                 </div>
             </div>
@@ -60,12 +61,12 @@ try {
                                 <i class="fas fa-book text-blue-600"></i>
                             </div>
                             <div class="ml-4">
-                                <h3 class="text-lg font-medium text-gray-900"><?php echo htmlspecialchars($course['title']); ?></h3>
-                                <p class="text-sm text-gray-500 mt-1"><?php echo htmlspecialchars($course['description']); ?></p>
+                                <h3 class="text-lg font-medium text-gray-900"><?php echo htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h3>
+                                <p class="text-sm text-gray-500 mt-1"><?php echo htmlspecialchars($course['description'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></p>
                             </div>
                         </div>
                         <div class="flex items-center">
-                            <a href="<?php echo htmlspecialchars($courseUrl); ?>" target="_blank" class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none">
+                            <a href="<?php echo htmlspecialchars($courseUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" target="_blank" class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none">
                                 <i class="fas fa-external-link-alt mr-2"></i>
                                 Access Course
                             </a>

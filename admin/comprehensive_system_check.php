@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Comprehensive System Completion Check (Enhanced)
  * Examines all major components: database, admin interfaces, user roles, utilities, APIs, includes, config, directories
@@ -29,7 +30,7 @@ function validatePhpFile($filePath) {
     }
     
     $fileContent = file_get_contents($filePath);
-    $hasOpeningTag = strpos($fileContent, '<?php') !== false || strpos($fileContent, '<?=') !== false;
+    $hasOpeningTag = str_contains($fileContent, '<?php') || str_contains($fileContent, '<?=');
     $hasBalancedBrackets = substr_count($fileContent, '{') === substr_count($fileContent, '}');
     $hasBalancedParentheses = substr_count($fileContent, '(') === substr_count($fileContent, ')');
     
@@ -395,9 +396,9 @@ foreach ($utilityScripts as $script) {
 // ============================================
 // SUMMARY REPORT
 // ============================================
-$totalPassed = count(array_filter($checks, function($c) { return strpos($c['status'], '✅') !== false; }));
-$totalFailed = count(array_filter($checks, function($c) { return strpos($c['status'], '❌') !== false; }));
-$totalWarnings = count(array_filter($checks, function($c) { return strpos($c['status'], '⚠️') !== false; }));
+$totalPassed = count(array_filter($checks, function($c) { return str_contains($c['status'], '✅'); }));
+$totalFailed = count(array_filter($checks, function($c) { return str_contains($c['status'], '❌'); }));
+$totalWarnings = count(array_filter($checks, function($c) { return str_contains($c['status'], '⚠️'); }));
 
 ?>
 
@@ -428,7 +429,7 @@ $totalWarnings = count(array_filter($checks, function($c) { return strpos($c['st
         <h3 class="text-xl font-bold text-red-800 mb-3">🚨 CRITICAL ISSUES (<?php echo count($criticalIssues); ?>)</h3>
         <ul class="list-disc list-inside space-y-2">
             <?php foreach ($criticalIssues as $issue): ?>
-            <li class="text-red-700"><?php echo htmlspecialchars($issue); ?></li>
+            <li class="text-red-700"><?php echo htmlspecialchars($issue, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></li>
             <?php endforeach; ?>
         </ul>
     </div>
@@ -439,7 +440,7 @@ $totalWarnings = count(array_filter($checks, function($c) { return strpos($c['st
         <h3 class="text-xl font-bold text-yellow-800 mb-3">⚠️ WARNINGS (<?php echo count($warnings); ?>)</h3>
         <ul class="list-disc list-inside space-y-2">
             <?php foreach (array_slice($warnings, 0, 10) as $warning): ?>
-            <li class="text-yellow-700"><?php echo htmlspecialchars($warning); ?></li>
+            <li class="text-yellow-700"><?php echo htmlspecialchars($warning, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></li>
             <?php endforeach; ?>
             <?php if (count($warnings) > 10): ?>
             <li class="text-yellow-700">... and <?php echo count($warnings) - 10; ?> more warnings</li>
@@ -463,11 +464,11 @@ $totalWarnings = count(array_filter($checks, function($c) { return strpos($c['st
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
                 <?php foreach ($checks as $check): ?>
-                <tr class="<?php echo strpos($check['status'], '❌') !== false ? 'bg-red-50' : (strpos($check['status'], '⚠️') !== false ? 'bg-yellow-50' : ''); ?>">
-                    <td class="px-4 py-3 text-sm text-gray-700"><?php echo htmlspecialchars($check['category']); ?></td>
-                    <td class="px-4 py-3 text-sm text-gray-900"><?php echo htmlspecialchars($check['check']); ?></td>
+                <tr class="<?php echo str_contains($check['status'], '❌') ? 'bg-red-50' : (str_contains($check['status'], '⚠️') ? 'bg-yellow-50' : ''); ?>">
+                    <td class="px-4 py-3 text-sm text-gray-700"><?php echo htmlspecialchars($check['category'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
+                    <td class="px-4 py-3 text-sm text-gray-900"><?php echo htmlspecialchars($check['check'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
                     <td class="px-4 py-3 text-sm font-medium"><?php echo $check['status']; ?></td>
-                    <td class="px-4 py-3 text-sm text-gray-600"><?php echo htmlspecialchars($check['details']); ?></td>
+                    <td class="px-4 py-3 text-sm text-gray-600"><?php echo htmlspecialchars($check['details'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
                 </tr>
                 <?php endforeach; ?>
             </tbody>

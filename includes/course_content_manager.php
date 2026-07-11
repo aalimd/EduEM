@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Course Content Manager
  * Manages course content structure and templates
@@ -410,9 +411,9 @@ class CourseContentManager {
 
         // Header
         $html .= '<div class="header">';
-        $html .= '<h1>' . htmlspecialchars($slide['title'] ?? 'Untitled Slide') . '</h1>';
+        $html .= '<h1>' . htmlspecialchars($slide['title'] ?? 'Untitled Slide', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</h1>';
         if (isset($slide['subtitle'])) {
-            $html .= '<p>' . htmlspecialchars($slide['subtitle']) . '</p>';
+            $html .= '<p>' . htmlspecialchars($slide['subtitle'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>';
         }
         $html .= '</div>';
 
@@ -432,7 +433,7 @@ class CourseContentManager {
         $html = '';
 
         if (isset($content['section_title'])) {
-            $html .= '<h2 class="section-title">' . htmlspecialchars($content['section_title']) . '</h2>';
+            $html .= '<h2 class="section-title">' . htmlspecialchars($content['section_title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</h2>';
         }
 
         if (isset($content['description'])) {
@@ -441,7 +442,7 @@ class CourseContentManager {
 
         if (isset($content['instruction'])) {
             $html .= '<div class="text-center mb-6 text-gray-600 italic bg-gray-100 p-3 rounded-lg">';
-            $html .= '<i class="fas fa-hand-pointer mr-2"></i>' . htmlspecialchars($content['instruction']);
+            $html .= '<i class="fas fa-hand-pointer mr-2"></i>' . htmlspecialchars($content['instruction'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
             $html .= '</div>';
         }
 
@@ -452,11 +453,11 @@ class CourseContentManager {
                 $action = isset($feature['action']) ? 'onclick="' . $feature['action'] . '"' : '';
                 $html .= '<div class="icon-card" ' . $action . '>';
                 $html .= '<i class="' . $feature['icon'] . ' ' . ($feature['icon_color'] ?? '') . '"></i>';
-                $html .= '<h3 class="font-bold text-xl mb-2">' . htmlspecialchars($feature['title']) . '</h3>';
+                $html .= '<h3 class="font-bold text-xl mb-2">' . htmlspecialchars($feature['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</h3>';
                 if (isset($feature['subtitle'])) {
-                    $html .= '<p>' . htmlspecialchars($feature['subtitle']) . '</p>';
+                    $html .= '<p>' . htmlspecialchars($feature['subtitle'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>';
                 } else {
-                    $html .= '<p>' . htmlspecialchars($feature['description']) . '</p>';
+                    $html .= '<p>' . htmlspecialchars($feature['description'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>';
                 }
                 $html .= '</div>';
             }
@@ -470,8 +471,8 @@ class CourseContentManager {
                 $action = isset($param['action']) ? 'onclick="' . $param['action'] . '"' : '';
                 $html .= '<div class="icon-card" ' . $action . '>';
                 $html .= '<i class="' . $param['icon'] . ' ' . ($param['icon_color'] ?? '') . '"></i>';
-                $html .= '<h3 class="font-bold text-xl">' . htmlspecialchars($param['title']) . '</h3>';
-                $html .= '<p>' . htmlspecialchars($param['subtitle']) . '</p>';
+                $html .= '<h3 class="font-bold text-xl">' . htmlspecialchars($param['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</h3>';
+                $html .= '<p>' . htmlspecialchars($param['subtitle'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>';
                 $html .= '</div>';
             }
             $html .= '</div>';
@@ -484,8 +485,8 @@ class CourseContentManager {
                 $action = isset($alarm['action']) ? 'onclick="' . $alarm['action'] . '"' : '';
                 $html .= '<div class="icon-card" ' . $action . '>';
                 $html .= '<i class="' . $alarm['icon'] . ' ' . ($alarm['icon_color'] ?? '') . '"></i>';
-                $html .= '<h3 class="font-bold text-xl">' . htmlspecialchars($alarm['title']) . '</h3>';
-                $html .= '<p>' . htmlspecialchars($alarm['subtitle']) . '</p>';
+                $html .= '<h3 class="font-bold text-xl">' . htmlspecialchars($alarm['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</h3>';
+                $html .= '<p>' . htmlspecialchars($alarm['subtitle'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>';
                 $html .= '</div>';
             }
             $html .= '</div>';
@@ -498,8 +499,8 @@ class CourseContentManager {
                 $action = isset($population['action']) ? 'onclick="' . $population['action'] . '"' : '';
                 $html .= '<div class="icon-card" ' . $action . '>';
                 $html .= '<i class="' . $population['icon'] . ' ' . ($population['icon_color'] ?? '') . '"></i>';
-                $html .= '<h3 class="font-bold text-xl">' . htmlspecialchars($population['title']) . '</h3>';
-                $html .= '<p>' . htmlspecialchars($population['subtitle']) . '</p>';
+                $html .= '<h3 class="font-bold text-xl">' . htmlspecialchars($population['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</h3>';
+                $html .= '<p>' . htmlspecialchars($population['subtitle'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>';
                 $html .= '</div>';
             }
             $html .= '</div>';
@@ -510,17 +511,17 @@ class CourseContentManager {
             $html .= '<div class="grid grid-cols-1 md:grid-cols-2 gap-8">';
             foreach ($content['columns'] as $column) {
                 $html .= '<div>';
-                $html .= '<h2 class="section-title">' . htmlspecialchars($column['title']) . '</h2>';
+                $html .= '<h2 class="section-title">' . htmlspecialchars($column['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</h2>';
                 $html .= '<p class="mb-4">' . $column['description'] . '</p>';
 
                 if (isset($column['items'])) {
                     $html .= '<ul class="list-disc pl-5 space-y-2">';
                     foreach ($column['items'] as $item) {
-                        $html .= '<li><strong>' . htmlspecialchars($item['title']) . ':</strong> ' . $item['description'];
+                        $html .= '<li><strong>' . htmlspecialchars($item['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ':</strong> ' . $item['description'];
                         if (isset($item['subitems'])) {
                             $html .= '<ul class="list-decimal pl-6 mt-1">';
                             foreach ($item['subitems'] as $subitem) {
-                                $html .= '<li>' . htmlspecialchars($subitem) . '</li>';
+                                $html .= '<li>' . htmlspecialchars($subitem, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</li>';
                             }
                             $html .= '</ul>';
                         }
@@ -539,11 +540,11 @@ class CourseContentManager {
             foreach ($content['checklists'] as $checklist) {
                 $html .= '<div class="' . $checklist['bg_color'] . ' p-6 rounded-lg">';
                 $html .= '<h3 class="font-bold text-xl mb-3 ' . $checklist['text_color'] . '">';
-                $html .= '<i class="' . $checklist['icon'] . ' mr-2"></i>' . htmlspecialchars($checklist['title']);
+                $html .= '<i class="' . $checklist['icon'] . ' mr-2"></i>' . htmlspecialchars($checklist['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
                 $html .= '</h3>';
                 $html .= '<ul class="list-disc pl-5 space-y-2">';
                 foreach ($checklist['items'] as $item) {
-                    $html .= '<li>' . htmlspecialchars($item) . '</li>';
+                    $html .= '<li>' . htmlspecialchars($item, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</li>';
                 }
                 $html .= '</ul></div>';
             }
@@ -555,15 +556,15 @@ class CourseContentManager {
             $html .= '<div class="space-y-4">';
             foreach ($content['references'] as $ref) {
                 $html .= '<div class="' . $ref['bg_color'] . ' p-4 rounded-lg">';
-                $html .= '<h4 class="font-bold ' . $ref['text_color'] . '">' . htmlspecialchars($ref['title']) . '</h4>';
-                $html .= '<p>' . htmlspecialchars($ref['description']) . '</p>';
+                $html .= '<h4 class="font-bold ' . $ref['text_color'] . '">' . htmlspecialchars($ref['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</h4>';
+                $html .= '<p>' . htmlspecialchars($ref['description'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>';
                 $html .= '</div>';
             }
             $html .= '</div>';
 
             if (isset($content['disclaimer'])) {
                 $html .= '<div class="text-center mt-8 text-sm text-gray-500">';
-                $html .= '<p>' . htmlspecialchars($content['disclaimer']) . '</p>';
+                $html .= '<p>' . htmlspecialchars($content['disclaimer'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>';
                 $html .= '</div>';
             }
         }
@@ -593,8 +594,8 @@ class CourseContentManager {
             $content_text = $highlight['content'] ?? '';
 
             $html .= '<div class="highlight-box mt-6">';
-            $html .= '<h3 class="font-bold text-lg"><i class="' . htmlspecialchars($icon) . '"></i> ' . htmlspecialchars($title) . '</h3>';
-            $html .= '<p>' . htmlspecialchars($content_text) . '</p>';
+            $html .= '<h3 class="font-bold text-lg"><i class="' . htmlspecialchars($icon, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '"></i> ' . htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</h3>';
+            $html .= '<p>' . htmlspecialchars($content_text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>';
             $html .= '</div>';
         }
 
@@ -605,8 +606,8 @@ class CourseContentManager {
             $content_text = $warning['content'] ?? '';
 
             $html .= '<div class="highlight-box mt-6 bg-red-50 border-red-500">';
-            $html .= '<h3 class="font-bold text-lg text-red-800"><i class="' . htmlspecialchars($icon) . '"></i> ' . htmlspecialchars($title) . '</h3>';
-            $html .= '<p>' . htmlspecialchars($content_text) . '</p>';
+            $html .= '<h3 class="font-bold text-lg text-red-800"><i class="' . htmlspecialchars($icon, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '"></i> ' . htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</h3>';
+            $html .= '<p>' . htmlspecialchars($content_text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>';
             $html .= '</div>';
         }
 
@@ -630,7 +631,7 @@ class CourseContentManager {
 
         if ($slideId < $totalSlides) {
             $action = isset($content['action']) ? 'onclick="' . $content['action'] . '()"' : 'onclick="nextSlide()"';
-            $label = isset($content['action']) ? htmlspecialchars($content['action']) : 'Next Step';
+            $label = isset($content['action']) ? htmlspecialchars($content['action'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : 'Next Step';
             $html .= '<button class="btn" ' . $action . '>' . $label . ' <i class="fas fa-arrow-right"></i></button>';
         } elseif ($slideId === $totalSlides - 2) { // Quiz slide
             $html .= '<button class="btn" onclick="startQuiz()">Take the Quiz <i class="fas fa-question-circle"></i></button>';

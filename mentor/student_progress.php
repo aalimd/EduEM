@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 require_once '../includes/auth.php';
 $user = getCurrentUser();
 // Admin can access all mentor functions
@@ -88,11 +89,11 @@ try {
     <div class="flex justify-between items-start">
         <div>
             <h2 class="text-xl font-bold text-gray-900">
-                <?php echo htmlspecialchars($student['first_name'] . ' ' . $student['last_name']); ?>
+                <?php echo htmlspecialchars($student['first_name'] . ' ' . $student['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
             </h2>
             <p class="text-sm text-gray-500">
-                <?php echo htmlspecialchars($student['email']); ?> •
-                <?php echo htmlspecialchars($student['username']); ?>
+                <?php echo htmlspecialchars($student['email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> •
+                <?php echo htmlspecialchars($student['username'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
             </p>
         </div>
         <a href="students.php"
@@ -159,7 +160,7 @@ try {
                             </div>
                             <div class="ml-4">
                                 <h3 class="text-sm font-medium text-gray-900">
-                                    <?php echo htmlspecialchars($progress['title']); ?>
+                                    <?php echo htmlspecialchars($progress['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                 </h3>
                                 <p class="text-xs text-gray-500 mt-1">
                                     Last accessed:

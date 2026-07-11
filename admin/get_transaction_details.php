@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Get Transaction Details (AJAX)
  * Returns transaction details for viewing

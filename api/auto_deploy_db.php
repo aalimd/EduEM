@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 declare(strict_types=1);
 
 header('Content-Type: application/json; charset=utf-8');

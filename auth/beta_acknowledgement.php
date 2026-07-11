@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Post-login beta acknowledgement gate.
  * This page records a per-user acknowledgement before allowing dashboard access.
@@ -185,19 +186,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
 
         <div class="rounded-2xl border border-blue-400/20 bg-blue-400/10 px-4 py-3 text-sm text-blue-100 mb-6">
-            After acknowledgement, we will return you to <span class="font-semibold"><?php echo htmlspecialchars($nextTargetLabel); ?></span>.
+            After acknowledgement, we will return you to <span class="font-semibold"><?php echo htmlspecialchars($nextTargetLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>.
         </div>
 
         <?php if ($error): ?>
             <div class="rounded-2xl border border-red-400/35 bg-red-500/12 px-4 py-3 text-sm text-red-100 mb-6">
-                <?php echo htmlspecialchars($error); ?>
+                <?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
             </div>
         <?php endif; ?>
 
         <form method="POST" class="space-y-4">
-            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
+            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
             <input type="hidden" name="acknowledge" value="1">
-            <input type="hidden" name="next" value="<?php echo htmlspecialchars($nextTarget); ?>">
+            <input type="hidden" name="next" value="<?php echo htmlspecialchars($nextTarget, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
 
             <button type="submit"
                 class="w-full rounded-xl px-6 py-3.5 bg-gradient-to-r from-emerald-600 via-teal-600 to-blue-600 hover:from-emerald-700 hover:via-teal-700 hover:to-blue-700 font-bold text-white shadow-lg transition-all duration-200">

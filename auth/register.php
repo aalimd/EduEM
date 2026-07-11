@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 // auth/register.php
 
 require_once __DIR__ . '/../bootstrap.php';
@@ -88,10 +89,10 @@ $loginPageUrl = function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('
             <div class="auth-notice success mb-6">
                 <div class="flex items-center">
                     <i class="fas fa-check-circle mr-2"></i>
-                    <span><?php echo htmlspecialchars($success); ?></span>
+                    <span><?php echo htmlspecialchars($success, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                 </div>
                 <div class="mt-3">
-                    <a href="<?php echo htmlspecialchars($loginPageUrl); ?>" class="auth-primary-btn inline-flex items-center px-4 py-2 rounded-md transition">
+                    <a href="<?php echo htmlspecialchars($loginPageUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" class="auth-primary-btn inline-flex items-center px-4 py-2 rounded-md transition">
                         <i class="fas fa-sign-in-alt mr-2"></i>
                         Login Now
                     </a>
@@ -120,7 +121,7 @@ $loginPageUrl = function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('
                     </div>
                 </div>
                 <div class="space-y-3">
-                    <a href="<?php echo htmlspecialchars($loginPageUrl); ?>" class="auth-primary-btn inline-flex items-center justify-center w-full font-semibold py-3 px-6 rounded-lg transition duration-300">
+                    <a href="<?php echo htmlspecialchars($loginPageUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" class="auth-primary-btn inline-flex items-center justify-center w-full font-semibold py-3 px-6 rounded-lg transition duration-300">
                         <i class="fas fa-sign-in-alt mr-2"></i>
                         Already Have an Account? Sign In
                     </a>
@@ -130,7 +131,7 @@ $loginPageUrl = function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('
                             <?php
                             try {
                                 $supportEmail = function_exists('getSystemSetting') ? getSystemSetting('support_email', 'support@eduplatform.com') : 'support@eduplatform.com';
-                                echo htmlspecialchars($supportEmail);
+                                echo htmlspecialchars($supportEmail, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
                             } catch (Exception $e) {
                                 echo 'support@eduplatform.com';
                             }
@@ -148,14 +149,14 @@ $loginPageUrl = function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('
                 <div class="bg-red-50 text-red-700 p-3 rounded-lg mb-6">
                     <div class="flex items-center">
                         <i class="fas fa-exclamation-circle mr-2"></i>
-                        <span><?php echo htmlspecialchars($error); ?></span>
+                        <span><?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                     </div>
                 </div>
             <?php endif; ?>
         
             <form method="POST" autocomplete="off">
-                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
-                <input type="hidden" name="next" value="<?php echo htmlspecialchars($registerNextTarget ?? ''); ?>">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
+                <input type="hidden" name="next" value="<?php echo htmlspecialchars($registerNextTarget ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
 
                 <?php
                 // Check if subscription system is enabled
@@ -192,9 +193,9 @@ $loginPageUrl = function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('
                             <div class="p-4 border border-blue-200 bg-blue-50 rounded-xl">
                                 <div class="flex items-start justify-between gap-3">
                                     <div>
-                                        <div class="font-semibold text-blue-900"><?php echo htmlspecialchars($singleFreePlan['name'] ?? 'Free Access'); ?></div>
+                                        <div class="font-semibold text-blue-900"><?php echo htmlspecialchars($singleFreePlan['name'] ?? 'Free Access', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
                                         <p class="text-sm text-blue-800 mt-1">
-                                            <?php echo htmlspecialchars($singleFreePlan['description'] ?? 'Your account will start on the current free plan.'); ?>
+                                            <?php echo htmlspecialchars($singleFreePlan['description'] ?? 'Your account will start on the current free plan.', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                         </p>
                                         <p class="text-xs text-blue-700 mt-2">
                                             <?php if ($subscriptionRequiredForRegistration): ?>
@@ -223,7 +224,7 @@ $loginPageUrl = function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('
                                                <?php echo !$allowRegistration ? 'disabled' : ''; ?>>
                                         <div class="p-4 border-2 border-gray-200 rounded-lg <?php echo $allowRegistration ? 'cursor-pointer hover:border-gray-300' : 'opacity-50 cursor-not-allowed'; ?> peer-checked:border-blue-500 peer-checked:bg-blue-50 transition-all duration-200">
                                             <div class="flex items-center justify-between mb-2">
-                                                <h4 class="font-semibold text-gray-800 dark:text-gray-200"><?php echo htmlspecialchars($plan['name'] ?? 'Unnamed Plan'); ?></h4>
+                                                <h4 class="font-semibold text-gray-800 dark:text-gray-200"><?php echo htmlspecialchars($plan['name'] ?? 'Unnamed Plan', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h4>
                                                 <div class="text-right">
                                                     <div class="text-2xl font-bold text-blue-600">
                                                         <?php
@@ -236,7 +237,7 @@ $loginPageUrl = function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('
                                                     </div>
                                                 </div>
                                             </div>
-                                            <p class="text-sm text-gray-600 dark:text-gray-400 mb-2"><?php echo htmlspecialchars($plan['description']); ?></p>
+                                            <p class="text-sm text-gray-600 dark:text-gray-400 mb-2"><?php echo htmlspecialchars($plan['description'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></p>
                                             <div class="text-xs text-gray-500 dark:text-gray-400">
                                                 <strong>Features:</strong> <?php echo isset($plan['max_courses']) && $plan['max_courses'] !== null ? ((int) $plan['max_courses'] < 0 ? 'Unlimited enrollments' : ((int) $plan['max_courses'] === 0 ? 'No new enrollments' : 'Enroll in up to ' . (int) $plan['max_courses'] . ' courses')) : 'Full access'; ?>
                                                 <?php if ($plan['price'] > 0 && !$hasPaymentMethods): ?>
@@ -288,7 +289,7 @@ $loginPageUrl = function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('
                                     name="promotion_code"
                                     class="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400 <?php echo !$allowRegistration ? 'opacity-50 cursor-not-allowed' : ''; ?>"
                                     placeholder="Enter code if you have one"
-                                    value="<?php echo isset($_POST['promotion_code']) ? htmlspecialchars($_POST['promotion_code']) : ''; ?>"
+                                    value="<?php echo isset($_POST['promotion_code']) ? htmlspecialchars($_POST['promotion_code'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : ''; ?>"
                                     <?php echo !$allowRegistration ? 'disabled' : ''; ?>
                                 >
                             </div>
@@ -315,7 +316,7 @@ $loginPageUrl = function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <i class="fas fa-user text-gray-400"></i>
                             </div>
-                            <input type="text" id="first_name" name="first_name" class="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400 <?php echo !$allowRegistration ? 'opacity-50 cursor-not-allowed' : ''; ?>" placeholder="Enter your first name" value="<?php echo isset($_POST['first_name']) ? htmlspecialchars($_POST['first_name']) : ''; ?>" <?php echo !$allowRegistration ? 'disabled' : 'required'; ?>>
+                            <input type="text" id="first_name" name="first_name" class="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400 <?php echo !$allowRegistration ? 'opacity-50 cursor-not-allowed' : ''; ?>" placeholder="Enter your first name" value="<?php echo isset($_POST['first_name']) ? htmlspecialchars($_POST['first_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : ''; ?>" <?php echo !$allowRegistration ? 'disabled' : 'required'; ?>>
                         </div>
                     </div>
 
@@ -325,7 +326,7 @@ $loginPageUrl = function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <i class="fas fa-user text-gray-400"></i>
                             </div>
-                            <input type="text" id="last_name" name="last_name" class="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400 <?php echo !$allowRegistration ? 'opacity-50 cursor-not-allowed' : ''; ?>" placeholder="Enter your last name" value="<?php echo isset($_POST['last_name']) ? htmlspecialchars($_POST['last_name']) : ''; ?>" <?php echo !$allowRegistration ? 'disabled' : 'required'; ?>>
+                            <input type="text" id="last_name" name="last_name" class="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400 <?php echo !$allowRegistration ? 'opacity-50 cursor-not-allowed' : ''; ?>" placeholder="Enter your last name" value="<?php echo isset($_POST['last_name']) ? htmlspecialchars($_POST['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : ''; ?>" <?php echo !$allowRegistration ? 'disabled' : 'required'; ?>>
                         </div>
                     </div>
 
@@ -335,7 +336,7 @@ $loginPageUrl = function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <i class="fas fa-user-tag text-gray-400"></i>
                             </div>
-                            <input type="text" id="username" name="username" class="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400 <?php echo !$allowRegistration ? 'opacity-50 cursor-not-allowed' : ''; ?>" placeholder="Choose a username" value="<?php echo isset($_POST['username']) ? htmlspecialchars($_POST['username']) : ''; ?>" <?php echo !$allowRegistration ? 'disabled' : 'required'; ?>>
+                            <input type="text" id="username" name="username" class="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400 <?php echo !$allowRegistration ? 'opacity-50 cursor-not-allowed' : ''; ?>" placeholder="Choose a username" value="<?php echo isset($_POST['username']) ? htmlspecialchars($_POST['username'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : ''; ?>" <?php echo !$allowRegistration ? 'disabled' : 'required'; ?>>
                         </div>
                     </div>
 
@@ -345,7 +346,7 @@ $loginPageUrl = function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <i class="fas fa-envelope text-gray-400"></i>
                             </div>
-                            <input type="email" id="email" name="email" class="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400 <?php echo !$allowRegistration ? 'opacity-50 cursor-not-allowed' : ''; ?>" placeholder="Enter your email" value="<?php echo isset($_POST['email']) ? htmlspecialchars($_POST['email']) : ''; ?>" <?php echo !$allowRegistration ? 'disabled' : 'required'; ?>>
+                            <input type="email" id="email" name="email" class="w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400 <?php echo !$allowRegistration ? 'opacity-50 cursor-not-allowed' : ''; ?>" placeholder="Enter your email" value="<?php echo isset($_POST['email']) ? htmlspecialchars($_POST['email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : ''; ?>" <?php echo !$allowRegistration ? 'disabled' : 'required'; ?>>
                         </div>
                     </div>
 
@@ -379,7 +380,7 @@ $loginPageUrl = function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('
             <div class="mt-6 text-center space-y-3">
                 <p class="text-sm text-gray-600 dark:text-gray-400">
                     Already have an account?
-                    <a href="<?php echo htmlspecialchars($loginPageUrl); ?>" class="text-emerald-700 dark:text-emerald-300 hover:text-emerald-800 dark:hover:text-emerald-200 font-medium">Sign in</a>
+                    <a href="<?php echo htmlspecialchars($loginPageUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" class="text-emerald-700 dark:text-emerald-300 hover:text-emerald-800 dark:hover:text-emerald-200 font-medium">Sign in</a>
                 </p>
                 <div class="pt-2">
                     <a href="../index.php" class="auth-secondary-btn inline-flex items-center px-6 py-3 font-semibold rounded-xl transition duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">

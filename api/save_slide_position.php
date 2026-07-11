@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * API: Save Current Slide Position
  * Enables resume-from-last-position feature for course lessons
@@ -8,6 +9,7 @@
  */
 
 require_once dirname(__DIR__) . '/bootstrap.php';
+require_once dirname(__DIR__) . '/includes/api_response.php';
 require_once dirname(__DIR__) . '/includes/progress_service.php';
 
 header('Content-Type: application/json; charset=utf-8');
@@ -15,9 +17,7 @@ header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
-    http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
-    exit;
+    ApiResponse::methodNotAllowed();
 }
 
 // Parse body once so JSON CSRF can be accepted before the global POST CSRF gate.
@@ -52,9 +52,7 @@ try {
     }
 
     if (strtolower((string) ($user['role'] ?? '')) !== 'student') {
-        http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Student access required']);
-        exit;
+        ApiResponse::forbidden('Student access required');
     }
 
     $courseId = (int) ($input['course_id'] ?? 0);
@@ -67,9 +65,7 @@ try {
     if (function_exists('checkRateLimit')) {
         require_once dirname(__DIR__) . '/includes/security.php';
         if (!checkRateLimit('save_slide_' . $userId, 120, 60)) {
-            http_response_code(429);
-            echo json_encode(['success' => false, 'message' => 'Too many requests. Please slow down.']);
-            exit;
+            ApiResponse::sendError('Too many requests', 'RATE_LIMITED', [], 429);
         }
     }
 
@@ -77,7 +73,8 @@ try {
     $progress = new ProgressService($db);
     $progress->saveCurrentSlide($userId, $courseId, $slideNumber);
 
-    echo json_encode(['success' => true]);
+    // Keep original payload shape: { "success": true }
+    ApiResponse::json(['success' => true], 200);
 } catch (Exception $e) {
     $code = 400;
     $raw = $e->getMessage();
@@ -98,6 +95,5 @@ try {
             ? publicErrorMessage($e, 'Unable to save slide position.')
             : 'Unable to save slide position.';
     }
-    http_response_code($code);
-    echo json_encode(['success' => false, 'message' => $message]);
+    ApiResponse::sendError($message, $code === 401 ? 'UNAUTHORIZED' : 'SLIDE_SAVE_FAILED', [], $code);
 }

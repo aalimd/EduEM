@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 require_once '../includes/auth.php';
 $user = getCurrentUser();
 // Admin can access all mentor functions
@@ -28,7 +29,7 @@ $user = getCurrentUser();
 	    // Get progress statistics for assigned students
 	    $stmt = $db->prepare("SELECT COUNT(DISTINCT ma.student_id) as total_students FROM mentor_assignments ma WHERE ma.mentor_id = ?");
 	    $stmt->execute([$user['id']]);
-	    $totalStudents = $stmt->fetch()['total_students'];
+	    $totalStudents = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['total_students'] ?? null);
 	
 	    // Students (assigned to this mentor) who have at least one completed course
 	    $stmt = $db->prepare("
@@ -39,7 +40,7 @@ $user = getCurrentUser();
 	          AND e.completion_status = 'completed'
 	    ");
 	    $stmt->execute([$user['id']]);
-	    $completedStudents = $stmt->fetch()['completed_students'];
+	    $completedStudents = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['completed_students'] ?? null);
 
     $completionRate = $totalStudents > 0 ? round(($completedStudents / $totalStudents) * 100, 1) : 0;
 
@@ -125,10 +126,10 @@ $user = getCurrentUser();
                             </div>
                             <div class="ml-4">
                                 <h3 class="text-sm font-medium text-gray-900">
-                                    <?php echo htmlspecialchars($activity['first_name'] . ' ' . $activity['last_name']); ?>
+                                    <?php echo htmlspecialchars($activity['first_name'] . ' ' . $activity['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                 </h3>
                                 <p class="text-sm text-gray-500">
-                                    <?php echo htmlspecialchars($activity['title']); ?>
+                                    <?php echo htmlspecialchars($activity['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                 </p>
                             </div>
                         </div>

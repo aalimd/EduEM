@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 $dkaSlides = [
     [
         'nav_title' => 'DKA vs HHS',

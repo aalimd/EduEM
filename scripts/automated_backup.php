@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Automated Backup System
  * Creates database and file backups
@@ -65,18 +66,29 @@ function backupDatabase()
         }
     }
 
-    // Build command
-    $command = escapeshellarg($mysqldumpPath);
-    $command .= " --host=" . escapeshellarg(DB_HOST);
-    $command .= " --user=" . escapeshellarg(DB_USER);
-    if (!empty(DB_PASS)) {
-        $command .= " --password=" . escapeshellarg(DB_PASS);
+    // Prefer defaults-extra-file so the DB password never appears on the process
+    // command line (visible via ps / shell history). Credentials come from .env only.
+    $returnCode = 1;
+    $output = [];
+    $defaultsFile = tempnam(sys_get_temp_dir(), 'edubasic_my_');
+    if ($defaultsFile !== false) {
+        @chmod($defaultsFile, 0600);
+        $cnf = "[client]\n"
+            . 'host=' . DB_HOST . "\n"
+            . 'user=' . DB_USER . "\n";
+        if (!empty(DB_PASS)) {
+            $cnf .= 'password=' . str_replace(["\n", "\r"], '', (string) DB_PASS) . "\n";
+        }
+        if (@file_put_contents($defaultsFile, $cnf) !== false) {
+            $command = escapeshellarg($mysqldumpPath)
+                . ' --defaults-extra-file=' . escapeshellarg($defaultsFile)
+                . ' --single-transaction --quick '
+                . escapeshellarg(DB_NAME)
+                . ' > ' . escapeshellarg($backupFile) . ' 2>&1';
+            exec($command, $output, $returnCode);
+        }
+        @unlink($defaultsFile);
     }
-    $command .= " --single-transaction --quick";
-    $command .= " " . escapeshellarg(DB_NAME);
-    $command .= " > " . escapeshellarg($backupFile) . " 2>&1";
-
-    exec($command, $output, $returnCode);
 
     // Check result
     if (file_exists($backupFile) && filesize($backupFile) > 0) {
@@ -168,7 +180,8 @@ if (!function_exists('formatBytes')) {
 function runBackup()
 {
     echo "Starting backup process...\n";
-    echo "Database: " . DB_NAME . " on " . DB_HOST . "\n\n";
+    // Do not echo host/user/password — credentials stay in .env only.
+    echo "Database backup target: configured via .env\n\n";
 
     $success = true;
 

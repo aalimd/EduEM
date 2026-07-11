@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 // Check if this is an AJAX request FIRST - before any includes that might redirect
 $isAjaxRequest = !empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) == 'xmlhttprequest';
 
@@ -38,13 +39,13 @@ if (!function_exists('sendUpdateProgressAccessResponse')) {
         }
 
         if ($message !== '') {
-            if (strpos($redirect, 'login.php') !== false) {
+            if (str_contains($redirect, 'login.php')) {
                 $_SESSION['login_message'] = $message;
                 $_SESSION['login_message_type'] = 'warning';
-            } elseif (strpos($redirect, 'verify_email.php') !== false) {
+            } elseif (str_contains($redirect, 'verify_email.php')) {
                 $_SESSION['verification_flash'] = $message;
                 $_SESSION['verification_flash_type'] = 'info';
-            } elseif (strpos($redirect, 'student/') !== false || strpos($redirect, 'courses.php') !== false || strpos($redirect, 'subscription.php') !== false) {
+            } elseif (str_contains($redirect, 'student/') || str_contains($redirect, 'courses.php') || str_contains($redirect, 'subscription.php')) {
                 $_SESSION['error_message'] = $message;
             }
         }
@@ -59,19 +60,19 @@ if (!function_exists('getUpdateProgressActivationMessage')) {
     {
         $redirectTarget = (string) $redirectTarget;
 
-        if (strpos($redirectTarget, 'verify_email.php') !== false) {
+        if (str_contains($redirectTarget, 'verify_email.php')) {
             return 'Please verify your email before course completion can be recorded.';
         }
 
-        if (strpos($redirectTarget, 'pending_approval.php') !== false) {
+        if (str_contains($redirectTarget, 'pending_approval.php')) {
             return 'Your account is awaiting approval before course completion can be recorded.';
         }
 
-        if (strpos($redirectTarget, 'account_deactivated.php') !== false) {
+        if (str_contains($redirectTarget, 'account_deactivated.php')) {
             return 'Your account is currently deactivated. Please contact support before completing courses.';
         }
 
-        if (strpos($redirectTarget, 'subscription.php') !== false) {
+        if (str_contains($redirectTarget, 'subscription.php')) {
             return 'An active subscription is required before course completion can be recorded.';
         }
 

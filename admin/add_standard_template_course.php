@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 require_once '../config/env.php';
 require_once '../includes/session_manager.php';
 SessionManager::initialize();
@@ -79,10 +80,10 @@ require_once '../includes/header.php';
     <p class="text-gray-600 mb-4">This registers the folder <code>courses/StandardTemplate</code> as an internal inactive template record. It should not appear in student-facing course listings.</p>
 
     <?php if ($message): ?>
-        <div class="mb-4 p-4 rounded bg-green-50 text-green-700 border border-green-200"><?php echo htmlspecialchars($message); ?></div>
+        <div class="mb-4 p-4 rounded bg-green-50 text-green-700 border border-green-200"><?php echo htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
     <?php endif; ?>
     <?php if ($error): ?>
-        <div class="mb-4 p-4 rounded bg-red-50 text-red-700 border border-red-200"><?php echo htmlspecialchars($error); ?></div>
+        <div class="mb-4 p-4 rounded bg-red-50 text-red-700 border border-red-200"><?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
     <?php endif; ?>
 
     <form method="POST" class="space-y-3">

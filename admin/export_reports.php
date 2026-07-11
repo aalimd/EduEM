@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Export Reports Data
  * Exports analytics data to JSON format
@@ -117,7 +118,7 @@ try {
         WHERE c.is_active = 1
     ");
     $stmt->execute();
-    $completionStats = $stmt->fetch(PDO::FETCH_ASSOC);
+    $completionStats = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
     $responseData['kpi']['completions'] = $completionStats;
 
     // Course Performance
@@ -183,7 +184,7 @@ try {
             continue;
         }
         $stmt = $db->query("SELECT COUNT(*) as count FROM {$quoted}");
-        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+        $result = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
         $totalRecords += (int) ($result['count'] ?? 0);
     }
     $responseData['system_health']['total_db_records'] = $totalRecords;

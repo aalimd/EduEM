@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Acute Diarrhea in the ED — shell course
  * Evidence-aligned EM teaching (ACG / IDSA / WHO principles)

@@ -181,7 +181,7 @@ foreach ($dirs as $dir) {
 
 // Get total courses in database
 $stmt = $db->query("SELECT COUNT(*) as total FROM courses");
-$totalInDatabase = $stmt->fetch(PDO::FETCH_ASSOC)['total'];
+$totalInDatabase = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['total'] ?? null);
 ?>
 
 <div class="max-w-7xl mx-auto px-4 py-8">

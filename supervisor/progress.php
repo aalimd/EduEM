@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 require_once '../includes/auth.php';
 $user = getCurrentUser();
 // Admin can access all supervisor functions
@@ -26,7 +27,7 @@ try {
     // Get overall progress statistics
     $stmt = $db->prepare("SELECT COUNT(*) as total_students FROM users WHERE role = 'student' AND is_active = 1");
     $stmt->execute();
-    $totalStudents = $stmt->fetch()['total_students'];
+    $totalStudents = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['total_students'] ?? null);
 
 	    $stmt = $db->prepare("
 	        SELECT COUNT(DISTINCT e.student_id) as completed_students
@@ -37,7 +38,7 @@ try {
 	          AND e.completion_status = 'completed'
 	    ");
 	    $stmt->execute();
-	    $completedStudents = $stmt->fetch()['completed_students'];
+	    $completedStudents = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['completed_students'] ?? null);
 
     $completionRate = $totalStudents > 0 ? round(($completedStudents / $totalStudents) * 100, 1) : 0;
 
@@ -118,10 +119,10 @@ try {
                         </div>
                         <div class="ml-4">
                             <h3 class="text-sm font-medium text-gray-900">
-                                <?php echo htmlspecialchars($completion['first_name'] . ' ' . $completion['last_name']); ?>
+                                <?php echo htmlspecialchars($completion['first_name'] . ' ' . $completion['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                             </h3>
                             <p class="text-sm text-gray-500">
-                                Completed <?php echo htmlspecialchars($completion['title']); ?>
+                                Completed <?php echo htmlspecialchars($completion['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                             </p>
                         </div>
                         <div class="ml-auto text-sm text-gray-500">

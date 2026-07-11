@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Email Functions
  * Handles email sending and user activation with SMTP support
@@ -10,28 +11,31 @@ require_once __DIR__ . '/system_settings.php';
 /**
  * Send email using SMTP with enhanced security
  */
-function sendEmail($to, $subject, $message, $fromEmail = null, $fromName = null)
+function sendEmail(string $to, string $subject, string $message, ?string $fromEmail = null, ?string $fromName = null): bool
 {
     try {
         // Validate email address
         if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
-            error_log("Invalid email address: " . $to);
+            $masked = class_exists(\EduBasic\Security\Secrets::class)
+                ? \EduBasic\Security\Secrets::maskEmail((string) $to)
+                : '[email]';
+            error_log('Invalid email address: ' . $masked);
             return false;
         }
 
-        // Set default from email and name for Hostinger
+        // From address/name: only from .env (or app brand for display name). No hardcoded mailboxes.
         if ($fromEmail === null) {
-            $fromEmail = EnvLoader::get('MAIL_FROM_ADDRESS', 'noreply@aamd.sa');
+            $fromEmail = EnvLoader::get('MAIL_FROM_ADDRESS', '');
         }
         if ($fromName === null) {
             // Prefer explicit mail sender name, then fall back to the admin-managed app brand.
-            $fromName = EnvLoader::get('MAIL_FROM_NAME', getAppBrandName());
+            $fromName = EnvLoader::get('MAIL_FROM_NAME', function_exists('getAppBrandName') ? getAppBrandName() : 'EM Edu Platform');
         }
 
-        // Get SMTP settings with Hostinger defaults
-        $mailHost = EnvLoader::get('MAIL_HOST', 'smtp.hostinger.com');
+        // SMTP settings: credentials exclusively from .env — empty defaults, never hardcode secrets/hosts with accounts.
+        $mailHost = EnvLoader::get('MAIL_HOST', '');
         $mailPort = (int) EnvLoader::get('MAIL_PORT', 587);
-        $mailUsername = EnvLoader::get('MAIL_USERNAME', 'noreply@aamd.sa');
+        $mailUsername = EnvLoader::get('MAIL_USERNAME', '');
         $mailPassword = EnvLoader::get('MAIL_PASSWORD', '');
         $mailEncryption = EnvLoader::get('MAIL_ENCRYPTION', 'tls');
         $mailMailer = strtolower(trim((string) EnvLoader::get('MAIL_MAILER', 'mail')));
@@ -54,15 +58,21 @@ function sendEmail($to, $subject, $message, $fromEmail = null, $fromName = null)
         $fromEmail = filter_var($fromEmail, FILTER_SANITIZE_EMAIL);
         $fromName = trim(preg_replace('/[\r\n]+/', ' ', strip_tags((string) $fromName)));
 
-        $phpMailerBase = __DIR__ . '/PHPMailer/src';
-        $phpMailerFiles = [
-            $phpMailerBase . '/Exception.php',
-            $phpMailerBase . '/PHPMailer.php',
-            $phpMailerBase . '/SMTP.php',
-        ];
-        foreach ($phpMailerFiles as $f) {
-            if (is_file($f)) {
-                require_once $f;
+        // Prefer Composer-installed PHPMailer (phpmailer/phpmailer ^6.9+).
+        // Fall back to legacy includes/PHPMailer only if vendor autoload is missing.
+        if (!class_exists(\PHPMailer\PHPMailer\PHPMailer::class)) {
+            $composerAutoload = dirname(__DIR__) . '/vendor/autoload.php';
+            if (is_file($composerAutoload)) {
+                require_once $composerAutoload;
+            }
+        }
+        if (!class_exists(\PHPMailer\PHPMailer\PHPMailer::class)) {
+            $phpMailerBase = __DIR__ . '/PHPMailer/src';
+            foreach (['Exception.php', 'PHPMailer.php', 'SMTP.php'] as $file) {
+                $path = $phpMailerBase . '/' . $file;
+                if (is_file($path)) {
+                    require_once $path;
+                }
             }
         }
 
@@ -103,10 +113,16 @@ function sendEmail($to, $subject, $message, $fromEmail = null, $fromName = null)
                     // Success! Return early.
                     return true;
                 } else {
-                    error_log("ZeptoMail API send failed (HTTP $httpCode): $response $curlError");
+                    $safe = class_exists(\EduBasic\Security\Secrets::class)
+                        ? \EduBasic\Security\Secrets::redact((string) $response . ' ' . $curlError)
+                        : 'error';
+                    error_log("ZeptoMail API send failed (HTTP $httpCode): " . $safe);
                 }
             } catch (Throwable $e) {
-                error_log("ZeptoMail API attempt exception: " . $e->getMessage());
+                $safe = class_exists(\EduBasic\Security\Secrets::class)
+                    ? \EduBasic\Security\Secrets::redact($e->getMessage())
+                    : 'exception';
+                error_log("ZeptoMail API attempt exception: " . $safe);
             }
         }
 
@@ -149,11 +165,14 @@ function sendEmail($to, $subject, $message, $fromEmail = null, $fromName = null)
             $mail->Body = (string) $message;
             $mail->AltBody = trim((string) preg_replace('/\s+/', ' ', strip_tags((string) $message)));
 
-            // Debug output to error_log only, never to browser
+            // Debug to error_log only; always redact secrets (SMTP AUTH can include base64 password).
             if ($debugEnabled) {
                 $mail->SMTPDebug = 2;
                 $mail->Debugoutput = function ($str, $level) {
-                    error_log("SMTP Debug [$level]: $str");
+                    $safe = class_exists(\EduBasic\Security\Secrets::class)
+                        ? \EduBasic\Security\Secrets::redact((string) $str)
+                        : '[smtp-debug]';
+                    error_log("SMTP Debug [$level]: " . $safe);
                 };
             } else {
                 $mail->SMTPDebug = 0;
@@ -162,12 +181,19 @@ function sendEmail($to, $subject, $message, $fromEmail = null, $fromName = null)
         };
 
         if ($mailMailer === 'smtp') {
-            try {
-                if ($smtpAttempt($mailHost, $mailPort, $mailUsername, $mailPassword, $mailEncryption)) {
-                    return true;
+            if ($mailHost === '' || $mailUsername === '' || $mailPassword === '') {
+                error_log('SMTP mailer selected but MAIL_HOST / MAIL_USERNAME / MAIL_PASSWORD missing from .env');
+            } else {
+                try {
+                    if ($smtpAttempt($mailHost, $mailPort, $mailUsername, $mailPassword, $mailEncryption)) {
+                        return true;
+                    }
+                } catch (Throwable $e) {
+                    $safe = class_exists(\EduBasic\Security\Secrets::class)
+                        ? \EduBasic\Security\Secrets::redact($e->getMessage())
+                        : 'smtp-error';
+                    error_log('Primary SMTP send failed: ' . $safe);
                 }
-            } catch (Throwable $e) {
-                error_log("Primary SMTP send failed: " . $e->getMessage());
             }
 
             $backupHost = EnvLoader::get('MAIL_BACKUP_HOST', '');
@@ -181,8 +207,17 @@ function sendEmail($to, $subject, $message, $fromEmail = null, $fromName = null)
                     return true;
                 }
             } catch (Throwable $e) {
-                error_log("Backup SMTP send failed: " . $e->getMessage());
+                $safe = class_exists(\EduBasic\Security\Secrets::class)
+                    ? \EduBasic\Security\Secrets::redact($e->getMessage())
+                    : 'smtp-error';
+                error_log('Backup SMTP send failed: ' . $safe);
             }
+        }
+
+        // PHP mail() fallback only when from address is configured in .env
+        if ($fromEmail === '' || !filter_var($fromEmail, FILTER_VALIDATE_EMAIL)) {
+            error_log('Email send aborted: MAIL_FROM_ADDRESS not set in .env');
+            return false;
         }
 
         $headers = [
@@ -198,7 +233,10 @@ function sendEmail($to, $subject, $message, $fromEmail = null, $fromName = null)
         return mail($to, $subject, $message, $headerString, $additionalParams);
 
     } catch (Exception $e) {
-        error_log("Email sending failed: " . $e->getMessage());
+        $safe = class_exists(\EduBasic\Security\Secrets::class)
+            ? \EduBasic\Security\Secrets::redact($e->getMessage())
+            : 'email-error';
+        error_log('Email sending failed: ' . $safe);
         return false;
     }
 }
@@ -249,12 +287,12 @@ function buildEmailLayout($title, $greeting, $bodyHtml, $ctaLabel = '', $ctaUrl 
                         </tr>
                         <tr>
                             <td style=\"padding:18px 28px;background:#f8fafc;font-size:12px;color:#64748b;\">
-                                <div>" . htmlspecialchars(getAppBrandName(), ENT_QUOTES, 'UTF-8') . "</div>
+                                <div>" . htmlspecialchars(getAppBrandName(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . "</div>
                                 <div style=\"margin-top:6px;\">If you did not request this email, you can safely ignore it.</div>
                             </td>
                         </tr>
                     </table>
-                    <div style=\"font-size:11px;color:#94a3b8;margin-top:12px;\">© " . date('Y') . " " . htmlspecialchars(getAppBrandName(), ENT_QUOTES, 'UTF-8') . "</div>
+                    <div style=\"font-size:11px;color:#94a3b8;margin-top:12px;\">© " . date('Y') . " " . htmlspecialchars(getAppBrandName(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . "</div>
                 </td>
             </tr>
         </table>
@@ -396,7 +434,7 @@ function sendAccountRejectedEmail($userEmail, $userName, $reason = '')
  */
 function sendAdminNotification($adminEmail, $subject, $message)
 {
-    $fromEmail = EnvLoader::get('MAIL_FROM_ADDRESS', 'noreply@aamd.sa');
+    $fromEmail = EnvLoader::get('MAIL_FROM_ADDRESS', '');
     $fromName = EnvLoader::get('MAIL_FROM_NAME', getAppBrandName());
     return sendEmail($adminEmail, 'ADMIN: ' . $subject, $message, $fromEmail, $fromName);
 }
@@ -465,9 +503,9 @@ function approveUserAccount($userId, $adminId, $notes = '')
         // Check if user has a pending subscription from registration
         $stmt = $db->prepare("SELECT subscription_status, current_plan_id FROM users WHERE id = ?");
         $stmt->execute([$userId]);
-        $userData = $stmt->fetch();
+        $userData = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
-        $hasPendingSubscription = ($userData['subscription_status'] === 'pending' && $userData['current_plan_id']);
+        $hasPendingSubscription = (($userData['subscription_status'] ?? '') === 'pending' && !empty($userData['current_plan_id']));
 
         if ($hasPendingSubscription) {
             // User registered with subscription but no payment methods - activate their chosen plan
@@ -715,9 +753,9 @@ function notifyAdminOfNewUser($userId)
                     <h2>New User Requires Approval</h2>
                     <p>A new user has registered and requires admin approval:</p>
                     <div class="user-info">
-                        <strong>Name:</strong> ' . htmlspecialchars($userName) . '<br>
-                        <strong>Username:</strong> ' . htmlspecialchars($user['username']) . '<br>
-                        <strong>Email:</strong> ' . htmlspecialchars($user['email']) . '<br>
+                        <strong>Name:</strong> ' . htmlspecialchars($userName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '<br>
+                        <strong>Username:</strong> ' . htmlspecialchars($user['username'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '<br>
+                        <strong>Email:</strong> ' . htmlspecialchars($user['email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '<br>
                         <strong>Registration Date:</strong> ' . $user['created_at'] . '
                     </div>
                     <p>Please log in to the admin panel to approve or reject this user.</p>

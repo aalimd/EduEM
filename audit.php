@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Codebase static analyzer — admin / CLI only.
  */
@@ -28,7 +29,7 @@ foreach ($iterator as $file) {
     $path = $file->getPathname();
 
     // Skip vendor, git, and this script
-    if (strpos($path, '/vendor/') !== false || strpos($path, '/.git/') !== false || basename($path) === 'audit.php')
+    if (str_contains($path, '/vendor/') || str_contains($path, '/.git/') || basename($path) === 'audit.php')
         continue;
 
     if (pathinfo($path, PATHINFO_EXTENSION) === 'php') {
@@ -66,7 +67,7 @@ foreach ($iterator as $file) {
         // 4. Basic SQL Injection check (concat/interpolation in queries)
         // Look for $db->query("... $var ...") or SELECT ... " . $var
         if (preg_match('/->(?:query|prepare|exec)\s*\(\s*["\'][^"\']*?(?:\$[a-zA-Z0-9_]+|\.\s*\$[a-zA-Z0-9_]+)/i', $content, $sqlMatches)) {
-            if (strpos($content, '->prepare') !== false && strpos($content, 'execute([') !== false) {
+            if (str_contains($content, '->prepare') && str_contains($content, 'execute([')) {
                 // likely safe, using prepared statement correctly
             } else {
                 $sqlInjections[] = "$relPath (Line matching: " . substr(str_replace("\n", ' ', $sqlMatches[0]), 0, 50) . "...)";

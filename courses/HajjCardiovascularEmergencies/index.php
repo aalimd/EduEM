@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 $courseConfig = [
     'title' => 'Hajj Cardiovascular Emergencies',
     'subtitle' => 'Chest Pain, Heart Failure, Syncope, Arrhythmia, and Safe Ritual Modification',

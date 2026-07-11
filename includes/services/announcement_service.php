@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Announcement Center Service
  * Manages public landing/auth announcements with admin CRUD, scheduling, and placements.

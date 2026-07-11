@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Public Certificate Verification
  * No login required - anyone can verify a certificate
@@ -46,7 +47,7 @@ $orgName = $settings['organization_name'] ?? (function_exists('getAppBrandName')
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Verify Certificate -
-        <?php echo htmlspecialchars($orgName); ?>
+        <?php echo htmlspecialchars($orgName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
     </title>
     <link rel="stylesheet" href="../assets/css/site-fonts.css">
     <link
@@ -362,7 +363,7 @@ $orgName = $settings['organization_name'] ?? (function_exists('getAppBrandName')
             <p>Verify the authenticity of a certificate</p>
             <div class="org-badge">
                 <i class="fas fa-university"></i>
-                <?php echo htmlspecialchars($orgName); ?>
+                <?php echo htmlspecialchars($orgName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
             </div>
         </div>
 
@@ -371,7 +372,7 @@ $orgName = $settings['organization_name'] ?? (function_exists('getAppBrandName')
             <form method="get" action="">
                 <label for="code">Certificate Number or Verification Code</label>
                 <div class="input-group">
-                    <input type="text" id="code" name="code" value="<?php echo htmlspecialchars($searchTerm); ?>"
+                    <input type="text" id="code" name="code" value="<?php echo htmlspecialchars($searchTerm, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                         placeholder="e.g. CERT-0001-000012-20260220-1234" required autofocus>
                     <button type="submit"><i class="fas fa-search"></i> Verify</button>
                 </div>
@@ -393,20 +394,20 @@ $orgName = $settings['organization_name'] ?? (function_exists('getAppBrandName')
                         <div class="detail-row">
                             <span class="detail-label">Student Name</span>
                             <span class="detail-value">
-                                <?php echo htmlspecialchars($result['student_name']); ?>
+                                <?php echo htmlspecialchars($result['student_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                             </span>
                         </div>
                         <div class="detail-row">
                             <span class="detail-label">Course</span>
                             <span class="detail-value">
-                                <?php echo htmlspecialchars($result['course_title']); ?>
+                                <?php echo htmlspecialchars($result['course_title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                             </span>
                         </div>
                         <?php if ($result['course_category']): ?>
                             <div class="detail-row">
                                 <span class="detail-label">Category</span>
                                 <span class="detail-value">
-                                    <?php echo htmlspecialchars($result['course_category']); ?>
+                                    <?php echo htmlspecialchars($result['course_category'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                 </span>
                             </div>
                         <?php endif; ?>
@@ -425,7 +426,7 @@ $orgName = $settings['organization_name'] ?? (function_exists('getAppBrandName')
                         <div class="detail-row">
                             <span class="detail-label">Certificate #</span>
                             <span class="detail-value">
-                                <?php echo htmlspecialchars($result['certificate_number']); ?>
+                                <?php echo htmlspecialchars($result['certificate_number'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                             </span>
                         </div>
                     </div>
@@ -447,7 +448,7 @@ $orgName = $settings['organization_name'] ?? (function_exists('getAppBrandName')
         <div class="verify-footer">
             <p>&copy;
                 <?php echo date('Y'); ?>
-                <?php echo htmlspecialchars($orgName); ?>
+                <?php echo htmlspecialchars($orgName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
             </p>
         </div>
     </div>

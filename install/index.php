@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * EM Edu Platform - Professional Installation Wizard
  * 
@@ -51,14 +52,15 @@ if ($isInstalled && PHP_SAPI !== 'cli') {
 // ============================================================================
 // SYSTEM REQUIREMENTS CHECK
 // ============================================================================
+require_once __DIR__ . '/../includes/php_requirements.php';
 $phpVersion = PHP_VERSION;
 $requirements = [
     'php_version' => [
-        'name' => 'PHP Version ≥ 7.4',
-        'name_ar' => 'PHP Version ≥ 7.4',
-        'passed' => version_compare($phpVersion, '7.4.0', '>='),
+        'name' => 'PHP Version ≥ ' . EDUBASIC_RECOMMENDED_PHP,
+        'name_ar' => 'PHP Version ≥ ' . EDUBASIC_RECOMMENDED_PHP,
+        'passed' => edubasic_php_version_ok($phpVersion),
         'current' => $phpVersion,
-        'required' => '7.4.0'
+        'required' => EDUBASIC_MIN_PHP
     ],
     'pdo' => [
         'name' => 'PDO Extension',
@@ -444,9 +446,9 @@ foreach ($requirements as $req) {
                         <?php foreach ($requirements as $key => $req): ?>
                             <div class="req-item">
                                 <span>
-                                    <?php echo htmlspecialchars($req['name_ar']); ?>
+                                    <?php echo htmlspecialchars($req['name_ar'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                     <small style="color: #94a3b8; display: block; font-size: 11px;">
-                                        <?php echo htmlspecialchars($req['current']); ?>
+                                        <?php echo htmlspecialchars($req['current'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                     </small>
                                 </span>
                                 <span class="<?php echo $req['passed'] ? 'status-ok' : 'status-fail'; ?>">
@@ -480,7 +482,7 @@ foreach ($requirements as $req) {
                     <h2><i class="fas fa-database"></i> Database Setup</h2>
 
                     <form id="form-db" onsubmit="event.preventDefault(); verifyDb();">
-                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
+                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
 
                         <div class="form-row">
                             <div class="form-group">
@@ -556,7 +558,7 @@ foreach ($requirements as $req) {
                     </p>
 
                     <form id="form-email" onsubmit="event.preventDefault(); setupEmail();">
-                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
+                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
 
                         <div class="checkbox-wrapper" style="margin-bottom: 20px;">
                             <input type="checkbox" id="skip_email" name="skip_email" value="1">
@@ -572,8 +574,8 @@ foreach ($requirements as $req) {
                             <div class="form-row">
                                 <div class="form-group">
                                     <label>SMTP Host</label>
-                                    <input type="text" name="mail_host" value="smtp.zeptomail.com"
-                                        placeholder="smtp.gmail.com or smtp.hostinger.com">
+                                    <input type="text" name="mail_host" value=""
+                                        placeholder="smtp.your-provider.com (from your .env later)">
                                 </div>
                                 <div class="form-group">
                                     <label>Port</label>
@@ -607,8 +609,7 @@ foreach ($requirements as $req) {
                                 </div>
                                 <div class="form-group">
                                     <label>From Email</label>
-                                    <input type="email" name="mail_from_address" value="noreply@aamd.sa"
-                                        placeholder="noreply@yourdomain.com">
+                                    <input type="email" name="mail_from_address" value="" placeholder="noreply@yourdomain.com">
                                 </div>
                             </div>
                         </div>
@@ -629,7 +630,7 @@ foreach ($requirements as $req) {
                     <h2><i class="fas fa-user-shield"></i> Admin Account Setup</h2>
 
                     <form id="form-admin" onsubmit="event.preventDefault(); setupAdmin();">
-                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
+                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
 
                         <div class="section-title">
                             <i class="fas fa-cog"></i>
@@ -725,7 +726,7 @@ foreach ($requirements as $req) {
         // ========================================================================
         let currentStep = 1;
         let postImportCheck = null;
-        const CSRF_TOKEN = '<?php echo htmlspecialchars($csrfToken); ?>';
+        const CSRF_TOKEN = '<?php echo htmlspecialchars($csrfToken, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>';
 
         // ========================================================================
         // UI HELPERS

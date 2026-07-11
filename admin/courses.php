@@ -456,7 +456,7 @@ $courses = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Get total count
 $stmt = $db->query("SELECT FOUND_ROWS() as total");
-$totalCourses = (int) ($stmt->fetch(PDO::FETCH_ASSOC)['total'] ?? 0);
+$totalCourses = (int) (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['total'] ?? 0);
 $totalPages = $totalCourses > 0 ? ceil($totalCourses / $limit) : 1;
 
 // Get instructors for dropdown

@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Instructor Student Detail View
  * Deep dive into a specific student's performance
@@ -216,7 +217,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_mentor'])) {
             <i class="fas fa-arrow-left mr-2"></i> Back to Students
         </a>
         <div class="space-x-2">
-            <a href="mailto:<?php echo htmlspecialchars($student['email']); ?>"
+            <a href="mailto:<?php echo htmlspecialchars($student['email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                 class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
                 <i class="fas fa-envelope mr-2"></i> Message Student
             </a>
@@ -232,10 +233,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_mentor'])) {
             </div>
             <div>
                 <h1 class="text-2xl font-bold text-gray-900">
-                    <?php echo htmlspecialchars($student['first_name'] . ' ' . $student['last_name']); ?>
+                    <?php echo htmlspecialchars($student['first_name'] . ' ' . $student['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                 </h1>
                 <p class="text-gray-500"><i
-                        class="fas fa-envelope mr-2"></i><?php echo htmlspecialchars($student['email']); ?></p>
+                        class="fas fa-envelope mr-2"></i><?php echo htmlspecialchars($student['email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></p>
                 <div class="mt-2 text-sm text-gray-500">
                     Joined: <?php echo date('F j, Y', strtotime($student['created_at'])); ?> •
                     Enrolled in <?php echo count($courses); ?> of your courses
@@ -260,7 +261,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_mentor'])) {
                             <div class="p-6 hover:bg-gray-50 transition-colors">
                                 <div class="flex items-center justify-between mb-2">
                                     <h3 class="text-lg font-medium text-gray-900">
-                                        <?php echo htmlspecialchars($course['title']); ?>
+                                        <?php echo htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                     </h3>
                                     <span
                                         class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
@@ -315,13 +316,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_mentor'])) {
 
                 <?php if (!empty($successMsg)): ?>
                     <div class="bg-green-50 text-green-700 p-3 rounded-md mb-4 text-sm">
-                        <?php echo htmlspecialchars($successMsg); ?>
+                        <?php echo htmlspecialchars($successMsg, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                     </div>
                 <?php endif; ?>
 
                 <?php if (!empty($errorMsg)): ?>
                     <div class="bg-red-50 text-red-700 p-3 rounded-md mb-4 text-sm">
-                        <?php echo htmlspecialchars($errorMsg); ?>
+                        <?php echo htmlspecialchars($errorMsg, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                     </div>
                 <?php endif; ?>
 
@@ -335,9 +336,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_mentor'])) {
                             </div>
                             <div>
                                 <p class="text-sm font-bold text-gray-900">
-                                    <?php echo htmlspecialchars($currentMentor['first_name'] . ' ' . $currentMentor['last_name']); ?>
+                                    <?php echo htmlspecialchars($currentMentor['first_name'] . ' ' . $currentMentor['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                 </p>
-                                <p class="text-xs text-gray-600"><?php echo htmlspecialchars($currentMentor['email']); ?>
+                                <p class="text-xs text-gray-600"><?php echo htmlspecialchars($currentMentor['email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                 </p>
                             </div>
                         </div>
@@ -357,8 +358,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_mentor'])) {
                             <option value="0">-- No Mentor --</option>
                             <?php foreach ($mentors as $mentor): ?>
                                 <option value="<?php echo $mentor['id']; ?>" <?php echo ($currentMentor && $currentMentor['id'] == $mentor['id']) ? 'selected' : ''; ?>>
-                                    <?php echo htmlspecialchars($mentor['first_name'] . ' ' . $mentor['last_name']); ?>
-                                    (<?php echo htmlspecialchars($mentor['email']); ?>)
+                                    <?php echo htmlspecialchars($mentor['first_name'] . ' ' . $mentor['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                                    (<?php echo htmlspecialchars($mentor['email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>)
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -387,7 +388,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_mentor'])) {
                                 <div class="ml-3">
                                     <p class="text-sm text-gray-900">
                                         Updated status in <span
-                                            class="font-medium"><?php echo htmlspecialchars($activity['course_title']); ?></span>
+                                            class="font-medium"><?php echo htmlspecialchars($activity['course_title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                                     </p>
                                     <p class="text-xs text-gray-500">
                                         <?php echo date('M j, Y g:i a', strtotime($activity['updated_at'])); ?>

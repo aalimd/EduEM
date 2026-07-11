@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Track Progress - AJAX Endpoint
  * Automatically tracks student progress as they view slides in courses
@@ -57,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $input = [];
 $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
 
-if (strpos($contentType, 'application/json') !== false) {
+if (str_contains($contentType, 'application/json')) {
     $rawInput = file_get_contents('php://input');
     $input = json_decode($rawInput, true) ?? [];
 } else {

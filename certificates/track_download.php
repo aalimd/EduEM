@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Track Certificate Download
  * AJAX endpoint to track PDF downloads

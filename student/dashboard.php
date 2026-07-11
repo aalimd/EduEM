@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Student Dashboard - Modern Redesign with Charts
  * Premium UI with progress visualization and learning analytics
@@ -59,7 +60,7 @@ if ($user) {
             WHERE c.is_active = 1
         ");
         $stmt->execute([$user['id']]);
-        $stats = $stmt->fetch(PDO::FETCH_ASSOC);
+        $stats = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
         $enrolledCourses = (int) ($stats['enrolled_count'] ?? 0);
         $completedCourses = (int) ($stats['completed_count'] ?? 0);
         $inProgressCourses = (int) ($stats['in_progress_count'] ?? 0);
@@ -285,7 +286,7 @@ $buildQuickReviewUrl = static function ($url) {
         return 'courses.php';
     }
 
-    return $url . (strpos($url, '?') === false ? '?review=1' : '&review=1');
+    return $url . (!str_contains($url, '?') ? '?review=1' : '&review=1');
 };
 
 $continueCourse = null;
@@ -542,14 +543,14 @@ $nextBestSteps = array_slice($nextBestSteps, 0, 3);
                 <div class="learning-command-kicker">
                     <span class="learning-command-kicker__pill">
                         <i class="fas fa-bullseye"></i>
-                        <?php echo htmlspecialchars($primaryEyebrow); ?>
+                        <?php echo htmlspecialchars($primaryEyebrow, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                     </span>
-                    <span class="learning-command-status"><?php echo htmlspecialchars($primaryStatusLabel); ?></span>
+                    <span class="learning-command-status"><?php echo htmlspecialchars($primaryStatusLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                 </div>
 
                 <div class="learning-command-copy">
-                    <h2><?php echo htmlspecialchars($primaryTitle); ?></h2>
-                    <p><?php echo htmlspecialchars($primaryDescription); ?></p>
+                    <h2><?php echo htmlspecialchars($primaryTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h2>
+                    <p><?php echo htmlspecialchars($primaryDescription, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></p>
                 </div>
 
                 <?php if ($primaryFocus !== 'start'): ?>
@@ -574,14 +575,14 @@ $nextBestSteps = array_slice($nextBestSteps, 0, 3);
                 </div>
 
                 <div class="learning-command-actions">
-                    <a href="<?php echo htmlspecialchars($primaryCourseUrl); ?>" class="learning-command-btn learning-command-btn--primary">
-                        <i class="<?php echo htmlspecialchars($primaryActionIcon); ?>"></i>
-                        <?php echo htmlspecialchars($primaryActionLabel); ?>
+                    <a href="<?php echo htmlspecialchars($primaryCourseUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" class="learning-command-btn learning-command-btn--primary">
+                        <i class="<?php echo htmlspecialchars($primaryActionIcon, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"></i>
+                        <?php echo htmlspecialchars($primaryActionLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                     </a>
                     <?php if ($primarySecondaryHref !== '' && $primarySecondaryLabel !== ''): ?>
-                        <a href="<?php echo htmlspecialchars($primarySecondaryHref); ?>" class="learning-command-btn learning-command-btn--secondary">
-                            <i class="<?php echo htmlspecialchars($primarySecondaryIcon); ?>"></i>
-                            <?php echo htmlspecialchars($primarySecondaryLabel); ?>
+                        <a href="<?php echo htmlspecialchars($primarySecondaryHref, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" class="learning-command-btn learning-command-btn--secondary">
+                            <i class="<?php echo htmlspecialchars($primarySecondaryIcon, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"></i>
+                            <?php echo htmlspecialchars($primarySecondaryLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                         </a>
                     <?php endif; ?>
                 </div>
@@ -708,13 +709,13 @@ $nextBestSteps = array_slice($nextBestSteps, 0, 3);
                         <div class="course-card">
                             <div class="flex items-center justify-between">
                                 <div class="flex-1">
-                                    <h4 class="font-medium text-gray-900"><?php echo htmlspecialchars($course['title']); ?></h4>
+                                    <h4 class="font-medium text-gray-900"><?php echo htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h4>
                                     <p class="text-sm text-gray-500">
-                                        <?php echo htmlspecialchars($course['category'] ?? 'General'); ?>
+                                        <?php echo htmlspecialchars($course['category'] ?? 'General', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                     </p>
                                     <p class="text-xs text-slate-500 mt-1">
                                         <i class="fas fa-clock mr-1"></i>
-                                        <?php echo ($course['completion_status'] === 'completed' ? 'Completed ' : 'Last active ') . htmlspecialchars($recentActivityLabel); ?>
+                                        <?php echo ($course['completion_status'] === 'completed' ? 'Completed ' : 'Last active ') . htmlspecialchars($recentActivityLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                     </p>
                                 </div>
                                 <div class="flex items-center gap-3">
@@ -725,7 +726,7 @@ $nextBestSteps = array_slice($nextBestSteps, 0, 3);
                                     <?php else: ?>
                                         <span class="text-sm font-medium text-gray-700"><?php echo $progress; ?>%</span>
                                     <?php endif; ?>
-                                    <a href="<?php echo htmlspecialchars($course['completion_status'] === 'completed' ? $buildQuickReviewUrl($courseUrl) : $courseUrl); ?>"
+                                    <a href="<?php echo htmlspecialchars($course['completion_status'] === 'completed' ? $buildQuickReviewUrl($courseUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : $courseUrl); ?>"
                                         class="px-3 py-1 bg-green-600 text-white rounded-lg text-sm hover:bg-green-700 transition">
                                         <?php echo $course['completion_status'] === 'completed' ? 'Review' : 'Continue'; ?>
                                     </a>
@@ -770,7 +771,7 @@ $nextBestSteps = array_slice($nextBestSteps, 0, 3);
                         <article class="pearl-card">
                             <div class="pearl-card__meta">
                                 <span class="pearl-kind"><?php echo htmlspecialchars((string) ($pearl['slide_kind_label'] ?? 'Clinical Pearl')); ?></span>
-                                <span class="pearl-date"><?php echo htmlspecialchars($savedLabel); ?></span>
+                                <span class="pearl-date"><?php echo htmlspecialchars($savedLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                             </div>
                             <h4 class="pearl-title"><?php echo htmlspecialchars((string) ($pearl['nav_label'] ?? 'Saved Slide')); ?></h4>
                             <p class="pearl-course"><?php echo htmlspecialchars((string) ($pearl['course_title'] ?? 'Course')); ?></p>
@@ -821,8 +822,8 @@ $nextBestSteps = array_slice($nextBestSteps, 0, 3);
                         ?>
                         <article class="study-note-preview-card">
                             <div class="study-note-preview-card__meta">
-                                <span class="study-note-preview-card__badge"><?php echo htmlspecialchars($scopeBadge); ?></span>
-                                <span class="study-note-preview-card__time"><?php echo htmlspecialchars($noteUpdatedLabel); ?></span>
+                                <span class="study-note-preview-card__badge"><?php echo htmlspecialchars($scopeBadge, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
+                                <span class="study-note-preview-card__time"><?php echo htmlspecialchars($noteUpdatedLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                             </div>
                             <h4><?php echo htmlspecialchars((string) ($note['nav_label'] ?? 'Study Note')); ?></h4>
                             <p class="study-note-preview-card__course"><?php echo htmlspecialchars((string) ($note['course_title'] ?? 'Course')); ?></p>
@@ -865,8 +866,8 @@ $nextBestSteps = array_slice($nextBestSteps, 0, 3);
                         ?>
                         <article class="weak-question-card">
                             <div class="weak-question-card__meta">
-                                <span class="weak-question-card__badge"><?php echo htmlspecialchars($slideBadge); ?></span>
-                                <span class="weak-question-card__time"><?php echo htmlspecialchars($questionUpdatedLabel); ?></span>
+                                <span class="weak-question-card__badge"><?php echo htmlspecialchars($slideBadge, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
+                                <span class="weak-question-card__time"><?php echo htmlspecialchars($questionUpdatedLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                             </div>
                             <h4><?php echo htmlspecialchars((string) ($question['nav_label'] ?? 'Missed Question')); ?></h4>
                             <p class="weak-question-card__course"><?php echo htmlspecialchars((string) ($question['course_title'] ?? 'Course')); ?></p>

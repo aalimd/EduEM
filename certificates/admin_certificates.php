@@ -76,7 +76,7 @@ $stmt->execute($params);
 $certificates = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 $stmt = $db->query("SELECT FOUND_ROWS() AS total");
-$total = (int) (($stmt->fetch(PDO::FETCH_ASSOC)['total'] ?? 0));
+$total = (int) (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['total'] ?? 0);
 $totalPages = (int) max(1, ceil($total / $limit));
 
 // Stats (cheap aggregates)

@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Admin System Settings
  * Configure global system settings and preferences
@@ -370,14 +371,14 @@ if ($db) {
     <?php if ($success_message): ?>
         <div class="bg-green-50 text-green-700 p-4 rounded-lg mb-6 flex items-center">
             <i class="fas fa-check-circle mr-2"></i>
-            <?php echo htmlspecialchars($success_message); ?>
+            <?php echo htmlspecialchars($success_message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
     <?php endif; ?>
 
     <?php if ($error_message): ?>
         <div class="bg-red-50 text-red-700 p-4 rounded-lg mb-6 flex items-center">
             <i class="fas fa-exclamation-circle mr-2"></i>
-            <?php echo htmlspecialchars($error_message); ?>
+            <?php echo htmlspecialchars($error_message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
     <?php endif; ?>
 
@@ -391,7 +392,7 @@ if ($db) {
 
                 <form method="POST" class="p-6 space-y-6">
                     <input type="hidden" name="action" value="update_settings">
-                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCSRFToken()); ?>">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCSRFToken(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
 
                     <!-- Site Information -->
                     <div class="space-y-4">
@@ -401,14 +402,14 @@ if ($db) {
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Site Name</label>
                                 <input type="text" name="site_name"
-                                    value="<?php echo htmlspecialchars($currentSettings['site_name']); ?>" required
+                                    value="<?php echo htmlspecialchars($currentSettings['site_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" required
                                     class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
                             </div>
 
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Admin Email</label>
                                 <input type="email" name="admin_email"
-                                    value="<?php echo htmlspecialchars($currentSettings['admin_email']); ?>" required
+                                    value="<?php echo htmlspecialchars($currentSettings['admin_email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" required
                                     class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
                             </div>
                         </div>
@@ -416,13 +417,13 @@ if ($db) {
                         <div>
                             <label class="block text-sm font-medium text-gray-700">Site Description</label>
                             <textarea name="site_description" rows="3"
-                                class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"><?php echo htmlspecialchars($currentSettings['site_description']); ?></textarea>
+                                class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"><?php echo htmlspecialchars($currentSettings['site_description'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></textarea>
                         </div>
 
                         <div>
                             <label class="block text-sm font-medium text-gray-700">Support Email</label>
                             <input type="email" name="support_email"
-                                value="<?php echo htmlspecialchars($currentSettings['support_email']); ?>" required
+                                value="<?php echo htmlspecialchars($currentSettings['support_email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" required
                                 class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
                         </div>
                     </div>
@@ -435,7 +436,7 @@ if ($db) {
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Max Upload Size (MB)</label>
                                 <input type="number" name="max_upload_size"
-                                    value="<?php echo htmlspecialchars($currentSettings['max_upload_size']); ?>" min="1"
+                                    value="<?php echo htmlspecialchars($currentSettings['max_upload_size'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" min="1"
                                     max="100" required
                                     class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
                             </div>
@@ -443,7 +444,7 @@ if ($db) {
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Session Timeout (seconds)</label>
                                 <input type="number" name="session_timeout"
-                                    value="<?php echo htmlspecialchars($currentSettings['session_timeout']); ?>"
+                                    value="<?php echo htmlspecialchars($currentSettings['session_timeout'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                                     min="300" max="86400" required
                                     class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
                             </div>
@@ -464,7 +465,7 @@ if ($db) {
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Log Retention (days)</label>
                                 <input type="number" name="log_retention_days"
-                                    value="<?php echo htmlspecialchars($currentSettings['log_retention_days']); ?>"
+                                    value="<?php echo htmlspecialchars($currentSettings['log_retention_days'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                                     min="7" max="365" required
                                     class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
                             </div>
@@ -484,7 +485,7 @@ if ($db) {
                         <div>
                             <label class="block text-sm font-medium text-gray-700">Allowed Course Levels (Comma-separated)</label>
                             <input type="text" name="allowed_course_levels"
-                                value="<?php echo htmlspecialchars($currentSettings['allowed_course_levels']); ?>" required
+                                value="<?php echo htmlspecialchars($currentSettings['allowed_course_levels'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" required
                                 class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
                             <p class="mt-1 text-xs text-gray-500">Enter levels separated by commas (e.g., beginner, intermediate, advanced)</p>
                         </div>
@@ -580,7 +581,7 @@ if ($db) {
                                     <?php else: ?>
                                         <?php foreach ($plans as $plan): ?>
                                             <option value="<?php echo $plan['id']; ?>" <?php echo $subscriptionSettings['default_subscription_plan'] == $plan['id'] ? 'selected' : ''; ?>>
-                                                <?php echo htmlspecialchars($plan['name'] ?? 'Unnamed Plan'); ?>
+                                                <?php echo htmlspecialchars($plan['name'] ?? 'Unnamed Plan', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                             </option>
                                         <?php endforeach; ?>
                                     <?php endif; ?>
@@ -670,7 +671,7 @@ if ($db) {
                         <form method="POST" class="inline">
                             <input type="hidden" name="action" value="clear_cache">
                             <input type="hidden" name="csrf_token"
-                                value="<?php echo htmlspecialchars(generateCSRFToken()); ?>">
+                                value="<?php echo htmlspecialchars(generateCSRFToken(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                             <button type="submit"
                                 class="px-4 py-2 bg-yellow-600 text-white rounded-md text-sm font-medium hover:bg-yellow-700">
                                 <i class="fas fa-broom mr-1"></i>Clear Cache
@@ -703,7 +704,7 @@ if ($db) {
                     <div class="flex justify-between">
                         <span class="text-sm text-gray-600">PHP Version:</span>
                         <span
-                            class="text-sm font-medium"><?php echo htmlspecialchars($systemInfo['php_version']); ?></span>
+                            class="text-sm font-medium"><?php echo htmlspecialchars($systemInfo['php_version'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                     </div>
                     <div class="flex justify-between">
                         <span class="text-sm text-gray-600">Database:</span>

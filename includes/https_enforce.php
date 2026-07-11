@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * HTTPS enforcement + baseline security headers.
  * Loaded from header.php for HTML pages.
@@ -46,7 +47,7 @@ if (class_exists('EnvLoader')) {
         || strtolower((string) EnvLoader::get('FORCE_HTTPS', 'false')) === 'true';
 } else {
     $forceHttps = (getenv('APP_ENV') === 'production')
-        || (strpos($httpHost, 'hostinger') !== false);
+        || (str_contains($httpHost, 'hostinger'));
 }
 
 // Redirect to HTTPS only outside local development.

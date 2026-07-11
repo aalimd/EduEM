@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Issue Certificates for Completed Courses
  * One-time script to issue certificates for all existing completed courses
@@ -117,19 +118,19 @@ require_once __DIR__ . '/../includes/header.php';
 
     <?php if (!empty($loadError)): ?>
         <div class="bg-red-50 text-red-700 p-4 rounded-lg mb-6">
-            <?php echo htmlspecialchars($loadError); ?>
+            <?php echo htmlspecialchars($loadError, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
     <?php endif; ?>
 
     <?php if ($runError): ?>
         <div class="bg-red-50 text-red-700 p-4 rounded-lg mb-6">
-            <?php echo htmlspecialchars($runError); ?>
+            <?php echo htmlspecialchars($runError, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
     <?php endif; ?>
 
     <?php if ($runSuccess): ?>
         <div class="bg-green-50 text-green-700 p-4 rounded-lg mb-6">
-            <?php echo htmlspecialchars($runSuccess); ?>
+            <?php echo htmlspecialchars($runSuccess, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
     <?php endif; ?>
 
@@ -148,7 +149,7 @@ require_once __DIR__ . '/../includes/header.php';
             <div>
                 <div class="text-sm text-gray-500">Last Run Result</div>
                 <div class="text-sm font-semibold text-gray-900 mt-2">
-                    <?php echo $runSuccess ? htmlspecialchars($runSuccess) : 'Not run yet'; ?>
+                    <?php echo $runSuccess ? htmlspecialchars($runSuccess, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : 'Not run yet'; ?>
                 </div>
             </div>
         </div>
@@ -190,8 +191,8 @@ require_once __DIR__ . '/../includes/header.php';
                     <tbody class="bg-white divide-y divide-gray-200">
                         <?php foreach ($results as $r): ?>
                             <tr>
-                                <td class="px-6 py-4 text-sm text-gray-900"><?php echo htmlspecialchars($r['student']); ?></td>
-                                <td class="px-6 py-4 text-sm text-gray-900"><?php echo htmlspecialchars($r['course']); ?></td>
+                                <td class="px-6 py-4 text-sm text-gray-900"><?php echo htmlspecialchars($r['student'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
+                                <td class="px-6 py-4 text-sm text-gray-900"><?php echo htmlspecialchars($r['course'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
                                 <td class="px-6 py-4 text-sm">
                                     <?php if ($r['status'] === 'issued'): ?>
                                         <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">Issued</span>
@@ -199,7 +200,7 @@ require_once __DIR__ . '/../includes/header.php';
                                         <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">Error</span>
                                     <?php endif; ?>
                                 </td>
-                                <td class="px-6 py-4 text-sm text-gray-700"><?php echo htmlspecialchars($r['message']); ?></td>
+                                <td class="px-6 py-4 text-sm text-gray-700"><?php echo htmlspecialchars($r['message'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>

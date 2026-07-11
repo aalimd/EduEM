@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * My Profile - Modern Premium Redesign
  * View/Edit mode with secure data display
@@ -83,7 +84,7 @@ try {
         WHERE e.student_id = ?
     ");
     $stmt->execute([$_SESSION['user_id']]);
-    $stats = $stmt->fetch(PDO::FETCH_ASSOC);
+    $stats = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
 } catch (PDOException $e) {
     $error = "Error loading profile information.";

@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 // Protect this course content
 require_once __DIR__ . '/../../includes/course_auth.php';
 require_once __DIR__ . '/../../includes/legacy_course_shell.php';
@@ -40,13 +41,13 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'AbdominalPain');
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token"
-        content="<?php echo isset($_SESSION['csrf_token']) ? htmlspecialchars($_SESSION['csrf_token']) : ''; ?>">
+        content="<?php echo isset($_SESSION['csrf_token']) ? htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : ''; ?>">
     <meta name="course-id" content="<?php echo (int) $courseId; ?>">
     <meta name="course-author" content="<?php echo htmlspecialchars($authorName, ENT_QUOTES); ?>">
     <meta name="course-year" content="<?php echo htmlspecialchars($courseYear, ENT_QUOTES); ?>">
     <meta name="course-estimated-minutes" content="<?php echo (int) $estimatedMinutes; ?>">
     <meta name="course-total-slides" content="<?php echo (int) $totalSlides; ?>">
-    <title><?php echo htmlspecialchars($courseTitle); ?></title>
+    <title><?php echo htmlspecialchars($courseTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></title>
     <!-- Local fonts and icons -->
     <link rel="stylesheet" href="../../assets/vendor/fontawesome/css/all.min.css">
     <link rel="stylesheet" href="../../assets/css/site-fonts.css">
@@ -1257,8 +1258,8 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'AbdominalPain');
     <div class="slide active" id="slide1">
         <div class="container">
             <div class="header">
-                <h1><i class="fas fa-diagnoses pulse"></i> <?php echo htmlspecialchars($courseTitle); ?></h1>
-                <p><?php echo htmlspecialchars($courseSubtitle); ?> | <?php echo $courseYear; ?> Edition</p>
+                <h1><i class="fas fa-diagnoses pulse"></i> <?php echo htmlspecialchars($courseTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h1>
+                <p><?php echo htmlspecialchars($courseSubtitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> | <?php echo $courseYear; ?> Edition</p>
                 <p>A Core Concepts Guide for Emergency Medicine | 2026 Update</p>
             </div>
             <div class="content">

@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * GDPR Compliance Management
  * Admin interface for handling GDPR data requests
@@ -485,9 +486,9 @@ if ($db && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             error_log("GDPR compliance error: " . $e->getMessage());
 
             // Additional error recovery
-            if (strpos($rawMessage, 'directory') !== false) {
+            if (str_contains($rawMessage, 'directory')) {
                 $error .= ' Please check file permissions and contact administrator.';
-            } elseif (strpos($rawMessage, 'connection') !== false) {
+            } elseif (str_contains($rawMessage, 'connection')) {
                 $error .= ' Database connection issue. Please try again later.';
             }
         }

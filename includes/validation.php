@@ -1,14 +1,14 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Input Validation and Sanitization Helpers
  * Provides secure input handling as required by security rules
  */
 
 /**
- * Sanitize string input
- * Compatible with PHP 8.0+ (replaces deprecated FILTER_SANITIZE_STRING)
+ * Sanitize string input (PHP 8.4+ safe strip_tags / control-char cleanup).
  */
-function sanitizeString($input, $maxLength = 255)
+function sanitizeString(mixed $input, int $maxLength = 255): string
 {
     if (!is_string($input)) {
         return '';
@@ -16,36 +16,39 @@ function sanitizeString($input, $maxLength = 255)
 
     $input = trim($input);
 
-    // Remove HTML tags (equivalent to deprecated FILTER_SANITIZE_STRING)
+    // Strip HTML tags and control characters
     $input = strip_tags($input);
 
     // Remove any remaining null bytes and control characters
     $input = str_replace(["\0", "\r"], '', $input);
-    $input = substr($input, 0, $maxLength);
+    if ($maxLength > 0) {
+        $input = substr($input, 0, $maxLength);
+    }
     return $input;
 }
 
 /**
  * Validate email address
  */
-function validateEmail($email)
+function validateEmail(mixed $email): bool
 {
-    return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
+    return filter_var((string) $email, FILTER_VALIDATE_EMAIL) !== false;
 }
 
 /**
  * Validate username (alphanumeric, underscore, dash only)
  */
-function validateUsername($username)
+function validateUsername(mixed $username): bool
 {
-    return preg_match('/^[a-zA-Z0-9_-]{3,50}$/', $username);
+    return (bool) preg_match('/^[a-zA-Z0-9_-]{3,50}$/', (string) $username);
 }
 
 /**
  * Validate password strength
  */
-function validatePassword($password)
+function validatePassword(mixed $password): bool
 {
+    $password = (string) $password;
     // At least 8 characters, 1 uppercase, 1 lowercase, 1 number
     return strlen($password) >= 8 &&
         preg_match('/[A-Z]/', $password) &&
@@ -56,10 +59,11 @@ function validatePassword($password)
 /**
  * Validate course directory name
  */
-function validateDirectoryName($name)
+function validateDirectoryName(mixed $name): bool
 {
+    $name = (string) $name;
     // Only allow letters, numbers, hyphens, underscores
-    return preg_match('/^[a-zA-Z0-9_-]{1,100}$/', $name) && strlen($name) > 0;
+    return preg_match('/^[a-zA-Z0-9_-]{1,100}$/', $name) === 1 && $name !== '';
 }
 
 /**
@@ -258,21 +262,21 @@ function validateExternalUrl($url)
     $host = strtolower($parsedUrl['host'] ?? '');
     
     // Google Drive links
-    if (strpos($host, 'drive.google.com') !== false || strpos($host, 'docs.google.com') !== false) {
+    if (str_contains($host, 'drive.google.com') || str_contains($host, 'docs.google.com')) {
         // Check if it's a sharing link (contains /file/d/ or /open?id=)
-        if (strpos($url, '/file/d/') !== false || strpos($url, '/open?id=') !== false || strpos($url, '/uc?export=download') !== false) {
+        if (str_contains($url, '/file/d/') || str_contains($url, '/open?id=') || str_contains($url, '/uc?export=download')) {
             return ['valid' => true, 'type' => 'google_drive'];
         }
         return ['valid' => true, 'type' => 'google_drive', 'warning' => 'Make sure the Google Drive link is set to "Anyone with the link can view"'];
     }
 
     // OneDrive links
-    if (strpos($host, 'onedrive.live.com') !== false || strpos($host, '1drv.ms') !== false || strpos($host, 'sharepoint.com') !== false) {
+    if (str_contains($host, 'onedrive.live.com') || str_contains($host, '1drv.ms') || str_contains($host, 'sharepoint.com')) {
         return ['valid' => true, 'type' => 'onedrive', 'warning' => 'Make sure the OneDrive link is set to "Anyone with the link can view"'];
     }
 
     // Dropbox links
-    if (strpos($host, 'dropbox.com') !== false) {
+    if (str_contains($host, 'dropbox.com')) {
         return ['valid' => true, 'type' => 'dropbox', 'warning' => 'Make sure the Dropbox link is set to "Anyone with the link can view"'];
     }
 

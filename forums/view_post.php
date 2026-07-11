@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * View Discussion Post - Modern Premium Redesign
  * Display forum posts and replies with rose theme
@@ -54,7 +55,7 @@ if (!$hasAccess) {
     .container{text-align:center;padding:3rem;background:white;border-radius:1rem;box-shadow:0 10px 40px rgba(0,0,0,0.1);max-width:500px;}
     h1{color:#ef4444;margin-bottom:1rem;}p{color:#6b7280;margin-bottom:1.5rem;}
     a{display:inline-block;padding:0.75rem 1.5rem;background:#3b82f6;color:white;text-decoration:none;border-radius:0.5rem;}</style></head>
-    <body><div class="container"><h1>Access Denied</h1><p>' . htmlspecialchars($errorMsg) . '</p>
+    <body><div class="container"><h1>Access Denied</h1><p>' . htmlspecialchars($errorMsg, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>
     <a href="index.php">Back to Forums</a></div></body></html>';
     exit;
 }
@@ -117,7 +118,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     }
 }
 
-$pageTitle = 'Discussion: ' . htmlspecialchars($post['title']);
+$pageTitle = 'Discussion: ' . htmlspecialchars($post['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
@@ -331,16 +332,16 @@ require_once __DIR__ . '/../includes/header.php';
             <a href="index.php"><i class="fas fa-comments"></i> Forums</a>
             <span>/</span>
             <a
-                href="course_forum.php?course_id=<?php echo $course_id; ?>"><?php echo htmlspecialchars($course_title); ?></a>
+                href="course_forum.php?course_id=<?php echo $course_id; ?>"><?php echo htmlspecialchars($course_title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></a>
             <span>/</span>
             <span>Discussion</span>
         </div>
-        <h1 class="text-xl font-bold"><?php echo htmlspecialchars($post['title']); ?></h1>
+        <h1 class="text-xl font-bold"><?php echo htmlspecialchars($post['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h1>
     </div>
 
     <?php if ($error): ?>
         <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-lg mb-6">
-            <i class="fas fa-exclamation-circle mr-2"></i><?php echo htmlspecialchars($error); ?>
+            <i class="fas fa-exclamation-circle mr-2"></i><?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
     <?php endif; ?>
 
@@ -352,7 +353,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <div class="flex-1">
                     <div class="flex items-center gap-2 flex-wrap mb-2">
                         <span
-                            class="font-semibold text-gray-900"><?php echo htmlspecialchars($post['author_name']); ?></span>
+                            class="font-semibold text-gray-900"><?php echo htmlspecialchars($post['author_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                         <?php
                         $roleLabel = preg_replace('/[^a-zA-Z]/', '', (string) ($post['author_role'] ?? 'Student'));
                         $roleClass = strtolower($roleLabel !== '' ? $roleLabel : 'student');
@@ -362,7 +363,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <span class="text-sm text-gray-500">•
                             <?php echo date('M j, Y \a\t g:i A', strtotime($post['created_at'])); ?></span>
                     </div>
-                    <div class="text-gray-700 leading-relaxed"><?php echo nl2br(htmlspecialchars($post['content'])); ?>
+                    <div class="text-gray-700 leading-relaxed"><?php echo nl2br(htmlspecialchars($post['content'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')); ?>
                     </div>
                 </div>
             </div>
@@ -388,7 +389,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <div class="flex-1">
                             <div class="flex items-center gap-2 flex-wrap mb-2">
                                 <span
-                                    class="font-semibold text-gray-900"><?php echo htmlspecialchars($reply['author_name']); ?></span>
+                                    class="font-semibold text-gray-900"><?php echo htmlspecialchars($reply['author_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                                 <?php
                                 $replyRoleLabel = preg_replace('/[^a-zA-Z]/', '', (string) ($reply['author_role'] ?? 'Student'));
                                 $replyRoleClass = strtolower($replyRoleLabel !== '' ? $replyRoleLabel : 'student');
@@ -398,7 +399,7 @@ require_once __DIR__ . '/../includes/header.php';
                                 <span class="text-sm text-gray-500">•
                                     <?php echo date('M j, Y \a\t g:i A', strtotime($reply['created_at'])); ?></span>
                             </div>
-                            <div class="text-gray-700"><?php echo nl2br(htmlspecialchars($reply['content'])); ?></div>
+                            <div class="text-gray-700"><?php echo nl2br(htmlspecialchars($reply['content'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')); ?></div>
                         </div>
                     </div>
                 </div>

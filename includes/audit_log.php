@@ -194,7 +194,7 @@ class AuditLog {
                 WHERE created_at >= DATE_SUB(NOW(), INTERVAL ? DAY)
             ");
             $stmt->execute([$days]);
-            $stats['total_logs'] = (int)$stmt->fetch(PDO::FETCH_ASSOC)['total_logs'];
+            $stats['total_logs'] = (int)(($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['total_logs'] ?? null);
 
             // Logs by action type
             $stmt = self::$db->prepare("
@@ -253,7 +253,7 @@ class AuditLog {
                 AND (action LIKE '%fail%' OR action LIKE '%error%')
             ");
             $stmt->execute([$days]);
-            $stats['failed_actions'] = (int)$stmt->fetch(PDO::FETCH_ASSOC)['failed_actions'];
+            $stats['failed_actions'] = (int)(($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['failed_actions'] ?? null);
 
             // Error logs count (severity = 'error' or action contains 'error')
             $stmt = self::$db->prepare("
@@ -263,7 +263,7 @@ class AuditLog {
                 AND (severity = 'error' OR action LIKE '%error%')
             ");
             $stmt->execute([$days]);
-            $stats['error_logs'] = (int)$stmt->fetch(PDO::FETCH_ASSOC)['error_logs'];
+            $stats['error_logs'] = (int)(($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['error_logs'] ?? null);
 
             // Warning logs count (severity = 'warning' or action contains 'warning')
             $stmt = self::$db->prepare("
@@ -273,7 +273,7 @@ class AuditLog {
                 AND (severity = 'warning' OR action LIKE '%warning%')
             ");
             $stmt->execute([$days]);
-            $stats['warning_logs'] = (int)$stmt->fetch(PDO::FETCH_ASSOC)['warning_logs'];
+            $stats['warning_logs'] = (int)(($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['warning_logs'] ?? null);
 
             // Active users count (unique users with activity in the period)
             $stmt = self::$db->prepare("
@@ -283,7 +283,7 @@ class AuditLog {
                 AND user_id IS NOT NULL
             ");
             $stmt->execute([$days]);
-            $stats['active_users'] = (int)$stmt->fetch(PDO::FETCH_ASSOC)['active_users'];
+            $stats['active_users'] = (int)(($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['active_users'] ?? null);
 
             return $stats;
 

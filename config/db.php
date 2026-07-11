@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 // Secure database configuration using environment variables with enhanced error handling
 // Block direct web hits of this config file (include-only).
 if (PHP_SAPI !== 'cli') {
@@ -13,6 +14,13 @@ if (PHP_SAPI !== 'cli') {
 }
 
 require_once __DIR__ . '/env.php';
+
+// Composer autoload for Security\Secrets redaction helpers (optional if vendor missing)
+$__edubasicComposer = dirname(__DIR__) . '/vendor/autoload.php';
+if (is_file($__edubasicComposer)) {
+    require_once $__edubasicComposer;
+}
+unset($__edubasicComposer);
 
 // Auto-detect environment
 $isLocal = EnvLoader::isLocal();
@@ -65,98 +73,87 @@ function getDB()
         $isLocal = EnvLoader::isLocal();
         $isHostinger = EnvLoader::isHostinger();
 
-        try {
-            // Primary connection attempt
-            $dsn = "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4";
-            $options = [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_EMULATE_PREPARES => false,
-                PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci",
-                PDO::ATTR_TIMEOUT => $isHostinger ? 60 : 10 // Longer timeout for Hostinger
-            ];
+        $options = [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES => false,
+            PDO::ATTR_STRINGIFY_FETCHES => false,
+            PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci",
+            PDO::ATTR_TIMEOUT => $isHostinger ? 60 : 10,
+        ];
+        // Disallow multi-statements on the wire when the driver supports it (PHP 8.x / mysqlnd).
+        if (defined('PDO::MYSQL_ATTR_MULTI_STATEMENTS')) {
+            $options[PDO::MYSQL_ATTR_MULTI_STATEMENTS] = false;
+        }
 
-            if (EnvLoader::isDebug()) {
-                error_log("Attempting database connection to " . DB_HOST . " with user " . DB_USER);
-            }
-
-            $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
-
-            if (EnvLoader::isDebug()) {
-                error_log("Database connection successful");
-            }
-
-        } catch (PDOException $e) {
-            // Log the primary error
-            error_log("Primary database connection failed: " . $e->getMessage());
-
-            // Local XAMPP often uses a socket outside the default PDO path.
-            if ($isLocal) {
-                $localAttempts = [];
-
-                if (DB_SOCKET !== '') {
-                    $localAttempts[] = "mysql:unix_socket=" . DB_SOCKET . ";dbname=" . DB_NAME . ";charset=utf8mb4";
+        // Build ordered DSN candidates. Local XAMPP: prefer unix socket first so we
+        // do not log a noisy failure for "localhost" → wrong default socket path.
+        $dsnCandidates = [];
+        if ($isLocal && defined('DB_SOCKET') && DB_SOCKET !== '' && is_string(DB_SOCKET)) {
+            $dsnCandidates[] = 'mysql:unix_socket=' . DB_SOCKET . ';dbname=' . DB_NAME . ';charset=utf8mb4';
+        }
+        if ($isLocal) {
+            $dsnCandidates[] = 'mysql:host=127.0.0.1;port=' . DB_PORT . ';dbname=' . DB_NAME . ';charset=utf8mb4';
+        }
+        $dsnCandidates[] = 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4';
+        if ($isLocal) {
+            $dsnCandidates[] = 'mysql:host=localhost;port=' . DB_PORT . ';dbname=' . DB_NAME . ';charset=utf8mb4';
+        }
+        if ($isHostinger) {
+            foreach (['127.0.0.1', 'mysql', DB_HOST . '.hostinger.com'] as $altHost) {
+                if ($altHost === DB_HOST) {
+                    continue;
                 }
-                $localAttempts[] = "mysql:host=127.0.0.1;port=" . DB_PORT . ";dbname=" . DB_NAME . ";charset=utf8mb4";
-                $localAttempts[] = "mysql:host=localhost;port=" . DB_PORT . ";dbname=" . DB_NAME . ";charset=utf8mb4";
-
-                foreach (array_unique($localAttempts) as $attemptDsn) {
-                    try {
-                        if (EnvLoader::isDebug()) {
-                            error_log("Trying local fallback DSN: {$attemptDsn}");
-                        }
-                        $pdo = new PDO($attemptDsn, DB_USER, DB_PASS, $options);
-                        error_log("Database connected using local fallback DSN");
-                        break;
-                    } catch (PDOException $e2) {
-                        if (EnvLoader::isDebug()) {
-                            error_log("Local fallback failed: " . $e2->getMessage());
-                        }
-                        continue;
-                    }
-                }
+                $dsnCandidates[] = 'mysql:host=' . $altHost . ';dbname=' . DB_NAME . ';charset=utf8mb4';
             }
+        }
+        $dsnCandidates = array_values(array_unique($dsnCandidates));
 
-            // Try alternative hosts on Hostinger
-            if ($pdo === null && $isHostinger) {
-                $alternativeHosts = ['127.0.0.1', 'mysql', DB_HOST . '.hostinger.com'];
-
-                foreach ($alternativeHosts as $altHost) {
-                    if ($altHost === DB_HOST)
-                        continue; // Skip if same as primary
-
-                    try {
-                        if (EnvLoader::isDebug()) {
-                            error_log("Trying alternative host: {$altHost}");
-                        }
-                        $dsn = "mysql:host={$altHost};dbname=" . DB_NAME . ";charset=utf8mb4";
-                        $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
-                        error_log("Database connected using alternative host: {$altHost}");
-                        break;
-                    } catch (PDOException $e2) {
-                        if (EnvLoader::isDebug()) {
-                            error_log("Alternative host {$altHost} failed: " . $e2->getMessage());
-                        }
-                        continue;
-                    }
-                }
-            }
-
-            // If all attempts failed, throw exception or handle gracefully
-            if ($pdo === null) {
-                $errorMsg = "All database connection attempts failed. Last error: " . $e->getMessage();
-                error_log($errorMsg);
-
+        $lastError = null;
+        foreach ($dsnCandidates as $dsn) {
+            try {
                 if (EnvLoader::isDebug()) {
-                    throw new PDOException($errorMsg);
-                } else {
-                    // In production, show friendly error message
-                    // We can't easily redirect here as headers might be sent, so we die with a message
-                    // The global error handler will catch this if it was an exception, but since we're in a function returning a value...
-                    // Actually, throwing an exception is best for the global handler to catch
-                    throw new PDOException("Database connection unavailable");
+                    // Never log DB user/password — only a redacted DSN shape.
+                    $safeDsn = class_exists(\EduBasic\Security\Secrets::class)
+                        ? \EduBasic\Security\Secrets::redactDsn($dsn)
+                        : preg_replace('/(unix_socket=)[^;]+/i', '$1[SOCKET]', $dsn);
+                    error_log('Attempting database connection (credentials from .env only): ' . $safeDsn);
                 }
+                $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
+                if (EnvLoader::isDebug()) {
+                    error_log('Database connection successful');
+                }
+                break;
+            } catch (PDOException $e) {
+                $lastError = $e;
+                if (EnvLoader::isDebug()) {
+                    $msg = $e->getMessage();
+                    if (class_exists(\EduBasic\Security\Secrets::class)) {
+                        $msg = \EduBasic\Security\Secrets::redact($msg);
+                    }
+                    error_log('Database connection attempt failed: ' . $msg);
+                }
+                $pdo = null;
             }
+        }
+
+        if ($pdo === null) {
+            $lastMsg = $lastError ? $lastError->getMessage() : '';
+            if ($lastMsg !== '' && class_exists(\EduBasic\Security\Secrets::class)) {
+                $lastMsg = \EduBasic\Security\Secrets::redact($lastMsg);
+            }
+            // Never put raw PDO text (can include host/user hints) into shared logs without redaction.
+            $errorMsg = 'All database connection attempts failed.'
+                . ($lastMsg !== '' ? (' Last error: ' . $lastMsg) : '');
+            if (class_exists(\EduBasic\Security\Secrets::class)) {
+                \EduBasic\Security\Secrets::log($errorMsg);
+            } else {
+                error_log($errorMsg);
+            }
+            if (EnvLoader::isDebug()) {
+                throw new PDOException($errorMsg);
+            }
+            throw new PDOException('Database connection unavailable');
         }
     }
 
@@ -174,7 +171,12 @@ function testDBConnection()
         $stmt->execute();
         return true;
     } catch (PDOException $e) {
-        error_log("Database connection test failed: " . $e->getMessage());
+        $msg = $e->getMessage();
+        if (class_exists(\EduBasic\Security\Secrets::class)) {
+            \EduBasic\Security\Secrets::log('Database connection test failed: ' . $msg);
+        } else {
+            error_log('Database connection test failed');
+        }
         return false;
     }
 }

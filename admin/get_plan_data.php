@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * AJAX endpoint to get plan data for editing
  * Used by admin interface to populate edit forms

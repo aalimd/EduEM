@@ -1,5 +1,5 @@
 <?php
-
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../includes/subscription_functions.php';
 require_once __DIR__ . '/../includes/security.php';

@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 require_once '../includes/auth.php';
 require_once '../includes/html_sanitizer.php';
 
@@ -124,7 +125,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_content'])) {
             <div>
                 <h1 class="text-3xl font-bold text-gray-800">Edit Course Content</h1>
                 <p class="text-gray-600 mt-2">Modify the content of:
-                    <strong><?php echo htmlspecialchars($course['title']); ?></strong>
+                    <strong><?php echo htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></strong>
                 </p>
             </div>
             <div class="flex gap-3">
@@ -176,7 +177,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_content'])) {
                     </div>
                     <textarea id="course_content" name="course_content" rows="20"
                         class="w-full border border-gray-300 rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 font-mono text-sm"
-                        placeholder="Enter your course content here..."><?php echo htmlspecialchars($content); ?></textarea>
+                        placeholder="Enter your course content here..."><?php echo htmlspecialchars($content, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></textarea>
                 </div>
 
                 <div class="flex justify-end space-x-3">
@@ -209,7 +210,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_content'])) {
 
     <?php else: ?>
         <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-            <strong>Error:</strong> <?php echo htmlspecialchars($error ?? 'Unable to edit course content.'); ?>
+            <strong>Error:</strong> <?php echo htmlspecialchars($error ?? 'Unable to edit course content.', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
     <?php endif; ?>
 </div>

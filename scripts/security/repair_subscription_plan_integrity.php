@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 declare(strict_types=1);
 
 
@@ -21,7 +22,7 @@ function planDateWindowSql(string $alias = ''): string
 function getPaidSubscriptionStatus(PDO $db): string
 {
     $stmt = $db->query("SHOW COLUMNS FROM user_subscriptions LIKE 'payment_status'");
-    $column = $stmt ? $stmt->fetch(PDO::FETCH_ASSOC) : null;
+    $column = $stmt ? ($stmt->fetch(PDO::FETCH_ASSOC) ?: []) : [];
     $type = (string) ($column['Type'] ?? '');
 
     if ($type !== '' && preg_match_all("/'([^']+)'/", $type, $matches) && !empty($matches[1])) {

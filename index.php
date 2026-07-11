@@ -1,9 +1,10 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 require_once __DIR__ . '/includes/system_settings.php';
 require_once __DIR__ . '/includes/asset_helpers.php';
 require_once __DIR__ . '/includes/pwa.php';
 
-$appName = htmlspecialchars(getAppBrandName(), ENT_QUOTES, 'UTF-8');
+$appName = htmlspecialchars(getAppBrandName(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
@@ -1551,7 +1552,7 @@ $appName = htmlspecialchars(getAppBrandName(), ENT_QUOTES, 'UTF-8');
             endpoint: 'public_announcements.php'
         };
     </script>
-    <script src="<?php echo htmlspecialchars(asset_relative_url('assets/js/public-announcements.js'), ENT_QUOTES); ?>"></script>
+    <script src="<?php echo htmlspecialchars(asset_relative_url('assets/js/public-announcements.js', ''), ENT_QUOTES); ?>"></script>
     <?php renderPwaInstallUI(); ?>
 </body>
 

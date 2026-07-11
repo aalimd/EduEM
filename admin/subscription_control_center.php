@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Subscription Control Center
  * Phase 1: unified read-only view for plans, subscriptions, payments, and registrations.

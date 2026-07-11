@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 // Standard Course Template - EM Edu Platform
 // This template ensures all courses have identical structure, functions, and appearance
 
@@ -27,7 +28,7 @@ $renderCourseHtml = trim((string) $rawCourseHtml) !== ''
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo htmlspecialchars($course['title'] ?? 'Course'); ?> - <?php echo htmlspecialchars(function_exists('getAppBrandName') ? getAppBrandName() : 'EM Edu Platform', ENT_QUOTES); ?></title>
+    <title><?php echo htmlspecialchars($course['title'] ?? 'Course', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> - <?php echo htmlspecialchars(function_exists('getAppBrandName') ? getAppBrandName() : 'EM Edu Platform', ENT_QUOTES); ?></title>
     <!-- Font Awesome for icons -->
     <link rel="stylesheet" href="<?php echo htmlspecialchars(function_exists('asset_relative_url') ? asset_relative_url('assets/vendor/fontawesome/css/all.min.css', '../') : '../assets/vendor/fontawesome/css/all.min.css', ENT_QUOTES); ?>">
     <link rel="stylesheet" href="<?php echo htmlspecialchars(function_exists('asset_relative_url') ? asset_relative_url('assets/css/site-fonts.css', '../') : '../assets/css/site-fonts.css', ENT_QUOTES); ?>">
@@ -250,8 +251,8 @@ $renderCourseHtml = trim((string) $rawCourseHtml) !== ''
 
     <!-- Course Header -->
     <header class="course-header">
-        <h1><?php echo htmlspecialchars($course['title'] ?? 'Course Title'); ?></h1>
-        <p><?php echo htmlspecialchars($course['description'] ?? 'Course description'); ?></p>
+        <h1><?php echo htmlspecialchars($course['title'] ?? 'Course Title', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h1>
+        <p><?php echo htmlspecialchars($course['description'] ?? 'Course description', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></p>
     </header>
 
     <!-- Course Content -->

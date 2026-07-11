@@ -1,9 +1,34 @@
 # EM Edu Platform
 
-# Prevent access to sensitive files
+# BEGIN EDUBASIC_LOCAL_PHP84
+# LOCAL ONLY — PHP 8.4 via Valet/Homebrew FPM (XAMPP). Stripped by build_release.php.
+# See docs/PHP_8.4_UPGRADE.md
+<IfModule mod_proxy_fcgi.c>
+  <FilesMatch "\.php$">
+    SetHandler "proxy:unix:/Users/aalimd/.config/valet/valet84.sock|fcgi://localhost/"
+  </FilesMatch>
+</IfModule>
+# END EDUBASIC_LOCAL_PHP84
+
+# Prevent access to sensitive files (including .env and variants)
+<FilesMatch "^\.env">
+  Require all denied
+</FilesMatch>
 <FilesMatch "\.(htaccess|htpasswd|ini|log|sh|inc|bak|backup|sql|env|db|sqlite|sqlite3)$">
   Require all denied
 </FilesMatch>
+<Files ".env">
+  Require all denied
+</Files>
+<Files "composer.json">
+  Require all denied
+</Files>
+<Files "composer.lock">
+  Require all denied
+</Files>
+<Files "phpunit.xml">
+  Require all denied
+</Files>
 
 DirectoryIndex index.php
 

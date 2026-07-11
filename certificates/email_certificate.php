@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Email Certificate Link
  * Sends the certificate view link to the student via email.
@@ -66,9 +67,9 @@ $settings = getCertificateSettings();
 $orgName = $settings['organization_name'] ?? (function_exists('getAppBrandName') ? getAppBrandName() : 'EM Edu Platform');
 
 // Build email
-$studentName = htmlspecialchars($certificate['student_name']);
-$courseTitle = htmlspecialchars($certificate['course_title']);
-$certNumber = htmlspecialchars($certificate['certificate_number']);
+$studentName = htmlspecialchars($certificate['student_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$courseTitle = htmlspecialchars($certificate['course_title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$certNumber = htmlspecialchars($certificate['certificate_number'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $completionDate = date('F j, Y', strtotime($certificate['completion_date']));
 $issueDate = date('F j, Y', strtotime($certificate['issue_date']));
 

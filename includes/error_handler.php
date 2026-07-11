@@ -1,41 +1,31 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
- * Global Error Handler
- * Prevents HTTP 500 errors and provides better error handling
+ * Global Error Handler (PHP 8.4+)
+ * Prevents opaque HTTP 500s and centralizes logging.
+ * Prefer EduBasic\Foundation\ErrorHandler for new code paths.
  */
 
+declare(strict_types=1);
+
 // Set error reporting based on environment
-// Check if EnvLoader is available, otherwise use defaults
 $debugMode = false;
 if (class_exists('EnvLoader')) {
     $debugMode = EnvLoader::get('APP_DEBUG', 'false') === 'true';
 }
 
-if ($debugMode) {
-    error_reporting(E_ALL);
-    ini_set('display_errors', 1);
-} else {
-    error_reporting(0);
-    ini_set('display_errors', 0);
-}
+// Always collect deprecations in logs; only display when debugging.
+error_reporting(E_ALL);
+ini_set('display_errors', $debugMode ? '1' : '0');
+ini_set('log_errors', '1');
+ini_set('display_startup_errors', $debugMode ? '1' : '0');
 
-// Custom error handler to prevent HTTP 500 errors
-function customErrorHandler($errno, $errstr, $errfile, $errline)
+/**
+ * @return string
+ */
+function edubasicErrorTypeLabel(int $errno): string
 {
-    if (!(error_reporting() & $errno)) {
-        return true;
-    }
-
-    // Don't log warnings and notices in production
-    $isProduction = class_exists('EnvLoader') ? EnvLoader::get('APP_ENV', 'production') === 'production' : true;
-    if (
-        $isProduction &&
-        ($errno === E_WARNING || $errno === E_NOTICE || $errno === E_STRICT)
-    ) {
-        return;
-    }
-
-    $errorType = match ($errno) {
+    return match ($errno) {
         E_ERROR => 'Fatal Error',
         E_WARNING => 'Warning',
         E_PARSE => 'Parse Error',
@@ -47,45 +37,74 @@ function customErrorHandler($errno, $errstr, $errfile, $errline)
         E_USER_ERROR => 'User Error',
         E_USER_WARNING => 'User Warning',
         E_USER_NOTICE => 'User Notice',
-        E_STRICT => 'Strict Standards',
         E_RECOVERABLE_ERROR => 'Recoverable Error',
         E_DEPRECATED => 'Deprecated',
         E_USER_DEPRECATED => 'User Deprecated',
-        default => 'Unknown Error'
+        default => 'Unknown Error',
     };
-
-    $errorMessage = "$errorType: $errstr in $errfile on line $errline";
-
-    // Log the error
-    error_log($errorMessage);
-
-    // Only render errors when debug mode is on
-    $showDebug = class_exists('EnvLoader') ? EnvLoader::isDebug() : false;
-    if (!$showDebug) {
-        return;
-    }
-
-    // Show error in development (escape output to avoid reflected XSS via error strings)
-    echo "<div style='background: #fee2e2; color: #dc2626; padding: 10px; margin: 10px; border-radius: 4px; border-left: 4px solid #dc2626;'>";
-    echo "<strong>Error:</strong> " . htmlspecialchars($errorMessage, ENT_QUOTES, 'UTF-8');
-    echo "</div>";
 }
 
-// Set custom error handler
-set_error_handler('customErrorHandler');
-
-// Custom exception handler
-function customExceptionHandler($exception)
+function customErrorHandler(int $errno, string $errstr, string $errfile, int $errline): bool
 {
-    $errorMessage = "Uncaught Exception: " . $exception->getMessage() .
-        " in " . $exception->getFile() . " on line " . $exception->getLine();
+    // Respect error_reporting / @ operator
+    if (!(error_reporting() & $errno)) {
+        return true;
+    }
+
+    $isProduction = class_exists('EnvLoader')
+        ? EnvLoader::get('APP_ENV', 'production') === 'production'
+        : true;
+
+    // In production, skip routine notices (still log deprecations for upgrade tracking).
+    if (
+        $isProduction &&
+        in_array($errno, [E_WARNING, E_NOTICE, E_USER_WARNING, E_USER_NOTICE], true)
+    ) {
+        return true;
+    }
+
+    $errorMessage = sprintf(
+        '%s: %s in %s on line %d',
+        edubasicErrorTypeLabel($errno),
+        $errstr,
+        $errfile,
+        $errline
+    );
 
     error_log($errorMessage);
 
-    // Never show stack traces unless APP_DEBUG is explicitly enabled.
     $showDebug = class_exists('EnvLoader') ? EnvLoader::isDebug() : false;
     if (!$showDebug) {
-        http_response_code(500);
+        return true;
+    }
+
+    echo "<div style='background: #fee2e2; color: #dc2626; padding: 10px; margin: 10px; border-radius: 4px; border-left: 4px solid #dc2626;'>";
+    echo '<strong>Error:</strong> ' . htmlspecialchars($errorMessage, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    echo '</div>';
+
+    return true;
+}
+
+set_error_handler('customErrorHandler');
+
+function customExceptionHandler(Throwable $exception): void
+{
+    $errorMessage = sprintf(
+        'Uncaught %s: %s in %s on line %d',
+        $exception::class,
+        $exception->getMessage(),
+        $exception->getFile(),
+        $exception->getLine()
+    );
+
+    error_log($errorMessage);
+
+    $showDebug = class_exists('EnvLoader') ? EnvLoader::isDebug() : false;
+    if (!$showDebug) {
+        if (!headers_sent()) {
+            http_response_code(500);
+            header('Content-Type: text/html; charset=utf-8');
+        }
         echo '<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -93,7 +112,7 @@ function customExceptionHandler($exception)
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Server Error</title>
     <style>
-        body { font-family: Arial, sans-serif; text-align: center; padding: 50px; }
+        body { font-family: system-ui, Arial, sans-serif; text-align: center; padding: 50px; }
         .error { color: #dc2626; }
     </style>
 </head>
@@ -106,66 +125,73 @@ function customExceptionHandler($exception)
         exit;
     }
 
-    // Show detailed error in development
     echo "<div style='background: #fee2e2; color: #dc2626; padding: 20px; margin: 20px; border-radius: 8px; border-left: 4px solid #dc2626;'>";
-    echo "<h2>Fatal Error</h2>";
-    echo "<p><strong>Message:</strong> " . htmlspecialchars($exception->getMessage()) . "</p>";
-    echo "<p><strong>File:</strong> " . htmlspecialchars($exception->getFile()) . "</p>";
-    echo "<p><strong>Line:</strong> " . htmlspecialchars($exception->getLine()) . "</p>";
-    echo "<h3>Stack Trace:</h3>";
-    echo "<pre>" . htmlspecialchars($exception->getTraceAsString()) . "</pre>";
-    echo "</div>";
+    echo '<h2>Fatal Error</h2>';
+    echo '<p><strong>Message:</strong> ' . htmlspecialchars($exception->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>';
+    echo '<p><strong>File:</strong> ' . htmlspecialchars($exception->getFile(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>';
+    echo '<p><strong>Line:</strong> ' . htmlspecialchars((string) $exception->getLine(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>';
+    echo '<h3>Stack Trace:</h3>';
+    echo '<pre>' . htmlspecialchars($exception->getTraceAsString(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</pre>';
+    echo '</div>';
 }
 
-// Set custom exception handler
 set_exception_handler('customExceptionHandler');
 
-// Shutdown handler to catch fatal errors
-function shutdownHandler()
+function shutdownHandler(): void
 {
     $error = error_get_last();
-    if ($error && in_array($error['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR])) {
-        error_log("Fatal error: " . $error['message'] . " in " . $error['file'] . " on line " . $error['line']);
+    if ($error === null) {
+        return;
+    }
 
-        $showDebug = class_exists('EnvLoader') ? EnvLoader::isDebug() : false;
-        if (!$showDebug) {
-            http_response_code(500);
-            echo '<!DOCTYPE html>
+    $fatalTypes = [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR];
+    if (!in_array($error['type'], $fatalTypes, true)) {
+        return;
+    }
+
+    error_log(sprintf(
+        'Fatal error: %s in %s on line %d',
+        $error['message'],
+        $error['file'],
+        $error['line']
+    ));
+
+    $showDebug = class_exists('EnvLoader') ? EnvLoader::isDebug() : false;
+    if ($showDebug || headers_sent()) {
+        return;
+    }
+
+    http_response_code(500);
+    header('Content-Type: text/html; charset=utf-8');
+    echo '<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Server Error</title>
 </head>
-<body style="text-align: center; padding: 50px;">
+<body style="text-align: center; padding: 50px; font-family: system-ui, sans-serif;">
     <h1 style="color: #dc2626;">Server Error</h1>
     <p>Something went wrong. Please try again later.</p>
 </body>
 </html>';
-        }
-    }
 }
 
-// Register shutdown handler
 register_shutdown_function('shutdownHandler');
 
 /**
  * User-safe error string for UI display.
  * Always logs the real exception; only exposes details when APP_DEBUG is on.
  *
- * @param Throwable|Exception $e
- * @param string $publicMessage
- * @return string
+ * @param Throwable|Exception|string $e
  */
 if (!function_exists('publicErrorMessage')) {
-    function publicErrorMessage($e, $publicMessage = 'An unexpected error occurred. Please try again.')
+    function publicErrorMessage($e, string $publicMessage = 'An unexpected error occurred. Please try again.'): string
     {
         $detail = '';
-        if (is_object($e) && method_exists($e, 'getMessage')) {
-            $detail = (string) $e->getMessage();
-            $file = method_exists($e, 'getFile') ? (string) $e->getFile() : '';
-            $line = method_exists($e, 'getLine') ? (string) $e->getLine() : '';
-            error_log('publicErrorMessage: ' . $detail . ($file !== '' ? " in {$file}:{$line}" : ''));
+        if ($e instanceof Throwable) {
+            $detail = $e->getMessage();
+            error_log('publicErrorMessage: ' . $detail . ' in ' . $e->getFile() . ':' . $e->getLine());
         } elseif (is_string($e) && $e !== '') {
             $detail = $e;
             error_log('publicErrorMessage: ' . $detail);
@@ -182,10 +208,9 @@ if (!function_exists('publicErrorMessage')) {
 
 /**
  * Validate a MySQL identifier (table/column) for safe interpolation.
- * Returns the bare name if valid, or null if invalid.
  */
 if (!function_exists('safeSqlIdentifier')) {
-    function safeSqlIdentifier($name)
+    function safeSqlIdentifier(mixed $name): ?string
     {
         $name = (string) $name;
         if ($name === '' || strlen($name) > 64) {
@@ -202,7 +227,7 @@ if (!function_exists('safeSqlIdentifier')) {
  * Quote a validated MySQL identifier with backticks, or return null.
  */
 if (!function_exists('quoteSqlIdentifier')) {
-    function quoteSqlIdentifier($name)
+    function quoteSqlIdentifier(mixed $name): ?string
     {
         $safe = safeSqlIdentifier($name);
         if ($safe === null) {
@@ -214,13 +239,9 @@ if (!function_exists('quoteSqlIdentifier')) {
 
 /**
  * Check whether a table exists in the current database (parameterized).
- *
- * @param PDO $db
- * @param string $table
- * @return bool
  */
 if (!function_exists('dbTableExists')) {
-    function dbTableExists($db, $table)
+    function dbTableExists(mixed $db, mixed $table): bool
     {
         if (!$db instanceof PDO) {
             return false;
@@ -238,9 +259,7 @@ if (!function_exists('dbTableExists')) {
             $stmt->execute([$safe]);
             return (bool) $stmt->fetchColumn();
         } catch (Throwable $e) {
-            // Fallback for restricted hosts without information_schema access
             try {
-                $quoted = quoteSqlIdentifier($safe);
                 $stmt = $db->query('SHOW TABLES LIKE ' . $db->quote($safe));
                 return $stmt && $stmt->fetchColumn() !== false;
             } catch (Throwable $e2) {

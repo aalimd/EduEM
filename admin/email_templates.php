@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Email Templates Management
  * Admin panel for managing email templates
@@ -154,14 +155,14 @@ try {
     <?php if ($error): ?>
     <div class="bg-red-50 text-red-700 p-4 rounded-lg mb-6 flex items-center">
         <i class="fas fa-exclamation-circle mr-2"></i>
-        <?php echo htmlspecialchars($error); ?>
+        <?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
     </div>
     <?php endif; ?>
 
     <?php if ($success): ?>
     <div class="bg-green-50 text-green-700 p-4 rounded-lg mb-6 flex items-center">
         <i class="fas fa-check-circle mr-2"></i>
-        <?php echo htmlspecialchars($success); ?>
+        <?php echo htmlspecialchars($success, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
     </div>
     <?php endif; ?>
 
@@ -192,15 +193,15 @@ try {
                     <?php foreach ($templates as $template): ?>
                     <tr>
                         <td class="px-6 py-4 whitespace-nowrap">
-                            <div class="text-sm font-medium text-gray-900"><?php echo htmlspecialchars($template['template_key']); ?></div>
+                            <div class="text-sm font-medium text-gray-900"><?php echo htmlspecialchars($template['template_key'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
                         </td>
                         <td class="px-6 py-4">
-                            <div class="text-sm text-gray-900 max-w-sm truncate" title="<?php echo htmlspecialchars($template['subject']); ?>">
-                                <?php echo htmlspecialchars($template['subject']); ?>
+                            <div class="text-sm text-gray-900 max-w-sm truncate" title="<?php echo htmlspecialchars($template['subject'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
+                                <?php echo htmlspecialchars($template['subject'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                             </div>
                         </td>
                         <td class="px-6 py-4">
-                            <div class="text-sm text-gray-500 max-w-xs truncate" title="<?php echo htmlspecialchars($template['variables'] ?? ''); ?>">
+                            <div class="text-sm text-gray-500 max-w-xs truncate" title="<?php echo htmlspecialchars($template['variables'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                                 <?php
                                 $variables = json_decode($template['variables'] ?? '[]', true);
                                 if (is_array($variables) && !empty($variables)) {
@@ -243,7 +244,7 @@ try {
             <form method="POST" id="editForm">
                 <input type="hidden" name="action" value="update_template">
                 <input type="hidden" name="template_id" id="edit_template_id">
-                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="md:col-span-2">
@@ -294,7 +295,7 @@ Welcome to our platform..." required></textarea>
 
             <form method="POST" id="addForm">
                 <input type="hidden" name="action" value="add_template">
-                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
@@ -381,7 +382,7 @@ Welcome to our platform..." required></textarea>
             <form method="POST" id="deleteForm">
                 <input type="hidden" name="action" value="delete_template">
                 <input type="hidden" name="template_id" id="delete_template_id">
-                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
 
                 <div class="flex justify-end space-x-3">
                     <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">

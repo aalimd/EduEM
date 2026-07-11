@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 if (PHP_SAPI !== 'cli' && !defined('CLI_ACCESS')) {
     http_response_code(403);
     header('Content-Type: text/plain; charset=utf-8');
@@ -157,13 +158,14 @@ if ($disk_free > 100 * 1024 * 1024) { // 100MB free
     $checks[] = ['Disk Space', '⚠️ WARN', "Low disk space: " . round($disk_free / (1024 * 1024), 1) . "MB free"];
 }
 
-// Check 5: PHP Version (Hostinger compatible)
+// Check 5: PHP Version (require 8.4+)
+require_once __DIR__ . '/../includes/php_requirements.php';
 $php_version = PHP_VERSION;
-$php_ok = version_compare($php_version, '8.0', '>=');
+$php_ok = edubasic_php_version_ok($php_version);
 if ($php_ok) {
-    $checks[] = ['PHP Version', '✅ PASS', "PHP $php_version (Hostinger compatible)"];
+    $checks[] = ['PHP Version', '✅ PASS', "PHP $php_version (≥ " . EDUBASIC_MIN_PHP . ")"];
 } else {
-    $checks[] = ['PHP Version', '⚠️ WARN', "PHP $php_version (consider upgrading to 8.0+)"];
+    $checks[] = ['PHP Version', '❌ FAIL', "PHP $php_version (requires " . EDUBASIC_MIN_PHP . "+; see docs/PHP_8.4_UPGRADE.md)"];
 }
 
 // Check 6: Recent Errors
@@ -174,8 +176,8 @@ if (file_exists(__DIR__ . '/../logs/error.log')) {
     $recent_lines = array_slice($lines, -50); // Check last 50 lines
 
     foreach ($recent_lines as $line) {
-        if (strpos($line, 'Warning') !== false || strpos($line, 'Error') !== false || strpos($line, 'Fatal') !== false) {
-            if (strpos($line, 'completion_date') === false) { // Ignore the known completion_date warnings
+        if (str_contains($line, 'Warning') || str_contains($line, 'Error') || str_contains($line, 'Fatal')) {
+            if (!str_contains($line, 'completion_date')) { // Ignore the known completion_date warnings
                 $recent_errors++;
             }
         }
@@ -279,9 +281,9 @@ header('Content-Type: text/html; charset=UTF-8');
         <h2>System Checks</h2>
         <?php foreach ($checks as $check): ?>
             <div class="check-item">
-                <div class="check-name"><?php echo htmlspecialchars($check[0]); ?></div>
+                <div class="check-name"><?php echo htmlspecialchars($check[0], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
                 <div class="check-status"><?php echo $check[1]; ?></div>
-                <div class="check-details"><?php echo htmlspecialchars($check[2]); ?></div>
+                <div class="check-details"><?php echo htmlspecialchars($check[2], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
             </div>
         <?php endforeach; ?>
 

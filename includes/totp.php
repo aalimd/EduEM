@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * RFC 6238 TOTP (Google Authenticator / Authy / Microsoft Authenticator compatible)
  * Pure PHP — no Composer required.

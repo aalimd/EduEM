@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 // Define constant to prevent direct access
 define('IN_EDU_PLATFORM', true);
 
@@ -161,7 +162,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </label>
                         <textarea id="html_content" name="html_content" rows="25"
                             class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200 font-mono text-sm"
-                            placeholder="Paste your complete HTML content here... You can include text, images, videos, and any HTML elements."><?php echo htmlspecialchars($course_data['html_content'] ?? ''); ?></textarea>
+                            placeholder="Paste your complete HTML content here... You can include text, images, videos, and any HTML elements."><?php echo htmlspecialchars($course_data['html_content'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></textarea>
                         <p class="text-xs text-gray-500 mt-2">
                             <strong>Tips:</strong> You can paste complete HTML content including CSS classes, images, videos, and interactive elements.
                             The content will be displayed exactly as entered. Leave empty to use a default template.
@@ -217,7 +218,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 <option value="">Select Category</option>
                                 <?php foreach ($categories as $cat): ?>
                                     <option value="<?php echo (int) $cat['id']; ?>" <?php echo $selectedCategoryId === (int) $cat['id'] ? 'selected' : ''; ?>>
-                                        <?php echo htmlspecialchars($cat['name']); ?>
+                                        <?php echo htmlspecialchars($cat['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                     </option>
                                 <?php endforeach; ?>
                             </select>
@@ -230,7 +231,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             <select id="level" name="level"
                                 class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200">
                                 <?php foreach ($allowedLevels as $level): ?>
-                                    <option value="<?php echo htmlspecialchars($level); ?>" <?php echo $selectedLevel === $level ? 'selected' : ''; ?>>
+                                    <option value="<?php echo htmlspecialchars($level, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" <?php echo $selectedLevel === $level ? 'selected' : ''; ?>>
                                         <?php echo htmlspecialchars(ucwords(str_replace('_', ' ', $level))); ?>
                                     </option>
                                 <?php endforeach; ?>
@@ -291,7 +292,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         <input type="checkbox" name="plan_ids[]" value="<?php echo (int)$plan['id']; ?>"
                                             class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 plan-checkbox">
                                         <span class="mr-2 text-sm text-gray-700">
-                                            <?php echo htmlspecialchars($plan['name']); ?>
+                                            <?php echo htmlspecialchars($plan['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                             (<?php echo $plan['price'] == 0 ? 'Free' : '$' . number_format($plan['price'], 2); ?>)
                                         </span>
                                     </label>

@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Two-Factor Authentication Verification Page
  * Users are redirected here after successful password entry if 2FA is enabled.
@@ -158,7 +159,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? 'verify_code'
 
                     // Redirect to intended destination or role-based dashboard
                     $target = null;
-                    if ($redirect && strpos($redirect, '/auth/login.php') === false && strpos($redirect, '/auth/verify_2fa.php') === false) {
+                    if ($redirect && !str_contains($redirect, '/auth/login.php') && !str_contains($redirect, '/auth/verify_2fa.php')) {
                         $target = $redirect;
                     }
                     if ($target === null && function_exists('getRoleDashboardPath')) {
@@ -300,7 +301,7 @@ try {
                 <p class="text-gray-500 dark:text-gray-400 mt-2 text-sm">
                     Enter the 6-digit code sent to<br>
                     <span class="font-semibold text-gray-700 dark:text-gray-300">
-                        <?php echo htmlspecialchars($maskedEmail); ?>
+                        <?php echo htmlspecialchars($maskedEmail, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                     </span>
                 </p>
             <?php endif; ?>
@@ -311,7 +312,7 @@ try {
             <div class="auth-notice error mb-6 flex items-center text-sm">
                 <i class="fas fa-exclamation-circle mr-2 flex-shrink-0"></i>
                 <span>
-                    <?php echo htmlspecialchars($error); ?>
+                    <?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                 </span>
             </div>
         <?php endif; ?>
@@ -320,7 +321,7 @@ try {
             <div class="auth-notice success mb-6 flex items-center text-sm">
                 <i class="fas fa-check-circle mr-2 flex-shrink-0"></i>
                 <span>
-                    <?php echo htmlspecialchars($success); ?>
+                    <?php echo htmlspecialchars($success, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                 </span>
             </div>
         <?php endif; ?>
@@ -339,7 +340,7 @@ try {
         <!-- Verification Form -->
         <form method="POST" autocomplete="off" id="verifyForm">
             <input type="hidden" name="action" value="verify_code">
-            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
+            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
             <div class="mb-6">
                 <label for="verification_code"
                     class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -373,7 +374,7 @@ try {
             <?php if ($challengeMethod !== 'totp'): ?>
             <form method="POST" id="twoFactorResendForm" class="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
                 <input type="hidden" name="action" value="resend_code">
-                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                 <span>Didn't receive the code?</span>
                 <button type="submit"
                     class="text-emerald-700 dark:text-emerald-300 hover:text-emerald-800 dark:hover:text-emerald-200 font-medium">

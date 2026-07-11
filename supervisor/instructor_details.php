@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 require_once '../bootstrap.php';
 
 $pageTitle = 'Instructor Details';
@@ -104,8 +105,8 @@ $activity_log = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <i class="fas fa-arrow-left"></i>
                 </a>
                 <div>
-                    <h1 class="text-2xl font-bold text-gray-900"><?php echo htmlspecialchars($instructor['first_name'] . ' ' . $instructor['last_name']); ?></h1>
-                    <p class="text-sm text-gray-500"><?php echo htmlspecialchars($instructor['username']); ?> • Instructor</p>
+                    <h1 class="text-2xl font-bold text-gray-900"><?php echo htmlspecialchars($instructor['first_name'] . ' ' . $instructor['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h1>
+                    <p class="text-sm text-gray-500"><?php echo htmlspecialchars($instructor['username'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> • Instructor</p>
                 </div>
             </div>
             <div class="flex items-center space-x-3">
@@ -134,17 +135,17 @@ $activity_log = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <dl class="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
                     <div>
                         <dt class="text-sm font-medium text-gray-500">Full Name</dt>
-                        <dd class="mt-1 text-sm text-gray-900"><?php echo htmlspecialchars($instructor['first_name'] . ' ' . $instructor['last_name']); ?></dd>
+                        <dd class="mt-1 text-sm text-gray-900"><?php echo htmlspecialchars($instructor['first_name'] . ' ' . $instructor['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></dd>
                     </div>
                     <div>
                         <dt class="text-sm font-medium text-gray-500">Username</dt>
-                        <dd class="mt-1 text-sm text-gray-900"><?php echo htmlspecialchars($instructor['username']); ?></dd>
+                        <dd class="mt-1 text-sm text-gray-900"><?php echo htmlspecialchars($instructor['username'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></dd>
                     </div>
                     <div>
                         <dt class="text-sm font-medium text-gray-500">Email</dt>
                         <dd class="mt-1 text-sm text-gray-900">
-                            <a href="mailto:<?php echo htmlspecialchars($instructor['email']); ?>" class="text-blue-600 hover:text-blue-800">
-                                <?php echo htmlspecialchars($instructor['email']); ?>
+                            <a href="mailto:<?php echo htmlspecialchars($instructor['email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" class="text-blue-600 hover:text-blue-800">
+                                <?php echo htmlspecialchars($instructor['email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                             </a>
                         </dd>
                     </div>
@@ -205,7 +206,7 @@ $activity_log = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                         <i class="fas fa-book text-green-600"></i>
                                     </div>
                                     <div class="ml-4">
-                                        <h3 class="text-sm font-medium text-gray-900"><?php echo htmlspecialchars($course['title']); ?></h3>
+                                        <h3 class="text-sm font-medium text-gray-900"><?php echo htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h3>
                                         <p class="text-sm text-gray-500">
                                             <?php echo htmlspecialchars((string) ($course['category'] ?? '')); ?>
                                             <?php if (!empty($course['level'])): ?>

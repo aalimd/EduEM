@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * System Health Check
  * Verify application readiness on any environment (local or Hostinger)
@@ -17,7 +18,7 @@ require_once __DIR__ . '/includes/asset_helpers.php';
 
 // Set content type based on request
 $isApi = isset($_GET['format']) && $_GET['format'] === 'json';
-$isCli = php_sapi_name() === 'cli';
+$isCli = PHP_SAPI === 'cli';
 
 // Restrict web access to authenticated admins or token-based checks.
 if (!$isCli) {
@@ -85,24 +86,19 @@ $startTime = microtime(true);
 // ============================================================
 // 1. PHP Version Check
 // ============================================================
+require_once __DIR__ . '/includes/php_requirements.php';
 $checks['php_version'] = [
     'name' => 'PHP Version',
     'name_ar' => 'PHP Version',
-    'required' => '7.4.0',
+    'required' => EDUBASIC_MIN_PHP,
     'current' => PHP_VERSION,
-    'passed' => version_compare(PHP_VERSION, '7.4.0', '>=')
+    'passed' => edubasic_php_version_ok()
 ];
 
 // ============================================================
 // 2. Required PHP Extensions
 // ============================================================
-$requiredExtensions = [
-    'pdo' => 'PDO (Database Access)',
-    'pdo_mysql' => 'PDO MySQL Driver',
-    'mbstring' => 'Multibyte String',
-    'json' => 'JSON Processing',
-    'openssl' => 'OpenSSL Encryption'
-];
+$requiredExtensions = edubasic_required_extensions();
 
 foreach ($requiredExtensions as $ext => $name) {
     $checks["ext_$ext"] = [
@@ -194,26 +190,34 @@ try {
         $stmt = $db->query("SELECT 1 as test");
         $result = $stmt->fetch();
 
+        // Never surface DB host/name/user in health output (web or CLI JSON).
+        // Connectivity status only — credentials live exclusively in .env.
         $checks['database'] = [
             'name' => 'Database Connection',
-    'name_ar' => 'Database Connection',
+            'name_ar' => 'Database Connection',
             'passed' => true,
             'current' => 'Connected',
             'details' => [
-                'host' => defined('DB_HOST') ? DB_HOST : 'unknown',
-                'database' => defined('DB_NAME') ? DB_NAME : 'unknown'
-            ]
+                'credentials_source' => '.env',
+                'configured' => true,
+            ],
         ];
     } else {
         throw new Exception('Database connection returned null');
     }
 } catch (Exception $e) {
+    $err = 'Connection failed';
+    if (EnvLoader::isDebug()) {
+        $err = class_exists(\EduBasic\Security\Secrets::class)
+            ? \EduBasic\Security\Secrets::redact($e->getMessage())
+            : 'Connection failed (debug)';
+    }
     $checks['database'] = [
         'name' => 'Database Connection',
-    'name_ar' => 'Database Connection',
+        'name_ar' => 'Database Connection',
         'passed' => false,
         'current' => 'Failed',
-        'error' => EnvLoader::isDebug() ? $e->getMessage() : 'Connection failed'
+        'error' => $err,
     ];
 }
 
@@ -245,15 +249,22 @@ foreach ($writableDirs as $dir => $name) {
 // ============================================================
 // 9. Email Configuration
 // ============================================================
+// Never surface mail username/password/host secrets; only whether .env is configured.
 $mailHost = EnvLoader::get('MAIL_HOST', '');
+$mailUser = EnvLoader::get('MAIL_USERNAME', '');
+$mailPass = EnvLoader::get('MAIL_PASSWORD', '');
 $mailMailer = EnvLoader::get('MAIL_MAILER', 'mail');
+$mailConfigured = ($mailMailer === 'mail')
+    || ($mailHost !== '' && $mailUser !== '' && $mailPass !== '');
 
 $checks['email_config'] = [
     'name' => 'Email Configuration',
     'name_ar' => 'Email Configuration',
-    'passed' => !empty($mailHost) || $mailMailer === 'mail',
-    'current' => !empty($mailHost) ? "SMTP: $mailHost" : ($mailMailer === 'mail' ? 'PHP mail()' : 'Not Configured'),
-    'mailer' => $mailMailer
+    'passed' => $mailConfigured || $mailMailer === 'mail',
+    'current' => $mailMailer === 'smtp'
+        ? ($mailConfigured ? 'SMTP configured via .env' : 'SMTP incomplete in .env')
+        : ($mailMailer === 'mail' ? 'PHP mail()' : 'Not Configured'),
+    'mailer' => $mailMailer,
 ];
 
 // ============================================================
@@ -510,7 +521,7 @@ if ($isApi || $isCli) {
         <div class="card">
             <div class="header">
                 <h1>🏥 System Health Check</h1>
-                <p><?php echo htmlspecialchars(getAppBrandName(), ENT_QUOTES); ?> Health Check</p>
+                <p><?php echo htmlspecialchars(getAppBrandName(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> Health Check</p>
                 <div class="status-badge <?php echo $allPassed ? 'status-healthy' : 'status-issues'; ?>">
                     <?php echo $allPassed ? '✓ System Healthy' : '⚠ Issues Found'; ?>
                 </div>
@@ -542,10 +553,10 @@ if ($isApi || $isCli) {
                     <div class="check-item">
                         <div>
                             <div class="check-name">
-                                <?php echo htmlspecialchars($check['name_ar'] ?? $check['name']); ?>
+                                <?php echo htmlspecialchars($check['name_ar'] ?? $check['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                             </div>
                             <div class="check-value">
-                                <?php echo htmlspecialchars($check['current'] ?? ''); ?>
+                                <?php echo htmlspecialchars($check['current'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                             </div>
                         </div>
                         <div class="check-status <?php echo $check['passed'] ? 'status-pass' : 'status-fail'; ?>">
@@ -557,7 +568,7 @@ if ($isApi || $isCli) {
 
             <div class="info-bar">
                 <span>Environment:
-                    <?php echo htmlspecialchars($envName); ?>
+                    <?php echo htmlspecialchars($envName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                 </span>
                 <span>Execution Time:
                     <?php echo $executionTime; ?>ms

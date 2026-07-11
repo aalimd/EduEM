@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Edit User Page - Simple and reliable alternative to modal
  */
@@ -223,14 +224,14 @@ require_once '../includes/header.php';
     <?php if (isset($success_message)): ?>
     <div class="bg-green-50 text-green-700 p-4 rounded-lg mb-6 flex items-center">
         <i class="fas fa-check-circle mr-2"></i>
-        <?php echo htmlspecialchars($success_message); ?>
+        <?php echo htmlspecialchars($success_message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
     </div>
     <?php endif; ?>
 
     <?php if (isset($error_message)): ?>
     <div class="bg-red-50 text-red-700 p-4 rounded-lg mb-6 flex items-center">
         <i class="fas fa-exclamation-circle mr-2"></i>
-        <?php echo htmlspecialchars($error_message); ?>
+        <?php echo htmlspecialchars($error_message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
     </div>
     <?php endif; ?>
 
@@ -243,13 +244,13 @@ require_once '../includes/header.php';
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Username</label>
-                    <input type="text" name="username" value="<?php echo htmlspecialchars($userData['username']); ?>" required
+                    <input type="text" name="username" value="<?php echo htmlspecialchars($userData['username'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" required
                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Email</label>
-                    <input type="email" name="email" value="<?php echo htmlspecialchars($userData['email']); ?>" required
+                    <input type="email" name="email" value="<?php echo htmlspecialchars($userData['email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" required
                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
                 </div>
             </div>
@@ -257,13 +258,13 @@ require_once '../includes/header.php';
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                     <label class="block text-sm font-medium text-gray-700">First Name</label>
-                    <input type="text" name="first_name" value="<?php echo htmlspecialchars($userData['first_name']); ?>" required
+                    <input type="text" name="first_name" value="<?php echo htmlspecialchars($userData['first_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" required
                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Last Name</label>
-                    <input type="text" name="last_name" value="<?php echo htmlspecialchars($userData['last_name']); ?>" required
+                    <input type="text" name="last_name" value="<?php echo htmlspecialchars($userData['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" required
                            class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
                 </div>
             </div>

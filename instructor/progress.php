@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Instructor Progress Tracking
  * Allow instructors to view student progress across their courses
@@ -179,8 +180,8 @@ $db = getDB();
                                 <tr>
                                     <td class="px-6 py-4">
                                         <div class="text-sm font-medium text-gray-900 max-w-xs truncate"
-                                            title="<?php echo htmlspecialchars($course['title']); ?>">
-                                            <?php echo htmlspecialchars($course['title']); ?>
+                                            title="<?php echo htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
+                                            <?php echo htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                         </div>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
@@ -230,11 +231,11 @@ $db = getDB();
                                 <div class="flex-1 min-w-0">
                                     <p class="text-sm text-gray-900">
                                         <span
-                                            class="font-medium"><?php echo htmlspecialchars($activity['first_name'] . ' ' . $activity['last_name']); ?></span>
-                                        <?php echo htmlspecialchars($activity['activity_description']); ?>
+                                            class="font-medium"><?php echo htmlspecialchars($activity['first_name'] . ' ' . $activity['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
+                                        <?php echo htmlspecialchars($activity['activity_description'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                     </p>
                                     <p class="text-xs text-gray-500">
-                                        <?php echo htmlspecialchars($activity['course_title']); ?> •
+                                        <?php echo htmlspecialchars($activity['course_title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> •
                                         <?php echo date('M j, g:i A', strtotime($activity['last_accessed'])); ?>
                                     </p>
                                 </div>

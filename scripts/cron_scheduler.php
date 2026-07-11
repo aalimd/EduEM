@@ -1,10 +1,11 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Cron Job Scheduler
  * Manages and executes scheduled tasks
  */
 
-if (!defined('CLI_ACCESS') && php_sapi_name() !== 'cli') {
+if (!defined('CLI_ACCESS') && PHP_SAPI !== 'cli') {
     die('This script can only be run from command line or with CLI_ACCESS defined');
 }
 
@@ -89,19 +90,19 @@ class CronJobManager {
         if (is_numeric($cronPart)) return (int)$cronPart === $currentValue;
 
         // Handle ranges like 1-5
-        if (strpos($cronPart, '-') !== false) {
+        if (str_contains($cronPart, '-')) {
             list($start, $end) = explode('-', $cronPart);
             return $currentValue >= (int)$start && $currentValue <= (int)$end;
         }
 
         // Handle comma-separated values like 1,3,5
-        if (strpos($cronPart, ',') !== false) {
+        if (str_contains($cronPart, ',')) {
             $values = explode(',', $cronPart);
             return in_array($currentValue, array_map('intval', $values));
         }
 
         // Handle step values like */5
-        if (strpos($cronPart, '/') !== false) {
+        if (str_contains($cronPart, '/')) {
             list($base, $step) = explode('/', $cronPart);
             if ($base === '*') {
                 return $currentValue % (int)$step === 0;
@@ -334,7 +335,7 @@ function runCronScheduler() {
 }
 
 // Command line interface
-if (php_sapi_name() === 'cli') {
+if (PHP_SAPI === 'cli') {
     $command = $argv[1] ?? 'run';
 
     switch ($command) {

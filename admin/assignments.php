@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 require_once '../includes/auth.php';
 checkRole('admin');
 
@@ -97,7 +98,7 @@ try {
                     </div>
                     <div class="ml-3">
                         <p class="text-sm font-medium text-green-800">
-                            <?php echo htmlspecialchars($success); ?>
+                            <?php echo htmlspecialchars($success, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                         </p>
                     </div>
                 </div>
@@ -112,7 +113,7 @@ try {
                     </div>
                     <div class="ml-3">
                         <p class="text-sm font-medium text-red-800">
-                            <?php echo htmlspecialchars($error); ?>
+                            <?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                         </p>
                     </div>
                 </div>
@@ -129,7 +130,7 @@ try {
                         <option value="">Select a student</option>
                         <?php foreach ($students as $student): ?>
                             <option value="<?php echo $student['id']; ?>">
-                                <?php echo htmlspecialchars($student['first_name'] . ' ' . $student['last_name']); ?>
+                                <?php echo htmlspecialchars($student['first_name'] . ' ' . $student['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -140,7 +141,7 @@ try {
                         <option value="">Select a mentor</option>
                         <?php foreach ($mentors as $mentor): ?>
                             <option value="<?php echo $mentor['id']; ?>">
-                                <?php echo htmlspecialchars($mentor['first_name'] . ' ' . $mentor['last_name']); ?>
+                                <?php echo htmlspecialchars($mentor['first_name'] . ' ' . $mentor['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -169,10 +170,10 @@ try {
                         <div class="flex items-center justify-between">
                             <div>
                                 <h3 class="text-sm font-medium text-gray-900">
-                                    <?php echo htmlspecialchars($assignment['student_first'] . ' ' . $assignment['student_last']); ?>
+                                    <?php echo htmlspecialchars($assignment['student_first'] . ' ' . $assignment['student_last'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                 </h3>
                                 <p class="text-sm text-gray-500">
-                                    Mentor: <?php echo htmlspecialchars($assignment['mentor_first'] . ' ' . $assignment['mentor_last']); ?>
+                                    Mentor: <?php echo htmlspecialchars($assignment['mentor_first'] . ' ' . $assignment['mentor_last'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                 </p>
                             </div>
                             <form method="POST" onsubmit="return confirm('Are you sure you want to remove this assignment?');">

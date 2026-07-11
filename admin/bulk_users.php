@@ -305,7 +305,7 @@ try {
     }
     $countStmt = $db->prepare($countQuery);
     $countStmt->execute($params);
-    $totalCount = $countStmt->fetch()['total'];
+    $totalCount = (($countStmt->fetch(PDO::FETCH_ASSOC) ?: [])['total'] ?? null);
 
     if ($totalCount > 100) {
         $success = "Showing 100 most recent users out of $totalCount total. Use filters to narrow results.";

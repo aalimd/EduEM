@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Instructor Course Analytics
  * Deep dive into course performance
@@ -118,7 +119,7 @@ $completionRate = $total > 0 ? round(($completed / $total) * 100) : 0;
             class="text-gray-600 hover:text-gray-900 flex items-center mb-4">
             <i class="fas fa-arrow-left mr-2"></i> Back to Course Details
         </a>
-        <h1 class="text-3xl font-bold text-gray-900">Analytics: <?php echo htmlspecialchars($course['title']); ?></h1>
+        <h1 class="text-3xl font-bold text-gray-900">Analytics: <?php echo htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h1>
     </div>
 
     <!-- Key Metrics Cards -->
@@ -216,9 +217,9 @@ $completionRate = $total > 0 ? round(($completed / $total) * 100) : 0;
                                     </span>
                                     <div class="ml-4">
                                         <p class="text-sm font-medium text-gray-900">
-                                            <?php echo htmlspecialchars($s['first_name'] . ' ' . $s['last_name']); ?>
+                                            <?php echo htmlspecialchars($s['first_name'] . ' ' . $s['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                         </p>
-                                        <p class="text-xs text-gray-500"><?php echo htmlspecialchars($s['email']); ?></p>
+                                        <p class="text-xs text-gray-500"><?php echo htmlspecialchars($s['email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></p>
                                     </div>
                                 </div>
                                 <div class="text-right">

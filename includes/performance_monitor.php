@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Performance Monitoring System
  * Tracks system performance metrics and provides optimization insights

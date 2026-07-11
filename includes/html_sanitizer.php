@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Shared HTML sanitizer for course content.
  * Uses a conservative allowlist and strips executable/active content.

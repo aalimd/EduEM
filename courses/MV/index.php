@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 // Protect this course content
 require_once __DIR__ . '/../../includes/course_auth.php';
 require_once __DIR__ . '/../../includes/course_bookmarks.php';
@@ -54,13 +55,13 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token"
-        content="<?php echo isset($_SESSION['csrf_token']) ? htmlspecialchars($_SESSION['csrf_token']) : ''; ?>">
+        content="<?php echo isset($_SESSION['csrf_token']) ? htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : ''; ?>">
     <meta name="course-id" content="<?php echo (int) $courseId; ?>">
     <meta name="course-author" content="<?php echo htmlspecialchars($authorName, ENT_QUOTES); ?>">
     <meta name="course-year" content="<?php echo htmlspecialchars($courseYear, ENT_QUOTES); ?>">
     <meta name="course-estimated-minutes" content="<?php echo (int) $estimatedMinutes; ?>">
     <meta name="course-total-slides" content="<?php echo (int) $totalSlides; ?>">
-    <title><?php echo htmlspecialchars($courseTitle); ?></title>
+    <title><?php echo htmlspecialchars($courseTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></title>
 
     <!-- Font Awesome 6 -->
     <link rel="stylesheet" href="../../assets/vendor/fontawesome/css/all.min.css">
@@ -1200,8 +1201,8 @@ try {
         <aside class="course-shell-drawer" id="course-shell-drawer" aria-label="Course map" aria-hidden="true">
             <div class="course-shell-drawer__header">
                 <p class="course-shell-drawer__eyebrow">Course Map</p>
-                <h2 class="course-shell-drawer__title"><?php echo htmlspecialchars($courseTitle); ?></h2>
-                <p class="course-shell-drawer__subtitle"><?php echo htmlspecialchars($courseSubtitle); ?></p>
+                <h2 class="course-shell-drawer__title"><?php echo htmlspecialchars($courseTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h2>
+                <p class="course-shell-drawer__subtitle"><?php echo htmlspecialchars($courseSubtitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></p>
                 <div class="course-shell-drawer__meta">
                     <span class="course-shell-chip" data-shell-meta="time">
                         <i class="far fa-clock"></i>
@@ -1239,7 +1240,7 @@ try {
 
                 <div class="course-shell-topbar__center">
                     <p class="course-shell-topbar__eyebrow"><?php echo htmlspecialchars(function_exists('getAppLearningName') ? getAppLearningName() : 'EM Edu Learning', ENT_QUOTES); ?></p>
-                    <h1 class="course-shell-topbar__title"><?php echo htmlspecialchars($courseTitle); ?></h1>
+                    <h1 class="course-shell-topbar__title"><?php echo htmlspecialchars($courseTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h1>
                     <p class="course-shell-topbar__section" id="course-shell-current-label" aria-live="polite" aria-atomic="true">Start Here</p>
                 </div>
 
@@ -1297,8 +1298,8 @@ try {
     <div class="slide active" id="slide1">
         <div class="container">
             <div class="header">
-                <h1><i class="fas fa-lungs pulse"></i> <?php echo htmlspecialchars($courseTitle); ?></h1>
-                <p><?php echo htmlspecialchars($courseSubtitle); ?> | <?php echo $courseYear; ?> Edition</p>
+                <h1><i class="fas fa-lungs pulse"></i> <?php echo htmlspecialchars($courseTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h1>
+                <p><?php echo htmlspecialchars($courseSubtitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> | <?php echo $courseYear; ?> Edition</p>
             </div>
             <div class="content">
                 <h2 class="section-title">Welcome to Mechanical Ventilation</h2>

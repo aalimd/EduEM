@@ -448,7 +448,7 @@ $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Get total count
 $stmt = $db->query("SELECT FOUND_ROWS() as total");
-$totalUsers = $stmt->fetch(PDO::FETCH_ASSOC)['total'];
+$totalUsers = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['total'] ?? null);
 $totalPages = ceil($totalUsers / $limit);
 
 // Get user statistics

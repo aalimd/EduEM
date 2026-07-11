@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Helpers for stable asset URLs with file-based cache busting.
  * These work with app-relative asset paths so deploys can enable long-lived caching safely.

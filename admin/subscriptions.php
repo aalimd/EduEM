@@ -51,29 +51,10 @@ function computePlanDurationDays($startDate, $endDate, $fallback)
 
 function getPlanLevelOptions($db)
 {
-    $fallback = ['free', 'basic', 'premium', 'vip'];
-    if (!$db) {
-        return $fallback;
-    }
-    try {
-        $stmt = $db->query("SHOW COLUMNS FROM subscription_plans LIKE 'level'");
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        if (!$row || !isset($row['Type'])) {
-            return $fallback;
-        }
-        if (preg_match("/^enum\((.*)\)$/", $row['Type'], $matches)) {
-            $values = str_getcsv($matches[1], ',', "'");
-            $values = array_values(array_filter(array_map(function ($value) {
-                return strtolower(trim($value));
-            }, $values), 'strlen'));
-            if (!empty($values)) {
-                return $values;
-            }
-        }
-    } catch (Exception $e) {
-        return $fallback;
-    }
-    return $fallback;
+    return \EduBasic\Subscription\Schema::planLevelOptions(
+        $db instanceof PDO ? $db : null,
+        ['free', 'basic', 'premium', 'vip']
+    );
 }
 
 function formatPlanLevelLabel($level)
@@ -260,7 +241,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         } else {
                             $stmt = $db->prepare("SELECT COUNT(*) as count FROM payment_transactions WHERE plan_id = ?");
                             $stmt->execute([$planId]);
-                            $paymentCount = (int) ($stmt->fetch()['count'] ?? 0);
+                            $paymentCount = (int) (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['count'] ?? 0);
 
                             if ($paymentCount > 0) {
                                 $error = 'Cannot delete this plan because it has payment history.';
@@ -269,7 +250,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                             $stmt = $db->prepare("SELECT COUNT(*) as count FROM pending_registrations WHERE plan_id = ?");
                             $stmt->execute([$planId]);
-                            $pendingCount = (int) ($stmt->fetch()['count'] ?? 0);
+                            $pendingCount = (int) (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['count'] ?? 0);
                             if ($pendingCount > 0) {
                                 $error = 'Cannot delete this plan because pending registrations still reference it.';
                                 break;
@@ -277,7 +258,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                             $stmt = $db->prepare("SELECT COUNT(*) as count FROM users WHERE current_plan_id = ?");
                             $stmt->execute([$planId]);
-                            $userCount = (int) ($stmt->fetch()['count'] ?? 0);
+                            $userCount = (int) (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['count'] ?? 0);
                             if ($userCount > 0) {
                                 $error = 'Cannot delete this plan because user accounts still reference it.';
                                 break;
@@ -407,7 +388,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                             $stmt = $db->prepare("SELECT COUNT(*) as count FROM payment_transactions WHERE subscription_id = ?");
                             $stmt->execute([$subscriptionId]);
-                            $paymentCount = (int) ($stmt->fetch()['count'] ?? 0);
+                            $paymentCount = (int) (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['count'] ?? 0);
                             if ($paymentCount > 0) {
                                 $error = 'Subscription has payment history and cannot be deleted permanently. Cancel it instead.';
                                 break;
@@ -420,7 +401,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             if ($userId > 0) {
                                 $stmt = $db->prepare("SELECT COUNT(*) as count FROM user_subscriptions WHERE user_id = ? AND status = 'active' AND end_date >= CURDATE()");
                                 $stmt->execute([$userId]);
-                                $activeCount = (int) ($stmt->fetch()['count'] ?? 0);
+                                $activeCount = (int) (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['count'] ?? 0);
                                 if ($activeCount === 0) {
                                     $stmt = $db->prepare("UPDATE users SET subscription_status = 'none', current_plan_id = NULL, subscription_end_date = NULL WHERE id = ?");
                                     $stmt->execute([$userId]);
@@ -649,7 +630,7 @@ function autoSetupSubscriptionSystem()
 
         // Ensure default data exists
         $stmt = $db->query("SELECT COUNT(*) as count FROM subscription_plans");
-        if ($stmt->fetch()['count'] == 0) {
+        if ((($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['count'] ?? null) == 0) {
             // Insert default plans
             $plans = [
                 [1, 'Free Plan', 'Free Plan', 'Basic access to selected courses', 'Basic access to selected courses', 0.00, 'USD', 30, 'basic', 5, 1, 1],
@@ -665,7 +646,7 @@ function autoSetupSubscriptionSystem()
 
         // Ensure features exist
         $stmt = $db->query("SELECT COUNT(*) as count FROM subscription_features");
-        if ($stmt->fetch()['count'] == 0) {
+        if ((($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['count'] ?? null) == 0) {
             $features = [
                 [1, 'Course Access', 'Course Access', 'Access to courses based on your plan', 'Access to courses based on your plan', 'fas fa-graduation-cap', 'blue', 1, 1],
                 [2, 'Progress Tracking', 'Progress Tracking', 'Track your learning progress', 'Track your learning progress', 'fas fa-chart-line', 'green', 1, 2],
@@ -682,7 +663,7 @@ function autoSetupSubscriptionSystem()
 
         // Link features to plans
         $stmt = $db->query("SELECT COUNT(*) as count FROM plan_features");
-        if ($stmt->fetch()['count'] == 0) {
+        if ((($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['count'] ?? null) == 0) {
             $planFeatures = [
                 [1, 1, 1],
                 [1, 2, 2],

@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Script to create missing notification indexes
  *
@@ -61,11 +62,11 @@ try {
                 echo "<li style='color: green;'>✓ Created: <strong>$indexName</strong></li>";
                 $created++;
             } catch (PDOException $e) {
-                if (strpos($e->getMessage(), 'Duplicate key') !== false) {
+                if (str_contains($e->getMessage(), 'Duplicate key')) {
                     echo "<li style='color: orange;'>⏭ Skipped: <strong>$indexName</strong> (duplicate key)</li>";
                     $skipped++;
                 } else {
-                    echo "<li style='color: red;'>✗ Error creating <strong>$indexName</strong>: " . htmlspecialchars($e->getMessage()) . "</li>";
+                    echo "<li style='color: red;'>✗ Error creating <strong>$indexName</strong>: " . htmlspecialchars($e->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . "</li>";
                 }
             }
         }
@@ -78,7 +79,7 @@ try {
     echo "<p style='color: green;'><strong>Done! All necessary indexes are now in place.</strong></p>";
     
 } catch (Exception $e) {
-    echo "<p style='color: red;'>Error: " . htmlspecialchars($e->getMessage()) . "</p>";
+    echo "<p style='color: red;'>Error: " . htmlspecialchars($e->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . "</p>";
 }
 ?>
 

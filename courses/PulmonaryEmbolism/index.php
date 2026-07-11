@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Pulmonary Embolism — shared shell course
  * Evidence-aligned EM teaching (ESC PE, PERC/Wells, risk strata)

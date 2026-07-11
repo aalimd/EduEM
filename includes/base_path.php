@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Dynamic Base Path Calculator
  * Calculates the base path automatically based on the environment

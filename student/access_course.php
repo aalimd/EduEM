@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Course Access Handler
  * Redirect-based approach to avoid direct access issues

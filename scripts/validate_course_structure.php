@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Active wrapper for the course validation tool.
  * - Direct HTTP access to this file is blocked (CLI-only entry).

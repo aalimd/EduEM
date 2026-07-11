@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * CORS Helper Function
  * Provides secure CORS headers for API endpoints

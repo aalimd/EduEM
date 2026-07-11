@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../includes/course_bookmarks.php';
 
@@ -108,7 +109,7 @@ require_once __DIR__ . '/../includes/header.php';
             </div>
             <div class="pearls-stat">
                 <span class="pearls-stat__label">Latest save</span>
-                <strong id="pearls-latest-save"><?php echo htmlspecialchars($latestSavedLabel); ?></strong>
+                <strong id="pearls-latest-save"><?php echo htmlspecialchars($latestSavedLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></strong>
             </div>
         </div>
     </section>
@@ -141,7 +142,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <select id="pearls-course-filter">
                             <option value="">All courses</option>
                             <?php foreach ($courseFilters as $courseId => $courseTitle): ?>
-                                <option value="<?php echo (int) $courseId; ?>"><?php echo htmlspecialchars($courseTitle); ?></option>
+                                <option value="<?php echo (int) $courseId; ?>"><?php echo htmlspecialchars($courseTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </label>
@@ -151,7 +152,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <select id="pearls-kind-filter">
                             <option value="">All types</option>
                             <?php foreach ($kindFilters as $kindKey => $kindLabel): ?>
-                                <option value="<?php echo htmlspecialchars($kindKey); ?>"><?php echo htmlspecialchars($kindLabel); ?></option>
+                                <option value="<?php echo htmlspecialchars($kindKey, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"><?php echo htmlspecialchars($kindLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </label>
@@ -194,13 +195,13 @@ require_once __DIR__ . '/../includes/header.php';
                             data-pearl-card
                             data-course-id="<?php echo (int) ($pearl['course_id'] ?? 0); ?>"
                             data-kind="<?php echo htmlspecialchars((string) ($pearl['slide_kind'] ?? 'content')); ?>"
-                            data-search="<?php echo htmlspecialchars($searchHaystack); ?>"
-                            data-saved-label="<?php echo htmlspecialchars($savedLabel); ?>"
+                            data-search="<?php echo htmlspecialchars($searchHaystack, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
+                            data-saved-label="<?php echo htmlspecialchars($savedLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                         >
                             <div class="pearl-library-card-v2__top">
                                 <div class="pearl-library-card-v2__meta">
                                     <span class="pearl-badge"><?php echo htmlspecialchars((string) ($pearl['slide_kind_label'] ?? 'Clinical Pearl')); ?></span>
-                                    <span class="pearl-saved-date"><?php echo htmlspecialchars($savedLabel); ?></span>
+                                    <span class="pearl-saved-date"><?php echo htmlspecialchars($savedLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                                 </div>
                                 <button
                                     type="button"
@@ -222,7 +223,7 @@ require_once __DIR__ . '/../includes/header.php';
                                 <h3><?php echo htmlspecialchars((string) ($pearl['nav_label'] ?? 'Saved Slide')); ?></h3>
                                 <p class="pearl-library-card-v2__course"><?php echo htmlspecialchars((string) ($pearl['course_title'] ?? 'Course')); ?></p>
                                 <div class="pearl-library-card-v2__details">
-                                    <span><i class="fas fa-layer-group"></i> <?php echo htmlspecialchars($slideIndex); ?></span>
+                                    <span><i class="fas fa-layer-group"></i> <?php echo htmlspecialchars($slideIndex, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                                     <span><i class="fas fa-folder-open"></i> <?php echo htmlspecialchars((string) ($pearl['category'] ?? 'General')); ?></span>
                                 </div>
                             </div>

@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Shared helpers for health-check authentication.
  * Tokens must be supplied via headers, never the query string.

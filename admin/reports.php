@@ -78,7 +78,7 @@ try {
         FROM users
     ");
     $stmt->execute();
-    $userStats = $stmt->fetch(PDO::FETCH_ASSOC);
+    $userStats = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
     $totalUsers = $userStats['total_users'] ?? 0;
     $newUsers30d = $userStats['new_users_30d'] ?? 0;
 
@@ -92,7 +92,7 @@ try {
         WHERE c.is_active = 1
     ");
     $stmt->execute();
-    $enrollmentStats = $stmt->fetch(PDO::FETCH_ASSOC);
+    $enrollmentStats = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
     $totalEnrollments = $enrollmentStats['total_enrollments'] ?? 0;
     $newEnrollments30d = $enrollmentStats['new_enrollments_30d'] ?? 0;
 
@@ -103,7 +103,7 @@ try {
             COUNT(CASE WHEN is_active = 1 THEN 1 END) as active_courses
         FROM courses
     ");
-    $courseStats = $stmt->fetch(PDO::FETCH_ASSOC);
+    $courseStats = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
     $totalCourses = $courseStats['total_courses'] ?? 0;
 
     // Completion metrics
@@ -115,7 +115,7 @@ try {
         WHERE c.is_active = 1
     ");
     $stmt->execute();
-    $completionStats = $stmt->fetch(PDO::FETCH_ASSOC);
+    $completionStats = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
     $totalCompletions = $completionStats['total_completions'] ?? 0;
 
     // Calculate completion rate
@@ -209,18 +209,18 @@ try {
             continue;
         }
         $stmt = $db->query("SELECT COUNT(*) as count FROM {$quoted}");
-        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+        $result = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
         $totalRecords += (int) ($result['count'] ?? 0);
     }
     $systemHealth['total_db_records'] = $totalRecords;
 
     // Active students (logged in within last 24 hours)
     $stmt = $db->query("SELECT COUNT(DISTINCT user_id) as count FROM sessions WHERE last_activity >= DATE_SUB(NOW(), INTERVAL 24 HOUR)");
-    $systemHealth['active_students'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
+    $systemHealth['active_students'] = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['count'] ?? null);
 
     // Active courses
     $stmt = $db->query("SELECT COUNT(*) as count FROM courses WHERE is_active = 1");
-    $systemHealth['active_courses'] = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
+    $systemHealth['active_courses'] = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['count'] ?? null);
 
 } catch (Exception $e) {
     error_log("Error getting system health data: " . $e->getMessage());

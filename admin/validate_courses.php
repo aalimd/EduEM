@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Course Validation Interface
  * Web-based validation tool for course modules
@@ -74,7 +75,7 @@ sort($courses);
     <?php if ($error): ?>
     <div class="bg-red-50 text-red-700 p-4 rounded-lg mb-6">
         <i class="fas fa-exclamation-circle mr-2"></i>
-        <?php echo htmlspecialchars($error); ?>
+        <?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
     </div>
     <?php endif; ?>
 
@@ -85,8 +86,8 @@ sort($courses);
             <select name="course" class="px-4 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" onchange="this.form.submit()">
                 <option value="">-- Select a Course --</option>
                 <?php foreach ($courses as $course): ?>
-                <option value="<?php echo htmlspecialchars($course); ?>" <?php echo $selectedCourse === $course ? 'selected' : ''; ?>>
-                    <?php echo htmlspecialchars($course); ?>
+                <option value="<?php echo htmlspecialchars($course, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" <?php echo $selectedCourse === $course ? 'selected' : ''; ?>>
+                    <?php echo htmlspecialchars($course, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                 </option>
                 <?php endforeach; ?>
             </select>
@@ -134,7 +135,7 @@ sort($courses);
                 <h3 class="font-semibold text-red-800 mb-2">Critical Issues:</h3>
                 <ul class="list-disc list-inside space-y-1 text-sm text-red-700">
                     <?php foreach ($validationResults['compliance']['issues'] as $issue): ?>
-                    <li><?php echo htmlspecialchars($issue); ?></li>
+                    <li><?php echo htmlspecialchars($issue, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></li>
                     <?php endforeach; ?>
                 </ul>
             </div>

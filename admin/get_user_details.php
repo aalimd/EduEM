@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Admin API: Get User Details
  * Returns user details + basic stats (JSON).

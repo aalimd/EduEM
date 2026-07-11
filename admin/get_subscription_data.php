@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * AJAX endpoint to get subscription-related data for editing
  * Handles FAQs, features, payment methods, etc.

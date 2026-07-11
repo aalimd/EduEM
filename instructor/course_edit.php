@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Instructor Course Edit
  * Allow instructors to edit their course details with advanced features
@@ -64,11 +65,11 @@ try {
     // Get enrollment statistics
     $stmt = $db->prepare("SELECT COUNT(*) as enrolled FROM enrollments WHERE course_id = ?");
     $stmt->execute([$course_id]);
-    $enrolled_count = $stmt->fetch()['enrolled'];
+    $enrolled_count = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['enrolled'] ?? null);
 
 	    $stmt = $db->prepare("SELECT COUNT(*) as completed FROM enrollments WHERE course_id = ? AND completion_status = 'completed'");
 	    $stmt->execute([$course_id]);
-	    $completed_count = $stmt->fetch()['completed'];
+	    $completed_count = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['completed'] ?? null);
 
     $completion_rate = $enrolled_count > 0 ? round(($completed_count / $enrolled_count) * 100, 1) : 0;
 
@@ -184,7 +185,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // Determine active tab
 $active_tab = $_GET['tab'] ?? 'basic';
 
-$pageTitle = 'Edit Course: ' . htmlspecialchars($course['title']);
+$pageTitle = 'Edit Course: ' . htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 require_once '../includes/header.php';
 ?>
 
@@ -205,14 +206,14 @@ require_once '../includes/header.php';
     <?php if ($error): ?>
         <div class="bg-red-50 text-red-700 p-4 rounded-lg mb-6 flex items-center">
             <i class="fas fa-exclamation-circle mr-2"></i>
-            <?php echo htmlspecialchars($error); ?>
+            <?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
     <?php endif; ?>
 
     <?php if ($success): ?>
         <div class="bg-green-50 text-green-700 p-4 rounded-lg mb-6 flex items-center">
             <i class="fas fa-check-circle mr-2"></i>
-            <?php echo htmlspecialchars($success); ?>
+            <?php echo htmlspecialchars($success, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
     <?php endif; ?>
 
@@ -258,7 +259,7 @@ require_once '../includes/header.php';
                         <div>
                             <label for="title" class="block text-sm font-medium text-gray-700">Course Title *</label>
                             <input type="text" name="title" id="title"
-                                value="<?php echo htmlspecialchars($course['title']); ?>"
+                                value="<?php echo htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                                 class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                                 required>
                         </div>
@@ -266,7 +267,7 @@ require_once '../includes/header.php';
                         <div>
                             <label for="description" class="block text-sm font-medium text-gray-700">Description</label>
                             <textarea name="description" id="description" rows="4"
-                                class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500"><?php echo htmlspecialchars($course['description']); ?></textarea>
+                                class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500"><?php echo htmlspecialchars($course['description'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></textarea>
                         </div>
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -288,7 +289,7 @@ require_once '../includes/header.php';
                                 <select name="level" id="level"
                                     class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500">
                                     <?php foreach ($allowedLevels as $level): ?>
-                                        <option value="<?php echo htmlspecialchars($level); ?>" <?php echo ($course['level'] ?? '') === $level ? 'selected' : ''; ?>>
+                                        <option value="<?php echo htmlspecialchars($level, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" <?php echo ($course['level'] ?? '') === $level ? 'selected' : ''; ?>>
                                             <?php echo htmlspecialchars(ucwords(str_replace('_', ' ', $level))); ?>
                                         </option>
                                     <?php endforeach; ?>
@@ -375,7 +376,7 @@ require_once '../includes/header.php';
                                 <div class="flex items-center justify-between mb-3">
                                     <h4 class="font-medium text-gray-900">Course Directory</h4>
                                     <span
-                                        class="text-sm text-gray-500">/<?php echo htmlspecialchars($course['directory_name']); ?>/</span>
+                                        class="text-sm text-gray-500">/<?php echo htmlspecialchars($course['directory_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>/</span>
                                 </div>
                                 <p class="text-sm text-gray-600">This is where your course content is stored. You can
                                     organize your course into modules and lessons.</p>
@@ -547,7 +548,7 @@ require_once '../includes/header.php';
                                                         </div>
                                                         <div class="ml-4">
                                                             <h4 class="text-sm font-medium text-gray-900">
-                                                                <?php echo htmlspecialchars($activity['first_name'] . ' ' . $activity['last_name']); ?>
+                                                                <?php echo htmlspecialchars($activity['first_name'] . ' ' . $activity['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                                             </h4>
                                                             <p class="text-sm text-gray-500">
                                                                 <?php if ($activity['status'] === 'completed'): ?>
@@ -695,7 +696,7 @@ require_once '../includes/header.php';
                                     <label for="keywords" class="block text-sm font-medium text-gray-700">Keywords</label>
                                     <input type="text" name="keywords" id="keywords"
                                         placeholder="medical, emergency, education"
-                                        value="<?php echo htmlspecialchars($course['keywords'] ?? ''); ?>"
+                                        value="<?php echo htmlspecialchars($course['keywords'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                                         class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500">
                                     <p class="mt-2 text-sm text-gray-500">Comma-separated keywords for search optimization
                                     </p>

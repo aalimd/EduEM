@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Instructor Dashboard
  * Main dashboard for instructors to manage their courses and students
@@ -53,17 +54,17 @@ try {
     // Count active courses
     $stmt = $db->prepare("SELECT COUNT(*) as active FROM courses WHERE instructor_id = ? AND is_active = 1");
     $stmt->execute([$user['id']]);
-    $stats['active_courses'] = $stmt->fetch()['active'];
+    $stats['active_courses'] = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['active'] ?? null);
 
     // Count total enrolled students across all courses
     $stmt = $db->prepare("SELECT COUNT(DISTINCT e.student_id) as students FROM enrollments e JOIN courses c ON e.course_id = c.id WHERE c.instructor_id = ?");
     $stmt->execute([$user['id']]);
-    $stats['total_students'] = $stmt->fetch()['students'];
+    $stats['total_students'] = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['students'] ?? null);
 
     // Count recent enrollments (last 30 days)
     $stmt = $db->prepare("SELECT COUNT(*) as recent FROM enrollments e JOIN courses c ON e.course_id = c.id WHERE c.instructor_id = ? AND e.created_at >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)");
     $stmt->execute([$user['id']]);
-    $stats['recent_enrollments'] = $stmt->fetch()['recent'];
+    $stats['recent_enrollments'] = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['recent'] ?? null);
 
 } catch (Exception $e) {
     error_log("Error fetching instructor stats: " . $e->getMessage());
@@ -131,7 +132,7 @@ try {
     <div class="welcome-banner instructor-banner mb-8">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between">
             <div>
-                <h1>Welcome back, <?php echo htmlspecialchars($user['first_name']); ?>! 🎓</h1>
+                <h1>Welcome back, <?php echo htmlspecialchars($user['first_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>! 🎓</h1>
                 <p class="text-lg">Manage your courses and track student progress</p>
             </div>
             <div class="hidden md:block">
@@ -204,12 +205,12 @@ try {
                                     <tr>
                                         <td class="px-4 py-3">
                                             <div class="text-sm font-medium text-gray-900">
-                                                <?php echo htmlspecialchars($student['first_name'] . ' ' . $student['last_name']); ?>
+                                                <?php echo htmlspecialchars($student['first_name'] . ' ' . $student['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                             </div>
                                         </td>
                                         <td class="px-4 py-3">
                                             <div class="text-sm text-gray-500 truncate max-w-xs">
-                                                <?php echo htmlspecialchars($student['course_title']); ?>
+                                                <?php echo htmlspecialchars($student['course_title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                             </div>
                                         </td>
                                         <td class="px-4 py-3">
@@ -253,11 +254,11 @@ try {
                                         <div>
                                             <p class="text-sm text-primary">
                                                 <span class="font-medium">
-                                                    <?php echo htmlspecialchars($activity['first_name']); ?>
+                                                    <?php echo htmlspecialchars($activity['first_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                                 </span>
                                                 updated progress in
                                                 <span class="font-medium">
-                                                    <?php echo htmlspecialchars($activity['course_title']); ?>
+                                                    <?php echo htmlspecialchars($activity['course_title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                                 </span>
                                             </p>
                                         </div>
@@ -299,14 +300,14 @@ try {
                         <div class="flex justify-between items-start mb-2">
                             <h4 class="font-medium text-lg truncate pr-2">
                                 <a href="course_detail.php?id=<?php echo $course['id']; ?>" class="hover:text-blue-600 text-primary">
-                                    <?php echo htmlspecialchars($course['title']); ?>
+                                    <?php echo htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                 </a>
                             </h4>
                             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium <?php echo $course['is_active'] ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'; ?>">
                                 <?php echo $course['is_active'] ? 'Active' : 'Inactive'; ?>
                             </span>
                         </div>
-                        <p class="text-sm text-secondary mb-3"><?php echo htmlspecialchars($course['category']); ?> • <?php echo htmlspecialchars($course['level']); ?></p>
+                        <p class="text-sm text-secondary mb-3"><?php echo htmlspecialchars($course['category'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> • <?php echo htmlspecialchars($course['level'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></p>
                         <div class="flex justify-between items-center text-xs text-tertiary">
                             <span><i class="far fa-calendar-alt mr-1"></i> <?php echo date('M j, Y', strtotime($course['created_at'])); ?></span>
                         </div>

@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 $courseConfig = [
     'title' => 'Hajj Respiratory Infection Control',
     'subtitle' => 'Vaccines, Asthma, Pneumonia, MERS Awareness, and Crowd-Safe Respiratory Care',

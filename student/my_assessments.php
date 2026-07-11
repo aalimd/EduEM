@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * My Assessments - Modern Premium Redesign
  * Track assessments with premium UI and card-based layout
@@ -469,7 +470,7 @@ require_once __DIR__ . '/../includes/header.php';
 
     <?php if (isset($error_message)): ?>
         <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-lg mb-6">
-            <i class="fas fa-exclamation-circle mr-2"></i><?php echo htmlspecialchars($error_message); ?>
+            <i class="fas fa-exclamation-circle mr-2"></i><?php echo htmlspecialchars($error_message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
 
     <?php endif; ?>
@@ -519,10 +520,10 @@ require_once __DIR__ . '/../includes/header.php';
                                     <?php echo ucfirst($assessment['type']); ?>
                                 </span>
                                 <h3 class="text-lg font-semibold text-gray-900 mt-2">
-                                    <?php echo htmlspecialchars($assessment['title']); ?>
+                                    <?php echo htmlspecialchars($assessment['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                 </h3>
                                 <p class="text-sm text-gray-500 mt-1">
-                                    <i class="fas fa-book mr-1"></i><?php echo htmlspecialchars($assessment['course_title']); ?>
+                                    <i class="fas fa-book mr-1"></i><?php echo htmlspecialchars($assessment['course_title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                 </p>
                             </div>
                         </div>

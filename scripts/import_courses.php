@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 if (PHP_SAPI !== 'cli' && !defined('CLI_ACCESS')) {
     http_response_code(403);
     header('Content-Type: text/plain; charset=utf-8');
@@ -262,7 +263,7 @@ try {
 
         if (count($existingRows) > 1) {
             $skippedDuplicateRows++;
-            echo '<p style="color: #b45309;">⚠️ Skipped ' . htmlspecialchars($dirName) . ' because duplicate rows already exist in the database. Resolve duplicates before re-running the importer.</p>';
+            echo '<p style="color: #b45309;">⚠️ Skipped ' . htmlspecialchars($dirName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' because duplicate rows already exist in the database. Resolve duplicates before re-running the importer.</p>';
             continue;
         }
 
@@ -343,7 +344,7 @@ try {
     if (isset($db) && $db instanceof PDO && $db->inTransaction()) {
         $db->rollBack();
     }
-    echo '<p style="color: red;">❌ Error: ' . htmlspecialchars($e->getMessage()) . '</p>';
+    echo '<p style="color: red;">❌ Error: ' . htmlspecialchars($e->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>';
 }
 
 echo '</div>';

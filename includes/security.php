@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Security Utilities
  * Additional security functions for the application
@@ -6,29 +7,33 @@
 
 require_once __DIR__ . '/../config/env.php';
 
+$__edubasicComposer = dirname(__DIR__) . '/vendor/autoload.php';
+if (is_file($__edubasicComposer)) {
+    require_once $__edubasicComposer;
+}
+unset($__edubasicComposer);
+
 /**
  * Check if running in a secure context
  */
-function isSecureContext()
+function isSecureContext(): bool
 {
-    return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ||
-        (isset($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == 443) ||
-        (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
+    return \EduBasic\Security\Http::isSecureContext();
 }
 
 /**
  * Check whether a string is a valid IP address.
  */
-function isValidIpAddress($ip)
+function isValidIpAddress($ip): bool
 {
-    return filter_var($ip, FILTER_VALIDATE_IP) !== false;
+    return \EduBasic\Security\Http::isValidIpAddress($ip);
 }
 
 /**
  * Determine whether proxy headers should be trusted for this request.
  * By default we only trust REMOTE_ADDR unless operators explicitly opt in.
  */
-function shouldTrustForwardedHeaders($remoteAddr)
+function shouldTrustForwardedHeaders($remoteAddr): bool
 {
     $flag = class_exists('EnvLoader') ? EnvLoader::get('TRUST_PROXY_HEADERS', 'false') : getenv('TRUST_PROXY_HEADERS');
     $enabled = in_array(strtolower(trim((string) $flag)), ['1', 'true', 'yes', 'on'], true);
@@ -54,7 +59,7 @@ function shouldTrustForwardedHeaders($remoteAddr)
 /**
  * Get client IP address securely
  */
-function getClientIP()
+function getClientIP(): string
 {
     $remoteAddr = trim((string) ($_SERVER['REMOTE_ADDR'] ?? ''));
     $trustedProxyRequest = shouldTrustForwardedHeaders($remoteAddr);
@@ -76,7 +81,7 @@ function getClientIP()
             }
 
             $ip = trim((string) $_SERVER[$header]);
-            if (strpos($ip, ',') !== false) {
+            if (str_contains($ip, ',')) {
                 $ip = trim(explode(',', $ip)[0]);
             }
 
@@ -92,10 +97,10 @@ function getClientIP()
 /**
  * Check if request is from a local/trusted source
  */
-function isLocalRequest()
+function isLocalRequest(): bool
 {
     $clientIP = getClientIP();
-    return in_array($clientIP, ['127.0.0.1', '::1', 'localhost']) ||
+    return in_array($clientIP, ['127.0.0.1', '::1', 'localhost'], true) ||
         str_starts_with($clientIP, '192.168.') ||
         str_starts_with($clientIP, '10.') ||
         str_starts_with($clientIP, '172.');
@@ -104,17 +109,19 @@ function isLocalRequest()
 /**
  * Generate a secure random string
  */
-function generateSecureString($length = 32)
+function generateSecureString($length = 32): string
 {
-    return bin2hex(random_bytes($length / 2));
+    return \EduBasic\Security\Http::generateSecureString((int) $length);
 }
 
 /**
  * Hash a password with proper algorithm
  * Uses ARGON2ID if available, falls back to BCRYPT for compatibility
+ * @return string|false
  */
-function hashPassword($password)
+function hashPassword($password): string|false
 {
+    $password = (string) $password;
     // Try ARGON2ID first (best security, PHP 7.2+)
     if (defined('PASSWORD_ARGON2ID')) {
         try {
@@ -123,7 +130,7 @@ function hashPassword($password)
                 'time_cost' => 4,
                 'threads' => 3
             ]);
-            if ($hash) {
+            if (is_string($hash) && $hash !== '') {
                 return $hash;
             }
         } catch (Exception $e) {
@@ -143,29 +150,17 @@ function hashPassword($password)
 /**
  * Verify password hash
  */
-function verifyPassword($password, $hash)
+function verifyPassword($password, $hash): bool
 {
-    return password_verify($password, $hash);
+    return password_verify((string) $password, (string) $hash);
 }
 
 /**
  * Sanitize filename for secure file operations
  */
-function sanitizeFilename($filename)
+function sanitizeFilename($filename): string
 {
-    // Remove any path components
-    $filename = basename($filename);
-
-    // Remove dangerous characters
-    $filename = preg_replace('/[^a-zA-Z0-9\.\-_]/', '', $filename);
-
-    // Remove multiple dots
-    $filename = preg_replace('/\.+/', '.', $filename);
-
-    // Ensure it doesn't start or end with dot
-    $filename = trim($filename, '.');
-
-    return $filename;
+    return \EduBasic\Security\Http::sanitizeFilename($filename);
 }
 
 /**
@@ -173,102 +168,21 @@ function sanitizeFilename($filename)
  * Enforces size, extension allowlist, MIME match, and rejects multi-extension tricks.
  *
  * @param array $file $_FILES[...] entry
- * @return bool
  */
-function isSafeFileUpload($file)
+function isSafeFileUpload($file): bool
 {
-    if (!is_array($file) || empty($file['tmp_name']) || !is_uploaded_file($file['tmp_name'])) {
+    if (!is_array($file)) {
         return false;
     }
-
-    // Check file size (max 10MB)
-    if (($file['size'] ?? 0) > 10485760 || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
-        return false;
-    }
-
-    $originalName = (string) ($file['name'] ?? '');
-    if ($originalName === '' || strpos($originalName, "\0") !== false || strlen($originalName) > 255) {
-        return false;
-    }
-
-    // Reject double / chained dangerous extensions (e.g. shell.php.pdf, file.phtml.zip)
-    $lowerName = strtolower($originalName);
-    if (preg_match('/\.(php\d*|phtml|phar|cgi|pl|asp|aspx|jsp|htaccess|htpasswd)(\.|$)/i', $lowerName)) {
-        return false;
-    }
-
-    $extension = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
-    $allowedExtensions = [
-        'pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx',
-        'txt', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'zip',
-    ];
-    if ($extension === '' || !in_array($extension, $allowedExtensions, true)) {
-        return false;
-    }
-
-    $finfo = finfo_open(FILEINFO_MIME_TYPE);
-    if ($finfo === false) {
-        return false;
-    }
-    $mimeType = (string) finfo_file($finfo, $file['tmp_name']);
-    finfo_close($finfo);
-
-    // Map of extensions to allowed MIME types (browser/OS variance included)
-    $allowedMimesByExt = [
-        'pdf' => ['application/pdf'],
-        'doc' => ['application/msword', 'application/octet-stream'],
-        'docx' => [
-            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-            'application/zip',
-            'application/octet-stream',
-        ],
-        'ppt' => ['application/vnd.ms-powerpoint', 'application/octet-stream'],
-        'pptx' => [
-            'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-            'application/zip',
-            'application/octet-stream',
-        ],
-        'xls' => ['application/vnd.ms-excel', 'application/octet-stream'],
-        'xlsx' => [
-            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            'application/zip',
-            'application/octet-stream',
-        ],
-        'txt' => ['text/plain'],
-        'jpg' => ['image/jpeg'],
-        'jpeg' => ['image/jpeg'],
-        'png' => ['image/png'],
-        'gif' => ['image/gif'],
-        'webp' => ['image/webp'],
-        'zip' => ['application/zip', 'application/x-zip-compressed', 'application/octet-stream'],
-    ];
-
-    $allowedForExt = $allowedMimesByExt[$extension] ?? [];
-    if ($allowedForExt === [] || !in_array($mimeType, $allowedForExt, true)) {
-        return false;
-    }
-
-    // Extra guard for text uploads: block PHP open tags
-    if ($extension === 'txt') {
-        $sample = (string) @file_get_contents($file['tmp_name'], false, null, 0, 4096);
-        if ($sample !== '' && preg_match('/<\?(php|=)|<script/i', $sample)) {
-            return false;
-        }
-    }
-
-    return true;
+    return \EduBasic\Security\Uploads::isSafe($file);
 }
 
 /**
  * Sanitize a Content-Type value before sending it as a response header.
  */
-function sanitizeContentTypeHeader($contentType, $fallback = 'application/octet-stream')
+function sanitizeContentTypeHeader($contentType, $fallback = 'application/octet-stream'): string
 {
-    $contentType = trim((string) $contentType);
-    if ($contentType === '' || !preg_match('#^[a-z0-9.+/-]+$#i', $contentType)) {
-        return $fallback;
-    }
-    return strtolower($contentType);
+    return \EduBasic\Security\Http::sanitizeContentTypeHeader($contentType, (string) $fallback);
 }
 
 /**
@@ -403,211 +317,66 @@ function updateEnvFileValues(array $updates, $envPath = null)
  * Rate limiting check
  */
 // Determine a writable cache directory for rate limiting
-function getRateLimitCacheDir()
+function getRateLimitCacheDir(): ?string
 {
-    $dirsToTry = [
-        __DIR__ . '/../logs/rate_limit',
-        __DIR__ . '/../tmp/rate_limit',
-        '/tmp/edubasic_rate_limit',
-        sys_get_temp_dir()
-    ];
-
-    foreach ($dirsToTry as $dir) {
-        if (!is_dir($dir)) {
-            @mkdir($dir, 0755, true);
-        }
-        if (is_dir($dir) && is_writable($dir)) {
-            return rtrim($dir, '/');
-        }
-    }
-
-    return null;
+    return \EduBasic\Security\RateLimit::cacheDir();
 }
 
-function checkRateLimit($key, $maxRequests = 10, $timeWindow = 60)
+function checkRateLimit($key, $maxRequests = 10, $timeWindow = 60): bool
 {
-    $cacheKey = "rate_limit_{$key}";
-    $now = time();
-
-    // Cleanup old cache files (5% chance per request - increased for better cleanup)
-    if (rand(1, 20) === 1) {
-        cleanupRateLimitCache();
-    }
-
-    // Simple file-based rate limiting (for shared hosting)
-    $cacheDir = getRateLimitCacheDir();
-    if (!$cacheDir) {
-        return true;
-    }
-    $cacheFile = $cacheDir . '/rate_limit_' . md5($cacheKey) . '.cache';
-
-    $data = [];
-    if (file_exists($cacheFile)) {
-        $data = json_decode(file_get_contents($cacheFile), true) ?: [];
-    }
-
-    // Clean old entries
-    $data = array_filter($data, function ($timestamp) use ($now, $timeWindow) {
-        return ($now - $timestamp) < $timeWindow;
-    });
-
-    // Check if under limit
-    if (count($data) >= $maxRequests) {
-        return false;
-    }
-
-    // Add current request
-    $data[] = $now;
-
-    // Save to cache (suppress warning and log if needed)
-    @file_put_contents($cacheFile, json_encode($data));
-
-    return true;
+    return \EduBasic\Security\RateLimit::check((string) $key, (int) $maxRequests, (int) $timeWindow);
 }
 
 /**
  * Reset rate limit for a specific key
  * Useful after successful login or when clearing blocked IPs
  */
-function resetRateLimit($key)
+function resetRateLimit($key): void
 {
-    $cacheKey = "rate_limit_{$key}";
-    $cacheDir = getRateLimitCacheDir();
-    if (!$cacheDir) {
-        return;
-    }
-    $cacheFile = $cacheDir . '/rate_limit_' . md5($cacheKey) . '.cache';
-
-    if (file_exists($cacheFile)) {
-        @unlink($cacheFile);
-    }
+    \EduBasic\Security\RateLimit::reset((string) $key);
 }
 
 /**
  * Get remaining attempts for rate limit
  */
-function getRateLimitRemaining($key, $maxRequests = 10, $timeWindow = 60)
+function getRateLimitRemaining($key, $maxRequests = 10, $timeWindow = 60): int
 {
-    $cacheKey = "rate_limit_{$key}";
-    $now = time();
-
-    $cacheDir = getRateLimitCacheDir();
-    if (!$cacheDir) {
-        return $maxRequests;
-    }
-    $cacheFile = $cacheDir . '/rate_limit_' . md5($cacheKey) . '.cache';
-
-    if (!file_exists($cacheFile)) {
-        return $maxRequests;
-    }
-
-    $data = json_decode(file_get_contents($cacheFile), true) ?: [];
-
-    // Clean old entries
-    $data = array_filter($data, function ($timestamp) use ($now, $timeWindow) {
-        return ($now - $timestamp) < $timeWindow;
-    });
-
-    return max(0, $maxRequests - count($data));
+    return \EduBasic\Security\RateLimit::remaining((string) $key, (int) $maxRequests, (int) $timeWindow);
 }
 
 /**
  * Cleanup old rate limit cache files
  */
-function cleanupRateLimitCache()
+function cleanupRateLimitCache(): void
 {
-    $cacheDir = getRateLimitCacheDir();
-    if (!$cacheDir) {
-        return;
-    }
-    $files = glob($cacheDir . '/rate_limit_*.cache');
-    $now = time();
-
-    foreach ($files as $file) {
-        if (is_file($file) && ($now - filemtime($file)) > 3600) { // Delete files older than 1 hour
-            @unlink($file);
-        }
-    }
+    \EduBasic\Security\RateLimit::cleanup();
 }
 
 /**
  * Validate a course directory slug (prevents path traversal when building paths).
- *
- * @param string $directoryName
- * @return bool
  */
-function isSafeCourseDirectoryName($directoryName)
+function isSafeCourseDirectoryName($directoryName): bool
 {
-    $directoryName = (string) $directoryName;
-    if ($directoryName === '' || strlen($directoryName) > 120) {
-        return false;
-    }
-    // Letters, numbers, underscore, hyphen only — no slashes, dots, or spaces.
-    return (bool) preg_match('/^[A-Za-z0-9_-]+$/', $directoryName);
+    return \EduBasic\Security\Http::isSafeCourseDirectoryName($directoryName);
 }
 
 /**
  * Resolve a path under the courses/ tree if directory_name is safe.
  *
- * @param string $directoryName
- * @param string $relativeFile e.g. 'index.php'
  * @return string|null Absolute path or null if unsafe/missing root
  */
-function resolveSafeCourseFilePath($directoryName, $relativeFile = 'index.php')
+function resolveSafeCourseFilePath($directoryName, $relativeFile = 'index.php'): ?string
 {
-    if (!isSafeCourseDirectoryName($directoryName)) {
-        return null;
-    }
-    $relativeFile = ltrim(str_replace(['\\', "\0"], '', (string) $relativeFile), '/');
-    if ($relativeFile === '' || strpos($relativeFile, '..') !== false) {
-        return null;
-    }
-    $coursesRoot = realpath(__DIR__ . '/../courses');
-    if ($coursesRoot === false) {
-        return null;
-    }
-    $candidate = $coursesRoot . DIRECTORY_SEPARATOR . $directoryName . DIRECTORY_SEPARATOR . $relativeFile;
-    // File may not exist yet; still ensure the resolved directory stays under courses root.
-    $parent = realpath(dirname($candidate));
-    if ($parent === false) {
-        // Parent may not exist; verify by string prefix after normalizing.
-        $normalized = $coursesRoot . DIRECTORY_SEPARATOR . $directoryName;
-        if (strpos($normalized, $coursesRoot . DIRECTORY_SEPARATOR) !== 0) {
-            return null;
-        }
-        return $candidate;
-    }
-    if (strpos($parent, $coursesRoot) !== 0) {
-        return null;
-    }
-    return $candidate;
+    return \EduBasic\Security\Http::resolveSafeCourseFilePath($directoryName, (string) $relativeFile);
 }
 
 /**
  * Sanitize a CSS color value for safe embedding in style attributes.
  * Allows #hex, rgb()/rgba(), and a small set of named colors.
- *
- * @param string $color
- * @param string $fallback
- * @return string
  */
-function sanitizeCssColor($color, $fallback = '#1e40af')
+function sanitizeCssColor($color, $fallback = '#1e40af'): string
 {
-    $color = trim((string) $color);
-    if ($color === '') {
-        return $fallback;
-    }
-    if (preg_match('/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/', $color)) {
-        return $color;
-    }
-    if (preg_match('/^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}(?:\s*,\s*(?:0|1|0?\.\d+))?\s*\)$/', $color)) {
-        return $color;
-    }
-    $allowed = ['transparent', 'white', 'black', 'red', 'blue', 'green', 'gray', 'grey', 'navy', 'orange', 'purple'];
-    if (in_array(strtolower($color), $allowed, true)) {
-        return strtolower($color);
-    }
-    return $fallback;
+    return \EduBasic\Security\Http::sanitizeCssColor($color, (string) $fallback);
 }
 
 /**
@@ -619,92 +388,48 @@ function sanitizeCssColor($color, $fallback = '#1e40af')
  * @param string $path
  * @param bool $httpOnly
  */
-function setSecureCookie($name, $value, $expires = 0, $path = '/', $httpOnly = true)
+function setSecureCookie($name, $value, $expires = 0, $path = '/', $httpOnly = true): void
 {
     $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
         || (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')
         || (!empty($_SERVER['SERVER_PORT']) && (int) $_SERVER['SERVER_PORT'] === 443);
 
-    if (PHP_VERSION_ID >= 70300) {
-        setcookie((string) $name, (string) $value, [
-            'expires' => (int) $expires,
-            'path' => (string) $path,
-            'secure' => $isHttps,
-            'httponly' => (bool) $httpOnly,
-            'samesite' => 'Lax',
-        ]);
-        return;
-    }
-
-    // PHP < 7.3 fallback (no native SameSite param)
-    setcookie((string) $name, (string) $value, (int) $expires, (string) $path . '; samesite=Lax', '', $isHttps, (bool) $httpOnly);
+    setcookie((string) $name, (string) $value, [
+        'expires' => (int) $expires,
+        'path' => (string) $path,
+        'secure' => $isHttps,
+        'httponly' => (bool) $httpOnly,
+        'samesite' => 'Lax',
+    ]);
 }
 
 /**
  * Build a safe Content-Disposition attachment header value.
  * Prevents header injection and cross-site download tricks via crafted filenames.
  *
- * @param string $filename Original/download filename
  * @return string Full header value (without the "Content-Disposition: " prefix)
  */
-function buildSafeContentDisposition($filename)
+function buildSafeContentDisposition($filename): string
 {
-    $name = basename(str_replace(["\r", "\n", "\0"], '', (string) $filename));
-    $name = trim($name);
-    if ($name === '' || $name === '.' || $name === '..') {
-        $name = 'download.bin';
-    }
-
-    // ASCII fallback for older clients
-    $ascii = preg_replace('/[^\x20-\x7E]/', '_', $name);
-    $ascii = str_replace(['"', '\\', ';'], '_', (string) $ascii);
-    if ($ascii === '') {
-        $ascii = 'download.bin';
-    }
-
-    $utf8 = rawurlencode($name);
-    return 'attachment; filename="' . $ascii . '"; filename*=UTF-8\'\'' . $utf8;
+    return \EduBasic\Security\Http::buildSafeContentDisposition($filename);
 }
 
 /**
  * Validate an outbound redirect URL used for external resource links.
  * Only https is allowed; blocks javascript: and other schemes.
  *
- * @param string $url
  * @return string|null Sanitized URL or null if invalid
  */
-function sanitizeOutboundHttpsUrl($url)
+function sanitizeOutboundHttpsUrl($url): ?string
 {
-    $url = trim((string) $url);
-    if ($url === '' || strlen($url) > 2048) {
-        return null;
-    }
-    if (preg_match('/[\x00-\x1F\x7F]/', $url)) {
-        return null;
-    }
-    if (!filter_var($url, FILTER_VALIDATE_URL)) {
-        return null;
-    }
-    $parts = parse_url($url);
-    if (!$parts || empty($parts['host'])) {
-        return null;
-    }
-    $scheme = strtolower((string) ($parts['scheme'] ?? ''));
-    if ($scheme !== 'https') {
-        return null;
-    }
-    // Block credentials in URL (user:pass@host)
-    if (isset($parts['user']) || isset($parts['pass'])) {
-        return null;
-    }
-    return $url;
+    return \EduBasic\Security\Http::sanitizeOutboundHttpsUrl($url);
 }
 
 /**
  * Shared CLI-only gate for ops scripts (defense in depth beyond .htaccess).
  */
 if (!function_exists('requireCliOnly')) {
-    function requireCliOnly($message = "403 Forbidden: This script is CLI-only.\n")
+    function requireCliOnly($message = "403 Forbidden: This script is CLI-only.\n"): void
     {
         if (PHP_SAPI === 'cli' || defined('CLI_ACCESS')) {
             return;
@@ -714,24 +439,24 @@ if (!function_exists('requireCliOnly')) {
         header('X-Robots-Tag: noindex, nofollow');
         header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
         header('X-Content-Type-Options: nosniff');
-        exit($message);
+        exit((string) $message);
     }
 }
 
 /**
  * Log security event
  */
-function logSecurityEvent($event, $details = [])
+function logSecurityEvent($event, $details = []): void
 {
     $logEntry = [
         'timestamp' => date('Y-m-d H:i:s'),
-        'event' => $event,
+        'event' => (string) $event,
         'ip' => getClientIP(),
         'user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? 'unknown',
-        'details' => $details
+        'details' => $details,
     ];
 
-    $payload = "SECURITY: " . json_encode($logEntry);
+    $payload = 'SECURITY: ' . json_encode($logEntry, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     $logDir = __DIR__ . '/../logs';
     $logFile = $logDir . '/security.log';
 
@@ -745,21 +470,10 @@ function logSecurityEvent($event, $details = [])
 
 /**
  * Validate and sanitize user input for database
+ * @param mixed $input
+ * @return mixed
  */
-function sanitizeForDatabase($input)
+function sanitizeForDatabase($input): mixed
 {
-    if (is_array($input)) {
-        return array_map('sanitizeForDatabase', $input);
-    }
-
-    if (is_string($input)) {
-        // Remove null bytes
-        $input = str_replace("\0", "", $input);
-
-        // Convert special characters to HTML entities
-        $input = htmlspecialchars($input, ENT_QUOTES, 'UTF-8');
-    }
-
-    return $input;
+    return \EduBasic\Security\Http::sanitizeForDatabase($input);
 }
-?>

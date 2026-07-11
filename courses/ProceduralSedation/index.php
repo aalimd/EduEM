@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 $sedationSlides = [
     [
         'nav_title' => 'Rescue Mindset',

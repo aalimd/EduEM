@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 // ALIAS: Redirects legacy subscription orders links to the unified payment center
 require_once '../includes/auth.php';
 checkRole('admin');

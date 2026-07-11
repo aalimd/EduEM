@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 // Block direct web hits of this config file (include-only).
 if (PHP_SAPI !== 'cli') {
     $envScript = str_replace('\\', '/', (string) (__FILE__ ?? ''));
@@ -53,10 +54,10 @@ class EnvLoader
         // Check if running locally
         $isLocal = $isCli ||
             in_array(strtolower($httpHost), $localIndicators) ||
-            strpos(strtolower($documentRoot), 'xampp') !== false ||
-            strpos(strtolower($documentRoot), 'htdocs') !== false ||
-            strpos(strtolower($serverName), 'localhost') !== false ||
-            strpos(strtolower($serverName), '127.0.0.1') !== false;
+            str_contains(strtolower($documentRoot), 'xampp') ||
+            str_contains(strtolower($documentRoot), 'htdocs') ||
+            str_contains(strtolower($serverName), 'localhost') ||
+            str_contains(strtolower($serverName), '127.0.0.1');
 
         // Check for Hostinger indicators
         $hostingerIndicators = [
@@ -209,7 +210,7 @@ class EnvLoader
             return null;
         }
 
-        if (strpos($line, '=') === false) {
+        if (!str_contains($line, '=')) {
             return null;
         }
 

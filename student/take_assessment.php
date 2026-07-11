@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Take Assessment
  * Interface for students to take quizzes/exams
@@ -232,14 +233,14 @@ if (!empty($_SESSION['error_message'])) {
     unset($_SESSION['error_message']);
 }
 
-$pageTitle = htmlspecialchars($assessment['title']);
+$pageTitle = htmlspecialchars($assessment['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 require_once '../includes/header.php';
 ?>
 
 <div class="max-w-4xl mx-auto px-4 py-8">
     <?php if ($flashError): ?>
         <div class="bg-red-50 border-l-4 border-red-400 p-4 mb-6">
-            <p class="text-sm text-red-700"><?php echo htmlspecialchars($flashError); ?></p>
+            <p class="text-sm text-red-700"><?php echo htmlspecialchars($flashError, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></p>
         </div>
     <?php endif; ?>
 
@@ -260,18 +261,18 @@ require_once '../includes/header.php';
 
     <div class="bg-white shadow rounded-lg overflow-hidden">
         <div class="px-6 py-5 border-b border-gray-200 bg-gray-50">
-            <h1 class="text-2xl font-bold text-gray-900"><?php echo htmlspecialchars($assessment['title']); ?></h1>
-            <p class="mt-1 text-sm text-gray-500"><?php echo htmlspecialchars($assessment['description']); ?></p>
+            <h1 class="text-2xl font-bold text-gray-900"><?php echo htmlspecialchars($assessment['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h1>
+            <p class="mt-1 text-sm text-gray-500"><?php echo htmlspecialchars($assessment['description'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></p>
             <div class="mt-2 flex items-center text-sm text-gray-500">
                 <span class="mr-4"><i class="fas fa-book mr-1"></i>
-                    <?php echo htmlspecialchars($assessment['course_title']); ?></span>
+                    <?php echo htmlspecialchars($assessment['course_title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                 <span><i class="fas fa-chart-bar mr-1"></i> Pass: <?php echo $assessment['passing_score']; ?>%</span>
                 <span class="ml-4"><i class="fas fa-list mr-1"></i> Questions: <?php echo count($questions); ?></span>
             </div>
         </div>
 
         <form method="POST" class="p-6 space-y-8">
-            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCSRFToken()); ?>">
+            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCSRFToken(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
             <?php foreach ($questions as $index => $q): ?>
                 <div class="border-b border-gray-100 pb-8 last:border-0">
                     <div class="flex items-start">
@@ -281,7 +282,7 @@ require_once '../includes/header.php';
                         </span>
                         <div class="flex-1">
                             <h3 class="text-lg font-medium text-gray-900 mb-4">
-                                <?php echo nl2br(htmlspecialchars($q['question_text'])); ?>
+                                <?php echo nl2br(htmlspecialchars($q['question_text'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')); ?>
                             </h3>
 
                             <?php if ($q['question_type'] === 'single_choice'): ?>
@@ -292,7 +293,7 @@ require_once '../includes/header.php';
                                             <input type="radio" name="q_<?php echo $q['id']; ?>" value="<?php echo $opt['id']; ?>"
                                                 class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300">
                                             <span
-                                                class="ml-3 text-gray-700"><?php echo htmlspecialchars($opt['option_text']); ?></span>
+                                                class="ml-3 text-gray-700"><?php echo htmlspecialchars($opt['option_text'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                                         </label>
                                     <?php endforeach; ?>
                                 </div>
@@ -306,7 +307,7 @@ require_once '../includes/header.php';
                                                 value="<?php echo $opt['id']; ?>"
                                                 class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
                                             <span
-                                                class="ml-3 text-gray-700"><?php echo htmlspecialchars($opt['option_text']); ?></span>
+                                                class="ml-3 text-gray-700"><?php echo htmlspecialchars($opt['option_text'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                                         </label>
                                     <?php endforeach; ?>
                                 </div>

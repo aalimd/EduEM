@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * My Courses - Modern Redesign
  * Premium course cards with progress visualization
@@ -1013,14 +1014,14 @@ require_once __DIR__ . '/../includes/header.php';
     <?php if ($success_message): ?>
         <div class="alert alert-success">
             <i class="fas fa-check-circle text-xl"></i>
-            <span><?php echo htmlspecialchars($success_message); ?></span>
+            <span><?php echo htmlspecialchars($success_message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
         </div>
     <?php endif; ?>
 
     <?php if ($error_message): ?>
         <div class="alert alert-<?php echo htmlspecialchars(in_array($notice_variant, ['error', 'warning', 'info'], true) ? $notice_variant : 'error'); ?>" id="course-access-alert">
             <i class="fas fa-exclamation-circle text-xl"></i>
-            <span><?php echo htmlspecialchars($error_message); ?></span>
+            <span><?php echo htmlspecialchars($error_message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
         </div>
     <?php endif; ?>
 
@@ -1053,13 +1054,13 @@ require_once __DIR__ . '/../includes/header.php';
                             <?php endif; ?>
                         </div>
                         <div class="course-card-body">
-                            <h3 class="course-title"><?php echo htmlspecialchars($course['title']); ?></h3>
+                            <h3 class="course-title"><?php echo htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h3>
                             <p class="course-instructor">
                                 <i class="fas fa-user-tie mr-1"></i>
-                                <?php echo $course['instructor_first'] ? htmlspecialchars($course['instructor_first'] . ' ' . $course['instructor_last']) : 'Not assigned'; ?>
+                                <?php echo $course['instructor_first'] ? htmlspecialchars($course['instructor_first'] . ' ' . $course['instructor_last'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : 'Not assigned'; ?>
                             </p>
                             <p class="course-description">
-                                <?php echo htmlspecialchars($course['description'] ?? 'No description available.'); ?>
+                                <?php echo htmlspecialchars($course['description'] ?? 'No description available.', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                             </p>
 
                             <div class="course-meta">
@@ -1085,7 +1086,7 @@ require_once __DIR__ . '/../includes/header.php';
                             <?php endif; ?>
 
                             <div class="flex gap-2">
-                                <a href="<?php echo htmlspecialchars($courseUrl); ?>"
+                                <a href="<?php echo htmlspecialchars($courseUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                                     class="btn-primary btn-blue flex-1">
                                     <i class="fas <?php echo $isCompleted ? 'fa-redo' : 'fa-play'; ?> mr-2"></i>
                                     <?php echo $isCompleted ? 'Review' : 'Continue'; ?>
@@ -1095,7 +1096,7 @@ require_once __DIR__ . '/../includes/header.php';
                                         <input type="hidden" name="action" value="unenroll">
                                         <input type="hidden" name="course_id" value="<?php echo $course['id']; ?>">
                                         <input type="hidden" name="csrf_token"
-                                            value="<?php echo htmlspecialchars($csrfToken); ?>">
+                                            value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                                         <button type="submit" class="btn-primary btn-outline-red"
                                             style="width: auto; padding: 0.75rem;">
                                             <i class="fas fa-times"></i>
@@ -1126,16 +1127,16 @@ require_once __DIR__ . '/../includes/header.php';
                 <div class="relative flex-1">
                     <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
                     <input type="text" name="search" placeholder="Search courses..."
-                        value="<?php echo htmlspecialchars($search); ?>" class="search-input">
+                        value="<?php echo htmlspecialchars($search, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" class="search-input">
                 </div>
                 <div class="flex gap-2 flex-wrap">
                     <a href="?" class="filter-btn <?php echo $categoryId <= 0 ? 'active' : ''; ?>">All</a>
                     <?php foreach ($categories as $cat): ?>
                         <a href="?category_id=<?php echo (int) $cat['id']; ?>"
                             class="filter-btn <?php echo $categoryId === (int) $cat['id'] ? 'active' : ''; ?>"
-                            style="<?php echo $categoryId === (int) $cat['id'] ? 'background-color: ' . htmlspecialchars($cat['color']) . '; color: white;' : ''; ?>">
-                            <i class="fas <?php echo htmlspecialchars($cat['icon']); ?> mr-1"></i>
-                            <?php echo htmlspecialchars($cat['name']); ?>
+                            style="<?php echo $categoryId === (int) $cat['id'] ? 'background-color: ' . htmlspecialchars($cat['color'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '; color: white;' : ''; ?>">
+                            <i class="fas <?php echo htmlspecialchars($cat['icon'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> mr-1"></i>
+                            <?php echo htmlspecialchars($cat['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                         </a>
                     <?php endforeach; ?>
                 </div>
@@ -1160,19 +1161,19 @@ require_once __DIR__ . '/../includes/header.php';
                             <i class="fas fa-graduation-cap"></i>
                         </div>
                         <div class="course-card-body">
-                            <h3 class="course-title"><?php echo htmlspecialchars($course['title']); ?></h3>
+                            <h3 class="course-title"><?php echo htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h3>
                             <p class="course-instructor">
                                 <i class="fas fa-user-tie mr-1"></i>
-                                <?php echo $course['instructor_first'] ? htmlspecialchars($course['instructor_first'] . ' ' . $course['instructor_last']) : 'Not assigned'; ?>
+                                <?php echo $course['instructor_first'] ? htmlspecialchars($course['instructor_first'] . ' ' . $course['instructor_last'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : 'Not assigned'; ?>
                             </p>
                             <p class="course-description">
-                                <?php echo htmlspecialchars($course['description'] ?? 'No description available.'); ?>
+                                <?php echo htmlspecialchars($course['description'] ?? 'No description available.', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                             </p>
 
                             <div class="course-meta">
                                 <?php if ($course['category']): ?>
                                     <span class="course-badge badge-category">
-                                        <i class="fas fa-tag mr-1"></i><?php echo htmlspecialchars($course['category']); ?>
+                                        <i class="fas fa-tag mr-1"></i><?php echo htmlspecialchars($course['category'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                     </span>
                                 <?php endif; ?>
                                 <span class="text-xs text-gray-500">
@@ -1186,7 +1187,7 @@ require_once __DIR__ . '/../includes/header.php';
                                 <input type="hidden" name="course_id" value="<?php echo $course['id']; ?>">
                                 <input type="hidden" name="return_to_course" value="<?php echo $isTargetCourse && $autoFocusTargetCourse ? '1' : '0'; ?>">
                                 <input type="hidden" name="csrf_token"
-                                    value="<?php echo htmlspecialchars($csrfToken); ?>">
+                                    value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                                 <button type="submit" class="btn-primary btn-green">
                                     <i class="fas fa-plus mr-2"></i>Enroll Now
                                 </button>

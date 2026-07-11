@@ -6,6 +6,8 @@ Only files with **zero** runtime references were deleted. Theme CSS under `asset
 
 | Path | Why safe |
 |------|----------|
+| `scripts/archive/*` (2026-07-11) | One-off fix/verify tools; zero runtime role (see `reports/DEAD_FILES_REMOVED.md`) |
+| `tmp/rollback_snapshots/*` (2026-07-11) | Ephemeral local snapshots; not app code |
 | `assets/fallbacks.css` / `assets/fallbacks.js` | Zero runtime refs |
 | `includes/cache_functions.php` | Never required by app |
 | `config/EXTERNAL_LINK_FEATURE.md` / `notification_indexes_analysis.md` | Orphan notes |

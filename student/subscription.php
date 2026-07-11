@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 // Subscription system is now enabled for students
 
 // Include required files
@@ -48,7 +49,7 @@ if (!function_exists('sanitizeSubscriptionRedirectTarget')) {
             return null;
         }
 
-        if (strpos($redirectUrl, '\\') !== false || strpos($redirectUrl, '//') === 0 || preg_match('/^[a-z][a-z0-9+.-]*:/i', $redirectUrl)) {
+        if (str_contains($redirectUrl, '\\') || strpos($redirectUrl, '//') === 0 || preg_match('/^[a-z][a-z0-9+.-]*:/i', $redirectUrl)) {
             return null;
         }
 
@@ -581,7 +582,7 @@ require_once '../includes/header.php';
         <div class="header-stats">
             <div class="header-stat">
                 <div class="header-stat-value">
-                    <?php echo $hasActiveSubscription ? htmlspecialchars($userSubscription['plan_name'] ?? 'Active') : 'No Active Plan'; ?>
+                    <?php echo $hasActiveSubscription ? htmlspecialchars($userSubscription['plan_name'] ?? 'Active', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : 'No Active Plan'; ?>
                 </div>
                 <div class="header-stat-label">Current Plan</div>
             </div>
@@ -608,13 +609,13 @@ require_once '../includes/header.php';
 
     <?php if ($message): ?>
         <div class="alert alert-success">
-            <?php echo htmlspecialchars($message); ?>
+            <?php echo htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
     <?php endif; ?>
 
     <?php if ($error): ?>
         <div class="alert alert-error">
-            <?php echo htmlspecialchars($error); ?>
+            <?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
     <?php endif; ?>
 
@@ -622,7 +623,7 @@ require_once '../includes/header.php';
         <?php if ($hasActiveSubscription): ?>
             <div class="alert alert-warning">
                 <?php if ($blockedCourseTitle !== ''): ?>
-                    "<?php echo htmlspecialchars($blockedCourseTitle); ?>" needs a higher subscription level. Please upgrade below.
+                    "<?php echo htmlspecialchars($blockedCourseTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" needs a higher subscription level. Please upgrade below.
                 <?php else: ?>
                     This course requires a higher subscription plan. Please upgrade below.
                 <?php endif; ?>
@@ -631,7 +632,7 @@ require_once '../includes/header.php';
             <div class="alert alert-warning flex flex-wrap items-center gap-3">
                 <div class="font-medium">
                     <?php if ($blockedCourseTitle !== ''): ?>
-                        Choose a plan to unlock "<?php echo htmlspecialchars($blockedCourseTitle); ?>" and continue.
+                        Choose a plan to unlock "<?php echo htmlspecialchars($blockedCourseTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" and continue.
                     <?php else: ?>
                         Your account cannot be activated without an active plan. Choose a plan to continue.
                     <?php endif; ?>
@@ -654,15 +655,15 @@ require_once '../includes/header.php';
                 <div class="text-sm">
                     We received your transfer request. Status:
                     <?php echo htmlspecialchars(ucfirst($pendingTransfer['status'])); ?>.
-                    Amount: <?php echo htmlspecialchars($pendingTransfer['currency']); ?>
+                    Amount: <?php echo htmlspecialchars($pendingTransfer['currency'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                     <?php echo number_format($pendingTransfer['amount'], 2); ?>.
-                    Method: <?php echo htmlspecialchars($pendingTransfer['payment_method_name'] ?? 'Bank Transfer'); ?>.
+                    Method: <?php echo htmlspecialchars($pendingTransfer['payment_method_name'] ?? 'Bank Transfer', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>.
                     <?php if (!empty($pendingPlanName)): ?>
-                        Plan: <?php echo htmlspecialchars($pendingPlanName); ?>.
+                        Plan: <?php echo htmlspecialchars($pendingPlanName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>.
                     <?php endif; ?>
                 </div>
                 <form method="POST" class="mt-2 sm:mt-0 ml-0 sm:ml-4">
-                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                     <input type="hidden" name="action" value="cancel_pending_transaction">
                     <button type="submit"
                         class="text-sm text-red-600 hover:text-red-800 underline font-medium bg-transparent border-0 p-0 cursor-pointer"
@@ -691,12 +692,12 @@ require_once '../includes/header.php';
             <div class="subscription-card-header">
                 <div>
                     <div class="eyebrow">Current Plan</div>
-                    <div class="plan-name"><?php echo htmlspecialchars($userSubscription['plan_name']); ?></div>
+                    <div class="plan-name"><?php echo htmlspecialchars($userSubscription['plan_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
                     <div class="plan-end">Ends on <?php echo date('M j, Y', strtotime($userSubscription['end_date'])); ?>
                     </div>
                 </div>
                 <form method="POST">
-                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                     <input type="hidden" name="action" value="cancel_subscription">
                     <button type="submit" class="btn btn-outline-danger">
                         Cancel Subscription
@@ -718,7 +719,7 @@ require_once '../includes/header.php';
                 ?>
                 <div class="plan-card <?php echo $isCurrent ? 'is-current' : ''; ?>">
                     <div class="plan-card-head">
-                        <h3 class="text-lg font-semibold"><?php echo htmlspecialchars($plan['name']); ?></h3>
+                        <h3 class="text-lg font-semibold"><?php echo htmlspecialchars($plan['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h3>
                         <?php if ($isCurrent): ?>
                             <span class="badge-current">Current</span>
                         <?php endif; ?>
@@ -728,7 +729,7 @@ require_once '../includes/header.php';
                     <?php if ($startsInFuture): ?>
                         <div class="plan-duration">Starts on <?php echo date('M j, Y', strtotime($plan['start_date'])); ?></div>
                     <?php endif; ?>
-                    <p class="plan-description"><?php echo htmlspecialchars($plan['description']); ?></p>
+                    <p class="plan-description"><?php echo htmlspecialchars($plan['description'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></p>
                     <div class="plan-limit">
                         <?php
                         if (isset($plan['max_courses'])) {
@@ -747,7 +748,7 @@ require_once '../includes/header.php';
                         <button class="btn btn-muted" disabled>Active</button>
                     <?php else: ?>
                         <form method="POST">
-                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
+                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                             <input type="hidden" name="action" value="select_plan">
                             <input type="hidden" name="plan_id" value="<?php echo $plan['id']; ?>">
                             <button type="submit" class="btn btn-primary" <?php echo (!$systemEnabled || $pendingTransfer || $startsInFuture) ? 'disabled' : ''; ?>>

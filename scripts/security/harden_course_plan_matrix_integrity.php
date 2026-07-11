@@ -1,5 +1,5 @@
 <?php
-
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 if (PHP_SAPI !== 'cli') {
     fwrite(STDERR, "This script must be run from the command line.\n");
     exit(1);

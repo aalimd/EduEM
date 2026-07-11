@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 // Sidebar Component
 // Logic to determine active menu
 $currentScript = basename($_SERVER['PHP_SELF']);

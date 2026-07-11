@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Instructor Courses Management
  * Clean, secure interface for instructors to view and manage their courses
@@ -160,7 +161,7 @@ require_once __DIR__ . '/../includes/header.php';
 if (!empty($error)) {
     echo '<div class="bg-red-50 text-red-700 p-4 rounded-lg mb-6 flex items-center">';
     echo '<i class="fas fa-exclamation-circle mr-2"></i>';
-    echo htmlspecialchars($error);
+    echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     echo '</div>';
 }
 
@@ -168,14 +169,14 @@ if (!empty($error)) {
 if (!empty($success)) {
     echo '<div class="bg-green-50 text-green-700 p-4 rounded-lg mb-6 flex items-center">';
     echo '<i class="fas fa-check-circle mr-2"></i>';
-    echo htmlspecialchars($success);
+    echo htmlspecialchars($success, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     echo '</div>';
 }
 ?>
 
 <div class="max-w-7xl mx-auto px-4 py-8">
     <div class="mb-8">
-        <h1 class="text-3xl font-bold text-gray-800"><?php echo htmlspecialchars($pageTitle); ?></h1>
+        <h1 class="text-3xl font-bold text-gray-800"><?php echo htmlspecialchars($pageTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h1>
         <p class="text-gray-600 mt-2">Manage your courses, view enrollments, and track student progress</p>
     </div>
 
@@ -260,7 +261,7 @@ if (!empty($success)) {
                         </div>
                         <input type="text" name="search" id="search"
                             class="focus:ring-blue-500 focus:border-blue-500 block w-full pl-10 py-2 sm:text-sm border-gray-300 rounded-md"
-                            placeholder="Search courses..." value="<?php echo htmlspecialchars($search); ?>">
+                            placeholder="Search courses..." value="<?php echo htmlspecialchars($search, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                     </div>
                 </div>
 
@@ -338,7 +339,7 @@ if (!empty($success)) {
                                 <h3 class="text-sm font-medium text-gray-900">
                                     <a href="create_course.php?edit=<?php echo (int) $course['id']; ?>"
                                         class="hover:text-blue-600 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 rounded">
-                                        <?php echo htmlspecialchars($course['title'] ?? 'Untitled Course'); ?>
+                                        <?php echo htmlspecialchars($course['title'] ?? 'Untitled Course', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                     </a>
                                 </h3>
                                 <p class="text-xs text-gray-500">

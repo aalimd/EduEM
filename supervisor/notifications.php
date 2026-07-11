@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Supervisor Notifications
  * View and manage notifications
@@ -102,14 +103,14 @@ $totalCount = $totalNotifications;
     <?php if ($error): ?>
         <div class="bg-red-50 text-red-700 p-4 rounded-lg mb-6 flex items-center">
             <i class="fas fa-exclamation-circle mr-2"></i>
-            <?php echo htmlspecialchars($error); ?>
+            <?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
     <?php endif; ?>
 
     <?php if ($success): ?>
         <div class="bg-green-50 text-green-700 p-4 rounded-lg mb-6 flex items-center">
             <i class="fas fa-check-circle mr-2"></i>
-            <?php echo htmlspecialchars($success); ?>
+            <?php echo htmlspecialchars($success, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
     <?php endif; ?>
 
@@ -203,7 +204,7 @@ $totalCount = $totalNotifications;
                             <div class="flex-1">
                                 <div class="flex items-center gap-3 mb-2">
                                     <h3 class="text-lg font-medium text-gray-900">
-                                        <?php echo htmlspecialchars($notification['title']); ?></h3>
+                                        <?php echo htmlspecialchars($notification['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h3>
 
                                     <!-- Notification Type Badge -->
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
@@ -237,15 +238,15 @@ $totalCount = $totalNotifications;
                                 </div>
 
                                 <div class="text-gray-700 mb-3 leading-relaxed">
-                                    <?php echo nl2br(htmlspecialchars($notification['message'])); ?>
+                                    <?php echo nl2br(htmlspecialchars($notification['message'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')); ?>
                                 </div>
 
                                 <!-- Action Button -->
                                 <?php if ($notification['action_url'] && $notification['action_text']): ?>
                                     <div class="mb-3">
-                                        <a href="<?php echo htmlspecialchars($notification['action_url']); ?>"
+                                        <a href="<?php echo htmlspecialchars($notification['action_url'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                                             class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200">
-                                            <?php echo htmlspecialchars($notification['action_text']); ?>
+                                            <?php echo htmlspecialchars($notification['action_text'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                             <i class="fas fa-arrow-right ml-2"></i>
                                         </a>
                                     </div>

@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 $courseConfig = [
     'title' => 'Hajj Heat-Related Illnesses',
     'subtitle' => 'Heat Exhaustion, Heatstroke, Dehydration, and Field Response',

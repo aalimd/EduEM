@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Password Reset Page
  * Allows users to reset their password using a reset token
@@ -338,7 +339,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
             <div class="auth-notice error">
                 <div class="flex items-center">
                     <i class="fas fa-exclamation-circle mr-2"></i>
-                    <span><?php echo htmlspecialchars($error); ?></span>
+                    <span><?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                 </div>
             </div>
         <?php endif; ?>
@@ -347,9 +348,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
             <div class="auth-notice success">
                 <div class="flex items-center">
                     <i class="fas fa-check-circle mr-2"></i>
-                    <span><?php echo htmlspecialchars($success); ?></span>
+                    <span><?php echo htmlspecialchars($success, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                 </div>
-                <?php if (strpos($success, 'has been successfully reset') !== false): ?>
+                <?php if (str_contains($success, 'has been successfully reset')): ?>
                     <div class="mt-4">
                         <a href="login.php"
                             class="inline-flex items-center px-4 py-2 auth-primary-btn rounded-md transition">
@@ -362,7 +363,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
         <?php elseif ($showForm): ?>
             <!-- Password Reset Form -->
             <form method="POST" autocomplete="off" id="resetForm">
-                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                 <input type="hidden" name="reset_password" value="1">
                 <input type="hidden" name="reset_request_id" value="<?php echo (int) $resetRequestId; ?>">
 
@@ -403,7 +404,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
         <?php else: ?>
             <!-- Password Reset Request Form -->
             <form method="POST" autocomplete="off" id="requestForm">
-                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                 <input type="hidden" name="request_reset" value="1">
 
                 <div class="mb-6">
@@ -416,7 +417,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
                         <input type="email" id="email" name="email"
                             class="auth-focus-input w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400"
                             placeholder="Enter your email address"
-                            value="<?php echo isset($_POST['email']) ? htmlspecialchars($_POST['email']) : ''; ?>" required>
+                            value="<?php echo isset($_POST['email']) ? htmlspecialchars($_POST['email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : ''; ?>" required>
                     </div>
                     <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">We'll send you a link to reset your password
                     </p>

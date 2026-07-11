@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 require_once __DIR__ . '/../../includes/legacy_course_shell.php';
 require_once __DIR__ . '/../../includes/asset_helpers.php';
 
@@ -54,7 +55,7 @@ $bookmarkConfig = [
     <meta name="course-estimated-minutes" content="<?php echo (int) $estimatedMinutes; ?>">
     <meta name="course-total-slides" content="<?php echo (int) $totalSlides; ?>">
 
-    <title><?php echo htmlspecialchars($courseTitle); ?></title>
+    <title><?php echo htmlspecialchars($courseTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></title>
     <!-- Local fonts and icons -->
     <link rel="stylesheet" href="../../assets/vendor/fontawesome/css/all.min.css">
     <link rel="stylesheet" href="../../assets/css/site-fonts.css">
@@ -1013,8 +1014,8 @@ $bookmarkConfig = [
     <div class="slide active" id="slide1">
         <div class="container">
             <div class="header">
-                <h1><i class="fas fa-diagnoses pulse"></i> <?php echo htmlspecialchars($courseTitle); ?></h1>
-                <p><?php echo htmlspecialchars($courseSubtitle); ?> | <?php echo $courseYear; ?> Edition</p>
+                <h1><i class="fas fa-diagnoses pulse"></i> <?php echo htmlspecialchars($courseTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h1>
+                <p><?php echo htmlspecialchars($courseSubtitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> | <?php echo $courseYear; ?> Edition</p>
                 <p>A Core Concepts Guide for Emergency Medicine | 2026 Update</p>
             </div>
             <div class="content">
@@ -1030,7 +1031,7 @@ $bookmarkConfig = [
                     <div class="demo-actions">
                         <button class="btn" data-on-click="goToDemoRegistration()"><i class="fas fa-user-plus"></i>
                             Register Free</button>
-                        <a class="demo-outline-btn" href="<?php echo htmlspecialchars($loginUrl); ?>"><i
+                        <a class="demo-outline-btn" href="<?php echo htmlspecialchars($loginUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"><i
                                 class="fas fa-right-to-bracket"></i> Login</a>
                     </div>
                 </div>
@@ -1793,7 +1794,7 @@ $bookmarkConfig = [
                     <div class="demo-actions">
                         <button class="btn" data-on-click="goToDemoRegistration()"><i class="fas fa-user-plus"></i>
                             Register Free</button>
-                        <a class="demo-outline-btn" href="<?php echo htmlspecialchars($loginUrl); ?>"><i
+                        <a class="demo-outline-btn" href="<?php echo htmlspecialchars($loginUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"><i
                                 class="fas fa-right-to-bracket"></i> Login</a>
                     </div>
                 </div>
@@ -2524,7 +2525,7 @@ $bookmarkConfig = [
                     <div class="demo-actions justify-center">
                         <button class="btn" data-on-click="goToDemoRegistration()"><i class="fas fa-user-plus"></i>
                             Register Free</button>
-                        <a class="demo-outline-btn" href="<?php echo htmlspecialchars($loginUrl); ?>"><i
+                        <a class="demo-outline-btn" href="<?php echo htmlspecialchars($loginUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"><i
                                 class="fas fa-right-to-bracket"></i> Login</a>
                     </div>
                 </div>
@@ -2540,7 +2541,7 @@ $bookmarkConfig = [
         </div>
     </div>
 
-    <a class="home-btn" href="<?php echo htmlspecialchars($homeUrl); ?>" aria-label="Return to home">
+    <a class="home-btn" href="<?php echo htmlspecialchars($homeUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" aria-label="Return to home">
         <i class="fas fa-house"></i>
     </a>
     <button class="complete-btn" type="button" data-on-click="goToDemoRegistration()" aria-label="Register for free">

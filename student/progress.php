@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * My Progress - Modern Redesign with Visual Analytics
  * Premium progress tracking with charts and achievements
@@ -77,7 +78,7 @@ try {
         WHERE c.is_active = 1
     ");
     $stmt->execute([$user['id']]);
-    $stats = $stmt->fetch(PDO::FETCH_ASSOC);
+    $stats = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
     $totalCourses = (int) ($stats['total_enrolled'] ?? 0);
     $completedCourses = (int) ($stats['total_completed'] ?? 0);
@@ -696,7 +697,7 @@ for ($i = 6; $i >= 0; $i--) {
 
     <?php if ($error): ?>
         <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-lg mb-6">
-            <i class="fas fa-exclamation-circle mr-2"></i><?php echo htmlspecialchars($error); ?>
+            <i class="fas fa-exclamation-circle mr-2"></i><?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
     <?php endif; ?>
 
@@ -787,9 +788,9 @@ for ($i = 6; $i >= 0; $i--) {
                     <div class="course-progress-card">
                         <div class="flex items-start justify-between">
                             <div class="flex-1">
-                                <h4 class="font-semibold text-gray-900"><?php echo htmlspecialchars($course['title']); ?></h4>
+                                <h4 class="font-semibold text-gray-900"><?php echo htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h4>
                                 <p class="text-sm text-gray-500">
-                                    <?php echo htmlspecialchars($course['category'] ?? 'General'); ?>
+                                    <?php echo htmlspecialchars($course['category'] ?? 'General', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                 </p>
                             </div>
                             <span class="status-badge <?php echo $isCompleted ? 'status-completed' : 'status-in-progress'; ?>">
@@ -810,7 +811,7 @@ for ($i = 6; $i >= 0; $i--) {
                             <span class="font-semibold text-purple-600"><?php echo $progress; ?>%</span>
                         </div>
 
-                        <a href="<?php echo htmlspecialchars($courseUrl); ?>"
+                        <a href="<?php echo htmlspecialchars($courseUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                             class="mt-3 block text-center py-2 bg-purple-50 text-purple-600 rounded-lg font-medium hover:bg-purple-100 transition">
                             <?php echo $isCompleted ? 'Review Course' : 'Continue Learning'; ?>
                         </a>

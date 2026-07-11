@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Course Plan Assignment Management  
  * Admin interface for assigning courses to subscription plans
@@ -896,7 +897,7 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
                 <select id="filter-category" onchange="filterCourses()">
                     <option value="">All Categories</option>
                     <?php foreach ($categories as $cat): ?>
-                        <option value="<?php echo htmlspecialchars($cat); ?>"><?php echo htmlspecialchars($cat); ?></option>
+                        <option value="<?php echo htmlspecialchars($cat, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"><?php echo htmlspecialchars($cat, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
@@ -916,7 +917,7 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
             <select id="quick-plan">
                 <option value="">Select Plan</option>
                 <?php foreach ($plans as $plan): ?>
-                    <option value="<?php echo (int) $plan['id']; ?>"><?php echo htmlspecialchars($plan['name']); ?></option>
+                    <option value="<?php echo (int) $plan['id']; ?>"><?php echo htmlspecialchars($plan['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></option>
                 <?php endforeach; ?>
             </select>
             <select id="quick-access">
@@ -941,16 +942,16 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
                 <span style="color:rgba(255,255,255,0.5);margin:0 0.25rem">|</span>
                 <?php foreach ($plans as $plan): ?>
                     <button class="cpa-bulk-btn green" onclick="bulkSetPlanAccess(<?php echo (int) $plan['id']; ?>, 'allow')"
-                        title="Allow for <?php echo htmlspecialchars($plan['name']); ?>">
-                        <i class="fas fa-check"></i> <?php echo htmlspecialchars($plan['name']); ?>
+                        title="Allow for <?php echo htmlspecialchars($plan['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
+                        <i class="fas fa-check"></i> <?php echo htmlspecialchars($plan['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                     </button>
                     <button class="cpa-bulk-btn red" onclick="bulkSetPlanAccess(<?php echo (int) $plan['id']; ?>, 'deny')"
-                        title="Deny for <?php echo htmlspecialchars($plan['name']); ?>">
+                        title="Deny for <?php echo htmlspecialchars($plan['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                         <i class="fas fa-ban"></i>
                     </button>
                     <button class="cpa-bulk-btn white"
                         onclick="bulkSetPlanAccess(<?php echo (int) $plan['id']; ?>, 'inherit')"
-                        title="Reset for <?php echo htmlspecialchars($plan['name']); ?>">
+                        title="Reset for <?php echo htmlspecialchars($plan['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                         <i class="fas fa-undo"></i>
                     </button>
                 <?php endforeach; ?>
@@ -974,9 +975,9 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
                             <?php foreach ($plans as $plan): ?>
                                 <th>
                                     <div class="cpa-plan-header">
-                                        <span class="cpa-plan-name"><?php echo htmlspecialchars($plan['name']); ?></span>
+                                        <span class="cpa-plan-name"><?php echo htmlspecialchars($plan['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                                         <span
-                                            class="cpa-plan-price"><?php echo htmlspecialchars($plan['currency'] ?? 'SAR'); ?>
+                                            class="cpa-plan-price"><?php echo htmlspecialchars($plan['currency'] ?? 'SAR', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                             <?php echo number_format($plan['price'], 2); ?></span>
                                     </div>
                                 </th>
@@ -1001,14 +1002,14 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
         <?php if ($message): ?>
             <div class="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded relative mb-4">
                 <strong class="font-bold">Success!</strong>
-                <span class="block sm:inline"><?php echo htmlspecialchars($message); ?></span>
+                <span class="block sm:inline"><?php echo htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
             </div>
         <?php endif; ?>
 
         <?php if ($error): ?>
             <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded relative mb-4">
                 <strong class="font-bold">Error!</strong>
-                <span class="block sm:inline"><?php echo htmlspecialchars($error); ?></span>
+                <span class="block sm:inline"><?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
             </div>
         <?php endif; ?>
 
@@ -1027,8 +1028,8 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
                         class="px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
                         <?php foreach ($plans as $plan): ?>
                             <option value="<?php echo $plan['id']; ?>" <?php echo ($selectedPlanId == $plan['id']) ? 'selected' : ''; ?>>
-                                <?php echo htmlspecialchars($plan['name']); ?> -
-                                <?php echo htmlspecialchars($plan['currency'] ?? 'SAR'); ?>
+                                <?php echo htmlspecialchars($plan['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> -
+                                <?php echo htmlspecialchars($plan['currency'] ?? 'SAR', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                 <?php echo number_format($plan['price'], 2); ?>/<?php echo $plan['duration_days']; ?> days
                             </option>
                         <?php endforeach; ?>
@@ -1037,14 +1038,14 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
 
                 <?php if ($selectedPlan): ?>
                     <div class="bg-blue-50 p-4 rounded-md mb-6">
-                        <h3 class="text-lg font-medium text-blue-900"><?php echo htmlspecialchars($selectedPlan['name']); ?>
+                        <h3 class="text-lg font-medium text-blue-900"><?php echo htmlspecialchars($selectedPlan['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                             Plan</h3>
-                        <p class="text-blue-700 mt-1"><?php echo htmlspecialchars($selectedPlan['description']); ?></p>
+                        <p class="text-blue-700 mt-1"><?php echo htmlspecialchars($selectedPlan['description'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></p>
                         <div class="mt-3 grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
                             <div>
                                 <span class="font-medium text-blue-900">Price:</span>
                                 <span
-                                    class="text-blue-700"><?php echo htmlspecialchars($selectedPlan['currency'] ?? 'SAR'); ?>
+                                    class="text-blue-700"><?php echo htmlspecialchars($selectedPlan['currency'] ?? 'SAR', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                     <?php echo number_format($selectedPlan['price'], 2); ?></span>
                             </div>
                             <div>
@@ -1146,7 +1147,7 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
                                             class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-1.5 px-2">
                                             <?php foreach ($copySourcePlans as $plan): ?>
                                                 <option value="<?php echo $plan['id']; ?>">
-                                                    <?php echo htmlspecialchars($plan['name']); ?>
+                                                    <?php echo htmlspecialchars($plan['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                                 </option>
                                             <?php endforeach; ?>
                                         </select>
@@ -1210,7 +1211,7 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
                                         <tr class="bg-gray-100">
                                             <td colspan="5" class="px-6 py-2">
                                                 <h4 class="font-medium text-gray-900">
-                                                    <?php echo htmlspecialchars($course['category']); ?></h4>
+                                                    <?php echo htmlspecialchars($course['category'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h4>
                                             </td>
                                         </tr>
                                     <?php endif; ?>
@@ -1218,14 +1219,14 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
                                     <tr>
                                         <td class="px-6 py-4">
                                             <div class="text-sm font-medium text-gray-900">
-                                                <?php echo htmlspecialchars($course['title']); ?>
+                                                <?php echo htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                             </div>
                                             <div class="text-sm text-gray-500">
-                                                <?php echo htmlspecialchars($course['directory_name']); ?>
+                                                <?php echo htmlspecialchars($course['directory_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                             </div>
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                            <?php echo htmlspecialchars($course['category']); ?>
+                                            <?php echo htmlspecialchars($course['category'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap">
                                             <?php
@@ -1295,7 +1296,7 @@ $categories = $categoriesStmt->fetchAll(PDO::FETCH_COLUMN);
                                                     <?php echo $hasAccess ? 'Included' : 'Blocked'; ?>
                                                 </span>
                                                 <?php if ($effectiveReason !== ''): ?>
-                                                    <div class="text-xs text-gray-500"><?php echo htmlspecialchars($effectiveReason); ?></div>
+                                                    <div class="text-xs text-gray-500"><?php echo htmlspecialchars($effectiveReason, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
                                                 <?php endif; ?>
                                             </div>
                                         </td>

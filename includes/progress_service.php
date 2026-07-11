@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Progress Service
  * Centralized service for managing course progress and completion
@@ -9,37 +10,41 @@
 
 class ProgressService
 {
-    private $db;
+    private PDO $db;
 
     /**
      * Constructor
      * @param PDO $db Database connection
      */
-    public function __construct($db)
+    public function __construct(PDO $db)
     {
         $this->db = $db;
     }
 
     /**
      * Update course progress for a student
-     * 
-     * @param int $userId User ID
-     * @param int $courseId Course ID
+     *
+     * @param int|string $userId User ID
+     * @param int|string $courseId Course ID
      * @param string $status Progress status (optional)
      * @return array Result with success status and message
      */
-    public function updateProgress($userId, $courseId, $status = 'completed')
+    public function updateProgress($userId, $courseId, $status = 'completed'): array
     {
         try {
+            $userId = (int) $userId;
+            $courseId = (int) $courseId;
+            $status = (string) $status;
+
             // Validate inputs
-            if (!$userId || !$courseId) {
+            if ($userId <= 0 || $courseId <= 0) {
                 return [
                     'success' => false,
                     'message' => 'Invalid user ID or course ID'
                 ];
             }
 
-            if (!$this->hasCourseAccess((int) $userId, (int) $courseId)) {
+            if (!$this->hasCourseAccess($userId, $courseId)) {
                 return [
                     'success' => false,
                     'message' => 'Active subscription required for this course.'
@@ -140,7 +145,7 @@ class ProgressService
      * @param int $courseId Course ID
      * @return array Result with success status and message
      */
-    public function markComplete($userId, $courseId)
+    public function markComplete($userId, $courseId): array
     {
         return $this->updateProgress($userId, $courseId, 'completed');
     }
@@ -152,7 +157,7 @@ class ProgressService
      * @param int $courseId Course ID
      * @return array|null Progress data or null if not found
      */
-    public function getProgress($userId, $courseId)
+    public function getProgress($userId, $courseId): ?array
     {
         try {
             $stmt = $this->db->prepare("
@@ -169,8 +174,9 @@ class ProgressService
                 JOIN courses c ON e.course_id = c.id
                 WHERE e.student_id = ? AND e.course_id = ?
             ");
-            $stmt->execute([$userId, $courseId]);
-            return $stmt->fetch(PDO::FETCH_ASSOC);
+            $stmt->execute([(int) $userId, (int) $courseId]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            return is_array($row) ? $row : null;
 
         } catch (PDOException $e) {
             error_log("ProgressService::getProgress error: " . $e->getMessage());
@@ -285,7 +291,7 @@ class ProgressService
             // Fetch completion date from enrollment
             $stmt = $this->db->prepare("SELECT completion_date FROM enrollments WHERE id = ?");
             $stmt->execute([$enrollmentId]);
-            $enrollment = $stmt->fetch(PDO::FETCH_ASSOC);
+            $enrollment = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
             $completionDate = $enrollment['completion_date'] ?? date('Y-m-d');
 
             // Try to get course level if column exists
@@ -296,7 +302,7 @@ class ProgressService
                 if ($stmt->fetch()) {
                     $stmt2 = $this->db->prepare("SELECT level FROM courses WHERE id = ?");
                     $stmt2->execute([$courseId]);
-                    $row = $stmt2->fetch(PDO::FETCH_ASSOC);
+                    $row = $stmt2->fetch(PDO::FETCH_ASSOC) ?: [];
                     $courseLevel = $row['level'] ?? null;
                 }
             } catch (Exception $e) {
@@ -407,8 +413,15 @@ class ProgressService
                 FROM enrollments 
                 WHERE student_id = ?
             ");
-            $stmt->execute([$userId]);
-            return $stmt->fetch(PDO::FETCH_ASSOC);
+            $stmt->execute([(int) $userId]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            return is_array($row) ? $row : [
+                'total_enrollments' => 0,
+                'completed_courses' => 0,
+                'in_progress_courses' => 0,
+                'not_started_courses' => 0,
+                'average_progress' => 0,
+            ];
 
         } catch (PDOException $e) {
             error_log("ProgressService::getCompletionStats error: " . $e->getMessage());
@@ -430,7 +443,7 @@ class ProgressService
      * @param int $slideNumber Current slide number
      * @return bool
      */
-    public function saveCurrentSlide($userId, $courseId, $slideNumber)
+    public function saveCurrentSlide($userId, $courseId, $slideNumber): bool
     {
         try {
             $stmt = $this->db->prepare("
@@ -438,7 +451,7 @@ class ProgressService
                 SET current_slide = ?, last_accessed = NOW()
                 WHERE student_id = ? AND course_id = ?
             ");
-            $stmt->execute([(int)$slideNumber, (int)$userId, (int)$courseId]);
+            $stmt->execute([(int) $slideNumber, (int) $userId, (int) $courseId]);
             return true;
         } catch (PDOException $e) {
             error_log("ProgressService::saveCurrentSlide error: " . $e->getMessage());
@@ -453,7 +466,7 @@ class ProgressService
      * @param int $courseId Course ID
      * @return int Slide number (defaults to 1)
      */
-    public function getCurrentSlide($userId, $courseId)
+    public function getCurrentSlide($userId, $courseId): int
     {
         try {
             $stmt = $this->db->prepare("

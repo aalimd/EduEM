@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Course Floating Buttons Management
  * Admin page to manage course action buttons
@@ -415,7 +416,7 @@ try {
             style="background: var(--success-light); color: var(--success); padding: 1rem 1.5rem; border-radius: 1rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.75rem; border: 1px solid var(--border-color);">
             <i class="fas fa-check-circle text-xl"></i>
             <span>
-                <?php echo htmlspecialchars($success_message); ?>
+                <?php echo htmlspecialchars($success_message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
             </span>
         </div>
     <?php endif; ?>
@@ -425,7 +426,7 @@ try {
 	            style="background: var(--error-light); color: var(--error); padding: 1rem 1.5rem; border-radius: 1rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.75rem; border: 1px solid var(--border-color);">
 	            <i class="fas fa-exclamation-circle text-xl"></i>
 	            <span>
-	                <?php echo htmlspecialchars($error_message); ?>
+	                <?php echo htmlspecialchars($error_message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
 	            </span>
 	        </div>
 	    <?php endif; ?>
@@ -464,7 +465,7 @@ try {
 	                    <div style="display:flex; gap: 0.5rem; flex-wrap: wrap;">
 	                        <?php foreach ($integrity['duplicate_names'] as $dup): ?>
 	                            <span style="background:#fef3c7; border:1px solid #fcd34d; padding: 0.15rem 0.5rem; border-radius: 9999px;">
-	                                <?php echo htmlspecialchars($dup['name']); ?> (<?php echo (int) ($dup['cnt'] ?? 0); ?>)
+	                                <?php echo htmlspecialchars($dup['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> (<?php echo (int) ($dup['cnt'] ?? 0); ?>)
 	                            </span>
 	                        <?php endforeach; ?>
 	                    </div>
@@ -495,22 +496,22 @@ try {
                         <div style="display: flex; align-items: center; gap: 1rem;">
                             <!-- Preview -->
                             <div class="btn-preview"
-                                style="background: <?php echo htmlspecialchars($btn['background_color']); ?>; color: <?php echo htmlspecialchars($btn['text_color']); ?>;">
-                                <i class="fas <?php echo htmlspecialchars($btn['icon']); ?>"></i>
+                                style="background: <?php echo htmlspecialchars($btn['background_color'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>; color: <?php echo htmlspecialchars($btn['text_color'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>;">
+                                <i class="fas <?php echo htmlspecialchars($btn['icon'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"></i>
                             </div>
 
                             <!-- Info -->
                             <div style="flex: 1;">
                                 <div style="display: flex; align-items: center; gap: 0.75rem;">
                                     <h3 style="font-weight: 600; font-size: 1.1rem;">
-                                        <?php echo htmlspecialchars($btn['name']); ?>
+                                        <?php echo htmlspecialchars($btn['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                     </h3>
                                     <span class="<?php echo $btn['is_active'] ? 'badge-active' : 'badge-inactive'; ?>">
                                         <?php echo $btn['is_active'] ? 'Active' : 'Inactive'; ?>
                                     </span>
                                 </div>
                                 <p style="color: var(--text-secondary); font-size: 0.875rem; margin-top: 0.25rem;">
-                                    <?php echo htmlspecialchars($btn['title'] ?? 'No title'); ?>
+                                    <?php echo htmlspecialchars($btn['title'] ?? 'No title', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                 </p>
                                 <div
                                     style="display: flex; gap: 1rem; margin-top: 0.5rem; font-size: 0.75rem; color: var(--text-tertiary);">
@@ -588,27 +589,27 @@ try {
                     <div class="form-group">
                         <label class="form-label">Name (identifier)</label>
                         <input type="text" name="name" class="form-input" required
-                            value="<?php echo htmlspecialchars($editButton['name'] ?? ''); ?>"
+                            value="<?php echo htmlspecialchars($editButton['name'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                             placeholder="e.g., copyright, home, forum">
                     </div>
 
                     <div class="form-group">
                         <label class="form-label">Title (tooltip)</label>
                         <input type="text" name="title" class="form-input"
-                            value="<?php echo htmlspecialchars($editButton['title'] ?? ''); ?>"
+                            value="<?php echo htmlspecialchars($editButton['title'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                             placeholder="e.g., Copyright Information">
                     </div>
 
                     <div class="form-group">
                         <label class="form-label">Icon (Font Awesome)</label>
                         <input type="text" name="icon" id="iconInput" class="form-input" required
-                            value="<?php echo htmlspecialchars($editButton['icon'] ?? 'fa-circle'); ?>"
+                            value="<?php echo htmlspecialchars($editButton['icon'] ?? 'fa-circle', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                             placeholder="e.g., fa-home, fa-copyright">
                         <div style="margin-top: 0.5rem; display: flex; align-items: center; gap: 1rem;">
                             <span>Preview:</span>
                             <div id="iconPreview" class="btn-preview"
                                 style="width: 40px; height: 40px; background: #e11d48; color: white;">
-                                <i class="fas <?php echo htmlspecialchars($editButton['icon'] ?? 'fa-circle'); ?>"></i>
+                                <i class="fas <?php echo htmlspecialchars($editButton['icon'] ?? 'fa-circle', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"></i>
                             </div>
                         </div>
                     </div>
@@ -650,14 +651,14 @@ try {
                             <label class="form-label">Background Color</label>
                             <input type="color" name="background_color" class="form-input"
                                 style="height: 45px; padding: 0.25rem;"
-                                value="<?php echo htmlspecialchars($editButton['background_color'] ?? '#e11d48'); ?>">
+                                value="<?php echo htmlspecialchars($editButton['background_color'] ?? '#e11d48', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                         </div>
 
                         <div class="form-group">
                             <label class="form-label">Text Color</label>
                             <input type="color" name="text_color" class="form-input"
                                 style="height: 45px; padding: 0.25rem;"
-                                value="<?php echo htmlspecialchars($editButton['text_color'] ?? '#ffffff'); ?>">
+                                value="<?php echo htmlspecialchars($editButton['text_color'] ?? '#ffffff', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                         </div>
                     </div>
 
@@ -673,14 +674,14 @@ try {
                     <div class="form-group" id="modalTitleGroup">
                         <label class="form-label">Modal Title</label>
                         <input type="text" name="modal_title" class="form-input"
-                            value="<?php echo htmlspecialchars($editButton['modal_title'] ?? ''); ?>"
+                            value="<?php echo htmlspecialchars($editButton['modal_title'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                             placeholder="Title shown in the modal header">
                     </div>
 
                     <div class="form-group">
                         <label class="form-label" id="contentLabel">Modal Content (HTML)</label>
                         <textarea name="action_content" class="form-textarea" rows="5"
-                            placeholder="HTML content for modal, URL for link, or function name"><?php echo htmlspecialchars($editButton['action_content'] ?? ''); ?></textarea>
+                            placeholder="HTML content for modal, URL for link, or function name"><?php echo htmlspecialchars($editButton['action_content'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></textarea>
                     </div>
 
                     <div class="form-group" style="display: flex; gap: 2rem;">

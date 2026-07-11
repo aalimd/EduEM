@@ -1,4 +1,10 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
+$__edubasicComposer = dirname(__DIR__) . '/vendor/autoload.php';
+if (is_file($__edubasicComposer)) {
+    require_once $__edubasicComposer;
+}
+unset($__edubasicComposer);
 
 require_once __DIR__ . '/course_bookmarks.php';
 require_once __DIR__ . '/course_url_resolver.php';
@@ -44,64 +50,28 @@ if (!function_exists('studentNotesTableExists')) {
 if (!function_exists('studentNoteNormalizeScopeType')) {
     function studentNoteNormalizeScopeType($scopeType): string
     {
-        $scopeType = strtolower(trim((string) $scopeType));
-        return in_array($scopeType, ['course', 'slide'], true) ? $scopeType : 'slide';
+        return \EduBasic\Course\Notes::normalizeScopeType($scopeType);
     }
 }
 
 if (!function_exists('studentNoteNormalizeSlideId')) {
     function studentNoteNormalizeSlideId(string $scopeType, $slideId): string
     {
-        if ($scopeType === 'course') {
-            return '';
-        }
-
-        return function_exists('courseBookmarkNormalizeSlideId')
-            ? courseBookmarkNormalizeSlideId($slideId)
-            : '';
+        return \EduBasic\Course\Notes::normalizeSlideId($scopeType, $slideId);
     }
 }
 
 if (!function_exists('studentNoteNormalizeText')) {
     function studentNoteNormalizeText($noteText): string
     {
-        $noteText = str_replace(["\r\n", "\r"], "\n", (string) $noteText);
-        $noteText = trim($noteText);
-        $noteText = preg_replace("/\n{3,}/", "\n\n", $noteText) ?? $noteText;
-
-        if ($noteText === '') {
-            return '';
-        }
-
-        if (function_exists('mb_substr')) {
-            return mb_substr($noteText, 0, 2000);
-        }
-
-        return substr($noteText, 0, 2000);
+        return \EduBasic\Course\Notes::normalizeText($noteText);
     }
 }
 
 if (!function_exists('studentNoteExcerpt')) {
     function studentNoteExcerpt(string $noteText, int $limit = 180): string
     {
-        $clean = trim(preg_replace('/\s+/u', ' ', $noteText) ?? $noteText);
-        if ($clean === '') {
-            return '';
-        }
-
-        if (function_exists('mb_strlen') && function_exists('mb_substr')) {
-            if (mb_strlen($clean) <= $limit) {
-                return $clean;
-            }
-
-            return rtrim(mb_substr($clean, 0, max(1, $limit - 1))) . '…';
-        }
-
-        if (strlen($clean) <= $limit) {
-            return $clean;
-        }
-
-        return rtrim(substr($clean, 0, max(1, $limit - 1))) . '…';
+        return \EduBasic\Course\Notes::excerpt($noteText, $limit);
     }
 }
 
@@ -140,7 +110,7 @@ if (!function_exists('studentNoteBuildEditUrl')) {
     {
         $launchUrl = studentNoteBuildLaunchUrl($row);
         $scopeType = studentNoteNormalizeScopeType($row['scope_type'] ?? 'slide');
-        $separator = strpos($launchUrl, '?') === false ? '?' : '&';
+        $separator = !str_contains($launchUrl, '?') ? '?' : '&';
 
         return $launchUrl . $separator . 'notes=1&note_scope=' . rawurlencode($scopeType);
     }

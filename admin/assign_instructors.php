@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Bulk Instructor Assignment
  * Admin page for easily assigning instructors to courses with inline editing and bulk actions.
@@ -84,7 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ]);
                     exit;
                 }
-                $success_message = 'Instructor updated for "' . htmlspecialchars($course['title']) . '"';
+                $success_message = 'Instructor updated for "' . htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '"';
 
             } elseif ($action === 'bulk_assign') {
                 $courseIds = array_filter(array_map('intval', (array) ($_POST['course_ids'] ?? [])));
@@ -276,12 +277,12 @@ require_once __DIR__ . '/../includes/header.php';
 
     <?php if ($success_message): ?>
         <div style="background: #dcfce7; color: #166534; padding: 0.75rem 1rem; border-radius: 0.5rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
-            <i class="fas fa-check-circle"></i> <?php echo htmlspecialchars($success_message); ?>
+            <i class="fas fa-check-circle"></i> <?php echo htmlspecialchars($success_message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
     <?php endif; ?>
     <?php if ($error_message): ?>
         <div style="background: #fef2f2; color: #991b1b; padding: 0.75rem 1rem; border-radius: 0.5rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
-            <i class="fas fa-exclamation-circle"></i> <?php echo htmlspecialchars($error_message); ?>
+            <i class="fas fa-exclamation-circle"></i> <?php echo htmlspecialchars($error_message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
     <?php endif; ?>
 
@@ -313,7 +314,7 @@ require_once __DIR__ . '/../includes/header.php';
     <!-- Filters -->
     <div class="ai-toolbar">
         <form method="GET" class="ai-toolbar-row" id="filterForm">
-            <input type="text" name="search" value="<?php echo htmlspecialchars($search); ?>"
+            <input type="text" name="search" value="<?php echo htmlspecialchars($search, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                 placeholder="Search courses..." style="min-width: 200px;">
 
             <select name="instructor" onchange="this.form.submit()">
@@ -321,7 +322,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <option value="0" <?php echo $filterInstructor === '0' ? 'selected' : ''; ?>>Unassigned</option>
                 <?php foreach ($instructors as $inst): ?>
                     <option value="<?php echo $inst['id']; ?>" <?php echo $filterInstructor == $inst['id'] ? 'selected' : ''; ?>>
-                        <?php echo htmlspecialchars($inst['first_name'] . ' ' . $inst['last_name']); ?>
+                        <?php echo htmlspecialchars($inst['first_name'] . ' ' . $inst['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                     </option>
                 <?php endforeach; ?>
             </select>
@@ -329,8 +330,8 @@ require_once __DIR__ . '/../includes/header.php';
             <select name="category" onchange="this.form.submit()">
                 <option value="">All Categories</option>
                 <?php foreach ($categories as $cat): ?>
-                    <option value="<?php echo htmlspecialchars($cat); ?>" <?php echo $filterCategory === $cat ? 'selected' : ''; ?>>
-                        <?php echo htmlspecialchars($cat); ?>
+                    <option value="<?php echo htmlspecialchars($cat, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" <?php echo $filterCategory === $cat ? 'selected' : ''; ?>>
+                        <?php echo htmlspecialchars($cat, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                     </option>
                 <?php endforeach; ?>
             </select>
@@ -350,7 +351,7 @@ require_once __DIR__ . '/../includes/header.php';
             <option value="0">— Unassign —</option>
             <?php foreach ($instructors as $inst): ?>
                 <option value="<?php echo $inst['id']; ?>">
-                    <?php echo htmlspecialchars($inst['first_name'] . ' ' . $inst['last_name']); ?>
+                    <?php echo htmlspecialchars($inst['first_name'] . ' ' . $inst['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                 </option>
             <?php endforeach; ?>
         </select>
@@ -384,12 +385,12 @@ require_once __DIR__ . '/../includes/header.php';
                         <tr>
                             <td><input type="checkbox" class="ai-check course-cb" value="<?php echo $course['id']; ?>"></td>
                             <td>
-                                <span class="course-title"><?php echo htmlspecialchars($course['title']); ?></span>
-                                <br><small style="color: var(--text-tertiary, #9ca3af);"><?php echo htmlspecialchars($course['directory_name']); ?></small>
+                                <span class="course-title"><?php echo htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
+                                <br><small style="color: var(--text-tertiary, #9ca3af);"><?php echo htmlspecialchars($course['directory_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></small>
                             </td>
                             <td>
                                 <?php if ($course['category']): ?>
-                                    <span class="badge badge-green"><?php echo htmlspecialchars($course['category']); ?></span>
+                                    <span class="badge badge-green"><?php echo htmlspecialchars($course['category'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                                 <?php else: ?>
                                     <span style="color: var(--text-tertiary, #9ca3af);">—</span>
                                 <?php endif; ?>
@@ -403,7 +404,7 @@ require_once __DIR__ . '/../includes/header.php';
                                     <?php foreach ($instructors as $inst): ?>
                                         <option value="<?php echo $inst['id']; ?>"
                                             <?php echo ($course['instructor_id'] == $inst['id']) ? 'selected' : ''; ?>>
-                                            <?php echo htmlspecialchars($inst['first_name'] . ' ' . $inst['last_name']); ?>
+                                            <?php echo htmlspecialchars($inst['first_name'] . ' ' . $inst['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                         </option>
                                     <?php endforeach; ?>
                                 </select>
@@ -432,7 +433,7 @@ require_once __DIR__ . '/../includes/header.php';
             <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
                 <?php arsort($instructorCounts); foreach ($instructorCounts as $name => $cnt): ?>
                     <div style="background: var(--bg-tertiary, #f3f4f6); padding: 0.5rem 1rem; border-radius: 0.5rem; font-size: 0.875rem;">
-                        <strong><?php echo htmlspecialchars($name); ?></strong>
+                        <strong><?php echo htmlspecialchars($name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></strong>
                         <span style="color: var(--text-tertiary, #6b7280); margin-left: 0.25rem;">(<?php echo $cnt; ?> course<?php echo $cnt !== 1 ? 's' : ''; ?>)</span>
                     </div>
                 <?php endforeach; ?>

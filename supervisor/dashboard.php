@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Supervisor Dashboard - CRITICAL ACTIVATION FIRST
  * This file ensures email verification redirect works properly
@@ -83,7 +84,7 @@ try {
     <div class="welcome-banner supervisor-banner mb-8">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between">
             <div>
-                <h1>Welcome back, <?php echo htmlspecialchars($user['first_name'] ?? 'Supervisor'); ?>! 👁️</h1>
+                <h1>Welcome back, <?php echo htmlspecialchars($user['first_name'] ?? 'Supervisor', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>! 👁️</h1>
                 <p class="text-lg">Oversee all platform activities and monitor mentors</p>
             </div>
             <div class="hidden md:block">
@@ -141,7 +142,7 @@ try {
                     <ul role="list">
                         <?php foreach ($recentActivities as $activity): ?>
                             <li class="timeline-item">
-                                <div class="timeline-avatar <?php echo htmlspecialchars($activity['role']); ?>">
+                                <div class="timeline-avatar <?php echo htmlspecialchars($activity['role'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                                     <i class="fas fa-user text-white text-sm"></i>
                                 </div>
                                 <div class="flex-1 flex justify-between items-center pl-3">

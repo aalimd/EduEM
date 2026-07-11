@@ -3,6 +3,13 @@
 ## Overview
 The application now automatically detects whether it's running locally (XAMPP) or on Hostinger shared hosting, and configures itself accordingly.
 
+## PHP version requirement
+
+**Minimum: PHP 8.4.0** (enforced in `bootstrap.php` via `includes/php_requirements.php`).
+
+- Local XAMPP ships PHP 8.2 globally; EduBasic is routed to **PHP 8.4 FPM** (Valet/Homebrew). See `docs/PHP_8.4_UPGRADE.md`.
+- Hostinger: set the domain PHP version to **8.4** in hPanel.
+
 ## Automatic Environment Detection
 
 The system automatically detects the environment based on:

@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Course Roles Metadata
  * Defines constants and helpers for course roles (live, demo, template)

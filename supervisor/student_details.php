@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 require_once '../bootstrap.php';
 
 $pageTitle = 'Student Details';
@@ -166,9 +167,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_mentor'])) {
                 </a>
                 <div>
                     <h1 class="text-2xl font-bold text-gray-900">
-                        <?php echo htmlspecialchars($student['first_name'] . ' ' . $student['last_name']); ?>
+                        <?php echo htmlspecialchars($student['first_name'] . ' ' . $student['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                     </h1>
-                    <p class="text-sm text-gray-500"><?php echo htmlspecialchars($student['username']); ?> • Student</p>
+                    <p class="text-sm text-gray-500"><?php echo htmlspecialchars($student['username'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> • Student</p>
                 </div>
             </div>
             <div class="flex items-center space-x-3">
@@ -200,20 +201,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_mentor'])) {
                     <div>
                         <dt class="text-sm font-medium text-gray-500">Full Name</dt>
                         <dd class="mt-1 text-sm text-gray-900">
-                            <?php echo htmlspecialchars($student['first_name'] . ' ' . $student['last_name']); ?>
+                            <?php echo htmlspecialchars($student['first_name'] . ' ' . $student['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                         </dd>
                     </div>
                     <div>
                         <dt class="text-sm font-medium text-gray-500">Username</dt>
-                        <dd class="mt-1 text-sm text-gray-900"><?php echo htmlspecialchars($student['username']); ?>
+                        <dd class="mt-1 text-sm text-gray-900"><?php echo htmlspecialchars($student['username'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                         </dd>
                     </div>
                     <div>
                         <dt class="text-sm font-medium text-gray-500">Email</dt>
                         <dd class="mt-1 text-sm text-gray-900">
-                            <a href="mailto:<?php echo htmlspecialchars($student['email']); ?>"
+                            <a href="mailto:<?php echo htmlspecialchars($student['email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                                 class="text-blue-600 hover:text-blue-800">
-                                <?php echo htmlspecialchars($student['email']); ?>
+                                <?php echo htmlspecialchars($student['email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                             </a>
                         </dd>
                     </div>
@@ -280,7 +281,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_mentor'])) {
                                     </div>
                                     <div class="ml-4">
                                         <h3 class="text-sm font-medium text-gray-900">
-                                            <?php echo htmlspecialchars($enrollment['title']); ?>
+                                            <?php echo htmlspecialchars($enrollment['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                         </h3>
                                         <p class="text-sm text-gray-500">Enrolled:
                                             <?php echo date('M j, Y', strtotime($enrollment['enrollment_date'])); ?>
@@ -317,13 +318,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_mentor'])) {
             <div class="px-6 py-4">
                 <?php if (!empty($successMsg)): ?>
                     <div class="bg-green-50 text-green-700 p-3 rounded-md mb-4 text-sm">
-                        <?php echo htmlspecialchars($successMsg); ?>
+                        <?php echo htmlspecialchars($successMsg, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                     </div>
                 <?php endif; ?>
 
                 <?php if (!empty($errorMsg)): ?>
                     <div class="bg-red-50 text-red-700 p-3 rounded-md mb-4 text-sm">
-                        <?php echo htmlspecialchars($errorMsg); ?>
+                        <?php echo htmlspecialchars($errorMsg, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                     </div>
                 <?php endif; ?>
 
@@ -337,9 +338,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_mentor'])) {
                             </div>
                             <div>
                                 <p class="text-sm font-bold text-gray-900">
-                                    <?php echo htmlspecialchars($currentMentor['first_name'] . ' ' . $currentMentor['last_name']); ?>
+                                    <?php echo htmlspecialchars($currentMentor['first_name'] . ' ' . $currentMentor['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                 </p>
-                                <p class="text-xs text-gray-600"><?php echo htmlspecialchars($currentMentor['email']); ?>
+                                <p class="text-xs text-gray-600"><?php echo htmlspecialchars($currentMentor['email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                 </p>
                             </div>
                         </div>
@@ -359,8 +360,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_mentor'])) {
                             <option value="0">-- No Mentor --</option>
                             <?php foreach ($mentors as $mentor): ?>
                                 <option value="<?php echo $mentor['id']; ?>" <?php echo ($currentMentor && $currentMentor['id'] == $mentor['id']) ? 'selected' : ''; ?>>
-                                    <?php echo htmlspecialchars($mentor['first_name'] . ' ' . $mentor['last_name']); ?>
-                                    (<?php echo htmlspecialchars($mentor['email']); ?>)
+                                    <?php echo htmlspecialchars($mentor['first_name'] . ' ' . $mentor['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
+                                    (<?php echo htmlspecialchars($mentor['email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>)
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -391,14 +392,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_mentor'])) {
                                         <i class="fas fa-info text-gray-600 text-xs"></i>
                                     </div>
                                     <div class="ml-3 flex-1">
-                                        <p class="text-sm text-gray-900"><?php echo htmlspecialchars($activity['action']); ?>
+                                        <p class="text-sm text-gray-900"><?php echo htmlspecialchars($activity['action'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                         </p>
                                         <p class="text-xs text-gray-500">
                                             <?php echo date('M j, Y H:i', strtotime($activity['created_at'])); ?>
                                         </p>
                                         <?php if ($activity['notes']): ?>
                                             <p class="text-xs text-gray-600 mt-1">
-                                                <?php echo htmlspecialchars($activity['notes']); ?>
+                                                <?php echo htmlspecialchars($activity['notes'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                             </p>
                                         <?php endif; ?>
                                     </div>

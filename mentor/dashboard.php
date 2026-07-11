@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 require_once '../config/env.php';
 require_once '../includes/session_manager.php';
 require_once '../includes/auth.php';
@@ -98,7 +99,7 @@ try {
     <div class="welcome-banner mentor-banner mb-8">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between">
             <div>
-                <h1>Welcome back, <?php echo htmlspecialchars($user['first_name'] ?? 'Mentor'); ?>! 🌟</h1>
+                <h1>Welcome back, <?php echo htmlspecialchars($user['first_name'] ?? 'Mentor', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>! 🌟</h1>
                 <p class="text-lg">Guide your students and review their learning progress</p>
             </div>
             <div class="hidden md:block">

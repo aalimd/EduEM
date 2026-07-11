@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Session Performance Optimizer
  * Enhances session handling for better performance on shared hosting
@@ -51,11 +52,7 @@ class SessionOptimizer
                 ini_set('session.cookie_samesite', 'Lax');
                 ini_set('session.cookie_lifetime', 0);
 
-                // Use SHA-256 for session ID generation if available
-                if (function_exists('hash_algos') && in_array('sha256', hash_algos())) {
-                    ini_set('session.hash_function', 'sha256');
-                    ini_set('session.entropy_length', 32);
-                }
+                // PHP 7.1+ uses CSPRNG for session IDs; removed hash_function/entropy_length options.
             }
 
             self::$optimized = true;

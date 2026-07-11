@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 // Enhanced login controller: uses secure session manager, CSRF validation, and env-based configuration.
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../includes/pwa.php';
@@ -102,7 +103,7 @@ if (SessionManager::isLoggedIn()) {
 
     $target = null;
     $redirectUrl = function_exists('getAuthNextTarget') ? getAuthNextTarget(null, false) : $loginNextTarget;
-    if ($redirectUrl && strpos($redirectUrl, '/auth/login.php') === false && strpos($redirectUrl, '/auth/verify_2fa.php') === false) {
+    if ($redirectUrl && !str_contains($redirectUrl, '/auth/login.php') && !str_contains($redirectUrl, '/auth/verify_2fa.php')) {
         $target = $redirectUrl;
     }
 
@@ -338,7 +339,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             $redirectUrl = function_exists('getAuthNextTarget') ? getAuthNextTarget(null, false) : $loginNextTarget;
 
                             $target = null;
-                            if ($redirectUrl && strpos($redirectUrl, '/auth/login.php') === false && strpos($redirectUrl, '/auth/verify_2fa.php') === false) {
+                            if ($redirectUrl && !str_contains($redirectUrl, '/auth/login.php') && !str_contains($redirectUrl, '/auth/verify_2fa.php')) {
                                 $target = $redirectUrl;
                             }
                             if ($target === null && function_exists('getRoleDashboardPath')) {
@@ -386,21 +387,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 } catch (Throwable $e) {
                     $errorMessage = $e->getMessage();
-                    error_log('Login error: ' . $errorMessage);
-                    error_log('Login error trace: ' . $e->getTraceAsString());
+                    if (class_exists(\EduBasic\Security\Secrets::class)) {
+                        $errorMessage = \EduBasic\Security\Secrets::redact($errorMessage);
+                        \EduBasic\Security\Secrets::log('Login error: ' . $errorMessage);
+                    } else {
+                        error_log('Login error: ' . $errorMessage);
+                    }
 
                     // Show detailed error in debug mode, generic message in production
+                    // Never surface raw DB/SMTP credentials even when APP_DEBUG is on.
                     if (EnvLoader::isDebug()) {
-                        $error = 'Login error: ' . htmlspecialchars($errorMessage) .
+                        $error = 'Login error: ' . htmlspecialchars($errorMessage, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') .
                             ' (Check logs for details)';
                     } else {
                         $error = 'Login temporarily unavailable. Please try again later.';
                     }
 
-                    // Log additional context
+                    // Log environment only — never DB host/user/password from config.
                     if (EnvLoader::isDebug()) {
-                        error_log('Login context - DB_HOST: ' . (defined('DB_HOST') ? DB_HOST : 'not set') .
-                            ', Environment: ' . (EnvLoader::isLocal() ? 'local' : (EnvLoader::isHostinger() ? 'hostinger' : 'production')));
+                        error_log('Login context - Environment: ' . (EnvLoader::isLocal() ? 'local' : (EnvLoader::isHostinger() ? 'hostinger' : 'production')));
                     }
                 }
             }
@@ -586,13 +591,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <?php if ($error): ?>
             <?php
-            $isSecurityRecoveryError = strpos($error, 'Security check failed') !== false
-                || strpos($error, 'Security token missing') !== false;
+            $isSecurityRecoveryError = str_contains($error, 'Security check failed')
+                || str_contains($error, 'Security token missing');
             ?>
             <div class="auth-notice error" <?php echo $isSecurityRecoveryError ? 'data-csrf-recovery="true"' : ''; ?>>
                 <div class="flex items-center mb-2">
                     <i class="fas fa-exclamation-circle mr-2"></i>
-                    <span><?php echo htmlspecialchars($error); ?></span>
+                    <span><?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                 </div>
                 <?php if ($isSecurityRecoveryError): ?>
                     <p class="text-sm opacity-90">
@@ -600,7 +605,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         or reload the page for a clean restart.
                     </p>
                     <div class="mt-3 flex flex-wrap gap-3">
-                        <a href="<?php echo htmlspecialchars($refreshLoginUrl); ?>" data-csrf-refresh-btn
+                        <a href="<?php echo htmlspecialchars($refreshLoginUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" data-csrf-refresh-btn
                             class="inline-flex items-center rounded-xl border border-red-200 bg-white/80 px-4 py-2 text-sm font-semibold text-red-700 shadow-sm transition hover:border-red-300 hover:bg-white dark:border-red-900/40 dark:bg-slate-800/70 dark:text-red-200">
                             <i class="fas fa-refresh mr-2"></i>
                             Reload page
@@ -614,7 +619,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="auth-notice <?php echo htmlspecialchars(in_array($sessionNoticeType, ['info', 'success', 'warning', 'error'], true) ? $sessionNoticeType : 'info'); ?>">
                 <div class="flex items-center mb-2">
                     <i class="fas fa-info-circle mr-2"></i>
-                    <span><?php echo htmlspecialchars($sessionNotice); ?></span>
+                    <span><?php echo htmlspecialchars($sessionNotice, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                 </div>
             </div>
         <?php endif; ?>
@@ -627,11 +632,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <?php if ($pendingRecovery['is_expired']): ?>
                             <div class="font-semibold">Your email verification session expired.</div>
                             <p class="mt-1 text-sm opacity-90">
-                                This registration is still tied to <?php echo htmlspecialchars($pendingRecovery['masked_email']); ?>, but the code has expired.
+                                This registration is still tied to <?php echo htmlspecialchars($pendingRecovery['masked_email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>, but the code has expired.
                                 Start over to request a fresh verification code safely.
                             </p>
                             <div class="mt-4">
-                                <a href="<?php echo htmlspecialchars($registerPageUrl); ?>"
+                                <a href="<?php echo htmlspecialchars($registerPageUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                                     class="inline-flex items-center rounded-xl bg-amber-500 px-4 py-2 font-semibold text-white shadow-sm transition hover:bg-amber-600">
                                     <i class="fas fa-rotate-left mr-2"></i>
                                     Start Over
@@ -640,19 +645,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <?php else: ?>
                             <div class="font-semibold">Finish verifying your email to unlock your account.</div>
                             <p class="mt-1 text-sm opacity-90">
-                                This browser already has a pending registration for <?php echo htmlspecialchars($pendingRecovery['masked_email']); ?>.
+                                This browser already has a pending registration for <?php echo htmlspecialchars($pendingRecovery['masked_email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>.
                                 We kept the message specific only for this session so we don’t expose account details publicly.
                             </p>
                             <div class="mt-4 flex flex-wrap gap-3">
-                                <a href="<?php echo htmlspecialchars($verifyEmailUrl); ?>"
+                                <a href="<?php echo htmlspecialchars($verifyEmailUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                                     class="inline-flex items-center rounded-xl bg-emerald-600 px-4 py-2 font-semibold text-white shadow-sm transition hover:bg-emerald-700">
                                     <i class="fas fa-arrow-right mr-2"></i>
                                     Continue Verification
                                 </a>
                                 <form method="POST" action="verify_email.php" class="inline-flex">
                                     <input type="hidden" name="action" value="resend_verification_code">
-                                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
-                                    <input type="hidden" name="next" value="<?php echo htmlspecialchars($loginNextTarget ?? ''); ?>">
+                                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
+                                    <input type="hidden" name="next" value="<?php echo htmlspecialchars($loginNextTarget ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                                     <button type="submit"
                                         class="inline-flex items-center rounded-xl border border-emerald-200 bg-white/75 px-4 py-2 font-semibold text-emerald-700 shadow-sm transition hover:border-emerald-300 hover:bg-white dark:border-slate-600 dark:bg-slate-800/80 dark:text-emerald-200">
                                         <i class="fas fa-paper-plane mr-2"></i>
@@ -667,8 +672,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php endif; ?>
 
         <form method="POST" autocomplete="off" id="loginForm">
-            <input type="hidden" name="csrf_token" id="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
-            <input type="hidden" name="next" value="<?php echo htmlspecialchars($loginNextTarget ?? ''); ?>">
+            <input type="hidden" name="csrf_token" id="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
+            <input type="hidden" name="next" value="<?php echo htmlspecialchars($loginNextTarget ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
             <div class="mb-5">
                 <label for="username" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Username
                     or Email</label>
@@ -679,7 +684,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <input type="text" id="username" name="username"
                         class="field-input w-full pl-10 pr-3 py-3 border border-gray-300 dark:border-slate-600 rounded-lg outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400"
                         placeholder="Enter your username or email"
-                        value="<?php echo isset($_POST['username']) ? htmlspecialchars($_POST['username']) : ''; ?>"
+                        value="<?php echo isset($_POST['username']) ? htmlspecialchars($_POST['username'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : ''; ?>"
                         required>
                 </div>
             </div>
@@ -722,12 +727,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </p>
             <p class="text-sm text-gray-600 dark:text-gray-400">
                 Don't have an account?
-                <a href="<?php echo htmlspecialchars($registerPageUrl); ?>"
+                <a href="<?php echo htmlspecialchars($registerPageUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                     class="text-emerald-700 dark:text-emerald-300 hover:text-emerald-800 dark:hover:text-emerald-200 font-medium">Create
                     one</a>
             </p>
             <div class="pt-2">
-                <a href="<?php echo htmlspecialchars($homePageUrl); ?>"
+                <a href="<?php echo htmlspecialchars($homePageUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                     class="auth-secondary-btn inline-flex items-center px-6 py-3 font-semibold rounded-xl transition duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
                     <i class="fas fa-home mr-2"></i>
                     Back to Home

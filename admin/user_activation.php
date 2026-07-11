@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * User Activation Management
  * Admin panel for approving/rejecting user accounts
@@ -127,14 +128,14 @@ try {
     <?php if ($error): ?>
         <div class="bg-red-50 text-red-700 p-4 rounded-lg mb-6 flex items-center">
             <i class="fas fa-exclamation-circle mr-2"></i>
-            <?php echo htmlspecialchars($error); ?>
+            <?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
         <?php endif; ?>
 
         <?php if ($success): ?>
     <div class="bg-green-50 text-green-700 p-4 rounded-lg mb-6 flex items-center">
         <i class="fas fa-check-circle mr-2"></i>
-        <?php echo htmlspecialchars($success); ?>
+        <?php echo htmlspecialchars($success, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
     </div>
     <?php endif; ?>
 
@@ -167,16 +168,16 @@ try {
                     <?php foreach ($pendingUsers as $user): ?>
                     <tr>
                         <td class="px-6 py-4 whitespace-nowrap">
-                            <div class="text-sm font-medium text-gray-900"><?php echo htmlspecialchars($user['first_name'] . ' ' . $user['last_name']); ?></div>
-                            <div class="text-sm text-gray-500"><?php echo htmlspecialchars($user['username']); ?></div>
+                            <div class="text-sm font-medium text-gray-900"><?php echo htmlspecialchars($user['first_name'] . ' ' . $user['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
+                            <div class="text-sm text-gray-500"><?php echo htmlspecialchars($user['username'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            <?php echo htmlspecialchars($user['email']); ?>
+                            <?php echo htmlspecialchars($user['email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
                             <?php if ($user['subscription_status'] === 'pending' && $user['plan_name']): ?>
                             <div class="text-sm">
-                                <div class="font-medium text-blue-600"><?php echo htmlspecialchars($user['plan_name']); ?></div>
+                                <div class="font-medium text-blue-600"><?php echo htmlspecialchars($user['plan_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
                                 <div class="text-xs text-gray-500">
                                     <?php echo $user['price'] > 0 ? '$' . number_format($user['price'], 2) : 'FREE'; ?>
                                     <span class="text-orange-600">(Pending Payment)</span>
@@ -214,15 +215,15 @@ try {
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                             <?php if ($user['email_verified']): ?>
-                            <button onclick="openApproveModal(<?php echo $user['id']; ?>, '<?php echo htmlspecialchars($user['first_name'] . ' ' . $user['last_name']); ?>')" class="text-green-600 hover:text-green-900 mr-2">
+                            <button onclick="openApproveModal(<?php echo $user['id']; ?>, '<?php echo htmlspecialchars($user['first_name'] . ' ' . $user['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>')" class="text-green-600 hover:text-green-900 mr-2">
                                 <i class="fas fa-check-circle mr-1"></i>Approve
                             </button>
                             <?php else: ?>
-                            <button onclick="openForceActivateModal(<?php echo $user['id']; ?>, '<?php echo htmlspecialchars($user['first_name'] . ' ' . $user['last_name']); ?>')" class="text-blue-600 hover:text-blue-900 mr-2" title="Activate without email verification">
+                            <button onclick="openForceActivateModal(<?php echo $user['id']; ?>, '<?php echo htmlspecialchars($user['first_name'] . ' ' . $user['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>')" class="text-blue-600 hover:text-blue-900 mr-2" title="Activate without email verification">
                                 <i class="fas fa-user-check mr-1"></i>Force Activate
                             </button>
                             <?php endif; ?>
-                            <button onclick="openRejectModal(<?php echo $user['id']; ?>, '<?php echo htmlspecialchars($user['first_name'] . ' ' . $user['last_name']); ?>')" class="text-red-600 hover:text-red-900">
+                            <button onclick="openRejectModal(<?php echo $user['id']; ?>, '<?php echo htmlspecialchars($user['first_name'] . ' ' . $user['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>')" class="text-red-600 hover:text-red-900">
                                 <i class="fas fa-times-circle mr-1"></i>Reject
                             </button>
                         </td>
@@ -260,11 +261,11 @@ try {
                     <?php foreach ($approvedUsers as $user): ?>
                     <tr>
                         <td class="px-6 py-4 whitespace-nowrap">
-                            <div class="text-sm font-medium text-gray-900"><?php echo htmlspecialchars($user['first_name'] . ' ' . $user['last_name']); ?></div>
-                            <div class="text-sm text-gray-500"><?php echo htmlspecialchars($user['username']); ?></div>
+                            <div class="text-sm font-medium text-gray-900"><?php echo htmlspecialchars($user['first_name'] . ' ' . $user['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
+                            <div class="text-sm text-gray-500"><?php echo htmlspecialchars($user['username'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            <?php echo htmlspecialchars($user['email']); ?>
+                            <?php echo htmlspecialchars($user['email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             <?php echo !empty($user['approved_at']) ? date('M j, Y g:i A', strtotime($user['approved_at'])) : 'N/A'; ?>
@@ -304,17 +305,17 @@ try {
                     <?php foreach ($rejectedUsers as $user): ?>
                     <tr>
                         <td class="px-6 py-4 whitespace-nowrap">
-                            <div class="text-sm font-medium text-gray-900"><?php echo htmlspecialchars($user['first_name'] . ' ' . $user['last_name']); ?></div>
-                            <div class="text-sm text-gray-500"><?php echo htmlspecialchars($user['username']); ?></div>
+                            <div class="text-sm font-medium text-gray-900"><?php echo htmlspecialchars($user['first_name'] . ' ' . $user['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
+                            <div class="text-sm text-gray-500"><?php echo htmlspecialchars($user['username'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            <?php echo htmlspecialchars($user['email']); ?>
+                            <?php echo htmlspecialchars($user['email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             <?php echo !empty($user['rejected_at']) ? date('M j, Y g:i A', strtotime($user['rejected_at'])) : 'N/A'; ?>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            <?php echo !empty($user['rejection_notes']) ? htmlspecialchars($user['rejection_notes']) : 'No notes'; ?>
+                            <?php echo !empty($user['rejection_notes']) ? htmlspecialchars($user['rejection_notes'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : 'No notes'; ?>
                         </td>
                     </tr>
                     <?php endforeach; ?>

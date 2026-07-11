@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Audit Logs Viewer
  * Admin interface for viewing system audit logs

@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 // Enhanced header file with comprehensive security
 // Header assumes sessions were already initialised by the caller
 
@@ -103,7 +104,7 @@ if (file_exists(__DIR__ . '/base_path.php')) {
 
 // CRITICAL: Redirect if URL contains XAMPP system path
 $currentRequestUri = $_SERVER['REQUEST_URI'] ?? '';
-if (strpos($currentRequestUri, '/Applications/XAMPP') !== false || strpos($currentRequestUri, '/xamppfiles/') !== false) {
+if (str_contains($currentRequestUri, '/Applications/XAMPP') || str_contains($currentRequestUri, '/xamppfiles/')) {
     // Extract the clean path after /htdocs/
     $htdocsMarker = '/htdocs/';
     $htdocsPos = strpos($currentRequestUri, $htdocsMarker);

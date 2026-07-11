@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 // Enhanced secure logout using session manager with error handling and output buffering
 
 // Start output buffering to prevent header conflicts

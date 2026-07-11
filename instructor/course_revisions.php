@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Course Revisions Management
  * Allow instructors to view and manage course content revisions
@@ -77,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // Get the latest revision number
                 $stmt = $db->prepare("SELECT MAX(revision_number) as max_revision FROM course_revisions WHERE course_id = ?");
                 $stmt->execute([$course_id]);
-                $result = $stmt->fetch();
+                $result = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
                 $next_revision = ($result['max_revision'] ?? 0) + 1;
 
                 // Fix: Read the actual course content from file
@@ -129,7 +130,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$pageTitle = 'Course Revisions: ' . htmlspecialchars($course['title']);
+$pageTitle = 'Course Revisions: ' . htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 require_once '../includes/header.php';
 ?>
 
@@ -139,7 +140,7 @@ require_once '../includes/header.php';
             <div>
                 <h1 class="text-3xl font-bold text-gray-900">Course Revisions</h1>
                 <p class="text-gray-600 mt-2">Manage content versions for
-                    "<?php echo htmlspecialchars($course['title']); ?>"</p>
+                    "<?php echo htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"</p>
             </div>
             <a href="course_edit.php?id=<?php echo $course['id']; ?>&tab=advanced"
                 class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium">
@@ -151,14 +152,14 @@ require_once '../includes/header.php';
     <?php if ($error): ?>
         <div class="bg-red-50 text-red-700 p-4 rounded-lg mb-6 flex items-center">
             <i class="fas fa-exclamation-circle mr-2"></i>
-            <?php echo htmlspecialchars($error); ?>
+            <?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
     <?php endif; ?>
 
     <?php if ($success): ?>
         <div class="bg-green-50 text-green-700 p-4 rounded-lg mb-6 flex items-center">
             <i class="fas fa-check-circle mr-2"></i>
-            <?php echo htmlspecialchars($success); ?>
+            <?php echo htmlspecialchars($success, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
     <?php endif; ?>
 

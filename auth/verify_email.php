@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Email Verification Page - Ultra-Robust Version
  * Handles all edge cases and provides maximum compatibility
@@ -273,56 +274,20 @@ if (!$pendingMode) {
     }
 }
 
-// ULTRA-ROBUST DATABASE CONNECTION WITH MULTIPLE FALLBACKS
+// Database via shared config only (credentials exclusively from .env through config/db.php).
+// Do not open ad-hoc PDO connections here — that risks duplicating secrets outside EnvLoader.
 $db = null;
-
 try {
-    // Primary: Try normal getDB function
-    if (function_exists('getDB')) {
-        $db = getDB();
+    if (!function_exists('getDB')) {
+        require_once __DIR__ . '/../config/db.php';
     }
+    $db = function_exists('getDB') ? getDB() : null;
 } catch (Exception $e) {
-    error_log("Primary database connection failed: " . $e->getMessage());
-}
-
-try {
-    // Fallback 1: Try emergency database function
-    if (!$db && function_exists('emergencyGetDB')) {
-        $db = call_user_func('emergencyGetDB');
+    $msg = $e->getMessage();
+    if (class_exists(\EduBasic\Security\Secrets::class)) {
+        $msg = \EduBasic\Security\Secrets::redact($msg);
     }
-} catch (Exception $e) {
-    error_log("Emergency database connection failed: " . $e->getMessage());
-}
-
-try {
-    // Fallback 2: Manual PDO connection (only for local development)
-    if (!$db) {
-        // Use environment variables or safe local defaults only
-        require_once __DIR__ . '/../config/env.php';
-        $db_host = EnvLoader::get('DB_HOST', 'localhost');
-        $db_user = EnvLoader::get('DB_USER', 'root');
-        $db_pass = EnvLoader::get('DB_PASS', '');
-        $db_name = EnvLoader::get('DB_NAME', 'edu_platform_local');
-
-        // In production, credentials must be set in .env file
-        if (EnvLoader::isProduction() && (empty($db_user) || $db_pass === null || empty($db_name))) {
-            error_log("Database configuration error: Missing required environment variables in verify_email.php");
-            die("Database configuration error. Please contact administrator.");
-        }
-
-        $dsn = "mysql:host=$db_host;dbname=$db_name;charset=utf8mb4";
-        $options = [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false,
-            PDO::ATTR_TIMEOUT => 10
-        ];
-
-        $db = new PDO($dsn, $db_user, $db_pass, $options);
-        error_log("Manual database connection established as last resort");
-    }
-} catch (Exception $e) {
-    error_log("All database connection attempts failed: " . $e->getMessage());
+    error_log('verify_email database connection failed: ' . $msg);
     $db = null;
 }
 
@@ -416,7 +381,7 @@ if ($db && !$pendingMode && $showVerificationForm && $userId) {
         ");
         $logStmt->execute([$userId]);
         $notes = (string) ($logStmt->fetchColumn() ?: '');
-        if ($notes !== '' && strpos($notes, '|') !== false) {
+        if ($notes !== '' && str_contains($notes, '|')) {
             $parts = explode('|', $notes, 2);
             $verificationExpiresAt = $parts[1] ?? $verificationExpiresAt;
         }
@@ -476,7 +441,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $showVerificationForm && empty($erro
                                     <h1>Email Verification</h1>
                                 </div>
                                 <div class="content">
-                                    <h2>Hello ' . htmlspecialchars($user['first_name'] . ' ' . $user['last_name']) . ',</h2>
+                                    <h2>Hello ' . htmlspecialchars($user['first_name'] . ' ' . $user['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ',</h2>
                                     <p>Please verify your email address by entering the following code:</p>
                                     <div class="code">' . $verificationCode . '</div>
                                     <p>This verification code will expire in 24 hours.</p>
@@ -486,7 +451,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $showVerificationForm && empty($erro
                             </div>
                         </body>
                         </html>',
-                                EnvLoader::get('MAIL_FROM_ADDRESS', 'noreply@aamd.sa'),
+                                EnvLoader::get('MAIL_FROM_ADDRESS', ''),
                                 EnvLoader::get('MAIL_FROM_NAME', $appBrandName)
                             );
 
@@ -892,10 +857,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? '') === 'rese
             if (function_exists('sendEmail')) {
                 $subject = 'Verify Your Email - ' . $appBrandName;
                 $body = "<p>Please use this verification code to continue your registration:</p>
-                    <div style=\"font-size:24px;font-weight:700;letter-spacing:6px;background:#eef2ff;border-radius:10px;padding:12px 16px;display:inline-block;color:#1e40af;\">" . htmlspecialchars($verificationCode) . "</div>
+                    <div style=\"font-size:24px;font-weight:700;letter-spacing:6px;background:#eef2ff;border-radius:10px;padding:12px 16px;display:inline-block;color:#1e40af;\">" . htmlspecialchars($verificationCode, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . "</div>
                     <p>This code expires in 24 hours.</p>";
                 $message = function_exists('buildEmailLayout')
-                    ? buildEmailLayout('Verify Your Email', "Hello " . htmlspecialchars($pendingRegistration['first_name']) . "", $body, '', '', '#2563eb', 'Email verification code')
+                    ? buildEmailLayout('Verify Your Email', "Hello " . htmlspecialchars($pendingRegistration['first_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . "", $body, '', '', '#2563eb', 'Email verification code')
                     : $body;
                 sendEmail($pendingRegistration['email'], $subject, $message);
             }
@@ -960,13 +925,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? '') === 'rese
                                 'Email Verification - ' . $appBrandName,
                                 (function () use ($user, $verificationCode) {
                                     $body = "<p>Please verify your email address by entering the code below:</p>
-                                    <div style=\"font-size:24px;font-weight:700;letter-spacing:6px;background:#eef2ff;border-radius:10px;padding:12px 16px;display:inline-block;color:#1e40af;\">" . htmlspecialchars($verificationCode) . "</div>
+                                    <div style=\"font-size:24px;font-weight:700;letter-spacing:6px;background:#eef2ff;border-radius:10px;padding:12px 16px;display:inline-block;color:#1e40af;\">" . htmlspecialchars($verificationCode, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . "</div>
                                     <p>This code expires in 24 hours.</p>";
                                     return function_exists('buildEmailLayout')
-                                        ? buildEmailLayout('Email Verification', "Hello " . htmlspecialchars($user['first_name'] . ' ' . $user['last_name']) . "", $body, '', '', '#2563eb', 'Verification code')
+                                        ? buildEmailLayout('Email Verification', "Hello " . htmlspecialchars($user['first_name'] . ' ' . $user['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . "", $body, '', '', '#2563eb', 'Verification code')
                                         : $body;
                                 })(),
-                                EnvLoader::get('MAIL_FROM_ADDRESS', 'noreply@edu.com'),
+                                EnvLoader::get('MAIL_FROM_ADDRESS', ''),
                                 $appBrandName
                             );
 
@@ -1148,21 +1113,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? '') === 'rese
         <?php if ($error): ?>
             <div class="auth-notice error flex items-center">
                 <i class="fas fa-exclamation-circle mr-2"></i>
-                <?php echo htmlspecialchars($error); ?>
+                <?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
             </div>
         <?php endif; ?>
 
         <?php if ($success): ?>
             <div class="auth-notice success flex items-center">
                 <i class="fas fa-check-circle mr-2"></i>
-                <?php echo htmlspecialchars($success); ?>
+                <?php echo htmlspecialchars($success, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
             </div>
         <?php endif; ?>
 
         <?php if ($message): ?>
             <div class="auth-notice info flex items-center">
                 <i class="fas fa-info-circle mr-2"></i>
-                <?php echo htmlspecialchars($message); ?>
+                <?php echo htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
             </div>
         <?php endif; ?>
 
@@ -1170,7 +1135,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? '') === 'rese
             <?php if ($maskedDestinationEmail !== ''): ?>
                 <div class="destination-chip mb-6 text-sm text-blue-800 dark:text-blue-100">
                     <div class="font-semibold mb-1">Code destination</div>
-                    <div>We sent the latest code to <span class="font-semibold"><?php echo htmlspecialchars($maskedDestinationEmail); ?></span>.</div>
+                    <div>We sent the latest code to <span class="font-semibold"><?php echo htmlspecialchars($maskedDestinationEmail, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>.</div>
                     <?php if ($verificationExpiresAt): ?>
                         <div class="mt-2 text-xs opacity-80">
                             Current code expires at <?php echo htmlspecialchars(date('M j, Y g:i A', strtotime((string) $verificationExpiresAt))); ?>.
@@ -1218,8 +1183,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? '') === 'rese
                         Resend Code
                     </button>
                 </form>
-                <p class="mt-2 text-xs text-gray-500 dark:text-gray-400"><?php echo htmlspecialchars($resendAvailabilityMessage); ?></p>
-                <p class="mt-2 text-xs text-gray-500 dark:text-gray-400"><?php echo htmlspecialchars($resendHint); ?></p>
+                <p class="mt-2 text-xs text-gray-500 dark:text-gray-400"><?php echo htmlspecialchars($resendAvailabilityMessage, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></p>
+                <p class="mt-2 text-xs text-gray-500 dark:text-gray-400"><?php echo htmlspecialchars($resendHint, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></p>
                 <?php if ($pendingMode): ?>
                     <form method="POST" class="mt-4">
                         <input type="hidden" name="action" value="start_over_registration">
@@ -1235,7 +1200,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? '') === 'rese
 
         <?php if (!$showVerificationForm && $pendingMode): ?>
             <div class="mt-4 text-center">
-                <a href="<?php echo htmlspecialchars($registerPageUrl); ?>"
+                <a href="<?php echo htmlspecialchars($registerPageUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                     class="inline-flex items-center rounded-xl bg-amber-500 px-4 py-2 font-semibold text-white shadow-sm transition hover:bg-amber-600">
                     <i class="fas fa-rotate-left mr-2"></i>
                     Start Over
@@ -1245,7 +1210,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? '') === 'rese
 
         <div class="mt-6 text-center space-y-3">
             <p class="text-sm text-gray-600 dark:text-gray-400">
-                <a href="<?php echo htmlspecialchars($loginPageUrl); ?>"
+                <a href="<?php echo htmlspecialchars($loginPageUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                     class="text-emerald-700 dark:text-emerald-300 hover:text-emerald-800 dark:hover:text-emerald-200 font-medium">
                     <i class="fas fa-sign-in-alt mr-1"></i>Back to Login
                 </a>

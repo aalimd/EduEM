@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * EM Edu Platform - Professional Installation Helper
  * 
@@ -427,7 +428,7 @@ function createEnvFile($dbConfig, $emailConfig = [], $siteName = 'EM Edu Platfor
     } else {
         // Fallback detection if EnvLoader not available
         $httpHost = $_SERVER['HTTP_HOST'] ?? '';
-        $isHostinger = strpos($httpHost, 'hostinger') !== false || strpos($httpHost, '000webhost') !== false;
+        $isHostinger = str_contains($httpHost, 'hostinger') || str_contains($httpHost, '000webhost');
     }
 
     if ($isHostinger) {
@@ -452,10 +453,10 @@ function createEnvFile($dbConfig, $emailConfig = [], $siteName = 'EM Edu Platfor
         $envContent .= "LOCAL_DB_PASS={$dbConfig['pass']}\n\n";
 
         $envContent .= "# 2. Hostinger Environment (Production)\n";
-        $envContent .= "# Update these values when deploying to Hostinger\n";
+        $envContent .= "# Update these values when deploying to Hostinger (never commit real secrets)\n";
         $envContent .= "HOSTINGER_DB_HOST=localhost\n";
-        $envContent .= "HOSTINGER_DB_NAME=u331306605_edu\n";
-        $envContent .= "HOSTINGER_DB_USER=u331306605_edu\n";
+        $envContent .= "HOSTINGER_DB_NAME=your_hostinger_db_name\n";
+        $envContent .= "HOSTINGER_DB_USER=your_hostinger_db_user\n";
         $envContent .= "HOSTINGER_DB_PASS=\n\n";
     }
 

@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Enhanced Session Management System
  * Provides secure session handling for the Edu platform
@@ -17,7 +18,7 @@ class SessionManager
 
     private static function shouldLogDebug(): bool
     {
-        return EnvLoader::isDebug() && php_sapi_name() !== 'cli';
+        return EnvLoader::isDebug() && PHP_SAPI !== 'cli';
     }
 
     /**
@@ -41,7 +42,7 @@ class SessionManager
     /**
      * Initialize secure session configuration
      */
-    public static function initialize()
+    public static function initialize(): bool
     {
         // Prevent multiple initializations
         if (self::$initialized) {
@@ -145,11 +146,8 @@ class SessionManager
                 ini_set('session.gc_probability', 1);
                 ini_set('session.gc_divisor', 100);
 
-                // Only set these if supported
-                if (function_exists('ini_set')) {
-                    @ini_set('session.entropy_length', 32);
-                    @ini_set('session.hash_function', 'sha256');
-                }
+                // PHP 7.1+ uses CSPRNG for session IDs natively.
+                // Do not set removed options (session.hash_function / session.entropy_length).
 
                 session_start();
 
@@ -378,7 +376,7 @@ class SessionManager
     /**
      * Safely destroy session
      */
-    public static function destroy()
+    public static function destroy(): void
     {
         if (self::shouldLogDebug()) {
             error_log("Destroying session");
@@ -454,9 +452,9 @@ class SessionManager
     /**
      * Regenerate session ID securely
      */
-    public static function regenerateId()
+    public static function regenerateId(): void
     {
-        if (session_status() == PHP_SESSION_ACTIVE) {
+        if (session_status() === PHP_SESSION_ACTIVE) {
             session_regenerate_id(true);
             $_SESSION['last_regeneration'] = time();
         }
@@ -465,7 +463,7 @@ class SessionManager
     /**
      * Set secure session variable
      */
-    public static function set($key, $value)
+    public static function set(string $key, mixed $value): void
     {
         self::initialize();
         $_SESSION[$key] = $value;
@@ -474,16 +472,16 @@ class SessionManager
     /**
      * Get session variable safely
      */
-    public static function get($key, $default = null)
+    public static function get(string $key, mixed $default = null): mixed
     {
         self::initialize();
-        return isset($_SESSION[$key]) ? $_SESSION[$key] : $default;
+        return array_key_exists($key, $_SESSION) ? $_SESSION[$key] : $default;
     }
 
     /**
      * Check if user is logged in
      */
-    public static function isLoggedIn()
+    public static function isLoggedIn(): bool
     {
         if (self::$initializationFailed) {
             error_log("Session check failed: Session was not initialized due to headers already sent");
@@ -503,10 +501,10 @@ class SessionManager
     /**
      * Check if user is fully activated (email verified and account active)
      * CRITICAL: This function MUST return false for ANY unverified user
-     * @param int $userId User ID to check (optional, uses session if not provided)
+     * @param int|null $userId User ID to check (optional, uses session if not provided)
      * @return bool True if user is fully activated
      */
-    public static function isFullyActivated($userId = null)
+    public static function isFullyActivated($userId = null): bool
     {
         // CRITICAL: If not logged in, definitely not activated
         if ($userId === null) {
@@ -629,8 +627,9 @@ class SessionManager
 
     /**
      * Get current user data
+     * @return array<string, mixed>|null
      */
-    public static function getCurrentUser()
+    public static function getCurrentUser(): ?array
     {
         if (!self::isLoggedIn()) {
             return null;
@@ -655,8 +654,9 @@ class SessionManager
 
     /**
      * Login user securely
+     * @param array<string, mixed> $user
      */
-    public static function login($user)
+    public static function login($user): void
     {
         self::initialize();
 
@@ -730,7 +730,7 @@ class SessionManager
     /**
      * Logout user securely
      */
-    public static function logout()
+    public static function logout(): void
     {
         if (self::isLoggedIn()) {
             $userId = $_SESSION['user_id'] ?? null;

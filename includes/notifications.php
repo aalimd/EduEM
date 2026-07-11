@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Notification System
  * Manages user notifications and announcements
@@ -432,7 +433,7 @@ class NotificationManager {
                 FROM notifications
                 WHERE expires_at IS NULL OR expires_at > NOW()
             ");
-            $stats = $stmt->fetch(PDO::FETCH_ASSOC);
+            $stats = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
             // Ensure we have default values
             return [

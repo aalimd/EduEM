@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 if (PHP_SAPI !== 'cli' && !defined('CLI_ACCESS')) {
     http_response_code(403);
     header('Content-Type: text/plain; charset=utf-8');
@@ -62,7 +63,7 @@ try {
         LEFT JOIN courses c ON e.course_id = c.id
         WHERE c.id IS NULL
     ");
-    $orphanedEnrollments = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
+    $orphanedEnrollments = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['count'] ?? null);
     echo ($orphanedEnrollments == 0 ? "✓" : "✗") . " Orphaned enrollments: $orphanedEnrollments\n";
 
     // Orphaned progress
@@ -72,7 +73,7 @@ try {
         LEFT JOIN enrollments e ON p.enrollment_id = e.id
         WHERE e.id IS NULL AND p.enrollment_id IS NOT NULL
     ");
-    $orphanedProgress = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
+    $orphanedProgress = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['count'] ?? null);
     echo ($orphanedProgress == 0 ? "✓" : "✗") . " Orphaned progress records: $orphanedProgress\n";
 
     // 4. Check index coverage
@@ -95,7 +96,7 @@ try {
               AND COLUMN_NAME = ?
         ");
         $stmt->execute([$index['table'], $index['column']]);
-        $hasIndex = $stmt->fetch(PDO::FETCH_ASSOC)['count'] > 0;
+        $hasIndex = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['count'] ?? null) > 0;
 
         echo ($hasIndex ? "✓" : "✗") . " Index on {$index['table']}.{$index['column']}\n";
     }
@@ -157,7 +158,7 @@ try {
             HAVING dup_count > 1
         ) as duplicates
     ");
-    $duplicateEnrollments = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
+    $duplicateEnrollments = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['count'] ?? null);
     echo ($duplicateEnrollments == 0 ? "✓" : "⚠") . " Duplicate enrollments: $duplicateEnrollments\n";
 
     // Expired notifications not cleaned
@@ -166,7 +167,7 @@ try {
         FROM notifications
         WHERE expires_at IS NOT NULL AND expires_at < NOW()
     ");
-    $expiredNotifications = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
+    $expiredNotifications = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['count'] ?? null);
     echo ($expiredNotifications == 0 ? "✓" : "⚠") . " Expired notifications: $expiredNotifications\n";
 
     // Old audit logs
@@ -175,7 +176,7 @@ try {
         FROM audit_logs
         WHERE created_at < DATE_SUB(NOW(), INTERVAL 90 DAY)
     ");
-    $oldAuditLogs = $stmt->fetch(PDO::FETCH_ASSOC)['count'];
+    $oldAuditLogs = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['count'] ?? null);
     echo ($oldAuditLogs == 0 ? "✓" : "⚠") . " Old audit logs (>90 days): $oldAuditLogs\n";
 
     // 8. Performance recommendations

@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../includes/student_notes.php';
 
@@ -118,7 +119,7 @@ require_once __DIR__ . '/../includes/header.php';
             </div>
             <div class="study-notes-stat">
                 <span class="study-notes-stat__label">Latest update</span>
-                <strong id="notes-latest-label"><?php echo htmlspecialchars($latestNoteLabel); ?></strong>
+                <strong id="notes-latest-label"><?php echo htmlspecialchars($latestNoteLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></strong>
             </div>
         </div>
     </section>
@@ -152,7 +153,7 @@ require_once __DIR__ . '/../includes/header.php';
                             <option value="">All courses</option>
                             <?php foreach ($courseFilters as $courseId => $courseTitle): ?>
                                 <option value="<?php echo (int) $courseId; ?>" <?php echo $prefillCourseId === (int) $courseId ? 'selected' : ''; ?>>
-                                    <?php echo htmlspecialchars($courseTitle); ?>
+                                    <?php echo htmlspecialchars($courseTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -163,8 +164,8 @@ require_once __DIR__ . '/../includes/header.php';
                         <select id="notes-scope-filter">
                             <option value="">All note types</option>
                             <?php foreach ($scopeFilters as $scopeKey => $scopeLabel): ?>
-                                <option value="<?php echo htmlspecialchars($scopeKey); ?>" <?php echo $prefillScope === $scopeKey ? 'selected' : ''; ?>>
-                                    <?php echo htmlspecialchars($scopeLabel); ?>
+                                <option value="<?php echo htmlspecialchars($scopeKey, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" <?php echo $prefillScope === $scopeKey ? 'selected' : ''; ?>>
+                                    <?php echo htmlspecialchars($scopeLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -210,13 +211,13 @@ require_once __DIR__ . '/../includes/header.php';
                             data-note-card
                             data-course-id="<?php echo (int) ($note['course_id'] ?? 0); ?>"
                             data-scope="<?php echo htmlspecialchars((string) ($note['scope_type'] ?? 'slide')); ?>"
-                            data-search="<?php echo htmlspecialchars($searchHaystack); ?>"
-                            data-updated-label="<?php echo htmlspecialchars($updatedLabel); ?>"
+                            data-search="<?php echo htmlspecialchars($searchHaystack, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
+                            data-updated-label="<?php echo htmlspecialchars($updatedLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                         >
                             <div class="study-note-card__top">
                                 <div class="study-note-card__meta">
                                     <span class="study-note-badge"><?php echo htmlspecialchars((string) ($note['scope_label'] ?? 'Study Note')); ?></span>
-                                    <span class="study-note-date"><?php echo htmlspecialchars($updatedLabel); ?></span>
+                                    <span class="study-note-date"><?php echo htmlspecialchars($updatedLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                                 </div>
                                 <button
                                     type="button"
@@ -236,7 +237,7 @@ require_once __DIR__ . '/../includes/header.php';
                                 <h3><?php echo htmlspecialchars((string) ($note['nav_label'] ?? 'Study Note')); ?></h3>
                                 <p class="study-note-card__course"><?php echo htmlspecialchars((string) ($note['course_title'] ?? 'Course')); ?></p>
                                 <div class="study-note-card__details">
-                                    <span><i class="fas fa-layer-group"></i> <?php echo htmlspecialchars($scopeDescriptor); ?></span>
+                                    <span><i class="fas fa-layer-group"></i> <?php echo htmlspecialchars($scopeDescriptor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                                     <span><i class="fas fa-folder-open"></i> <?php echo htmlspecialchars((string) ($note['category'] ?? 'General')); ?></span>
                                 </div>
                                 <p class="study-note-card__excerpt"><?php echo nl2br(htmlspecialchars((string) ($note['note_excerpt'] ?? ''))); ?></p>

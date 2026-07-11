@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Private upload storage helpers.
  *
@@ -20,7 +21,7 @@ if (!function_exists('normalizeCourseUploadRelativePath')) {
         $storedPath = trim(str_replace('\\', '/', $storedPath));
         $storedPath = ltrim($storedPath, '/');
 
-        if ($storedPath === '' || strpos($storedPath, "\0") !== false) {
+        if ($storedPath === '' || str_contains($storedPath, "\0")) {
             return null;
         }
 

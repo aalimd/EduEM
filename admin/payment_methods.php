@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Payment Methods Management
  * Admin interface for managing payment methods
@@ -162,14 +163,14 @@ try {
     <?php if ($error): ?>
         <div class="bg-red-50 text-red-700 p-4 rounded-lg mb-6 flex items-center">
             <i class="fas fa-exclamation-circle mr-2"></i>
-            <?php echo htmlspecialchars($error); ?>
+            <?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
     <?php endif; ?>
 
     <?php if ($success): ?>
         <div class="bg-green-50 text-green-700 p-4 rounded-lg mb-6 flex items-center">
             <i class="fas fa-check-circle mr-2"></i>
-            <?php echo htmlspecialchars($success); ?>
+            <?php echo htmlspecialchars($success, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
     <?php endif; ?>
 
@@ -211,10 +212,10 @@ try {
                         <tr>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <div class="text-sm font-medium text-gray-900">
-                                    <?php echo htmlspecialchars($method['name']); ?>
+                                    <?php echo htmlspecialchars($method['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                 </div>
                                 <div class="text-sm text-gray-500">
-                                    <?php echo htmlspecialchars($method['description'] ?? ''); ?>
+                                    <?php echo htmlspecialchars($method['description'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                 </div>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
@@ -224,7 +225,7 @@ try {
                                 </span>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                <?php echo htmlspecialchars($method['currency']); ?>
+                                <?php echo htmlspecialchars($method['currency'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                 <?php echo number_format($method['processing_fee'], 2); ?>%

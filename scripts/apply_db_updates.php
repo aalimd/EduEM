@@ -1,10 +1,11 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Database Update Script
  * Applies database schema updates and migrations
  */
 
-if (!defined('CLI_ACCESS') && php_sapi_name() !== 'cli') {
+if (!defined('CLI_ACCESS') && PHP_SAPI !== 'cli') {
     die('This script can only be run from command line or with CLI_ACCESS defined');
 }
 
@@ -317,7 +318,7 @@ function runDatabaseUpdates($command = 'apply', $param = null)
 }
 
 // Command line interface
-if (php_sapi_name() === 'cli') {
+if (PHP_SAPI === 'cli') {
     $command = $argv[1] ?? 'apply';
     $param = $argv[2] ?? null;
 

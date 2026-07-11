@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Instructor Course Detail View
  * Allow instructors to view and manage individual course details
@@ -53,11 +54,11 @@ try {
     // Get enrollment statistics
 	    $stmt = $db->prepare("SELECT COUNT(*) as enrolled FROM enrollments WHERE course_id = ?");
 	    $stmt->execute([$course_id]);
-	    $enrolled_count = $stmt->fetch()['enrolled'];
+	    $enrolled_count = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['enrolled'] ?? null);
 	
 	    $stmt = $db->prepare("SELECT COUNT(*) as completed FROM enrollments WHERE course_id = ? AND completion_status = 'completed'");
 	    $stmt->execute([$course_id]);
-	    $completed_count = $stmt->fetch()['completed'];
+	    $completed_count = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['completed'] ?? null);
 
     $completion_rate = $enrolled_count > 0 ? round(($completed_count / $enrolled_count) * 100, 1) : 0;
 
@@ -66,7 +67,7 @@ try {
     die('Error loading course');
 }
 
-$pageTitle = htmlspecialchars($course['title']);
+$pageTitle = htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 require_once '../includes/header.php';
 ?>
 
@@ -75,18 +76,18 @@ require_once '../includes/header.php';
     <div class="bg-white rounded-lg shadow-md p-6 mb-8">
         <div class="flex items-center justify-between">
             <div class="flex-1">
-                <h1 class="text-3xl font-bold text-gray-900"><?php echo htmlspecialchars($course['title']); ?></h1>
-                <p class="text-gray-600 mt-2"><?php echo htmlspecialchars($course['description']); ?></p>
+                <h1 class="text-3xl font-bold text-gray-900"><?php echo htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h1>
+                <p class="text-gray-600 mt-2"><?php echo htmlspecialchars($course['description'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></p>
                 <div class="flex items-center mt-4 space-x-4">
                     <span
                         class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium <?php echo $course['is_active'] ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'; ?>">
                         <?php echo $course['is_active'] ? 'Active' : 'Inactive'; ?>
                     </span>
                     <span class="text-sm text-gray-500">
-                        Category: <?php echo htmlspecialchars($course['category']); ?>
+                        Category: <?php echo htmlspecialchars($course['category'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                     </span>
                     <span class="text-sm text-gray-500">
-                        Level: <?php echo htmlspecialchars($course['level']); ?>
+                        Level: <?php echo htmlspecialchars($course['level'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                     </span>
                     <span class="text-sm text-gray-500">
                         Duration: <?php echo $course['duration_hours'] ?? 0; ?> hours
@@ -159,7 +160,7 @@ require_once '../includes/header.php';
     <div class="bg-white rounded-lg shadow-md p-6 mb-8">
         <h2 class="text-xl font-bold text-gray-900 mb-6">Course Management</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <a href="../courses/<?php echo htmlspecialchars($course['directory_name']); ?>/index.php" target="_blank"
+            <a href="../courses/<?php echo htmlspecialchars($course['directory_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>/index.php" target="_blank"
                 class="flex items-center p-4 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors">
                 <i class="fas fa-external-link-alt text-blue-500 mr-3"></i>
                 <div>
@@ -255,7 +256,7 @@ require_once '../includes/header.php';
                                 </div>
                                 <div class="ml-4">
                                     <h3 class="text-sm font-medium text-gray-900">
-                                        <?php echo htmlspecialchars($activity['first_name'] . ' ' . $activity['last_name']); ?>
+                                        <?php echo htmlspecialchars($activity['first_name'] . ' ' . $activity['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                     </h3>
                                     <p class="text-sm text-gray-500">
                                         <?php if ($activity['status'] === 'completed'): ?>

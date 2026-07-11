@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Notifications API
  * RESTful API for notification management
@@ -16,6 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 require_once '../config/env.php';
 require_once '../includes/session_manager.php';
 require_once '../includes/auth.php';
+require_once __DIR__ . '/../includes/api_response.php';
 require_once '../includes/csrf.php';
 require_once '../includes/notifications.php';
 
@@ -33,9 +35,7 @@ $mutatingActions = ['mark_read', 'mark_all_read', 'delete', 'create', 'broadcast
 $isMutating = in_array($action, $mutatingActions, true);
 if ($isMutating) {
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
-        http_response_code(405);
-        echo json_encode(['success' => false, 'message' => 'Method not allowed']);
-        exit;
+        ApiResponse::methodNotAllowed();
     }
     // Enforce CSRF (supports csrf_token field and X-CSRF-Token header).
     requireCSRFToken();
@@ -44,9 +44,7 @@ if ($isMutating) {
 try {
     // All notification API actions require authentication (no public health surface here).
     if (!SessionManager::isLoggedIn()) {
-        http_response_code(401);
-        echo json_encode(['success' => false, 'message' => 'Authentication required']);
-        exit;
+        ApiResponse::unauthorized('Authentication required');
     }
 
     $user = getCurrentUser();
@@ -164,9 +162,7 @@ try {
         case 'get_stats':
             // Get notification statistics
             if (!$user || ($user['role'] ?? '') !== 'admin') {
-                http_response_code(403);
-                echo json_encode(['success' => false, 'message' => 'Admin access required']);
-                exit;
+                ApiResponse::forbidden('Admin access required');
             }
             $stats = NotificationManager::getStatistics();
             $response = [
@@ -178,9 +174,7 @@ try {
         case 'create':
             // Create a new notification (admin only)
             if (!$user || ($user['role'] ?? '') !== 'admin') {
-                http_response_code(403);
-                echo json_encode(['success' => false, 'message' => 'Admin access required']);
-                exit;
+                ApiResponse::forbidden('Admin access required');
             }
             $userId = (int) ($_POST['user_id'] ?? 0);
             $title = trim((string) ($_POST['title'] ?? ''));
@@ -224,9 +218,7 @@ try {
         case 'broadcast':
             // Create broadcast notification (admin only)
             if (!$user || ($user['role'] ?? '') !== 'admin') {
-                http_response_code(403);
-                echo json_encode(['success' => false, 'message' => 'Admin access required']);
-                exit;
+                ApiResponse::forbidden('Admin access required');
             }
             $title = trim((string) ($_POST['title'] ?? ''));
             $message = trim((string) ($_POST['message'] ?? ''));
@@ -290,18 +282,13 @@ try {
             $response = ['success' => false, 'message' => 'Unknown action'];
     }
 
-    // Return JSON response
-    http_response_code($response['success'] ? 200 : 400);
-    echo json_encode($response);
+    // Preserve prior status semantics (200 success / 400 failure).
+    ApiResponse::json($response, !empty($response['success']) ? 200 : 400);
 
 } catch (Exception $e) {
     if (EnvLoader::isDebug()) {
         error_log("API Error: " . $e->getMessage());
     }
-    http_response_code(500);
-    echo json_encode([
-        'success' => false,
-        'message' => 'Internal server error'
-    ]);
+    ApiResponse::sendError('Internal server error', 'INTERNAL_ERROR', [], 500);
 }
-?>
+

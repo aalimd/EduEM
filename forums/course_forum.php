@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Course Discussion Forum - Modern Premium Redesign
  * Forum posts listing with rose theme
@@ -58,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     }
 }
 
-$pageTitle = 'Discussion Forum - ' . htmlspecialchars($course['title']);
+$pageTitle = 'Discussion Forum - ' . htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 require_once __DIR__ . '/../includes/header.php';
 
 // Get forum posts
@@ -400,11 +401,11 @@ try {
         <div class="breadcrumb">
             <a href="index.php"><i class="fas fa-comments"></i> Forums</a>
             <span>/</span>
-            <span><?php echo htmlspecialchars($course['title']); ?></span>
+            <span><?php echo htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
         </div>
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-                <h1 class="text-2xl font-bold"><?php echo htmlspecialchars($course['title']); ?></h1>
+                <h1 class="text-2xl font-bold"><?php echo htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h1>
                 <p class="opacity-90 mt-1">Connect with fellow students and instructors</p>
             </div>
             <button onclick="openModal()" class="btn-new-post">
@@ -415,7 +416,7 @@ try {
 
     <?php if ($error): ?>
         <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-lg mb-6">
-            <i class="fas fa-exclamation-circle mr-2"></i><?php echo htmlspecialchars($error); ?>
+            <i class="fas fa-exclamation-circle mr-2"></i><?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
     <?php endif; ?>
 
@@ -445,7 +446,7 @@ try {
                                 <h3 class="text-lg font-bold text-gray-900 mb-2">
                                     <a href="view_post.php?post_id=<?php echo $post['id']; ?>&course_id=<?php echo $course_id; ?>"
                                         class="hover:text-rose-600">
-                                        <?php echo htmlspecialchars($post['title']); ?>
+                                        <?php echo htmlspecialchars($post['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                     </a>
                                 </h3>
                                 <p class="text-gray-600 text-sm line-clamp-2">
@@ -453,7 +454,7 @@ try {
                                 <div class="post-meta">
                                     <div class="post-meta-item">
                                         <i class="fas fa-user"></i>
-                                        <span><?php echo htmlspecialchars($post['author_name']); ?></span>
+                                        <span><?php echo htmlspecialchars($post['author_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                                         <?php
                                         $roleLabel = preg_replace('/[^a-zA-Z]/', '', (string) ($post['author_role'] ?? 'Student'));
                                         $roleClass = strtolower($roleLabel !== '' ? $roleLabel : 'student');

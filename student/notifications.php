@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Student Notifications - Modern Premium Redesign
  * View and manage notifications with a teal theme
@@ -512,11 +513,11 @@ require_once __DIR__ . '/../includes/header.php';
     <!-- Alerts -->
     <?php if ($success): ?>
         <div class="alert alert-success"><i
-                class="fas fa-check-circle text-xl"></i><span><?php echo htmlspecialchars($success); ?></span></div>
+                class="fas fa-check-circle text-xl"></i><span><?php echo htmlspecialchars($success, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span></div>
     <?php endif; ?>
     <?php if ($error): ?>
         <div class="alert alert-error"><i
-                class="fas fa-exclamation-circle text-xl"></i><span><?php echo htmlspecialchars($error); ?></span></div>
+                class="fas fa-exclamation-circle text-xl"></i><span><?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span></div>
     <?php endif; ?>
 
     <!-- Stats Overview -->
@@ -544,7 +545,7 @@ require_once __DIR__ . '/../includes/header.php';
             <form method="post">
                 <input type="hidden" name="action" value="mark_all_read">
                 <input type="hidden" name="csrf_token"
-                    value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
+                    value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                 <button type="submit" class="btn-primary">
                     <i class="fas fa-check-double mr-2"></i>Mark All as Read
                 </button>
@@ -571,7 +572,7 @@ require_once __DIR__ . '/../includes/header.php';
                         </div>
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center gap-2 flex-wrap mb-1">
-                                <h4 class="font-semibold text-gray-900"><?php echo htmlspecialchars($notification['title']); ?>
+                                <h4 class="font-semibold text-gray-900"><?php echo htmlspecialchars($notification['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                 </h4>
                                 <span
                                     class="notification-badge badge-<?php echo $iconClass; ?>"><?php echo ucfirst($notification['type'] ?? 'info'); ?></span>
@@ -583,12 +584,12 @@ require_once __DIR__ . '/../includes/header.php';
                                 <?php endif; ?>
                             </div>
                             <p class="text-gray-600 text-sm mb-2">
-                                <?php echo nl2br(htmlspecialchars($notification['message'])); ?>
+                                <?php echo nl2br(htmlspecialchars($notification['message'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')); ?>
                             </p>
                             <?php if (!empty($notification['action_url']) && !empty($notification['action_text'])): ?>
-                                <a href="<?php echo htmlspecialchars($notification['action_url']); ?>"
+                                <a href="<?php echo htmlspecialchars($notification['action_url'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                                     class="inline-flex items-center text-sm font-medium text-teal-600 hover:text-teal-700">
-                                    <?php echo htmlspecialchars($notification['action_text']); ?> <i
+                                    <?php echo htmlspecialchars($notification['action_text'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> <i
                                         class="fas fa-arrow-right ml-1"></i>
                                 </a>
                             <?php endif; ?>
@@ -603,7 +604,7 @@ require_once __DIR__ . '/../includes/header.php';
                                     <input type="hidden" name="action" value="mark_read">
                                     <input type="hidden" name="notification_id" value="<?php echo $notification['id']; ?>">
                                     <input type="hidden" name="csrf_token"
-                                        value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
+                                        value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                                     <button type="submit" class="btn-action text-teal-600" title="Mark as read"><i
                                             class="fas fa-check"></i></button>
                                 </form>
@@ -612,7 +613,7 @@ require_once __DIR__ . '/../includes/header.php';
                                 <input type="hidden" name="action" value="delete">
                                 <input type="hidden" name="notification_id" value="<?php echo $notification['id']; ?>">
                                 <input type="hidden" name="csrf_token"
-                                    value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? ''); ?>">
+                                    value="<?php echo htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                                 <button type="submit" class="btn-action delete text-gray-400" title="Delete"><i
                                         class="fas fa-trash"></i></button>
                             </form>

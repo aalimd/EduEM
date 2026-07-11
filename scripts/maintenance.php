@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Maintenance Script
  * Hostinger Cron Job Compatible
@@ -6,7 +7,7 @@
  */
 
 // Prevent web access while still allowing direct CLI execution.
-if (!defined('IN_MAINTENANCE_SCRIPT') && php_sapi_name() !== 'cli') {
+if (!defined('IN_MAINTENANCE_SCRIPT') && PHP_SAPI !== 'cli') {
     die('Direct access not allowed');
 }
 

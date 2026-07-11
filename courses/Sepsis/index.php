@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 $sepsisSlides = [
     [
         'nav_title' => 'Why Sepsis Matters',

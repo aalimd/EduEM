@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Neonatal Resuscitation — AHA/AAP 2025-aligned shell course
  * Educational overview for ED / delivery-room decision-making.

@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 require_once __DIR__ . '/course_auth.php';
 require_once __DIR__ . '/course_bookmarks.php';
 require_once __DIR__ . '/student_notes.php';
@@ -12,81 +13,44 @@ if (!isset($courseConfig) || !is_array($courseConfig)) {
 if (!function_exists('courseShellEscape')) {
     function courseShellEscape($value): string
     {
-        return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+        // Prefer typed facade when Composer autoload is present
+        if (class_exists(\EduBasic\Course\Shell::class)) {
+            return \EduBasic\Course\Shell::escape($value);
+        }
+        return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
 }
 
 if (!function_exists('courseShellTonePalette')) {
     function courseShellTonePalette(string $tone): array
     {
-        $palettes = [
-            'warning' => [
-                'border' => 'var(--warning)',
-                'text' => 'var(--primary-dark)',
-                'icon' => 'var(--warning)',
-            ],
-            'success' => [
-                'border' => 'var(--success)',
-                'text' => 'var(--success-dark)',
-                'icon' => 'var(--success)',
-            ],
-            'danger' => [
-                'border' => 'var(--danger)',
-                'text' => 'var(--danger-dark)',
-                'icon' => 'var(--danger)',
-            ],
-            'info' => [
-                'border' => 'var(--info)',
-                'text' => 'var(--primary-dark)',
-                'icon' => 'var(--info)',
-            ],
-            'primary' => [
-                'border' => 'var(--primary)',
-                'text' => 'var(--primary-dark)',
-                'icon' => 'var(--primary)',
-            ],
+        if (class_exists(\EduBasic\Course\Shell::class)) {
+            return \EduBasic\Course\Shell::tonePalette($tone);
+        }
+        return [
+            'border' => 'var(--primary)',
+            'text' => 'var(--primary-dark)',
+            'icon' => 'var(--primary)',
         ];
-
-        return $palettes[$tone] ?? $palettes['primary'];
     }
 }
 
 if (!function_exists('courseShellPlainText')) {
     function courseShellPlainText($value): string
     {
-        if (is_array($value)) {
-            $parts = [];
-            foreach ($value as $item) {
-                $text = courseShellPlainText($item);
-                if ($text !== '') {
-                    $parts[] = $text;
-                }
-            }
-
-            return trim(preg_replace('/\s+/u', ' ', implode(' ', $parts)) ?? '');
+        if (class_exists(\EduBasic\Course\Shell::class)) {
+            return \EduBasic\Course\Shell::plainText($value);
         }
-
-        if (!is_scalar($value)) {
-            return '';
-        }
-
-        $decoded = html_entity_decode(strip_tags((string) $value), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        return trim(preg_replace('/\s+/u', ' ', $decoded) ?? '');
+        return trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) $value), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '');
     }
 }
 
 if (!function_exists('courseShellWordCount')) {
     function courseShellWordCount($value): int
     {
-        $text = courseShellPlainText($value);
-        if ($text === '') {
-            return 0;
+        if (class_exists(\EduBasic\Course\Shell::class)) {
+            return \EduBasic\Course\Shell::wordCount($value);
         }
-
-        if (preg_match_all('/[\p{L}\p{N}]+/u', $text, $matches)) {
-            return count($matches[0]);
-        }
-
         return 0;
     }
 }
@@ -94,21 +58,9 @@ if (!function_exists('courseShellWordCount')) {
 if (!function_exists('courseShellDerivedNavLabel')) {
     function courseShellDerivedNavLabel(array $slide, string $fallback): string
     {
-        $candidates = [
-            $slide['nav_title'] ?? '',
-            $slide['title_html'] ?? '',
-            $slide['title'] ?? '',
-            $slide['heading_html'] ?? '',
-            $slide['heading'] ?? '',
-        ];
-
-        foreach ($candidates as $candidate) {
-            $label = courseShellPlainText($candidate);
-            if ($label !== '') {
-                return $label;
-            }
+        if (class_exists(\EduBasic\Course\Shell::class)) {
+            return \EduBasic\Course\Shell::derivedNavLabel($slide, $fallback);
         }
-
         return $fallback;
     }
 }
@@ -125,75 +77,39 @@ if (!function_exists('courseShellEstimateMinutes')) {
         array $completionCards,
         string $completionMessage
     ): int {
-        $override = isset($courseConfig['estimated_minutes']) ? (int) $courseConfig['estimated_minutes'] : 0;
-        if ($override > 0) {
-            return $override;
+        if (class_exists(\EduBasic\Course\Shell::class)) {
+            return \EduBasic\Course\Shell::estimateMinutes(
+                $courseConfig,
+                $hero,
+                $objectiveGroups,
+                $contentSlides,
+                $summary,
+                $quizData,
+                $references,
+                $completionCards,
+                $completionMessage
+            );
         }
-
-        $wordCount = courseShellWordCount([
-            $courseConfig['title'] ?? '',
-            $courseConfig['subtitle'] ?? '',
-            $hero,
-            $objectiveGroups,
-            $contentSlides,
-            $summary,
-            $quizData,
-            $references,
-            $completionCards,
-            $completionMessage,
-        ]);
-
-        $estimate = (int) ceil(($wordCount / 220) + (count($contentSlides) * 0.45) + (count($quizData) * 0.5));
-        return max(3, $estimate);
+        return 3;
     }
 }
 
 if (!function_exists('courseShellNormalizeTone')) {
     function courseShellNormalizeTone(string $tone): string
     {
-        $allowed = ['primary', 'info', 'success', 'warning', 'danger'];
-        return in_array($tone, $allowed, true) ? $tone : 'primary';
+        if (class_exists(\EduBasic\Course\Shell::class)) {
+            return \EduBasic\Course\Shell::normalizeTone($tone);
+        }
+        return 'primary';
     }
 }
 
 if (!function_exists('courseShellContainsQuickReviewKeyword')) {
     function courseShellContainsQuickReviewKeyword(array $candidates): bool
     {
-        $keywords = [
-            'red flag',
-            'red flags',
-            'algorithm',
-            'triage',
-            'disposition',
-            'takeaway',
-            'takeaways',
-            'pearl',
-            'pearls',
-            'review',
-            'recognition',
-            'treatment',
-            'management',
-            'first assessment',
-            'first minute',
-            'imaging',
-            'shock',
-            'sepsis',
-            'resuscitation',
-        ];
-
-        foreach ($candidates as $candidate) {
-            $text = strtolower(courseShellPlainText($candidate));
-            if ($text === '') {
-                continue;
-            }
-
-            foreach ($keywords as $keyword) {
-                if (strpos($text, $keyword) !== false) {
-                    return true;
-                }
-            }
+        if (class_exists(\EduBasic\Course\Shell::class)) {
+            return \EduBasic\Course\Shell::containsQuickReviewKeyword($candidates);
         }
-
         return false;
     }
 }
@@ -201,58 +117,25 @@ if (!function_exists('courseShellContainsQuickReviewKeyword')) {
 if (!function_exists('courseShellShouldIncludeInQuickReview')) {
     function courseShellShouldIncludeInQuickReview(array $entry, array $quickReviewConfig = []): bool
     {
-        $kind = (string) ($entry['kind'] ?? '');
-        $includeIntro = !array_key_exists('include_intro', $quickReviewConfig) || $quickReviewConfig['include_intro'] !== false;
-
-        if ($kind === 'intro') {
-            return $includeIntro;
+        if (class_exists(\EduBasic\Course\Shell::class)) {
+            return \EduBasic\Course\Shell::shouldIncludeInQuickReview($entry, $quickReviewConfig);
         }
-
-        if (in_array($kind, ['summary', 'review'], true)) {
-            return true;
-        }
-
-        if ($kind !== 'content') {
-            return false;
-        }
-
-        $slide = is_array($entry['slide'] ?? null) ? $entry['slide'] : [];
-
-        if (array_key_exists('quick_review', $slide)) {
-            return (bool) $slide['quick_review'];
-        }
-
-        if (!empty($slide['flashcards']) || !empty($slide['micro_check']) || !empty($slide['microcheck'])) {
-            return true;
-        }
-
-        if (courseShellPlainText($slide['pearl'] ?? '') !== '') {
-            return true;
-        }
-
-        return courseShellContainsQuickReviewKeyword([
-            $entry['label'] ?? '',
-            $slide['nav_title'] ?? '',
-            $slide['title_html'] ?? '',
-            $slide['title'] ?? '',
-            $slide['heading_html'] ?? '',
-            $slide['heading'] ?? '',
-            $slide['subtitle'] ?? '',
-        ]);
+        return false;
     }
 }
 
 if (!function_exists('courseShellChunkArray')) {
     function courseShellChunkArray(array $items, int $chunkSize): array
     {
+        if (class_exists(\EduBasic\Course\Shell::class)) {
+            return \EduBasic\Course\Shell::chunkArray($items, $chunkSize);
+        }
         if ($chunkSize < 1) {
             $chunkSize = 1;
         }
-
-        if (empty($items)) {
+        if ($items === []) {
             return [];
         }
-
         return array_chunk(array_values($items), $chunkSize);
     }
 }
@@ -260,37 +143,9 @@ if (!function_exists('courseShellChunkArray')) {
 if (!function_exists('courseShellRenderFlashcards')) {
     function courseShellRenderFlashcards(array $flashcards): string
     {
-        $normalizedCards = [];
-
-        foreach ($flashcards as $index => $card) {
-            if (!is_array($card)) {
-                continue;
-            }
-
-            $frontEyebrow = courseShellPlainText($card['front_eyebrow'] ?? $card['label'] ?? 'Flashcard');
-            $frontTitle = courseShellPlainText($card['front_title'] ?? $card['title'] ?? '');
-            $frontBody = courseShellPlainText($card['front_body'] ?? $card['prompt'] ?? 'Tap to reveal the answer.');
-            $backEyebrow = courseShellPlainText($card['back_eyebrow'] ?? 'Reveal');
-            $backTitle = courseShellPlainText($card['back_title'] ?? $card['answer_title'] ?? '');
-            $backBody = courseShellPlainText($card['back_body'] ?? $card['answer'] ?? '');
-
-            if ($frontTitle === '' && $backBody === '') {
-                continue;
-            }
-
-            $labelBase = $frontTitle !== '' ? $frontTitle : ('Flashcard ' . ($index + 1));
-            $normalizedCards[] = [
-                'tone' => courseShellNormalizeTone((string) ($card['tone'] ?? 'primary')),
-                'front_eyebrow' => $frontEyebrow !== '' ? $frontEyebrow : 'Flashcard',
-                'front_title' => $frontTitle !== '' ? $frontTitle : $labelBase,
-                'front_body' => $frontBody,
-                'back_eyebrow' => $backEyebrow !== '' ? $backEyebrow : 'Reveal',
-                'back_title' => $backTitle,
-                'back_body' => $backBody,
-                'front_label' => 'Reveal flashcard: ' . $labelBase,
-                'back_label' => 'Hide flashcard: ' . $labelBase,
-            ];
-        }
+        $normalizedCards = class_exists(\EduBasic\Course\Shell::class)
+            ? \EduBasic\Course\Shell::normalizeFlashcards($flashcards)
+            : [];
 
         if (empty($normalizedCards)) {
             return '';
@@ -348,35 +203,22 @@ if (!function_exists('courseShellRenderFlashcards')) {
 if (!function_exists('courseShellRenderMicroCheck')) {
     function courseShellRenderMicroCheck(array $microCheck): string
     {
-        $prompt = courseShellPlainText($microCheck['prompt'] ?? $microCheck['question'] ?? '');
-        $answer = courseShellPlainText($microCheck['answer'] ?? $microCheck['ans'] ?? '');
-        $options = $microCheck['options'] ?? $microCheck['opts'] ?? [];
-
-        if ($prompt === '' || $answer === '' || !is_array($options) || count($options) < 2) {
+        $normalized = class_exists(\EduBasic\Course\Shell::class)
+            ? \EduBasic\Course\Shell::normalizeMicroCheck($microCheck)
+            : null;
+        if ($normalized === null) {
             return '';
         }
 
-        $normalizedOptions = [];
-        foreach ($options as $key => $value) {
-            $optionKey = courseShellPlainText($key);
-            $optionText = courseShellPlainText($value);
-            if ($optionKey === '' || $optionText === '') {
-                continue;
-            }
-
-            $normalizedOptions[$optionKey] = $optionText;
-        }
-
-        if (count($normalizedOptions) < 2 || !array_key_exists($answer, $normalizedOptions)) {
-            return '';
-        }
-
-        $successMessage = courseShellPlainText($microCheck['success_message'] ?? 'Correct. That is the safest next step.');
-        $failureMessage = courseShellPlainText($microCheck['failure_message'] ?? 'Not quite. Review the explanation before moving on.');
-        $title = courseShellPlainText($microCheck['title'] ?? 'Quick Check');
-        $eyebrow = courseShellPlainText($microCheck['eyebrow'] ?? 'Knowledge Check');
-        $explanation = courseShellPlainText($microCheck['explanation'] ?? $microCheck['exp'] ?? '');
-        $tone = courseShellNormalizeTone((string) ($microCheck['tone'] ?? 'primary'));
+        $prompt = $normalized['prompt'];
+        $answer = $normalized['answer'];
+        $normalizedOptions = $normalized['options'];
+        $successMessage = $normalized['success_message'];
+        $failureMessage = $normalized['failure_message'];
+        $title = $normalized['title'];
+        $eyebrow = $normalized['eyebrow'];
+        $explanation = $normalized['explanation'];
+        $tone = $normalized['tone'];
 
         ob_start();
         ?>
@@ -423,66 +265,14 @@ if (!function_exists('courseShellRenderMicroCheck')) {
 if (!function_exists('courseShellNormalizeQuizItem')) {
     function courseShellNormalizeQuizItem(array $quiz): array
     {
-        $question = courseShellPlainText($quiz['q'] ?? $quiz['question'] ?? $quiz['prompt'] ?? '');
-        $explanation = courseShellPlainText($quiz['exp'] ?? $quiz['explanation'] ?? '');
-        $rawOptions = $quiz['opts'] ?? $quiz['options'] ?? [];
-        $normalizedOptions = [];
-
-        if (is_array($rawOptions)) {
-            $isSequential = array_keys($rawOptions) === range(0, count($rawOptions) - 1);
-
-            if ($isSequential) {
-                $letters = range('A', 'Z');
-                foreach (array_values($rawOptions) as $index => $text) {
-                    $optionText = courseShellPlainText($text);
-                    if ($optionText === '') {
-                        continue;
-                    }
-
-                    $key = $letters[$index] ?? ('Option ' . ($index + 1));
-                    $normalizedOptions[$key] = $optionText;
-                }
-            } else {
-                foreach ($rawOptions as $key => $text) {
-                    $optionKey = courseShellPlainText($key);
-                    $optionText = courseShellPlainText($text);
-                    if ($optionKey === '' || $optionText === '') {
-                        continue;
-                    }
-
-                    $normalizedOptions[$optionKey] = $optionText;
-                }
-            }
+        if (class_exists(\EduBasic\Course\Shell::class)) {
+            return \EduBasic\Course\Shell::normalizeQuizItem($quiz);
         }
-
-        $correctAnswer = courseShellPlainText($quiz['ans'] ?? $quiz['answer'] ?? '');
-        if ($correctAnswer === '' && array_key_exists('correct', $quiz)) {
-            $correctValue = $quiz['correct'];
-            if (is_numeric($correctValue)) {
-                $optionKeys = array_keys($normalizedOptions);
-                $correctIndex = (int) $correctValue;
-                if (isset($optionKeys[$correctIndex])) {
-                    $correctAnswer = (string) $optionKeys[$correctIndex];
-                }
-            } else {
-                $correctAnswer = courseShellPlainText($correctValue);
-            }
-        }
-
-        if ($question === '' || count($normalizedOptions) < 2 || $correctAnswer === '' || !array_key_exists($correctAnswer, $normalizedOptions)) {
-            return [
-                'question' => $question,
-                'options' => [],
-                'correct_answer' => '',
-                'explanation' => $explanation,
-            ];
-        }
-
         return [
-            'question' => $question,
-            'options' => $normalizedOptions,
-            'correct_answer' => $correctAnswer,
-            'explanation' => $explanation,
+            'question' => '',
+            'options' => [],
+            'correct_answer' => '',
+            'explanation' => '',
         ];
     }
 }

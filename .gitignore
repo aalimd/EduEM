@@ -31,3 +31,10 @@ vendor/
 .DS_Store
 .vscode/
 .idea/
+
+# Local PHP 8.4 FPM enable marker (do not deploy)
+.use-php84-fpm
+
+# PHPUnit
+tmp/phpunit-cache/
+.phpunit.result.cache

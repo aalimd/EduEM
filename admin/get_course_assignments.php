@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * AJAX endpoint for course-plan assignment management
  * Handles fetching and updating course assignments to subscription plans

@@ -1,8 +1,19 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Global application bootstrap
  * Initializes environment, session, auth helpers, and shared DB access
  */
+
+// PHP 8.4+ gate (before any other includes)
+require_once __DIR__ . '/includes/php_requirements.php';
+edubasic_enforce_php_version();
+
+// Optional Composer autoload (modernization foundation; no-op if vendor/ missing)
+$composerAutoload = __DIR__ . '/vendor/autoload.php';
+if (is_file($composerAutoload)) {
+    require_once $composerAutoload;
+}
 
 // Prevent direct web hits of bootstrap.php (include-only entry).
 if (PHP_SAPI !== 'cli') {
@@ -74,14 +85,14 @@ foreach ($runtimeGuards as $guardPath => $contents) {
 // Hostinger compatibility helpers (safe for CLI)
 require_once __DIR__ . '/includes/hostinger_compatibility.php';
 
-if (php_sapi_name() !== 'cli' && class_exists('EnvLoader') && EnvLoader::isLocal()) {
+if (PHP_SAPI !== 'cli' && class_exists('EnvLoader') && EnvLoader::isLocal()) {
     $requestUri = $_SERVER['REQUEST_URI'] ?? '';
     $path = parse_url($requestUri, PHP_URL_PATH) ?: '';
     if ($path !== '') {
         $docRoot = $_SERVER['DOCUMENT_ROOT'] ?? '';
         $normalized = function_exists('normalizeServerPath') ? normalizeServerPath($path, $docRoot) : $path;
         $appBasePath = function_exists('getAppBasePath') ? getAppBasePath() : '';
-        if ($normalized !== '' && ($normalized !== $path || strpos($path, '/Applications/') !== false || strpos($path, '/xamppfiles/') !== false)) {
+        if ($normalized !== '' && ($normalized !== $path || str_contains($path, '/Applications/') || str_contains($path, '/xamppfiles/'))) {
             $query = parse_url($requestUri, PHP_URL_QUERY);
             $targetPath = $normalized;
             if ($appBasePath !== '' && $appBasePath !== '/' && strpos($normalized, $appBasePath) !== 0) {
@@ -123,12 +134,12 @@ require_once __DIR__ . '/includes/asset_helpers.php';
 
 // Check maintenance mode early (but allow admin access)
 // Only check if not in CLI mode and not already on allowed pages
-if (php_sapi_name() !== 'cli') {
+if (PHP_SAPI !== 'cli') {
     // Check maintenance mode but allow admin pages
     if (function_exists('checkMaintenanceMode')) {
         // Don't check if we're already on admin pages (admins can access)
         $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
-        if (strpos($scriptName, '/admin/') === false || !SessionManager::isLoggedIn()) {
+        if (!str_contains($scriptName, '/admin/') || !SessionManager::isLoggedIn()) {
             checkMaintenanceMode();
         } else {
             // If on admin page, check if user is admin before allowing

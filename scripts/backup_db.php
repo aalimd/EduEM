@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 if (PHP_SAPI !== 'cli' && !defined('CLI_ACCESS')) {
     http_response_code(403);
     header('Content-Type: text/plain; charset=utf-8');
@@ -25,11 +26,12 @@ if (!defined('DB_HOST') || !defined('DB_USER') || !defined('DB_NAME')) {
     die("Database configuration error. Please set database credentials in .env file.\n");
 }
 
-// Get password from environment (not from constant for security)
-$db_pass = EnvLoader::get('DB_PASS');
+// Password from config/db.php constants (loaded from .env / LOCAL_* / HOSTINGER_* only).
+// Prefer DB_PASS constant so local/production env mapping stays consistent.
+$db_pass = defined('DB_PASS') ? DB_PASS : EnvLoader::get('DB_PASS', EnvLoader::get('LOCAL_DB_PASS', EnvLoader::get('HOSTINGER_DB_PASS', null)));
 if ($db_pass === null) {
-    error_log("Backup script error: DB_PASS not set in .env file.");
-    die("Database password not configured. Please set DB_PASS in .env file.\n");
+    error_log('Backup script error: database password not set in .env (DB_PASS / LOCAL_DB_PASS / HOSTINGER_DB_PASS).');
+    die("Database password not configured. Please set credentials in .env file.\n");
 }
 
 // Backup directory
@@ -90,7 +92,10 @@ try {
 
             // Get table structure
             $stmt = $pdo->query("SHOW CREATE TABLE {$quotedTable}");
-            $createTable = $stmt->fetch(PDO::FETCH_ASSOC);
+            $createTable = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+            if (empty($createTable['Create Table'])) {
+                continue;
+            }
             $sql .= $createTable['Create Table'] . ";\n\n";
 
             // Get table data

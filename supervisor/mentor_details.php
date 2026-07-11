@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 require_once '../bootstrap.php';
 
 $pageTitle = 'Mentor Details';
@@ -103,8 +104,8 @@ $activity_log = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <i class="fas fa-arrow-left"></i>
                 </a>
                 <div>
-                    <h1 class="text-2xl font-bold text-gray-900"><?php echo htmlspecialchars($mentor['first_name'] . ' ' . $mentor['last_name']); ?></h1>
-                    <p class="text-sm text-gray-500"><?php echo htmlspecialchars($mentor['username']); ?> • Mentor</p>
+                    <h1 class="text-2xl font-bold text-gray-900"><?php echo htmlspecialchars($mentor['first_name'] . ' ' . $mentor['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h1>
+                    <p class="text-sm text-gray-500"><?php echo htmlspecialchars($mentor['username'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> • Mentor</p>
                 </div>
             </div>
             <div class="flex items-center space-x-3">
@@ -133,17 +134,17 @@ $activity_log = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <dl class="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
                     <div>
                         <dt class="text-sm font-medium text-gray-500">Full Name</dt>
-                        <dd class="mt-1 text-sm text-gray-900"><?php echo htmlspecialchars($mentor['first_name'] . ' ' . $mentor['last_name']); ?></dd>
+                        <dd class="mt-1 text-sm text-gray-900"><?php echo htmlspecialchars($mentor['first_name'] . ' ' . $mentor['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></dd>
                     </div>
                     <div>
                         <dt class="text-sm font-medium text-gray-500">Username</dt>
-                        <dd class="mt-1 text-sm text-gray-900"><?php echo htmlspecialchars($mentor['username']); ?></dd>
+                        <dd class="mt-1 text-sm text-gray-900"><?php echo htmlspecialchars($mentor['username'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></dd>
                     </div>
                     <div>
                         <dt class="text-sm font-medium text-gray-500">Email</dt>
                         <dd class="mt-1 text-sm text-gray-900">
-                            <a href="mailto:<?php echo htmlspecialchars($mentor['email']); ?>" class="text-blue-600 hover:text-blue-800">
-                                <?php echo htmlspecialchars($mentor['email']); ?>
+                            <a href="mailto:<?php echo htmlspecialchars($mentor['email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" class="text-blue-600 hover:text-blue-800">
+                                <?php echo htmlspecialchars($mentor['email'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                             </a>
                         </dd>
                     </div>
@@ -204,9 +205,9 @@ $activity_log = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                     </div>
                                     <div class="ml-4">
                                         <h3 class="text-sm font-medium text-gray-900">
-                                            <?php echo htmlspecialchars($student['first_name'] . ' ' . $student['last_name']); ?>
+                                            <?php echo htmlspecialchars($student['first_name'] . ' ' . $student['last_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                         </h3>
-                                        <p class="text-sm text-gray-500"><?php echo htmlspecialchars($student['username']); ?></p>
+                                        <p class="text-sm text-gray-500"><?php echo htmlspecialchars($student['username'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></p>
                                     </div>
                                 </div>
                                 <div class="flex items-center space-x-4">
@@ -240,8 +241,8 @@ $activity_log = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                         <i class="fas fa-book text-green-600"></i>
                                     </div>
                                     <div class="ml-4">
-                                        <h3 class="text-sm font-medium text-gray-900"><?php echo htmlspecialchars($course['title']); ?></h3>
-                                        <p class="text-sm text-gray-500"><?php echo htmlspecialchars($course['category']); ?> • <?php echo htmlspecialchars($course['level']); ?></p>
+                                        <h3 class="text-sm font-medium text-gray-900"><?php echo htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></h3>
+                                        <p class="text-sm text-gray-500"><?php echo htmlspecialchars($course['category'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> • <?php echo htmlspecialchars($course['level'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></p>
                                     </div>
                                 </div>
                                 <div class="flex items-center space-x-4">
@@ -284,10 +285,10 @@ $activity_log = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <i class="fas fa-info text-gray-600 text-xs"></i>
                                 </div>
                                 <div class="ml-3 flex-1">
-                                    <p class="text-sm text-gray-900"><?php echo htmlspecialchars($activity['action']); ?></p>
+                                    <p class="text-sm text-gray-900"><?php echo htmlspecialchars($activity['action'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></p>
                                     <p class="text-xs text-gray-500"><?php echo date('M j, Y H:i', strtotime($activity['created_at'])); ?></p>
                                     <?php if ($activity['notes']): ?>
-                                        <p class="text-xs text-gray-600 mt-1"><?php echo htmlspecialchars($activity['notes']); ?></p>
+                                        <p class="text-xs text-gray-600 mt-1"><?php echo htmlspecialchars($activity['notes'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></p>
                                     <?php endif; ?>
                                 </div>
                             </div>

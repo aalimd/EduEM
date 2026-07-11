@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 // includes/controllers/register_controller.php
 
 // Ensure dependencies are loaded - assuming this file is included by auth/register.php which handles loading

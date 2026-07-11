@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Course structure audit — admin / CLI only.
  * Note: directory is also blocked by reports/.htaccess for web access.
@@ -46,17 +47,17 @@ foreach ($dirs as $dir) {
     $hasReferences = stripos($content, 'References') !== false;
 
     // Check Buttons
-    $hasAuthorBox = strpos($content, 'author-box') !== false;
-    $hasHomeBtn = strpos($content, 'home-btn') !== false;
-    $hasForumBtn = strpos($content, 'forum-btn') !== false;
-    $hasCopyrightBtn = strpos($content, 'copyright-btn') !== false;
-    $hasCompleteBtn = strpos($content, 'complete-btn') !== false;
+    $hasAuthorBox = str_contains($content, 'author-box');
+    $hasHomeBtn = str_contains($content, 'home-btn');
+    $hasForumBtn = str_contains($content, 'forum-btn');
+    $hasCopyrightBtn = str_contains($content, 'copyright-btn');
+    $hasCompleteBtn = str_contains($content, 'complete-btn');
     $hasMadeBy = stripos($content, 'Made by AAliMD') !== false;
 
     // Check MCQ Feedback Logic
     // Looking for the specific feedback HTML structure or logic
-    $hasCorrectFeedback = strpos($content, 'Correct!') !== false && strpos($content, 'bg-green-100') !== false;
-    $hasIncorrectFeedback = strpos($content, 'Incorrect') !== false && strpos($content, 'bg-red-100') !== false;
+    $hasCorrectFeedback = str_contains($content, 'Correct!') && str_contains($content, 'bg-green-100');
+    $hasIncorrectFeedback = str_contains($content, 'Incorrect') && str_contains($content, 'bg-red-100');
     $hasStandardFeedback = $hasCorrectFeedback && $hasIncorrectFeedback;
 
     $results[$courseName] = [

@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Course Forums Index - Modern Premium Redesign
  * Forums listing with rose theme
@@ -6,11 +7,13 @@
 
 require_once __DIR__ . '/../includes/auth.php';
 
+// Auth + activation MUST run before any HTML output (header.php).
+requireFullActivation();
+
 $pageTitle = 'Course Forums';
 $user = getCurrentUser();
 
 require_once __DIR__ . '/../includes/header.php';
-requireFullActivation();
 
 $db = getDB();
 $error = '';
@@ -365,7 +368,7 @@ $totalReplies = array_sum(array_column($forums, 'total_replies'));
 
     <?php if ($error): ?>
         <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-lg mb-6">
-            <i class="fas fa-exclamation-circle mr-2"></i><?php echo htmlspecialchars($error); ?>
+            <i class="fas fa-exclamation-circle mr-2"></i><?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
     <?php endif; ?>
 
@@ -408,11 +411,11 @@ $totalReplies = array_sum(array_column($forums, 'total_replies'));
                                 <h3 class="font-bold text-gray-900 mb-1">
                                     <a href="course_forum.php?course_id=<?php echo $forum['course_id']; ?>"
                                         class="hover:text-rose-600 transition-colors">
-                                        <?php echo htmlspecialchars($forum['course_title']); ?>
+                                        <?php echo htmlspecialchars($forum['course_title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                     </a>
                                 </h3>
                                 <p class="text-sm text-gray-500">
-                                    <?php echo htmlspecialchars($forum['category'] ?? 'General'); ?>
+                                    <?php echo htmlspecialchars($forum['category'] ?? 'General', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                 </p>
                             </div>
                         </div>

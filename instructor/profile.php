@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Instructor Profile Management
  * Allow instructors to manage their profile information
@@ -243,14 +244,14 @@ require_once '../includes/header.php';
     <?php if ($error): ?>
         <div class="bg-red-50 text-red-700 p-4 rounded-lg mb-6 flex items-center">
             <i class="fas fa-exclamation-circle mr-2"></i>
-            <?php echo htmlspecialchars($error); ?>
+            <?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
     <?php endif; ?>
 
     <?php if ($success): ?>
         <div class="bg-green-50 text-green-700 p-4 rounded-lg mb-6 flex items-center">
             <i class="fas fa-check-circle mr-2"></i>
-            <?php echo htmlspecialchars($success); ?>
+            <?php echo htmlspecialchars($success, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
     <?php endif; ?>
 
@@ -261,14 +262,14 @@ require_once '../includes/header.php';
                 <h2 class="text-xl font-bold text-gray-900 mb-6">Profile Information</h2>
 
                 <form method="POST" class="space-y-6">
-                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                     <input type="hidden" name="action" value="update_profile">
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
                             <label for="first_name" class="block text-sm font-medium text-gray-700">First Name</label>
                             <input type="text" name="first_name" id="first_name"
-                                value="<?php echo htmlspecialchars($user['first_name'] ?? ''); ?>"
+                                value="<?php echo htmlspecialchars($user['first_name'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                                 class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                                 required>
                         </div>
@@ -276,7 +277,7 @@ require_once '../includes/header.php';
                         <div>
                             <label for="last_name" class="block text-sm font-medium text-gray-700">Last Name</label>
                             <input type="text" name="last_name" id="last_name"
-                                value="<?php echo htmlspecialchars($user['last_name'] ?? ''); ?>"
+                                value="<?php echo htmlspecialchars($user['last_name'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                                 class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                                 required>
                         </div>
@@ -285,7 +286,7 @@ require_once '../includes/header.php';
                     <div>
                         <label for="email" class="block text-sm font-medium text-gray-700">Email Address</label>
                         <input type="email" name="email" id="email"
-                            value="<?php echo htmlspecialchars($user['email'] ?? ''); ?>"
+                            value="<?php echo htmlspecialchars($user['email'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                             class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                             required>
                     </div>
@@ -294,7 +295,7 @@ require_once '../includes/header.php';
                         <label class="block text-sm font-medium text-gray-700">Username</label>
                         <div
                             class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 bg-gray-50 text-gray-500">
-                            <?php echo htmlspecialchars($user['username'] ?? ''); ?>
+                            <?php echo htmlspecialchars($user['username'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                         </div>
                         <p class="text-xs text-gray-500 mt-1">Username cannot be changed</p>
                     </div>
@@ -303,7 +304,7 @@ require_once '../includes/header.php';
                         <label class="block text-sm font-medium text-gray-700">Role</label>
                         <div
                             class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 bg-gray-50 text-gray-500 capitalize">
-                            <?php echo htmlspecialchars($user['role'] ?? ''); ?>
+                            <?php echo htmlspecialchars($user['role'] ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                         </div>
                     </div>
 
@@ -323,7 +324,7 @@ require_once '../includes/header.php';
                 <h2 class="text-xl font-bold text-gray-900 mb-6">Change Password</h2>
 
                 <form method="POST" class="space-y-4">
-                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                     <input type="hidden" name="action" value="change_password">
 
                     <div>
@@ -407,7 +408,7 @@ require_once '../includes/header.php';
 
                     <?php if ($canChangeTwoFactor): ?>
                     <form method="POST">
-                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
+                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                         <input type="hidden" name="action" value="toggle_2fa">
                         <?php if ($user['two_factor_enabled'] ?? 0): ?>
                             <input type="hidden" name="enable_2fa" value="0">
@@ -463,7 +464,7 @@ require_once '../includes/header.php';
                         <p class="text-sm text-purple-700 mb-3">Each code works <strong>once</strong> if you lose your authenticator. Store them safely — they won't be shown again.</p>
                         <div class="grid grid-cols-2 gap-2">
                             <?php foreach ($totpNewBackupCodes as $bc): ?>
-                                <code class="text-center text-purple-900 bg-white border border-purple-200 rounded px-2 py-1" style="letter-spacing:0.1em;"><?php echo htmlspecialchars($bc); ?></code>
+                                <code class="text-center text-purple-900 bg-white border border-purple-200 rounded px-2 py-1" style="letter-spacing:0.1em;"><?php echo htmlspecialchars($bc, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></code>
                             <?php endforeach; ?>
                         </div>
                     </div>
@@ -476,7 +477,7 @@ require_once '../includes/header.php';
                             <span class="text-sm font-medium text-gray-700">Authenticator is active</span>
                         </div>
                         <form method="POST">
-                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
+                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                             <input type="hidden" name="action" value="disable_totp">
                             <button type="submit" class="text-red-600 hover:text-red-800 text-sm font-medium focus:outline-none">
                                 <i class="fas fa-toggle-off mr-1"></i>Disable
@@ -489,7 +490,7 @@ require_once '../includes/header.php';
                             Backup codes remaining: <strong><?php echo (int) ($totpStatus['backup_codes_remaining'] ?? 0); ?></strong>
                         </p>
                         <form method="POST">
-                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
+                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                             <input type="hidden" name="action" value="regenerate_backup_codes">
                             <button type="submit" class="text-sm font-medium text-purple-600 hover:text-purple-800 focus:outline-none">
                                 <i class="fas fa-sync-alt mr-1"></i>Regenerate backup codes
@@ -499,15 +500,15 @@ require_once '../includes/header.php';
                 <?php elseif ($totpSetup): ?>
                     <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
                         <div class="text-center mb-4">
-                            <img src="<?php echo htmlspecialchars($totpSetup['qr_url']); ?>" alt="Authenticator QR Code"
+                            <img src="<?php echo htmlspecialchars($totpSetup['qr_url'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" alt="Authenticator QR Code"
                                 style="width: 200px; height: 200px; border-radius: 12px; border: 2px solid #e2e8f0; padding: 8px; background: white; display: inline-block;">
                             <p class="text-xs text-gray-500 mt-2">Or enter this key manually:</p>
                             <code style="display: inline-block; margin-top: 0.25rem; font-size: 0.85rem; letter-spacing: 0.2em; background: #e2e8f0; padding: 0.4rem 0.8rem; border-radius: 6px;">
-                                <?php echo htmlspecialchars($totpSetup['manual_key']); ?>
+                                <?php echo htmlspecialchars($totpSetup['manual_key'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                             </code>
                         </div>
                         <form method="POST" class="flex items-end gap-3">
-                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
+                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                             <input type="hidden" name="action" value="confirm_totp_setup">
                             <div class="flex-1">
                                 <label class="block text-xs font-medium text-gray-600 mb-1">Confirmation Code</label>
@@ -519,7 +520,7 @@ require_once '../includes/header.php';
                             </button>
                         </form>
                         <form method="POST" class="mt-2">
-                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
+                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                             <input type="hidden" name="action" value="cancel_totp_setup">
                             <button type="submit" class="text-red-500 hover:text-red-700 text-xs font-medium underline">
                                 Cancel setup
@@ -528,7 +529,7 @@ require_once '../includes/header.php';
                     </div>
                 <?php elseif ($canChangeTwoFactor): ?>
                     <form method="POST">
-                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token); ?>">
+                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                         <input type="hidden" name="action" value="begin_totp_setup">
                         <button type="submit" class="px-4 py-2 bg-purple-600 text-white text-sm font-medium rounded-lg hover:bg-purple-700 transition-colors">
                             <i class="fas fa-qrcode mr-1"></i>Set Up Authenticator

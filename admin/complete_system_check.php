@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Legacy "complete" system check entry.
  * Redirects to the comprehensive system check (single maintained tool).

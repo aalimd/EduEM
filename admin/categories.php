@@ -51,9 +51,9 @@ if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && $_SERVER['HTTP_X_REQUESTED_WITH'
 
                     $stmt = $db->prepare("SELECT is_active FROM categories WHERE id = ?");
                     $stmt->execute([$id]);
-                    $result = $stmt->fetch();
+                    $result = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
-                    echo json_encode(['success' => true, 'is_active' => $result['is_active']]);
+                    echo json_encode(['success' => true, 'is_active' => $result['is_active'] ?? null]);
                 } else {
                     echo json_encode(['success' => false, 'message' => 'Invalid ID']);
                 }
@@ -98,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     // Get max order
                     $stmt = $db->query("SELECT MAX(display_order) as max_order FROM categories");
-                    $maxOrder = $stmt->fetch()['max_order'] ?? 0;
+                    $maxOrder = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['max_order'] ?? null) ?? 0;
 
                     $stmt = $db->prepare("INSERT INTO categories (name, slug, description, icon, color, is_active, display_order) VALUES (?, ?, ?, ?, ?, ?, ?)");
                     $stmt->execute([$name, $slug, $description, $icon, $color, $is_active, $maxOrder + 1]);
@@ -145,7 +145,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     // Check for courses in this category
                     $stmt = $db->prepare("SELECT COUNT(*) as count FROM courses WHERE category_id = ?");
                     $stmt->execute([$id]);
-                    $count = $stmt->fetch()['count'];
+                    $count = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['count'] ?? null);
 
                     if ($count > 0) {
                         throw new Exception("Cannot delete category with $count course(s). Please move or delete the courses first.");

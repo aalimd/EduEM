@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Course Assessments Management
  * Allow instructors to create and manage course assessments
@@ -101,7 +102,7 @@ try {
     $assessments = [];
 }
 
-$pageTitle = 'Course Assessments: ' . htmlspecialchars($course['title']);
+$pageTitle = 'Course Assessments: ' . htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 require_once '../includes/header.php';
 ?>
 
@@ -111,7 +112,7 @@ require_once '../includes/header.php';
             <div>
                 <h1 class="text-3xl font-bold text-gray-900">Course Assessments</h1>
                 <p class="text-gray-600 mt-2">Manage quizzes and assignments for
-                    "<?php echo htmlspecialchars($course['title']); ?>"</p>
+                    "<?php echo htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"</p>
             </div>
             <a href="course_edit.php?id=<?php echo $course['id']; ?>&tab=assessments"
                 class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium">
@@ -123,14 +124,14 @@ require_once '../includes/header.php';
     <?php if ($error): ?>
         <div class="bg-red-50 text-red-700 p-4 rounded-lg mb-6 flex items-center">
             <i class="fas fa-exclamation-circle mr-2"></i>
-            <?php echo htmlspecialchars($error); ?>
+            <?php echo htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
     <?php endif; ?>
 
     <?php if ($success): ?>
         <div class="bg-green-50 text-green-700 p-4 rounded-lg mb-6 flex items-center">
             <i class="fas fa-check-circle mr-2"></i>
-            <?php echo htmlspecialchars($success); ?>
+            <?php echo htmlspecialchars($success, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
     <?php endif; ?>
 
@@ -191,10 +192,10 @@ require_once '../includes/header.php';
                         <div class="flex items-center justify-between">
                             <div>
                                 <h3 class="text-lg font-medium text-gray-900">
-                                    <?php echo htmlspecialchars($assessment['title']); ?>
+                                    <?php echo htmlspecialchars($assessment['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                 </h3>
                                 <p class="text-sm text-gray-500 mt-1">
-                                    <?php echo htmlspecialchars($assessment['description']); ?>
+                                    <?php echo htmlspecialchars($assessment['description'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                 </p>
                                 <div class="flex items-center mt-2 space-x-4">
                                     <span class="inline-flex items-center text-sm text-gray-500">

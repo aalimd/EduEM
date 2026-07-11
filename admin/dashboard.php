@@ -64,23 +64,23 @@ try {
 
     // Get total users count by role
     $stmt = $db->query("SELECT COUNT(*) as count FROM users");
-    $totalUsers = $stmt->fetch()['count'] ?? 0;
+    $totalUsers = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['count'] ?? null) ?? 0;
 
     $stmt = $db->query("SELECT COUNT(*) as count FROM users WHERE role = 'student'");
-    $totalStudents = $stmt->fetch()['count'] ?? 0;
+    $totalStudents = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['count'] ?? null) ?? 0;
 
     $stmt = $db->query("SELECT COUNT(*) as count FROM users WHERE role = 'instructor'");
-    $totalInstructors = $stmt->fetch()['count'] ?? 0;
+    $totalInstructors = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['count'] ?? null) ?? 0;
 
     // Get courses stats
     $stmt = $db->query("SELECT COUNT(*) as total, SUM(CASE WHEN is_active = 1 THEN 1 ELSE 0 END) as active FROM courses");
-    $courseStats = $stmt->fetch();
+    $courseStats = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
     $totalCourses = $courseStats['total'] ?? 0;
     $activeCourses = $courseStats['active'] ?? 0;
 
     // Get pending approvals
     $stmt = $db->query("SELECT COUNT(*) as count FROM users WHERE (admin_approved = 0 OR subscription_status = 'pending') AND is_active = 0 AND role != 'admin'");
-    $pendingApprovals = $stmt->fetch()['count'] ?? 0;
+    $pendingApprovals = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['count'] ?? null) ?? 0;
 
     $stmt = $db->prepare("
         SELECT u.id, u.username, u.email, u.first_name, u.last_name, u.created_at, u.email_verified, u.subscription_status,
@@ -96,17 +96,17 @@ try {
 
     // Get new users stats
     $stmt = $db->query("SELECT COUNT(*) as count FROM users WHERE DATE(created_at) = CURDATE()");
-    $newUsersToday = $stmt->fetch()['count'] ?? 0;
+    $newUsersToday = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['count'] ?? null) ?? 0;
 
     $stmt = $db->query("SELECT COUNT(*) as count FROM users WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)");
-    $newUsersThisWeek = $stmt->fetch()['count'] ?? 0;
+    $newUsersThisWeek = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['count'] ?? null) ?? 0;
 
     $stmt = $db->query("SELECT COUNT(*) as count FROM users WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)");
-    $newUsersThisMonth = $stmt->fetch()['count'] ?? 0;
+    $newUsersThisMonth = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['count'] ?? null) ?? 0;
 
     // Get enrollment stats
     $stmt = $db->query("SELECT COUNT(*) as total, SUM(CASE WHEN completion_status = 'completed' THEN 1 ELSE 0 END) as completed FROM enrollments");
-    $enrollStats = $stmt->fetch();
+    $enrollStats = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
     $totalEnrollments = $enrollStats['total'] ?? 0;
     $completedEnrollments = $enrollStats['completed'] ?? 0;
 
@@ -160,7 +160,7 @@ try {
 
     // Check for inactive courses
     $stmt = $db->query("SELECT COUNT(*) as count FROM courses WHERE is_active = 0");
-    $inactiveCourses = $stmt->fetch()['count'] ?? 0;
+    $inactiveCourses = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['count'] ?? null) ?? 0;
     if ($inactiveCourses > 0) {
         $systemAlerts[] = ['type' => 'info', 'message' => "{$inactiveCourses} inactive courses", 'icon' => 'book', 'link' => 'courses.php'];
     }

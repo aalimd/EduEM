@@ -1,4 +1,5 @@
 <?php
+/** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * Assessment Result
  * Displays the score and feedback after a student submits an assessment
@@ -65,7 +66,7 @@ try {
     die('Error loading results');
 }
 
-$pageTitle = 'Result: ' . htmlspecialchars($attempt['assessment_title']);
+$pageTitle = 'Result: ' . htmlspecialchars($attempt['assessment_title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 require_once '../includes/header.php';
 ?>
 
@@ -82,7 +83,7 @@ require_once '../includes/header.php';
             </h1>
             <p class="text-gray-600">
                 You have <?php echo strtolower($statusText); ?> the
-                <strong><?php echo htmlspecialchars($attempt['assessment_title']); ?></strong>
+                <strong><?php echo htmlspecialchars($attempt['assessment_title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></strong>
             </p>
         </div>
 
@@ -126,7 +127,7 @@ require_once '../includes/header.php';
             <?php else:
                 $courseUrl = resolveStudentCourseUrl((int) $attempt['course_id'], $attempt['directory_name'] ?? '');
                 ?>
-                <a href="<?php echo htmlspecialchars($courseUrl); ?>"
+                <a href="<?php echo htmlspecialchars($courseUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
                     class="px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition shadow-md">
                     <i class="fas fa-arrow-right mr-2"></i> Continue Course
                 </a>
