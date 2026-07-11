@@ -926,6 +926,9 @@ function approveUserAccount($userId, $adminId, $notes = '')
 {
     try {
         $db = getDB();
+        if (!$db instanceof PDO) {
+            throw new Exception('Database connection unavailable');
+        }
         $db->beginTransaction();
 
         // Check if user has a pending subscription from registration
@@ -1039,6 +1042,9 @@ function forceActivateUserAccount($userId, $adminId, $notes = '')
 {
     try {
         $db = getDB();
+        if (!$db instanceof PDO) {
+            throw new Exception('Database connection unavailable');
+        }
         $db->beginTransaction();
 
         $defaultPlanId = resolveActiveDefaultSubscriptionPlanId();
@@ -1094,6 +1100,9 @@ function rejectUserAccount($userId, $adminId, $notes = '')
 {
     try {
         $db = getDB();
+        if (!$db instanceof PDO) {
+            throw new Exception('Database connection unavailable');
+        }
         $db->beginTransaction();
 
         // Update user rejection status
