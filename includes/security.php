@@ -156,11 +156,41 @@ function hashPassword($password): string|false
 }
 
 /**
- * Verify password hash
+ * Whether a stored hash is recognized by PHP password_* (bcrypt, argon2i, argon2id, …).
+ */
+function isRecognizedPasswordHash(string $hash): bool
+{
+    $hash = trim($hash);
+    if ($hash === '') {
+        return false;
+    }
+    $info = password_get_info($hash);
+    $algoName = (string) ($info['algoName'] ?? 'unknown');
+    return $algoName !== '' && $algoName !== 'unknown';
+}
+
+/**
+ * Dummy bcrypt hash used only to keep password_verify timing similar when the
+ * account is missing or the stored hash is corrupt (never used as a real password).
+ */
+function dummyPasswordHashForTiming(): string
+{
+    return '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG';
+}
+
+/**
+ * Verify password hash (bcrypt, argon2id, and any algo password_verify supports).
  */
 function verifyPassword($password, $hash): bool
 {
-    return password_verify((string) $password, (string) $hash);
+    $password = (string) $password;
+    $hash = (string) $hash;
+    if ($hash === '' || !isRecognizedPasswordHash($hash)) {
+        // Burn roughly the same work as a failed verify without accepting the password.
+        password_verify($password, dummyPasswordHashForTiming());
+        return false;
+    }
+    return password_verify($password, $hash);
 }
 
 /**

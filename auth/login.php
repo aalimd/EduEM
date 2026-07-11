@@ -216,13 +216,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $user['is_shared_account'] = 0;
                     }
 
-                    // Constant-time-ish failure path: always run password_verify to reduce
-                    // user-enumeration timing differences when the account does not exist.
+                    // Accept bcrypt AND argon2id (hashPassword() prefers Argon2id on PHP 8.x).
+                    // Previously only \$2[ayb]\$ was accepted, so after a password reset the
+                    // Argon2id hash was swapped for a dummy bcrypt and login always failed.
                     $passwordHash = is_array($user) ? (string) ($user['password'] ?? '') : '';
-                    if ($passwordHash === '' || !preg_match('/^\$2[ayb]\$/', $passwordHash)) {
-                        $passwordHash = '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG';
-                    }
-                    $passwordOk = password_verify($password, $passwordHash);
+                    $passwordOk = function_exists('verifyPassword')
+                        ? verifyPassword($password, $passwordHash)
+                        : ($passwordHash !== '' && password_verify($password, $passwordHash));
 
                     if ($user && $passwordOk) {
                         // Check email verification

@@ -150,16 +150,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reset_password'])) {
                     throw new Exception('Database connection unavailable');
                 }
 
-                // Hash the new password
+                // Hash the new password (Argon2id when available — login must accept it via verifyPassword)
+                if (!function_exists('hashPassword')) {
+                    require_once __DIR__ . '/../includes/security.php';
+                }
                 $hashedPassword = function_exists('hashPassword')
                     ? hashPassword($newPassword)
                     : password_hash($newPassword, PASSWORD_DEFAULT);
+                if (!is_string($hashedPassword) || $hashedPassword === '') {
+                    throw new Exception('Failed to hash new password');
+                }
+                // Sanity: stored hash must be verifiable with the same password
+                if (!password_verify($newPassword, $hashedPassword)) {
+                    throw new Exception('Password hash self-check failed');
+                }
 
                 $db->beginTransaction();
 
                 // Update user password
                 $stmt = $db->prepare("UPDATE users SET password = ?, updated_at = NOW() WHERE id = ?");
                 $stmt->execute([$hashedPassword, $userId]);
+                if ($stmt->rowCount() < 1) {
+                    // id might still match with identical hash; verify row exists
+                    $check = $db->prepare('SELECT password FROM users WHERE id = ? LIMIT 1');
+                    $check->execute([$userId]);
+                    $row = $check->fetch(PDO::FETCH_ASSOC);
+                    if (!$row || !password_verify($newPassword, (string) ($row['password'] ?? ''))) {
+                        throw new Exception('Password update did not persist');
+                    }
+                }
 
                 // Mark reset token as used
                 $stmt = $db->prepare("UPDATE password_resets SET used = 1, used_at = NOW() WHERE id = ? AND user_id = ? AND used = 0");
