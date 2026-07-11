@@ -8,6 +8,12 @@ Do **not** run production changes until you choose to. Local baseline is already
 3. Deploy code with `composer install --no-dev --optimize-autoloader` on the server (or ship `vendor/` if that is your process)
 4. Ensure `.env` production secrets (DB, mail, app URL) — never commit `.env`
 5. Keep or re-apply Hostinger PHP handler rules; strip local Valet/XAMPP-only `.htaccess` PHP-FPM block if your release builder does not already
+6. **Cleanup leftovers** (safe auto-remove of dead files + local `.htaccess` block):
+   ```bash
+   php scripts/hostinger_cleanup.php           # dry-run first
+   php scripts/hostinger_cleanup.php --apply   # delete known junk
+   ```
+   Never deletes `.env`, `uploads/`, `courses/`, `vendor/`, or core app code.
 
 ## After deploy
 1. Hit `/api/version` — expect `"php_ok": true`, `"min_required": "8.4.0"`
