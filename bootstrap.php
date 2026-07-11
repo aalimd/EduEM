@@ -15,6 +15,23 @@ if (is_file($composerAutoload)) {
     require_once $composerAutoload;
 }
 
+// Fallback PSR-4 autoload for EduBasic\* when vendor/ was not deployed
+// (common on Hostinger if composer install was skipped). Prevents fatal
+// "Class EduBasic\Foundation\Maintenance not found" on login/register.
+if (!class_exists(\EduBasic\Foundation\Maintenance::class, false)) {
+    spl_autoload_register(static function (string $class): void {
+        $prefix = 'EduBasic\\';
+        if (!str_starts_with($class, $prefix)) {
+            return;
+        }
+        $relative = str_replace('\\', '/', substr($class, strlen($prefix)));
+        $file = __DIR__ . '/src/' . $relative . '.php';
+        if (is_file($file)) {
+            require_once $file;
+        }
+    });
+}
+
 // Prevent direct web hits of bootstrap.php (include-only entry).
 if (PHP_SAPI !== 'cli') {
     $bootstrapScript = str_replace('\\', '/', (string) (__FILE__ ?? ''));

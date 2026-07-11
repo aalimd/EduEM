@@ -22,7 +22,42 @@ require_once __DIR__ . '/system_settings.php';
  */
 function checkMaintenanceMode(): void
 {
-    \EduBasic\Foundation\Maintenance::enforce();
+    // Prefer modern facade when autoload is available; otherwise skip (do not fatal).
+    if (class_exists(\EduBasic\Foundation\Maintenance::class)) {
+        \EduBasic\Foundation\Maintenance::enforce();
+        return;
+    }
+
+    // Legacy fallback without Composer vendor/
+    $enabled = false;
+    if (class_exists('EnvLoader') && EnvLoader::get('MAINTENANCE_MODE', 'false') === 'true') {
+        $enabled = true;
+    } elseif (function_exists('getSystemSetting')) {
+        $enabled = getSystemSetting('maintenance_mode', '0') === '1';
+    }
+    if (!$enabled) {
+        return;
+    }
+
+    $isAdmin = class_exists('SessionManager')
+        && SessionManager::isLoggedIn()
+        && (($_SESSION['role'] ?? '') === 'admin');
+    if ($isAdmin) {
+        return;
+    }
+
+    $script = (string) ($_SERVER['SCRIPT_NAME'] ?? '');
+    $uri = (string) ($_SERVER['REQUEST_URI'] ?? '');
+    if (str_contains($uri, 'login.php') || str_contains($script, 'login.php')
+        || str_contains($uri, 'maintenance.php') || str_contains($script, 'maintenance.php')) {
+        return;
+    }
+
+    $path = str_contains($script, '/auth/') ? 'maintenance.php' : '../auth/maintenance.php';
+    if (!headers_sent()) {
+        header('Location: ' . $path);
+    }
+    exit;
 }
 
 /**

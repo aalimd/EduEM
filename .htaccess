@@ -105,6 +105,9 @@ Options -Indexes -MultiViews
   RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.html[?\s] [NC]
   RewriteRule ^index\.html$ %{ENV:BASE} [R=301,L]
 
+  # Block direct web access to app internals (source / deps / tests / config)
+  RewriteRule ^(src|vendor|tests|migrations|scripts|config|release)(/|$) - [F,L]
+
   # Redirect *.php -> clean (GET/HEAD only)
   # Exclude courses (static modules) and uploads entrypoints (authz is file-based).
   RewriteCond %{REQUEST_METHOD} =GET [OR]
