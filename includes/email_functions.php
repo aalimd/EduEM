@@ -9,6 +9,12 @@ require_once __DIR__ . '/../config/env.php';
 require_once __DIR__ . '/system_settings.php';
 
 /**
+ * Last non-secret mail failure reason (for debug UI / CLI). Never includes API keys.
+ * @var string
+ */
+$GLOBALS['edubasic_mail_last_error'] = '';
+
+/**
  * Redact and log mail/API errors without leaking secrets.
  */
 function edubasicMailLog(string $message): void
@@ -21,8 +27,115 @@ function edubasicMailLog(string $message): void
 }
 
 /**
+ * Record a safe failure reason (no secrets) for operators.
+ */
+function edubasicMailSetLastError(string $reason): void
+{
+    $safe = class_exists(\EduBasic\Security\Secrets::class)
+        ? \EduBasic\Security\Secrets::redact($reason)
+        : $reason;
+    $GLOBALS['edubasic_mail_last_error'] = $safe;
+    edubasicMailLog($safe);
+}
+
+/**
+ * @return string Last mail error (redacted); empty if last send succeeded or never ran.
+ */
+function edubasicMailLastError(): string
+{
+    return (string) ($GLOBALS['edubasic_mail_last_error'] ?? '');
+}
+
+/**
+ * Normalize From address for APIs (trim quotes/spaces).
+ */
+function edubasicMailNormalizeFromAddress(string $email): string
+{
+    $email = trim($email);
+    $email = trim($email, " \t\"'");
+    return $email;
+}
+
+/**
+ * Low-level JSON POST for mail APIs. Never logs Authorization header.
+ *
+ * @param array<string, string> $headers Extra headers (without Authorization)
+ * @return array{ok:bool, http:int, body:string, curl_error:string}
+ */
+function edubasicMailHttpPostJson(string $url, array $payload, string $authorizationHeader, array $extraHeaders = []): array
+{
+    if (!function_exists('curl_init')) {
+        return ['ok' => false, 'http' => 0, 'body' => '', 'curl_error' => 'curl extension missing'];
+    }
+    $ch = curl_init($url);
+    if ($ch === false) {
+        return ['ok' => false, 'http' => 0, 'body' => '', 'curl_error' => 'curl_init failed'];
+    }
+    $headers = array_merge([
+        'Accept: application/json',
+        'Content-Type: application/json',
+        'Authorization: ' . $authorizationHeader,
+    ], $extraHeaders);
+
+    $opts = [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        CURLOPT_TIMEOUT => 15,
+        CURLOPT_CONNECTTIMEOUT => 8,
+        CURLOPT_HTTPHEADER => $headers,
+    ];
+    if (defined('CURLPROTO_HTTPS')) {
+        $opts[CURLOPT_PROTOCOLS] = CURLPROTO_HTTPS;
+        $opts[CURLOPT_REDIR_PROTOCOLS] = CURLPROTO_HTTPS;
+    }
+    curl_setopt_array($ch, $opts);
+
+    $response = curl_exec($ch);
+    $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curlError = (string) curl_error($ch);
+    curl_close($ch);
+
+    $body = is_string($response) ? $response : '';
+    return [
+        'ok' => $httpCode >= 200 && $httpCode < 300,
+        'http' => $httpCode,
+        'body' => $body,
+        'curl_error' => $curlError,
+    ];
+}
+
+/**
+ * Classify API error body into a short operator-safe code.
+ */
+function edubasicMailClassifyApiError(string $provider, int $http, string $body, string $curlError): string
+{
+    $blob = strtolower($body . ' ' . $curlError);
+    if ($curlError !== '' && $http === 0) {
+        return "{$provider}: network/curl error (Hostinger may block outbound HTTPS to the mail API)";
+    }
+    if ($http === 401 || $http === 403 || str_contains($blob, 'unauthenticated') || str_contains($blob, 'invalid api') || str_contains($blob, 'invalid api token') || str_contains($blob, 'access denied')) {
+        return "{$provider}: invalid API key (HTTP {$http}) — check SNDR_API_KEY / ZEPTOMAIL_API_KEY in .env";
+    }
+    if (str_contains($blob, 'domain') && (str_contains($blob, 'verif') || str_contains($blob, 'not_verified') || str_contains($blob, 'unverified'))) {
+        return "{$provider}: from-domain not verified (HTTP {$http}) — verify domain for MAIL_FROM_ADDRESS in provider dashboard";
+    }
+    if ($http === 422 || $http === 400) {
+        return "{$provider}: bad request (HTTP {$http}) — check MAIL_FROM_ADDRESS matches a verified domain";
+    }
+    if ($http === 429) {
+        return "{$provider}: rate limited (HTTP {$http})";
+    }
+    if ($http >= 500) {
+        return "{$provider}: provider outage (HTTP {$http})";
+    }
+    return "{$provider}: send failed (HTTP {$http})";
+}
+
+/**
  * Send via SNDR HTTP API (https://sndr.sh — POST /v1/send).
  * Auth: Authorization: Bearer <SNDR_API_KEY> only — SNDR does not use SMTP password.
+ * From: plain email (docs format); optional display name as "Name <email>" on retry.
  */
 function sendEmailViaSndr(
     string $to,
@@ -33,69 +146,70 @@ function sendEmailViaSndr(
     string $apiKey
 ): bool {
     if ($apiKey === '' || !function_exists('curl_init')) {
+        edubasicMailSetLastError('SNDR: missing API key or curl extension');
         return false;
     }
+    $fromEmail = edubasicMailNormalizeFromAddress($fromEmail);
     if ($fromEmail === '' || !filter_var($fromEmail, FILTER_VALIDATE_EMAIL)) {
-        edubasicMailLog('SNDR send aborted: MAIL_FROM_ADDRESS missing/invalid');
+        edubasicMailSetLastError('SNDR: MAIL_FROM_ADDRESS missing/invalid');
         return false;
     }
 
-    $from = $fromName !== ''
-        ? ($fromName . ' <' . $fromEmail . '>')
-        : $fromEmail;
     $text = trim((string) preg_replace('/\s+/', ' ', strip_tags($htmlBody)));
-
-    $payload = [
-        'from' => $from,
-        'to' => [$to],
-        'subject' => $subject,
-        'html' => $htmlBody,
-    ];
-    if ($text !== '') {
-        $payload['text'] = $text;
-    }
-
     $base = rtrim((string) EnvLoader::get('SNDR_API_BASE', 'https://api.sndr.sh'), '/');
     $apiUrl = $base . '/v1/send';
 
+    // Prefer plain email (official docs). Retry with RFC "Name <email>" if first attempt is 4xx.
+    $fromCandidates = [$fromEmail];
+    $fromName = trim(preg_replace('/[\r\n]+/', ' ', strip_tags($fromName)) ?? '');
+    if ($fromName !== '' && !str_contains($fromName, '<')) {
+        $fromCandidates[] = $fromName . ' <' . $fromEmail . '>';
+    }
+
     try {
-        $ch = curl_init($apiUrl);
-        if ($ch === false) {
-            return false;
+        $lastHttp = 0;
+        $lastBody = '';
+        $lastCurl = '';
+        foreach ($fromCandidates as $fromValue) {
+            $payload = [
+                'from' => $fromValue,
+                'to' => [$to],
+                'subject' => $subject,
+                'html' => $htmlBody,
+            ];
+            if ($text !== '') {
+                $payload['text'] = $text;
+            }
+
+            // Unique idempotency per attempt (avoid sticky failures across retries).
+            $idem = 'edubasic-' . bin2hex(random_bytes(12));
+            $result = edubasicMailHttpPostJson(
+                $apiUrl,
+                $payload,
+                'Bearer ' . $apiKey,
+                ['Idempotency-Key: ' . $idem]
+            );
+            $lastHttp = $result['http'];
+            $lastBody = $result['body'];
+            $lastCurl = $result['curl_error'];
+
+            if ($result['ok']) {
+                $GLOBALS['edubasic_mail_last_error'] = '';
+                return true;
+            }
+            // Only retry alternate from format on client errors
+            if ($result['http'] < 400 || $result['http'] >= 500) {
+                break;
+            }
         }
-        $headers = [
-            'Accept: application/json',
-            'Content-Type: application/json',
-            'Authorization: Bearer ' . $apiKey,
-        ];
-        // Optional idempotency to avoid double-sends on flaky networks.
-        $headers[] = 'Idempotency-Key: edubasic-' . hash('sha256', $to . '|' . $subject . '|' . substr($htmlBody, 0, 200) . '|' . gmdate('Y-m-d-H-i'));
 
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE),
-            CURLOPT_TIMEOUT => 10,
-            CURLOPT_CONNECTTIMEOUT => 5,
-            CURLOPT_HTTPHEADER => $headers,
-        ]);
-
-        $response = curl_exec($ch);
-        $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $curlError = curl_error($ch);
-        curl_close($ch);
-
-        if ($httpCode >= 200 && $httpCode < 300) {
-            return true;
-        }
-        // Responses may echo request metadata — always redact before log.
-        edubasicMailLog('SNDR API send failed (HTTP ' . $httpCode . '): ' . (string) $response . ' ' . $curlError);
+        $hint = edubasicMailClassifyApiError('SNDR', $lastHttp, $lastBody, $lastCurl);
+        edubasicMailSetLastError($hint . ' body=' . substr($lastBody, 0, 300));
         return false;
     } catch (Throwable $e) {
-        edubasicMailLog('SNDR API exception: ' . $e->getMessage());
+        edubasicMailSetLastError('SNDR: exception ' . $e->getMessage());
         return false;
     } finally {
-        // Best-effort: clear key material from local scope
         $apiKey = '';
     }
 }
@@ -113,51 +227,39 @@ function sendEmailViaZeptoMail(
     string $apiKey
 ): bool {
     if ($apiKey === '' || !function_exists('curl_init')) {
+        edubasicMailSetLastError('ZeptoMail: missing API key or curl extension');
         return false;
     }
+    $fromEmail = edubasicMailNormalizeFromAddress($fromEmail);
     if ($fromEmail === '' || !filter_var($fromEmail, FILTER_VALIDATE_EMAIL)) {
-        edubasicMailLog('ZeptoMail send aborted: MAIL_FROM_ADDRESS missing/invalid');
+        edubasicMailSetLastError('ZeptoMail: MAIL_FROM_ADDRESS missing/invalid');
         return false;
     }
 
     $apiUrl = 'https://api.zeptomail.com/v1.1/email';
+    $fromName = trim(preg_replace('/[\r\n]+/', ' ', strip_tags($fromName)) ?? '');
     $payload = [
-        'from' => ['address' => $fromEmail, 'name' => $fromName],
+        'from' => ['address' => $fromEmail, 'name' => $fromName !== '' ? $fromName : 'EM Edu Platform'],
         'to' => [['email_address' => ['address' => $to]]],
         'subject' => $subject,
         'htmlbody' => $htmlBody,
     ];
 
     try {
-        $ch = curl_init($apiUrl);
-        if ($ch === false) {
-            return false;
-        }
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE),
-            CURLOPT_TIMEOUT => 5,
-            CURLOPT_CONNECTTIMEOUT => 3,
-            CURLOPT_HTTPHEADER => [
-                'Accept: application/json',
-                'Content-Type: application/json',
-                'Authorization: Zoho-enczapikey ' . $apiKey,
-            ],
-        ]);
-
-        $response = curl_exec($ch);
-        $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $curlError = curl_error($ch);
-        curl_close($ch);
-
-        if ($httpCode >= 200 && $httpCode < 300) {
+        $result = edubasicMailHttpPostJson(
+            $apiUrl,
+            $payload,
+            'Zoho-enczapikey ' . $apiKey
+        );
+        if ($result['ok']) {
+            $GLOBALS['edubasic_mail_last_error'] = '';
             return true;
         }
-        edubasicMailLog('ZeptoMail API send failed (HTTP ' . $httpCode . '): ' . (string) $response . ' ' . $curlError);
+        $hint = edubasicMailClassifyApiError('ZeptoMail', $result['http'], $result['body'], $result['curl_error']);
+        edubasicMailSetLastError($hint . ' body=' . substr($result['body'], 0, 300));
         return false;
     } catch (Throwable $e) {
-        edubasicMailLog('ZeptoMail API exception: ' . $e->getMessage());
+        edubasicMailSetLastError('ZeptoMail: exception ' . $e->getMessage());
         return false;
     } finally {
         $apiKey = '';
@@ -346,6 +448,8 @@ function sendEmail(string $to, string $subject, string $message, ?string $fromEm
             return false;
         }
 
+        $GLOBALS['edubasic_mail_last_error'] = '';
+
         // From address/name: only from .env (or app brand for display name). No hardcoded mailboxes.
         if ($fromEmail === null) {
             $fromEmail = EnvLoader::get('MAIL_FROM_ADDRESS', '');
@@ -363,9 +467,16 @@ function sendEmail(string $to, string $subject, string $message, ?string $fromEm
         $mailEncryption = EnvLoader::get('MAIL_ENCRYPTION', 'tls');
         $mailDebug = strtolower(trim((string) EnvLoader::get('MAIL_DEBUG', '')));
 
-        // Sanitize inputs
-        $to = filter_var($to, FILTER_SANITIZE_EMAIL);
+        // Validate (do not use FILTER_SANITIZE_EMAIL — can mangle valid addresses on modern PHP).
+        $to = trim((string) $to);
         $subject = trim(preg_replace('/[\r\n]+/', ' ', strip_tags((string) $subject)));
+        $fromEmail = edubasicMailNormalizeFromAddress((string) $fromEmail);
+        $fromName = trim(preg_replace('/[\r\n]+/', ' ', strip_tags((string) $fromName)) ?? '');
+
+        if ($fromEmail === '' || !filter_var($fromEmail, FILTER_VALIDATE_EMAIL)) {
+            edubasicMailSetLastError('MAIL_FROM_ADDRESS missing or invalid in .env — set a verified sender like noreply@yourdomain.com');
+            return false;
+        }
 
         // Auto-prefix subject to prevent threading collisions with other apps using same email
         $appName = getAppBrandName();
@@ -377,8 +488,6 @@ function sendEmail(string $to, string $subject, string $message, ?string $fromEm
                 $subject = "{$prefix} {$subject}";
             }
         }
-        $fromEmail = filter_var($fromEmail, FILTER_SANITIZE_EMAIL);
-        $fromName = trim(preg_replace('/[\r\n]+/', ' ', strip_tags((string) $fromName)));
 
         // Prefer Composer-installed PHPMailer (phpmailer/phpmailer ^6.9+).
         // Fall back to legacy includes/PHPMailer only if vendor autoload is missing.
@@ -545,11 +654,17 @@ function sendEmail(string $to, string $subject, string $message, ?string $fromEm
             }
         }
 
-        edubasicMailLog('All configured mail providers failed for recipient');
+        if (edubasicMailLastError() === '') {
+            edubasicMailSetLastError(
+                'All mail providers failed. Check SNDR_API_KEY / ZEPTOMAIL_API_KEY and that MAIL_FROM_ADDRESS domain is verified.'
+            );
+        } else {
+            edubasicMailLog('All configured mail providers failed for recipient; last=' . edubasicMailLastError());
+        }
         return false;
 
     } catch (Exception $e) {
-        edubasicMailLog('Email sending failed: ' . $e->getMessage());
+        edubasicMailSetLastError('Email sending failed: ' . $e->getMessage());
         return false;
     }
 }

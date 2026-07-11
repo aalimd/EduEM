@@ -237,13 +237,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
                         $stmt->execute([$user['id'], $storedResetToken]);
                         $db->commit();
 
-                        // Send reset email
+                        // Send reset email (SNDR → Zepto failover inside sendEmail)
                         if (function_exists('sendPasswordResetEmail') && sendPasswordResetEmail($user['email'], $user['first_name'], $resetToken)) {
                             $success = 'Password reset instructions have been sent to your email address.';
-                            error_log("Password reset requested for: $email from IP: $clientIP");
+                            error_log('Password reset requested for user_id=' . (int) $user['id'] . ' from IP: ' . $clientIP);
                         } else {
+                            $mailHint = function_exists('edubasicMailLastError') ? edubasicMailLastError() : '';
+                            if ($mailHint !== '') {
+                                error_log('Failed to send password reset email: ' . $mailHint);
+                            } else {
+                                error_log('Failed to send password reset email (no provider detail)');
+                            }
+                            // Friendly message; include operator hint only when APP_DEBUG is on.
                             $error = 'Failed to send reset email. Please try again later.';
-                            error_log("Failed to send password reset email to: $email");
+                            if (class_exists('EnvLoader') && EnvLoader::isDebug() && $mailHint !== '') {
+                                $error .= ' [Debug: ' . htmlspecialchars($mailHint, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ']';
+                            } else {
+                                $error .= ' If this continues, ask the admin to verify mail settings (API keys + verified from domain) in .env.';
+                            }
                         }
                     } else {
                         // Don't reveal if email exists or not for security
