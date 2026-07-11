@@ -1,65 +1,47 @@
-// PRODUCTION .env file for Hostinger deployment
-// Copy this content to .env file on your Hostinger server
-// Production: copy this content into .env on the Hostinger server
+# PRODUCTION .env template for Hostinger
+# Copy to .env on the server and fill REAL values there only.
+# Never commit a filled .env. Never put real API keys in this file.
 
 APP_NAME="EM Edu Platform"
 APP_ENV=production
 APP_DEBUG=false
-APP_URL="https://apps.aamd.sa/Demo/db/Edu"
-
-# CRITICAL: Set HOSTINGER_MODE=true for Hostinger deployment
-# This ensures the correct database credentials are used
+APP_URL="https://your-domain.example"
 HOSTINGER_MODE=true
 APP_TIMEZONE="Asia/Riyadh"
 
-# Reverse proxy trust
-# Enable only if the app is behind a trusted proxy and set the exact proxy IPs.
 TRUST_PROXY_HEADERS=false
 TRUSTED_PROXY_IPS=""
 
-# Database Configuration - HOSTINGER PRODUCTION
-# ⚠️ IMPORTANT: Replace these with your actual Hostinger database credentials
-# ⚠️ IMPORTANT: Replace these with your actual Hostinger database credentials
-# You can find these in Hostinger hPanel → Databases → MySQL Databases
+# Database — from Hostinger hPanel → MySQL
 DB_HOST="localhost"
 DB_PORT=3306
 DB_NAME="YOUR_DATABASE_NAME"
 DB_USER="YOUR_DATABASE_USER"
 DB_PASS="YOUR_DATABASE_PASSWORD"
+HOSTINGER_DB_HOST="localhost"
+HOSTINGER_DB_NAME="YOUR_DATABASE_NAME"
+HOSTINGER_DB_USER="YOUR_DATABASE_USER"
+HOSTINGER_DB_PASS="YOUR_DATABASE_PASSWORD"
 
-# Primary Email Configuration - HOSTINGER SMTP
-# ⚠️ IMPORTANT: Replace these with your actual email credentials
-# ⚠️ IMPORTANT: Replace these with your actual email credentials
-MAIL_MAILER=smtp
-MAIL_HOST="smtp.zeptomail.com"
-MAIL_PORT=587
-MAIL_USERNAME="emailapikey"
-MAIL_PASSWORD="your_zeptomail_api_key_here"
-MAIL_ENCRYPTION=tls
-MAIL_FROM_ADDRESS="noreply@aamd.sa"
+# Email — preferred: HTTP APIs (keys only in live .env)
+MAIL_MAILER=sndr
+SNDR_API_KEY=
+ZEPTOMAIL_API_KEY=
+MAIL_FROM_ADDRESS=
 MAIL_FROM_NAME="EM Edu Platform"
+MAIL_HOST=
+MAIL_PORT=587
+MAIL_USERNAME=
+MAIL_PASSWORD=
+MAIL_ENCRYPTION=tls
 MAIL_DEBUG=false
 
-# Backup Email Configuration (optional)
-MAIL_BACKUP_HOST="smtp.gmail.com"
-MAIL_BACKUP_PORT=587
-MAIL_BACKUP_USERNAME="backup_email@gmail.com"
-MAIL_BACKUP_PASSWORD="backup_email_password"
-MAIL_BACKUP_ENCRYPTION=tls
-MAIL_BACKUP_FROM_ADDRESS="backup_email@gmail.com"
-MAIL_BACKUP_FROM_NAME="EM Edu Platform"
+# Security — generate long random strings on the server
+CSRF_SECRET=
+DEPLOY_KEY=
 
-# Security - GENERATE A NEW SECURE RANDOM STRING
-CSRF_SECRET="production_secure_random_64_character_string_here_replace_this"
-DEPLOY_KEY="production_secure_deploy_key_here_replace_this"
-
-# Enable content protection in production
 CONTENT_PROTECTION=true
-
-# PHP Configuration
 PHP_MEMORY_LIMIT=256M
 PHP_MAX_EXECUTION_TIME=45
-
-# Logging
 LOG_CHANNEL=daily
 LOG_LEVEL=warning

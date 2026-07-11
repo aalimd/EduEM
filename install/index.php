@@ -586,14 +586,13 @@ foreach ($requirements as $req) {
                             <div class="form-row">
                                 <div class="form-group">
                                     <label>Username / Email</label>
-                                    <input type="text" name="mail_username" value="emailapikey"
-                                        placeholder="your@email.com">
+                                    <input type="text" name="mail_username" value=""
+                                        placeholder="emailapikey or your SMTP username">
                                 </div>
                                 <div class="form-group">
-                                    <label>Password</label>
-                                    <input type="password" name="mail_password"
-                                        value="wSsVR60krhD3DakszzOpc71qnlpWAginFRkoi1rw7n+uSvrC88dvnkWYVw71SvYXGGVqQjob8rspkUsCgDtf3twlzVxWCCiF9mqRe1U4J3x17qnvhDzIXG5flBKOJYwLzwlun2hpEsAr+g=="
-                                        placeholder="SMTP password">
+                                    <label>Password / API key</label>
+                                    <input type="password" name="mail_password" value=""
+                                        placeholder="From .env later — never hardcode secrets here">
                                 </div>
                             </div>
 

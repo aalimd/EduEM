@@ -122,6 +122,11 @@ function edubasicCleanupExactPaths(): array
 }
 
 /**
+ * Extra note: production_env_template.txt is kept but must contain placeholders only.
+ * Real secrets belong only in the server .env (gitignored).
+ */
+
+/**
  * Basename patterns safe to delete anywhere under the tree (not in protected dirs).
  *
  * @return list<string>

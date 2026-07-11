@@ -152,4 +152,36 @@ final class SecretsSecurityTest extends TestCase
             );
         }
     }
+
+    public function testInstallFormHasNoHardcodedMailSecrets(): void
+    {
+        $path = dirname(__DIR__) . '/install/index.php';
+        $this->assertFileExists($path);
+        $src = (string) file_get_contents($path);
+        $this->assertStringNotContainsString('wSsVR', $src);
+        // password fields must not ship pre-filled long secrets
+        $this->assertDoesNotMatchRegularExpression(
+            '/name=["\']mail_password["\'][^>]*value=["\'][^"\']{12,}["\']/',
+            $src
+        );
+        $this->assertDoesNotMatchRegularExpression(
+            '/value=["\'][A-Za-z0-9+\/]{40,}={0,2}["\']/',
+            $src
+        );
+    }
+
+    public function testProductionEnvTemplateHasNoRealSecrets(): void
+    {
+        $path = dirname(__DIR__) . '/config/production_env_template.txt';
+        if (!is_file($path)) {
+            $this->markTestSkipped('template missing');
+        }
+        $src = (string) file_get_contents($path);
+        $this->assertStringNotContainsString('wSsVR', $src);
+        $this->assertStringNotContainsString('sndr_live_', $src);
+        $this->assertDoesNotMatchRegularExpression(
+            '/^\s*(?:MAIL_PASSWORD|SNDR_API_KEY|ZEPTOMAIL_API_KEY|DB_PASS)\s*=\s*["\']?[^"\'\s#]{12,}/m',
+            $src
+        );
+    }
 }
