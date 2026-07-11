@@ -5,29 +5,15 @@
  * Handles all edge cases and provides maximum compatibility
  */
 
-// SAFE FILE INCLUSION WITH FALLBACKS
-$files_to_include = [
-    __DIR__ . '/../config/env.php',
-    __DIR__ . '/../includes/hostinger_compatibility.php',
-    __DIR__ . '/../includes/session_manager.php',
-    __DIR__ . '/../includes/auth.php',
-    __DIR__ . '/../includes/csrf.php',
-    __DIR__ . '/../includes/security.php',
-    __DIR__ . '/../config/db.php',
-    __DIR__ . '/../includes/subscription_functions.php',
-    __DIR__ . '/../includes/email_functions.php'
-];
-
-foreach ($files_to_include as $file) {
-    if (file_exists($file)) {
-        try {
-            require_once $file;
-        } catch (Exception $e) {
-            error_log("Failed to include $file: " . $e->getMessage());
-        }
-    } else {
-        error_log("File not found: $file");
-    }
+// Full bootstrap + mail/subscription helpers (autoload EduBasic\* even without vendor/)
+try {
+    require_once __DIR__ . '/../bootstrap.php';
+    require_once __DIR__ . '/../includes/security.php';
+    require_once __DIR__ . '/../config/db.php';
+    require_once __DIR__ . '/../includes/subscription_functions.php';
+    require_once __DIR__ . '/../includes/email_functions.php';
+} catch (Throwable $e) {
+    error_log('verify_email bootstrap failed: ' . $e->getMessage());
 }
 
 // Initialize session manager EARLY to prevent undefined $_SESSION warnings

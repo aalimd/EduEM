@@ -15,7 +15,16 @@
 if (!function_exists('sendCourseAuthError')) {
     function sendCourseAuthError($message, $code = 500)
     {
-        \EduBasic\Course\Enrollment::sendError((string) $message, (int) $code);
+        if (class_exists(\EduBasic\Course\Enrollment::class)) {
+            \EduBasic\Course\Enrollment::sendError((string) $message, (int) $code);
+            return;
+        }
+        if (!headers_sent()) {
+            http_response_code((int) $code);
+            header('Content-Type: text/plain; charset=utf-8');
+        }
+        echo (string) $message;
+        exit;
     }
 }
 
@@ -54,13 +63,19 @@ $course = null;
 $has_access = false;
 
 try {
+    if (!class_exists(\EduBasic\Course\PageAuth::class)) {
+        throw new RuntimeException('Course auth classes unavailable. Deploy src/ and/or run composer install.');
+    }
     $ctx = \EduBasic\Course\PageAuth::bootstrapPage();
     $current_directory = $ctx['directory'];
     $course_id = $ctx['course_id'];
     $course = $ctx['course'];
     $has_access = (bool) $ctx['has_access'];
 } catch (Throwable $e) {
-    \EduBasic\Course\PageAuth::renderBootstrapError($e);
+    if (class_exists(\EduBasic\Course\PageAuth::class)) {
+        \EduBasic\Course\PageAuth::renderBootstrapError($e);
+    }
+    sendCourseAuthError('Course access error. Please try again later.', 500);
 }
 
 /**

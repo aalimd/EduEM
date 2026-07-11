@@ -540,7 +540,10 @@ if (!function_exists('resolveActivationRedirectTarget')) {
      */
     function resolveActivationRedirectTarget($userId, $requireSubscription = true): ?string
     {
-        return \EduBasic\Auth\Activation::redirectTarget((int) $userId, (bool) $requireSubscription);
+        if (class_exists(\EduBasic\Auth\Activation::class)) {
+            return \EduBasic\Auth\Activation::redirectTarget((int) $userId, (bool) $requireSubscription);
+        }
+        return null;
     }
 }
 
@@ -548,41 +551,81 @@ if (!function_exists('requireVerifiedActiveAccount')) {
     /** BC wrapper — implementation: EduBasic\Auth\Gates::requireVerifiedActiveAccount */
     function requireVerifiedActiveAccount(): void
     {
-        \EduBasic\Auth\Gates::requireVerifiedActiveAccount();
+        if (class_exists(\EduBasic\Auth\Gates::class)) {
+            \EduBasic\Auth\Gates::requireVerifiedActiveAccount();
+            return;
+        }
+        requireLogin();
     }
 }
 
 /** BC wrapper — implementation: EduBasic\Auth\Gates::requireLogin */
 function requireLogin(): void
 {
-    \EduBasic\Auth\Gates::requireLogin();
+    if (class_exists(\EduBasic\Auth\Gates::class)) {
+        \EduBasic\Auth\Gates::requireLogin();
+        return;
+    }
+    if (!class_exists('SessionManager') || !SessionManager::isLoggedIn()) {
+        if (!headers_sent()) {
+            header('Location: /auth/login');
+        }
+        exit;
+    }
 }
 
 /** BC wrapper — implementation: EduBasic\Auth\Gates::requireFullActivation */
 function requireFullActivation(): void
 {
-    \EduBasic\Auth\Gates::requireFullActivation();
+    if (class_exists(\EduBasic\Auth\Gates::class)) {
+        \EduBasic\Auth\Gates::requireFullActivation();
+        return;
+    }
+    requireLogin();
 }
 
-// Auto-redirect logged in users from home page to their dashboard
-\EduBasic\Auth\Redirect::maybeRedirectLoggedInFromHome();
+// Auto-redirect logged in users from home page to their dashboard (when class available)
+if (class_exists(\EduBasic\Auth\Redirect::class)) {
+    \EduBasic\Auth\Redirect::maybeRedirectLoggedInFromHome();
+}
 
 /** BC wrapper — EduBasic\Auth\Access::currentUser */
 function getCurrentUser(): ?array
 {
-    return \EduBasic\Auth\Access::currentUser();
+    if (class_exists(\EduBasic\Auth\Access::class)) {
+        return \EduBasic\Auth\Access::currentUser();
+    }
+    if (class_exists('SessionManager') && method_exists('SessionManager', 'getCurrentUser')) {
+        $user = SessionManager::getCurrentUser();
+        return is_array($user) ? $user : null;
+    }
+    return null;
 }
 
 /** BC wrapper — EduBasic\Auth\Access::isLoggedIn */
 function isLoggedIn(): bool
 {
-    return \EduBasic\Auth\Access::isLoggedIn();
+    if (class_exists(\EduBasic\Auth\Access::class)) {
+        return \EduBasic\Auth\Access::isLoggedIn();
+    }
+    return class_exists('SessionManager') && SessionManager::isLoggedIn();
 }
 
 /** BC wrapper — implementation: EduBasic\Auth\Gates::requireRole */
 function requireLoginAndRole($requiredRole): void
 {
-    \EduBasic\Auth\Gates::requireRole((string) $requiredRole);
+    if (class_exists(\EduBasic\Auth\Gates::class)) {
+        \EduBasic\Auth\Gates::requireRole((string) $requiredRole);
+        return;
+    }
+    requireLogin();
+    $role = strtolower((string) ($_SESSION['role'] ?? ''));
+    if ($role !== strtolower((string) $requiredRole) && $role !== 'admin') {
+        if (!headers_sent()) {
+            http_response_code(403);
+        }
+        exit('Access denied');
+    }
 }
 
 // Backward compatibility: older code still calls checkRole()
@@ -594,11 +637,20 @@ function checkRole($requiredRole): void
 /** BC wrapper — EduBasic\Auth\Access::isAdmin */
 function isUserAdmin(): bool
 {
-    return \EduBasic\Auth\Access::isAdmin();
+    if (class_exists(\EduBasic\Auth\Access::class)) {
+        return \EduBasic\Auth\Access::isAdmin();
+    }
+    return strtolower((string) ($_SESSION['role'] ?? '')) === 'admin';
 }
 
 /** BC wrapper — EduBasic\Auth\Access::logout */
 function logout(): void
 {
-    \EduBasic\Auth\Access::logout();
+    if (class_exists(\EduBasic\Auth\Access::class)) {
+        \EduBasic\Auth\Access::logout();
+        return;
+    }
+    if (class_exists('SessionManager') && method_exists('SessionManager', 'logout')) {
+        SessionManager::logout();
+    }
 }

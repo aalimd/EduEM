@@ -6,19 +6,20 @@
  */
 
 require_once __DIR__ . '/../config/env.php';
-
-$__edubasicComposer = dirname(__DIR__) . '/vendor/autoload.php';
-if (is_file($__edubasicComposer)) {
-    require_once $__edubasicComposer;
-}
-unset($__edubasicComposer);
+// env.php already registers EduBasic autoload (Composer + src/ fallback)
 
 /**
  * Check if running in a secure context
  */
 function isSecureContext(): bool
 {
-    return \EduBasic\Security\Http::isSecureContext();
+    if (class_exists(\EduBasic\Security\Http::class)) {
+        return \EduBasic\Security\Http::isSecureContext();
+    }
+    $https = (string) ($_SERVER['HTTPS'] ?? '');
+    $port = isset($_SERVER['SERVER_PORT']) ? (int) $_SERVER['SERVER_PORT'] : 0;
+    $fwd = strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''));
+    return ($https !== '' && $https !== 'off') || $port === 443 || $fwd === 'https';
 }
 
 /**
@@ -26,7 +27,10 @@ function isSecureContext(): bool
  */
 function isValidIpAddress($ip): bool
 {
-    return \EduBasic\Security\Http::isValidIpAddress($ip);
+    if (class_exists(\EduBasic\Security\Http::class)) {
+        return \EduBasic\Security\Http::isValidIpAddress($ip);
+    }
+    return filter_var((string) $ip, FILTER_VALIDATE_IP) !== false;
 }
 
 /**
@@ -111,7 +115,11 @@ function isLocalRequest(): bool
  */
 function generateSecureString($length = 32): string
 {
-    return \EduBasic\Security\Http::generateSecureString((int) $length);
+    if (class_exists(\EduBasic\Security\Http::class)) {
+        return \EduBasic\Security\Http::generateSecureString((int) $length);
+    }
+    $length = max(1, (int) $length);
+    return bin2hex(random_bytes((int) ceil($length / 2)));
 }
 
 /**
@@ -160,7 +168,13 @@ function verifyPassword($password, $hash): bool
  */
 function sanitizeFilename($filename): string
 {
-    return \EduBasic\Security\Http::sanitizeFilename($filename);
+    if (class_exists(\EduBasic\Security\Http::class)) {
+        return \EduBasic\Security\Http::sanitizeFilename($filename);
+    }
+    $filename = basename((string) $filename);
+    $filename = preg_replace('/[^a-zA-Z0-9\.\-_]/', '', $filename) ?? '';
+    $filename = preg_replace('/\.+/', '.', $filename) ?? '';
+    return trim($filename, '.');
 }
 
 /**
@@ -174,7 +188,10 @@ function isSafeFileUpload($file): bool
     if (!is_array($file)) {
         return false;
     }
-    return \EduBasic\Security\Uploads::isSafe($file);
+    if (class_exists(\EduBasic\Security\Uploads::class)) {
+        return \EduBasic\Security\Uploads::isSafe($file);
+    }
+    return false;
 }
 
 /**
@@ -182,7 +199,14 @@ function isSafeFileUpload($file): bool
  */
 function sanitizeContentTypeHeader($contentType, $fallback = 'application/octet-stream'): string
 {
-    return \EduBasic\Security\Http::sanitizeContentTypeHeader($contentType, (string) $fallback);
+    if (class_exists(\EduBasic\Security\Http::class)) {
+        return \EduBasic\Security\Http::sanitizeContentTypeHeader($contentType, (string) $fallback);
+    }
+    $contentType = trim((string) $contentType);
+    if ($contentType === '' || !preg_match('/^[a-zA-Z0-9][a-zA-Z0-9!#$&\-\^_+.]*\/[a-zA-Z0-9][a-zA-Z0-9!#$&\-\^_+.]*$/', $contentType)) {
+        return (string) $fallback;
+    }
+    return $contentType;
 }
 
 /**
@@ -233,6 +257,15 @@ function updateEnvFileValues(array $updates, $envPath = null)
         'MAIL_FROM_NAME',
         'MAIL_MAILER',
         'MAIL_DEBUG',
+        'MAIL_BACKUP_MAILER',
+        'MAIL_BACKUP_HOST',
+        'MAIL_BACKUP_PORT',
+        'MAIL_BACKUP_USERNAME',
+        'MAIL_BACKUP_PASSWORD',
+        'MAIL_BACKUP_ENCRYPTION',
+        'SNDR_API_KEY',
+        'SNDR_API_BASE',
+        'ZEPTOMAIL_API_KEY',
     ];
     $allowedLookup = array_fill_keys($allowedKeys, true);
 
@@ -319,12 +352,19 @@ function updateEnvFileValues(array $updates, $envPath = null)
 // Determine a writable cache directory for rate limiting
 function getRateLimitCacheDir(): ?string
 {
-    return \EduBasic\Security\RateLimit::cacheDir();
+    if (class_exists(\EduBasic\Security\RateLimit::class)) {
+        return \EduBasic\Security\RateLimit::cacheDir();
+    }
+    return null;
 }
 
 function checkRateLimit($key, $maxRequests = 10, $timeWindow = 60): bool
 {
-    return \EduBasic\Security\RateLimit::check((string) $key, (int) $maxRequests, (int) $timeWindow);
+    if (class_exists(\EduBasic\Security\RateLimit::class)) {
+        return \EduBasic\Security\RateLimit::check((string) $key, (int) $maxRequests, (int) $timeWindow);
+    }
+    // Fail open if rate-limit backend unavailable (do not 500 the request).
+    return true;
 }
 
 /**
@@ -333,7 +373,9 @@ function checkRateLimit($key, $maxRequests = 10, $timeWindow = 60): bool
  */
 function resetRateLimit($key): void
 {
-    \EduBasic\Security\RateLimit::reset((string) $key);
+    if (class_exists(\EduBasic\Security\RateLimit::class)) {
+        \EduBasic\Security\RateLimit::reset((string) $key);
+    }
 }
 
 /**
@@ -341,7 +383,10 @@ function resetRateLimit($key): void
  */
 function getRateLimitRemaining($key, $maxRequests = 10, $timeWindow = 60): int
 {
-    return \EduBasic\Security\RateLimit::remaining((string) $key, (int) $maxRequests, (int) $timeWindow);
+    if (class_exists(\EduBasic\Security\RateLimit::class)) {
+        return \EduBasic\Security\RateLimit::remaining((string) $key, (int) $maxRequests, (int) $timeWindow);
+    }
+    return max(0, (int) $maxRequests);
 }
 
 /**
@@ -349,7 +394,9 @@ function getRateLimitRemaining($key, $maxRequests = 10, $timeWindow = 60): int
  */
 function cleanupRateLimitCache(): void
 {
-    \EduBasic\Security\RateLimit::cleanup();
+    if (class_exists(\EduBasic\Security\RateLimit::class)) {
+        \EduBasic\Security\RateLimit::cleanup();
+    }
 }
 
 /**
@@ -357,7 +404,11 @@ function cleanupRateLimitCache(): void
  */
 function isSafeCourseDirectoryName($directoryName): bool
 {
-    return \EduBasic\Security\Http::isSafeCourseDirectoryName($directoryName);
+    if (class_exists(\EduBasic\Security\Http::class)) {
+        return \EduBasic\Security\Http::isSafeCourseDirectoryName($directoryName);
+    }
+    $directoryName = (string) $directoryName;
+    return $directoryName !== '' && strlen($directoryName) <= 120 && (bool) preg_match('/^[A-Za-z0-9_-]+$/', $directoryName);
 }
 
 /**
@@ -367,7 +418,10 @@ function isSafeCourseDirectoryName($directoryName): bool
  */
 function resolveSafeCourseFilePath($directoryName, $relativeFile = 'index.php'): ?string
 {
-    return \EduBasic\Security\Http::resolveSafeCourseFilePath($directoryName, (string) $relativeFile);
+    if (class_exists(\EduBasic\Security\Http::class)) {
+        return \EduBasic\Security\Http::resolveSafeCourseFilePath($directoryName, (string) $relativeFile);
+    }
+    return null;
 }
 
 /**
@@ -376,7 +430,10 @@ function resolveSafeCourseFilePath($directoryName, $relativeFile = 'index.php'):
  */
 function sanitizeCssColor($color, $fallback = '#1e40af'): string
 {
-    return \EduBasic\Security\Http::sanitizeCssColor($color, (string) $fallback);
+    if (class_exists(\EduBasic\Security\Http::class)) {
+        return \EduBasic\Security\Http::sanitizeCssColor($color, (string) $fallback);
+    }
+    return (string) $fallback;
 }
 
 /**
@@ -411,7 +468,11 @@ function setSecureCookie($name, $value, $expires = 0, $path = '/', $httpOnly = t
  */
 function buildSafeContentDisposition($filename): string
 {
-    return \EduBasic\Security\Http::buildSafeContentDisposition($filename);
+    if (class_exists(\EduBasic\Security\Http::class)) {
+        return \EduBasic\Security\Http::buildSafeContentDisposition($filename);
+    }
+    $safe = preg_replace('/[^\w.\-]+/', '_', basename((string) $filename)) ?: 'download';
+    return 'attachment; filename="' . $safe . '"';
 }
 
 /**
@@ -422,7 +483,15 @@ function buildSafeContentDisposition($filename): string
  */
 function sanitizeOutboundHttpsUrl($url): ?string
 {
-    return \EduBasic\Security\Http::sanitizeOutboundHttpsUrl($url);
+    if (class_exists(\EduBasic\Security\Http::class)) {
+        return \EduBasic\Security\Http::sanitizeOutboundHttpsUrl($url);
+    }
+    $url = trim((string) $url);
+    if ($url === '' || !filter_var($url, FILTER_VALIDATE_URL)) {
+        return null;
+    }
+    $scheme = strtolower((string) (parse_url($url, PHP_URL_SCHEME) ?? ''));
+    return $scheme === 'https' ? $url : null;
 }
 
 /**
@@ -475,5 +544,15 @@ function logSecurityEvent($event, $details = []): void
  */
 function sanitizeForDatabase($input): mixed
 {
-    return \EduBasic\Security\Http::sanitizeForDatabase($input);
+    if (class_exists(\EduBasic\Security\Http::class)) {
+        return \EduBasic\Security\Http::sanitizeForDatabase($input);
+    }
+    if (is_array($input)) {
+        $out = [];
+        foreach ($input as $k => $v) {
+            $out[$k] = sanitizeForDatabase($v);
+        }
+        return $out;
+    }
+    return is_string($input) ? trim($input) : $input;
 }

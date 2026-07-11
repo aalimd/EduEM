@@ -12,6 +12,14 @@ if (PHP_SAPI !== 'cli') {
     }
 }
 
+// Load EduBasic\* classes for every entry point that requires env.php
+// (login, reset_password, APIs, etc.) — works with or without vendor/.
+$__edubasicAutoload = dirname(__DIR__) . '/includes/edubasic_autoload.php';
+if (is_file($__edubasicAutoload)) {
+    require_once $__edubasicAutoload;
+}
+unset($__edubasicAutoload);
+
 /**
  * Environment Variables Loader
  * Securely loads environment variables for the application

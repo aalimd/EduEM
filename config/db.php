@@ -153,7 +153,9 @@ function getDB()
             if (EnvLoader::isDebug()) {
                 throw new PDOException($errorMsg);
             }
-            throw new PDOException('Database connection unavailable');
+            // Production: return null so callers can show a friendly message
+            // instead of an uncaught exception / generic Server Error page.
+            return null;
         }
     }
 

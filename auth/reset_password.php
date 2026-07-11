@@ -6,14 +6,12 @@
  * Redesigned to match login/register page styling
  */
 
-require_once dirname(__FILE__) . '/../config/env.php';
-require_once dirname(__FILE__) . '/../includes/hostinger_compatibility.php';
-require_once dirname(__FILE__) . '/../includes/session_manager.php';
-require_once dirname(__FILE__) . '/../includes/csrf.php';
+// Use full bootstrap so EduBasic classes, error handler, and sessions match login.
+// (Previously this page skipped bootstrap → Class not found on rate-limit / CSRF helpers.)
+require_once dirname(__FILE__) . '/../bootstrap.php';
 require_once dirname(__FILE__) . '/../includes/security.php';
 require_once dirname(__FILE__) . '/../config/db.php';
 require_once dirname(__FILE__) . '/../includes/email_functions.php';
-require_once dirname(__FILE__) . '/../includes/error_handler.php';
 require_once dirname(__FILE__) . '/../includes/asset_helpers.php';
 
 SessionManager::initialize();

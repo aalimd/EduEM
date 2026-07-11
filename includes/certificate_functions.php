@@ -4,11 +4,17 @@
  * Certificate Functions — BC wrappers over EduBasic\Certificates\Service
  */
 
-$__edubasicComposer = dirname(__DIR__) . '/vendor/autoload.php';
-if (is_file($__edubasicComposer)) {
-    require_once $__edubasicComposer;
+// Prefer shared autoload (Composer + src/ fallback) via env.php when available.
+$__edubasicEnv = dirname(__DIR__) . '/config/env.php';
+if (is_file($__edubasicEnv)) {
+    require_once $__edubasicEnv;
+} else {
+    $__edubasicAutoload = dirname(__DIR__) . '/includes/edubasic_autoload.php';
+    if (is_file($__edubasicAutoload)) {
+        require_once $__edubasicAutoload;
+    }
 }
-unset($__edubasicComposer);
+unset($__edubasicEnv, $__edubasicAutoload);
 
 /**
  * Get certificate settings with caching

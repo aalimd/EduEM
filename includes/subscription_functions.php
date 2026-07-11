@@ -6,14 +6,7 @@
  * Compatible with Hostinger shared hosting
  */
 
-// Composer autoload for EduBasic\Subscription\* (no-op if already loaded)
-$__edubasicComposer = dirname(__DIR__) . '/vendor/autoload.php';
-if (is_file($__edubasicComposer)) {
-    require_once $__edubasicComposer;
-}
-unset($__edubasicComposer);
-
-require_once __DIR__ . '/../config/env.php';
+require_once __DIR__ . '/../config/env.php'; // registers EduBasic autoload (Composer + src/)
 require_once __DIR__ . '/session_manager.php';
 require_once __DIR__ . '/../config/db.php';
 

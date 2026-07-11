@@ -8,12 +8,7 @@ require_once __DIR__ . '/session_manager.php';
 require_once __DIR__ . '/hostinger_compatibility.php';
 require_once __DIR__ . '/asset_helpers.php';
 
-// Ensure Composer autoload for namespaced CSRF implementation.
-$__edubasicAutoload = dirname(__DIR__) . '/vendor/autoload.php';
-if (is_file($__edubasicAutoload)) {
-    require_once $__edubasicAutoload;
-}
-unset($__edubasicAutoload);
+// EduBasic CSRF class via shared autoload (env.php already registers it).
 
 /**
  * Resolve CSRF secret key.

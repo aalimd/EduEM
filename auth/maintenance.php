@@ -5,14 +5,12 @@
  * Shown when maintenance mode is enabled
  */
 
-require_once __DIR__ . '/../config/env.php';
-require_once __DIR__ . '/../includes/session_manager.php';
-require_once __DIR__ . '/../includes/auth.php';
-
-SessionManager::initialize();
+require_once __DIR__ . '/../bootstrap.php';
 
 // Check if maintenance mode is actually enabled
-$maintenanceMode = getSystemSetting('maintenance_mode', '0') === '1';
+$maintenanceMode = function_exists('getSystemSetting')
+    ? (getSystemSetting('maintenance_mode', '0') === '1')
+    : false;
 
 // If maintenance mode is disabled, redirect to login
 if (!$maintenanceMode) {

@@ -5,12 +5,7 @@
  * General purpose functions for course management and enrollment
  */
 
-$__edubasicComposer = dirname(__DIR__) . '/vendor/autoload.php';
-if (is_file($__edubasicComposer)) {
-    require_once $__edubasicComposer;
-}
-unset($__edubasicComposer);
-
+require_once __DIR__ . '/../config/env.php'; // registers EduBasic autoload
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/subscription_functions.php';
 
