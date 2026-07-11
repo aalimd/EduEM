@@ -179,9 +179,17 @@ final class SecretsSecurityTest extends TestCase
         $src = (string) file_get_contents($path);
         $this->assertStringNotContainsString('wSsVR', $src);
         $this->assertStringNotContainsString('sndr_live_', $src);
-        $this->assertDoesNotMatchRegularExpression(
-            '/^\s*(?:MAIL_PASSWORD|SNDR_API_KEY|ZEPTOMAIL_API_KEY|DB_PASS)\s*=\s*["\']?[^"\'\s#]{12,}/m',
-            $src
-        );
+        // No non-placeholder secret values on credential lines
+        foreach (preg_split('/\R/', $src) as $line) {
+            if (!preg_match('/^\s*(MAIL_PASSWORD|SNDR_API_KEY|ZEPTOMAIL_API_KEY|DB_PASS|HOSTINGER_DB_PASS)\s*=\s*(.*)$/', $line, $m)) {
+                continue;
+            }
+            $val = trim($m[2], " \t\"'");
+            if ($val === '') {
+                continue;
+            }
+            $ok = (bool) preg_match('/your_|YOUR_|change|replace|here|placeholder|generate/i', $val);
+            $this->assertTrue($ok, "Template credential {$m[1]} must be empty or placeholder, got: {$val}");
+        }
     }
 }
