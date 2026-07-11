@@ -367,7 +367,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Medical Control',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'How do you choose the right acute AUB medication?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The right acute AUB medication is the one that fits the patient’s bleeding severity and contraindications, not just the one we remember first.',
@@ -402,7 +402,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Imaging',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'When does ultrasound answer the next question best in bleeding?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'In vaginal bleeding, ultrasound usually answers the next question best after the pregnancy status is known.',
@@ -457,7 +457,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Postmenopausal',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Can postmenopausal bleeding be dismissed if the patient looks well?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Postmenopausal bleeding is a “do not minimize” complaint, even when the patient looks otherwise stable.',
@@ -498,7 +498,7 @@ HTML,
                 'tone' => 'success',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Disposition',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What three pathways must discharge prove are unlikely?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The safest vaginal bleeding disposition is the one that proves why the patient is not on the hemorrhage, ectopic, or malignancy branch.',
@@ -713,7 +713,7 @@ $courseConfig = [
     margin-top: 0.38rem;
 }
 
-body.dark-mode .vbx-interactive-block {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .vbx-interactive-block {
     border-color: rgba(244, 114, 182, 0.2);
     background:
         radial-gradient(circle at top left, rgba(244, 114, 182, 0.16), transparent 42%),
@@ -721,33 +721,33 @@ body.dark-mode .vbx-interactive-block {
     box-shadow: 0 22px 42px rgba(15, 23, 42, 0.36);
 }
 
-body.dark-mode .vbx-choice {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .vbx-choice {
     background: rgba(15, 23, 42, 0.78);
     border-color: rgba(244, 114, 182, 0.2);
 }
 
-body.dark-mode .vbx-choice.is-active {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .vbx-choice.is-active {
     background: linear-gradient(135deg, rgba(244, 114, 182, 0.22), rgba(251, 146, 60, 0.14));
     border-color: rgba(251, 191, 36, 0.3);
 }
 
-body.dark-mode .vbx-choice-icon {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .vbx-choice-icon {
     color: #f9a8d4;
     background: linear-gradient(135deg, rgba(244, 114, 182, 0.22), rgba(251, 146, 60, 0.16));
 }
 
-body.dark-mode .vbx-choice-body strong,
-body.dark-mode .vbx-detail-panel h4,
-body.dark-mode .vbx-detail-panel p,
-body.dark-mode .vbx-detail-panel li {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .vbx-choice-body strong,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .vbx-detail-panel h4,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .vbx-detail-panel p,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .vbx-detail-panel li {
     color: #f8fafc;
 }
 
-body.dark-mode .vbx-choice-body span {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .vbx-choice-body span {
     color: #cbd5e1;
 }
 
-body.dark-mode .vbx-detail-panel {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .vbx-detail-panel {
     background: rgba(15, 23, 42, 0.74);
     border-color: rgba(244, 114, 182, 0.18);
 }

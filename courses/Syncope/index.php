@@ -31,7 +31,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Definition',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What is the first decision in a possible syncope case?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The first syncope decision is whether the event was actually syncope at all.',
@@ -204,7 +204,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Investigations',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Does a normal ECG fully exclude cardiac syncope?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'A normal ECG does not rule out cardiac syncope, but skipping the ECG is still a major miss.',
@@ -341,7 +341,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Reflex Syncope',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'When is a vasovagal story truly reassuring?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'A good vasovagal story is reassuring only when the ECG, vitals, and recovery pattern also fit.',
@@ -381,7 +381,7 @@ HTML,
                 'tone' => 'danger',
                 'front_eyebrow' => 'Highest risk',
                 'front_title' => 'Which syncope type carries the highest mortality?',
-                'front_body' => 'Do not hesitate on this one.',
+                'front_body' => 'Think arrhythmia and structural disease.',
                 'back_eyebrow' => 'Answer',
                 'back_title' => 'Cardiac syncope',
                 'back_body' => 'Because the underlying cause may be lethal arrhythmia or serious structural heart disease.',
@@ -420,7 +420,7 @@ HTML,
                 'tone' => 'success',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Orthostatic and Autonomic',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What review is part of the syncope exam in older adults?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Medication review is part of the syncope exam, especially in older adults and polypharmacy patients.',
@@ -459,7 +459,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Neurologic Mimics',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What “test” is often most valuable in unexplained TLOC?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'A witness description is one of the most valuable “tests” in unexplained transient loss of consciousness.',
@@ -516,7 +516,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Disposition',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Is syncope discharge a default when the patient looks well again?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Syncope discharge should be a defended decision, not a default when the patient looks well again.',
@@ -816,7 +816,7 @@ $courseConfig = [
     margin-top: 0.38rem;
 }
 
-body.dark-mode .sy-interactive-block {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .sy-interactive-block {
     border-color: rgba(56, 189, 248, 0.2);
     background:
         radial-gradient(circle at top left, rgba(14, 165, 233, 0.16), transparent 42%),
@@ -824,33 +824,33 @@ body.dark-mode .sy-interactive-block {
     box-shadow: 0 22px 42px rgba(2, 6, 23, 0.34);
 }
 
-body.dark-mode .sy-choice {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .sy-choice {
     background: rgba(15, 23, 42, 0.78);
     border-color: rgba(56, 189, 248, 0.22);
 }
 
-body.dark-mode .sy-choice.is-active {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .sy-choice.is-active {
     background: linear-gradient(135deg, rgba(8, 145, 178, 0.28), rgba(21, 128, 61, 0.16));
     border-color: rgba(34, 197, 94, 0.38);
 }
 
-body.dark-mode .sy-choice-icon {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .sy-choice-icon {
     color: #67e8f9;
     background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(34, 197, 94, 0.2));
 }
 
-body.dark-mode .sy-choice-body strong,
-body.dark-mode .sy-detail-panel h4,
-body.dark-mode .sy-detail-panel p,
-body.dark-mode .sy-detail-panel li {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .sy-choice-body strong,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .sy-detail-panel h4,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .sy-detail-panel p,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .sy-detail-panel li {
     color: #e2e8f0;
 }
 
-body.dark-mode .sy-choice-body span {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .sy-choice-body span {
     color: #cbd5e1;
 }
 
-body.dark-mode .sy-detail-panel {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .sy-detail-panel {
     background: rgba(15, 23, 42, 0.74);
     border-color: rgba(56, 189, 248, 0.18);
 }

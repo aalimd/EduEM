@@ -437,7 +437,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'PTA and Deep Neck',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'When should you stop thinking “routine pharyngitis”?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'If the sore throat becomes asymmetric, trismus-heavy, and voice-changing, stop thinking routine pharyngitis.',
@@ -472,7 +472,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Epiglottitis',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'In epiglottitis, what matters more than microbiology?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Epiglottitis is one of the few sore throat diagnoses where the airway strategy matters more than the exact microbiology in the first minutes.',
@@ -513,7 +513,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Disposition',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What question must you answer before sore-throat discharge?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Sore throat is safest to discharge only after we answer the airway question, not just the antibiotic question.',
@@ -732,7 +732,7 @@ $courseConfig = [
     margin-top: 0.38rem;
 }
 
-body.dark-mode .stx-interactive-block {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .stx-interactive-block {
     border-color: rgba(56, 189, 248, 0.2);
     background:
         radial-gradient(circle at top left, rgba(14, 165, 233, 0.16), transparent 42%),
@@ -740,33 +740,33 @@ body.dark-mode .stx-interactive-block {
     box-shadow: 0 22px 42px rgba(2, 6, 23, 0.34);
 }
 
-body.dark-mode .stx-choice {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .stx-choice {
     background: rgba(15, 23, 42, 0.78);
     border-color: rgba(56, 189, 248, 0.22);
 }
 
-body.dark-mode .stx-choice.is-active {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .stx-choice.is-active {
     background: linear-gradient(135deg, rgba(37, 99, 235, 0.28), rgba(8, 145, 178, 0.16));
     border-color: rgba(34, 197, 94, 0.26);
 }
 
-body.dark-mode .stx-choice-icon {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .stx-choice-icon {
     color: #67e8f9;
     background: linear-gradient(135deg, rgba(59, 130, 246, 0.24), rgba(34, 211, 238, 0.18));
 }
 
-body.dark-mode .stx-choice-body strong,
-body.dark-mode .stx-detail-panel h4,
-body.dark-mode .stx-detail-panel p,
-body.dark-mode .stx-detail-panel li {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .stx-choice-body strong,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .stx-detail-panel h4,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .stx-detail-panel p,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .stx-detail-panel li {
     color: #e2e8f0;
 }
 
-body.dark-mode .stx-choice-body span {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .stx-choice-body span {
     color: #cbd5e1;
 }
 
-body.dark-mode .stx-detail-panel {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .stx-detail-panel {
     background: rgba(15, 23, 42, 0.74);
     border-color: rgba(56, 189, 248, 0.18);
 }

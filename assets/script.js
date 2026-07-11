@@ -37,19 +37,30 @@
     };
 
     window.__eduApplyTheme = function (theme, persist = true) {
+        // Prefer shared EduTheme when present, but always keep legacy .dark-mode in sync.
         if (window.EduTheme && typeof window.EduTheme.apply === 'function') {
             window.EduTheme.apply(theme, persist);
+            const next = window.EduTheme.get ? window.EduTheme.get() : (html.getAttribute('data-theme') || 'light');
+            const isDark = next === 'dark';
+            html.classList.toggle('dark', isDark);
+            html.classList.toggle('dark-mode', isDark);
+            if (document.body) {
+                document.body.classList.toggle('dark-mode', isDark);
+                document.body.classList.toggle('dark', isDark);
+            }
             return;
         }
 
         const next = normalize(theme) || getStored() || getSystem();
+        const isDark = next === 'dark';
         html.setAttribute('data-theme', next);
-        html.classList.toggle('dark', next === 'dark');
-        html.classList.toggle('dark-mode', next === 'dark');
+        html.classList.toggle('dark', isDark);
+        html.classList.toggle('dark-mode', isDark);
         html.style.colorScheme = next;
 
         if (document.body) {
-            document.body.classList.toggle('dark-mode', next === 'dark');
+            document.body.classList.toggle('dark-mode', isDark);
+            document.body.classList.toggle('dark', isDark);
         }
 
         if (persist) {

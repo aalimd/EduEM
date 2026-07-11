@@ -144,17 +144,17 @@ HTML,
         </button>
     </div>
     <div class="bmx-panel">
-        <div class="bmx-panel__eyebrow" data-role="eyebrow"></div>
-        <h3 data-role="title"></h3>
-        <p data-role="body"></p>
+        <div class="bmx-panel__eyebrow" data-role="eyebrow">Burn transfer branch</div>
+        <h3 data-role="title">Minor pattern</h3>
+        <p data-role="body">Smaller burns outside critical areas may be managed locally when pain control, wound care, and follow-up are reliable.</p>
         <div class="bmx-panel__grid">
             <div class="bmx-panel__fact">
-                <span data-role="signal_label"></span>
-                <p data-role="signal"></p>
+                <span data-role="signal_label">What matters</span>
+                <p data-role="signal">Minor TBSA alone is not enough; anatomy, depth, age, and social follow-up still matter.</p>
             </div>
             <div class="bmx-panel__fact">
-                <span data-role="move_label"></span>
-                <p data-role="move"></p>
+                <span data-role="move_label">Best next move</span>
+                <p data-role="move">Treat locally only if the patient is otherwise stable and the wound-care plan is realistic.</p>
             </div>
         </div>
     </div>
@@ -424,17 +424,17 @@ HTML,
         </button>
     </div>
     <div class="bmx-panel">
-        <div class="bmx-panel__eyebrow" data-role="eyebrow"></div>
-        <h3 data-role="title"></h3>
-        <p data-role="body"></p>
+        <div class="bmx-panel__eyebrow" data-role="eyebrow">Fluid adjustment branch</div>
+        <h3 data-role="title">Low urine output</h3>
+        <p data-role="body">This often means the patient is still under-resuscitated, but the answer is to reassess the whole physiology before simply opening the fluid wide.</p>
         <div class="bmx-panel__grid">
             <div class="bmx-panel__fact">
-                <span data-role="signal_label"></span>
-                <p data-role="signal"></p>
+                <span data-role="signal_label">What matters</span>
+                <p data-role="signal">Check trend, perfusion, burn timing, IV function, and whether the estimated TBSA was wrong.</p>
             </div>
             <div class="bmx-panel__fact">
-                <span data-role="move_label"></span>
-                <p data-role="move"></p>
+                <span data-role="move_label">Best next move</span>
+                <p data-role="move">Increase fluids thoughtfully while reassessing perfusion, mental status, and other shock clues.</p>
             </div>
         </div>
     </div>
@@ -799,6 +799,56 @@ $courseConfig = [
     color: var(--text-muted);
     margin-bottom: 0.45rem;
 }
+
+/* Dark mode — interactive lab readability */
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bmx-lab__intro,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bmx-panel,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bmx-panel__fact,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bmx-chip {
+    background: #1e293b !important;
+    background-image: none !important;
+    border-color: #475569 !important;
+    color: #f1f5f9 !important;
+    box-shadow: 0 12px 28px -20px rgba(0, 0, 0, 0.55) !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bmx-lab__intro h3,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bmx-panel h3,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bmx-chip__title {
+    color: #f8fafc !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bmx-lab__intro p,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bmx-panel p,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bmx-chip__meta,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bmx-panel__fact p,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bmx-panel__fact span {
+    color: #cbd5e1 !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bmx-lab__eyebrow,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bmx-panel__eyebrow {
+    color: #fbbf24 !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bmx-chip.is-active {
+    background: #1e3a5f !important;
+    background-image: none !important;
+    border-color: #60a5fa !important;
+    color: #f8fafc !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bmx-chip.is-active .bmx-chip__title,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bmx-chip.is-active .bmx-chip__meta {
+    color: #f1f5f9 !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bmx-chip:hover,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bmx-chip:focus-visible {
+    border-color: #93c5fd !important;
+    background: #273549 !important;
+}
+
 CSS,
     'inline_script' => <<<'JS'
 (() => {
@@ -897,13 +947,13 @@ CSS,
                 const item = data[key];
                 if (!item) return;
                 chips.forEach((chip) => chip.classList.toggle('is-active', chip.dataset.key === key));
-                nodes.eyebrow.textContent = item.eyebrow;
-                nodes.title.textContent = item.title;
-                nodes.body.textContent = item.body;
-                nodes.signalLabel.textContent = item.signalLabel;
-                nodes.signal.textContent = item.signal;
-                nodes.moveLabel.textContent = item.moveLabel;
-                nodes.move.textContent = item.move;
+                if (nodes.eyebrow) nodes.eyebrow.textContent = item.eyebrow;
+                if (nodes.title) nodes.title.textContent = item.title;
+                if (nodes.body) nodes.body.textContent = item.body;
+                if (nodes.signalLabel) nodes.signalLabel.textContent = item.signalLabel;
+                if (nodes.signal) nodes.signal.textContent = item.signal;
+                if (nodes.moveLabel) nodes.moveLabel.textContent = item.moveLabel;
+                if (nodes.move) nodes.move.textContent = item.move;
             }
 
             chips.forEach((chip) => chip.addEventListener('click', () => render(chip.dataset.key)));

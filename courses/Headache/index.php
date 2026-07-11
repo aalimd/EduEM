@@ -218,7 +218,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'History',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What single history question is highest-yield in headache?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The question “Is this different from your usual headache?” is one of the highest-yield questions in the visit.',
@@ -259,7 +259,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Exam',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Does a normal neuro exam eliminate SAH or meningitis?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'A normal neuro exam lowers risk but does not eliminate subarachnoid hemorrhage or meningitis.',
@@ -337,7 +337,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'SAH',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Can SAH present with a normal exam?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'A patient can have a normal exam and still have a dangerous SAH. Do not let normality bias erase the onset story.',
@@ -388,7 +388,7 @@ HTML,
                 'tone' => 'success',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Meningitis and Other Secondary',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Does a normal head CT clear meningitis?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Normal head CT does not clear meningitis. If the syndrome fits, treatment has to move.',
@@ -541,7 +541,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'ED Treatment',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Why are opioids a poor shortcut in ED headache care?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Opioids are not a shortcut through careful headache medicine. They often create a worse return visit later.',
@@ -582,7 +582,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Disposition',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What is the real discharge test for this presentation?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Reassessment is part of headache treatment. The patient you discharge should look safer after the ED visit than when they arrived.',
@@ -803,25 +803,25 @@ $courseConfig = [
     gap: 0.45rem;
 }
 
-body.dark-mode .hd-choice {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hd-choice {
     border-color: rgba(221, 214, 254, 0.18);
     background: linear-gradient(145deg, rgba(33, 17, 50, 0.98), rgba(52, 23, 68, 0.96));
     box-shadow: 0 18px 36px rgba(0, 0, 0, 0.28);
 }
 
-body.dark-mode .hd-choice.is-active {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hd-choice.is-active {
     background:
         linear-gradient(145deg, rgba(14, 165, 233, 0.16), rgba(236, 72, 153, 0.18)),
         linear-gradient(145deg, rgba(33, 17, 50, 0.98), rgba(52, 23, 68, 0.96));
     border-color: rgba(221, 214, 254, 0.34);
 }
 
-body.dark-mode .hd-choice-body strong,
-body.dark-mode .hd-choice-body span {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hd-choice-body strong,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hd-choice-body span {
     color: #f5f3ff;
 }
 
-body.dark-mode .hd-detail-panel {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hd-detail-panel {
     background: linear-gradient(160deg, rgba(35, 13, 58, 0.98), rgba(69, 17, 44, 0.97));
 }
 CSS,

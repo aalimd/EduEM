@@ -610,7 +610,8 @@
    THEME TOGGLE BUTTON
    ================================ */
 
-.theme-toggle-btn {
+/* Floating only — shell topbar uses .course-shell-theme-btn */
+.theme-toggle-btn:not(.course-shell-theme-btn) {
     position: fixed;
     top: max(16px, env(safe-area-inset-top));
     right: 16px;
@@ -634,28 +635,28 @@
     -webkit-backdrop-filter: blur(12px);
 }
 
-.theme-toggle-btn:hover {
+.theme-toggle-btn:not(.course-shell-theme-btn):hover {
     transform: translateY(-1px);
     background: rgba(255, 255, 255, 0.96);
     color: #0f172a;
 }
 
-.dark-mode .theme-toggle-btn,
-[data-theme="dark"] .theme-toggle-btn {
+.dark-mode .theme-toggle-btn:not(.course-shell-theme-btn),
+[data-theme="dark"] .theme-toggle-btn:not(.course-shell-theme-btn) {
     background: rgba(15, 23, 42, 0.84);
     color: #e2e8f0;
     border-color: rgba(71, 85, 105, 0.75);
 }
 
-.dark-mode .theme-toggle-btn:hover,
-[data-theme="dark"] .theme-toggle-btn:hover {
+.dark-mode .theme-toggle-btn:not(.course-shell-theme-btn):hover,
+[data-theme="dark"] .theme-toggle-btn:not(.course-shell-theme-btn):hover {
     background: rgba(15, 23, 42, 0.96);
     color: #f8fafc;
 }
 
 /* Mobile Optimization for Dynamic Floating Buttons */
 @media (max-width: 768px) {
-    .theme-toggle-btn {
+    .theme-toggle-btn:not(.course-shell-theme-btn) {
         top: max(14px, env(safe-area-inset-top));
         right: 14px;
         width: 40px;

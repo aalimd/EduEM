@@ -406,6 +406,30 @@ $courseConfig = [
 .bp-detail{border:1px solid var(--border-color,#e5e7eb);border-radius:.85rem;padding:1rem 1.1rem;background:var(--bg-secondary,#f8fafc)}
 .bp-detail h3{margin:0 0 .4rem;font-size:1rem;font-weight:700}
 .bp-detail p{margin:0;color:var(--text-secondary,#475569);line-height:1.5}
+
+/* Dark mode — bp interactive labs */
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bp-choice,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bp-detail,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bp-detail-panel,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bp-choice-body {
+    background: #1e293b !important;
+    background-image: none !important;
+    border-color: #475569 !important;
+    color: #f1f5f9 !important;
+}
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bp-choice-body strong,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bp-detail h3 {
+    color: #f8fafc !important;
+}
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bp-choice-body span,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bp-detail p {
+    color: #cbd5e1 !important;
+}
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bp-choice.is-active {
+    background: #1e3a5f !important;
+    border-color: #60a5fa !important;
+}
+
 CSS,
     'inline_script' => <<<'JS'
 (function(){

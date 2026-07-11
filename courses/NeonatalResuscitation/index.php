@@ -67,12 +67,12 @@ HTML,
         <button type="button" class="nrx-chip" data-key="branch"><span class="nrx-chip__title">Decision</span><span class="nrx-chip__meta">Skin-to-skin vs warmer</span></button>
     </div>
     <div class="nrx-panel">
-        <div class="nrx-panel__eyebrow" data-role="eyebrow"></div>
-        <h3 data-role="title"></h3>
-        <p data-role="body"></p>
+        <div class="nrx-panel__eyebrow" data-role="eyebrow">Initial assessment</div>
+        <h3 data-role="title">Term?</h3>
+        <p data-role="body">Term infants usually have more transition reserve, but any baby can need help. Prematurity raises risk for heat loss, respiratory failure, and advanced support.</p>
         <div class="nrx-panel__grid">
-            <div class="nrx-panel__fact"><span data-role="signal_label"></span><p data-role="signal"></p></div>
-            <div class="nrx-panel__fact"><span data-role="move_label"></span><p data-role="move"></p></div>
+            <div class="nrx-panel__fact"><span data-role="signal_label">What the answer means</span><p data-role="signal">Preterm status should widen your preparation, not freeze decision-making.</p></div>
+            <div class="nrx-panel__fact"><span data-role="move_label">Best next move</span><p data-role="move">If preterm or high risk, keep warmer adjuncts, blender, and advanced help immediately available.</p></div>
         </div>
     </div>
 </div>
@@ -205,12 +205,12 @@ HTML,
         <button type="button" class="nrx-chip" data-key="airway"><span class="nrx-chip__title">A</span><span class="nrx-chip__meta">Alt airway</span></button>
     </div>
     <div class="nrx-panel">
-        <div class="nrx-panel__eyebrow" data-role="eyebrow"></div>
-        <h3 data-role="title"></h3>
-        <p data-role="body"></p>
+        <div class="nrx-panel__eyebrow" data-role="eyebrow">MR SOPA</div>
+        <h3 data-role="title">Mask adjustment</h3>
+        <p data-role="body">The fastest fix is often seal-related. Re-seat the mask before escalating blindly.</p>
         <div class="nrx-panel__grid">
-            <div class="nrx-panel__fact"><span data-role="signal_label"></span><p data-role="signal"></p></div>
-            <div class="nrx-panel__fact"><span data-role="move_label"></span><p data-role="move"></p></div>
+            <div class="nrx-panel__fact"><span data-role="signal_label">Use this when</span><p data-role="signal">Poor chest rise with suspected leak or poor hand position.</p></div>
+            <div class="nrx-panel__fact"><span data-role="move_label">Goal</span><p data-role="move">Visible chest movement before advancing the sequence.</p></div>
         </div>
     </div>
 </div>
@@ -272,12 +272,12 @@ HTML,
         <button type="button" class="nrx-chip" data-key="epi"><span class="nrx-chip__title">HR still &lt; 60</span><span class="nrx-chip__meta">Epi + access + volume?</span></button>
     </div>
     <div class="nrx-panel">
-        <div class="nrx-panel__eyebrow" data-role="eyebrow"></div>
-        <h3 data-role="title"></h3>
-        <p data-role="body"></p>
+        <div class="nrx-panel__eyebrow" data-role="eyebrow">Heart-rate branch</div>
+        <h3 data-role="title">HR ≥ 100 with improving breathing</h3>
+        <p data-role="body">Transition is improving. Continue thermal care, monitoring, and decide on routine vs post-resuscitation observation.</p>
         <div class="nrx-panel__grid">
-            <div class="nrx-panel__fact"><span data-role="signal_label"></span><p data-role="signal"></p></div>
-            <div class="nrx-panel__fact"><span data-role="move_label"></span><p data-role="move"></p></div>
+            <div class="nrx-panel__fact"><span data-role="signal_label">What this means</span><p data-role="signal">Immediate rescue phase may be ending — do not abandon temperature and glucose vigilance.</p></div>
+            <div class="nrx-panel__fact"><span data-role="move_label">Best next move</span><p data-role="move">Support transition; monitor; plan disposition with parent contact when stable.</p></div>
         </div>
     </div>
 </div>
@@ -532,26 +532,26 @@ $courseConfig = [
     margin-bottom: 0.45rem;
 }
 
-.dark-mode .nrx-lab__intro,
-.dark-mode .nrx-panel,
-.dark-mode .nrx-chip,
-.dark-mode .nrx-panel__fact {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .nrx-lab__intro,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .nrx-panel,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .nrx-chip,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .nrx-panel__fact {
     color: var(--text-main);
 }
 
-.dark-mode .nrx-lab__intro {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .nrx-lab__intro {
     background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(20, 184, 166, 0.18));
 }
 
-.dark-mode .nrx-chip {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .nrx-chip {
     background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(22, 78, 99, 0.88));
 }
 
-.dark-mode .nrx-panel {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .nrx-panel {
     background: linear-gradient(160deg, rgba(15, 23, 42, 0.95), rgba(19, 78, 74, 0.92));
 }
 
-.dark-mode .nrx-panel__fact {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .nrx-panel__fact {
     background: rgba(15, 23, 42, 0.66);
 }
 CSS,
@@ -699,13 +699,13 @@ CSS,
                 const item = data[key];
                 if (!item) return;
                 chips.forEach((chip) => chip.classList.toggle('is-active', chip.dataset.key === key));
-                nodes.eyebrow.textContent = item.eyebrow;
-                nodes.title.textContent = item.title;
-                nodes.body.textContent = item.body;
-                nodes.signalLabel.textContent = item.signalLabel;
-                nodes.signal.textContent = item.signal;
-                nodes.moveLabel.textContent = item.moveLabel;
-                nodes.move.textContent = item.move;
+                if (nodes.eyebrow) nodes.eyebrow.textContent = item.eyebrow;
+                if (nodes.title) nodes.title.textContent = item.title;
+                if (nodes.body) nodes.body.textContent = item.body;
+                if (nodes.signalLabel) nodes.signalLabel.textContent = item.signalLabel;
+                if (nodes.signal) nodes.signal.textContent = item.signal;
+                if (nodes.moveLabel) nodes.moveLabel.textContent = item.moveLabel;
+                if (nodes.move) nodes.move.textContent = item.move;
             }
             chips.forEach((chip) => chip.addEventListener('click', () => render(chip.dataset.key)));
             if (chips[0]) render(chips[0].dataset.key);

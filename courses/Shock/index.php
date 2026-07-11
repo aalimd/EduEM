@@ -300,8 +300,8 @@ HTML,
             [
                 'tone' => 'danger',
                 'front_eyebrow' => 'Resuscitation',
-                'front_title' => 'Best initial fluid in major traumatic hemorrhage',
-                'front_body' => 'Do not answer by habit.',
+                'front_title' => 'Best initial fluid in major traumatic hemorrhage?',
+                'front_body' => 'Crystalloid habit can worsen coagulopathy.',
                 'back_eyebrow' => 'Answer',
                 'back_title' => 'Blood products or whole blood per protocol',
                 'back_body' => 'Large-volume crystalloid worsens dilution and coagulopathy in major hemorrhage.',
@@ -820,8 +820,8 @@ HTML,
             [
                 'tone' => 'danger',
                 'front_eyebrow' => 'Must know',
-                'front_title' => 'First-line drug in anaphylactic shock',
-                'front_body' => 'Do not overthink this one.',
+                'front_title' => 'First-line drug in anaphylactic shock?',
+                'front_body' => 'Delay is the preventable failure.',
                 'back_eyebrow' => 'Answer',
                 'back_title' => 'Epinephrine',
                 'back_body' => 'Give IM epinephrine promptly. Delayed epinephrine is a preventable failure.',
@@ -1070,7 +1070,7 @@ $courseConfig = [
     margin-top: 0.38rem;
 }
 
-body.dark-mode .shx-interactive-block {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .shx-interactive-block {
     border-color: rgba(248, 113, 113, 0.2);
     background:
         radial-gradient(circle at top left, rgba(248, 113, 113, 0.16), transparent 42%),
@@ -1078,33 +1078,33 @@ body.dark-mode .shx-interactive-block {
     box-shadow: 0 22px 42px rgba(15, 23, 42, 0.36);
 }
 
-body.dark-mode .shx-choice {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .shx-choice {
     background: rgba(15, 23, 42, 0.78);
     border-color: rgba(248, 113, 113, 0.2);
 }
 
-body.dark-mode .shx-choice.is-active {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .shx-choice.is-active {
     background: linear-gradient(135deg, rgba(248, 113, 113, 0.24), rgba(251, 191, 36, 0.14));
     border-color: rgba(251, 191, 36, 0.34);
 }
 
-body.dark-mode .shx-choice-icon {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .shx-choice-icon {
     color: #fca5a5;
     background: linear-gradient(135deg, rgba(248, 113, 113, 0.22), rgba(251, 191, 36, 0.16));
 }
 
-body.dark-mode .shx-choice-body strong,
-body.dark-mode .shx-detail-panel h4,
-body.dark-mode .shx-detail-panel p,
-body.dark-mode .shx-detail-panel li {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .shx-choice-body strong,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .shx-detail-panel h4,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .shx-detail-panel p,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .shx-detail-panel li {
     color: #f8fafc;
 }
 
-body.dark-mode .shx-choice-body span {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .shx-choice-body span {
     color: #cbd5e1;
 }
 
-body.dark-mode .shx-detail-panel {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .shx-detail-panel {
     background: rgba(15, 23, 42, 0.74);
     border-color: rgba(248, 113, 113, 0.18);
 }

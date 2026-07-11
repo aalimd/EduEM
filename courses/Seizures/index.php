@@ -155,7 +155,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'First-Line Treatment',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What wins in status epilepticus: ideal route or fastest adequate route?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The fastest adequate route beats the ideal route you do not have yet.',
@@ -218,7 +218,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Refractory Status',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Why does delayed escalation make seizures harder to stop?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The later the escalation, the harder seizure control becomes.',
@@ -343,7 +343,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Nonconvulsive Concern',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'How do you separate post-ictal state from nonconvulsive status?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Post-ictal and nonconvulsive status can look similar until EEG separates them.',
@@ -476,7 +476,7 @@ HTML,
                 'tone' => 'success',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Disposition',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What must you be able to explain before discharge?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'If you cannot explain the seizure or trust the recovery, the patient is not really disposition-ready.',
@@ -693,25 +693,25 @@ $courseConfig = [
     gap: 0.45rem;
 }
 
-body.dark-mode .sz-choice {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .sz-choice {
     border-color: rgba(125, 211, 252, 0.18);
     background: linear-gradient(145deg, rgba(14, 24, 46, 0.98), rgba(31, 42, 74, 0.96));
     box-shadow: 0 18px 36px rgba(0, 0, 0, 0.28);
 }
 
-body.dark-mode .sz-choice.is-active {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .sz-choice.is-active {
     background:
         linear-gradient(145deg, rgba(14, 165, 233, 0.18), rgba(245, 158, 11, 0.16)),
         linear-gradient(145deg, rgba(14, 24, 46, 0.98), rgba(31, 42, 74, 0.96));
     border-color: rgba(125, 211, 252, 0.32);
 }
 
-body.dark-mode .sz-choice-body strong,
-body.dark-mode .sz-choice-body span {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .sz-choice-body strong,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .sz-choice-body span {
     color: #eff6ff;
 }
 
-body.dark-mode .sz-detail-panel {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .sz-detail-panel {
     background: linear-gradient(160deg, rgba(7, 20, 43, 0.98), rgba(81, 44, 7, 0.97));
 }
 CSS,

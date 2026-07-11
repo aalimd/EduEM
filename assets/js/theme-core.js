@@ -34,8 +34,20 @@
 
     const apply = (theme, persist = true) => {
         const next = normalize(theme) || getStored() || getSystem();
+        const isDark = next === 'dark';
+
+        // Canonical attribute used by shell / design-system CSS
         html.setAttribute('data-theme', next);
         html.style.colorScheme = next;
+
+        // Legacy course CSS and Tailwind-compat layers still key off these classes
+        html.classList.toggle('dark', isDark);
+        html.classList.toggle('dark-mode', isDark);
+        if (document.body) {
+            document.body.classList.toggle('dark-mode', isDark);
+            document.body.classList.toggle('dark', isDark);
+        }
+
         if (persist) {
             safeSet('theme', next);
             safeSet('edu-platform-theme', next);

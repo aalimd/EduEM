@@ -181,7 +181,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Target-Organ Screen',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What should the ED hypertension workup aim at?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The ED hypertension workup should be aimed at the organ in danger, not at generating a generic hypertension panel.',
@@ -255,7 +255,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Controlled Lowering',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What determines how fast to lower severe BP?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'In acute-care hypertension, the safest treatment speed is determined by the organ syndrome, not by how dramatic the triage number looks.',
@@ -341,7 +341,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Discharge and Follow-Up',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What does the right plan for asymptomatic high BP include?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The right discharge plan for asymptomatic elevated BP is follow-up, access, and education, not just the lowest number we can force in the ED.',
@@ -559,25 +559,25 @@ $courseConfig = [
     color: rgba(238, 242, 255, 0.94);
 }
 
-body.dark-mode .bp-choice {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bp-choice {
     border-color: rgba(244, 114, 114, 0.18);
     background: linear-gradient(145deg, rgba(40, 17, 25, 0.98), rgba(29, 33, 68, 0.96));
     box-shadow: 0 18px 36px rgba(0, 0, 0, 0.26);
 }
 
-body.dark-mode .bp-choice.is-active {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bp-choice.is-active {
     background:
         linear-gradient(145deg, rgba(185, 28, 28, 0.18), rgba(29, 78, 216, 0.14)),
         linear-gradient(145deg, rgba(40, 17, 25, 0.98), rgba(29, 33, 68, 0.96));
     border-color: rgba(248, 113, 113, 0.34);
 }
 
-body.dark-mode .bp-choice-body strong,
-body.dark-mode .bp-choice-body span {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bp-choice-body strong,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bp-choice-body span {
     color: #f3f4ff;
 }
 
-body.dark-mode .bp-detail-panel {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bp-detail-panel {
     background: linear-gradient(160deg, rgba(24, 10, 19, 0.98), rgba(19, 33, 79, 0.97));
 }
 CSS,

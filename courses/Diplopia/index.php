@@ -250,7 +250,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Localize the Pattern',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What exam detail must you state to localize diplopia?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'If the exam never states where the diplopia worsens, the localization workup is already weaker.',
@@ -319,7 +319,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Brainstem and Cavernous Sinus',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Which “small” extra sign makes diplopia dangerous?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The extra neurologic sign that seems small is often the clue that makes the diplopia dangerous.',
@@ -354,7 +354,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Orbit and Trauma',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'How should a swollen painful orbit be reframed?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'A swollen painful orbit is not just an eye complaint. It is an imaging-and-escalation complaint.',
@@ -409,7 +409,7 @@ HTML,
                 'tone' => 'success',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Myasthenia and GCA',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Why can diplopia threaten more than one eye?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Diplopia can be the first clue to a disease that threatens both eyes, not just eye movement comfort.',
@@ -539,7 +539,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Disposition',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What must you be able to explain before discharge?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'In diplopia, the safest discharge is the one where you can clearly say why the dangerous pathways no longer fit.',
@@ -750,7 +750,7 @@ $courseConfig = [
     margin-top: 0.38rem;
 }
 
-body.dark-mode .dpx-interactive-block {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dpx-interactive-block {
     border-color: rgba(129, 140, 248, 0.2);
     background:
         radial-gradient(circle at top left, rgba(99, 102, 241, 0.18), transparent 42%),
@@ -758,33 +758,33 @@ body.dark-mode .dpx-interactive-block {
     box-shadow: 0 22px 42px rgba(2, 6, 23, 0.34);
 }
 
-body.dark-mode .dpx-choice {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dpx-choice {
     background: rgba(15, 23, 42, 0.78);
     border-color: rgba(129, 140, 248, 0.22);
 }
 
-body.dark-mode .dpx-choice.is-active {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dpx-choice.is-active {
     background: linear-gradient(135deg, rgba(79, 70, 229, 0.28), rgba(14, 165, 233, 0.16));
     border-color: rgba(129, 140, 248, 0.3);
 }
 
-body.dark-mode .dpx-choice-icon {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dpx-choice-icon {
     color: #c7d2fe;
     background: linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(14, 165, 233, 0.16));
 }
 
-body.dark-mode .dpx-choice-body strong,
-body.dark-mode .dpx-detail-panel h4,
-body.dark-mode .dpx-detail-panel p,
-body.dark-mode .dpx-detail-panel li {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dpx-choice-body strong,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dpx-detail-panel h4,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dpx-detail-panel p,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dpx-detail-panel li {
     color: #e2e8f0;
 }
 
-body.dark-mode .dpx-choice-body span {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dpx-choice-body span {
     color: #cbd5e1;
 }
 
-body.dark-mode .dpx-detail-panel {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dpx-detail-panel {
     background: rgba(15, 23, 42, 0.74);
     border-color: rgba(129, 140, 248, 0.16);
 }

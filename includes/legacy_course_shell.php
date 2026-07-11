@@ -116,6 +116,15 @@ function renderLegacyCourseShellStart(
                         <i class="fas fa-expand"></i>
                         <span>Focus</span>
                     </button>
+                    <button
+                        type="button"
+                        class="theme-toggle-btn course-shell-theme-btn course-shell-icon-btn"
+                        id="course-shell-theme-toggle"
+                        aria-label="Switch to dark mode"
+                        title="Switch to dark mode"
+                    >
+                        <i class="fas fa-moon" aria-hidden="true"></i>
+                    </button>
                 </div>
             </header>
 

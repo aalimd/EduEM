@@ -18,7 +18,7 @@ $aorticSlides = [
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Pathophysiology',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Where do aortic tears most commonly start?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The tear most commonly occurs in regions of high shear stress: the right lateral wall of the ascending aorta or the descending aorta distal to the ligamentum arteriosum.',
@@ -58,17 +58,17 @@ $aorticSlides = [
         </button>
     </div>
     <div class="adx-panel">
-        <div class="adx-panel__eyebrow" data-role="eyebrow"></div>
-        <h3 data-role="title"></h3>
-        <p data-role="body"></p>
+        <div class="adx-panel__eyebrow" data-role="eyebrow">Stanford branch</div>
+        <h3 data-role="title">Type A</h3>
+        <p data-role="body">Any ascending aortic involvement is a Type A dissection, no matter where the primary tear started.</p>
         <div class="adx-panel__grid">
             <div class="adx-panel__fact">
-                <span data-role="signal_label"></span>
-                <p data-role="signal"></p>
+                <span data-role="signal_label">What matters</span>
+                <p data-role="signal">Tamponade, coronary involvement, acute AR, and rupture risk make this a surgical emergency.</p>
             </div>
             <div class="adx-panel__fact">
-                <span data-role="move_label"></span>
-                <p data-role="move"></p>
+                <span data-role="move_label">Best next move</span>
+                <p data-role="move">Call cardiothoracic surgery immediately, control pain and heart rate, and move toward definitive aortic-center care fast.</p>
             </div>
         </div>
     </div>
@@ -79,7 +79,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Stanford A vs B',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'When is a dissection Type A and why does it matter?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'If the ascending aorta is involved at all, it is a Type A dissection and requires immediate surgical consultation.',
@@ -98,7 +98,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Presentation',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'How can dissection present without classic chest pain?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Beware of painless dissections, which can present primarily with neurologic deficits such as syncope or stroke due to carotid or spinal artery involvement.',
@@ -117,7 +117,7 @@ HTML,
                 'tone' => 'success',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'High-Risk History',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'When should a normal ECG/CXR NOT reassure you in chest/back pain?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'When the pain is abrupt and the history includes an aortic risk factor, do not let an initially normal ECG or chest X-ray falsely reassure you.',
@@ -136,7 +136,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Physical Exam',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Do symmetric pulses rule out aortic dissection?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Normal symmetric pulses do not rule out an aortic dissection. Up to 80% of patients have symmetric pulses on initial presentation.',
@@ -155,7 +155,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'ADD-RS & D-dimer',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Can D-dimer stand alone to rule out acute aortic syndrome?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Do not use D-dimer as a stand-alone rule-out test when the story sounds like acute aortic syndrome. If suspicion remains moderate or high, proceed to definitive imaging.',
@@ -174,7 +174,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'ECG and CXR',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'How often is CXR completely normal in confirmed dissection?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Roughly 12-20% of patients with a confirmed aortic dissection have a completely normal chest X-ray. Do not rely on CXR to rule it out.',
@@ -193,7 +193,7 @@ HTML,
                 'tone' => 'success',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Differential',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Why must you pause before anticoagulating severe chest pain?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Dissection is one of the most important reasons not to reflexively anticoagulate every severe chest pain patient before you finish the bedside exam.',
@@ -284,17 +284,17 @@ HTML,
         </button>
     </div>
     <div class="adx-panel">
-        <div class="adx-panel__eyebrow" data-role="eyebrow"></div>
-        <h3 data-role="title"></h3>
-        <p data-role="body"></p>
+        <div class="adx-panel__eyebrow" data-role="eyebrow">Anti-impulse step</div>
+        <h3 data-role="title">Pain control</h3>
+        <p data-role="body">Pain is a hemodynamic problem in dissection because catecholamine surge worsens heart rate, blood pressure, and shear stress.</p>
         <div class="adx-panel__grid">
             <div class="adx-panel__fact">
-                <span data-role="signal_label"></span>
-                <p data-role="signal"></p>
+                <span data-role="signal_label">What matters</span>
+                <p data-role="signal">Analgesia is not optional comfort care here. It is part of treatment.</p>
             </div>
             <div class="adx-panel__fact">
-                <span data-role="move_label"></span>
-                <p data-role="move"></p>
+                <span data-role="move_label">Best next move</span>
+                <p data-role="move">Treat pain early while monitors, IV access, and definitive planning continue in parallel.</p>
             </div>
         </div>
     </div>
@@ -552,6 +552,56 @@ $courseConfig = [
     color: var(--text-muted);
     margin-bottom: 0.45rem;
 }
+
+/* Dark mode — interactive lab readability */
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .adx-lab__intro,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .adx-panel,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .adx-panel__fact,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .adx-chip {
+    background: #1e293b !important;
+    background-image: none !important;
+    border-color: #475569 !important;
+    color: #f1f5f9 !important;
+    box-shadow: 0 12px 28px -20px rgba(0, 0, 0, 0.55) !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .adx-lab__intro h3,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .adx-panel h3,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .adx-chip__title {
+    color: #f8fafc !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .adx-lab__intro p,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .adx-panel p,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .adx-chip__meta,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .adx-panel__fact p,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .adx-panel__fact span {
+    color: #cbd5e1 !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .adx-lab__eyebrow,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .adx-panel__eyebrow {
+    color: #fbbf24 !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .adx-chip.is-active {
+    background: #1e3a5f !important;
+    background-image: none !important;
+    border-color: #60a5fa !important;
+    color: #f8fafc !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .adx-chip.is-active .adx-chip__title,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .adx-chip.is-active .adx-chip__meta {
+    color: #f1f5f9 !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .adx-chip:hover,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .adx-chip:focus-visible {
+    border-color: #93c5fd !important;
+    background: #273549 !important;
+}
+
 CSS,
     'inline_script' => <<<'JS'
 (() => {
@@ -650,13 +700,13 @@ CSS,
                 const item = data[key];
                 if (!item) return;
                 chips.forEach((chip) => chip.classList.toggle('is-active', chip.dataset.key === key));
-                nodes.eyebrow.textContent = item.eyebrow;
-                nodes.title.textContent = item.title;
-                nodes.body.textContent = item.body;
-                nodes.signalLabel.textContent = item.signalLabel;
-                nodes.signal.textContent = item.signal;
-                nodes.moveLabel.textContent = item.moveLabel;
-                nodes.move.textContent = item.move;
+                if (nodes.eyebrow) nodes.eyebrow.textContent = item.eyebrow;
+                if (nodes.title) nodes.title.textContent = item.title;
+                if (nodes.body) nodes.body.textContent = item.body;
+                if (nodes.signalLabel) nodes.signalLabel.textContent = item.signalLabel;
+                if (nodes.signal) nodes.signal.textContent = item.signal;
+                if (nodes.moveLabel) nodes.moveLabel.textContent = item.moveLabel;
+                if (nodes.move) nodes.move.textContent = item.move;
             }
 
             chips.forEach((chip) => chip.addEventListener('click', () => render(chip.dataset.key)));

@@ -362,7 +362,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Nonshockable Rhythms',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What does PEA often represent during a code?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'PEA is often the rhythm of a treatable cause that has not been named yet.',
@@ -416,7 +416,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Airway and Access',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'When is an advanced airway actually a team loss during CPR?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'An advanced airway that costs the team a shock or a minute of weak CPR is not an airway win.',
@@ -455,7 +455,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Feedback During CPR',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'When do CPR feedback devices help rather than distract?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Feedback devices help only when they protect CPR quality instead of distracting from it.',
@@ -520,7 +520,7 @@ HTML,
                 'tone' => 'success',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Team Dynamics and Debrief',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Why do organized team dynamics change code outcomes?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'When the code feels organized, survival work becomes easier for everyone in the room.',
@@ -735,7 +735,7 @@ $courseConfig = [
     margin-top: 0.38rem;
 }
 
-body.dark-mode .crx-interactive-block {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .crx-interactive-block {
     border-color: rgba(248, 113, 113, 0.22);
     background:
         radial-gradient(circle at top left, rgba(190, 24, 93, 0.2), transparent 42%),
@@ -743,33 +743,33 @@ body.dark-mode .crx-interactive-block {
     box-shadow: 0 24px 44px rgba(2, 6, 23, 0.34);
 }
 
-body.dark-mode .crx-choice {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .crx-choice {
     background: rgba(15, 23, 42, 0.78);
     border-color: rgba(248, 113, 113, 0.22);
 }
 
-body.dark-mode .crx-choice.is-active {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .crx-choice.is-active {
     background: linear-gradient(135deg, rgba(190, 24, 93, 0.28), rgba(180, 83, 9, 0.2));
     border-color: rgba(251, 146, 60, 0.38);
 }
 
-body.dark-mode .crx-choice-icon {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .crx-choice-icon {
     color: #fdba74;
     background: linear-gradient(135deg, rgba(248, 113, 113, 0.24), rgba(245, 158, 11, 0.2));
 }
 
-body.dark-mode .crx-choice-body strong,
-body.dark-mode .crx-detail-panel h4,
-body.dark-mode .crx-detail-panel p,
-body.dark-mode .crx-detail-panel li {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .crx-choice-body strong,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .crx-detail-panel h4,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .crx-detail-panel p,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .crx-detail-panel li {
     color: #e2e8f0;
 }
 
-body.dark-mode .crx-choice-body span {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .crx-choice-body span {
     color: #cbd5e1;
 }
 
-body.dark-mode .crx-detail-panel {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .crx-detail-panel {
     background: rgba(15, 23, 42, 0.74);
     border-color: rgba(248, 113, 113, 0.16);
 }

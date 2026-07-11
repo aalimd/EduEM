@@ -69,6 +69,11 @@ try {
     <link rel="stylesheet" href="../../css/tailwind.min.css">
     <link rel="stylesheet" href="../../assets/css/course-variables.css">
     <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-shell-ui.css', '../../'), ENT_QUOTES); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-base.css', '../../'), ENT_QUOTES); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-components.css', '../../'), ENT_QUOTES); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-animations.css', '../../'), ENT_QUOTES); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-dark-mode.css', '../../'), ENT_QUOTES); ?>" data-edu-course-dark="1">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-theme-compat.css', '../../'), ENT_QUOTES); ?>" data-edu-course-compat="1">
     <script nonce="<?php echo $cspNonce; ?>">
         window.DISABLE_FLOATING_BUTTONS = true;
         window.COURSE_ID = <?php echo (int) $courseId; ?>;
@@ -188,119 +193,120 @@ try {
         }
 
         /* Dark Mode Colors */
-        .dark-mode {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) {
             --light: #1e293b;
             --dark: #f8fafc;
         }
 
-        .dark-mode .container {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .container {
             background-color: #1e293b;
             color: #f8fafc;
         }
 
-        .dark-mode .slide {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .slide {
             background-color: #0f172a;
         }
 
-        .dark-mode .header {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .header {
             background: linear-gradient(135deg, #0f172a, #0369a1);
         }
 
-        .dark-mode h1,
-        .dark-mode h2,
-        .dark-mode h3,
-        .dark-mode h4,
-        .dark-mode h5,
-        .dark-mode h6,
-        .dark-mode p {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) h1,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) h2,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) h3,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) h4,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) h5,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) h6,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) p {
             color: #f8fafc !important;
         }
 
-        .dark-mode .icon-card,
-        .dark-mode .quiz-option,
-        .dark-mode .interactive-card,
-        .dark-mode .team-member,
-        .dark-mode .stat-item,
-        .dark-mode .flow-step,
-        .dark-mode .timeline-content,
-        .dark-mode .card-detail-panel {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .icon-card,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .quiz-option,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .interactive-card,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .team-member,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .stat-item,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .flow-step,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .timeline-content,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .card-detail-panel {
             background-color: #334155 !important;
             border-color: #475569 !important;
             color: #f8fafc !important;
         }
 
-        .dark-mode .stat-description,
-        .dark-mode .team-member span {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .stat-description,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .team-member span {
             color: #cbd5e1 !important;
         }
 
-        .dark-mode .text-gray-600,
-        .dark-mode .text-gray-700,
-        .dark-mode .text-gray-800,
-        .dark-mode .text-gray-500 {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-600,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-700,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-800,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-500 {
             color: #cbd5e1 !important;
         }
 
-        .dark-mode .bg-blue-50,
-        .dark-mode .bg-green-50,
-        .dark-mode .bg-yellow-50,
-        .dark-mode .bg-red-50,
-        .dark-mode .bg-orange-50,
-        .dark-mode .bg-purple-50,
-        .dark-mode .bg-pink-50,
-        .dark-mode .bg-teal-50,
-        .dark-mode .bg-gray-50,
-        .dark-mode .bg-indigo-50,
-        .dark-mode .bg-gray-100,
-        .dark-mode .highlight-box,
-        .dark-mode .quiz-explanation,
-        .dark-mode .bg-green-100,
-        .dark-mode .bg-red-100,
-        .dark-mode .detail-content,
-        .dark-mode .timeline-content {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bg-blue-50,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bg-green-50,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bg-yellow-50,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bg-red-50,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bg-orange-50,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bg-purple-50,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bg-pink-50,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bg-teal-50,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bg-gray-50,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bg-indigo-50,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bg-gray-100,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .highlight-box,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .quiz-explanation,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bg-green-100,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bg-red-100,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .detail-content,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .timeline-content {
             background-color: #334155 !important;
             border-color: #475569 !important;
             color: #f8fafc !important;
         }
 
         /* Specific Fix for white backgrounds */
-        .dark-mode .bg-white {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .bg-white {
             background-color: #1e293b !important;
             color: #f8fafc !important;
             border: 1px solid #475569;
         }
 
         /* Quiz Option States in Dark Mode */
-        .dark-mode .quiz-option:hover,
-        .dark-mode .interactive-card:hover {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .quiz-option:hover,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .interactive-card:hover {
             background-color: #475569 !important;
         }
 
-        .dark-mode .quiz-option.selected {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .quiz-option.selected {
             background-color: #3b82f6 !important;
             border-color: #60a5fa !important;
             color: #ffffff !important;
         }
 
-        .dark-mode .quiz-option.correct {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .quiz-option.correct {
             background-color: #166534 !important;
             border-color: #22c55e !important;
             color: #ffffff !important;
         }
 
-        .dark-mode .quiz-option.incorrect {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .quiz-option.incorrect {
             background-color: #991b1b !important;
             border-color: #ef4444 !important;
             color: #ffffff !important;
         }
 
         /* Ensure text visibility inside options */
-        .dark-mode .quiz-option span {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .quiz-option span {
             color: inherit !important;
         }
 
         /* Toggle Button */
-        .theme-toggle-btn {
+        /* Floating only — shell topbar uses .course-shell-theme-btn */
+        .theme-toggle-btn:not(.course-shell-theme-btn) {
             position: fixed;
             top: 20px;
             right: 20px;
@@ -345,7 +351,7 @@ try {
                 linear-gradient(180deg, #eaf2ff 0%, #f8fbff 24%, #f7f9fc 100%);
         }
 
-        body[data-course-shell].dark-mode {
+        body[data-course-shell]:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) {
             background:
                 radial-gradient(circle at top left, rgba(37, 99, 235, 0.2), transparent 30%),
                 radial-gradient(circle at top right, rgba(124, 58, 237, 0.18), transparent 26%),
@@ -736,62 +742,62 @@ try {
         }
     
         /* Dark Mode: Highlight Box Overrides */
-        .dark-mode .highlight-box {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .highlight-box {
             background: rgba(30, 58, 138, 0.3);
             color: var(--text-main);
         }
         
-        .dark-mode .highlight-box.success {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .highlight-box.success {
             background: rgba(16, 185, 129, 0.2);
         }
         
-        .dark-mode .highlight-box.danger {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .highlight-box.danger {
             background: rgba(239, 68, 68, 0.2);
         }
         
-        .dark-mode .highlight-box.warning {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .highlight-box.warning {
             background: rgba(245, 158, 11, 0.2);
         }
         
         /* Dark Mode: Text Color Overrides */
-        .dark-mode .text-gray-600,
-        .dark-mode .text-gray-700 {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-600,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-700 {
             color: var(--text-muted) !important;
         }
         
-        .dark-mode .text-gray-800,
-        .dark-mode .text-gray-900 {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-800,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-900 {
             color: var(--text-main) !important;
         }
         
-        .dark-mode .card h3,
-        .dark-mode .card h4,
-        .dark-mode .icon-card h3 {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .card h3,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .card h4,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .icon-card h3 {
             color: var(--text-main);
         }
         
-        .dark-mode .quiz-option {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .quiz-option {
             background: var(--card-bg);
             border-color: var(--card-border);
             color: var(--text-main);
         }
         
-        .dark-mode .quiz-option .option-letter {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .quiz-option .option-letter {
             background: rgba(96, 165, 250, 0.2);
             color: var(--primary);
         }
         
-        .dark-mode .quiz-explanation {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .quiz-explanation {
             background: rgba(30, 58, 138, 0.2);
             color: var(--text-main);
         }
 
-        .dark-mode .overview-detail-card {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .overview-detail-card {
             background: linear-gradient(140deg, rgba(2, 6, 23, 0.96), rgba(15, 23, 42, 0.94));
             border-color: rgba(96, 165, 250, 0.24);
         }
 
-        .dark-mode .clinical-flag {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .clinical-flag {
             background: rgba(15, 23, 42, 0.9);
             border-color: rgba(71, 85, 105, 0.8);
         }
@@ -801,6 +807,8 @@ try {
     <link rel="stylesheet" href="../../css/course_style.css">
 
     <script nonce="<?php echo $cspNonce; ?>" src="<?php echo htmlspecialchars(asset_relative_url('assets/course_event_runtime.js', '../../'), ENT_QUOTES); ?>" defer></script>
+    <link rel="stylesheet" href="../../assets/css/course-dual-mode-fix.css" data-edu-dual-mode="1">
+    <link rel="stylesheet" href="../../assets/css/course-ux-polish.css" data-edu-ux-polish="1">
 </head>
 
 <body data-on-contextmenu="return false;" data-course-shell="1">
@@ -879,7 +887,16 @@ try {
                         <i class="fas fa-expand"></i>
                         <span>Focus</span>
                     </button>
-                </div>
+                                    <button
+                        type="button"
+                        class="theme-toggle-btn course-shell-theme-btn course-shell-icon-btn"
+                        id="course-shell-theme-toggle"
+                        aria-label="Switch to dark mode"
+                        title="Switch to dark mode"
+                    >
+                        <i class="fas fa-moon" aria-hidden="true"></i>
+                    </button>
+</div>
             </header>
 
             <p class="course-shell-sr-only" id="course-shell-announcer" aria-live="polite" aria-atomic="true"></p>

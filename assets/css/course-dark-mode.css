@@ -285,3 +285,232 @@ html[data-theme="dark"] body[data-course-shell] .skeleton {
             rgba(71, 85, 105, 0.8) 50%,
             rgba(51, 65, 85, 0.8) 100%);
 }
+/* ═══════════════════════════════════════════════════
+   DUAL-MODE READABILITY PASS (2026-07)
+   Make tokens + content blocks readable in night mode
+   ═══════════════════════════════════════════════════ */
+
+/* Remap "*-dark" brand tokens to lighter values on dark backgrounds
+   so inline styles like color: var(--primary-dark) stay legible. */
+html[data-theme="dark"] body[data-course-shell],
+html.dark-mode body[data-course-shell],
+body.dark-mode[data-course-shell] {
+    --primary-dark: #93c5fd;
+    --secondary-dark: #67e8f9;
+    --accent-dark: #c4b5fd;
+    --success-dark: #6ee7b7;
+    --warning-dark: #fcd34d;
+    --danger-dark: #fca5a5;
+    --info-dark: #67e8f9;
+
+    --bg-primary: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-tertiary: #334155;
+    --text-main: #f1f5f9;
+    --border-color: rgba(148, 163, 184, 0.28);
+}
+
+/* Base body + prose */
+html[data-theme="dark"] body[data-course-shell],
+body.dark-mode[data-course-shell] {
+    color: var(--text-primary);
+    background: var(--bg-page);
+}
+
+html[data-theme="dark"] body[data-course-shell] p,
+html[data-theme="dark"] body[data-course-shell] li,
+html[data-theme="dark"] body[data-course-shell] td,
+html[data-theme="dark"] body[data-course-shell] label,
+html[data-theme="dark"] body[data-course-shell] span:not([class*="fa-"]):not(.option-letter),
+body.dark-mode[data-course-shell] p,
+body.dark-mode[data-course-shell] li,
+body.dark-mode[data-course-shell] td {
+    color: inherit;
+}
+
+html[data-theme="dark"] body[data-course-shell] h1,
+html[data-theme="dark"] body[data-course-shell] h2,
+html[data-theme="dark"] body[data-course-shell] h3,
+html[data-theme="dark"] body[data-course-shell] h4,
+html[data-theme="dark"] body[data-course-shell] h5,
+body.dark-mode[data-course-shell] h1,
+body.dark-mode[data-course-shell] h2,
+body.dark-mode[data-course-shell] h3,
+body.dark-mode[data-course-shell] h4 {
+    color: var(--text-primary);
+}
+
+/* Content containers commonly used in shell + hybrid */
+html[data-theme="dark"] body[data-course-shell] .content,
+html[data-theme="dark"] body[data-course-shell] .slide,
+html[data-theme="dark"] body[data-course-shell] .prose,
+html[data-theme="dark"] body[data-course-shell] .course-content,
+body.dark-mode[data-course-shell] .content,
+body.dark-mode[data-course-shell] .slide,
+body.dark-mode[data-course-shell] .prose {
+    color: var(--text-secondary);
+}
+
+/* Interactive labs (Diarrhea / PE / Hypertension / NRP style) */
+html[data-theme="dark"] body[data-course-shell] .bp-choice,
+html[data-theme="dark"] body[data-course-shell] .bp-detail,
+html[data-theme="dark"] body[data-course-shell] .nrx-chip,
+html[data-theme="dark"] body[data-course-shell] .nrx-panel,
+html[data-theme="dark"] body[data-course-shell] .nrx-panel__fact,
+html[data-theme="dark"] body[data-course-shell] .nrx-lab__intro,
+body.dark-mode[data-course-shell] .bp-choice,
+body.dark-mode[data-course-shell] .bp-detail,
+body.dark-mode[data-course-shell] .nrx-chip,
+body.dark-mode[data-course-shell] .nrx-panel {
+    background: rgba(30, 41, 59, 0.92) !important;
+    border-color: rgba(148, 163, 184, 0.28) !important;
+    color: var(--text-primary) !important;
+    box-shadow: none;
+}
+
+html[data-theme="dark"] body[data-course-shell] .bp-choice-body,
+html[data-theme="dark"] body[data-course-shell] .bp-choice-body span,
+html[data-theme="dark"] body[data-course-shell] .nrx-chip__meta,
+html[data-theme="dark"] body[data-course-shell] .bp-detail p,
+html[data-theme="dark"] body[data-course-shell] .nrx-panel p,
+body.dark-mode[data-course-shell] .bp-choice-body,
+body.dark-mode[data-course-shell] .nrx-chip__meta {
+    color: var(--text-secondary) !important;
+}
+
+html[data-theme="dark"] body[data-course-shell] .bp-choice-body strong,
+html[data-theme="dark"] body[data-course-shell] .nrx-chip__title,
+html[data-theme="dark"] body[data-course-shell] .bp-detail h3,
+html[data-theme="dark"] body[data-course-shell] .nrx-panel h3,
+body.dark-mode[data-course-shell] .bp-choice-body strong,
+body.dark-mode[data-course-shell] .nrx-chip__title {
+    color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] body[data-course-shell] .bp-choice.is-active,
+html[data-theme="dark"] body[data-course-shell] .nrx-chip.is-active,
+body.dark-mode[data-course-shell] .bp-choice.is-active,
+body.dark-mode[data-course-shell] .nrx-chip.is-active {
+    border-color: var(--primary-light) !important;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22) !important;
+    background: rgba(30, 58, 138, 0.35) !important;
+}
+
+html[data-theme="dark"] body[data-course-shell] .bp-choice-icon,
+body.dark-mode[data-course-shell] .bp-choice-icon {
+    background: rgba(59, 130, 246, 0.2) !important;
+    color: var(--primary-light) !important;
+}
+
+/* Flashcards */
+html[data-theme="dark"] body[data-course-shell] .course-shell-flashcard,
+html[data-theme="dark"] body[data-course-shell] .course-shell-flashcard__face,
+body.dark-mode[data-course-shell] .course-shell-flashcard,
+body.dark-mode[data-course-shell] .course-shell-flashcard__face {
+    background: rgba(30, 41, 59, 0.95);
+    border-color: rgba(148, 163, 184, 0.28);
+    color: var(--text-primary);
+}
+
+html[data-theme="dark"] body[data-course-shell] .course-shell-flashcard__title,
+html[data-theme="dark"] body[data-course-shell] .course-shell-flashcard__body,
+html[data-theme="dark"] body[data-course-shell] .course-shell-flashcard__eyebrow,
+body.dark-mode[data-course-shell] .course-shell-flashcard__title,
+body.dark-mode[data-course-shell] .course-shell-flashcard__body {
+    color: var(--text-primary);
+}
+
+/* Micro-check options */
+html[data-theme="dark"] body[data-course-shell] .course-shell-microcheck__option,
+body.dark-mode[data-course-shell] .course-shell-microcheck__option {
+    background: rgba(51, 65, 85, 0.55);
+    border-color: rgba(148, 163, 184, 0.28);
+    color: var(--text-primary);
+}
+
+/* Evidence footer */
+html[data-theme="dark"] body[data-course-shell] .edu-evidence-footer,
+body.dark-mode[data-course-shell] .edu-evidence-footer,
+html[data-theme="dark"] .edu-evidence-footer,
+body.dark-mode .edu-evidence-footer {
+    background: linear-gradient(180deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.98)) !important;
+    border-color: rgba(148, 163, 184, 0.28) !important;
+    color: var(--text-secondary, #cbd5e1) !important;
+}
+
+html[data-theme="dark"] .edu-evidence-footer h2,
+body.dark-mode .edu-evidence-footer h2 {
+    color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .edu-evidence-footer a,
+body.dark-mode .edu-evidence-footer a {
+    color: #93c5fd !important;
+}
+
+/* Inline hard-coded light text/backgrounds used in generated HTML */
+html[data-theme="dark"] body[data-course-shell] [style*="color:#0f172a"],
+html[data-theme="dark"] body[data-course-shell] [style*="color: #0f172a"],
+html[data-theme="dark"] body[data-course-shell] [style*="color:#1e293b"],
+html[data-theme="dark"] body[data-course-shell] [style*="color: #1e293b"],
+html[data-theme="dark"] body[data-course-shell] [style*="color:#111827"],
+body.dark-mode[data-course-shell] [style*="color:#0f172a"],
+body.dark-mode[data-course-shell] [style*="color: #0f172a"],
+body.dark-mode[data-course-shell] [style*="color:#1e293b"] {
+    color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] body[data-course-shell] [style*="background:#fff"],
+html[data-theme="dark"] body[data-course-shell] [style*="background: #fff"],
+html[data-theme="dark"] body[data-course-shell] [style*="background:#ffffff"],
+html[data-theme="dark"] body[data-course-shell] [style*="background: #ffffff"],
+html[data-theme="dark"] body[data-course-shell] [style*="background:white"],
+body.dark-mode[data-course-shell] [style*="background:#fff"],
+body.dark-mode[data-course-shell] [style*="background: #fff"],
+body.dark-mode[data-course-shell] [style*="background:#ffffff"] {
+    background: rgba(30, 41, 59, 0.92) !important;
+}
+
+html[data-theme="dark"] body[data-course-shell] [style*="border:1px solid #e5e7eb"],
+html[data-theme="dark"] body[data-course-shell] [style*="border: 1px solid #e5e7eb"],
+html[data-theme="dark"] body[data-course-shell] [style*="#d1d5db"],
+body.dark-mode[data-course-shell] [style*="#e5e7eb"],
+body.dark-mode[data-course-shell] [style*="#d1d5db"] {
+    border-color: rgba(148, 163, 184, 0.28) !important;
+}
+
+/* Pearl / callout text */
+html[data-theme="dark"] body[data-course-shell] .pearl,
+html[data-theme="dark"] body[data-course-shell] .clinical-pearl,
+html[data-theme="dark"] body[data-course-shell] .key-point,
+body.dark-mode[data-course-shell] .pearl {
+    color: var(--text-primary);
+}
+
+/* Lists and strong text inside cards */
+html[data-theme="dark"] body[data-course-shell] .card strong,
+html[data-theme="dark"] body[data-course-shell] .icon-card strong,
+html[data-theme="dark"] body[data-course-shell] .content strong,
+body.dark-mode[data-course-shell] .card strong,
+body.dark-mode[data-course-shell] .content strong {
+    color: var(--text-primary);
+}
+
+/* Light mode safety: ensure body text never disappears */
+html[data-theme="light"] body[data-course-shell],
+html:not([data-theme="dark"]) body[data-course-shell]:not(.dark-mode) {
+    color: var(--text-primary, #111827);
+}
+
+html[data-theme="light"] body[data-course-shell] .card,
+html[data-theme="light"] body[data-course-shell] .icon-card,
+html:not([data-theme="dark"]) body[data-course-shell]:not(.dark-mode) .card,
+html:not([data-theme="dark"]) body[data-course-shell]:not(.dark-mode) .icon-card {
+    color: var(--text-secondary, #374151);
+}
+
+/* Ensure theme toggle remains visible in both modes */
+html[data-theme="light"] body[data-course-shell] .course-shell-theme-btn,
+html[data-theme="light"] body[data-course-shell] .theme-toggle-btn {
+    color: var(--text-secondary, #334155);
+}

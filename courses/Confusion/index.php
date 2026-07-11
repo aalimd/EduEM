@@ -181,7 +181,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Screen Fast',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What must the team check to truly screen for delirium?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'If the team never checks attention, the team is not really screening for delirium.',
@@ -309,7 +309,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Testing and Imaging',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Should delirium workups be selective, casual, or both focused and disciplined?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Delirium workups should be selective, but they should never be casual.',
@@ -463,7 +463,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Disposition',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Is a quieter room the same as clinical improvement?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'If the patient is only calmer because the room is quieter, that is not the same as being better.',
@@ -801,9 +801,9 @@ $courseConfig = [
     }
 }
 
-body.dark-mode .confusion-choice,
-body.dark-mode .confusion-flow-step,
-body.dark-mode .confusion-cause-pill {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .confusion-choice,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .confusion-flow-step,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .confusion-cause-pill {
     border-color: rgba(128, 157, 255, 0.22);
     background:
         linear-gradient(140deg, rgba(21, 35, 71, 0.98), rgba(22, 48, 69, 0.96));
@@ -811,22 +811,22 @@ body.dark-mode .confusion-cause-pill {
     box-shadow: 0 18px 36px rgba(0, 0, 0, 0.28);
 }
 
-body.dark-mode .confusion-choice.is-active,
-body.dark-mode .confusion-flow-step.is-active,
-body.dark-mode .confusion-cause-pill.is-active {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .confusion-choice.is-active,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .confusion-flow-step.is-active,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .confusion-cause-pill.is-active {
     background:
         linear-gradient(140deg, rgba(74, 99, 255, 0.22), rgba(31, 146, 165, 0.2)),
         linear-gradient(140deg, rgba(21, 35, 71, 0.98), rgba(22, 48, 69, 0.96));
     border-color: rgba(128, 157, 255, 0.42);
 }
 
-body.dark-mode .confusion-choice-body span,
-body.dark-mode .confusion-cause-pill span,
-body.dark-mode .confusion-flow-step span {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .confusion-choice-body span,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .confusion-cause-pill span,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .confusion-flow-step span {
     color: rgba(230, 239, 255, 0.88);
 }
 
-body.dark-mode .confusion-detail-panel {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .confusion-detail-panel {
     background:
         linear-gradient(160deg, rgba(9, 15, 37, 0.98), rgba(18, 40, 60, 0.97));
 }

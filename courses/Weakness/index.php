@@ -31,7 +31,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Weakness Vs Fatigue',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Why is treating “weak” as one disease dangerous?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The weakness workup becomes much safer the moment we stop treating “weak” as a single disease.',
@@ -223,7 +223,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'History and Exam',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What must you ask in every progressive weakness patient?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Ask about breathing and swallowing in every progressive weakness patient, not only after the diagnosis seems “neuromuscular.”',
@@ -274,7 +274,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Dangerous Pathways',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'When does weakness become immediately dangerous?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Weakness becomes dangerous when the pattern is progressive, respiratory, bulbar, or central.',
@@ -370,7 +370,7 @@ HTML,
                 'tone' => 'success',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Respiratory and ICU Risk',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What weakness pattern answers the ICU disposition for you?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'If the weakness is reaching the diaphragm or bulbar muscles, the disposition question is answered for you.',
@@ -411,7 +411,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Disposition',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What must you be able to explain before discharge?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The safest weakness discharge is the one where we can explain both the cause and why the dangerous alternatives are unlikely.',
@@ -629,25 +629,25 @@ $courseConfig = [
     color: rgba(237, 248, 255, 0.95);
 }
 
-body.dark-mode .wk-choice {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .wk-choice {
     border-color: rgba(125, 211, 252, 0.16);
     background: linear-gradient(145deg, rgba(13, 26, 50, 0.98), rgba(12, 43, 59, 0.96));
     box-shadow: 0 18px 36px rgba(0, 0, 0, 0.28);
 }
 
-body.dark-mode .wk-choice.is-active {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .wk-choice.is-active {
     background:
         linear-gradient(145deg, rgba(37, 99, 235, 0.18), rgba(6, 182, 212, 0.14)),
         linear-gradient(145deg, rgba(13, 26, 50, 0.98), rgba(12, 43, 59, 0.96));
     border-color: rgba(125, 211, 252, 0.34);
 }
 
-body.dark-mode .wk-choice-body strong,
-body.dark-mode .wk-choice-body span {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .wk-choice-body strong,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .wk-choice-body span {
     color: #ecfeff;
 }
 
-body.dark-mode .wk-detail-panel {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .wk-detail-panel {
     background: linear-gradient(160deg, rgba(7, 20, 42, 0.98), rgba(7, 52, 71, 0.97));
 }
 CSS,

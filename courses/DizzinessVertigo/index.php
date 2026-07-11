@@ -69,7 +69,27 @@ HTML,
             <span class="dv-choice__sub">Vague floating or woozy feeling</span>
         </button>
     </div>
-    <div class="dv-panel" data-dv-pattern-panel aria-live="polite"></div>
+    <div class="dv-panel" data-dv-pattern-panel aria-live="polite">
+            <div class="dv-panel__headline">
+                <span class="dv-panel__pill">Vestibular story</span>
+                <h4 class="dv-panel__title">Vertigo means an illusion of motion, not just “I feel bad.”</h4>
+            </div>
+            <p class="dv-panel__copy">True vertigo points you toward vestibular and central neurologic causes, but it does not automatically mean a benign ear diagnosis. The ED job is to decide whether the pattern is peripheral, central, or still dangerous.</p>
+            <div class="dv-panel__grid">
+                <div class="dv-panel__card">
+                    <h4>High-yield first move</h4>
+                    <p>Sort the pattern into AVS, spontaneous episodic, or triggered episodic before you choose tests.</p>
+                </div>
+                <div class="dv-panel__card">
+                    <h4>Do not miss</h4>
+                    <p>Posterior stroke, AICA ischemia, and cerebellar hemorrhage can all sound like isolated vertigo early on.</p>
+                </div>
+                <div class="dv-panel__card">
+                    <h4>ED next step</h4>
+                    <p>Check gait, eye movements, hearing pattern when relevant, and whether the story fits BPPV, neuritis, or a central syndrome.</p>
+                </div>
+            </div>
+        </div>
     <div class="grid-3 mt-6">
         <div class="card">
             <h3 style="font-weight: 700; margin-bottom: 0.75rem;">AVS</h3>
@@ -165,7 +185,27 @@ HTML,
             <span class="dv-choice__sub">Arrhythmia, exertional collapse, perfusion risk</span>
         </button>
     </div>
-    <div class="dv-panel dv-panel--danger" data-dv-flag-panel aria-live="polite"></div>
+    <div class="dv-panel dv-panel--danger" data-dv-flag-panel aria-live="polite">
+            <div class="dv-panel__headline">
+                <span class="dv-panel__pill">Posterior circulation branch</span>
+                <h4 class="dv-panel__title">Stroke and TIA stay live when the bedside story feels central.</h4>
+            </div>
+            <p class="dv-panel__copy">Continuous vertigo, severe gait failure, dysarthria, diplopia, skew, limb ataxia, new hearing loss in the wrong pattern, or a central/equivocal trained HINTS result should keep posterior circulation stroke open.</p>
+            <div class="dv-panel__grid">
+                <div class="dv-panel__card">
+                    <h4>High-yield first move</h4>
+                    <p>Escalate to a stroke-focused pathway and do not let a normal CT close the case.</p>
+                </div>
+                <div class="dv-panel__card">
+                    <h4>Do not miss</h4>
+                    <p>Transient isolated dizziness can still represent posterior circulation TIA, especially when the vascular story is believable.</p>
+                </div>
+                <div class="dv-panel__card">
+                    <h4>ED next step</h4>
+                    <p>Use MRI or vascular imaging when the central branch remains open, and keep the bedside exam honest instead of reassuring yourself too early.</p>
+                </div>
+            </div>
+        </div>
     <div class="grid-2 mt-6">
         <div class="card" style="border-left: 4px solid var(--danger);">
             <h3 style="font-weight: 700; margin-bottom: 0.75rem;">Think Stroke / TIA</h3>
@@ -265,7 +305,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Spontaneous Episodes',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Is self-limited dizziness automatically benign?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Self-limited dizziness is not automatically benign if the vascular story is plausible.',
@@ -320,7 +360,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Imaging Choices',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What question should imaging answer in dizziness?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Imaging should answer an active central question, not compensate for a missing clinical framework.',
@@ -355,7 +395,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Vestibular Neuritis',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Is vestibular neuritis a diagnosis of exclusion?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Vestibular neuritis is a positive peripheral diagnosis, not the name we give undifferentiated dizziness.',
@@ -385,7 +425,7 @@ HTML,
                 'tone' => 'success',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Non-Vestibular Mimics',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'When should you leave the “vertigo workup” lane?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'If the story sounds like presyncope, do not trap the patient in a vertigo workup.',
@@ -426,7 +466,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Disposition',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Can you discharge unresolved gait danger with a reassuring speech?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'A patient with unresolved gait danger is not ready for a reassuring discharge speech.',
@@ -513,7 +553,7 @@ $courseConfig = [
     box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
 }
 
-.dark-mode .dv-interactive {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dv-interactive {
     border-color: rgba(56, 189, 248, 0.2);
     background:
         radial-gradient(circle at top left, rgba(14, 165, 233, 0.18), transparent 38%),
@@ -538,11 +578,11 @@ $courseConfig = [
     color: #be123c;
 }
 
-.dark-mode .dv-interactive__eyebrow {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dv-interactive__eyebrow {
     color: #5eead4;
 }
 
-.dark-mode .dv-interactive__eyebrow--danger {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dv-interactive__eyebrow--danger {
     color: #fda4af;
 }
 
@@ -609,17 +649,17 @@ $courseConfig = [
     box-shadow: 0 18px 34px rgba(190, 24, 93, 0.16);
 }
 
-.dark-mode .dv-choice {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dv-choice {
     background: rgba(15, 23, 42, 0.78);
     border-color: rgba(96, 165, 250, 0.2);
     box-shadow: 0 16px 28px rgba(2, 6, 23, 0.4);
 }
 
-.dark-mode .dv-choice.is-active {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dv-choice.is-active {
     background: linear-gradient(135deg, rgba(14, 165, 233, 0.24), rgba(16, 185, 129, 0.2));
 }
 
-.dark-mode .dv-choice--danger.is-active {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dv-choice--danger.is-active {
     background: linear-gradient(135deg, rgba(244, 63, 94, 0.22), rgba(251, 191, 36, 0.18));
 }
 
@@ -649,7 +689,7 @@ $courseConfig = [
     border-color: rgba(190, 24, 93, 0.18);
 }
 
-.dark-mode .dv-panel {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dv-panel {
     background: rgba(15, 23, 42, 0.9);
 }
 
@@ -684,11 +724,11 @@ $courseConfig = [
     color: #be123c;
 }
 
-.dark-mode .dv-panel__pill {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dv-panel__pill {
     color: #99f6e4;
 }
 
-.dark-mode .dv-panel--danger .dv-panel__pill {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dv-panel--danger .dv-panel__pill {
     color: #fecdd3;
 }
 
@@ -711,7 +751,7 @@ $courseConfig = [
     border: 1px solid rgba(148, 163, 184, 0.2);
 }
 
-.dark-mode .dv-panel__card {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dv-panel__card {
     background: rgba(30, 41, 59, 0.82);
     border-color: rgba(148, 163, 184, 0.14);
 }

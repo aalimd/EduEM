@@ -235,7 +235,9 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'StandardTemplate')
     <link rel="stylesheet" href="../../assets/vendor/fontawesome/css/all.min.css">
     <link rel="stylesheet" href="../../assets/css/site-fonts.css">
     <link rel="stylesheet" href="../../css/tailwind.min.css">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-shell-ui.css', '../../'), ENT_QUOTES); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-shell-ui.css', '../../'), ENT_QUOTES); ?>
+    <link rel="stylesheet" href="../../assets/css/course-theme-compat.css" data-edu-course-compat="1">
+">
     <?php if (!$noJs): ?>
         <script nonce="<?php echo $cspNonce; ?>">
             window.DISABLE_FLOATING_BUTTONS = true;
@@ -257,6 +259,7 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'StandardTemplate')
     <link rel="stylesheet" href="../../css/style.css">
     <link rel="stylesheet" href="../../css/course_style.css">
     <script nonce="<?php echo $cspNonce; ?>" src="<?php echo htmlspecialchars(asset_relative_url('assets/course_event_runtime.js', '../../'), ENT_QUOTES); ?>" defer></script>
+    <link rel="stylesheet" href="../../assets/css/course-dual-mode-fix.css" data-edu-dual-mode="1">
 </head>
 <body data-course-shell="1">
 

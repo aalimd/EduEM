@@ -91,17 +91,17 @@ $allergySlides = [
         </button>
     </div>
     <div class="aax-panel">
-        <div class="aax-panel__eyebrow" data-role="eyebrow"></div>
-        <h3 data-role="title"></h3>
-        <p data-role="body"></p>
+        <div class="aax-panel__eyebrow" data-role="eyebrow">Severity sort</div>
+        <h3 data-role="title">Likely allergic reaction only</h3>
+        <p data-role="body">Cutaneous symptoms alone without respiratory compromise, hypotension, or rapid progression may still be uncomfortable, but they are not automatically anaphylaxis.</p>
         <div class="aax-panel__grid">
             <div class="aax-panel__fact">
-                <span data-role="signal_label"></span>
-                <p data-role="signal"></p>
+                <span data-role="signal_label">What matters</span>
+                <p data-role="signal">Do not overcall the physiology, but keep watching for progression if the story is evolving.</p>
             </div>
             <div class="aax-panel__fact">
-                <span data-role="move_label"></span>
-                <p data-role="move"></p>
+                <span data-role="move_label">Best next move</span>
+                <p data-role="move">Treat symptoms, reassess frequently, and escalate fast if airway, breathing, circulation, or rapid multi-system involvement appears.</p>
             </div>
         </div>
     </div>
@@ -221,17 +221,17 @@ HTML,
         </button>
     </div>
     <div class="aax-panel">
-        <div class="aax-panel__eyebrow" data-role="eyebrow"></div>
-        <h3 data-role="title"></h3>
-        <p data-role="body"></p>
+        <div class="aax-panel__eyebrow" data-role="eyebrow">Observation branch</div>
+        <h3 data-role="title">Single-dose response with stable recovery</h3>
+        <p data-role="body">Many patients who respond promptly to one IM dose and stay stable can be observed for a shorter period, but they still need real reassessment.</p>
         <div class="aax-panel__grid">
             <div class="aax-panel__fact">
-                <span data-role="signal_label"></span>
-                <p data-role="signal"></p>
+                <span data-role="signal_label">What matters</span>
+                <p data-role="signal">Improvement is reassuring, but observation should still be deliberate rather than rushed.</p>
             </div>
             <div class="aax-panel__fact">
-                <span data-role="move_label"></span>
-                <p data-role="move"></p>
+                <span data-role="move_label">Best next move</span>
+                <p data-role="move">Observe for an appropriate period, confirm symptom resolution, and prepare a strong discharge package before release.</p>
             </div>
         </div>
     </div>
@@ -322,17 +322,17 @@ HTML,
         </button>
     </div>
     <div class="aax-panel">
-        <div class="aax-panel__eyebrow" data-role="eyebrow"></div>
-        <h3 data-role="title"></h3>
-        <p data-role="body"></p>
+        <div class="aax-panel__eyebrow" data-role="eyebrow">Escalation branch</div>
+        <h3 data-role="title">Still unstable after the first IM dose</h3>
+        <p data-role="body">One dose is often enough, but not always. Persistent symptoms mean the physiology is still active and the team needs to repeat treatment while reassessing airway and perfusion.</p>
         <div class="aax-panel__grid">
             <div class="aax-panel__fact">
-                <span data-role="signal_label"></span>
-                <p data-role="signal"></p>
+                <span data-role="signal_label">What matters</span>
+                <p data-role="signal">Repeated IM epinephrine is normal in ongoing anaphylaxis; it is not a sign that the diagnosis was wrong.</p>
             </div>
             <div class="aax-panel__fact">
-                <span data-role="move_label"></span>
-                <p data-role="move"></p>
+                <span data-role="move_label">Best next move</span>
+                <p data-role="move">Repeat IM epinephrine, keep the patient positioned safely, and add oxygen, fluids, and monitoring as indicated.</p>
             </div>
         </div>
     </div>
@@ -575,26 +575,26 @@ $courseConfig = [
     margin-bottom: 0.45rem;
 }
 
-.dark-mode .aax-lab__intro,
-.dark-mode .aax-panel,
-.dark-mode .aax-chip,
-.dark-mode .aax-panel__fact {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .aax-lab__intro,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .aax-panel,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .aax-chip,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .aax-panel__fact {
     color: var(--text-main);
 }
 
-.dark-mode .aax-lab__intro {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .aax-lab__intro {
     background: linear-gradient(135deg, rgba(153, 27, 27, 0.24), rgba(194, 65, 12, 0.24));
 }
 
-.dark-mode .aax-chip {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .aax-chip {
     background: linear-gradient(180deg, rgba(31, 41, 55, 0.96), rgba(69, 26, 3, 0.9));
 }
 
-.dark-mode .aax-panel {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .aax-panel {
     background: linear-gradient(160deg, rgba(31, 41, 55, 0.96), rgba(120, 53, 15, 0.9));
 }
 
-.dark-mode .aax-panel__fact {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .aax-panel__fact {
     background: rgba(31, 41, 55, 0.7);
 }
 CSS,
@@ -734,13 +734,13 @@ CSS,
                 const item = data[key];
                 if (!item) return;
                 chips.forEach((chip) => chip.classList.toggle('is-active', chip.dataset.key === key));
-                nodes.eyebrow.textContent = item.eyebrow;
-                nodes.title.textContent = item.title;
-                nodes.body.textContent = item.body;
-                nodes.signalLabel.textContent = item.signalLabel;
-                nodes.signal.textContent = item.signal;
-                nodes.moveLabel.textContent = item.moveLabel;
-                nodes.move.textContent = item.move;
+                if (nodes.eyebrow) nodes.eyebrow.textContent = item.eyebrow;
+                if (nodes.title) nodes.title.textContent = item.title;
+                if (nodes.body) nodes.body.textContent = item.body;
+                if (nodes.signalLabel) nodes.signalLabel.textContent = item.signalLabel;
+                if (nodes.signal) nodes.signal.textContent = item.signal;
+                if (nodes.moveLabel) nodes.moveLabel.textContent = item.moveLabel;
+                if (nodes.move) nodes.move.textContent = item.move;
             }
 
             chips.forEach((chip) => chip.addEventListener('click', () => render(chip.dataset.key)));

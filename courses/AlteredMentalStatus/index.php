@@ -30,7 +30,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Immediate test',
                 'front_title' => 'What bedside test belongs in almost every AMS case right away?',
-                'front_body' => 'Do not wait for the broad lab panel to answer the fastest reversible question.',
+                'front_body' => 'Seconds, not the full lab panel.',
                 'back_eyebrow' => 'Answer',
                 'back_title' => 'Fingerstick glucose',
                 'back_body' => 'A bedside glucose check is one of the fastest, highest-yield first-minute interventions in AMS.',
@@ -71,7 +71,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Phenotype First',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Why can a quiet delirious patient be more dangerous than a loud one?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'A quiet delirious patient can be more dangerous than the loud one because the room underreacts.',
@@ -106,7 +106,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'History and Exam',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Is “unknown baseline” neutral information in AMS?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'In AMS, “I do not know the baseline” is itself a high-risk finding, not neutral information.',
@@ -237,7 +237,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Immediate Reversible Causes',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What bedside test must never be skipped in AMS?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'If you skipped glucose, you have not really started the AMS workup yet.',
@@ -345,7 +345,7 @@ HTML,
                 'tone' => 'success',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Infection and Sepsis',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Does missing the textbook meningitis triad make CNS infection safe to dismiss?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The absence of a textbook triad does not make CNS infection safe to dismiss.',
@@ -374,7 +374,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Toxic-Metabolic',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What is the danger of labeling AMS as “just intoxicated”?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Intoxication is common in AMS, but it should never be allowed to become a diagnostic blindfold.',
@@ -415,7 +415,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Imaging and Tests',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'When does a “normal first story” still need head CT in AMS?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'A normal first story does not always cancel the CT; persistent unexplained AMS keeps imaging alive.',
@@ -450,7 +450,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Delirium and Special Groups',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Is delirium a diagnosis or a vital-sign-level emergency?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Delirium is a medical emergency, not a personality description.',
@@ -743,35 +743,35 @@ $courseConfig = [
     color: var(--primary);
 }
 
-.dark-mode .ams-callout {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .ams-callout {
     background: linear-gradient(135deg, rgba(59, 130, 246, 0.18), rgba(99, 102, 241, 0.18));
     border-color: rgba(129, 140, 248, 0.28);
 }
 
-.dark-mode .ams-chip,
-.dark-mode .ams-neuro-card,
-.dark-mode .ams-detail-panel {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .ams-chip,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .ams-neuro-card,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .ams-detail-panel {
     background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.94));
     border-color: rgba(129, 140, 248, 0.22);
     box-shadow: 0 20px 40px rgba(2, 6, 23, 0.34);
 }
 
-.dark-mode .ams-chip.is-active,
-.dark-mode .ams-neuro-card.is-active {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .ams-chip.is-active,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .ams-neuro-card.is-active {
     background: linear-gradient(180deg, rgba(67, 56, 202, 0.34), rgba(30, 41, 59, 0.98));
     border-color: rgba(165, 180, 252, 0.48);
 }
 
-.dark-mode .ams-chip__text,
-.dark-mode .ams-neuro-card__text,
-.dark-mode .ams-detail-card__body,
-.dark-mode .ams-detail-card__title,
-.dark-mode .ams-detail-panel__placeholder,
-.dark-mode .ams-detail-card__pill {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .ams-chip__text,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .ams-neuro-card__text,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .ams-detail-card__body,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .ams-detail-card__title,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .ams-detail-panel__placeholder,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .ams-detail-card__pill {
     color: var(--text-main);
 }
 
-.dark-mode .ams-detail-card__pill {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .ams-detail-card__pill {
     background: rgba(30, 41, 59, 0.82);
     border-color: rgba(129, 140, 248, 0.18);
 }

@@ -448,6 +448,56 @@ HTML,
 .hcx-list li + li {
     margin-top: 0.35rem;
 }
+
+/* Dark mode — interactive lab readability */
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hcx-lab__intro,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hcx-panel,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hcx-panel__fact,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hcx-chip {
+    background: #1e293b !important;
+    background-image: none !important;
+    border-color: #475569 !important;
+    color: #f1f5f9 !important;
+    box-shadow: 0 12px 28px -20px rgba(0, 0, 0, 0.55) !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hcx-lab__intro h3,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hcx-panel h3,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hcx-chip__title {
+    color: #f8fafc !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hcx-lab__intro p,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hcx-panel p,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hcx-chip__meta,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hcx-panel__fact p,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hcx-panel__fact span {
+    color: #cbd5e1 !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hcx-lab__eyebrow,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hcx-panel__eyebrow {
+    color: #fbbf24 !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hcx-chip.is-active {
+    background: #1e3a5f !important;
+    background-image: none !important;
+    border-color: #60a5fa !important;
+    color: #f8fafc !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hcx-chip.is-active .hcx-chip__title,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hcx-chip.is-active .hcx-chip__meta {
+    color: #f1f5f9 !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hcx-chip:hover,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hcx-chip:focus-visible {
+    border-color: #93c5fd !important;
+    background: #273549 !important;
+}
+
 CSS,
     'inline_script' => <<<'JS'
 (() => {

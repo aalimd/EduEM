@@ -257,7 +257,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'History and Exam',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Which high-risk questions must appear in every vomiting history?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The vomiting history gets safer when we ask about pregnancy, cannabis, diabetes, surgery, and neurologic symptoms every time.',
@@ -333,7 +333,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Stabilization',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Has the patient passed the discharge test if they still cannot hold fluids?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The patient who cannot hold down fluids has not passed the discharge test yet, even if the antiemetic briefly worked.',
@@ -531,7 +531,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Pregnancy and Disposition',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What two domains must be rechecked before vomiting discharge?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The vomiting patient passes the discharge test only when the team has rechecked both physiology and diagnosis.',
@@ -746,7 +746,7 @@ $courseConfig = [
     margin-top: 0.38rem;
 }
 
-body.dark-mode .nvx-interactive-block {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .nvx-interactive-block {
     border-color: rgba(251, 146, 60, 0.2);
     background:
         radial-gradient(circle at top left, rgba(251, 146, 60, 0.16), transparent 42%),
@@ -754,33 +754,33 @@ body.dark-mode .nvx-interactive-block {
     box-shadow: 0 22px 42px rgba(15, 23, 42, 0.36);
 }
 
-body.dark-mode .nvx-choice {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .nvx-choice {
     background: rgba(15, 23, 42, 0.78);
     border-color: rgba(251, 146, 60, 0.2);
 }
 
-body.dark-mode .nvx-choice.is-active {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .nvx-choice.is-active {
     background: linear-gradient(135deg, rgba(251, 146, 60, 0.28), rgba(217, 119, 6, 0.16));
     border-color: rgba(251, 191, 36, 0.38);
 }
 
-body.dark-mode .nvx-choice-icon {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .nvx-choice-icon {
     color: #fdba74;
     background: linear-gradient(135deg, rgba(251, 146, 60, 0.22), rgba(251, 191, 36, 0.18));
 }
 
-body.dark-mode .nvx-choice-body strong,
-body.dark-mode .nvx-detail-panel h4,
-body.dark-mode .nvx-detail-panel p,
-body.dark-mode .nvx-detail-panel li {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .nvx-choice-body strong,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .nvx-detail-panel h4,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .nvx-detail-panel p,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .nvx-detail-panel li {
     color: #f8fafc;
 }
 
-body.dark-mode .nvx-choice-body span {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .nvx-choice-body span {
     color: #cbd5e1;
 }
 
-body.dark-mode .nvx-detail-panel {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .nvx-detail-panel {
     background: rgba(15, 23, 42, 0.74);
     border-color: rgba(251, 146, 60, 0.18);
 }

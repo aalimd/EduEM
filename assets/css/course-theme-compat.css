@@ -130,3 +130,25 @@ body.dark-mode .highlight-box,body.dark-mode .info-box,body.dark-mode .warning-b
 .edu-callout--success{background-color:var(--success-light);border-left-color:var(--success)}
 .edu-callout--warning{background-color:var(--warning-light);border-left-color:var(--warning)}
 .edu-callout--error{background-color:var(--error-light);border-left-color:var(--error)}
+
+/* Additional dual-mode content safety (courses) */
+body.dark-mode .bg-purple-50,body.dark-mode .bg-violet-50,body.dark-mode .bg-fuchsia-50,body.dark-mode .bg-pink-50,body.dark-mode .bg-teal-50,body.dark-mode .bg-cyan-50{background-color:var(--bg-secondary)!important}
+[data-theme="dark"] .bg-purple-50,[data-theme="dark"] .bg-violet-50,[data-theme="dark"] .bg-fuchsia-50,[data-theme="dark"] .bg-pink-50,[data-theme="dark"] .bg-teal-50,[data-theme="dark"] .bg-cyan-50{background-color:var(--bg-secondary)!important}
+
+body.dark-mode .text-purple-900,body.dark-mode .text-violet-900,body.dark-mode .text-fuchsia-900,body.dark-mode .text-pink-900,body.dark-mode .text-teal-900,body.dark-mode .text-cyan-900{color:var(--text-primary)!important}
+[data-theme="dark"] .text-purple-900,[data-theme="dark"] .text-violet-900,[data-theme="dark"] .text-fuchsia-900,[data-theme="dark"] .text-pink-900,[data-theme="dark"] .text-teal-900,[data-theme="dark"] .text-cyan-900{color:var(--text-primary)!important}
+
+body.dark-mode .prose,body.dark-mode .prose p,body.dark-mode .prose li,[data-theme="dark"] .prose,[data-theme="dark"] .prose p,[data-theme="dark"] .prose li{color:var(--text-secondary)!important}
+body.dark-mode .prose h1,body.dark-mode .prose h2,body.dark-mode .prose h3,body.dark-mode .prose h4,[data-theme="dark"] .prose h1,[data-theme="dark"] .prose h2,[data-theme="dark"] .prose h3,[data-theme="dark"] .prose h4{color:var(--text-primary)!important}
+
+body.dark-mode .shadow,body.dark-mode .shadow-md,body.dark-mode .shadow-lg,[data-theme="dark"] .shadow,[data-theme="dark"] .shadow-md,[data-theme="dark"] .shadow-lg{box-shadow:0 10px 30px rgba(0,0,0,.35)!important}
+
+/* Tables with hard borders */
+body.dark-mode table,[data-theme="dark"] table{color:var(--text-secondary)}
+body.dark-mode th,[data-theme="dark"] th{color:#f8fafc}
+body.dark-mode td,[data-theme="dark"] td{border-color:var(--border-color)!important}
+
+/* Keep light mode readable when authors used muted slate */
+html[data-theme="light"] body,body:not(.dark-mode){
+  /* no-op anchor for cascade */
+}

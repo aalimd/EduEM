@@ -73,7 +73,27 @@ HTML,
             <span class="monitor-choice__sub">Confusion and fever change the story fast</span>
         </button>
     </div>
-    <div class="monitor-panel" data-monitor-bundle-panel aria-live="polite"></div>
+    <div class="monitor-panel" data-monitor-bundle-panel aria-live="polite">
+            <div class="monitor-panel__headline">
+                <span class="monitor-panel__pill">Respiratory trend</span>
+                <h4 class="monitor-panel__title">Respiratory rate is often the earliest deterioration signal in the room.</h4>
+            </div>
+            <p class="monitor-panel__copy">A rising respiratory rate may be the first clue to sepsis, shock, metabolic acidosis, pain, or respiratory failure long before pressure falls or the team feels worried.</p>
+            <div class="monitor-panel__grid">
+                <div class="monitor-panel__card">
+                    <h4>High-yield first move</h4>
+                    <p>Look at the trend, the work of breathing, and whether the patient is compensating or tiring.</p>
+                </div>
+                <div class="monitor-panel__card">
+                    <h4>Do not miss</h4>
+                    <p>A “normal” oxygen saturation does not cancel a dangerous respiratory rate trend.</p>
+                </div>
+                <div class="monitor-panel__card">
+                    <h4>ED next step</h4>
+                    <p>Use respiratory rate as an early trigger for bedside reassessment and escalation.</p>
+                </div>
+            </div>
+        </div>
 </div>
 <div class="grid-2 mt-6">
     <div class="card">
@@ -136,7 +156,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'NEWS2 and Escalation',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'When is a track-and-trigger score actually useful?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'A score is useful only if it changes what the team does next.',
@@ -212,7 +232,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'SpO2 Limits',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Does a normal SpO2 mean breathing is fine?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'A normal SpO2 is not permission to stop looking at the patient’s breathing.',
@@ -269,7 +289,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Capnography',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Which monitor detects early ventilation failure first?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'If you care about early ventilation failure, capnography is often the monitor that sees it first.',
@@ -308,7 +328,7 @@ HTML,
                 'tone' => 'success',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Neuro and Urine Output',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Which early warnings show the patient is losing reserve?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'A new confusion signal or falling urine output can be the earliest warning that the patient is losing reserve.',
@@ -376,7 +396,27 @@ HTML,
             <span class="monitor-choice__sub">Mental-status change despite “okay” numbers</span>
         </button>
     </div>
-    <div class="monitor-panel monitor-panel--danger" data-monitor-alarm-panel aria-live="polite"></div>
+    <div class="monitor-panel monitor-panel--danger" data-monitor-alarm-panel aria-live="polite">
+            <div class="monitor-panel__headline">
+                <span class="monitor-panel__pill">Signal validation</span>
+                <h4 class="monitor-panel__title">The first job is deciding whether the alarm represents the patient or the equipment.</h4>
+            </div>
+            <p class="monitor-panel__copy">Loose leads, motion, damped arterial lines, and poor sampling lines generate low-value alarms that still need verification.</p>
+            <div class="monitor-panel__grid">
+                <div class="monitor-panel__card">
+                    <h4>High-yield first move</h4>
+                    <p>Check the patient and the signal source at the same time.</p>
+                </div>
+                <div class="monitor-panel__card">
+                    <h4>Do not miss</h4>
+                    <p>Calling everything artifact too fast is how real deterioration gets missed.</p>
+                </div>
+                <div class="monitor-panel__card">
+                    <h4>ED next step</h4>
+                    <p>Fix the signal if it is false, but only after confirming the patient is actually okay.</p>
+                </div>
+            </div>
+        </div>
 </div>
 <div class="grid-3 mt-6">
     <div class="card">
@@ -474,7 +514,7 @@ $courseConfig = [
     box-shadow: 0 18px 38px rgba(15, 23, 42, 0.08);
 }
 
-.dark-mode .monitor-interactive {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .monitor-interactive {
     border-color: rgba(96, 165, 250, 0.18);
     background:
         radial-gradient(circle at top left, rgba(14, 165, 233, 0.18), transparent 32%),
@@ -499,11 +539,11 @@ $courseConfig = [
     color: #b91c1c;
 }
 
-.dark-mode .monitor-interactive__eyebrow {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .monitor-interactive__eyebrow {
     color: #bfdbfe;
 }
 
-.dark-mode .monitor-interactive__eyebrow--danger {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .monitor-interactive__eyebrow--danger {
     color: #fecaca;
 }
 
@@ -567,17 +607,17 @@ $courseConfig = [
     background: linear-gradient(135deg, rgba(248, 113, 113, 0.16), rgba(251, 191, 36, 0.12));
 }
 
-.dark-mode .monitor-choice {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .monitor-choice {
     background: rgba(15, 23, 42, 0.78);
     border-color: rgba(96, 165, 250, 0.18);
     box-shadow: 0 16px 28px rgba(2, 6, 23, 0.38);
 }
 
-.dark-mode .monitor-choice.is-active {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .monitor-choice.is-active {
     background: linear-gradient(135deg, rgba(59, 130, 246, 0.18), rgba(99, 102, 241, 0.16));
 }
 
-.dark-mode .monitor-choice--danger.is-active {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .monitor-choice--danger.is-active {
     background: linear-gradient(135deg, rgba(239, 68, 68, 0.18), rgba(245, 158, 11, 0.16));
 }
 
@@ -607,7 +647,7 @@ $courseConfig = [
     border-color: rgba(239, 68, 68, 0.2);
 }
 
-.dark-mode .monitor-panel {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .monitor-panel {
     background: rgba(15, 23, 42, 0.9);
 }
 
@@ -642,11 +682,11 @@ $courseConfig = [
     color: #b91c1c;
 }
 
-.dark-mode .monitor-panel__pill {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .monitor-panel__pill {
     color: #bfdbfe;
 }
 
-.dark-mode .monitor-panel--danger .monitor-panel__pill {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .monitor-panel--danger .monitor-panel__pill {
     color: #fecaca;
 }
 
@@ -669,7 +709,7 @@ $courseConfig = [
     border: 1px solid rgba(148, 163, 184, 0.18);
 }
 
-.dark-mode .monitor-panel__card {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .monitor-panel__card {
     background: rgba(30, 41, 59, 0.82);
     border-color: rgba(148, 163, 184, 0.14);
 }

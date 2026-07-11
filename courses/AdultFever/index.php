@@ -176,7 +176,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'History Map',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What history domains separate routine fever from dangerous infection?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'In fever, the difference between routine and dangerous is often hidden in the exposure history.',
@@ -220,7 +220,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Source-Focused Exam',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Which exam areas beat another broad lab panel in fever?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'A careful skin, line, and back exam frequently outperforms another broad panel of labs.',
@@ -317,7 +317,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Serious Infection Red Flags',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'When has the febrile patient left the “simple fever” lane?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The febrile patient with poor perfusion has already moved beyond “simple fever.”',
@@ -361,7 +361,7 @@ HTML,
                 'tone' => 'success',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Syndrome Clues',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Why is source-directed fever care better than pan-culture-and-hope?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Source-directed fever care is faster, safer, and more antibiotic-smart than a generic “pan-culture and hope” approach.',
@@ -456,7 +456,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Travel and Mimics',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Which two history items most often rescue a misleading fever workup?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The travel history and medication list are often the difference between a smart fever workup and a misleading one.',
@@ -497,7 +497,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Antibiotics and Disposition',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What must you be able to explain before discharging fever?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Fever discharge is safe only when the clinician can explain why the patient is low risk and what should trigger immediate return.',
@@ -715,25 +715,25 @@ $courseConfig = [
     color: rgba(255, 245, 230, 0.95);
 }
 
-body.dark-mode .fever-choice {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .fever-choice {
     border-color: rgba(255, 176, 104, 0.18);
     background: linear-gradient(145deg, rgba(43, 24, 8, 0.98), rgba(64, 32, 11, 0.96));
     box-shadow: 0 18px 36px rgba(0, 0, 0, 0.26);
 }
 
-body.dark-mode .fever-choice.is-active {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .fever-choice.is-active {
     background:
         linear-gradient(145deg, rgba(245, 158, 11, 0.18), rgba(220, 38, 38, 0.12)),
         linear-gradient(145deg, rgba(43, 24, 8, 0.98), rgba(64, 32, 11, 0.96));
     border-color: rgba(255, 176, 104, 0.34);
 }
 
-body.dark-mode .fever-choice-body strong,
-body.dark-mode .fever-choice-body span {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .fever-choice-body strong,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .fever-choice-body span {
     color: #fff1db;
 }
 
-body.dark-mode .fever-detail-panel {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .fever-detail-panel {
     background: linear-gradient(160deg, rgba(28, 15, 4, 0.98), rgba(59, 23, 7, 0.96));
 }
 CSS,

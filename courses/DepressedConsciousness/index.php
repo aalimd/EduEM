@@ -156,7 +156,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Reversible Killers',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Where does naloxone fit in the first-minute plan?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Naloxone is most powerful when it is part of an organized first-minute plan, not a substitute for one.',
@@ -280,7 +280,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Tox and Metabolic',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Can profound coma still be a reversible metabolic problem?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Profound coma can still be a reversible metabolic problem if the team looks for it early enough.',
@@ -321,7 +321,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Imaging and Labs',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What is the difference between the right scan and a reflex scan?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The right scan is powerful. The reflex scan in every unresponsive patient is not the same thing.',
@@ -502,7 +502,7 @@ HTML,
                 'tone' => 'success',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Post-Arrest and Disposition',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What must the receiving team still understand after a coma case?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'A coma case is only partially managed if the receiving team cannot tell what still scares you most.',
@@ -713,7 +713,7 @@ $courseConfig = [
     margin-top: 0.38rem;
 }
 
-body.dark-mode .dcx-interactive-block {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dcx-interactive-block {
     border-color: rgba(167, 139, 250, 0.2);
     background:
         radial-gradient(circle at top left, rgba(99, 102, 241, 0.18), transparent 42%),
@@ -721,33 +721,33 @@ body.dark-mode .dcx-interactive-block {
     box-shadow: 0 22px 42px rgba(2, 6, 23, 0.34);
 }
 
-body.dark-mode .dcx-choice {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dcx-choice {
     background: rgba(15, 23, 42, 0.78);
     border-color: rgba(167, 139, 250, 0.24);
 }
 
-body.dark-mode .dcx-choice.is-active {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dcx-choice.is-active {
     background: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(190, 24, 93, 0.16));
     border-color: rgba(167, 139, 250, 0.3);
 }
 
-body.dark-mode .dcx-choice-icon {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dcx-choice-icon {
     color: #c4b5fd;
     background: linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(244, 63, 94, 0.18));
 }
 
-body.dark-mode .dcx-choice-body strong,
-body.dark-mode .dcx-detail-panel h4,
-body.dark-mode .dcx-detail-panel p,
-body.dark-mode .dcx-detail-panel li {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dcx-choice-body strong,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dcx-detail-panel h4,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dcx-detail-panel p,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dcx-detail-panel li {
     color: #e2e8f0;
 }
 
-body.dark-mode .dcx-choice-body span {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dcx-choice-body span {
     color: #cbd5e1;
 }
 
-body.dark-mode .dcx-detail-panel {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dcx-detail-panel {
     background: rgba(15, 23, 42, 0.74);
     border-color: rgba(167, 139, 250, 0.16);
 }

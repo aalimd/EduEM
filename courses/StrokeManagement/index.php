@@ -89,7 +89,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Memory cue',
                 'front_title' => 'What does the T in BE-FAST stand for?',
-                'front_body' => 'Do not answer vaguely.',
+                'front_body' => 'It drives the reperfusion clock.',
                 'back_eyebrow' => 'Answer',
                 'back_title' => 'Time, especially last known well',
                 'back_body' => 'Reperfusion decisions depend on when the patient was last known normal, not when they reached the ED.',
@@ -130,7 +130,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'TIA Pathway',
-                'front_body' => 'What is the highest-yield takeaway?',
+                'front_body' => 'Does symptom resolution safely downgrade a high-risk TIA story?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Never let symptom resolution downgrade the urgency of a high-risk TIA story.',
@@ -248,7 +248,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'NIHSS and Labs',
-                'front_body' => 'What is the highest-yield takeaway?',
+                'front_body' => 'Does NIHSS alone decide whether a stroke deficit needs treatment?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'NIHSS helps, but the decision to treat still depends on whether the deficit is disabling in real life.',
@@ -287,7 +287,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Localization',
-                'front_body' => 'What is the highest-yield takeaway?',
+                'front_body' => 'Why are posterior circulation strokes easier to miss?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Posterior circulation strokes are easier to miss because their deficits can look “nonspecific” under pressure.',
@@ -341,7 +341,7 @@ HTML,
                 'tone' => 'success',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Imaging',
-                'front_body' => 'What is the highest-yield takeaway?',
+                'front_body' => 'What imaging should come before “elegant” advanced imaging?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Do not order elegant imaging before you have ordered the imaging that changes the first dangerous decision.',
@@ -528,7 +528,7 @@ HTML,
                 'tone' => 'danger',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Blood Pressure',
-                'front_body' => 'What is the highest-yield takeaway?',
+                'front_body' => 'What must you know before choosing a stroke BP target?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The wrong blood pressure target can be harmful. Always ask which stroke pathway the patient is on first.',
@@ -597,7 +597,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Timing',
                 'front_title' => 'When can antiplatelets start after IV thrombolysis?',
-                'front_body' => 'Do not answer from habit.',
+                'front_body' => 'Think bleed risk and imaging clearance.',
                 'back_eyebrow' => 'Answer',
                 'back_title' => 'At least 24 hours later and only after follow-up imaging excludes bleed',
                 'back_body' => 'This timing rule helps reduce hemorrhagic complications after reperfusion therapy.',
@@ -904,25 +904,25 @@ $courseConfig = [
     gap: 0.45rem;
 }
 
-body.dark-mode .st-choice {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .st-choice {
     border-color: rgba(125, 211, 252, 0.16);
     background: linear-gradient(145deg, rgba(11, 24, 48, 0.98), rgba(17, 37, 74, 0.96));
     box-shadow: 0 18px 36px rgba(0, 0, 0, 0.28);
 }
 
-body.dark-mode .st-choice.is-active {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .st-choice.is-active {
     background:
         linear-gradient(145deg, rgba(14, 165, 233, 0.18), rgba(34, 197, 94, 0.14)),
         linear-gradient(145deg, rgba(11, 24, 48, 0.98), rgba(17, 37, 74, 0.96));
     border-color: rgba(125, 211, 252, 0.3);
 }
 
-body.dark-mode .st-choice-body strong,
-body.dark-mode .st-choice-body span {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .st-choice-body strong,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .st-choice-body span {
     color: #eff6ff;
 }
 
-body.dark-mode .st-detail-panel {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .st-detail-panel {
     background: linear-gradient(160deg, rgba(8, 22, 44, 0.98), rgba(8, 43, 58, 0.97));
 }
 CSS,

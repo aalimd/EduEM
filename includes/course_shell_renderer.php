@@ -913,18 +913,18 @@ try {
     <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/course-components.css', '../../')); ?>">
     <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/course-animations.css', '../../')); ?>">
     <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/course-dark-mode.css', '../../')); ?>">
+    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/course-theme-compat.css', '../../')); ?>">
     <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/course-shell-ui.css', '../../')); ?>">
     <?php if ($inlineStyle !== ''): ?>
         <style>
 <?php echo $inlineStyle . "\n"; ?>
         </style>
     <?php endif; ?>
+    <?php /* Dual-mode overrides MUST load after per-course inline styles so night/light text & surfaces win. */ ?>
+    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/course-dual-mode-fix.css', '../../')); ?>" data-edu-dual-mode="1">
+    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/course-ux-polish.css', '../../')); ?>" data-edu-ux-polish="1">
     <script nonce="<?php echo $cspNonce; ?>" src="<?php echo courseShellEscape(asset_relative_url('assets/course_event_runtime.js', '../../')); ?>" defer></script>
-    <?php if ($inlineScript !== ''): ?>
-        <script nonce="<?php echo $cspNonce; ?>">
-<?php echo $inlineScript . "\n"; ?>
-        </script>
-    <?php endif; ?>
+    <?php /* inline_script is deferred to end of body so interactive labs can bind after panel HTML exists */ ?>
 </head>
 <body class="<?php echo courseShellEscape($bodyClass); ?>" data-course-shell="1">
     <div class="course-shell-app" data-course-shell-app data-total-slides="<?php echo (int) $totalSlides; ?>">
@@ -1030,6 +1030,15 @@ try {
                     <button type="button" class="course-shell-focus-btn" id="course-shell-focus-toggle" aria-pressed="false">
                         <i class="fas fa-expand"></i>
                         <span>Focus</span>
+                    </button>
+                    <button
+                        type="button"
+                        class="theme-toggle-btn course-shell-theme-btn course-shell-icon-btn"
+                        id="course-shell-theme-toggle"
+                        aria-label="Switch to dark mode"
+                        title="Switch to dark mode"
+                    >
+                        <i class="fas fa-moon" aria-hidden="true"></i>
                     </button>
                 </div>
             </header>
@@ -1543,5 +1552,32 @@ try {
             </main>
         </div>
     </div>
+    <?php if ($inlineScript !== ''): ?>
+        <?php
+        // Place after all slide HTML. Normalize scripts that nest
+        // document.addEventListener('DOMContentLoaded', ...) so they still run
+        // if the document is already interactive when this tag executes.
+        $runnableScript = $inlineScript;
+        if (preg_match(
+            "/^\\s*document\\.addEventListener\\(\\s*['\"]DOMContentLoaded['\"]\\s*,\\s*function\\s*\\(\\s*\\)\\s*\\{([\\s\\S]*)\\}\\s*\\)\\s*;\\s*$/",
+            trim($inlineScript),
+            $domWrapped
+        )) {
+            $runnableScript = $domWrapped[1];
+        }
+        ?>
+        <script nonce="<?php echo $cspNonce; ?>">
+(function () {
+    function eduRunCourseInlineScript() {
+<?php echo $runnableScript . "\n"; ?>
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', eduRunCourseInlineScript, { once: true });
+    } else {
+        eduRunCourseInlineScript();
+    }
+})();
+        </script>
+    <?php endif; ?>
 </body>
 </html>

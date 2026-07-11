@@ -57,7 +57,7 @@ $courseConfig = [
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Route Heat Risk',
-                'front_body' => 'What is the highest-yield takeaway?',
+                'front_body' => 'How should you think geographically about heat cases on the route?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Think geographically. When the route is hot, the next heat case is often minutes away, not hours away.',
@@ -77,7 +77,7 @@ $courseConfig = [
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'High-Risk Pilgrims',
-                'front_body' => 'What is the highest-yield takeaway?',
+                'front_body' => 'Can a pilgrim already be on the heat pathway before the thermometer is high?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'A tired pilgrim with diuretics, poor intake, and dizziness is already on the heat pathway even before the thermometer is high.',
@@ -142,7 +142,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Heat Illness Spectrum',
-                'front_body' => 'What is the highest-yield takeaway?',
+                'front_body' => 'What neurologic change is the line you cannot miss?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Neurologic change is the line you cannot miss. Once confusion or seizure appears, treat as heatstroke until proven otherwise.',
@@ -162,7 +162,7 @@ HTML,
                 'tone' => 'success',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Heat Exhaustion',
-                'front_body' => 'What is the highest-yield takeaway?',
+                'front_body' => 'When should you stop treating heat exhaustion like a minor complaint?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'If the patient does not clearly improve after early cooling and rest, stop treating it like a minor complaint.',
@@ -198,7 +198,7 @@ HTML,
                 'tone' => 'danger',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Heatstroke Red Flags',
-                'front_body' => 'What is the highest-yield takeaway?',
+                'front_body' => 'Should you wait for a perfect temperature before treating heatstroke?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Do not wait for a perfect temperature reading when the neurologic picture is already telling you the answer.',
@@ -525,6 +525,56 @@ HTML,
 .hhx-list li + li {
     margin-top: 0.35rem;
 }
+
+/* Dark mode — interactive lab readability */
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hhx-lab__intro,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hhx-panel,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hhx-panel__fact,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hhx-chip {
+    background: #1e293b !important;
+    background-image: none !important;
+    border-color: #475569 !important;
+    color: #f1f5f9 !important;
+    box-shadow: 0 12px 28px -20px rgba(0, 0, 0, 0.55) !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hhx-lab__intro h3,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hhx-panel h3,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hhx-chip__title {
+    color: #f8fafc !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hhx-lab__intro p,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hhx-panel p,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hhx-chip__meta,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hhx-panel__fact p,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hhx-panel__fact span {
+    color: #cbd5e1 !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hhx-lab__eyebrow,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hhx-panel__eyebrow {
+    color: #fbbf24 !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hhx-chip.is-active {
+    background: #1e3a5f !important;
+    background-image: none !important;
+    border-color: #60a5fa !important;
+    color: #f8fafc !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hhx-chip.is-active .hhx-chip__title,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hhx-chip.is-active .hhx-chip__meta {
+    color: #f1f5f9 !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hhx-chip:hover,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hhx-chip:focus-visible {
+    border-color: #93c5fd !important;
+    background: #273549 !important;
+}
+
 CSS,
     'inline_script' => <<<'JS'
 (() => {

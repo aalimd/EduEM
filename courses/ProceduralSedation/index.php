@@ -30,7 +30,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Rescue Mindset',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'How is sedation safety actually measured?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Sedation safety is measured by rescue readiness, not by how confident the team feels about one favorite drug.',
@@ -107,17 +107,17 @@ HTML,
         </button>
     </div>
     <div class="psx-panel">
-        <div class="psx-panel__eyebrow" data-role="eyebrow"></div>
-        <h3 data-role="title"></h3>
-        <p data-role="body"></p>
+        <div class="psx-panel__eyebrow" data-role="eyebrow">ASA risk</div>
+        <h3 data-role="title">ASA I-II</h3>
+        <p data-role="body">Healthy patients and those with mild stable disease are the most forgiving ED sedation candidates when the airway and procedure are otherwise straightforward.</p>
         <div class="psx-panel__grid">
             <div class="psx-panel__fact">
-                <span data-role="risk_label"></span>
-                <p data-role="risk"></p>
+                <span data-role="risk_label">What changes</span>
+                <p data-role="risk">The baseline cardiopulmonary reserve is usually favorable, so the main risk comes from the drug, airway, and team setup.</p>
             </div>
             <div class="psx-panel__fact">
-                <span data-role="move_label"></span>
-                <p data-role="move"></p>
+                <span data-role="move_label">Best first move</span>
+                <p data-role="move">Proceed with standard monitoring and rescue preparation, but do not let familiarity make you sloppy.</p>
             </div>
         </div>
     </div>
@@ -157,17 +157,17 @@ HTML,
         </button>
     </div>
     <div class="psx-panel">
-        <div class="psx-panel__eyebrow" data-role="eyebrow"></div>
-        <h3 data-role="title"></h3>
-        <p data-role="body"></p>
+        <div class="psx-panel__eyebrow" data-role="eyebrow">Airway risk</div>
+        <h3 data-role="title">Mallampati III-IV</h3>
+        <p data-role="body">Limited oropharyngeal view does not automatically forbid ED sedation, but it should raise concern for obstruction, difficult rescue, and limited room for complacency.</p>
         <div class="psx-panel__grid">
             <div class="psx-panel__fact">
-                <span data-role="risk_label"></span>
-                <p data-role="risk"></p>
+                <span data-role="risk_label">What changes</span>
+                <p data-role="risk">If the patient drifts deeper, mask ventilation and rescue positioning may be harder than expected.</p>
             </div>
             <div class="psx-panel__fact">
-                <span data-role="move_label"></span>
-                <p data-role="move"></p>
+                <span data-role="move_label">Best first move</span>
+                <p data-role="move">Keep suction, BVM, oral/nasal airways, and escalation tools open and close. If multiple red flags cluster, get extra help before dosing.</p>
             </div>
         </div>
     </div>
@@ -202,7 +202,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Fasting and Urgency',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Does incomplete fasting always cancel emergency sedation?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Fasting is a risk modifier, not the sole determinant of whether an emergency procedure can happen.',
@@ -273,17 +273,17 @@ HTML,
         </button>
     </div>
     <div class="psx-panel">
-        <div class="psx-panel__eyebrow" data-role="eyebrow"></div>
-        <h3 data-role="title"></h3>
-        <p data-role="body"></p>
+        <div class="psx-panel__eyebrow" data-role="eyebrow">Agent fit</div>
+        <h3 data-role="title">Ketamine</h3>
+        <p data-role="body">Ketamine is especially useful when the procedure is painful and you want dissociation plus analgesia with less hemodynamic collapse than propofol.</p>
         <div class="psx-panel__grid">
             <div class="psx-panel__fact">
-                <span data-role="risk_label"></span>
-                <p data-role="risk"></p>
+                <span data-role="risk_label">Best fit</span>
+                <p data-role="risk">Fracture reduction, abscess drainage, and painful ED procedures when maintaining respiratory drive matters.</p>
             </div>
             <div class="psx-panel__fact">
-                <span data-role="move_label"></span>
-                <p data-role="move"></p>
+                <span data-role="move_label">Watch for</span>
+                <p data-role="move">Laryngospasm, emesis, and recovery agitation still require real monitoring and rescue planning.</p>
             </div>
         </div>
     </div>
@@ -302,7 +302,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Ketamine and Propofol',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Does any sedation drug remove the need for airway rescue planning?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'No sedation drug removes the need for airway rescue planning.',
@@ -348,7 +348,7 @@ HTML,
                 'tone' => 'success',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Adverse Event Rescue',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What makes most sedation complications survivable?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Sedation complications are usually survivable when the first rescue steps happen immediately.',
@@ -367,7 +367,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Recovery and Discharge',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What marks the safe end of sedation?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The safe end of sedation is documented recovery, not simply the end of the procedure.',
@@ -562,27 +562,27 @@ $courseConfig = [
     margin-bottom: 0.45rem;
 }
 
-.dark-mode .psx-lab__intro,
-.dark-mode .psx-panel,
-.dark-mode .psx-chip,
-.dark-mode .psx-panel__fact {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .psx-lab__intro,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .psx-panel,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .psx-chip,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .psx-panel__fact {
     color: var(--text-main);
 }
 
-.dark-mode .psx-lab__intro {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .psx-lab__intro {
     background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(99, 102, 241, 0.18));
     border-color: rgba(96, 165, 250, 0.22);
 }
 
-.dark-mode .psx-chip {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .psx-chip {
     background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.92));
 }
 
-.dark-mode .psx-panel {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .psx-panel {
     background: linear-gradient(160deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.96));
 }
 
-.dark-mode .psx-panel__fact {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .psx-panel__fact {
     background: rgba(15, 23, 42, 0.66);
 }
 CSS,
@@ -722,13 +722,13 @@ CSS,
                 const item = data[key];
                 if (!item) return;
                 chips.forEach((chip) => chip.classList.toggle('is-active', chip.dataset.key === key));
-                nodes.eyebrow.textContent = item.eyebrow;
-                nodes.title.textContent = item.title;
-                nodes.body.textContent = item.body;
-                nodes.riskLabel.textContent = item.riskLabel;
-                nodes.risk.textContent = item.risk;
-                nodes.moveLabel.textContent = item.moveLabel;
-                nodes.move.textContent = item.move;
+                if (nodes.eyebrow) nodes.eyebrow.textContent = item.eyebrow;
+                if (nodes.title) nodes.title.textContent = item.title;
+                if (nodes.body) nodes.body.textContent = item.body;
+                if (nodes.riskLabel) nodes.riskLabel.textContent = item.riskLabel;
+                if (nodes.risk) nodes.risk.textContent = item.risk;
+                if (nodes.moveLabel) nodes.moveLabel.textContent = item.moveLabel;
+                if (nodes.move) nodes.move.textContent = item.move;
             }
 
             chips.forEach((chip) => {

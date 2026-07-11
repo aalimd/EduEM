@@ -52,6 +52,11 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'TraumaResus');
     <link rel="stylesheet" href="../../css/tailwind.min.css">
     <link rel="stylesheet" href="../../assets/css/course-variables.css">
     <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-shell-ui.css', '../../'), ENT_QUOTES); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-base.css', '../../'), ENT_QUOTES); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-components.css', '../../'), ENT_QUOTES); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-animations.css', '../../'), ENT_QUOTES); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-dark-mode.css', '../../'), ENT_QUOTES); ?>" data-edu-course-dark="1">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-theme-compat.css', '../../'), ENT_QUOTES); ?>" data-edu-course-compat="1">
     <script nonce="<?php echo $cspNonce; ?>">
         window.DISABLE_FLOATING_BUTTONS = true;
         window.COURSE_ID = <?php echo (int) $courseId; ?>;
@@ -96,7 +101,7 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'TraumaResus');
         }
 
         /* Dark Mode Overrides */
-        .dark-mode {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) {
             --primary: #60a5fa;
             --primary-dark: #93c5fd;
             --primary-light: #2563eb;
@@ -128,66 +133,66 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'TraumaResus');
         }
         
         /* Dark Mode Specific Styles */
-        .dark-mode .card, 
-        .dark-mode .icon-card {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .card, 
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .icon-card {
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
             border-color: var(--card-border);
         }
 
-        .dark-mode .header {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .header {
             background: linear-gradient(135deg, #1e3a8a 0%, #0e7490 50%, #5b21b6 100%);
         }
 
-        .dark-mode .section-title {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .section-title {
             color: var(--primary);
         }
         /* Dark Mode: Highlight Box Overrides */
-        .dark-mode .highlight-box {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .highlight-box {
             background: rgba(30, 58, 138, 0.3);
             color: var(--text-main);
         }
         
-        .dark-mode .highlight-box.success {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .highlight-box.success {
             background: rgba(16, 185, 129, 0.2);
         }
         
-        .dark-mode .highlight-box.danger {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .highlight-box.danger {
             background: rgba(239, 68, 68, 0.2);
         }
         
-        .dark-mode .highlight-box.warning {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .highlight-box.warning {
             background: rgba(245, 158, 11, 0.2);
         }
         
         /* Dark Mode: Text Color Overrides */
-        .dark-mode .text-gray-600,
-        .dark-mode .text-gray-700 {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-600,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-700 {
             color: var(--text-muted) !important;
         }
         
-        .dark-mode .text-gray-800,
-        .dark-mode .text-gray-900 {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-800,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-900 {
             color: var(--text-main) !important;
         }
         
-        .dark-mode .card h3,
-        .dark-mode .card h4,
-        .dark-mode .icon-card h3 {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .card h3,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .card h4,
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .icon-card h3 {
             color: var(--text-main);
         }
         
-        .dark-mode .quiz-option {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .quiz-option {
             background: var(--card-bg);
             border-color: var(--card-border);
             color: var(--text-main);
         }
         
-        .dark-mode .quiz-option .option-letter {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .quiz-option .option-letter {
             background: rgba(96, 165, 250, 0.2);
             color: var(--primary);
         }
         
-        .dark-mode .quiz-explanation {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .quiz-explanation {
             background: rgba(30, 58, 138, 0.2);
             color: var(--text-main);
         }
@@ -216,7 +221,7 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'TraumaResus');
             color: var(--gray-700);
         }
 
-        .dark-mode .theme-toggle-btn {
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .theme-toggle-btn {
             position: fixed;
             top: 20px;
             right: 20px;
@@ -249,7 +254,7 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'TraumaResus');
 
         body {
             font-family: 'Inter', sans-serif;
-            background-color: var(--text-main);
+            background-color: var(--light, #f8fafc);
             color: var(--dark);
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
@@ -763,6 +768,8 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'TraumaResus');
     <link rel="stylesheet" href="../../css/course_style.css">
 
     <script nonce="<?php echo $cspNonce; ?>" src="<?php echo htmlspecialchars(asset_relative_url('assets/course_event_runtime.js', '../../'), ENT_QUOTES); ?>" defer></script>
+    <link rel="stylesheet" href="../../assets/css/course-dual-mode-fix.css" data-edu-dual-mode="1">
+    <link rel="stylesheet" href="../../assets/css/course-ux-polish.css" data-edu-ux-polish="1">
 </head>
 
 <body data-on-contextmenu="return false;" data-course-shell="1">

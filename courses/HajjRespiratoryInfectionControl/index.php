@@ -57,7 +57,7 @@ $courseConfig = [
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Why Respiratory Disease Spreads',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What makes respiratory spread so efficient in mass gatherings?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'If a pilgrim becomes breathless during Hajj, assume both infection and non-infectious triggers are on the table until you sort them out.',
@@ -77,7 +77,7 @@ $courseConfig = [
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Vaccines and Entry Protection',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What is the better prevention question than “was the pilgrim vaccinated?”',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'In Hajj prevention, the important question is not only "Was the pilgrim vaccinated?" but also "Was the right pilgrim optimized for the right risk?"',
@@ -97,7 +97,7 @@ $courseConfig = [
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Prevention Bundle',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'When does a prevention measure actually count in the field?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'A prevention measure only counts if it is operationally easy enough that people will keep doing it while tired.',
@@ -117,7 +117,7 @@ $courseConfig = [
                 'tone' => 'success',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Asthma and Chronic Lung Disease',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What beats a perfect inhaler plan left in the tent?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Portable, accessible inhalers beat perfect plans that are left behind in the tent or hotel.',
@@ -161,7 +161,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Common Syndromes',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'How does the sick respiratory pilgrim often look before they look dramatic?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The sick respiratory pilgrim often looks tired before they look dramatic.',
@@ -181,7 +181,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Pneumonia Severity',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What factors decide pneumonia disposition as much as auscultation during Hajj?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'During Hajj, pneumonia disposition is often decided by oxygenation and living conditions as much as by auscultation.',
@@ -201,7 +201,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Pneumonia, MERS, and Special Pathogens',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'When should mass-gathering respiratory illness raise special-pathogen concern?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Mass gathering medicine is not only about common pathogens. It is about knowing when the pattern is too severe or too specific to ignore.',
@@ -455,6 +455,56 @@ HTML,
 .hrx-list li + li {
     margin-top: 0.35rem;
 }
+
+/* Dark mode — interactive lab readability */
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hrx-lab__intro,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hrx-panel,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hrx-panel__fact,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hrx-chip {
+    background: #1e293b !important;
+    background-image: none !important;
+    border-color: #475569 !important;
+    color: #f1f5f9 !important;
+    box-shadow: 0 12px 28px -20px rgba(0, 0, 0, 0.55) !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hrx-lab__intro h3,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hrx-panel h3,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hrx-chip__title {
+    color: #f8fafc !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hrx-lab__intro p,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hrx-panel p,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hrx-chip__meta,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hrx-panel__fact p,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hrx-panel__fact span {
+    color: #cbd5e1 !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hrx-lab__eyebrow,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hrx-panel__eyebrow {
+    color: #fbbf24 !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hrx-chip.is-active {
+    background: #1e3a5f !important;
+    background-image: none !important;
+    border-color: #60a5fa !important;
+    color: #f8fafc !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hrx-chip.is-active .hrx-chip__title,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hrx-chip.is-active .hrx-chip__meta {
+    color: #f1f5f9 !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hrx-chip:hover,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hrx-chip:focus-visible {
+    border-color: #93c5fd !important;
+    background: #273549 !important;
+}
+
 CSS,
     'inline_script' => <<<'JS'
 (() => {

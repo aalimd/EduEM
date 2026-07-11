@@ -157,7 +157,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Asthma',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Is a quieter chest better or worse in severe asthma?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The worst asthma exam is often quieter, not louder.',
@@ -428,7 +428,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Pneumothorax',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Is tension pneumothorax primarily an imaging diagnosis?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Tension pneumothorax is a physiology problem first and an imaging problem second.',
@@ -502,7 +502,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Testing and Imaging',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What should a respiratory workup explain—and not distract from?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'A respiratory workup should explain the physiology you are seeing, not distract from it.',
@@ -543,7 +543,7 @@ HTML,
                 'tone' => 'success',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Disposition',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What is the real discharge test for this presentation?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The real discharge test is whether the patient is safer now and still likely to be safe after leaving the ED.',
@@ -754,7 +754,7 @@ $courseConfig = [
     margin-top: 0.38rem;
 }
 
-body.dark-mode .sbx-interactive-block {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .sbx-interactive-block {
     border-color: rgba(56, 189, 248, 0.2);
     background:
         radial-gradient(circle at top left, rgba(14, 165, 233, 0.16), transparent 42%),
@@ -762,33 +762,33 @@ body.dark-mode .sbx-interactive-block {
     box-shadow: 0 22px 42px rgba(2, 6, 23, 0.34);
 }
 
-body.dark-mode .sbx-choice {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .sbx-choice {
     background: rgba(15, 23, 42, 0.78);
     border-color: rgba(56, 189, 248, 0.22);
 }
 
-body.dark-mode .sbx-choice.is-active {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .sbx-choice.is-active {
     background: linear-gradient(135deg, rgba(14, 165, 233, 0.26), rgba(5, 150, 105, 0.18));
     border-color: rgba(16, 185, 129, 0.32);
 }
 
-body.dark-mode .sbx-choice-icon {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .sbx-choice-icon {
     color: #67e8f9;
     background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(16, 185, 129, 0.18));
 }
 
-body.dark-mode .sbx-choice-body strong,
-body.dark-mode .sbx-detail-panel h4,
-body.dark-mode .sbx-detail-panel p,
-body.dark-mode .sbx-detail-panel li {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .sbx-choice-body strong,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .sbx-detail-panel h4,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .sbx-detail-panel p,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .sbx-detail-panel li {
     color: #e2e8f0;
 }
 
-body.dark-mode .sbx-choice-body span {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .sbx-choice-body span {
     color: #cbd5e1;
 }
 
-body.dark-mode .sbx-detail-panel {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .sbx-detail-panel {
     background: rgba(15, 23, 42, 0.74);
     border-color: rgba(56, 189, 248, 0.18);
 }

@@ -48,17 +48,17 @@ $acsSlides = [
         </button>
     </div>
     <div class="acx-panel">
-        <div class="acx-panel__eyebrow" data-role="eyebrow"></div>
-        <h3 data-role="title"></h3>
-        <p data-role="body"></p>
+        <div class="acx-panel__eyebrow" data-role="eyebrow">ACS spectrum</div>
+        <h3 data-role="title">Unstable angina</h3>
+        <p data-role="body">Ischemic symptoms without biomarker rise still matter because plaque instability is present even before myocardial necrosis is measurable.</p>
         <div class="acx-panel__grid">
             <div class="acx-panel__fact">
-                <span data-role="signal_label"></span>
-                <p data-role="signal"></p>
+                <span data-role="signal_label">What matters</span>
+                <p data-role="signal">The patient can still deteriorate or declare evolving infarction on serial ECGs or troponins.</p>
             </div>
             <div class="acx-panel__fact">
-                <span data-role="move_label"></span>
-                <p data-role="move"></p>
+                <span data-role="move_label">Best next move</span>
+                <p data-role="move">Monitor, repeat ECGs and biomarkers, and keep the invasive-risk conversation open if symptoms or ECG change.</p>
             </div>
         </div>
     </div>
@@ -169,17 +169,17 @@ HTML,
         </button>
     </div>
     <div class="acx-panel">
-        <div class="acx-panel__eyebrow" data-role="eyebrow"></div>
-        <h3 data-role="title"></h3>
-        <p data-role="body"></p>
+        <div class="acx-panel__eyebrow" data-role="eyebrow">Risk to pathway</div>
+        <h3 data-role="title">Diagnostic STEMI</h3>
+        <p data-role="body">This patient belongs in the immediate reperfusion lane, with precise time stamps and cath-lab level urgency.</p>
         <div class="acx-panel__grid">
             <div class="acx-panel__fact">
-                <span data-role="signal_label"></span>
-                <p data-role="signal"></p>
+                <span data-role="signal_label">What matters</span>
+                <p data-role="signal">Every process delay is myocardium lost.</p>
             </div>
             <div class="acx-panel__fact">
-                <span data-role="move_label"></span>
-                <p data-role="move"></p>
+                <span data-role="move_label">Best next move</span>
+                <p data-role="move">Activate PCI now and continue supportive care, ECG confirmation, and transfer logistics in parallel.</p>
             </div>
         </div>
     </div>
@@ -502,6 +502,56 @@ $courseConfig = [
     color: var(--text-muted);
     margin-bottom: 0.45rem;
 }
+
+/* Dark mode — interactive lab readability */
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .acx-lab__intro,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .acx-panel,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .acx-panel__fact,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .acx-chip {
+    background: #1e293b !important;
+    background-image: none !important;
+    border-color: #475569 !important;
+    color: #f1f5f9 !important;
+    box-shadow: 0 12px 28px -20px rgba(0, 0, 0, 0.55) !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .acx-lab__intro h3,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .acx-panel h3,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .acx-chip__title {
+    color: #f8fafc !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .acx-lab__intro p,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .acx-panel p,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .acx-chip__meta,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .acx-panel__fact p,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .acx-panel__fact span {
+    color: #cbd5e1 !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .acx-lab__eyebrow,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .acx-panel__eyebrow {
+    color: #fbbf24 !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .acx-chip.is-active {
+    background: #1e3a5f !important;
+    background-image: none !important;
+    border-color: #60a5fa !important;
+    color: #f8fafc !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .acx-chip.is-active .acx-chip__title,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .acx-chip.is-active .acx-chip__meta {
+    color: #f1f5f9 !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .acx-chip:hover,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .acx-chip:focus-visible {
+    border-color: #93c5fd !important;
+    background: #273549 !important;
+}
+
 CSS,
     'inline_script' => <<<'JS'
 (() => {
@@ -600,13 +650,13 @@ CSS,
                 const item = data[key];
                 if (!item) return;
                 chips.forEach((chip) => chip.classList.toggle('is-active', chip.dataset.key === key));
-                nodes.eyebrow.textContent = item.eyebrow;
-                nodes.title.textContent = item.title;
-                nodes.body.textContent = item.body;
-                nodes.signalLabel.textContent = item.signalLabel;
-                nodes.signal.textContent = item.signal;
-                nodes.moveLabel.textContent = item.moveLabel;
-                nodes.move.textContent = item.move;
+                if (nodes.eyebrow) nodes.eyebrow.textContent = item.eyebrow;
+                if (nodes.title) nodes.title.textContent = item.title;
+                if (nodes.body) nodes.body.textContent = item.body;
+                if (nodes.signalLabel) nodes.signalLabel.textContent = item.signalLabel;
+                if (nodes.signal) nodes.signal.textContent = item.signal;
+                if (nodes.moveLabel) nodes.moveLabel.textContent = item.moveLabel;
+                if (nodes.move) nodes.move.textContent = item.move;
             }
 
             chips.forEach((chip) => chip.addEventListener('click', () => render(chip.dataset.key)));

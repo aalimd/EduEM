@@ -35,7 +35,27 @@ $dyspneaSlides = [
             <span class="dyspnea-choice__sub">Rash, trauma, fever, leg swelling</span>
         </button>
     </div>
-    <div class="dyspnea-panel" data-dyspnea-abcde-panel aria-live="polite"></div>
+    <div class="dyspnea-panel" data-dyspnea-abcde-panel aria-live="polite">
+            <div class="dyspnea-panel__headline">
+                <span class="dyspnea-panel__pill">A</span>
+                <h4 class="dyspnea-panel__title">Airway asks whether the patient can still move air past the upper airway safely.</h4>
+            </div>
+            <p class="dyspnea-panel__copy">Stridor, muffled voice, inability to phonate, angioedema, foreign-body concern, or impending exhaustion should move you toward immediate airway planning rather than a slow diagnostic workup.</p>
+            <div class="dyspnea-panel__grid">
+                <div class="dyspnea-panel__card">
+                    <h4>High-yield first move</h4>
+                    <p>Look for obstruction, listen for stridor, and decide whether the patient needs immediate airway backup.</p>
+                </div>
+                <div class="dyspnea-panel__card">
+                    <h4>Do not miss</h4>
+                    <p>A patient who can barely speak or is losing airway control may deteriorate before imaging or labs matter.</p>
+                </div>
+                <div class="dyspnea-panel__card">
+                    <h4>ED next step</h4>
+                    <p>Prepare airway rescue early if the upper-airway story is unstable.</p>
+                </div>
+            </div>
+        </div>
 </div>
 <div class="dyspnea-interactive mt-6" data-dyspnea-escalation-root>
     <div class="dyspnea-interactive__intro">
@@ -61,7 +81,27 @@ $dyspneaSlides = [
             <span class="dyspnea-choice__sub">Exhaustion, inability to protect airway, failing ventilation</span>
         </button>
     </div>
-    <div class="dyspnea-panel dyspnea-panel--danger" data-dyspnea-escalation-panel aria-live="polite"></div>
+    <div class="dyspnea-panel dyspnea-panel--danger" data-dyspnea-escalation-panel aria-live="polite">
+            <div class="dyspnea-panel__headline">
+                <span class="dyspnea-panel__pill">Immediate support</span>
+                <h4 class="dyspnea-panel__title">Supplemental oxygen treats hypoxemia and buys time, but it is not the whole plan.</h4>
+            </div>
+            <p class="dyspnea-panel__copy">Give oxygen when the patient is hypoxemic or obviously struggling, but do not mistake temporary saturation improvement for definitive management.</p>
+            <div class="dyspnea-panel__grid">
+                <div class="dyspnea-panel__card">
+                    <h4>High-yield first move</h4>
+                    <p>Correct hypoxemia and reassess the work of breathing immediately.</p>
+                </div>
+                <div class="dyspnea-panel__card">
+                    <h4>Do not miss</h4>
+                    <p>Severe dyspnea can still be dangerous even before the pulse oximeter looks dramatic.</p>
+                </div>
+                <div class="dyspnea-panel__card">
+                    <h4>ED next step</h4>
+                    <p>Keep searching for the cause while supporting oxygenation.</p>
+                </div>
+            </div>
+        </div>
 </div>
 <div class="grid-3 mt-6">
     <div class="icon-card">
@@ -129,7 +169,27 @@ HTML,
             <span class="dyspnea-choice__sub">Acidosis, anemia, panic, toxic-metabolic stress</span>
         </button>
     </div>
-    <div class="dyspnea-panel dyspnea-panel--info" data-dyspnea-sorter-panel aria-live="polite"></div>
+    <div class="dyspnea-panel dyspnea-panel--info" data-dyspnea-sorter-panel aria-live="polite">
+            <div class="dyspnea-panel__headline">
+                <span class="dyspnea-panel__pill">Obstructive branch</span>
+                <h4 class="dyspnea-panel__title">Wheeze and prolonged expiration point toward asthma or COPD, but still demand severity grading.</h4>
+            </div>
+            <p class="dyspnea-panel__copy">The key risk is not just bronchospasm. It is whether ventilation is failing, the patient is tiring, and CO2 is rising.</p>
+            <div class="dyspnea-panel__grid">
+                <div class="dyspnea-panel__card">
+                    <h4>High-yield first move</h4>
+                    <p>Use bronchodilators, steroids, oxygen strategy, and consider NIV for the right COPD patient.</p>
+                </div>
+                <div class="dyspnea-panel__card">
+                    <h4>Do not miss</h4>
+                    <p>A silent chest is worse than a loud wheeze, and heart failure can wheeze too.</p>
+                </div>
+                <div class="dyspnea-panel__card">
+                    <h4>ED next step</h4>
+                    <p>Assess severity and escalation need, not just the label.</p>
+                </div>
+            </div>
+        </div>
 </div>
 <div class="grid-2 mt-6">
     <div class="card">
@@ -203,7 +263,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'History and Exam',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What is the dyspnea exam really a reassessment of?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The dyspnea exam is really a reassessment of physiology, not just auscultation.',
@@ -238,7 +298,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Initial Tests',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Which dyspnea test is best for the next hour?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'In dyspnea, the best test is the one that changes what we do in the next hour.',
@@ -316,7 +376,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Cardiac Dyspnea',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Is cardiac dyspnea only an oxygen problem?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Cardiac dyspnea is a preload-and-afterload problem as much as it is an oxygen problem.',
@@ -367,7 +427,7 @@ HTML,
                 'tone' => 'success',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Obstructive Dyspnea',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What is the clinical pearl for obstructive dyspnea?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The wheezing patient becomes high risk when ventilation starts failing, not only when oxygen starts falling.',
@@ -408,7 +468,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Disposition',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What is the real discharge test in dyspnea?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Dyspnea is safest to discharge only after the patient looks and breathes better, not just after the monitor looks better.',
@@ -495,7 +555,7 @@ $courseConfig = [
     box-shadow: 0 18px 38px rgba(15, 23, 42, 0.08);
 }
 
-.dark-mode .dyspnea-interactive {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dyspnea-interactive {
     border-color: rgba(56, 189, 248, 0.18);
     background:
         radial-gradient(circle at top left, rgba(132, 204, 22, 0.12), transparent 32%),
@@ -524,15 +584,15 @@ $courseConfig = [
     color: #0369a1;
 }
 
-.dark-mode .dyspnea-interactive__eyebrow {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dyspnea-interactive__eyebrow {
     color: #d9f99d;
 }
 
-.dark-mode .dyspnea-interactive__eyebrow--danger {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dyspnea-interactive__eyebrow--danger {
     color: #fecaca;
 }
 
-.dark-mode .dyspnea-interactive__eyebrow--info {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dyspnea-interactive__eyebrow--info {
     color: #bae6fd;
 }
 
@@ -610,17 +670,17 @@ $courseConfig = [
     background: linear-gradient(135deg, rgba(125, 211, 252, 0.14), rgba(132, 204, 22, 0.1));
 }
 
-.dark-mode .dyspnea-choice {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dyspnea-choice {
     background: rgba(15, 23, 42, 0.78);
     border-color: rgba(56, 189, 248, 0.16);
     box-shadow: 0 16px 28px rgba(2, 6, 23, 0.38);
 }
 
-.dark-mode .dyspnea-choice.is-active {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dyspnea-choice.is-active {
     background: linear-gradient(135deg, rgba(132, 204, 22, 0.16), rgba(14, 165, 233, 0.18));
 }
 
-.dark-mode .dyspnea-choice--danger.is-active {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dyspnea-choice--danger.is-active {
     background: linear-gradient(135deg, rgba(239, 68, 68, 0.18), rgba(245, 158, 11, 0.16));
 }
 
@@ -654,7 +714,7 @@ $courseConfig = [
     border-color: rgba(14, 165, 233, 0.22);
 }
 
-.dark-mode .dyspnea-panel {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dyspnea-panel {
     background: rgba(15, 23, 42, 0.9);
 }
 
@@ -694,15 +754,15 @@ $courseConfig = [
     color: #0369a1;
 }
 
-.dark-mode .dyspnea-panel__pill {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dyspnea-panel__pill {
     color: #d9f99d;
 }
 
-.dark-mode .dyspnea-panel--danger .dyspnea-panel__pill {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dyspnea-panel--danger .dyspnea-panel__pill {
     color: #fecaca;
 }
 
-.dark-mode .dyspnea-panel--info .dyspnea-panel__pill {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dyspnea-panel--info .dyspnea-panel__pill {
     color: #bae6fd;
 }
 
@@ -725,7 +785,7 @@ $courseConfig = [
     border: 1px solid rgba(148, 163, 184, 0.18);
 }
 
-.dark-mode .dyspnea-panel__card {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dyspnea-panel__card {
     background: rgba(30, 41, 59, 0.82);
     border-color: rgba(148, 163, 184, 0.14);
 }

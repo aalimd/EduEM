@@ -30,7 +30,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Why It Matters',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Why is hemoptysis never a casual complaint?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The unstable hemoptysis patient is primarily an airway emergency with a vascular cause, not a “coughing blood” complaint.',
@@ -388,7 +388,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Initial Stabilization',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'How can positioning buy time before bronchoscopy or embolization?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'A correctly positioned patient can buy time before the bronchoscope or embolization team arrives.',
@@ -466,7 +466,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Airway and Bronchoscopy',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'When is the airway only “partially controlled” in major hemoptysis?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'An airway you cannot suction or scope is only partially controlled in major hemoptysis.',
@@ -521,7 +521,7 @@ HTML,
                 'tone' => 'success',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Definitive Intervention',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'How are CT and embolization linked in massive hemoptysis?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The CT scanner and the embolization suite are often part of the same life-saving pathway.',
@@ -562,7 +562,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Nonmassive and Disposition',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Is a stable recurrent hemoptysis patient “finished” after a normal CXR?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'A stable smoker with recurrent hemoptysis and a “normal chest x-ray” is not finished just because the ED shift is.',
@@ -777,7 +777,7 @@ $courseConfig = [
     margin-top: 0.38rem;
 }
 
-body.dark-mode .hpx-interactive-block {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hpx-interactive-block {
     border-color: rgba(248, 113, 113, 0.22);
     background:
         radial-gradient(circle at top left, rgba(249, 115, 22, 0.16), transparent 42%),
@@ -785,33 +785,33 @@ body.dark-mode .hpx-interactive-block {
     box-shadow: 0 22px 42px rgba(2, 6, 23, 0.34);
 }
 
-body.dark-mode .hpx-choice {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hpx-choice {
     background: rgba(15, 23, 42, 0.78);
     border-color: rgba(248, 113, 113, 0.22);
 }
 
-body.dark-mode .hpx-choice.is-active {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hpx-choice.is-active {
     background: linear-gradient(135deg, rgba(127, 29, 29, 0.34), rgba(194, 65, 12, 0.18));
     border-color: rgba(251, 146, 60, 0.32);
 }
 
-body.dark-mode .hpx-choice-icon {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hpx-choice-icon {
     color: #fdba74;
     background: linear-gradient(135deg, rgba(239, 68, 68, 0.24), rgba(249, 115, 22, 0.18));
 }
 
-body.dark-mode .hpx-choice-body strong,
-body.dark-mode .hpx-detail-panel h4,
-body.dark-mode .hpx-detail-panel p,
-body.dark-mode .hpx-detail-panel li {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hpx-choice-body strong,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hpx-detail-panel h4,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hpx-detail-panel p,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hpx-detail-panel li {
     color: #e2e8f0;
 }
 
-body.dark-mode .hpx-choice-body span {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hpx-choice-body span {
     color: #cbd5e1;
 }
 
-body.dark-mode .hpx-detail-panel {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .hpx-detail-panel {
     background: rgba(15, 23, 42, 0.74);
     border-color: rgba(248, 113, 113, 0.16);
 }

@@ -278,7 +278,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             // ── Two-Factor Authentication Check ──
                             require_once __DIR__ . '/../includes/two_factor.php';
                             if (TwoFactorAuth::isRequiredForUser($db, (int) $user['id'])) {
-                                // Generate and send 2FA code (non-blocking: failures are caught)
+                                $challengeMethod = TwoFactorAuth::getChallengeMethod($db, (int) $user['id']);
+
+                                // Store common pending state
+                                $_SESSION['2fa_pending_user_id'] = $user['id'];
+                                $_SESSION['2fa_method'] = $challengeMethod;
+                                $_SESSION['2fa_pending_time'] = time();
+
+                                // Preserve intended redirect so we can use it after 2FA
+                                $pendingRedirect = function_exists('getAuthNextTarget') ? getAuthNextTarget(null, false) : $loginNextTarget;
+                                if ($pendingRedirect) {
+                                    $_SESSION['2fa_pending_redirect'] = $pendingRedirect;
+                                }
+
+                                if ($challengeMethod === 'totp') {
+                                    $_SESSION['2fa_email_sent'] = true;
+                                    session_write_close();
+                                    header('Location: verify_2fa.php');
+                                    exit;
+                                }
+
+                                // Email OTP challenge (default)
                                 $codeSent = false;
                                 $code = TwoFactorAuth::generateAndStoreCode($db, $user['id']);
                                 if ($code) {
@@ -288,17 +308,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         error_log("2FA email send failed during login: " . $e->getMessage());
                                     }
                                 }
-
-                                // Store pending state — do NOT call SessionManager::login() yet
-                                $_SESSION['2fa_pending_user_id'] = $user['id'];
                                 $_SESSION['2fa_email_sent'] = $codeSent;
-                                $_SESSION['2fa_pending_time'] = time();
-
-                                // Preserve intended redirect so we can use it after 2FA
-                                $pendingRedirect = function_exists('getAuthNextTarget') ? getAuthNextTarget(null, false) : $loginNextTarget;
-                                if ($pendingRedirect) {
-                                    $_SESSION['2fa_pending_redirect'] = $pendingRedirect;
-                                }
 
                                 session_write_close();
                                 header('Location: verify_2fa.php');

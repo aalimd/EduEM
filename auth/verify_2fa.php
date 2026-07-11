@@ -14,6 +14,7 @@ if (!isset($_SESSION['2fa_pending_user_id'])) {
 }
 
 $pendingUserId = (int) $_SESSION['2fa_pending_user_id'];
+$challengeMethod = $_SESSION['2fa_method'] ?? 'email';
 $emailWasSent = $_SESSION['2fa_email_sent'] ?? true; // default true for backward compat
 
 // Safety: auto-expire the pending state after 10 minutes
@@ -45,7 +46,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && isset($_GET['resend'])) {
 }
 
 // ── Handle Resend ──
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? '') === 'resend_code')) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? '') === 'resend_code') && $challengeMethod !== 'totp') {
     if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
         $error = 'Security check failed. Please refresh and try again.';
     } else {
@@ -100,17 +101,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? 'verify_code'
         }
 
         $submittedCode = trim($_POST['verification_code'] ?? '');
+        $verificationResult = null;
 
         if (!empty($error)) {
             // Keep existing rate-limit / CSRF error
         } elseif (empty($submittedCode)) {
             $error = 'Please enter the verification code.';
+        } elseif ($challengeMethod === 'totp') {
+            // Try the authenticator TOTP code first, then fall back to a one-time backup code.
+            $totpResult = TwoFactorAuth::verifyTotpCode($db, $pendingUserId, $submittedCode);
+            if ($totpResult['success']) {
+                $verificationResult = $totpResult;
+            } elseif (TwoFactorAuth::looksLikeBackupCode($submittedCode)) {
+                if (TwoFactorAuth::useBackupCode($db, $pendingUserId, $submittedCode)) {
+                    $verificationResult = ['success' => true];
+                } else {
+                    $verificationResult = ['success' => false, 'error' => 'That backup code is invalid or has already been used.'];
+                }
+            } else {
+                $verificationResult = $totpResult;
+            }
         } elseif (!preg_match('/^[0-9]{6}$/', $submittedCode)) {
             $error = 'Verification code must be exactly 6 digits.';
         } else {
-            $result = TwoFactorAuth::verifyCode($db, $pendingUserId, $submittedCode);
+            $verificationResult = TwoFactorAuth::verifyCode($db, $pendingUserId, $submittedCode);
+        }
 
-            if ($result['success']) {
+        if ($verificationResult && $verificationResult['success']) {
                 // ── Success: complete login ──
                 $userFields = 'id, username, email, password, first_name, last_name, role, is_active, email_verified, admin_approved';
                 $sharedColumnAvailable = function_exists('ensureUsersSharedAccountColumn')
@@ -133,7 +150,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? 'verify_code'
                         $_SESSION['2fa_pending_user_id'],
                         $_SESSION['2fa_pending_redirect'],
                         $_SESSION['2fa_pending_time'],
-                        $_SESSION['2fa_email_sent']
+                        $_SESSION['2fa_email_sent'],
+                        $_SESSION['2fa_method']
                     );
 
                     SessionManager::login($fullUser);
@@ -174,9 +192,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? 'verify_code'
                     unset($_SESSION['2fa_pending_user_id'], $_SESSION['2fa_pending_redirect'], $_SESSION['2fa_pending_time'], $_SESSION['2fa_email_sent']);
                 }
             } else {
-                $error = $result['error'];
+                $error = $verificationResult['error'];
             }
-        }
     }
 }
 
@@ -274,12 +291,19 @@ try {
                 <i class="fas fa-shield-alt text-2xl"></i>
             </div>
             <h1 class="text-2xl font-bold text-gray-800 dark:text-white">Two-Factor Verification</h1>
-            <p class="text-gray-500 dark:text-gray-400 mt-2 text-sm">
-                Enter the 6-digit code sent to<br>
-                <span class="font-semibold text-gray-700 dark:text-gray-300">
-                    <?php echo htmlspecialchars($maskedEmail); ?>
-                </span>
-            </p>
+            <?php if ($challengeMethod === 'totp'): ?>
+                <p class="text-gray-500 dark:text-gray-400 mt-2 text-sm">
+                    Enter the 6-digit code from your<br>
+                    <span class="font-semibold text-gray-700 dark:text-gray-300">authenticator app</span>
+                </p>
+            <?php else: ?>
+                <p class="text-gray-500 dark:text-gray-400 mt-2 text-sm">
+                    Enter the 6-digit code sent to<br>
+                    <span class="font-semibold text-gray-700 dark:text-gray-300">
+                        <?php echo htmlspecialchars($maskedEmail); ?>
+                    </span>
+                </p>
+            <?php endif; ?>
         </div>
 
         <!-- Alerts -->
@@ -301,7 +325,7 @@ try {
             </div>
         <?php endif; ?>
 
-        <?php if (!$emailWasSent && empty($error) && empty($success)): ?>
+        <?php if ($challengeMethod !== 'totp' && !$emailWasSent && empty($error) && empty($success)): ?>
             <div class="auth-notice warning mb-6 flex items-start text-sm">
                 <i class="fas fa-exclamation-triangle mr-2 mt-0.5 flex-shrink-0"></i>
                 <span>
@@ -318,27 +342,35 @@ try {
             <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
             <div class="mb-6">
                 <label for="verification_code"
-                    class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Verification
-                    Code</label>
+                    class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <?php echo $challengeMethod === 'totp' ? 'Authenticator Code' : 'Verification Code'; ?>
+                </label>
                 <input type="text" id="verification_code" name="verification_code"
                     class="auth-focus-input code-input w-full py-4 border-2 border-gray-200 dark:border-slate-600 rounded-xl outline-none transition bg-white dark:bg-slate-700 dark:text-white dark:placeholder-gray-400"
                     placeholder="000000" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" required autofocus>
                 <p class="text-xs text-gray-400 mt-2 text-center">
-                    <i class="fas fa-clock mr-1"></i>
-                    Code expires in
-                    <?php echo TwoFactorAuth::CODE_EXPIRY_MINUTES; ?> minutes
+                    <?php if ($challengeMethod === 'totp'): ?>
+                        <i class="fas fa-mobile-alt mr-1"></i>
+                        Open your authenticator app and enter the current code
+                        <br>
+                        <span class="text-gray-400">Locked out? Enter one of your backup codes instead.</span>
+                    <?php else: ?>
+                        <i class="fas fa-clock mr-1"></i>
+                        Code expires in <?php echo TwoFactorAuth::CODE_EXPIRY_MINUTES; ?> minutes
+                    <?php endif; ?>
                 </p>
             </div>
 
             <button type="submit"
                 class="auth-primary-btn w-full font-semibold py-3.5 px-4 rounded-xl transition duration-300 flex items-center justify-center shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
                 <i class="fas fa-check-circle mr-2"></i>
-                Verify & Sign In
+                <?php echo $challengeMethod === 'totp' ? 'Verify & Sign In' : 'Verify & Sign In'; ?>
             </button>
         </form>
 
         <!-- Actions -->
         <div class="mt-6 text-center space-y-3">
+            <?php if ($challengeMethod !== 'totp'): ?>
             <form method="POST" id="twoFactorResendForm" class="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
                 <input type="hidden" name="action" value="resend_code">
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
@@ -348,6 +380,12 @@ try {
                     Resend Code
                 </button>
             </form>
+            <?php else: ?>
+            <p class="text-sm text-gray-500 dark:text-gray-400">
+                <i class="fas fa-info-circle mr-1"></i>
+                Codes refresh every 30 seconds in your authenticator app
+            </p>
+            <?php endif; ?>
             <p class="text-sm text-gray-500 dark:text-gray-400">
                 <a href="login.php"
                     class="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300">

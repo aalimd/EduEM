@@ -57,7 +57,7 @@ $courseConfig = [
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Why Injuries Matter',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Why do crowd-trauma injuries demand a system response?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The first scene question is not only "What happened?" but also "Is this crowd still a threat to the patient and responders?"',
@@ -77,7 +77,7 @@ $courseConfig = [
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Falls and Footwear',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Which physiologic states turn a pilgrim into a fall waiting to happen?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'A pilgrim who is already dizzy, hypoglycemic, or overheated is a fall case waiting to happen.',
@@ -97,7 +97,7 @@ $courseConfig = [
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Sprains and Bruises',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What is the wrong next step after a sprain on the route?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The wrong next step after a sprain is not lack of ice. It is forcing the pilgrim to keep walking on it.',
@@ -117,7 +117,7 @@ $courseConfig = [
                 'tone' => 'success',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Fracture and Neurovascular Checks',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What exam prevents a limb injury from being mislabeled “minor”?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The neurovascular check is what prevents a bad limb injury from being mislabeled as a minor stop-and-go problem.',
@@ -137,7 +137,7 @@ $courseConfig = [
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Nosebleeds and Minor Bleeding',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'When does “minor” bleeding become a major problem?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Minor bleeding becomes a major problem when it is paired with anticoagulation, collapse, or airway compromise.',
@@ -157,7 +157,7 @@ $courseConfig = [
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Hypoglycemia in Motion',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'When should you check glucose instead of assuming heat alone?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'If the story includes diabetes, long exertion, and poor intake, check glucose early instead of assuming heat alone.',
@@ -177,7 +177,7 @@ $courseConfig = [
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Crush and Crowd Collapse',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'In crowd trauma, what often matters more than the first bandage?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'In crowd trauma, airway and scene control often matter more than the first bandage.',
@@ -213,7 +213,7 @@ $courseConfig = [
                 'tone' => 'success',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Head Injury',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Can a good-looking pilgrim still have a dangerous head-injury story?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'A good-looking patient can still have a bad head-injury story.',
@@ -465,6 +465,56 @@ HTML,
 .htx-list li + li {
     margin-top: 0.35rem;
 }
+
+/* Dark mode — interactive lab readability */
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .htx-lab__intro,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .htx-panel,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .htx-panel__fact,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .htx-chip {
+    background: #1e293b !important;
+    background-image: none !important;
+    border-color: #475569 !important;
+    color: #f1f5f9 !important;
+    box-shadow: 0 12px 28px -20px rgba(0, 0, 0, 0.55) !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .htx-lab__intro h3,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .htx-panel h3,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .htx-chip__title {
+    color: #f8fafc !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .htx-lab__intro p,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .htx-panel p,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .htx-chip__meta,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .htx-panel__fact p,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .htx-panel__fact span {
+    color: #cbd5e1 !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .htx-lab__eyebrow,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .htx-panel__eyebrow {
+    color: #fbbf24 !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .htx-chip.is-active {
+    background: #1e3a5f !important;
+    background-image: none !important;
+    border-color: #60a5fa !important;
+    color: #f8fafc !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .htx-chip.is-active .htx-chip__title,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .htx-chip.is-active .htx-chip__meta {
+    color: #f1f5f9 !important;
+}
+
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .htx-chip:hover,
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .htx-chip:focus-visible {
+    border-color: #93c5fd !important;
+    background: #273549 !important;
+}
+
 CSS,
     'inline_script' => <<<'JS'
 (() => {

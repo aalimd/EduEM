@@ -35,6 +35,9 @@ $canChangeEmail = 1; // Default to allowed
 $canChangePassword = 1; // Default to allowed
 $twoFactorEnabled = false;
 $canChangeTwoFactor = true;
+$totpStatus = ['enabled' => false, 'pending' => false, 'confirmed_at' => null, 'backup_codes_remaining' => 0];
+$totpSetup = null;
+$totpNewBackupCodes = null;
 try {
     $stmt = $db->prepare("SELECT id, username, email, first_name, last_name, role, created_at, can_change_email, can_change_password, two_factor_enabled FROM users WHERE id = ?");
     $stmt->execute([$_SESSION['user_id']]);
@@ -50,6 +53,8 @@ try {
         $canChangePassword = $user['can_change_password'] ?? 1;
         $twoFactorEnabled = (int) ($user['two_factor_enabled'] ?? 0) === 1;
         $canChangeTwoFactor = TwoFactorAuth::canUserChangePreference($db, (int) $_SESSION['user_id']);
+        $totpStatus = TwoFactorAuth::getTotpStatus($db, (int) $_SESSION['user_id']);
+        $totpSetup = $_SESSION['totp_setup_data'] ?? null;
         // Auto-repair session if email is missing (fix for empty email display)
         if (!isset($_SESSION['email']) && !empty($user['email'])) {
             $_SESSION['email'] = $user['email'];
@@ -219,6 +224,62 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             $error = 'Failed to update Two-Factor Authentication setting.';
                         }
                     }
+                    break;
+
+                case 'begin_totp_setup':
+                    require_once __DIR__ . '/../includes/qr_svg.php';
+                    $currentUser = getCurrentUser();
+                    $label = $currentUser['email'] ?? $currentUser['username'] ?? 'user';
+                    $setupData = TwoFactorAuth::beginTotpSetup($db, $_SESSION['user_id'], $label);
+                    if ($setupData) {
+                        $_SESSION['totp_setup_data'] = $setupData;
+                        $totpSetup = $setupData;
+                    } else {
+                        $error = 'Failed to start authenticator setup.';
+                    }
+                    break;
+
+                case 'confirm_totp_setup':
+                    $code = trim($_POST['totp_code'] ?? '');
+                    if (!preg_match('/^[0-9]{6}$/', $code)) {
+                        $error = 'Please enter a valid 6-digit code from your authenticator app.';
+                    } else {
+                        $result = TwoFactorAuth::confirmTotpSetup($db, $_SESSION['user_id'], $code);
+                        if ($result['success']) {
+                            unset($_SESSION['totp_setup_data']);
+                            $success = 'Authenticator app has been set up successfully!';
+                            $totpStatus = TwoFactorAuth::getTotpStatus($db, (int) $_SESSION['user_id']);
+                            $totpNewBackupCodes = $_SESSION['totp_new_backup_codes'] = TwoFactorAuth::generateBackupCodes($db, $_SESSION['user_id']);
+                        } else {
+                            $error = $result['error'];
+                        }
+                    }
+                    break;
+
+                case 'regenerate_backup_codes':
+                    if (!validateCSRFToken($_POST['csrf_token'] ?? '')) {
+                        $error = 'Security check failed. Please try again.';
+                    } else {
+                        $totpNewBackupCodes = $_SESSION['totp_new_backup_codes'] = TwoFactorAuth::generateBackupCodes($db, $_SESSION['user_id']);
+                        $success = 'New backup codes generated. Your previous codes no longer work.';
+                        $totpStatus = TwoFactorAuth::getTotpStatus($db, (int) $_SESSION['user_id']);
+                    }
+                    break;
+
+                case 'disable_totp':
+                    if (TwoFactorAuth::disableTotp($db, $_SESSION['user_id'])) {
+                        unset($_SESSION['totp_setup_data']);
+                        $success = 'Authenticator app has been disabled.';
+                        $totpStatus = TwoFactorAuth::getTotpStatus($db, (int) $_SESSION['user_id']);
+                    } else {
+                        $error = 'Failed to disable authenticator.';
+                    }
+                    break;
+
+                case 'cancel_totp_setup':
+                    TwoFactorAuth::disableTotp($db, $_SESSION['user_id']);
+                    unset($_SESSION['totp_setup_data']);
+                    $totpStatus = ['enabled' => false, 'pending' => false, 'confirmed_at' => null];
                     break;
             }
         } catch (PDOException $e) {
@@ -914,6 +975,108 @@ require_once __DIR__ . '/../includes/header.php';
                         </span>
                     <?php endif; ?>
                 </div>
+
+                <!-- Authenticator App (TOTP) -->
+                <div class="security-section"
+                    style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid #e2e8f0;">
+                    <div class="security-info">
+                        <div class="security-icon"
+                            style="background: linear-gradient(135deg, #7c3aed, #a855f7);">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <div class="security-text">
+                            <h4>Authenticator App</h4>
+                            <?php if ($totpStatus['enabled']): ?>
+                                <p><span style="color:#059669;font-weight:600;"><i class="fas fa-check-circle"></i> Enabled</span> — use your authenticator app code on each login</p>
+                            <?php elseif ($totpSetup || $totpStatus['pending']): ?>
+                                <p>Scan the QR code below with your authenticator app, then enter the code to confirm</p>
+                            <?php else: ?>
+                                <p>Use Google Authenticator, Microsoft Authenticator, or Authy for secure codes</p>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+
+                    <?php if (!empty($totpNewBackupCodes) && is_array($totpNewBackupCodes)): ?>
+                        <div style="margin-top: 1rem; padding: 1rem; border: 2px dashed #a855f7; border-radius: 12px; background: #faf5ff;">
+                            <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
+                                <i class="fas fa-key text-purple-600"></i>
+                                <h5 style="margin:0; font-weight:700; color:#6b21a8;">Save your backup codes</h5>
+                            </div>
+                            <p style="font-size:0.85rem; color:#6b21a8; margin:0 0 0.75rem;">
+                                Each code can be used <strong>once</strong> if you lose access to your authenticator. Store them somewhere safe — they won't be shown again.
+                            </p>
+                            <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:0.5rem;">
+                                <?php foreach ($totpNewBackupCodes as $bc): ?>
+                                    <code style="font-size:0.95rem; letter-spacing:0.15em; background:#fff; border:1px solid #e9d5ff; padding:0.4rem 0.6rem; border-radius:6px; text-align:center; color:#581c87;"><?php echo htmlspecialchars($bc); ?></code>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+
+                    <?php if ($totpStatus['enabled']): ?>
+                        <form method="POST" action="profile.php" style="margin: 0;">
+                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCSRFToken()); ?>">
+                            <input type="hidden" name="action" value="disable_totp">
+                            <button type="submit" class="btn <?php echo $totpStatus['enabled'] ? 'btn-secondary' : 'btn-primary'; ?>"
+                                style="min-width: 120px;">
+                                <i class="fas fa-toggle-off"></i> Disable
+                            </button>
+                        </form>
+                        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e2e8f0;">
+                            <p style="font-size:0.875rem; color:#475569; margin-bottom:0.5rem;">
+                                <i class="fas fa-shield-alt mr-1 text-purple-500"></i>
+                                Backup codes remaining: <strong><?php echo (int) ($totpStatus['backup_codes_remaining'] ?? 0); ?></strong>
+                            </p>
+                            <form method="POST" action="profile.php" style="margin: 0;">
+                                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCSRFToken()); ?>">
+                                <input type="hidden" name="action" value="regenerate_backup_codes">
+                                <button type="submit" class="btn btn-secondary" style="min-width: 160px; font-size:0.8rem;">
+                                    <i class="fas fa-sync-alt"></i> Regenerate backup codes
+                                </button>
+                            </form>
+                        </div>
+                    <?php elseif ($totpSetup): ?>
+                        <div style="margin-top: 1rem;">
+                            <div style="text-align: center; margin-bottom: 1rem;">
+                                <img src="<?php echo htmlspecialchars($totpSetup['qr_url']); ?>" alt="Authenticator QR Code"
+                                    style="width: 200px; height: 200px; border-radius: 12px; border: 2px solid #e2e8f0; padding: 8px; background: white;">
+                                <p style="font-size: 0.85rem; color: #64748b; margin-top: 0.75rem;">
+                                    Or enter this key manually:
+                                </p>
+                                <code style="display: inline-block; margin-top: 0.3rem; font-size: 0.9rem; letter-spacing: 0.2em; background: #f1f5f9; padding: 0.5rem 1rem; border-radius: 8px;">
+                                    <?php echo htmlspecialchars($totpSetup['manual_key']); ?>
+                                </code>
+                            </div>
+                            <form method="POST" action="profile.php" style="display: flex; gap: 0.75rem; align-items: flex-end; flex-wrap: wrap;">
+                                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCSRFToken()); ?>">
+                                <input type="hidden" name="action" value="confirm_totp_setup">
+                                <div style="flex: 1; min-width: 160px;">
+                                    <label style="font-size: 0.875rem; font-weight: 500; color: #374151; display: block; margin-bottom: 0.35rem;">Confirmation Code</label>
+                                    <input type="text" name="totp_code" placeholder="000000" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" autocomplete="off"
+                                        style="width: 100%; padding: 0.6rem; border: 1px solid #d1d5db; border-radius: 8px; text-align: center; font-size: 1.25rem; letter-spacing: 0.5rem; font-weight: 700; outline: none;">
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="min-width: 100px;">
+                                    <i class="fas fa-check"></i> Confirm
+                                </button>
+                            </form>
+                            <form method="POST" action="profile.php" style="margin-top: 0.5rem;">
+                                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCSRFToken()); ?>">
+                                <input type="hidden" name="action" value="cancel_totp_setup">
+                                <button type="submit" style="background: none; border: none; color: #ef4444; cursor: pointer; font-size: 0.85rem; text-decoration: underline; padding: 0;">
+                                    Cancel setup
+                                </button>
+                            </form>
+                        </div>
+                    <?php elseif ($canChangeTwoFactor): ?>
+                        <form method="POST" action="profile.php" style="margin: 0;">
+                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCSRFToken()); ?>">
+                            <input type="hidden" name="action" value="begin_totp_setup">
+                            <button type="submit" class="btn btn-primary" style="min-width: 120px;">
+                                <i class="fas fa-qrcode"></i> Set Up
+                            </button>
+                        </form>
+                    <?php endif; ?>
+                </div>
             <?php else: ?>
                 <!-- Change Password Form -->
                 <form method="POST" action="profile.php">
@@ -950,4 +1113,8 @@ require_once __DIR__ . '/../includes/header.php';
     </div>
 </div>
 
-<?php require_once __DIR__ . '/../includes/footer.php'; ?>
+<?php
+// One-time display: backup codes should not survive a page refresh.
+unset($_SESSION['totp_new_backup_codes']);
+require_once __DIR__ . '/../includes/footer.php';
+?>

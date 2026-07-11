@@ -27,7 +27,27 @@ $dkaSlides = [
             <span class="dka-choice__sub">Acidosis plus dangerous osmolality burden</span>
         </button>
     </div>
-    <div class="dka-panel" data-dka-crisis-panel aria-live="polite"></div>
+    <div class="dka-panel" data-dka-crisis-panel aria-live="polite">
+            <div class="dka-panel__headline">
+                <span class="dka-panel__pill">Ketoacidosis dominant</span>
+                <h4 class="dka-panel__title">DKA means ketosis plus metabolic acidosis, even when glucose is not dramatic.</h4>
+            </div>
+            <p class="dka-panel__copy">The critical bedside pattern is ketonemia with acidemia. Adults may arrive with glucose below the older 250 mg/dL threshold, especially if they already carry a diabetes diagnosis or have an SGLT2-associated presentation.</p>
+            <div class="dka-panel__grid">
+                <div class="dka-panel__card">
+                    <h4>High-yield first move</h4>
+                    <p>Confirm ketones, pH, bicarbonate, potassium, and hemodynamic status. Start with fluids, then use potassium logic before insulin.</p>
+                </div>
+                <div class="dka-panel__card">
+                    <h4>Do not miss</h4>
+                    <p>Euglycemic DKA, pump interruption, pregnancy, and mixed DKA/HHS can all be missed if you anchor on glucose alone.</p>
+                </div>
+                <div class="dka-panel__card">
+                    <h4>ED next step</h4>
+                    <p>Treat as DKA until the ketoacidosis resolves, not until the glucose looks reassuring.</p>
+                </div>
+            </div>
+        </div>
 </div>
 <div class="grid-3 mt-6">
     <div class="card" style="border-top: 4px solid var(--danger);">
@@ -195,7 +215,27 @@ HTML,
             <span class="dka-choice__sub">Missed doses, pump failure, affordability</span>
         </button>
     </div>
-    <div class="dka-panel dka-panel--accent" data-dka-trigger-panel aria-live="polite"></div>
+    <div class="dka-panel dka-panel--accent" data-dka-trigger-panel aria-live="polite">
+            <div class="dka-panel__headline">
+                <span class="dka-panel__pill">Most common trigger</span>
+                <h4 class="dka-panel__title">Infection still leads the precipitant list.</h4>
+            </div>
+            <p class="dka-panel__copy">Pneumonia, urinary infection, skin infection, sepsis, and occult infection can all precipitate DKA or HHS through stress hormones and insulin resistance.</p>
+            <div class="dka-panel__grid">
+                <div class="dka-panel__card">
+                    <h4>High-yield first move</h4>
+                    <p>Look for fever, infiltrates, urinary symptoms, wounds, leukocytosis, and a source that needs treatment now.</p>
+                </div>
+                <div class="dka-panel__card">
+                    <h4>Do not miss</h4>
+                    <p>A patient can have normal temperature early and still have infection-driven DKA.</p>
+                </div>
+                <div class="dka-panel__card">
+                    <h4>ED next step</h4>
+                    <p>Treat the trigger in parallel with the crisis: cultures when appropriate, source evaluation, and antibiotics when the infection story is real.</p>
+                </div>
+            </div>
+        </div>
 </div>
 <div class="grid-2 mt-6">
     <div class="card">
@@ -302,7 +342,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Potassium',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What deadly electrolyte shift happens when insulin starts in DKA?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'One of the most dangerous DKA mistakes is treating the glucose while forgetting what insulin is about to do to potassium.',
@@ -341,7 +381,27 @@ HTML,
             <span class="dka-choice__sub">Keep insulin going safely</span>
         </button>
     </div>
-    <div class="dka-panel dka-panel--warning" data-dka-sequence-panel aria-live="polite"></div>
+    <div class="dka-panel dka-panel--warning" data-dka-sequence-panel aria-live="polite">
+            <div class="dka-panel__headline">
+                <span class="dka-panel__pill">Step 1</span>
+                <h4 class="dka-panel__title">Fluids come first because perfusion and renal clearance are part of the treatment.</h4>
+            </div>
+            <p class="dka-panel__copy">Restoring intravascular volume improves circulation, lowers glucose before insulin, and helps the kidneys clear the biochemical chaos. For many adults, balanced crystalloids are preferred when available.</p>
+            <div class="dka-panel__grid">
+                <div class="dka-panel__card">
+                    <h4>High-yield first move</h4>
+                    <p>Start isotonic crystalloid promptly and reassess hemodynamics, sodium, urine output, and mental status.</p>
+                </div>
+                <div class="dka-panel__card">
+                    <h4>Do not miss</h4>
+                    <p>Fluid-sensitive adults with ESRD, heart failure, or pulmonary edema still need resuscitation, just with a more careful pace.</p>
+                </div>
+                <div class="dka-panel__card">
+                    <h4>ED next step</h4>
+                    <p>Do not rush to insulin before the patient has begun volume restoration.</p>
+                </div>
+            </div>
+        </div>
 </div>
 <div class="grid-2 mt-6">
     <div class="card">
@@ -407,7 +467,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Monitoring and Resolution',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What actually defines resolution of DKA?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Closing the gap is satisfying, but closing the ketones is what ends DKA.',
@@ -442,7 +502,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Bicarb, Edema, Complications',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Can a biochemically “improving” DKA patient still be harmed by treatment?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The patient who is “improving” biochemically can still be getting hurt by the way we are treating them.',
@@ -481,7 +541,7 @@ HTML,
                 'tone' => 'success',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'High-Risk Adults',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Who needs DKA care that is protocol-driven but not protocol-blind?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Good DKA care is protocol-driven, but never protocol-blind. The sick adult with ESRD, heart failure, or pregnancy needs the same principles with a more careful pace.',
@@ -536,7 +596,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Special Situations',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Can DKA present with near-normal glucose?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The SGLT2 patient with vomiting and acidosis is a DKA patient until proven otherwise, even if the glucose looks deceptively calm.',
@@ -575,7 +635,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Transition and Disposition',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What three plans complete a safe DKA transition?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'A DKA discharge is incomplete until the trigger, the insulin plan, and the follow-up plan are all safer than they were on arrival.',
@@ -673,7 +733,7 @@ $courseConfig = [
     box-shadow: 0 18px 38px rgba(15, 23, 42, 0.08);
 }
 
-.dark-mode .dka-interactive {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dka-interactive {
     border-color: rgba(45, 212, 191, 0.18);
     background:
         radial-gradient(circle at top left, rgba(13, 148, 136, 0.22), transparent 36%),
@@ -702,11 +762,11 @@ $courseConfig = [
     color: #b45309;
 }
 
-.dark-mode .dka-interactive__eyebrow {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dka-interactive__eyebrow {
     color: #99f6e4;
 }
 
-.dark-mode .dka-interactive__eyebrow--warning {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dka-interactive__eyebrow--warning {
     color: #fde68a;
 }
 
@@ -781,17 +841,17 @@ $courseConfig = [
     box-shadow: 0 18px 34px rgba(217, 119, 6, 0.14);
 }
 
-.dark-mode .dka-choice {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dka-choice {
     background: rgba(15, 23, 42, 0.78);
     border-color: rgba(45, 212, 191, 0.18);
     box-shadow: 0 16px 28px rgba(2, 6, 23, 0.38);
 }
 
-.dark-mode .dka-choice.is-active {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dka-choice.is-active {
     background: linear-gradient(135deg, rgba(13, 148, 136, 0.24), rgba(34, 197, 94, 0.18));
 }
 
-.dark-mode .dka-choice--warning.is-active {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dka-choice--warning.is-active {
     background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(251, 191, 36, 0.18));
 }
 
@@ -825,7 +885,7 @@ $courseConfig = [
     border-color: rgba(245, 158, 11, 0.24);
 }
 
-.dark-mode .dka-panel {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dka-panel {
     background: rgba(15, 23, 42, 0.9);
 }
 
@@ -860,11 +920,11 @@ $courseConfig = [
     color: #b45309;
 }
 
-.dark-mode .dka-panel__pill {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dka-panel__pill {
     color: #99f6e4;
 }
 
-.dark-mode .dka-panel--warning .dka-panel__pill {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dka-panel--warning .dka-panel__pill {
     color: #fde68a;
 }
 
@@ -887,7 +947,7 @@ $courseConfig = [
     border: 1px solid rgba(148, 163, 184, 0.18);
 }
 
-.dark-mode .dka-panel__card {
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .dka-panel__card {
     background: rgba(30, 41, 59, 0.82);
     border-color: rgba(148, 163, 184, 0.14);
 }

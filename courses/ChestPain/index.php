@@ -25,7 +25,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Why Chest Pain Matters',
-                'front_body' => 'What is the highest-yield takeaway?',
+                'front_body' => 'Is chest pain first a triage problem or a diagnostic elegance problem?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Approach chest pain as a triage problem first and a diagnostic elegance problem second.',
@@ -174,7 +174,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'First 10 Minutes',
-                'front_body' => 'What is the highest-yield takeaway?',
+                'front_body' => 'What is one of the easiest chest pain errors to prevent?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'A delayed ECG is one of the easiest chest pain errors to prevent.',
@@ -215,7 +215,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Stabilization',
-                'front_body' => 'What is the highest-yield takeaway?',
+                'front_body' => 'Can a normal-looking monitor hide an unsafe bedside picture?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'A normal-looking monitor can coexist with an unsafe bedside picture. Reassess the patient, not just the screen.',
@@ -256,7 +256,7 @@ HTML,
                 'tone' => 'success',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'History and Exam',
-                'front_body' => 'What is the highest-yield takeaway?',
+                'front_body' => 'What is chest pain history really for?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Chest pain history is not about collecting every adjective. It is about finding the clues that change what is dangerous.',
@@ -345,7 +345,7 @@ HTML,
                 'tone' => 'danger',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Biomarkers and Imaging',
-                'front_body' => 'What is the highest-yield takeaway?',
+                'front_body' => 'What makes a chest pain test “good”?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Good chest pain testing is targeted. Every test should answer a specific dangerous question.',
@@ -849,25 +849,25 @@ $courseConfig = [
     color: rgba(251, 240, 248, 0.95);
 }
 
-body.dark-mode .cp-choice {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .cp-choice {
     border-color: rgba(244, 114, 182, 0.18);
     background: linear-gradient(145deg, rgba(46, 14, 31, 0.98), rgba(19, 33, 67, 0.96));
     box-shadow: 0 18px 36px rgba(0, 0, 0, 0.28);
 }
 
-body.dark-mode .cp-choice.is-active {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .cp-choice.is-active {
     background:
         linear-gradient(145deg, rgba(225, 29, 72, 0.18), rgba(37, 99, 235, 0.14)),
         linear-gradient(145deg, rgba(46, 14, 31, 0.98), rgba(19, 33, 67, 0.96));
     border-color: rgba(244, 114, 182, 0.34);
 }
 
-body.dark-mode .cp-choice-body strong,
-body.dark-mode .cp-choice-body span {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .cp-choice-body strong,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .cp-choice-body span {
     color: #fdf2f8;
 }
 
-body.dark-mode .cp-detail-panel {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .cp-detail-panel {
     background: linear-gradient(160deg, rgba(27, 9, 18, 0.98), rgba(19, 33, 79, 0.97));
 }
 CSS,

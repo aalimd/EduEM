@@ -78,6 +78,8 @@
     --text-tertiary: var(--gray-500);
     --text-light: var(--gray-500);
     --text-inverse: #ffffff;
+    /* Alias used by interactive labs (ACS chips, NRP panels, etc.) */
+    --text-main: var(--text-primary);
 
     /* ═══════════════════════════════════════════════════
        SPACING SYSTEM

@@ -225,7 +225,7 @@ HTML,
                 'tone' => 'primary',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'History and Exam',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What history and exam steps keep pelvic pain workups safe?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'Pelvic pain history is most useful when it is built to expose ectopic, torsion, or PID rather than to prove a vague diagnosis.',
@@ -276,7 +276,7 @@ HTML,
                 'tone' => 'info',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Ectopic Pathway',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What does a positive pregnancy test do to pelvic pain risk?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'A positive pregnancy test turns pelvic pain into an ectopic problem until proven otherwise.',
@@ -372,7 +372,7 @@ HTML,
                 'tone' => 'warning',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'PID and TOA',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'Why can being too strict about PID criteria cause long-term harm?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'PID is one of the few ED diagnoses where being too strict up front can cause long-term harm.',
@@ -491,7 +491,7 @@ HTML,
                 'tone' => 'success',
                 'front_eyebrow' => 'Recall',
                 'front_title' => 'Disposition',
-                'front_body' => 'What is the key takeaway from this slide?',
+                'front_body' => 'What must be excluded before pelvic pain discharge?',
                 'back_eyebrow' => 'Pearl',
                 'back_title' => 'Remember',
                 'back_body' => 'The safest pelvic-pain disposition is the one that explicitly proves why ectopic, torsion, and serious infection are not being missed.',
@@ -712,25 +712,25 @@ $courseConfig = [
     gap: 0.45rem;
 }
 
-body.dark-mode .fp-choice {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .fp-choice {
     border-color: rgba(251, 191, 209, 0.16);
     background: linear-gradient(145deg, rgba(46, 13, 29, 0.98), rgba(31, 38, 71, 0.96));
     box-shadow: 0 18px 36px rgba(0, 0, 0, 0.28);
 }
 
-body.dark-mode .fp-choice.is-active {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .fp-choice.is-active {
     background:
         linear-gradient(145deg, rgba(236, 72, 153, 0.18), rgba(14, 165, 233, 0.16)),
         linear-gradient(145deg, rgba(46, 13, 29, 0.98), rgba(31, 38, 71, 0.96));
     border-color: rgba(251, 191, 209, 0.34);
 }
 
-body.dark-mode .fp-choice-body strong,
-body.dark-mode .fp-choice-body span {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .fp-choice-body strong,
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .fp-choice-body span {
     color: #fff1f7;
 }
 
-body.dark-mode .fp-detail-panel {
+body:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .fp-detail-panel {
     background: linear-gradient(160deg, rgba(48, 10, 26, 0.98), rgba(8, 42, 59, 0.97));
 }
 CSS,
