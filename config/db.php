@@ -45,18 +45,23 @@ if ($isLocal) {
     define('DB_PORT', (string) EnvLoader::get('HOSTINGER_DB_PORT', EnvLoader::get('DB_PORT', '3306')));
     define('DB_SOCKET', (string) EnvLoader::get('HOSTINGER_DB_SOCKET', EnvLoader::get('DB_SOCKET', '')));
 
-    // Validate that all required database credentials are set
-    if (!DB_HOST || !DB_USER || DB_PASS === null || !DB_NAME) {
-        $errorMsg = "Database configuration error: Missing required environment variables. ";
-        $errorMsg .= "Please set HOSTINGER_DB_* variables in your .env file.";
-        error_log($errorMsg);
+    // Validate that all required database credentials are set from .env only.
+    // Production must never allow empty password (Hostinger always requires one).
+    $passMissing = (DB_PASS === null || DB_PASS === '');
+    if (!DB_HOST || !DB_USER || $passMissing || !DB_NAME) {
+        $errorMsg = 'Database configuration error: missing HOSTINGER_DB_* or DB_* values in .env '
+            . '(host/user/name/password). Credentials must never be hardcoded in PHP.';
+        if (class_exists(\EduBasic\Security\Secrets::class)) {
+            \EduBasic\Security\Secrets::log($errorMsg);
+        } else {
+            error_log($errorMsg);
+        }
 
         if (!EnvLoader::isDebug()) {
             http_response_code(500);
             die("Database configuration error. Please contact administrator.");
-        } else {
-            die($errorMsg);
         }
+        die($errorMsg);
     }
 }
 

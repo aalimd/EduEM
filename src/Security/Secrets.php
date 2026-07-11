@@ -31,6 +31,10 @@ final class Secrets
             '/\bsndr_(?:live|test)_[A-Za-z0-9_\-]+\b/u' => 'sndr_[REDACTED]',
             // Long base64-ish API tokens (Zepto send tokens)
             '/\b[A-Za-z0-9+\/]{40,}={0,2}\b/u' => '[REDACTED_TOKEN]',
+            // PDO/MySQL "Access denied for user 'x'@'y'"
+            "/Access denied for user '[^']+'/iu" => "Access denied for user '[REDACTED]'",
+            // using password: YES/NO is fine to keep; strip accidental password= in SQLSTATE dumps
+            '/\bSQLSTATE\[[^\]]+\].{0,80}/u' => 'SQLSTATE[REDACTED]',
         ];
 
         $out = $message;
