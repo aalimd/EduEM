@@ -101,8 +101,12 @@ final class SecretsSecurityTest extends TestCase
             "/EnvLoader::get\\(\\s*'MAIL_FROM_ADDRESS'\\s*,\\s*''\\s*\\)/",
             $emailSrc
         );
+        $this->assertStringContainsString('sendEmailViaSndr', $emailSrc);
+        $this->assertStringContainsString('sendEmailViaZeptoMail', $emailSrc);
+        $this->assertStringContainsString('api.sndr.sh', $emailSrc);
         $this->assertStringNotContainsString('noreply@aamd.sa', $emailSrc);
         $this->assertStringNotContainsString('u331306605', $emailSrc);
+        $this->assertStringNotContainsString('sndr_live_', $emailSrc);
 
         $dbPath = dirname(__DIR__) . '/config/db.php';
         $dbSrc = (string) file_get_contents($dbPath);
@@ -118,7 +122,8 @@ final class SecretsSecurityTest extends TestCase
         $src = (string) file_get_contents($path);
         $this->assertStringNotContainsString("'host' => defined('DB_HOST')", $src);
         $this->assertStringContainsString("credentials_source' => '.env'", $src);
-        $this->assertStringContainsString('SMTP configured via .env', $src);
+        $this->assertStringContainsString('sndr_key_set', $src);
+        $this->assertStringContainsString('zeptomail_key_set', $src);
     }
 
     public function testHtaccessDeniesEnvFiles(): void

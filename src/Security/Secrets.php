@@ -27,6 +27,10 @@ final class Secrets
             '/(Zoho-enczapikey\s+)(\S+)/iu' => '$1[REDACTED]',
             // Bearer tokens
             '/(Bearer\s+)(\S+)/iu' => '$1[REDACTED]',
+            // SNDR live/test API keys
+            '/\bsndr_(?:live|test)_[A-Za-z0-9_\-]+\b/u' => 'sndr_[REDACTED]',
+            // Long base64-ish API tokens (Zepto send tokens)
+            '/\b[A-Za-z0-9+\/]{40,}={0,2}\b/u' => '[REDACTED_TOKEN]',
         ];
 
         $out = $message;

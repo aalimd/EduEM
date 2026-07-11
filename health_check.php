@@ -249,22 +249,43 @@ foreach ($writableDirs as $dir => $name) {
 // ============================================================
 // 9. Email Configuration
 // ============================================================
-// Never surface mail username/password/host secrets; only whether .env is configured.
+// Never surface mail keys/passwords; only configuration status.
 $mailHost = EnvLoader::get('MAIL_HOST', '');
 $mailUser = EnvLoader::get('MAIL_USERNAME', '');
 $mailPass = EnvLoader::get('MAIL_PASSWORD', '');
-$mailMailer = EnvLoader::get('MAIL_MAILER', 'mail');
-$mailConfigured = ($mailMailer === 'mail')
-    || ($mailHost !== '' && $mailUser !== '' && $mailPass !== '');
+$mailMailer = strtolower(trim((string) EnvLoader::get('MAIL_MAILER', 'mail')));
+$sndrReady = trim((string) EnvLoader::get('SNDR_API_KEY', '')) !== '';
+$zeptoReady = trim((string) EnvLoader::get('ZEPTOMAIL_API_KEY', '')) !== ''
+    || (stripos((string) $mailHost, 'zeptomail') !== false && trim((string) $mailPass) !== '');
+$smtpReady = $mailHost !== '' && $mailUser !== '' && $mailPass !== ''
+    && stripos((string) $mailHost, 'zeptomail') === false;
+$mailConfigured = $sndrReady || $zeptoReady || $smtpReady || $mailMailer === 'mail';
+$parts = [];
+if ($sndrReady) {
+    $parts[] = 'SNDR';
+}
+if ($zeptoReady) {
+    $parts[] = 'ZeptoMail';
+}
+if ($smtpReady) {
+    $parts[] = 'SMTP';
+}
+if ($parts === [] && $mailMailer === 'mail') {
+    $parts[] = 'PHP mail()';
+}
+$mailCurrent = $parts !== []
+    ? ('Configured: ' . implode(' + ', $parts) . ($sndrReady && $zeptoReady ? ' (auto-failover)' : '') . ' via .env')
+    : 'Incomplete in .env (set SNDR_API_KEY and/or ZEPTOMAIL_API_KEY)';
 
 $checks['email_config'] = [
     'name' => 'Email Configuration',
     'name_ar' => 'Email Configuration',
-    'passed' => $mailConfigured || $mailMailer === 'mail',
-    'current' => $mailMailer === 'smtp'
-        ? ($mailConfigured ? 'SMTP configured via .env' : 'SMTP incomplete in .env')
-        : ($mailMailer === 'mail' ? 'PHP mail()' : 'Not Configured'),
+    'passed' => $mailConfigured && ($sndrReady || $zeptoReady || $smtpReady || $mailMailer === 'mail'),
+    'current' => $mailCurrent,
     'mailer' => $mailMailer,
+    // Boolean flags only — never expose key values
+    'sndr_key_set' => $sndrReady,
+    'zeptomail_key_set' => $zeptoReady,
 ];
 
 // ============================================================
