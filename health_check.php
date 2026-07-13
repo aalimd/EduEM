@@ -254,36 +254,43 @@ $mailHost = EnvLoader::get('MAIL_HOST', '');
 $mailUser = EnvLoader::get('MAIL_USERNAME', '');
 $mailPass = EnvLoader::get('MAIL_PASSWORD', '');
 $mailMailer = strtolower(trim((string) EnvLoader::get('MAIL_MAILER', 'mail')));
+$resendReady = trim((string) EnvLoader::get('RESEND_API_KEY', '')) !== '';
 $sndrReady = trim((string) EnvLoader::get('SNDR_API_KEY', '')) !== '';
 $zeptoReady = trim((string) EnvLoader::get('ZEPTOMAIL_API_KEY', '')) !== ''
     || (stripos((string) $mailHost, 'zeptomail') !== false && trim((string) $mailPass) !== '');
 $smtpReady = $mailHost !== '' && $mailUser !== '' && $mailPass !== ''
     && stripos((string) $mailHost, 'zeptomail') === false;
-$mailConfigured = $sndrReady || $zeptoReady || $smtpReady || $mailMailer === 'mail';
+// Resend key alone is enough (SMTP bootstrap uses RESEND_API_KEY).
+$mailConfigured = $resendReady || $sndrReady || $zeptoReady || $smtpReady || $mailMailer === 'mail';
 $parts = [];
+if ($resendReady) {
+    $parts[] = 'Resend';
+}
 if ($sndrReady) {
     $parts[] = 'SNDR';
 }
 if ($zeptoReady) {
     $parts[] = 'ZeptoMail';
 }
-if ($smtpReady) {
+if ($smtpReady && !$resendReady) {
     $parts[] = 'SMTP';
 }
 if ($parts === [] && $mailMailer === 'mail') {
     $parts[] = 'PHP mail()';
 }
+$failover = count($parts) > 1 ? ' (auto-failover)' : '';
 $mailCurrent = $parts !== []
-    ? ('Configured: ' . implode(' + ', $parts) . ($sndrReady && $zeptoReady ? ' (auto-failover)' : '') . ' via .env')
-    : 'Incomplete in .env (set SNDR_API_KEY and/or ZEPTOMAIL_API_KEY)';
+    ? ('Configured: ' . implode(' + ', $parts) . $failover . ' via .env')
+    : 'Incomplete in .env (set RESEND_API_KEY and/or SNDR_API_KEY / ZEPTOMAIL_API_KEY)';
 
 $checks['email_config'] = [
     'name' => 'Email Configuration',
     'name_ar' => 'Email Configuration',
-    'passed' => $mailConfigured && ($sndrReady || $zeptoReady || $smtpReady || $mailMailer === 'mail'),
+    'passed' => $mailConfigured && ($resendReady || $sndrReady || $zeptoReady || $smtpReady || $mailMailer === 'mail'),
     'current' => $mailCurrent,
     'mailer' => $mailMailer,
     // Boolean flags only — never expose key values
+    'resend_key_set' => $resendReady,
     'sndr_key_set' => $sndrReady,
     'zeptomail_key_set' => $zeptoReady,
 ];

@@ -29,6 +29,12 @@ final class Secrets
             '/(Bearer\s+)(\S+)/iu' => '$1[REDACTED]',
             // SNDR live/test API keys
             '/\bsndr_(?:live|test)_[A-Za-z0-9_\-]+\b/u' => 'sndr_[REDACTED]',
+            // Resend API keys
+            '/\bre_[A-Za-z0-9_]{10,}\b/u' => 're_[REDACTED]',
+            // Email addresses (prefer maskEmail for structured logs; this is free-text safety)
+            '/[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}/iu' => '[email]',
+            // Password-reset / token query strings
+            '#https?://[^\s"\']*(reset|token=|verify)[^\s"\']*#iu' => '[url-redacted]',
             // Long base64-ish API tokens (Zepto send tokens)
             '/\b[A-Za-z0-9+\/]{40,}={0,2}\b/u' => '[REDACTED_TOKEN]',
             // PDO/MySQL "Access denied for user 'x'@'y'"
@@ -41,7 +47,31 @@ final class Secrets
         foreach ($patterns as $re => $replacement) {
             $out = preg_replace($re, $replacement, $out) ?? $out;
         }
-        return $out;
+        return substr($out, 0, 1000);
+    }
+
+    /**
+     * One-way email fingerprint for log correlation (not reversible).
+     * Uses CSRF_SECRET or APP_KEY-like deploy salt when available.
+     */
+    public static function hashEmail(string $email): string
+    {
+        $email = strtolower(trim($email));
+        if ($email === '' || !str_contains($email, '@')) {
+            return 'invalid';
+        }
+        $pepper = '';
+        if (class_exists('EnvLoader', false)) {
+            $pepper = (string) \EnvLoader::get('CSRF_SECRET', '');
+            if ($pepper === '' || self::isUnsetSecret($pepper)) {
+                $pepper = (string) \EnvLoader::get('APP_KEY', (string) \EnvLoader::get('DEPLOY_KEY', 'edubasic'));
+            }
+        }
+        if ($pepper === '') {
+            $pepper = 'edubasic';
+        }
+
+        return hash_hmac('sha256', $email, $pepper);
     }
 
     /**

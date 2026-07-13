@@ -38,6 +38,9 @@ $userEmail = null;
 $userName = null;
 
 if (!function_exists('storePasswordResetToken')) {
+    /**
+     * Always store bcrypt/argon hash — never plaintext tokens in DB.
+     */
     function storePasswordResetToken(string $token): string
     {
         return 'hash:' . password_hash($token, PASSWORD_DEFAULT);
@@ -51,11 +54,24 @@ if (!function_exists('passwordResetTokenMatches')) {
             return false;
         }
 
-        if (strpos($storedToken, 'hash:') === 0) {
+        // Preferred: password_hash storage
+        if (str_starts_with($storedToken, 'hash:')) {
             return password_verify($submittedToken, substr($storedToken, 5));
         }
 
+        // Legacy plaintext rows (migrate away on use — never write plain again)
         return hash_equals($storedToken, $submittedToken);
+    }
+}
+
+if (!function_exists('edubasicResetLog')) {
+    function edubasicResetLog(string $message): void
+    {
+        if (class_exists(\EduBasic\Security\Secrets::class)) {
+            \EduBasic\Security\Secrets::log($message);
+            return;
+        }
+        error_log($message);
     }
 }
 
@@ -122,7 +138,7 @@ if (!empty($token)) {
             }
         }
     } catch (Throwable $e) {
-        error_log("Password reset verification error: " . $e->getMessage());
+        edubasicResetLog('Password reset verification error: ' . $e->getMessage());
         $error = 'An error occurred. Please try again.';
     }
 }
@@ -186,8 +202,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reset_password'])) {
                 $stmt->execute([$resetRequestId, $userId]);
                 $db->commit();
 
-                // Log the password reset
-                error_log("Password reset successful for user ID: $userId");
+                // Log without email / tokens
+                edubasicResetLog('Password reset successful for user_id=' . (int) $userId);
 
                 $success = 'Your password has been successfully reset. You can now log in with your new password.';
                 $showForm = false;
@@ -196,7 +212,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reset_password'])) {
                 if (isset($db) && $db instanceof PDO && $db->inTransaction()) {
                     $db->rollBack();
                 }
-                error_log("Password reset error: " . $e->getMessage());
+                edubasicResetLog('Password reset error: ' . $e->getMessage());
                 $error = 'An error occurred while resetting your password. Please try again.';
             }
         }
@@ -242,8 +258,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
                     $stmt->execute([$email]);
                     $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
+                    // Always the same public message (no account enumeration).
+                    $publicMsg = 'If an account with that email address exists, password reset instructions have been sent.';
+
                     if ($user) {
-                        // Generate reset token
+                        // Generate reset token (plain only lives for email send; DB stores hash only)
                         $resetToken = bin2hex(random_bytes(32));
                         $storedResetToken = storePasswordResetToken($resetToken);
 
@@ -257,29 +276,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
                         $stmt->execute([$user['id'], $storedResetToken]);
                         $db->commit();
 
-                        // Send reset email (SNDR → Zepto failover inside sendEmail)
-                        if (function_exists('sendPasswordResetEmail') && sendPasswordResetEmail($user['email'], $user['first_name'], $resetToken)) {
-                            $success = 'Password reset instructions have been sent to your email address.';
-                            error_log('Password reset requested for user_id=' . (int) $user['id'] . ' from IP: ' . $clientIP);
+                        // Multi-provider send (Resend → SNDR → Zepto → SMTP) inside sendEmail
+                        $sent = function_exists('sendPasswordResetEmail')
+                            && sendPasswordResetEmail($user['email'], $user['first_name'], $resetToken);
+                        unset($resetToken);
+
+                        if ($sent) {
+                            edubasicResetLog('Password reset email sent user_id=' . (int) $user['id'] . ' ip=' . $clientIP);
                         } else {
                             $mailHint = function_exists('edubasicMailLastError') ? edubasicMailLastError() : '';
-                            if ($mailHint !== '') {
-                                error_log('Failed to send password reset email: ' . $mailHint);
-                            } else {
-                                error_log('Failed to send password reset email (no provider detail)');
-                            }
-                            // Friendly message; include operator hint only when APP_DEBUG is on.
-                            $error = 'Failed to send reset email. Please try again later.';
-                            if (class_exists('EnvLoader') && EnvLoader::isDebug() && $mailHint !== '') {
-                                $error .= ' [Debug: ' . htmlspecialchars($mailHint, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ']';
-                            } else {
-                                $error .= ' If this continues, ask the admin to verify mail settings (API keys + verified from domain) in .env.';
-                            }
+                            edubasicResetLog('Password reset email failed user_id=' . (int) $user['id'] . ' reason=' . $mailHint);
                         }
+                        // Never tell the browser whether the account exists or mail failed.
+                        $success = $publicMsg;
                     } else {
-                        // Don't reveal if email exists or not for security
-                        $success = 'If an account with that email address exists, password reset instructions have been sent.';
-                        error_log("Password reset attempted for non-existent/inactive email: $email from IP: $clientIP");
+                        $masked = class_exists(\EduBasic\Security\Secrets::class)
+                            ? \EduBasic\Security\Secrets::maskEmail($email)
+                            : '[email]';
+                        edubasicResetLog('Password reset for unknown/inactive account ' . $masked . ' ip=' . $clientIP);
+                        $success = $publicMsg;
                     }
                 }
 
@@ -287,7 +302,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
                 if (isset($db) && $db instanceof PDO && $db->inTransaction()) {
                     $db->rollBack();
                 }
-                error_log("Password reset request error: " . $e->getMessage());
+                edubasicResetLog('Password reset request error: ' . $e->getMessage());
                 $error = 'An error occurred. Please try again.';
             }
         }

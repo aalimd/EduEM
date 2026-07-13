@@ -71,7 +71,11 @@ function customErrorHandler(int $errno, string $errstr, string $errfile, int $er
         $errline
     );
 
-    error_log($errorMessage);
+    if (class_exists(\EduBasic\Security\Secrets::class)) {
+        \EduBasic\Security\Secrets::log($errorMessage);
+    } else {
+        error_log($errorMessage);
+    }
 
     $showDebug = class_exists('EnvLoader') ? EnvLoader::isDebug() : false;
     if (!$showDebug) {
@@ -97,7 +101,11 @@ function customExceptionHandler(Throwable $exception): void
         $exception->getLine()
     );
 
-    error_log($errorMessage);
+    if (class_exists(\EduBasic\Security\Secrets::class)) {
+        \EduBasic\Security\Secrets::log($errorMessage);
+    } else {
+        error_log($errorMessage);
+    }
 
     $showDebug = class_exists('EnvLoader') ? EnvLoader::isDebug() : false;
     if (!$showDebug) {

@@ -27,6 +27,24 @@ function edubasicMailLog(string $message): void
 }
 
 /**
+ * Whether verbose SMTP/mail debug is allowed (never in production).
+ */
+function edubasicMailDebugEnabled(): bool
+{
+    $env = strtolower(trim(edubasicMailEnv('APP_ENV', 'production')));
+    if (in_array($env, ['production', 'prod', 'live'], true)) {
+        return false;
+    }
+    $mailDebug = strtolower(trim(edubasicMailEnv('MAIL_DEBUG', '')));
+    if ($mailDebug !== '') {
+        return in_array($mailDebug, ['1', 'true', 'yes', 'on'], true);
+    }
+    $appDebug = strtolower(trim(edubasicMailEnv('APP_DEBUG', 'false')));
+
+    return in_array($appDebug, ['1', 'true', 'yes', 'on'], true);
+}
+
+/**
  * Record a safe failure reason (no secrets) for operators.
  */
 function edubasicMailSetLastError(string $reason): void
@@ -115,7 +133,7 @@ function edubasicMailClassifyApiError(string $provider, int $http, string $body,
         return "{$provider}: network/curl error (Hostinger may block outbound HTTPS to the mail API)";
     }
     if ($http === 401 || $http === 403 || str_contains($blob, 'unauthenticated') || str_contains($blob, 'invalid api') || str_contains($blob, 'invalid api token') || str_contains($blob, 'access denied')) {
-        return "{$provider}: invalid API key (HTTP {$http}) — check SNDR_API_KEY / ZEPTOMAIL_API_KEY in .env";
+        return "{$provider}: invalid API key (HTTP {$http}) — check RESEND_API_KEY / SNDR_API_KEY / ZEPTOMAIL_API_KEY in .env";
     }
     if (str_contains($blob, 'domain') && (str_contains($blob, 'verif') || str_contains($blob, 'not_verified') || str_contains($blob, 'unverified'))) {
         return "{$provider}: from-domain not verified (HTTP {$http}) — verify domain for MAIL_FROM_ADDRESS in provider dashboard";
@@ -204,10 +222,69 @@ function sendEmailViaSndr(
         }
 
         $hint = edubasicMailClassifyApiError('SNDR', $lastHttp, $lastBody, $lastCurl);
-        edubasicMailSetLastError($hint . ' body=' . substr($lastBody, 0, 300));
+        // Never append raw API body (can contain internal details).
+        edubasicMailSetLastError($hint);
         return false;
     } catch (Throwable $e) {
-        edubasicMailSetLastError('SNDR: exception ' . $e->getMessage());
+        edubasicMailSetLastError('SNDR: exception');
+        edubasicMailLog('SNDR exception: ' . $e->getMessage());
+        return false;
+    } finally {
+        $apiKey = '';
+    }
+}
+
+/**
+ * Send via Resend HTTP API (https://resend.com — POST /emails).
+ * Prefer RESEND_TRANSPORT=smtp (default) for PHP-FPM stability; use http only when needed.
+ */
+function sendEmailViaResend(
+    string $to,
+    string $subject,
+    string $htmlBody,
+    string $fromEmail,
+    string $fromName,
+    string $apiKey
+): bool {
+    if ($apiKey === '' || !function_exists('curl_init')) {
+        edubasicMailSetLastError('Resend: missing API key or curl extension');
+        return false;
+    }
+    $fromEmail = edubasicMailNormalizeFromAddress($fromEmail);
+    if ($fromEmail === '' || !filter_var($fromEmail, FILTER_VALIDATE_EMAIL)) {
+        edubasicMailSetLastError('Resend: MAIL_FROM_ADDRESS missing/invalid');
+        return false;
+    }
+
+    $fromName = trim(preg_replace('/[\r\n]+/', ' ', strip_tags($fromName)) ?? '');
+    $from = $fromName !== '' ? ($fromName . ' <' . $fromEmail . '>') : $fromEmail;
+    $text = trim((string) preg_replace('/\s+/', ' ', strip_tags($htmlBody)));
+    $payload = [
+        'from' => $from,
+        'to' => [$to],
+        'subject' => $subject,
+        'html' => $htmlBody,
+    ];
+    if ($text !== '') {
+        $payload['text'] = $text;
+    }
+
+    try {
+        $result = edubasicMailHttpPostJson(
+            'https://api.resend.com/emails',
+            $payload,
+            'Bearer ' . $apiKey
+        );
+        if ($result['ok']) {
+            $GLOBALS['edubasic_mail_last_error'] = '';
+            return true;
+        }
+        $hint = edubasicMailClassifyApiError('Resend', $result['http'], $result['body'], $result['curl_error']);
+        edubasicMailSetLastError($hint);
+        return false;
+    } catch (Throwable $e) {
+        edubasicMailSetLastError('Resend: exception');
+        edubasicMailLog('Resend exception: ' . $e->getMessage());
         return false;
     } finally {
         $apiKey = '';
@@ -256,10 +333,11 @@ function sendEmailViaZeptoMail(
             return true;
         }
         $hint = edubasicMailClassifyApiError('ZeptoMail', $result['http'], $result['body'], $result['curl_error']);
-        edubasicMailSetLastError($hint . ' body=' . substr($result['body'], 0, 300));
+        edubasicMailSetLastError($hint);
         return false;
     } catch (Throwable $e) {
-        edubasicMailSetLastError('ZeptoMail: exception ' . $e->getMessage());
+        edubasicMailSetLastError('ZeptoMail: exception');
+        edubasicMailLog('ZeptoMail exception: ' . $e->getMessage());
         return false;
     } finally {
         $apiKey = '';
@@ -273,8 +351,10 @@ function sendEmailViaZeptoMail(
  */
 function edubasicMailEnv(string $key, string $default = '', ?array $env = null): string
 {
-    if (is_array($env) && array_key_exists($key, $env)) {
-        return (string) $env[$key];
+    // When a test/override map is provided, never fall through to process .env
+    // (keeps provider-chain unit tests isolated from local RESEND/SNDR keys).
+    if (is_array($env)) {
+        return array_key_exists($key, $env) ? (string) $env[$key] : $default;
     }
     if (class_exists('EnvLoader')) {
         return (string) EnvLoader::get($key, $default);
@@ -303,6 +383,7 @@ function edubasicMailSecretPresent(string $value): bool
  * Resolve API key for a provider without mixing credentials.
  *
  * Rules (security):
+ * - Resend uses ONLY RESEND_API_KEY (SMTP password may mirror it for smtp.resend.com).
  * - SNDR uses ONLY SNDR_API_KEY (never MAIL_PASSWORD — avoids feeding a Zepto token as Bearer).
  * - Zepto uses ZEPTOMAIL_API_KEY first; legacy MAIL_PASSWORD only when mailer/host is Zepto.
  * - Keys are never logged (callers must use edubasicMailLog / Secrets::redact).
@@ -312,6 +393,20 @@ function edubasicMailSecretPresent(string $value): bool
 function edubasicMailApiKey(string $provider, ?array $env = null): string
 {
     $provider = strtolower(trim($provider));
+    if ($provider === 'resend') {
+        $key = trim(edubasicMailEnv('RESEND_API_KEY', '', $env));
+        if (edubasicMailSecretPresent($key)) {
+            return $key;
+        }
+        // Allow MAIL_PASSWORD when host is Resend SMTP (username resend).
+        $host = strtolower(edubasicMailEnv('MAIL_HOST', '', $env));
+        $user = strtolower(trim(edubasicMailEnv('MAIL_USERNAME', '', $env)));
+        if (str_contains($host, 'resend.com') || $user === 'resend') {
+            $legacy = trim(edubasicMailEnv('MAIL_PASSWORD', '', $env));
+            return edubasicMailSecretPresent($legacy) ? $legacy : '';
+        }
+        return '';
+    }
     if ($provider === 'sndr') {
         $key = trim(edubasicMailEnv('SNDR_API_KEY', '', $env));
         return edubasicMailSecretPresent($key) ? $key : '';
@@ -343,19 +438,25 @@ function edubasicMailApiKey(string $provider, ?array $env = null): string
 }
 
 /**
+ * Resend transport preference: smtp (default, FPM-safe) | http
+ */
+function edubasicMailResendPrefersSmtp(?array $env = null): bool
+{
+    $mode = strtolower(trim(edubasicMailEnv('RESEND_TRANSPORT', 'smtp', $env)));
+
+    return $mode !== 'http';
+}
+
+/**
  * Build ordered mail providers from .env (or test $env map).
- * Supported: sndr | zeptomail | smtp | mail
+ * Supported: resend | sndr | zeptomail | smtp | mail
  *
  * Failover:
  * - Explicit MAIL_BACKUP_MAILER
- * - Auto: if both SNDR_API_KEY and ZEPTOMAIL_API_KEY are set, try the other after primary
- * - If MAIL_MAILER=mail but API keys exist, prefer HTTP APIs first
+ * - Auto: try every configured provider (Resend → SNDR → Zepto → SMTP → mail)
+ * - Resend defaults to SMTP transport (smtp.resend.com); set RESEND_TRANSPORT=http for API
  *
- * Dual example:
- *   MAIL_MAILER=sndr
- *   SNDR_API_KEY=...
- *   ZEPTOMAIL_API_KEY=...   # automatic fallback even without MAIL_BACKUP_MAILER
- *   MAIL_FROM_ADDRESS=noreply@verified-domain.com
+ * EduBasic-specific: subject lines are prefixed with the app brand inside sendEmail().
  *
  * @param array<string, string>|null $env
  * @return list<string>
@@ -366,13 +467,16 @@ function edubasicMailProviderChain(?array $env = null): array
     $host = edubasicMailEnv('MAIL_HOST', '', $env);
     $backupMailer = strtolower(trim(edubasicMailEnv('MAIL_BACKUP_MAILER', '', $env)));
 
+    $resendReady = edubasicMailApiKey('resend', $env) !== '';
     $sndrReady = edubasicMailApiKey('sndr', $env) !== '';
     $zeptoReady = edubasicMailApiKey('zeptomail', $env) !== ''
         || stripos($host, 'zeptomail') !== false;
 
-    // Prefer HTTP APIs over bare PHP mail() when keys are present.
+    // Prefer configured APIs over bare PHP mail() when keys are present.
     if ($mailer === 'mail' || $mailer === '' || $mailer === 'auto') {
-        if ($sndrReady) {
+        if ($resendReady) {
+            $mailer = 'resend';
+        } elseif ($sndrReady) {
             $mailer = 'sndr';
         } elseif ($zeptoReady) {
             $mailer = 'zeptomail';
@@ -385,7 +489,9 @@ function edubasicMailProviderChain(?array $env = null): array
 
     // Auto-detect from host when smtp selected but host is an API brand.
     if ($mailer === 'smtp') {
-        if (stripos($host, 'zeptomail') !== false) {
+        if (stripos($host, 'resend.com') !== false) {
+            $mailer = 'resend';
+        } elseif (stripos($host, 'zeptomail') !== false) {
             $mailer = 'zeptomail';
         } elseif (stripos($host, 'sndr') !== false) {
             $mailer = 'sndr';
@@ -404,7 +510,10 @@ function edubasicMailProviderChain(?array $env = null): array
     $push($mailer);
     $push($backupMailer);
 
-    // Automatic dual-API failover when both keys exist (either order).
+    // Automatic multi-provider failover when keys exist.
+    if ($resendReady) {
+        $push('resend');
+    }
     if ($sndrReady) {
         $push('sndr');
     }
@@ -412,20 +521,22 @@ function edubasicMailProviderChain(?array $env = null): array
         $push('zeptomail');
     }
 
-    // Real SMTP (not Zepto/SNDR API host names) as further fallback.
+    // Real generic SMTP as further fallback (not Zepto/SNDR API hosts).
+    // Resend SMTP is handled under provider "resend", not duplicated here.
     $smtpHost = edubasicMailEnv('MAIL_HOST', '', $env);
     $smtpUser = edubasicMailEnv('MAIL_USERNAME', '', $env);
     $smtpPass = edubasicMailEnv('MAIL_PASSWORD', '', $env);
     $smtpLooksReal = $smtpHost !== '' && $smtpUser !== '' && edubasicMailSecretPresent($smtpPass)
         && stripos($smtpHost, 'zeptomail') === false
         && stripos($smtpHost, 'sndr') === false
-        && stripos($smtpHost, 'api.sndr') === false;
+        && stripos($smtpHost, 'api.sndr') === false
+        && stripos($smtpHost, 'resend.com') === false;
     if ($smtpLooksReal) {
         $push('smtp');
     }
 
-    // PHP mail() last only when no HTTP API is configured (Hostinger mail() is unreliable).
-    if (!$sndrReady && !$zeptoReady) {
+    // PHP mail() last only when no real provider is configured.
+    if (!$resendReady && !$sndrReady && !$zeptoReady && !$smtpLooksReal) {
         $push('mail');
     }
 
@@ -465,8 +576,6 @@ function sendEmail(string $to, string $subject, string $message, ?string $fromEm
         $mailUsername = EnvLoader::get('MAIL_USERNAME', '');
         $mailPassword = EnvLoader::get('MAIL_PASSWORD', '');
         $mailEncryption = EnvLoader::get('MAIL_ENCRYPTION', 'tls');
-        $mailDebug = strtolower(trim((string) EnvLoader::get('MAIL_DEBUG', '')));
-
         // Validate (do not use FILTER_SANITIZE_EMAIL — can mangle valid addresses on modern PHP).
         $to = trim((string) $to);
         $subject = trim(preg_replace('/[\r\n]+/', ' ', strip_tags((string) $subject)));
@@ -474,7 +583,7 @@ function sendEmail(string $to, string $subject, string $message, ?string $fromEm
         $fromName = trim(preg_replace('/[\r\n]+/', ' ', strip_tags((string) $fromName)) ?? '');
 
         if ($fromEmail === '' || !filter_var($fromEmail, FILTER_VALIDATE_EMAIL)) {
-            edubasicMailSetLastError('MAIL_FROM_ADDRESS missing or invalid in .env — set a verified sender like noreply@yourdomain.com');
+            edubasicMailSetLastError('MAIL_FROM_ADDRESS missing or invalid in .env — set a verified sender like noreply@mail.aamd.sa');
             return false;
         }
 
@@ -507,8 +616,7 @@ function sendEmail(string $to, string $subject, string $message, ?string $fromEm
             }
         }
 
-        $debugFlag = strtolower((string) EnvLoader::get('APP_DEBUG', 'false'));
-        $debugEnabled = $mailDebug !== '' ? in_array($mailDebug, ['1', 'true', 'yes', 'on'], true) : in_array($debugFlag, ['1', 'true', 'yes', 'on'], true);
+        $debugEnabled = edubasicMailDebugEnabled();
 
         $smtpAttempt = function ($host, $port, $username, $password, $encryption) use ($to, $subject, $message, $fromEmail, $fromName, $debugEnabled) {
             if (!class_exists('\PHPMailer\PHPMailer\PHPMailer')) {
@@ -526,7 +634,8 @@ function sendEmail(string $to, string $subject, string $message, ?string $fromEm
             $mail->SMTPAuth = true;
             $mail->Username = $username;
             $mail->Password = $password;
-            $mail->Timeout = 3;          // Reduced to 3 seconds to prevent long hangs on blocked ports
+            // 15s is safer for Resend/cloud SMTP; still bounded for web requests.
+            $mail->Timeout = 15;
 
             $enc = strtolower(trim((string) $encryption));
             if ($enc === 'tls' || $enc === 'starttls') {
@@ -564,9 +673,38 @@ function sendEmail(string $to, string $subject, string $message, ?string $fromEm
         };
 
         $providers = edubasicMailProviderChain();
-        edubasicMailLog('Mail provider chain: ' . implode(' → ', $providers));
+        $toMasked = class_exists(\EduBasic\Security\Secrets::class)
+            ? \EduBasic\Security\Secrets::maskEmail($to)
+            : '[email]';
+        edubasicMailLog('Mail provider chain: ' . implode(' → ', $providers) . ' to=' . $toMasked);
 
         foreach ($providers as $provider) {
+            if ($provider === 'resend') {
+                $key = edubasicMailApiKey('resend');
+                if ($key === '') {
+                    edubasicMailLog('Resend selected but RESEND_API_KEY missing from .env (skipping)');
+                    continue;
+                }
+                // Default: SMTP (reliable under Apache/PHP-FPM). Optional HTTP API.
+                if (edubasicMailResendPrefersSmtp()) {
+                    try {
+                        if ($smtpAttempt('smtp.resend.com', 587, 'resend', $key, 'tls')) {
+                            edubasicMailLog('Email sent via Resend SMTP to ' . $toMasked);
+                            return true;
+                        }
+                    } catch (Throwable $e) {
+                        edubasicMailLog('Resend SMTP failed: ' . $e->getMessage());
+                    }
+                    // Fall through to HTTP if SMTP blocked
+                }
+                if (sendEmailViaResend($to, $subject, (string) $message, (string) $fromEmail, (string) $fromName, $key)) {
+                    edubasicMailLog('Email sent via Resend HTTP to ' . $toMasked);
+                    return true;
+                }
+                edubasicMailLog('Resend send failed; trying next provider if configured');
+                continue;
+            }
+
             if ($provider === 'sndr') {
                 $key = edubasicMailApiKey('sndr');
                 if ($key === '') {
@@ -575,7 +713,7 @@ function sendEmail(string $to, string $subject, string $message, ?string $fromEm
                 }
                 // Never log the key — only provider name.
                 if (sendEmailViaSndr($to, $subject, (string) $message, (string) $fromEmail, (string) $fromName, $key)) {
-                    edubasicMailLog('Email sent via SNDR');
+                    edubasicMailLog('Email sent via SNDR to ' . $toMasked);
                     return true;
                 }
                 edubasicMailLog('SNDR send failed; trying next provider if configured');
@@ -589,7 +727,7 @@ function sendEmail(string $to, string $subject, string $message, ?string $fromEm
                     continue;
                 }
                 if (sendEmailViaZeptoMail($to, $subject, (string) $message, (string) $fromEmail, (string) $fromName, $key)) {
-                    edubasicMailLog('Email sent via ZeptoMail');
+                    edubasicMailLog('Email sent via ZeptoMail to ' . $toMasked);
                     return true;
                 }
                 edubasicMailLog('ZeptoMail send failed; trying next provider if configured');
@@ -606,6 +744,7 @@ function sendEmail(string $to, string $subject, string $message, ?string $fromEm
                     $backupEncryption = EnvLoader::get('MAIL_BACKUP_ENCRYPTION', 'tls');
                     try {
                         if ($smtpAttempt($backupHost, $backupPort, $backupUsername, $backupPassword, $backupEncryption)) {
+                            edubasicMailLog('Email sent via backup SMTP to ' . $toMasked);
                             return true;
                         }
                     } catch (Throwable $e) {
@@ -615,6 +754,7 @@ function sendEmail(string $to, string $subject, string $message, ?string $fromEm
                 }
                 try {
                     if ($smtpAttempt($mailHost, $mailPort, $mailUsername, $mailPassword, $mailEncryption)) {
+                        edubasicMailLog('Email sent via SMTP to ' . $toMasked);
                         return true;
                     }
                 } catch (Throwable $e) {
@@ -628,6 +768,7 @@ function sendEmail(string $to, string $subject, string $message, ?string $fromEm
                 $backupEncryption = EnvLoader::get('MAIL_BACKUP_ENCRYPTION', 'tls');
                 try {
                     if ($smtpAttempt($backupHost, $backupPort, $backupUsername, $backupPassword, $backupEncryption)) {
+                        edubasicMailLog('Email sent via backup SMTP to ' . $toMasked);
                         return true;
                     }
                 } catch (Throwable $e) {
@@ -650,21 +791,26 @@ function sendEmail(string $to, string $subject, string $message, ?string $fromEm
                 ];
                 $headerString = implode("\r\n", $headers);
                 $additionalParams = '-f' . $fromEmail;
-                return mail($to, $subject, $message, $headerString, $additionalParams);
+                $ok = mail($to, $subject, $message, $headerString, $additionalParams);
+                if ($ok) {
+                    edubasicMailLog('Email sent via PHP mail() to ' . $toMasked);
+                }
+                return $ok;
             }
         }
 
         if (edubasicMailLastError() === '') {
             edubasicMailSetLastError(
-                'All mail providers failed. Check SNDR_API_KEY / ZEPTOMAIL_API_KEY and that MAIL_FROM_ADDRESS domain is verified.'
+                'All mail providers failed. Check RESEND_API_KEY / SNDR_API_KEY / ZEPTOMAIL_API_KEY and that MAIL_FROM_ADDRESS domain is verified.'
             );
         } else {
-            edubasicMailLog('All configured mail providers failed for recipient; last=' . edubasicMailLastError());
+            edubasicMailLog('All configured mail providers failed for ' . $toMasked . '; last=' . edubasicMailLastError());
         }
         return false;
 
     } catch (Exception $e) {
-        edubasicMailSetLastError('Email sending failed: ' . $e->getMessage());
+        edubasicMailSetLastError('Email sending failed');
+        edubasicMailLog('Email send exception: ' . $e->getMessage());
         return false;
     }
 }
