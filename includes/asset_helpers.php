@@ -72,3 +72,34 @@ if (!function_exists('asset_relative_url')) {
         return $url . '?v=' . rawurlencode($version);
     }
 }
+
+if (!function_exists('renderFaviconTags')) {
+    /**
+     * Emits a complete, base-path-aware set of browser/app icon links so the
+     * current app icon appears in every browser tab and on home-screen installs.
+     * Safe to call from any page head; degrades gracefully if helpers are missing.
+     */
+    function renderFaviconTags(): void
+    {
+        if (!function_exists('asset_url') || !function_exists('getBasePath')) {
+            return;
+        }
+
+        $base = getBasePath();
+        $faviconIco = rtrim($base, '/') . '/favicon.ico';
+        $icon192 = asset_url('assets/icons/icon-192.png', $base);
+        $icon512 = asset_url('assets/icons/icon-512.png', $base);
+        $appleIcon = asset_url('assets/icons/apple-touch-icon.png', $base);
+        $maskIcon = asset_url('assets/icons/mask-icon.svg', $base);
+        $hasMaskIcon = is_file(dirname(__DIR__) . '/assets/icons/mask-icon.svg');
+        ?>
+    <link rel="icon" href="<?php echo htmlspecialchars($faviconIco, ENT_QUOTES); ?>">
+    <link rel="icon" type="image/png" sizes="192x192" href="<?php echo htmlspecialchars($icon192, ENT_QUOTES); ?>">
+    <link rel="icon" type="image/png" sizes="512x512" href="<?php echo htmlspecialchars($icon512, ENT_QUOTES); ?>">
+    <link rel="apple-touch-icon" href="<?php echo htmlspecialchars($appleIcon, ENT_QUOTES); ?>">
+        <?php if ($hasMaskIcon): ?>
+    <link rel="mask-icon" href="<?php echo htmlspecialchars($maskIcon, ENT_QUOTES); ?>" color="#0f766e">
+        <?php endif; ?>
+        <?php
+    }
+}

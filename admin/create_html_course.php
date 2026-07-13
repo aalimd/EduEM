@@ -118,6 +118,7 @@ header(\'Content-Type: text/html; charset=utf-8\');
     <meta name="csrf-token" content="<?php echo isset(\$_SESSION[\'csrf_token\']) ? htmlspecialchars(\$_SESSION[\'csrf_token\']) : \'\'; ?>">
     <meta name="course-id" content="' . (int) $courseId . '">
     <title>' . $safeCourseTitle . '</title>
+
     <!-- Font Awesome for icons -->
     <link rel="stylesheet" href="../../assets/vendor/fontawesome/css/all.min.css">
     <!-- Google Fonts: Inter -->

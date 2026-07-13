@@ -106,6 +106,8 @@ $pdfMode = isset($_GET['pdf']) && $_GET['pdf'] === '1';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Payments Report</title>
+    <?php if (function_exists('renderFaviconTags')) { renderFaviconTags(); } ?>
+
     <style>
         body {
             font-family: Arial, sans-serif;

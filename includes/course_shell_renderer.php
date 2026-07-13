@@ -672,6 +672,7 @@ try {
     <meta name="course-estimated-minutes" content="<?php echo (int) $estimatedMinutes; ?>">
     <meta name="course-total-slides" content="<?php echo (int) $totalSlides; ?>">
     <title><?php echo courseShellEscape($courseTitle); ?></title>
+    <?php if (function_exists('renderFaviconTags')) { renderFaviconTags(); } ?>
 
     <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/vendor/fontawesome/css/all.min.css', '../../')); ?>">
     <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/site-fonts.css', '../../')); ?>">

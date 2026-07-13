@@ -140,6 +140,8 @@ $pageTitle = htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UT
             <title>
                 <?php echo $pageTitle; ?>
             </title>
+    <?php if (function_exists('renderFaviconTags')) { renderFaviconTags(); } ?>
+
             <!-- Font Awesome for icons -->
             <link rel="stylesheet" href="../assets/vendor/fontawesome/css/all.min.css">
             <!-- Google Fonts: Inter -->

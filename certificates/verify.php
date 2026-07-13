@@ -49,6 +49,8 @@ $orgName = $settings['organization_name'] ?? (function_exists('getAppBrandName')
     <title>Verify Certificate -
         <?php echo htmlspecialchars($orgName, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
     </title>
+    <?php if (function_exists('renderFaviconTags')) { renderFaviconTags(); } ?>
+
     <link rel="stylesheet" href="../assets/css/site-fonts.css">
     <link
         href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap"

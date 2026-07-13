@@ -47,6 +47,8 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'PediatricResuscita
     <meta name="course-total-slides" content="<?php echo (int) $totalSlides; ?>">
 
     <title>Pediatric Advanced Life Support</title>
+    <?php if (function_exists('renderFaviconTags')) { renderFaviconTags(); } ?>
+
     <!-- Font Awesome 6.5.1 -->
     <link rel="stylesheet" href="../../assets/vendor/fontawesome/css/all.min.css">
     <link rel="stylesheet" href="../../assets/css/site-fonts.css">

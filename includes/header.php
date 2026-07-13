@@ -127,6 +127,7 @@ if (str_contains($currentRequestUri, '/Applications/XAMPP') || str_contains($cur
     <meta name="csrf-token" content="<?php echo htmlspecialchars($csrf_token); ?>">
     <title><?php echo htmlspecialchars($pageTitle); ?></title>
     <?php renderPwaHeadTags(function_exists('getAppBrandName') ? getAppBrandName() : 'EM Edu Platform', false); ?>
+    <?php if (function_exists('renderFaviconTags')) { renderFaviconTags(); } ?>
 
     <script>
         // CSRF helper:

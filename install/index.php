@@ -130,6 +130,8 @@ foreach ($requirements as $req) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>EM Edu Platform Installer</title>
+    <?php if (function_exists('renderFaviconTags')) { renderFaviconTags(); } ?>
+
 
     <!-- Local fonts and icons -->
     <link rel="stylesheet" href="../assets/css/site-fonts.css">

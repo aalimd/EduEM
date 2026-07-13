@@ -19,6 +19,8 @@ $assetBasePath = function_exists('getAppBasePath') && getAppBasePath() !== ''
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(getAppPageTitle($pageTitle), ENT_QUOTES); ?></title>
+    <?php if (function_exists('renderFaviconTags')) { renderFaviconTags(); } ?>
+
     <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/css/site-fonts.css', $assetBasePath), ENT_QUOTES); ?>">
     <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/vendor/fontawesome/css/all.min.css', $assetBasePath), ENT_QUOTES); ?>">
     <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_url('assets/css/tailwind-public.css', $assetBasePath), ENT_QUOTES); ?>">

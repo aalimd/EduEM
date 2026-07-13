@@ -204,6 +204,8 @@ $showDetails = $settings['show_course_details'] ?? 1;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Certificate - <?php echo htmlspecialchars($certificate['course_title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></title>
+    <?php if (function_exists('renderFaviconTags')) { renderFaviconTags(); } ?>
+
     <link
         href="https://fonts.googleapis.com/css2?family=<?php echo urlencode($titleFont); ?>:wght@400;600;700&family=<?php echo urlencode($bodyFont); ?>:wght@300;400;500;600&family=Great+Vibes&display=swap"
         rel="stylesheet">

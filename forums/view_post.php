@@ -50,7 +50,8 @@ if ($post_id > 0) {
 
 if (!$hasAccess) {
     $errorMsg = $accessError ?: 'You do not have permission to view this discussion.';
-    echo '<!DOCTYPE html><html><head><title>Access Denied</title><meta charset="UTF-8">
+    echo '<!DOCTYPE html><html><head><title>Access Denied</title>
+<meta charset="UTF-8">
     <style>body{font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#f3f4f6;}
     .container{text-align:center;padding:3rem;background:white;border-radius:1rem;box-shadow:0 10px 40px rgba(0,0,0,0.1);max-width:500px;}
     h1{color:#ef4444;margin-bottom:1rem;}p{color:#6b7280;margin-bottom:1.5rem;}

@@ -362,6 +362,8 @@ if ($isApi || $isCli) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(getAppPageTitle('System Health Check'), ENT_QUOTES); ?></title>
+    <?php if (function_exists('renderFaviconTags')) { renderFaviconTags(); } ?>
+
     <?php
     $assetBasePath = function_exists('getAppBasePath') && getAppBasePath() !== ''
         ? getAppBasePath()

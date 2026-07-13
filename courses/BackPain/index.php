@@ -47,6 +47,8 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'BackPain');
     <meta name="course-total-slides" content="<?php echo (int) $totalSlides; ?>">
 
     <title><?php echo htmlspecialchars($courseTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></title>
+    <?php if (function_exists('renderFaviconTags')) { renderFaviconTags(); } ?>
+
     <!-- Font Awesome 6 -->
     <link rel="stylesheet" href="../../assets/vendor/fontawesome/css/all.min.css">
     <link rel="stylesheet" href="../../assets/css/site-fonts.css">

@@ -29,6 +29,8 @@ $renderCourseHtml = trim((string) $rawCourseHtml) !== ''
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars($course['title'] ?? 'Course', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?> - <?php echo htmlspecialchars(function_exists('getAppBrandName') ? getAppBrandName() : 'EM Edu Platform', ENT_QUOTES); ?></title>
+    <?php if (function_exists('renderFaviconTags')) { renderFaviconTags(); } ?>
+
     <!-- Font Awesome for icons -->
     <link rel="stylesheet" href="<?php echo htmlspecialchars(function_exists('asset_relative_url') ? asset_relative_url('assets/vendor/fontawesome/css/all.min.css', '../') : '../assets/vendor/fontawesome/css/all.min.css', ENT_QUOTES); ?>">
     <link rel="stylesheet" href="<?php echo htmlspecialchars(function_exists('asset_relative_url') ? asset_relative_url('assets/css/site-fonts.css', '../') : '../assets/css/site-fonts.css', ENT_QUOTES); ?>">
