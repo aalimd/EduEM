@@ -751,53 +751,53 @@ try {
             transform: scale(1.1);
             box-shadow: 0 4px 12px rgba(var(--primary-rgb, 59, 130, 246), 0.4);
         }
-    
+
         /* Dark Mode: Highlight Box Overrides */
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .highlight-box {
             background: rgba(30, 58, 138, 0.3);
             color: var(--text-main);
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .highlight-box.success {
             background: rgba(16, 185, 129, 0.2);
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .highlight-box.danger {
             background: rgba(239, 68, 68, 0.2);
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .highlight-box.warning {
             background: rgba(245, 158, 11, 0.2);
         }
-        
+
         /* Dark Mode: Text Color Overrides */
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-600,
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-700 {
             color: var(--text-muted) !important;
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-800,
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-900 {
             color: var(--text-main) !important;
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .card h3,
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .card h4,
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .icon-card h3 {
             color: var(--text-main);
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .quiz-option {
             background: var(--card-bg);
             border-color: var(--card-border);
             color: var(--text-main);
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .quiz-option .option-letter {
             background: rgba(96, 165, 250, 0.2);
             color: var(--primary);
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .quiz-explanation {
             background: rgba(30, 58, 138, 0.2);
             color: var(--text-main);
@@ -1155,6 +1155,40 @@ try {
                     </div>
                 </div>
                 <div id="drug-details" class="mt-6 transition-all duration-500"></div>
+                <div class="card mt-6">
+                    <h3 class="font-bold text-lg mb-1"><i class="fas fa-syringe text-indigo-600"></i> Quick Self-Check:
+                        Induction & Paralysis Doses</h3>
+                    <p class="text-sm text-gray-600 mb-3">Recall each dose before revealing. Click a card to check
+                        yourself.</p>
+                    <div class="grid grid-cols-2 lg:grid-cols-3 gap-3" id="dose-selfcheck">
+                        <div class="icon-card" data-on-click="revealDose('etomidate')" role="button" tabindex="0"
+                            aria-label="Reveal etomidate dose">
+                            <h3 class="font-semibold">Etomidate</h3>
+                            <p class="text-sm" id="dose-reveal-etomidate" hidden>0.3 mg/kg IV · onset 30-45 s</p>
+                        </div>
+                        <div class="icon-card" data-on-click="revealDose('ketamine')" role="button" tabindex="0"
+                            aria-label="Reveal ketamine dose">
+                            <h3 class="font-semibold">Ketamine</h3>
+                            <p class="text-sm" id="dose-reveal-ketamine" hidden>1-2 mg/kg IV · onset 45-60 s</p>
+                        </div>
+                        <div class="icon-card" data-on-click="revealDose('propofol')" role="button" tabindex="0"
+                            aria-label="Reveal propofol dose">
+                            <h3 class="font-semibold">Propofol</h3>
+                            <p class="text-sm" id="dose-reveal-propofol" hidden>1-1.5 mg/kg IV · onset 15-30 s</p>
+                        </div>
+                        <div class="icon-card" data-on-click="revealDose('succinylcholine')" role="button" tabindex="0"
+                            aria-label="Reveal succinylcholine dose">
+                            <h3 class="font-semibold">Succinylcholine</h3>
+                            <p class="text-sm" id="dose-reveal-succinylcholine" hidden>1.5-2 mg/kg IV · onset 45-60 s
+                            </p>
+                        </div>
+                        <div class="icon-card" data-on-click="revealDose('rocuronium')" role="button" tabindex="0"
+                            aria-label="Reveal rocuronium dose">
+                            <h3 class="font-semibold">Rocuronium</h3>
+                            <p class="text-sm" id="dose-reveal-rocuronium" hidden>1.2 mg/kg IV · onset 60-75 s</p>
+                        </div>
+                    </div>
+                </div>
                 <div class="flex justify-between mt-8"><button class="btn btn-secondary" data-on-click="prevSlide()"><i
                             class="fas fa-arrow-left"></i> Previous</button><button class="btn"
                         data-on-click="nextSlide()">Next Step <i class="fas fa-arrow-right"></i></button></div>
@@ -1204,6 +1238,26 @@ try {
                     </div>
                 </div>
                 <div id="details-rsi" class="mt-6 transition-all duration-500"></div>
+                <div class="card mt-6">
+                    <h3 class="font-bold text-lg mb-1"><i class="fas fa-sort-amount-up-alt text-indigo-600"></i>
+                        Practice Drill: Sequence the RSI Steps</h3>
+                    <p class="text-sm text-gray-600 mb-3">Click each step <strong>in the correct clinical order</strong>
+                        to build the RSI sequence, then check your answer.</p>
+                    <div id="rsi-order-sequence"
+                        class="min-h-14 p-3 rounded-lg bg-gray-50 border-2 border-dashed border-gray-300 mb-3"
+                        aria-live="polite">
+                        <span class="text-gray-400 text-sm">Your sequence appears here — click a step below to add it in
+                            order.</span>
+                    </div>
+                    <div id="rsi-order-pool" class="flex flex-wrap gap-2"></div>
+                    <div class="flex gap-3 mt-4">
+                        <button type="button" class="btn btn-secondary" data-on-click="rsiOrderReset()">Reset <i
+                                class="fas fa-undo"></i></button>
+                        <button type="button" class="btn" data-on-click="rsiOrderCheck()">Check Sequence <i
+                                class="fas fa-check"></i></button>
+                    </div>
+                    <div id="rsi-order-feedback" class="mt-3" aria-live="polite"></div>
+                </div>
                 <div class="highlight-box mt-6">
                     <h3 class="font-bold text-lg"><i class="fas fa-exclamation-triangle"></i> Critical Point: Waveform
                         Capnography</h3>
@@ -1258,6 +1312,33 @@ try {
                                 airway algorithm. Use a scalpel-bougie-tube technique. Hesitation is fatal.</p>
                         </div>
                     </div>
+                </div>
+                <div class="card mt-6">
+                    <h3 class="font-bold text-lg mb-1"><i class="fas fa-user-doctor text-red-600"></i> Practice Drill:
+                        Failed Airway Decision</h3>
+                    <p class="text-sm text-gray-600 mb-3"><strong>Scenario:</strong> The first intubation attempt
+                        failed and the laryngoscopic view was poor. SpO₂ is 88% and falling while BVM ventilation is
+                        difficult. An i-gel and a cricothyrotomy kit are both ready in the room. What is the next
+                        move?</p>
+                    <div class="space-y-2">
+                        <div class="quiz-option" data-on-click="failedAirwayAnswer(0)" role="button" tabindex="0">
+                            <span class="option-letter">A</span><span class="option-text">Attempt direct laryngoscopy
+                                again immediately with a smaller blade</span>
+                        </div>
+                        <div class="quiz-option" data-on-click="failedAirwayAnswer(1)" role="button" tabindex="0">
+                            <span class="option-letter">B</span><span class="option-text">Place a supraglottic airway
+                                (i-gel) and oxygenate</span>
+                        </div>
+                        <div class="quiz-option" data-on-click="failedAirwayAnswer(2)" role="button" tabindex="0">
+                            <span class="option-letter">C</span><span class="option-text">Go straight to surgical
+                                cricothyrotomy</span>
+                        </div>
+                        <div class="quiz-option" data-on-click="failedAirwayAnswer(3)" role="button" tabindex="0">
+                            <span class="option-letter">D</span><span class="option-text">Wake the patient and abort the
+                                intubation</span>
+                        </div>
+                    </div>
+                    <div id="failed-airway-feedback" class="mt-3" aria-live="polite"></div>
                 </div>
                 <div class="highlight-box mt-4">
                     <h3 class="font-bold text-lg"><i class="fas fa-video"></i> Video Laryngoscopy (VL) Pearl</h3>
@@ -2618,6 +2699,232 @@ try {
             detailsContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
 
+        // ============================================================
+        // Keyboard accessibility for drill elements (click handling is
+        // delegated to assets/course_event_runtime.js via data-on-click)
+        // ============================================================
+        function bindDrillKeys() {
+            document.querySelectorAll('#dose-selfcheck .icon-card').forEach(function (element) {
+                if (element.dataset.drillKeyBound === '1') {
+                    return;
+                }
+                element.dataset.drillKeyBound = '1';
+                element.addEventListener('keydown', function (event) {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        element.click();
+                    }
+                });
+            });
+        }
+
+        // ============================================================
+        // Quick self-check: drug doses (Slide 5)
+        // ============================================================
+        function revealDose(drug) {
+            const node = document.getElementById('dose-reveal-' + drug);
+            if (!node) {
+                return;
+            }
+            node.hidden = !node.hidden;
+            const card = node.closest('.icon-card');
+            if (card) {
+                card.classList.toggle('is-revealed', !node.hidden);
+                card.style.borderColor = node.hidden ? '' : '#818cf8';
+            }
+            if (!node.hidden) {
+                node.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        // ============================================================
+        // RSI sequence ordering drill (Slide 6)
+        // ============================================================
+        const RSI_CORRECT_ORDER = ['preparation', 'preoxygenation', 'pretreatment', 'paralysis', 'placement', 'post-intubation'];
+        const RSI_STEP_LABELS = {
+            preparation: { label: 'Preparation', detail: 'equipment + drugs ready (0 min)' },
+            preoxygenation: { label: 'Preoxygenation', detail: 'NRB flush rate 3-5 min (-5 min)' },
+            pretreatment: { label: 'Pre-treatment', detail: 'selective physiologic blunting (-3 min)' },
+            paralysis: { label: 'Paralysis with Induction', detail: 'induction agent + paralytic (0 sec)' },
+            placement: { label: 'Placement & Proof', detail: 'laryngoscopy + waveform capnography (+45 sec)' },
+            'post-intubation': { label: 'Post-intubation', detail: 'sedation, analgesia, CXR (+60 sec)' }
+        };
+        let rsiOrderChosen = [];
+        let rsiOrderPool = [];
+
+        function rsiOrderInit() {
+            const pool = document.getElementById('rsi-order-pool');
+            const sequence = document.getElementById('rsi-order-sequence');
+            if (!pool || !sequence) {
+                return;
+            }
+            rsiOrderPool = RSI_CORRECT_ORDER.slice().sort(function () { return Math.random() - 0.5; });
+            rsiOrderChosen = [];
+            sequence.innerHTML = '<span class="text-gray-400 text-sm">Your sequence appears here — click a step below to add it in order.</span>';
+            const feedback = document.getElementById('rsi-order-feedback');
+            if (feedback) {
+                feedback.innerHTML = '';
+            }
+            pool.innerHTML = '';
+            rsiOrderPool.forEach(function (stepId) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'btn btn-secondary';
+                button.textContent = RSI_STEP_LABELS[stepId].label;
+                button.addEventListener('click', function () {
+                    rsiOrderPick(stepId);
+                });
+                pool.appendChild(button);
+            });
+        }
+
+        function rsiOrderPick(stepId) {
+            const poolIndex = rsiOrderPool.indexOf(stepId);
+            if (poolIndex === -1) {
+                return;
+            }
+            rsiOrderPool.splice(poolIndex, 1);
+            rsiOrderChosen.push(stepId);
+            rsiOrderRender();
+        }
+
+        function rsiOrderUnpick(stepId) {
+            const seqIndex = rsiOrderChosen.indexOf(stepId);
+            if (seqIndex === -1) {
+                return;
+            }
+            rsiOrderChosen.splice(seqIndex, 1);
+            rsiOrderPool.push(stepId);
+            rsiOrderRender();
+        }
+
+        function rsiOrderRender() {
+            const pool = document.getElementById('rsi-order-pool');
+            const sequence = document.getElementById('rsi-order-sequence');
+            const feedback = document.getElementById('rsi-order-feedback');
+            if (pool) {
+                pool.innerHTML = '';
+                rsiOrderPool.forEach(function (stepId) {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'btn btn-secondary';
+                    button.textContent = RSI_STEP_LABELS[stepId].label;
+                    button.addEventListener('click', function () {
+                        rsiOrderPick(stepId);
+                    });
+                    pool.appendChild(button);
+                });
+            }
+            if (sequence) {
+                if (rsiOrderChosen.length === 0) {
+                    sequence.innerHTML = '<span class="text-gray-400 text-sm">Your sequence appears here — click a step below to add it in order.</span>';
+                } else {
+                    sequence.innerHTML = '';
+                    rsiOrderChosen.forEach(function (stepId, index) {
+                        const chip = document.createElement('button');
+                        chip.type = 'button';
+                        chip.className = 'inline-flex items-center gap-2 px-3 py-1.5 m-1 rounded-lg bg-indigo-100 border border-indigo-300 text-indigo-800 text-sm font-semibold hover:bg-indigo-200';
+                        chip.innerHTML = '<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-indigo-600 text-white text-xs">' + (index + 1) + '</span> ' +
+                            RSI_STEP_LABELS[stepId].label + ' <small class="text-indigo-500">(' + RSI_STEP_LABELS[stepId].detail + ')</small>';
+                        chip.title = 'Click to remove';
+                        chip.addEventListener('click', function () {
+                            rsiOrderUnpick(stepId);
+                        });
+                        sequence.appendChild(chip);
+                    });
+                }
+            }
+            if (feedback) {
+                feedback.innerHTML = '';
+            }
+        }
+
+        function rsiOrderCheck() {
+            const feedback = document.getElementById('rsi-order-feedback');
+            if (!feedback) {
+                return;
+            }
+            if (rsiOrderChosen.length < RSI_CORRECT_ORDER.length) {
+                feedback.innerHTML = '<div class="p-4 rounded-lg bg-yellow-100 border-l-4 border-yellow-500"><h4 class="font-bold text-yellow-700"><i class="fas fa-circle-info"></i> Incomplete</h4><p class="text-yellow-700 mt-1">Add all six steps before checking.</p></div>';
+                feedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                return;
+            }
+            let wrongIndex = -1;
+            for (let i = 0; i < RSI_CORRECT_ORDER.length; i++) {
+                if (rsiOrderChosen[i] !== RSI_CORRECT_ORDER[i]) {
+                    wrongIndex = i;
+                    break;
+                }
+            }
+            if (wrongIndex === -1) {
+                feedback.innerHTML = '<div class="p-4 rounded-lg bg-green-100 border-l-4 border-green-500"><h4 class="font-bold text-green-700 flex items-center gap-2"><i class="fas fa-check-circle"></i> Correct Sequence!</h4><p class="text-green-700 mt-1">You built the RSI sequence in the right clinical order. Preparation and preoxygenation always come before drugs.</p></div>';
+            } else {
+                const expected = RSI_STEP_LABELS[RSI_CORRECT_ORDER[wrongIndex]].label;
+                const got = RSI_STEP_LABELS[rsiOrderChosen[wrongIndex]].label;
+                feedback.innerHTML = '<div class="p-4 rounded-lg bg-red-100 border-l-4 border-red-500"><h4 class="font-bold text-red-700"><i class="fas fa-times-circle"></i> Not Quite</h4><p class="text-red-700 mt-1">Step ' + (wrongIndex + 1) + ' should be <strong>' + expected + '</strong>, not <strong>' + got + '</strong>. Click chips in the sequence to remove them and try again.</p></div>';
+            }
+            feedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function rsiOrderReset() {
+            rsiOrderInit();
+        }
+
+        // ============================================================
+        // Failed airway decision drill (Slide 7)
+        // ============================================================
+        const FAILED_AIRWAY_ANSWERS = [
+            {
+                correct: false,
+                title: 'Repeated laryngoscopy with a different blade',
+                detail: 'Repeated attempts with the same failed plan waste the oxygen reserve. Optimize oxygen delivery first; if the view was poor, only one further attempt with a changed operator or device is acceptable.'
+            },
+            {
+                correct: true,
+                title: 'Supraglottic rescue oxygenation',
+                detail: 'Correct — this is Plan B. Once intubation has failed, the goal shifts from intubation to oxygenation. Place the i-gel and ventilate immediately; it is a highly effective rescue strategy and buys time to plan the next step.'
+            },
+            {
+                correct: false,
+                title: 'Immediate surgical cricothyrotomy',
+                detail: 'Surgical cricothyrotomy (Plan D) is for CICO — cannot intubate AND cannot oxygenate after supraglottic rescue. It is premature while a supraglottic airway is available and ventilation may still be rescued.'
+            },
+            {
+                correct: false,
+                title: 'Wake the patient and abort',
+                detail: 'Aborting is only reasonable if the patient can be safely woken. With falling SpO₂ and a difficult BVM, delayed oxygenation is the danger — rescue oxygenation and escalation are the priority.'
+            }
+        ];
+
+        function failedAirwayAnswer(selectedIndex) {
+            const allOptions = Array.from(document.querySelectorAll('#slide7 .quiz-option, .slide.active .quiz-option'));
+            const feedback = document.getElementById('failed-airway-feedback');
+            if (!feedback) {
+                return;
+            }
+            const activeOptions = allOptions.length > 0 ? allOptions : Array.from(document.querySelectorAll('.quiz-option'));
+            activeOptions.forEach(function (option) {
+                option.classList.add('disabled');
+                option.removeAttribute('tabindex');
+            });
+            const answer = FAILED_AIRWAY_ANSWERS[selectedIndex];
+            const chosen = activeOptions[selectedIndex];
+            if (chosen) {
+                chosen.classList.add('selected');
+                chosen.classList.add(answer.correct ? 'correct' : 'incorrect');
+            }
+            activeOptions.forEach(function (option, index) {
+                if (index !== selectedIndex && FAILED_AIRWAY_ANSWERS[index] && FAILED_AIRWAY_ANSWERS[index].correct) {
+                    option.classList.add('selected', 'correct');
+                }
+            });
+            const icon = answer.correct ? 'fa-check-circle' : 'fa-times-circle';
+            const color = answer.correct ? 'green' : 'red';
+            feedback.innerHTML = '<div class="p-4 rounded-lg bg-' + color + '-100 border-l-4 border-' + color + '-500"><h4 class="font-bold text-' + color + '-700 flex items-center gap-2"><i class="fas ' + icon + '"></i> ' +
+                (answer.correct ? 'Correct' : 'Not the best move') + ': ' + answer.title + '</h4><p class="text-' + color + '-700 mt-1">' + answer.detail + '</p></div>';
+            feedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
         function selectQuizAnswer(element, selectedIndex, questionNumber) {
             const options = element.parentNode.querySelectorAll('.quiz-option');
             const correctAnswers = [2, 2, 1, 1, 1]; // Correct answers for questions 1-5 (0-indexed: C, C, B, B, B)
@@ -2712,6 +3019,16 @@ try {
             if (drugDetailsContainer) drugDetailsContainer.innerHTML = '';
             const authorBox = document.getElementById('author-box');
             if (authorBox) authorBox.style.display = 'flex';
+            document.querySelectorAll('#dose-selfcheck [hidden]').forEach(function (node) { node.hidden = true; });
+            const doseCards = document.querySelectorAll('#dose-selfcheck .icon-card');
+            doseCards.forEach(function (card) { card.classList.remove('is-revealed'); });
+            document.querySelectorAll('#slide7 .quiz-option').forEach(function (option) {
+                option.classList.remove('selected', 'correct', 'incorrect', 'disabled');
+                option.setAttribute('tabindex', '0');
+            });
+            const failedFeedback = document.getElementById('failed-airway-feedback');
+            if (failedFeedback) failedFeedback.innerHTML = '';
+            rsiOrderInit();
             showSlide(1);
         }
 
@@ -2726,6 +3043,12 @@ try {
                     icon.classList.add('fa-sun');
                 }
             }
+
+            // Bind drill keyboard support (data-on-click itself is handled
+            // by assets/course_event_runtime.js)
+            bindDrillKeys();
+            // Seed the RSI sequence drill
+            rsiOrderInit();
 
             if (!window.EDU_SHELL_COURSE) {
                 showSlide(1);
