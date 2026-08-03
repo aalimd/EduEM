@@ -66,17 +66,8 @@ try {
     <?php if (function_exists('renderFaviconTags')) { renderFaviconTags(); } ?>
 
     <!-- Font Awesome 6.5.1 -->
-    <link rel="stylesheet" href="../../assets/vendor/fontawesome/css/all.min.css">
-    <link rel="stylesheet" href="../../assets/css/site-fonts.css">
-    <!-- Using local production-ready Tailwind CSS -->
-    <link rel="stylesheet" href="../../css/tailwind.min.css">
-    <link rel="stylesheet" href="../../assets/css/course-variables.css">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-shell-ui.css', '../../'), ENT_QUOTES); ?>">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-base.css', '../../'), ENT_QUOTES); ?>">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-components.css', '../../'), ENT_QUOTES); ?>">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-animations.css', '../../'), ENT_QUOTES); ?>">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-dark-mode.css', '../../'), ENT_QUOTES); ?>" data-edu-course-dark="1">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-theme-compat.css', '../../'), ENT_QUOTES); ?>" data-edu-course-compat="1">
+        <?php course_asset_stack_base('../../'); ?>
+
     <script nonce="<?php echo $cspNonce; ?>">
         window.DISABLE_FLOATING_BUTTONS = true;
         window.COURSE_ID = <?php echo (int) $courseId; ?>;
@@ -1004,12 +995,9 @@ try {
             line-height: 1.6;
         }
     </style>
-    <link rel="stylesheet" href="../../css/style.css">
-    <link rel="stylesheet" href="../../css/course_style.css">
 
     <script nonce="<?php echo $cspNonce; ?>" src="<?php echo htmlspecialchars(asset_relative_url('assets/course_event_runtime.js', '../../'), ENT_QUOTES); ?>" defer></script>
-    <link rel="stylesheet" href="../../assets/css/course-dual-mode-fix.css" data-edu-dual-mode="1">
-    <link rel="stylesheet" href="../../assets/css/course-ux-polish.css" data-edu-ux-polish="1">
+    <?php course_asset_stack_polish('../../'); ?>
 </head>
 
 <body data-on-contextmenu="return false;" data-course-shell="1">

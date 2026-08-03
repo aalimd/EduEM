@@ -103,3 +103,62 @@ if (!function_exists('renderFaviconTags')) {
         <?php
     }
 }
+
+if (!function_exists('course_asset_stack_base')) {
+    /**
+     * Single source of truth for the course design-system CSS stack.
+     * Used by both the course shell renderer and hand-built course pages
+     * so every course loads the exact same layers in the same order.
+     *
+     * @param string      $relativePrefix Base-path prefix for asset_relative_url().
+     * @param string|null $themeFile      Optional per-course theme file name under assets/css/themes/.
+     */
+    function course_asset_stack_base(string $relativePrefix = '../../', ?string $themeFile = null): void
+    {
+        $links = [
+            'assets/vendor/fontawesome/css/all.min.css' => '',
+            'assets/css/site-fonts.css' => '',
+            'css/tailwind.min.css' => '',
+            'assets/css/course-variables.css' => '',
+        ];
+        if ($themeFile !== null && $themeFile !== '') {
+            $links['assets/css/themes/' . $themeFile] = '';
+        }
+        $links += [
+            'assets/css/course-base.css' => '',
+            'assets/css/course-components.css' => '',
+            'assets/css/course-animations.css' => '',
+            'assets/css/course-dark-mode.css' => ' data-edu-course-dark="1"',
+            'assets/css/course-theme-compat.css' => ' data-edu-course-compat="1"',
+            'assets/css/course-shell-ui.css' => '',
+        ];
+
+        foreach ($links as $path => $attrs) {
+            $url = function_exists('asset_relative_url')
+                ? asset_relative_url($path, $relativePrefix)
+                : rtrim($relativePrefix, '/') . '/' . ltrim($path, '/');
+            echo '    <link rel="stylesheet" href="' . htmlspecialchars($url, ENT_QUOTES) . '"' . $attrs . '>' . "\n";
+        }
+    }
+}
+
+if (!function_exists('course_asset_stack_polish')) {
+    /**
+     * Final course CSS layers (dual-mode dark overrides + UX polish).
+     * Must load AFTER any per-course inline <style> blocks.
+     */
+    function course_asset_stack_polish(string $relativePrefix = '../../'): void
+    {
+        $links = [
+            'assets/css/course-dual-mode-fix.css' => ' data-edu-dual-mode="1"',
+            'assets/css/course-ux-polish.css' => ' data-edu-ux-polish="1"',
+        ];
+
+        foreach ($links as $path => $attrs) {
+            $url = function_exists('asset_relative_url')
+                ? asset_relative_url($path, $relativePrefix)
+                : rtrim($relativePrefix, '/') . '/' . ltrim($path, '/');
+            echo '    <link rel="stylesheet" href="' . htmlspecialchars($url, ENT_QUOTES) . '"' . $attrs . '>' . "\n";
+        }
+    }
+}

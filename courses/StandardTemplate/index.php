@@ -235,11 +235,8 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'StandardTemplate')
     <?php if (function_exists('renderFaviconTags')) { renderFaviconTags(); } ?>
 
 
-    <link rel="stylesheet" href="../../assets/vendor/fontawesome/css/all.min.css">
-    <link rel="stylesheet" href="../../assets/css/site-fonts.css">
-    <link rel="stylesheet" href="../../css/tailwind.min.css">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-shell-ui.css', '../../'), ENT_QUOTES); ?>
-    <link rel="stylesheet" href="../../assets/css/course-theme-compat.css" data-edu-course-compat="1">
+        <?php course_asset_stack_base('../../'); ?>
+
 ">
     <?php if (!$noJs): ?>
         <script nonce="<?php echo $cspNonce; ?>">
@@ -259,10 +256,8 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'StandardTemplate')
     <link rel="stylesheet" href="../../assets/css/course-components.css">
     <link rel="stylesheet" href="../../assets/css/course-animations.css">
     <link rel="stylesheet" href="../../assets/css/course-dark-mode.css">
-    <link rel="stylesheet" href="../../css/style.css">
-    <link rel="stylesheet" href="../../css/course_style.css">
     <script nonce="<?php echo $cspNonce; ?>" src="<?php echo htmlspecialchars(asset_relative_url('assets/course_event_runtime.js', '../../'), ENT_QUOTES); ?>" defer></script>
-    <link rel="stylesheet" href="../../assets/css/course-dual-mode-fix.css" data-edu-dual-mode="1">
+    <?php course_asset_stack_polish('../../'); ?>
 </head>
 <body data-course-shell="1">
 
