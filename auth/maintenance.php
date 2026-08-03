@@ -131,9 +131,9 @@ $pageTitle = 'Maintenance Mode';
             <p class="text-xs text-gray-500 dark:text-gray-400 text-center">
                 If you believe this is an error, please contact the system administrator.
             </p>
-            <?php 
+            <?php
             $supportEmail = getSystemSetting('support_email', 'support@eduplatform.com');
-            if ($supportEmail): 
+            if ($supportEmail):
             ?>
             <p class="text-xs text-gray-500 dark:text-gray-400 text-center mt-2">
                 Support: <a href="mailto:<?php echo htmlspecialchars($supportEmail, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" class="text-emerald-700 dark:text-emerald-300 hover:underline"><?php echo htmlspecialchars($supportEmail, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></a>

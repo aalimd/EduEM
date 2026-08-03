@@ -28,9 +28,9 @@ $db = getDB();
 // Fetch Assessment & Verify Ownership
 try {
     $stmt = $db->prepare("
-        SELECT a.*, c.title as course_title, c.instructor_id 
-        FROM assessments a 
-        JOIN courses c ON a.course_id = c.id 
+        SELECT a.*, c.title as course_title, c.instructor_id
+        FROM assessments a
+        JOIN courses c ON a.course_id = c.id
         WHERE a.id = ?
     ");
     $stmt->execute([$assessmentId]);

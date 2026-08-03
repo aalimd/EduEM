@@ -3,7 +3,7 @@
 /**
  * Track Progress - AJAX Endpoint
  * Automatically tracks student progress as they view slides in courses
- * 
+ *
  * This endpoint receives slide view events and calculates progress percentage
  */
 
@@ -110,8 +110,8 @@ try {
 
     // Check if user is enrolled in this course
     $stmt = $db->prepare("
-        SELECT id, progress_percentage, completion_status 
-        FROM enrollments 
+        SELECT id, progress_percentage, completion_status
+        FROM enrollments
         WHERE student_id = ? AND course_id = ?
     ");
     $stmt->execute([$user['id'], $courseId]);
@@ -139,7 +139,7 @@ try {
 
     // Check if this slide was already tracked
     $stmt = $db->prepare("
-        SELECT id FROM progress 
+        SELECT id FROM progress
         WHERE enrollment_id = ? AND lesson_id = ?
     ");
     $stmt->execute([$enrollmentId, $slideKey]);
@@ -149,7 +149,7 @@ try {
         // Insert new slide progress
         $stmt = $db->prepare("
             INSERT INTO progress (
-                enrollment_id, student_id, course_id, lesson_id, 
+                enrollment_id, student_id, course_id, lesson_id,
                 lesson_title, status, completed, last_accessed, created_at
             ) VALUES (?, ?, ?, ?, ?, 'completed', 1, NOW(), NOW())
         ");
@@ -168,8 +168,8 @@ try {
 
     // Count unique slides viewed
     $stmt = $db->prepare("
-        SELECT COUNT(DISTINCT lesson_id) as viewed_count 
-        FROM progress 
+        SELECT COUNT(DISTINCT lesson_id) as viewed_count
+        FROM progress
         WHERE enrollment_id = ? AND completed = 1
     ");
     $stmt->execute([$enrollmentId]);
@@ -183,7 +183,7 @@ try {
 
     // Update enrollment progress
     $stmt = $db->prepare("
-        UPDATE enrollments 
+        UPDATE enrollments
         SET progress_percentage = ?,
             completion_status = CASE
                 WHEN ? > 0 THEN 'in_progress'

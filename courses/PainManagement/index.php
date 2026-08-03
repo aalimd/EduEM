@@ -1655,7 +1655,7 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'PainManagement');
         </div>
     </div>
 
-    
+
     <!-- Slide 15: Pain Mechanisms -->
     <div class="slide" id="slide15">
         <div class="container">

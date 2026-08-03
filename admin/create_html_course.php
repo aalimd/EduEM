@@ -130,7 +130,7 @@ header(\'Content-Type: text/html; charset=utf-8\');
         :root {
             --course-id: ' . (int) $courseId . ';
         }
-        
+
         /* Base styles */
         html {
             scroll-behavior: smooth;
@@ -144,7 +144,7 @@ header(\'Content-Type: text/html; charset=utf-8\');
             margin: 0;
             padding: 0;
         }
-        
+
         /* Progress bar */
         .progress-bar {
             height: 5px;
@@ -162,7 +162,7 @@ header(\'Content-Type: text/html; charset=utf-8\');
             transition: width 0.4s ease-in-out;
             border-radius: 0 2px 2px 0;
         }
-        
+
         /* Home button */
         .home-btn {
             position: fixed;
@@ -187,7 +187,7 @@ header(\'Content-Type: text/html; charset=utf-8\');
             transform: scale(1.1);
             box-shadow: 0 6px 16px rgba(0,0,0,0.3);
         }
-        
+
         /* Completion button */
         .complete-btn {
             position: fixed;
@@ -213,7 +213,7 @@ header(\'Content-Type: text/html; charset=utf-8\');
             transform: scale(1.05);
             box-shadow: 0 6px 16px rgba(0,0,0,0.3);
         }
-        
+
         /* Copy Protection */
         body {
             -webkit-user-select: none;
@@ -221,7 +221,7 @@ header(\'Content-Type: text/html; charset=utf-8\');
             -ms-user-select: none;
             user-select: none;
         }
-        
+
         /* Responsive container */
         .content-wrapper {
             max-width: 1200px;
@@ -229,7 +229,7 @@ header(\'Content-Type: text/html; charset=utf-8\');
             padding: 2rem 1rem;
             padding-top: 1rem;
         }
-        
+
         /* User content styling */
         .user-content {
             background: white;
@@ -263,15 +263,15 @@ header(\'Content-Type: text/html; charset=utf-8\');
         // Set global course ID for JavaScript access
         window.COURSE_ID = ' . (int) $courseId . ';
         const CURRENT_COURSE_ID = ' . (int) $courseId . ';
-        
+
         // Deferred initialization to ensure user functions are loaded first
         setTimeout(function() {
             // Check if user already has slide navigation functions
             // Check both window functions and global functions
-            const hasUserSlideFunctions = (typeof window.nextSlide === \'function\' || typeof nextSlide === \'function\') && 
-                                         (typeof window.prevSlide === \'function\' || typeof prevSlide === \'function\') && 
+            const hasUserSlideFunctions = (typeof window.nextSlide === \'function\' || typeof nextSlide === \'function\') &&
+                                         (typeof window.prevSlide === \'function\' || typeof prevSlide === \'function\') &&
                                          (typeof window.showSlide === \'function\' || typeof showSlide === \'function\');
-        
+
         // Only add slide navigation if user does not have their own
         if (!hasUserSlideFunctions) {
             // Slide Navigation System
@@ -281,20 +281,20 @@ header(\'Content-Type: text/html; charset=utf-8\');
                 let isSlideCourse = slides.length > 0;
                 let currentSlide = 1;
                 let totalSlides = slides.length;
-                
+
                 // Initialize slide system
                 function initializeSlides() {
                     if (!isSlideCourse) return;
-                    
+
                     // Check if user already has slide management (do not interfere)
                     const userManaged = slides.length > 0 && document.querySelector(\'.slide.active\');
-                    
+
                     if (!userManaged) {
                         // Only manage slides if user has not already
                         slides.forEach(slide => {
                             slide.style.display = \'none\';
                         });
-                        
+
                         // Show first slide
                         const firstSlide = document.getElementById(\'slide1\');
                         if (firstSlide) {
@@ -302,20 +302,20 @@ header(\'Content-Type: text/html; charset=utf-8\');
                             firstSlide.classList.add(\'active\');
                         }
                     }
-                    
+
                     updateProgress();
                 }
-                
+
                 // Navigation functions
                 window.showSlide = function(slideNumber) {
                     if (!isSlideCourse) return;
-                    
+
                     // Hide all slides
                     slides.forEach(slide => {
                         slide.style.display = \'none\';
                         slide.classList.remove(\'active\');
                     });
-                    
+
                     // Show requested slide
                     const targetSlide = document.getElementById(\'slide\' + slideNumber);
                     if (targetSlide) {
@@ -326,24 +326,24 @@ header(\'Content-Type: text/html; charset=utf-8\');
                         window.scrollTo({ top: 0, behavior: \'smooth\' });
                     }
                 };
-                
+
                 window.nextSlide = function() {
                     if (isSlideCourse && currentSlide < totalSlides) {
                         window.showSlide(currentSlide + 1);
                     }
                 };
-                
+
                 window.prevSlide = function() {
                     if (isSlideCourse && currentSlide > 1) {
                         window.showSlide(currentSlide - 1);
                     }
                 };
-            
+
             // Progress tracking
             function updateProgress() {
                 const progressFill = document.querySelector(\'.progress-fill\');
                 if (!progressFill) return;
-                
+
                 let percentage;
                 if (isSlideCourse) {
                     percentage = ((currentSlide - 1) / (totalSlides - 1)) * 100;
@@ -353,17 +353,17 @@ header(\'Content-Type: text/html; charset=utf-8\');
                     const docHeight = document.documentElement.scrollHeight - window.innerHeight;
                     percentage = (scrollTop / docHeight) * 100;
                 }
-                
+
                 progressFill.style.width = Math.max(0, Math.min(100, percentage)) + \'%\';
             }
-            
+
             // Scroll progress for non-slide courses
             if (!isSlideCourse) {
                 window.addEventListener(\'scroll\', function() {
                     updateProgress();
                 });
             }
-            
+
             // Initialize when DOM is ready
             if (document.readyState === \'loading\') {
                 document.addEventListener(\'DOMContentLoaded\', initializeSlides);
@@ -378,10 +378,10 @@ header(\'Content-Type: text/html; charset=utf-8\');
                 function updateProgress() {
                     const progressFill = document.querySelector(\'.progress-fill\');
                     if (!progressFill) return;
-                    
+
                     const slides = document.querySelectorAll(\'.slide\');
                     const activeSlide = document.querySelector(\'.slide.active\');
-                    
+
                     if (slides.length > 0 && activeSlide) {
                         // Find current slide number
                         let currentSlide = 1;
@@ -391,7 +391,7 @@ header(\'Content-Type: text/html; charset=utf-8\');
                                 break;
                             }
                         }
-                        
+
                         const percentage = ((currentSlide - 1) / (slides.length - 1)) * 100;
                         progressFill.style.width = Math.max(0, Math.min(100, percentage)) + \'%\';
                     } else {
@@ -402,7 +402,7 @@ header(\'Content-Type: text/html; charset=utf-8\');
                         progressFill.style.width = Math.max(0, Math.min(100, percentage)) + \'%\';
                     }
                 }
-                
+
                 // Hook into user slide functions to update progress
                 // Try window functions first, then global functions
                 if (typeof window.showSlide === \'function\') {
@@ -419,7 +419,7 @@ header(\'Content-Type: text/html; charset=utf-8\');
                     };
                     showSlide = window.showSlide; // Update global reference
                 }
-                
+
                 if (typeof window.nextSlide === \'function\') {
                     const originalNextSlide = window.nextSlide;
                     window.nextSlide = function() {
@@ -434,7 +434,7 @@ header(\'Content-Type: text/html; charset=utf-8\');
                     };
                     nextSlide = window.nextSlide; // Update global reference
                 }
-                
+
                 if (typeof window.prevSlide === \'function\') {
                     const originalPrevSlide = window.prevSlide;
                     window.prevSlide = function() {
@@ -449,14 +449,14 @@ header(\'Content-Type: text/html; charset=utf-8\');
                     };
                     prevSlide = window.prevSlide; // Update global reference
                 }
-                
+
                 // Initialize progress tracking
                 if (document.readyState === \'loading\') {
                     document.addEventListener(\'DOMContentLoaded\', updateProgress);
                 } else {
                     updateProgress();
                 }
-                
+
                 // Update progress on scroll for non-slide courses
                 const slides = document.querySelectorAll(\'.slide\');
                 if (slides.length === 0) {
@@ -465,28 +465,28 @@ header(\'Content-Type: text/html; charset=utf-8\');
             })();
         }
         }, 100); // Close the main setTimeout
-        
+
         // Course completion function with better error handling
         window.markCourseAsCompleted = function() {
             const formData = new FormData();
             formData.append(\'course_id\', ' . (int) $courseId . ');
-            
+
             // Try to get CSRF token from meta tag
             let csrfToken = \'\';
             const metaToken = document.querySelector(\'meta[name="csrf-token"]\');
             if (metaToken) {
                 csrfToken = metaToken.getAttribute(\'content\');
             }
-            
+
             // For debugging
             console.log(\'Course completion attempt:\', {
                 course_id: ' . (int) $courseId . ',
                 has_csrf: csrfToken !== \'\',
                 token_length: csrfToken.length
             });
-            
+
             formData.append(\'csrf_token\', csrfToken);
-            
+
             fetch(\'../../student/mark_complete.php\', {
                 method: \'POST\',
                 body: formData,
@@ -550,32 +550,32 @@ header(\'Content-Type: text/html; charset=utf-8\');
                 }
             }
         }
-        
+
         // Add multiple event listeners for better protection
         document.addEventListener(\'keydown\', preventCopy, true);
         document.addEventListener(\'keydown\', preventCopy, false);
-        
+
         // Disable right-click context menu
         document.addEventListener(\'contextmenu\', function(e) {
             e.preventDefault();
             e.stopPropagation();
             return false;
         }, true);
-        
+
         // Disable text selection
         document.addEventListener(\'selectstart\', function(e) {
             e.preventDefault();
             e.stopPropagation();
             return false;
         }, true);
-        
+
         // Disable drag and drop
         document.addEventListener(\'dragstart\', function(e) {
             e.preventDefault();
             e.stopPropagation();
             return false;
         }, true);
-        
+
         // Additional protection: Disable print screen
         document.addEventListener(\'keyup\', function(e) {
             if (e.key === \'PrintScreen\') {
@@ -583,7 +583,7 @@ header(\'Content-Type: text/html; charset=utf-8\');
                 alert(\'Screenshot is disabled.\');
             }
         });
-        
+
         // Disable developer tools shortcuts
         document.addEventListener(\'keydown\', function(e) {
             if (e.key === \'F12\' || (e.ctrlKey && e.shiftKey && e.key === \'I\') || (e.ctrlKey && e.shiftKey && e.key === \'J\') || (e.ctrlKey && e.key === \'U\')) {
@@ -598,13 +598,13 @@ header(\'Content-Type: text/html; charset=utf-8\');
             if (typeof updateProgress === \'function\') {
                 updateProgress();
             }
-            
+
             // Ensure first slide is active if it is a slide course
             const slides = document.querySelectorAll(\'.slide\');
             if (slides.length > 0) {
                 const firstSlide = document.getElementById(\'slide1\');
                 const activeSlide = document.querySelector(\'.slide.active\');
-                
+
                 if (!activeSlide && firstSlide) {
                     firstSlide.classList.add(\'active\');
                     // If the slide is hidden by default, show it
@@ -712,7 +712,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // SECURITY FIX: Store HTML content in database, do NOT create static PHP files
             $stmt = $db->prepare("
                 INSERT INTO courses (
-                    title, description, directory_name, html_content, category, category_id, instructor_id, 
+                    title, description, directory_name, html_content, category, category_id, instructor_id,
                     level, duration_hours, subscription_level, is_active, created_at, updated_at
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
             ");

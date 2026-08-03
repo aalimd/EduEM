@@ -42,11 +42,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action']) && 
 
             $coursesDir = __DIR__ . '/../courses';
             $dirs = array_filter(glob($coursesDir . '/*'), 'is_dir');
-            
+
             $missingCourses = [];
             foreach ($dirs as $dir) {
                 $dirName = basename($dir);
-                
+
                 // Skip hidden directories
                 if (substr($dirName, 0, 1) === '.') {
                     continue;
@@ -61,17 +61,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action']) && 
                     $success_messages[] = "Skipped internal/unpublished template: {$dirName}";
                     continue;
                 }
-                
+
                 // Check if course exists in database
                 $stmt = $db->prepare("SELECT id FROM courses WHERE directory_name = ?");
                 $stmt->execute([$dirName]);
                 $course = $stmt->fetch();
-                
+
                 if (!$course) {
                     $missingCourses[] = $dirName;
                 }
             }
-            
+
             if (empty($missingCourses)) {
                 $success_messages[] = 'All courses are already synced with the database.';
             } else {
@@ -87,11 +87,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action']) && 
                         $error_messages[] = "Skipped $dirName: No index.php found";
                         continue;
                     }
-                    
+
                     // Try to extract title from the file
                     $content = file_get_contents($indexPath);
                     $title = $dirName; // Default to directory name
-                    
+
                     // Try to extract from $courseTitle variable
                     if (preg_match('/\$courseTitle\s*=\s*(["\'])(.*?)\1\s*;/', $content, $matches)) {
                         $title = trim($matches[2]);
@@ -104,7 +104,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action']) && 
                     elseif ($title === $dirName && preg_match('/<h1[^>]*>([^<]+)<\/h1>/', $content, $matches)) {
                         $title = trim($matches[1]);
                     }
-                    
+
                     // Insert course into database
                     try {
                         $stmt = $db->prepare("
@@ -113,7 +113,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action']) && 
                                 duration_hours, directory_name, subscription_level, category_id, is_active, created_at, updated_at
                             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
                         ");
-                        
+
                         $stmt->execute([
                             $title,
                             "Course content for $title",
@@ -126,22 +126,22 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action']) && 
                             (int) $defaultCategory['id'],
                             1 // Active by default
                         ]);
-                        
+
                         $courseId = $db->lastInsertId();
                         $synced_count++;
                         $success_messages[] = "Added: $title (ID: $courseId)";
-                        
+
                     } catch (Exception $e) {
                         $error_messages[] = "Failed to add {$dirName}.";
                         error_log("sync_courses add failure for {$dirName}: " . $e->getMessage());
                     }
                 }
-                
+
                 if ($synced_count > 0) {
                     $success_messages[] = "Successfully synced $synced_count course(s) to the database!";
                 }
             }
-            
+
         } catch (Exception $e) {
             $error_messages[] = 'Error during sync operation. Please try again.';
             error_log("Course sync error: " . $e->getMessage());
@@ -165,11 +165,11 @@ foreach ($dirs as $dir) {
             continue;
         }
         $totalDirectories++;
-        
+
         $stmt = $db->prepare("SELECT id, title FROM courses WHERE directory_name = ?");
         $stmt->execute([$dirName]);
         $course = $stmt->fetch();
-        
+
         if (!$course) {
             $missingCourses[] = [
                 'directory' => $dirName,
@@ -283,11 +283,11 @@ $totalInDatabase = (($stmt->fetch(PDO::FETCH_ASSOC) ?: [])['total'] ?? null);
             This will scan the courses directory and add any missing courses to the database.
             Courses will be created with default settings (Active, first active category, Intermediate level).
         </p>
-        
+
         <form method="POST" onsubmit="return confirm('Are you sure you want to sync courses? This will add all missing courses to the database.');">
             <input type="hidden" name="action" value="sync_courses">
             <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>">
-            
+
             <div class="flex items-center gap-4">
                 <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700">
                     <i class="fas fa-sync mr-2"></i>Sync Now

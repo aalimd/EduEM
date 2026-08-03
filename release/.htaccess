@@ -1,3 +1,0 @@
-# Security: release archives must never be web-accessible.
-Options -Indexes -MultiViews
-Require all denied

@@ -168,9 +168,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // Fetch all categories with course counts
 $stmt = $db->query("
-    SELECT c.*, 
+    SELECT c.*,
            (SELECT COUNT(*) FROM courses WHERE category_id = c.id) as actual_courses_count
-    FROM categories c 
+    FROM categories c
     ORDER BY c.display_order ASC, c.name ASC
 ");
 $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);

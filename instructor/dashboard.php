@@ -74,10 +74,10 @@ try {
 	$atRiskStudents = [];
 	try {
 	    $stmt = $db->prepare("
-	        SELECT DISTINCT 
-	            u.id, 
-	            u.first_name, 
-	            u.last_name, 
+	        SELECT DISTINCT
+	            u.id,
+	            u.first_name,
+	            u.last_name,
 	            u.email,
 	            c.title as course_title,
 	            e.last_accessed,
@@ -85,10 +85,10 @@ try {
 	        FROM enrollments e
 	        JOIN users u ON e.student_id = u.id
 	        JOIN courses c ON e.course_id = c.id
-	        WHERE c.instructor_id = ? 
+	        WHERE c.instructor_id = ?
 	        AND e.completion_status = 'in_progress'
 	        AND (
-	            COALESCE(e.last_accessed, e.created_at) < DATE_SUB(NOW(), INTERVAL 7 DAY) 
+	            COALESCE(e.last_accessed, e.created_at) < DATE_SUB(NOW(), INTERVAL 7 DAY)
 	            OR (e.created_at < DATE_SUB(NOW(), INTERVAL 30 DAY) AND COALESCE(e.progress_percentage, 0) < 20)
 	        )
 	        LIMIT 5
@@ -103,8 +103,8 @@ try {
 	$recentActivities = [];
 	try {
 	    $stmt = $db->prepare("
-	        SELECT 
-	            u.first_name, 
+	        SELECT
+	            u.first_name,
 	            u.last_name,
 	            c.title as course_title,
 	            e.completion_status as status,

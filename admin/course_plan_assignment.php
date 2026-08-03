@@ -1,7 +1,7 @@
 <?php
 /** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
- * Course Plan Assignment Management  
+ * Course Plan Assignment Management
  * Admin interface for assigning courses to subscription plans
  * Enhanced with bulk actions, search, and filters
  */

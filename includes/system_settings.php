@@ -19,7 +19,7 @@ if (!isset($GLOBALS['_system_settings_cache'])) {
 /**
  * Get a system setting value
  * Priority: Environment Variables > Database > Default
- * 
+ *
  * @param string $key Setting key
  * @param mixed $default Default value if not found
  * @return mixed Setting value or default
@@ -129,7 +129,7 @@ if (!function_exists('getAppPageTitle')) {
 
 /**
  * Update a system setting value
- * 
+ *
  * @param string $key Setting key
  * @param mixed $value Setting value
  * @param string|null $description Optional description
@@ -154,15 +154,15 @@ if (!function_exists('updateSystemSetting')) {
                 // Update existing setting
                 if ($description !== null) {
                     $stmt = $db->prepare("
-                        UPDATE system_settings 
-                        SET setting_value = ?, setting_description = ?, updated_at = NOW() 
+                        UPDATE system_settings
+                        SET setting_value = ?, setting_description = ?, updated_at = NOW()
                         WHERE setting_key = ?
                     ");
                     $stmt->execute([$value, $description, $key]);
                 } else {
                     $stmt = $db->prepare("
-                        UPDATE system_settings 
-                        SET setting_value = ?, updated_at = NOW() 
+                        UPDATE system_settings
+                        SET setting_value = ?, updated_at = NOW()
                         WHERE setting_key = ?
                     ");
                     $stmt->execute([$value, $key]);
@@ -170,7 +170,7 @@ if (!function_exists('updateSystemSetting')) {
             } else {
                 // Insert new setting
                 $stmt = $db->prepare("
-                    INSERT INTO system_settings (setting_key, setting_value, setting_description) 
+                    INSERT INTO system_settings (setting_key, setting_value, setting_description)
                     VALUES (?, ?, ?)
                 ");
                 $stmt->execute([$key, $value, $description]);
@@ -190,7 +190,7 @@ if (!function_exists('updateSystemSetting')) {
 
 /**
  * Delete a system setting
- * 
+ *
  * @param string $key Setting key
  * @return bool Success status
  */
@@ -220,7 +220,7 @@ if (!function_exists('deleteSystemSetting')) {
 
 /**
  * Get all system settings as associative array
- * 
+ *
  * @return array All settings as key => value pairs
  */
 if (!function_exists('getAllSystemSettings')) {
@@ -233,8 +233,8 @@ if (!function_exists('getAllSystemSettings')) {
             }
 
             $stmt = $db->query("
-                SELECT setting_key, setting_value, setting_description, updated_at 
-                FROM system_settings 
+                SELECT setting_key, setting_value, setting_description, updated_at
+                FROM system_settings
                 ORDER BY setting_key
             ");
 
@@ -269,7 +269,7 @@ if (!function_exists('clearSystemSettingsCache')) {
 
 /**
  * Get system setting with type casting
- * 
+ *
  * @param string $key Setting key
  * @param string $type Type to cast to (bool, int, float, string, array)
  * @param mixed $default Default value
@@ -307,7 +307,7 @@ function getSystemSettingTyped($key, $type = 'string', $default = null)
 
 /**
  * Batch update multiple settings
- * 
+ *
  * @param array $settings Associative array of key => value pairs
  * @return bool Success status
  */
@@ -347,7 +347,7 @@ function batchUpdateSystemSettings(array $settings)
 
 /**
  * Check if a system setting exists
- * 
+ *
  * @param string $key Setting key
  * @return bool True if exists
  */

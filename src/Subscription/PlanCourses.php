@@ -654,12 +654,12 @@ final class PlanCourses
             }
 
             $stmt = $db->query("
-                SELECT 
-                    c.id as course_id, 
-                    c.title as course_title, 
+                SELECT
+                    c.id as course_id,
+                    c.title as course_title,
                     c.is_free,
                     c.subscription_level,
-                    sp.id as plan_id, 
+                    sp.id as plan_id,
                     sp.name as plan_name,
                     sp.level as plan_level,
                     sp.is_active as plan_is_active,

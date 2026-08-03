@@ -136,7 +136,7 @@ if (
     // Update the certificate record so this backfill only happens once
     try {
         $stmt = $db->prepare("
-            UPDATE certificates_issued 
+            UPDATE certificates_issued
             SET student_name = ?, course_title = ?, course_category = ?, completion_date = ?
             WHERE id = ?
         ");

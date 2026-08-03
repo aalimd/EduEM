@@ -4,7 +4,7 @@
  * Dynamic Base Path Calculator
  * Calculates the base path automatically based on the environment
  * Works for both XAMPP local and Hostinger
- * 
+ *
  * @version 1.0.0
  */
 
@@ -14,7 +14,7 @@
  * 1. APP_URL from .env (most reliable)
  * 2. Auto-detection from server variables (fallback)
  * 3. Root path '/' (last resort)
- * 
+ *
  * @return string Base path with leading and trailing slashes (e.g., '/EduBasic/' or '/')
  */
 function getBasePath()
@@ -93,7 +93,7 @@ function getBasePath()
 
 /**
  * Get the full base URL for the application
- * 
+ *
  * @return string Full URL (e.g., 'https://example.com/EduBasic/')
  */
 function getBaseUrl()
@@ -134,7 +134,7 @@ function getBaseUrl()
 
 /**
  * Get the RewriteBase value for .htaccess
- * 
+ *
  * @return string RewriteBase path (e.g., '/EduBasic/' or '/')
  */
 function getRewriteBase()
@@ -144,7 +144,7 @@ function getRewriteBase()
 
 /**
  * Check if the application is running in a subdirectory
- * 
+ *
  * @return bool True if running in subdirectory, false if at root
  */
 function isInSubdirectory()
@@ -154,7 +154,7 @@ function isInSubdirectory()
 
 /**
  * Convert a relative path to absolute URL
- * 
+ *
  * @param string $relativePath Path relative to application root (e.g., 'admin/dashboard.php')
  * @return string Full URL
  */

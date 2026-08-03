@@ -699,7 +699,7 @@ require_once __DIR__ . '/../../includes/course_auth.php';
     // Set global course ID for JavaScript access
     window.COURSE_ID = <?php echo (int) \$_courseId; ?>;
     const CURRENT_COURSE_ID = <?php echo (int) \$_courseId; ?>;
-    
+
     // Enhanced progress tracking
     let progress = 0;
     const progressFill = document.getElementById('progressFill');

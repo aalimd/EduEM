@@ -112,8 +112,8 @@ try {
 
     // Get user growth data for chart (last 7 days)
     $stmt = $db->query("
-        SELECT DATE(created_at) as date, COUNT(*) as count 
-        FROM users 
+        SELECT DATE(created_at) as date, COUNT(*) as count
+        FROM users
         WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)
         GROUP BY DATE(created_at)
         ORDER BY date ASC
@@ -122,8 +122,8 @@ try {
 
     // Get enrollment data for chart (last 7 days)
     $stmt = $db->query("
-        SELECT DATE(created_at) as date, COUNT(*) as count 
-        FROM enrollments 
+        SELECT DATE(created_at) as date, COUNT(*) as count
+        FROM enrollments
         WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)
         GROUP BY DATE(created_at)
         ORDER BY date ASC
@@ -132,8 +132,8 @@ try {
 
     // Get role distribution for pie chart
     $stmt = $db->query("
-        SELECT role, COUNT(*) as count 
-        FROM users 
+        SELECT role, COUNT(*) as count
+        FROM users
         GROUP BY role
     ");
     $roleDistribution = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -142,7 +142,7 @@ try {
     $stmt = $db->query("
         SELECT u.username, u.first_name, u.last_name, u.role, u.created_at, 'registration' as type
         FROM users u
-        ORDER BY u.created_at DESC 
+        ORDER BY u.created_at DESC
         LIMIT 8
     ");
     $recentActivities = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -450,7 +450,7 @@ foreach ($roleDistribution as $role) {
                                 </p>
                                 <p class="text-sm text-gray-500">
                                     <span
-                                        class="inline-block px-2 py-0.5 rounded-full text-xs font-medium 
+                                        class="inline-block px-2 py-0.5 rounded-full text-xs font-medium
                                     <?php echo $activity['role'] === 'admin' ? 'bg-red-100 text-red-700' :
                                         ($activity['role'] === 'instructor' ? 'bg-blue-100 text-blue-700' :
                                             ($activity['role'] === 'student' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700')); ?>">
@@ -565,7 +565,7 @@ foreach ($roleDistribution as $role) {
 
             charts.forEach((chart) => {
                 if (!chart) return;
-                
+
                 // Directly set properties to avoid Proxy setter recursion in Chart.js v4+
                 if (chart.options.plugins?.legend?.labels) {
                     chart.options.plugins.legend.labels.color = tickColor;
@@ -575,7 +575,7 @@ foreach ($roleDistribution as $role) {
                     if (chart.options.scales.x.ticks) chart.options.scales.x.ticks.color = tickColor;
                     if (chart.options.scales.x.grid) chart.options.scales.x.grid.color = gridColor;
                 }
-                
+
                 if (chart.options.scales?.y) {
                     if (chart.options.scales.y.ticks) chart.options.scales.y.ticks.color = tickColor;
                     if (chart.options.scales.y.grid) chart.options.scales.y.grid.color = gridColor;

@@ -26,7 +26,7 @@ if (!function_exists('getBurnManagementCourseHtml')) {
     <div class="progress-bar">
         <div class="progress-fill"></div>
     </div>
-    
+
     <!-- SLIDE 1: Hero -->
     <div class="slide active" id="slide1">
         <div class="container">
@@ -39,8 +39,8 @@ if (!function_exists('getBurnManagementCourseHtml')) {
                     <div>
                         <h2 class="section-title">Critical Care for Burns</h2>
                         <p class="text-xl leading-relaxed text-gray-600 dark:text-gray-300">
-                            Severe burns induce a massive systemic inflammatory response. 
-                            Survival depends on accurate assessment of burn depth, total body surface area (TBSA), 
+                            Severe burns induce a massive systemic inflammatory response.
+                            Survival depends on accurate assessment of burn depth, total body surface area (TBSA),
                             and rapid fluid resuscitation to prevent shock.
                         </p>
                         <div class="mt-8 flex gap-4">
@@ -915,7 +915,7 @@ if (!function_exists('getBurnManagementCourseHtml')) {
                 <div class="py-8">
                     <div class="text-6xl font-black mb-2 text-primary" id="final-score">0%</div>
                     <p class="text-xl font-medium mb-6" id="result-message">Assessing...</p>
-                    
+
                     <div class="grid grid-cols-2 gap-4 max-w-sm mx-auto mb-8">
                         <div class="bg-green-100 dark:bg-green-900 p-4 rounded-lg">
                             <i class="fas fa-check text-green-600 dark:text-green-400 mb-1"></i>
@@ -1132,7 +1132,7 @@ try {
         // Update existing course
         echo "Updating existing course '{$title}' (ID: {$existingCourse['id']})...\n";
         $stmt = $db->prepare("
-            UPDATE courses 
+            UPDATE courses
             SET html_content = ?, updated_at = NOW(), duration_hours = 3.0, level = 'advanced'
             WHERE id = ?
         ");

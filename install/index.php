@@ -2,14 +2,14 @@
 /** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * EM Edu Platform - Professional Installation Wizard
- * 
+ *
  * A comprehensive, secure installation wizard with:
  * - System requirements checking
  * - Database configuration
  * - Email (SMTP) configuration
  * - Admin account setup
  * - Security measures (CSRF, rate limiting)
- * 
+ *
  * @version 2.0.0
  * @author EM Edu Platform Team
  */

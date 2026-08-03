@@ -1033,36 +1033,36 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'AbdominalPain');
         .complete-btn:hover i {
             transform: scale(1.2) rotate(5deg);
         }
-    
+
         /* Dark Mode: Highlight Box Overrides */
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .highlight-box {
             background: rgba(30, 58, 138, 0.3);
             color: var(--text-main);
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .highlight-box.success {
             background: rgba(16, 185, 129, 0.2);
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .highlight-box.danger {
             background: rgba(239, 68, 68, 0.2);
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .highlight-box.warning {
             background: rgba(245, 158, 11, 0.2);
         }
-        
+
         /* Dark Mode: Text Color Overrides */
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-600,
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-700 {
             color: var(--text-muted) !important;
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-800,
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-900 {
             color: var(--text-main) !important;
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .card h3,
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .card h4,
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .icon-card h3 {
@@ -1135,12 +1135,12 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'AbdominalPain');
             border-color: var(--card-border);
             color: var(--text-main);
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .quiz-option .option-letter {
             background: rgba(96, 165, 250, 0.2);
             color: var(--primary);
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .quiz-explanation {
             background: rgba(30, 58, 138, 0.2);
             color: var(--text-main);

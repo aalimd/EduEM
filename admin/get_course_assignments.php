@@ -247,7 +247,7 @@ try {
             $stmt = $db->prepare("
                 SELECT id, title, category, level, is_free, subscription_level
                 FROM courses
-                WHERE is_active = 1 
+                WHERE is_active = 1
                 AND (title LIKE ? OR category LIKE ? OR description LIKE ?)
                 ORDER BY title
                 LIMIT 50

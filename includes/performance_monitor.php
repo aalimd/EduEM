@@ -44,7 +44,7 @@ class PerformanceMonitor {
 
         self::$requestShouldBeTracked = (mt_rand(1, 10000) <= (int) round(self::$sampleRate * 10000));
     }
-    
+
     /**
      * Start performance monitoring
      */
@@ -99,7 +99,7 @@ class PerformanceMonitor {
             'time' => round($executionTime, 2)
         ];
     }
-    
+
     /**
      * Log performance metrics
      */

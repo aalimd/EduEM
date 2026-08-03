@@ -129,7 +129,7 @@ sort($courses);
                 </div>
                 <p class="text-sm text-gray-500 mt-1"><?php echo $validationResults['compliance']['percentage']; ?>% Compliance</p>
             </div>
-            
+
             <?php if (!empty($validationResults['compliance']['issues'])): ?>
             <div class="mt-4 p-4 bg-red-50 rounded-lg">
                 <h3 class="font-semibold text-red-800 mb-2">Critical Issues:</h3>
@@ -183,7 +183,7 @@ sort($courses);
             <?php if ($validationResults['core_knowledge']['count'] < 20): ?>
             <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
                 <p class="text-sm text-yellow-800">
-                    <strong>Warning:</strong> Only <?php echo $validationResults['core_knowledge']['count']; ?> core knowledge slides found. 
+                    <strong>Warning:</strong> Only <?php echo $validationResults['core_knowledge']['count']; ?> core knowledge slides found.
                     Need <?php echo (20 - $validationResults['core_knowledge']['count']); ?> more slides to meet minimum requirement.
                 </p>
             </div>
@@ -205,7 +205,7 @@ sort($courses);
                     <?php echo $validationResults['mcq']['meets_minimum'] ? '✓ PASS' : '✗ FAIL'; ?>
                 </span>
             </div>
-            
+
             <?php if (!empty($validationResults['mcq']['slides'])): ?>
             <div class="mt-4 space-y-2">
                 <h3 class="text-sm font-semibold text-gray-700">MCQ Slide Details:</h3>
@@ -303,14 +303,14 @@ sort($courses);
                 <div>
                     <p class="text-sm text-gray-600">Summary Slides</p>
                     <p class="text-lg font-semibold">
-                        <?php echo !empty($validationResults['summary_closing']['summary_slides']) ? 
+                        <?php echo !empty($validationResults['summary_closing']['summary_slides']) ?
                             implode(', ', $validationResults['summary_closing']['summary_slides']) : 'None'; ?>
                     </p>
                 </div>
                 <div>
                     <p class="text-sm text-gray-600">Closing Slides</p>
                     <p class="text-lg font-semibold">
-                        <?php echo !empty($validationResults['summary_closing']['closing_slides']) ? 
+                        <?php echo !empty($validationResults['summary_closing']['closing_slides']) ?
                             implode(', ', $validationResults['summary_closing']['closing_slides']) : 'None'; ?>
                     </p>
                 </div>
@@ -333,7 +333,7 @@ sort($courses);
 
     <script>
         const validationData = <?php echo json_encode($validationResults); ?>;
-        
+
         function downloadJSONReport() {
             const dataStr = JSON.stringify(validationData, null, 2);
             const dataBlob = new Blob([dataStr], {type: 'application/json'});
@@ -343,7 +343,7 @@ sort($courses);
             link.download = '<?php echo $selectedCourse; ?>_validation_<?php echo date('Y-m-d_His'); ?>.json';
             link.click();
         }
-        
+
         function printReport() {
             window.print();
         }

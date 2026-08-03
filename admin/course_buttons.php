@@ -62,9 +62,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 		                        throw new Exception('A button with this name already exists.');
 	                    }
 	                    $stmt = $db->prepare("
-	                        INSERT INTO course_floating_buttons 
-	                        (name, title, icon, position, offset_bottom, offset_right, 
-	                         background_color, text_color, button_type, action_content, 
+	                        INSERT INTO course_floating_buttons
+	                        (name, title, icon, position, offset_bottom, offset_right,
+	                         background_color, text_color, button_type, action_content,
                          modal_title, display_order, is_active, show_on_all_courses)
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ");

@@ -37,9 +37,9 @@ try {
     }
 
     $stmt = $db->prepare("
-        SELECT 
-            att.*, 
-            a.title as assessment_title, 
+        SELECT
+            att.*,
+            a.title as assessment_title,
             a.passing_score,
             c.title as course_title,
             c.id as course_id,

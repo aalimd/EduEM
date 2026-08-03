@@ -41,24 +41,24 @@ try {
         : 'NULL as course_directory';
 
     $query = "
-        SELECT 
-            a.*, 
+        SELECT
+            a.*,
             c.title as course_title,
             {$courseDirectorySelect},
             (
-                SELECT MAX(score) 
-                FROM student_assessment_attempts saa 
+                SELECT MAX(score)
+                FROM student_assessment_attempts saa
                 WHERE saa.assessment_id = a.id AND saa.{$attemptUserColumn} = ?
             ) as best_score,
             (
-                SELECT COUNT(*) 
-                FROM student_assessment_attempts saa 
+                SELECT COUNT(*)
+                FROM student_assessment_attempts saa
                 WHERE saa.assessment_id = a.id AND saa.{$attemptUserColumn} = ?
             ) as attempt_count,
             (
-                SELECT id 
-                FROM student_assessment_attempts saa 
-                WHERE saa.assessment_id = a.id AND saa.{$attemptUserColumn} = ? 
+                SELECT id
+                FROM student_assessment_attempts saa
+                WHERE saa.assessment_id = a.id AND saa.{$attemptUserColumn} = ?
                 ORDER BY score DESC LIMIT 1
             ) as attempt_id
         FROM assessments a

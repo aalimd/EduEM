@@ -70,7 +70,7 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'TraumaResus');
     <script nonce="<?php echo $cspNonce; ?>" src="<?php echo htmlspecialchars(asset_relative_url('assets/js/course_shell.js', '../../'), ENT_QUOTES); ?>"></script>
     <style>
         /* CSS Custom Properties for theming */
-        
+
         :root {
             /* Light Mode (Default) */
             --primary: #2563eb;
@@ -93,7 +93,7 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'TraumaResus');
             --gray-600: #4b5563;
             --gray-700: #374151;
             --gray-800: #1f2937;
-            
+
             /* Component Colors */
             --card-bg: #ffffff;
             --card-border: var(--gray-200);
@@ -125,7 +125,7 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'TraumaResus');
             --gray-600: #94a3b8;
             --gray-700: #cbd5e1;
             --gray-800: #f1f5f9;
-            
+
             /* Dark Mode Component Colors */
             --card-bg: #1e293b;
             --card-border: #334155;
@@ -134,9 +134,9 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'TraumaResus');
             --slide-bg: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
             --course-id: <?php echo (int) ($course_id ?? 0); ?>;
         }
-        
+
         /* Dark Mode Specific Styles */
-        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .card, 
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .card,
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .icon-card {
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
             border-color: var(--card-border);
@@ -154,47 +154,47 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'TraumaResus');
             background: rgba(30, 58, 138, 0.3);
             color: var(--text-main);
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .highlight-box.success {
             background: rgba(16, 185, 129, 0.2);
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .highlight-box.danger {
             background: rgba(239, 68, 68, 0.2);
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .highlight-box.warning {
             background: rgba(245, 158, 11, 0.2);
         }
-        
+
         /* Dark Mode: Text Color Overrides */
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-600,
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-700 {
             color: var(--text-muted) !important;
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-800,
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-900 {
             color: var(--text-main) !important;
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .card h3,
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .card h4,
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .icon-card h3 {
             color: var(--text-main);
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .quiz-option {
             background: var(--card-bg);
             border-color: var(--card-border);
             color: var(--text-main);
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .quiz-option .option-letter {
             background: rgba(96, 165, 250, 0.2);
             color: var(--primary);
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .quiz-explanation {
             background: rgba(30, 58, 138, 0.2);
             color: var(--text-main);
@@ -797,7 +797,7 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'TraumaResus');
     ); ?>
 
 <!-- Slide 1: Title Slide -->
-    
+
     <!-- Theme Toggle -->
 
     <div class="slide active" id="slide1">
@@ -2308,7 +2308,7 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'TraumaResus');
             e.preventDefault();
             alert('Right-click context menu is disabled.');
         });
-    
+
 
 </script>
 

@@ -28,12 +28,12 @@ function validatePhpFile($filePath) {
     if (!file_exists($filePath)) {
         return ['valid' => false, 'error' => 'File not found'];
     }
-    
+
     $fileContent = file_get_contents($filePath);
     $hasOpeningTag = str_contains($fileContent, '<?php') || str_contains($fileContent, '<?=');
     $hasBalancedBrackets = substr_count($fileContent, '{') === substr_count($fileContent, '}');
     $hasBalancedParentheses = substr_count($fileContent, '(') === substr_count($fileContent, ')');
-    
+
     if (!$hasOpeningTag) {
         return ['valid' => false, 'error' => 'Missing PHP opening tag'];
     }
@@ -43,7 +43,7 @@ function validatePhpFile($filePath) {
     if (!$hasBalancedParentheses) {
         return ['valid' => false, 'error' => 'Unbalanced parentheses'];
     }
-    
+
     return ['valid' => true, 'error' => null];
 }
 
@@ -54,10 +54,10 @@ function testDirectoryWrite($dirPath) {
     if (!is_dir($dirPath)) {
         return ['writable' => false, 'error' => 'Directory does not exist'];
     }
-    
+
     $testFile = $dirPath . '/.write_test_' . time() . '.tmp';
     $canWrite = @file_put_contents($testFile, 'test') !== false;
-    
+
     if ($canWrite) {
         @unlink($testFile); // Clean up test file
         return ['writable' => true, 'error' => null];
@@ -73,7 +73,7 @@ echo "<h2 class='text-2xl font-bold mb-4 mt-8'>🗄️ Database Tables Check</h2
 $requiredTables = [
     'users', 'courses', 'enrollments', 'progress', 'sessions',
     'payment_methods', 'payment_transactions', 'user_activation_logs',
-    'password_resets', 'audit_logs', 'notifications', 'cron_jobs', 
+    'password_resets', 'audit_logs', 'notifications', 'cron_jobs',
     'cron_job_logs', 'gdpr_requests', 'email_templates', 'system_settings',
     'subscription_plans', 'subscription_features', 'plan_features',
     'user_subscriptions', 'course_permissions', 'course_subscription_permissions',
@@ -339,7 +339,7 @@ foreach ($requiredDirs as $dir => $requirements) {
     $totalChecks++;
     $path = __DIR__ . "/../$dir";
     $exists = is_dir($path);
-    
+
     if (!$exists) {
         if ($requirements['critical']) {
             $criticalIssues[] = "CRITICAL: Directory '$dir' is missing";
@@ -404,7 +404,7 @@ $totalWarnings = count(array_filter($checks, function($c) { return str_contains(
 
 <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
     <h2 class="text-3xl font-bold mb-6">📊 System Check Summary</h2>
-    
+
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         <div class="bg-blue-50 p-4 rounded-lg">
             <div class="text-2xl font-bold text-blue-600"><?php echo $totalChecks; ?></div>
