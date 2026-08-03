@@ -42,8 +42,7 @@
 
         // Wait for the user to respond to the prompt
         const { outcome } = await deferredPrompt.userChoice;
-        console.log(`User response to the install prompt: ${outcome}`);
-
+        
         // We've used the prompt, and can't use it again, throw it away
         deferredPrompt = null;
 
@@ -122,7 +121,6 @@
     }
 
     window.addEventListener('appinstalled', (evt) => {
-        console.log('EduBasic was installed');
         const elementsToHide = [installBtn, installBanner, iosBanner, sidebarBtn];
         elementsToHide.forEach(el => {
             if (el) el.classList.add('hidden');

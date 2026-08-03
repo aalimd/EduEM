@@ -205,7 +205,5 @@
         window.handleCourseCompletion();
     };
 
-    // Log that the completion handler is loaded
-    console.log('Course completion handler loaded successfully');
 })();
 
