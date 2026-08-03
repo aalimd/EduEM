@@ -2220,26 +2220,26 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'TraumaAssessment')
         // Quiz Answers - CUSTOMIZE THESE
         const quizAnswers = { 1: 'A', 2: 'A', 3: 'C', 4: 'B', 5: 'D' };
 
-        function showSlide(n) {
+function showSlide(n) {
             if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_SHOW_SLIDE === 'function') {
+                currentSlide = n;
                 window.__EDU_SHELL_SHOW_SLIDE(n);
                 return;
             }
-            if (!slides || slides.length === 0) {
-                console.warn('Slides not yet loaded or no slides found.');
-                return;
-            }
-            if (n < 1) n = 1;
-            if (n > totalSlides) n = totalSlides;
-
-            slides.forEach((slide, i) => {
-                slide.classList.toggle('active', i === n - 1);
+            document.querySelectorAll('.slide').forEach(function (slide) {
+                slide.classList.remove('active');
             });
-
-            currentSlide = n;
-            updateProgress();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            const newSlide = document.getElementById('slide' + n);
+            if (newSlide) {
+                newSlide.classList.add('active');
+                currentSlide = n;
+                if (typeof updateProgress === 'function') {
+                    updateProgress();
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
         }
+
 
         function nextSlide() {
             if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_NEXT_SLIDE === 'function') {

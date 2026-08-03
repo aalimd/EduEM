@@ -3012,36 +3012,26 @@ try {
 
         const quizAnswers = { 1: 'B', 2: 'A', 3: 'C', 4: 'B', 5: 'B' };
 
-        function showSlide(n) {
+function showSlide(n) {
             if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_SHOW_SLIDE === 'function') {
+                currentSlide = n;
                 window.__EDU_SHELL_SHOW_SLIDE(n);
                 return;
             }
-
-            // Initialize slides if not done yet
-            if (!slides || slides.length === 0) {
-                slides = document.querySelectorAll('.slide');
-                totalSlides = slides.length;
-            }
-
-            if (totalSlides === 0) {
-                console.warn('No slides found');
-                return;
-            }
-
-            if (n < 1) n = 1;
-            if (n > totalSlides) n = totalSlides;
-
-            slides.forEach((slide, i) => {
-                const isActive = i === n - 1;
-                slide.classList.toggle('active', isActive);
-                slide.setAttribute('aria-hidden', isActive ? 'false' : 'true');
+            document.querySelectorAll('.slide').forEach(function (slide) {
+                slide.classList.remove('active');
             });
-
-            currentSlide = n;
-            updateProgress();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            const newSlide = document.getElementById('slide' + n);
+            if (newSlide) {
+                newSlide.classList.add('active');
+                currentSlide = n;
+                if (typeof updateProgress === 'function') {
+                    updateProgress();
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
         }
+
 
         function nextSlide() {
             if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_NEXT_SLIDE === 'function') {

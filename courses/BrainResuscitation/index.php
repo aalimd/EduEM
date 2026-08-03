@@ -2417,28 +2417,26 @@ try {
             }
         }
 
-        function showSlide(slideNumber) {
+function showSlide(slideNumber) {
             if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_SHOW_SLIDE === 'function') {
+                currentSlide = slideNumber;
                 window.__EDU_SHELL_SHOW_SLIDE(slideNumber);
                 return;
             }
-
-            // First hide all slides completely
-            document.querySelectorAll('.slide').forEach(slide => {
+            document.querySelectorAll('.slide').forEach(function (slide) {
                 slide.classList.remove('active');
-                slide.style.display = 'none'; // Explicit hide
             });
-
-            // Then show the target slide
-            const newSlide = document.getElementById(`slide${slideNumber}`);
+            const newSlide = document.getElementById('slide' + slideNumber);
             if (newSlide) {
                 newSlide.classList.add('active');
-                newSlide.style.display = 'flex'; // Explicit show
                 currentSlide = slideNumber;
-                updateProgress();
+                if (typeof updateProgress === 'function') {
+                    updateProgress();
+                }
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             }
         }
+
 
         function nextSlide() {
             if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_NEXT_SLIDE === 'function') {

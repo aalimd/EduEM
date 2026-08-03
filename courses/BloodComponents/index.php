@@ -2343,28 +2343,26 @@ try {
                 progressFill.style.width = `${percentage}%`;
             }
 
-            function showSlide(slideNumber) {
-                if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_SHOW_SLIDE === 'function') {
-                    window.__EDU_SHELL_SHOW_SLIDE(slideNumber);
-                    return;
-                }
-
-                // First hide all slides completely
-                document.querySelectorAll('.slide').forEach(slide => {
-                    slide.classList.remove('active');
-                    slide.style.display = 'none';
-                });
-
-                // Then show the target slide
-                const newSlide = document.getElementById(`slide${slideNumber}`);
-                if (newSlide) {
-                    newSlide.classList.add('active');
-                    newSlide.style.display = 'flex';
-                    currentSlide = slideNumber;
-                    updateProgress();
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                }
+function showSlide(slideNumber) {
+            if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_SHOW_SLIDE === 'function') {
+                currentSlide = slideNumber;
+                window.__EDU_SHELL_SHOW_SLIDE(slideNumber);
+                return;
             }
+            document.querySelectorAll('.slide').forEach(function (slide) {
+                slide.classList.remove('active');
+            });
+            const newSlide = document.getElementById('slide' + slideNumber);
+            if (newSlide) {
+                newSlide.classList.add('active');
+                currentSlide = slideNumber;
+                if (typeof updateProgress === 'function') {
+                    updateProgress();
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
 
             function nextSlide() {
                 if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_NEXT_SLIDE === 'function') {
