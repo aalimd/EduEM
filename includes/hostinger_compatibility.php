@@ -281,6 +281,23 @@ function getNormalizedScriptName()
 
 function getAppBasePath()
 {
+    // Canonical base path is includes/base_path.php :: getBasePath()
+    if (function_exists('getBasePath')) {
+        $canonical = getBasePath();
+        // Normalize to no trailing slash for BC callers that expect '/EduBasic' form
+        $trimmed = rtrim($canonical, '/');
+        return $trimmed === '' ? '/' : $trimmed;
+    }
+    // Load canonical if not yet defined
+    $basePathFile = __DIR__ . '/base_path.php';
+    if (is_file($basePathFile)) {
+        require_once $basePathFile;
+        if (function_exists('getBasePath')) {
+            $canonical = getBasePath();
+            $trimmed = rtrim($canonical, '/');
+            return $trimmed === '' ? '/' : $trimmed;
+        }
+    }
     $docRoot = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
     $appRoot = realpath(dirname(__DIR__));
     if ($docRoot && $appRoot && $docRoot === $appRoot) {

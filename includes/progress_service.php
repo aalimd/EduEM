@@ -122,6 +122,43 @@ class ProgressService
                 ]);
             }
 
+            // Notify student of completion (stitch: progress -> notifications)
+            if ($status === 'completed') {
+                try {
+                    if (!class_exists('NotificationManager')) {
+                        $notifFile = __DIR__ . '/notifications.php';
+                        if (is_file($notifFile)) {
+                            require_once $notifFile;
+                        }
+                    }
+                    if (class_exists('NotificationManager')) {
+                        $courseTitle = 'course';
+                        try {
+                            $titleStmt = $this->db->prepare("SELECT title FROM courses WHERE id = ? LIMIT 1");
+                            $titleStmt->execute([$courseId]);
+                            $row = $titleStmt->fetch(PDO::FETCH_ASSOC);
+                            if ($row && !empty($row['title'])) {
+                                $courseTitle = (string) $row['title'];
+                            }
+                        } catch (Throwable $ignored) {
+                        }
+                        $notifTitle = 'Course completed';
+                        $notifMessage = 'You have completed "' . $courseTitle . '".' . ($certificateGenerated ? ' Your certificate is ready.' : '');
+                        NotificationManager::createNotification(
+                            (int) $userId,
+                            $notifTitle,
+                            $notifMessage,
+                            'success',
+                            'normal',
+                            null,
+                            '/student/courses.php'
+                        );
+                    }
+                } catch (Throwable $e) {
+                    error_log('Progress completion notification failed: ' . $e->getMessage());
+                }
+            }
+
             return [
                 'success' => true,
                 'message' => 'Course marked as completed successfully',

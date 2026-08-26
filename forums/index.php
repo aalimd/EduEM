@@ -5,7 +5,7 @@
  * Forums listing with rose theme
  */
 
-require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../bootstrap.php';
 
 // Auth + activation MUST run before any HTML output (header.php).
 requireFullActivation();

@@ -902,7 +902,7 @@ try {
                                 <p><?php echo courseShellEscape((string) ($group['subtitle'] ?? 'What This Module Builds')); ?></p>
                             </div>
                             <div class="content">
-                                <div class="card hover-lift" style="border-top: 4px solid <?php echo courseShellEscape($palette['border']); ?>; background: rgba(255, 255, 255, 0.68); backdrop-filter: blur(10px);">
+                                <div class="card hover-lift objective-panel" style="border-top: 4px solid <?php echo courseShellEscape($palette['border']); ?>">
                                     <h3 style="font-weight: 700; color: <?php echo courseShellEscape($palette['text']); ?>; margin-bottom: 1rem;">
                                         <i class="<?php echo courseShellEscape((string) ($group['icon'] ?? 'fas fa-check-circle')); ?>" style="color: <?php echo courseShellEscape($palette['icon']); ?>;"></i>
                                         <?php echo courseShellEscape((string) ($group['title'] ?? 'Learning Objectives')); ?>

@@ -5,7 +5,7 @@
  * Display forum posts and replies with rose theme
  */
 
-require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../bootstrap.php';
 requireLogin();
 
 $user = getCurrentUser();

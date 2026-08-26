@@ -217,6 +217,9 @@ function getCourseEnrollmentStats($courseId)
 
 /**
  * Get the base path for redirects
+ * Note: canonical implementation is includes/base_path.php :: getBasePath().
+ * This fallback only triggers if base_path.php is missing; when present the
+ * early require_once at top of this file ensures that canonical is used.
  */
 if (!function_exists('getBasePath')) {
     function getBasePath()
