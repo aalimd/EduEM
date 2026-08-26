@@ -8,6 +8,10 @@
 -- PHP Version: 8.2.4
 START TRANSACTION;
 SET time_zone = "+00:00";
+-- Seed data references accounts created later by the install wizard
+-- (e.g. courses.instructor_id -> admin id 1), so relax FK checks for
+-- the import like phpMyAdmin dumps do. Re-enabled before COMMIT.
+SET FOREIGN_KEY_CHECKS = 0;
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */
 ;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */
@@ -1611,6 +1615,70 @@ CREATE TABLE `pending_registrations` (
   UNIQUE KEY `pending_registrations_email` (`email`),
   KEY `pending_registrations_plan` (`plan_id`)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+--
+-- Table structure for table `promotion_codes`
+--
+
+DROP TABLE IF EXISTS `promotion_codes`;
+CREATE TABLE `promotion_codes` (
+  `id` int(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `code` varchar(64) NOT NULL,
+  `name` varchar(150) NOT NULL,
+  `description` text DEFAULT NULL,
+  `plan_id` int(11) DEFAULT NULL,
+  `discount_type` enum('percent','fixed') NOT NULL DEFAULT 'percent',
+  `discount_value` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `max_total_uses` int(11) DEFAULT NULL,
+  `max_uses_per_email` int(11) DEFAULT NULL,
+  `starts_at` datetime DEFAULT NULL,
+  `ends_at` datetime DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  UNIQUE KEY `uniq_promotion_code` (`code`),
+  KEY `idx_promotion_plan` (`plan_id`),
+  KEY `idx_promotion_active_window` (`is_active`, `starts_at`, `ends_at`),
+  CONSTRAINT `fk_promotion_codes_plan` FOREIGN KEY (`plan_id`) REFERENCES `subscription_plans` (`id`) ON DELETE SET NULL
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+--
+-- Table structure for table `promotion_code_redemptions`
+--
+
+DROP TABLE IF EXISTS `promotion_code_redemptions`;
+CREATE TABLE `promotion_code_redemptions` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `promotion_code_id` int(11) NOT NULL,
+  `pending_registration_id` int(11) DEFAULT NULL,
+  `user_id` int(11) DEFAULT NULL,
+  `payment_transaction_id` int(11) DEFAULT NULL,
+  `email` varchar(255) NOT NULL,
+  `plan_id` int(11) DEFAULT NULL,
+  `code_snapshot` varchar(64) NOT NULL,
+  `status` enum('reserved','applied','released') NOT NULL DEFAULT 'reserved',
+  `original_amount` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `discount_amount` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `final_amount` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `currency` varchar(3) NOT NULL DEFAULT 'SAR',
+  `reservation_expires_at` datetime DEFAULT NULL,
+  `applied_at` datetime DEFAULT NULL,
+  `notes` text DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  KEY `idx_promo_redemption_code` (`promotion_code_id`),
+  KEY `idx_promo_redemption_pending` (`pending_registration_id`),
+  KEY `idx_promo_redemption_user` (`user_id`),
+  KEY `idx_promo_redemption_email_status` (`email`, `status`),
+  KEY `idx_promo_redemption_status_expiry` (`status`, `reservation_expires_at`),
+  UNIQUE KEY `uniq_promo_payment_transaction` (`payment_transaction_id`),
+  CONSTRAINT `fk_promo_redemptions_code` FOREIGN KEY (`promotion_code_id`) REFERENCES `promotion_codes` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_promo_redemptions_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_promo_redemptions_plan` FOREIGN KEY (`plan_id`) REFERENCES `subscription_plans` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_promo_redemptions_payment` FOREIGN KEY (`payment_transaction_id`) REFERENCES `payment_transactions` (`id`) ON DELETE SET NULL
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 --
 -- Dumping data for table `user_subscriptions`
 --
@@ -1684,9 +1752,8 @@ ADD KEY `course_id` (`course_id`),
 --
 -- Indexes for table `course_subscription_permissions`
 --
-ALTER TABLE `course_subscription_permissions`
-ADD KEY `plan_id` (`plan_id`),
-  ADD KEY `course_id` (`course_id`);
+-- course_subscription_permissions: plan_id and course_id keys already
+-- defined inline in CREATE TABLE; re-adding them here breaks the import.
 --
 -- Indexes for table `cron_jobs`
 --
@@ -1874,172 +1941,172 @@ ADD KEY `user_id` (`user_id`),
 --
 -- AUTO_INCREMENT for table `audit_logs`
 --
-ALTER TABLE `audit_logs`,
+ALTER TABLE `audit_logs`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
   AUTO_INCREMENT = 1;
 --
 -- AUTO_INCREMENT for table `certificates_issued`
 --
-ALTER TABLE `certificates_issued`,
+ALTER TABLE `certificates_issued`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
   AUTO_INCREMENT = 1;
 --
 -- AUTO_INCREMENT for table `certificate_settings`
 --
-ALTER TABLE `certificate_settings`,
+ALTER TABLE `certificate_settings`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
   AUTO_INCREMENT = 1;
 --
 -- AUTO_INCREMENT for table `certificate_signatures`
 --
-ALTER TABLE `certificate_signatures`,
+ALTER TABLE `certificate_signatures`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 --
 -- AUTO_INCREMENT for table `courses`
 --
-ALTER TABLE `courses`,
+ALTER TABLE `courses`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
   AUTO_INCREMENT = 1;
 --
 -- AUTO_INCREMENT for table `course_files`
 --
-ALTER TABLE `course_files`,
+ALTER TABLE `course_files`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
   AUTO_INCREMENT = 1;
 --
 -- AUTO_INCREMENT for table `course_permissions`
 --
-ALTER TABLE `course_permissions`,
+ALTER TABLE `course_permissions`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 --
 -- AUTO_INCREMENT for table `course_subscription_permissions`
 --
-ALTER TABLE `course_subscription_permissions`,
+ALTER TABLE `course_subscription_permissions`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
   AUTO_INCREMENT = 1;
 --
 -- AUTO_INCREMENT for table `cron_jobs`
 --
-ALTER TABLE `cron_jobs`,
+ALTER TABLE `cron_jobs`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 --
 -- AUTO_INCREMENT for table `cron_job_logs`
 --
-ALTER TABLE `cron_job_logs`,
+ALTER TABLE `cron_job_logs`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 --
 -- AUTO_INCREMENT for table `email_templates`
 --
-ALTER TABLE `email_templates`,
+ALTER TABLE `email_templates`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
   AUTO_INCREMENT = 1;
 --
 -- AUTO_INCREMENT for table `enrollments`
 --
-ALTER TABLE `enrollments`,
+ALTER TABLE `enrollments`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
   AUTO_INCREMENT = 1;
 --
 -- AUTO_INCREMENT for table `forum_posts`
 --
-ALTER TABLE `forum_posts`,
+ALTER TABLE `forum_posts`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
   AUTO_INCREMENT = 1;
 --
 -- AUTO_INCREMENT for table `forum_replies`
 --
-ALTER TABLE `forum_replies`,
+ALTER TABLE `forum_replies`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
   AUTO_INCREMENT = 1;
 --
 -- AUTO_INCREMENT for table `gdpr_requests`
 --
-ALTER TABLE `gdpr_requests`,
+ALTER TABLE `gdpr_requests`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 --
 -- AUTO_INCREMENT for table `mentor_assignments`
 --
-ALTER TABLE `mentor_assignments`,
+ALTER TABLE `mentor_assignments`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 --
 -- AUTO_INCREMENT for table `notifications`
 --
-ALTER TABLE `notifications`,
+ALTER TABLE `notifications`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
   AUTO_INCREMENT = 1;
 --
 -- AUTO_INCREMENT for table `password_resets`
 --
-ALTER TABLE `password_resets`,
+ALTER TABLE `password_resets`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 --
 -- AUTO_INCREMENT for table `payment_methods`
 --
-ALTER TABLE `payment_methods`,
+ALTER TABLE `payment_methods`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
   AUTO_INCREMENT = 1;
 --
 -- AUTO_INCREMENT for table `payment_transactions`
 --
-ALTER TABLE `payment_transactions`,
+ALTER TABLE `payment_transactions`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
   AUTO_INCREMENT = 1;
 --
 -- AUTO_INCREMENT for table `plan_features`
 --
-ALTER TABLE `plan_features`,
+ALTER TABLE `plan_features`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 --
 -- AUTO_INCREMENT for table `progress`
 --
-ALTER TABLE `progress`,
+ALTER TABLE `progress`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
   AUTO_INCREMENT = 1;
 --
 -- AUTO_INCREMENT for table `sessions`
 --
-ALTER TABLE `sessions`,
+ALTER TABLE `sessions`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 --
 -- AUTO_INCREMENT for table `subscription_faqs`
 --
-ALTER TABLE `subscription_faqs`,
+ALTER TABLE `subscription_faqs`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
   AUTO_INCREMENT = 1;
 --
 -- AUTO_INCREMENT for table `subscription_features`
 --
-ALTER TABLE `subscription_features`,
+ALTER TABLE `subscription_features`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
   AUTO_INCREMENT = 1;
 --
 -- AUTO_INCREMENT for table `subscription_plans`
 --
-ALTER TABLE `subscription_plans`,
+ALTER TABLE `subscription_plans`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
   AUTO_INCREMENT = 1;
 --
 -- AUTO_INCREMENT for table `system_settings`
 --
-ALTER TABLE `system_settings`,
+ALTER TABLE `system_settings`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
   AUTO_INCREMENT = 1;
 --
 -- AUTO_INCREMENT for table `users`
 --
-ALTER TABLE `users`,
+ALTER TABLE `users`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
   AUTO_INCREMENT = 1;
 --
 -- AUTO_INCREMENT for table `user_activation_logs`
 --
-ALTER TABLE `user_activation_logs`,
+ALTER TABLE `user_activation_logs`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
   AUTO_INCREMENT = 1;
 --
 -- AUTO_INCREMENT for table `user_subscriptions`
 --
-ALTER TABLE `user_subscriptions`,
+ALTER TABLE `user_subscriptions`
 MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
   AUTO_INCREMENT = 1;
 --
@@ -2049,51 +2116,51 @@ MODIFY `id` int(11) NOT NULL AUTO_INCREMENT,
 --
 -- Constraints for table `audit_logs`
 --
-ALTER TABLE `audit_logs`,
+ALTER TABLE `audit_logs`
 ADD CONSTRAINT `fk_audit_logs_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE
 SET NULL;
 --
 -- Constraints for table `certificates_issued`
 --
-ALTER TABLE `certificates_issued`,
+ALTER TABLE `certificates_issued`
 ADD CONSTRAINT `certificates_issued_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `certificates_issued_ibfk_2` FOREIGN KEY (`course_id`) REFERENCES `courses` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `certificates_issued_ibfk_3` FOREIGN KEY (`enrollment_id`) REFERENCES `enrollments` (`id`) ON DELETE CASCADE;
 --
 -- Constraints for table `course_files`
 --
-ALTER TABLE `course_files`,
+ALTER TABLE `course_files`
 ADD CONSTRAINT `course_files_ibfk_1` FOREIGN KEY (`course_id`) REFERENCES `courses` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `course_files_ibfk_2` FOREIGN KEY (`uploaded_by`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 --
 -- Constraints for table `cron_job_logs`
 --
-ALTER TABLE `cron_job_logs`,
+ALTER TABLE `cron_job_logs`
 ADD CONSTRAINT `fk_cron_job_logs_job` FOREIGN KEY (`job_id`) REFERENCES `cron_jobs` (`id`) ON DELETE CASCADE;
 --
 -- Constraints for table `forum_posts`
 --
-ALTER TABLE `forum_posts`,
+ALTER TABLE `forum_posts`
 ADD CONSTRAINT `forum_posts_ibfk_1` FOREIGN KEY (`course_id`) REFERENCES `courses` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `forum_posts_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 --
 -- Constraints for table `forum_replies`
 --
-ALTER TABLE `forum_replies`,
+ALTER TABLE `forum_replies`
 ADD CONSTRAINT `forum_replies_ibfk_1` FOREIGN KEY (`post_id`) REFERENCES `forum_posts` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `forum_replies_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `forum_replies_ibfk_3` FOREIGN KEY (`parent_reply_id`) REFERENCES `forum_replies` (`id`) ON DELETE CASCADE;
 --
 -- Constraints for table `gdpr_requests`
 --
-ALTER TABLE `gdpr_requests`,
+ALTER TABLE `gdpr_requests`
 ADD CONSTRAINT `fk_gdpr_requests_processor` FOREIGN KEY (`processed_by`) REFERENCES `users` (`id`) ON DELETE
 SET NULL,
   ADD CONSTRAINT `fk_gdpr_requests_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 --
 -- Constraints for table `mentor_assignments`
 --
-ALTER TABLE `mentor_assignments`,
+ALTER TABLE `mentor_assignments`
 ADD CONSTRAINT `fk_mentor_assignments_course` FOREIGN KEY (`course_id`) REFERENCES `courses` (`id`) ON DELETE
 SET NULL,
   ADD CONSTRAINT `fk_mentor_assignments_mentor` FOREIGN KEY (`mentor_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
@@ -2101,12 +2168,12 @@ SET NULL,
 --
 -- Constraints for table `notifications`
 --
-ALTER TABLE `notifications`,
+ALTER TABLE `notifications`
 ADD CONSTRAINT `fk_notifications_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 --
 -- Constraints for table `payment_transactions`
 --
-ALTER TABLE `payment_transactions`,
+ALTER TABLE `payment_transactions`
 ADD CONSTRAINT `fk_payment_transactions_method` FOREIGN KEY (`payment_method_id`) REFERENCES `payment_methods` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `fk_payment_transactions_subscription` FOREIGN KEY (`subscription_id`) REFERENCES `user_subscriptions` (`id`) ON DELETE
 SET NULL,
@@ -2116,26 +2183,26 @@ SET NULL,
 --
 
 -- courses
-ALTER TABLE `courses`,
+ALTER TABLE `courses`
   ADD CONSTRAINT `fk_courses_instructor` FOREIGN KEY (`instructor_id`) REFERENCES `users` (`id`) ON DELETE
 SET NULL;
 -- enrollments
-ALTER TABLE `enrollments`,
+ALTER TABLE `enrollments`
   ADD CONSTRAINT `fk_enrollments_student` FOREIGN KEY (`student_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `fk_enrollments_course` FOREIGN KEY (`course_id`) REFERENCES `courses` (`id`) ON DELETE CASCADE;
 -- progress
-ALTER TABLE `progress`,
+ALTER TABLE `progress`
   ADD CONSTRAINT `fk_progress_enrollment` FOREIGN KEY (`enrollment_id`) REFERENCES `enrollments` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `fk_progress_student` FOREIGN KEY (`student_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `fk_progress_course` FOREIGN KEY (`course_id`) REFERENCES `courses` (`id`) ON DELETE CASCADE;
 -- password_resets
-ALTER TABLE `password_resets`,
+ALTER TABLE `password_resets`
   ADD CONSTRAINT `fk_password_resets_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 -- sessions
-ALTER TABLE `sessions`,
+ALTER TABLE `sessions`
   ADD CONSTRAINT `fk_sessions_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 -- course_permissions
-ALTER TABLE `course_permissions`,
+ALTER TABLE `course_permissions`
   ADD CONSTRAINT `fk_course_permissions_course` FOREIGN KEY (`course_id`) REFERENCES `courses` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `fk_course_permissions_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 -- course_subscription_permissions
@@ -2146,7 +2213,7 @@ ALTER TABLE `course_permissions`,
 -- It DID NOT have constraints for: courses, enrollments, progress, password_resets, sessions, course_permissions.
 -- Adding missing constraints:
 -- course_subscription_permissions
-ALTER TABLE `course_subscription_permissions`,
+ALTER TABLE `course_subscription_permissions`
   ADD CONSTRAINT `fk_course_subscription_permissions_plan` FOREIGN KEY (`plan_id`) REFERENCES `subscription_plans` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `fk_course_subscription_permissions_course` FOREIGN KEY (`course_id`) REFERENCES `courses` (`id`) ON DELETE CASCADE;
 --
@@ -3366,3 +3433,5 @@ CREATE TABLE IF NOT EXISTS `persistent_tokens` (
     INDEX `idx_user_id` (`user_id`),
     INDEX `idx_expires_at` (`expires_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+SET FOREIGN_KEY_CHECKS = 1;
