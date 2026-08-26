@@ -125,7 +125,7 @@ body.dark-mode .border-l-blue-400,body.dark-mode .border-l-indigo-400,body.dark-
 body.dark-mode .highlight-box,body.dark-mode .info-box,body.dark-mode .warning-box,body.dark-mode .success-box,body.dark-mode .error-box{background-image:none!important;background-color:var(--bg-secondary)!important;color:var(--text-primary)!important}
 [data-theme="dark"] .highlight-box,[data-theme="dark"] .info-box,[data-theme="dark"] .warning-box,[data-theme="dark"] .success-box,[data-theme="dark"] .error-box{background-image:none!important;background-color:var(--bg-secondary)!important;color:var(--text-primary)!important}
 
-.edu-callout{background-color:var(--bg-secondary);color:var(--text-primary);border:1px solid var(--border-color);border-left-width:4px;border-radius:12px;padding:1rem}
+.edu-callout{background-color:var(--bg-secondary);color:var(--text-primary);border:1px solid var(--border-color);border-left-width:4px;border-radius:var(--radius-lg, 1rem);padding:1rem}
 .edu-callout--info{background-color:var(--info-light);border-left-color:var(--info)}
 .edu-callout--success{background-color:var(--success-light);border-left-color:var(--success)}
 .edu-callout--warning{background-color:var(--warning-light);border-left-color:var(--warning)}

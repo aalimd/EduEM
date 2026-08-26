@@ -354,7 +354,8 @@ $courseConfig = [
     'subtitle' => 'Suspicion, testing pathways, risk strata, and ED management',
     'author' => 'AAliMD',
     'year' => '2026',
-    'theme' => 'theme-dyspnea.css',
+    'theme' => 'theme-pulmonary-embolism.css',
+    'body_class' => 'course-pe',
     'estimated_minutes' => 24,
     'hero' => [
         'icon' => 'fas fa-lungs',
@@ -394,17 +395,18 @@ $courseConfig = [
         ],
     ],
     'inline_style' => <<<'CSS'
+/* --- Path sorter (interactive lab) base styles -------------- */
 .bp-interactive-block{margin-top:1rem}
 .bp-choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.75rem}
 .bp-choice-grid--wide{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
-.bp-choice{display:flex;gap:.65rem;align-items:flex-start;text-align:left;border:1px solid var(--border-color,#e5e7eb);border-radius:.85rem;background:var(--bg-secondary,#fff);padding:.85rem;cursor:pointer;transition:border-color .15s ease,box-shadow .15s ease}
+.bp-choice{display:flex;gap:.65rem;align-items:flex-start;text-align:left;border:1px solid var(--border-color,#e5e7eb);border-radius:var(--radius-lg,1rem);background:var(--bg-secondary,#fff);padding:.85rem;cursor:pointer;transition:border-color .15s ease,box-shadow .15s ease}
 .bp-choice:hover,.bp-choice:focus-visible{border-color:var(--primary,#2563eb);outline:none;box-shadow:0 0 0 3px rgba(37,99,235,.15)}
 .bp-choice.is-active{border-color:var(--primary,#2563eb);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
 .bp-choice-icon{width:2rem;height:2rem;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:rgba(37,99,235,.1);color:var(--primary,#2563eb);flex-shrink:0}
 .bp-choice-body{display:flex;flex-direction:column;gap:.2rem;font-size:.9rem;color:var(--text-secondary,#475569)}
 .bp-choice-body strong{color:var(--text-primary,#0f172a);font-size:.95rem}
 .bp-detail-panel{margin-top:.9rem}
-.bp-detail{border:1px solid var(--border-color,#e5e7eb);border-radius:.85rem;padding:1rem 1.1rem;background:var(--bg-secondary,#f8fafc)}
+.bp-detail{border:1px solid var(--border-color,#e5e7eb);border-radius:var(--radius-lg,1rem);padding:1rem 1.1rem;background:var(--bg-secondary,#f8fafc)}
 .bp-detail h3{margin:0 0 .4rem;font-size:1rem;font-weight:700}
 .bp-detail p{margin:0;color:var(--text-secondary,#475569);line-height:1.5}
 
@@ -431,10 +433,215 @@ $courseConfig = [
     border-color: #60a5fa !important;
 }
 
+/* ============================================================
+   PE course-scoped UX layer (scoped under body.course-pe so the
+   other 53 courses are untouched)
+   ============================================================ */
+
+/* --- 1. Softer, more physical slide entrance ---------------- */
+@media (prefers-reduced-motion: no-preference) {
+    body.course-pe .slide.active {
+        animation: peSlideIn .42s cubic-bezier(.22,.61,.36,1);
+    }
+    @keyframes peSlideIn {
+        from { opacity: 0; transform: translateY(14px) scale(.996); }
+        to   { opacity: 1; transform: none; }
+    }
+}
+
+/* --- 2. Clinical Pearl redesign ----------------------------- */
+/* JS tags pearl boxes with .pe-pearl (star-icon heuristic) so the
+   hero callout and quiz-complete boxes keep their own look.     */
+body.course-pe .pe-pearl {
+    position: relative;
+    border-left-width: 4px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+}
+body.course-pe .pe-pearl::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, currentColor, transparent 70%);
+    opacity: .35;
+    pointer-events: none;
+}
+body.course-pe .pe-pearl::before {
+    content: "Clinical Pearl";
+    display: block;
+    font-size: .66rem;
+    font-weight: 800;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    opacity: .85;
+    margin-bottom: .3rem;
+}
+body.course-pe .pe-pearl.pe-tone-warning::before { color: var(--warning-dark, #b45309); }
+body.course-pe .pe-pearl.pe-tone-danger::before  { color: var(--danger-dark, #b91c1c); }
+body.course-pe .pe-pearl.pe-tone-success::before { color: var(--success-dark, #047857); }
+body.course-pe .pe-pearl.pe-tone-info::before    { color: var(--info-dark, #0e7490); }
+body.course-pe .pe-pearl:not([class*="pe-tone"])::before { color: var(--primary-dark, #9f1239); }
+
+/* --- 3. Quiz options: tactile feedback + focus rings -------- */
+body.course-pe .quiz-option {
+    transition: transform .16s ease, box-shadow .16s ease,
+                border-color .16s ease, background-color .16s ease;
+}
+@media (prefers-reduced-motion: no-preference) {
+    body.course-pe .quiz-option:hover { transform: translateY(-2px); }
+}
+body.course-pe .quiz-option:hover {
+    box-shadow: 0 8px 20px -10px rgba(15, 23, 42, .28);
+}
+body.course-pe .quiz-option:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--primary) 55%, transparent);
+    outline-offset: 2px;
+}
+body.course-pe .option-letter {
+    font-weight: 800;
+}
+
+/* --- 4. Global focus-visible ring (a11y) -------------------- */
+body.course-pe :is(button, a, [tabindex]):focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--primary) 55%, transparent);
+    outline-offset: 2px;
+    border-radius: .5rem;
+}
+
+/* --- 5. Path-sorter detail panel: smooth swap --------------- */
+@media (prefers-reduced-motion: no-preference) {
+    body.course-pe .bp-detail.is-visible { animation: peDetailIn .26s ease; }
+    @keyframes peDetailIn {
+        from { opacity: 0; transform: translateY(-4px); }
+        to   { opacity: 1; transform: none; }
+    }
+}
+
+/* --- 6. Keyboard hint pill ---------------------------------- */
+.pe-kbd-hint {
+    position: fixed;
+    left: 50%;
+    bottom: 1.4rem;
+    transform: translateX(-50%);
+    z-index: 60;
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .55rem .95rem;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, .88);
+    color: #f1f5f9;
+    font-size: .8rem;
+    font-weight: 600;
+    box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .45);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .35s ease;
+}
+.pe-kbd-hint.is-shown { opacity: 1; }
+.pe-kbd-hint kbd {
+    display: inline-block;
+    min-width: 1.55rem;
+    text-align: center;
+    padding: .12rem .38rem;
+    border-radius: .4rem;
+    background: rgba(255, 255, 255, .14);
+    border: 1px solid rgba(255, 255, 255, .22);
+    font-family: inherit;
+    font-size: .78rem;
+}
+@media (max-width: 640px) {
+    .pe-kbd-hint { display: none; } /* touch devices have visible buttons */
+}
+
+/* --- 7. Dark-mode parity for new pieces --------------------- */
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) body.course-pe .pe-pearl {
+    box-shadow: 0 12px 30px -16px rgba(0, 0, 0, .6);
+}
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) body.course-pe .pe-kbd-hint {
+    background: rgba(226, 232, 240, .94);
+    color: #0f172a;
+}
+:is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) body.course-pe .pe-kbd-hint kbd {
+    background: rgba(15, 23, 42, .12);
+    border-color: rgba(15, 23, 42, .2);
+}
+
 CSS,
     'inline_script' => <<<'JS'
 (function(){
   function init(){
+    /* --- A. Tag clinical-pearl boxes for scoped styling ------ */
+    document.querySelectorAll('.slide[data-slide-kind="content"] .highlight-box').forEach(function(box){
+      if (box.querySelector('h4 i.fa-star')) {
+        box.classList.add('pe-pearl');
+        var m = (box.className.match(/highlight-box\s+(warning|danger|success|info)/) || []);
+        if (m[1]) box.classList.add('pe-tone-' + m[1]);
+      }
+    });
+
+    /* --- B. Live "time left" in existing time chips --------- */
+    var totalEl = document.querySelector('meta[name="course-total-slides"]');
+    var estEl   = document.querySelector('meta[name="course-estimated-minutes"]');
+    var total   = totalEl ? parseInt(totalEl.content, 10) : 0;
+    var est     = estEl   ? parseInt(estEl.content, 10)   : 0;
+    var timeLabels = [
+      document.getElementById('course-shell-time-label'),
+      document.getElementById('course-shell-drawer-time-label')
+    ].filter(Boolean);
+    var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+
+    function updateTimeLeft(){
+      if (!total || !est || !timeLabels.length) return;
+      var active = document.querySelector('.slide.active');
+      if (!active) return;
+      var idx = parseInt(active.getAttribute('data-slide-index') || '1', 10);
+      var txt;
+      if (idx <= 1)            { txt = 'Estimated ' + est + ' min'; }
+      else if (idx >= total)   { txt = 'All slides viewed'; }
+      else {
+        var remain = Math.max(1, Math.round(est * (1 - (idx - 1) / (total - 1))));
+        txt = '~' + remain + ' min left';
+      }
+      timeLabels.forEach(function(el){ el.textContent = txt; });
+    }
+
+    if ('MutationObserver' in window && slides.length) {
+      var mo = new MutationObserver(updateTimeLeft);
+      slides.forEach(function(s){
+        mo.observe(s, { attributes: true, attributeFilter: ['class'] });
+      });
+    }
+    updateTimeLeft();
+
+    /* --- C. First-run keyboard hint (desktop only) ---------- */
+    try {
+      if (!sessionStorage.getItem('pe-kbd-hint-dismissed')
+          && window.matchMedia('(hover: hover) and (pointer: fine)').matches
+          && slides.length > 1) {
+        var hint = document.createElement('div');
+        hint.className = 'pe-kbd-hint';
+        hint.setAttribute('aria-hidden', 'true');
+        hint.innerHTML = '<kbd>←</kbd><kbd>→</kbd><span>arrow keys to navigate</span>';
+        document.body.appendChild(hint);
+        requestAnimationFrame(function(){ hint.classList.add('is-shown'); });
+        var dismiss = function(){
+          hint.classList.remove('is-shown');
+          sessionStorage.setItem('pe-kbd-hint-dismissed', '1');
+          setTimeout(function(){ hint.remove(); }, 400);
+          document.removeEventListener('keydown', dismiss, true);
+          clearTimeout(timer);
+        };
+        var timer = setTimeout(dismiss, 5000);
+        document.addEventListener('keydown', dismiss, true);
+      }
+    } catch (e) { /* never block the course on hint failures */ }
+
+    /* --- D. Existing PE path sorter (unchanged behavior) ---- */
     document.querySelectorAll('[data-pe-path-root]').forEach(function(root){
       var buttons=root.querySelectorAll('[data-pe-path]');
       var details=root.querySelectorAll('[data-pe-path-detail]');

@@ -1,0 +1,32 @@
+/**
+ * Course Theme: Pulmonary Embolism
+ * Palette: crimson/rose for clot urgency and RV strain, deep cyan for
+ * oxygenation/venous contrast, violet for interventional pathways.
+ */
+
+:root {
+    --primary: #be123c;
+    --primary-dark: #9f1239;
+    --primary-light: #fb7185;
+    --primary-glow: rgba(190, 18, 60, 0.32);
+
+    --secondary: #0e7490;
+    --secondary-dark: #155e75;
+    --secondary-light: #22d3ee;
+
+    --accent: #6d28d9;
+    --accent-dark: #5b21b6;
+    --accent-light: #a78bfa;
+
+    --gradient-primary: linear-gradient(135deg, #be123c 0%, #9f1239 45%, #0e7490 100%);
+    --gradient-secondary: linear-gradient(135deg, #164e63 0%, #9f1239 55%, #4c0519 100%);
+    --gradient-card: linear-gradient(135deg, rgba(255, 255, 255, 0.97) 0%, rgba(255, 241, 242, 0.97) 48%, rgba(236, 254, 255, 0.97) 100%);
+
+    --bg-page: linear-gradient(135deg, #fff1f2 0%, #fef2f2 40%, #ecfeff 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-page: linear-gradient(135deg, #1f1218 0%, #27080f 45%, #082f39 100%);
+    }
+}
