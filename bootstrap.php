@@ -71,7 +71,15 @@ $runtimeGuards = [
 foreach ($runtimeGuards as $guardPath => $contents) {
     $guardDir = dirname($guardPath);
     if (!is_dir($guardDir)) {
-        continue;
+        // For release/ and similar, create dir lazily so deny rule always exists when dir appears
+        if (str_ends_with($guardPath, 'release/.htaccess')) {
+            @mkdir($guardDir, 0755, true);
+            if (!is_dir($guardDir)) {
+                continue;
+            }
+        } else {
+            continue;
+        }
     }
 
     if (!file_exists($guardPath)) {
@@ -129,20 +137,32 @@ require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/csrf.php';
 require_once __DIR__ . '/includes/asset_helpers.php';
 
-// Check maintenance mode early (but allow admin access)
-// Only check if not in CLI mode and not already on allowed pages
+// Check maintenance mode early (but allow admin + exempt probes)
+// Exempt: health/version/deploy/manifest/sw/offline stay reachable during maintenance.
 if (PHP_SAPI !== 'cli') {
-    // Check maintenance mode but allow admin pages
     if (function_exists('checkMaintenanceMode')) {
-        // Don't check if we're already on admin pages (admins can access)
         $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
-        if (!str_contains($scriptName, '/admin/') || !SessionManager::isLoggedIn()) {
-            checkMaintenanceMode();
+        $requestUri = $_SERVER['REQUEST_URI'] ?? '';
+        $maintenanceExempt = false;
+        if (class_exists(\EduBasic\Foundation\Maintenance::class)) {
+            $maintenanceExempt = \EduBasic\Foundation\Maintenance::isAllowedRequest($requestUri, $scriptName);
         } else {
-            // If on admin page, check if user is admin before allowing
-            $user = SessionManager::getCurrentUser();
-            if ($user && $user['role'] !== 'admin') {
-                checkMaintenanceMode(); // Non-admin on admin page should be redirected
+            $exemptMarkers = ['/api/health', '/api/version', '/api/auto_deploy', '/health_check', 'manifest.webmanifest', 'sw.js', 'offline.html'];
+            foreach ($exemptMarkers as $marker) {
+                if (str_contains($scriptName, $marker) || str_contains($requestUri, $marker)) {
+                    $maintenanceExempt = true;
+                    break;
+                }
+            }
+        }
+        if (!$maintenanceExempt) {
+            if (!str_contains($scriptName, '/admin/') || !SessionManager::isLoggedIn()) {
+                checkMaintenanceMode();
+            } else {
+                $user = SessionManager::getCurrentUser();
+                if ($user && $user['role'] !== 'admin') {
+                    checkMaintenanceMode();
+                }
             }
         }
     }
@@ -170,6 +190,7 @@ if ($envFlagEnabled('PERFORMANCE_MONITOR_ENABLED', false)) {
 require_once __DIR__ . '/includes/notifications.php';
 require_once __DIR__ . '/includes/audit_log.php';
 require_once __DIR__ . '/includes/validation.php';
+require_once __DIR__ . '/includes/cache_functions.php';
 require_once __DIR__ . '/includes/course_functions.php'; // Added for standardized enrollment
 require_once __DIR__ . '/includes/course_url_resolver.php';
 
