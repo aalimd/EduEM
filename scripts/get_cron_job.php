@@ -12,10 +12,26 @@ if (PHP_SAPI !== 'cli' && !defined('CLI_ACCESS')) {
  * Returns details about a specific cron job
  */
 
-require_once '../includes/auth.php';
-require_once '../config/env.php';
+require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../config/env.php';
 
 checkRole('admin');
+
+// Cron schedule resolution is provided by EduBasic\Support\Cron (PSR-4,
+// unit-tested). Kept as thin wrappers for any legacy callers of these names.
+if (!function_exists('eduCronNextRunTimestamp')) {
+    function eduCronNextRunTimestamp(string $schedule, ?int $from = null): ?int
+    {
+        return \EduBasic\Support\Cron::nextRunTimestamp($schedule, $from);
+    }
+}
+
+if (!function_exists('eduCronNextRunString')) {
+    function eduCronNextRunString(string $schedule): ?string
+    {
+        return \EduBasic\Support\Cron::nextRunString($schedule);
+    }
+}
 
 // Get job ID from POST or GET
 $jobId = $_POST['job_id'] ?? $_GET['job_id'] ?? null;
@@ -52,11 +68,10 @@ try {
     $stmt->execute([$jobId]);
     $history = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    // Calculate next run time (simplified)
-    $nextRun = 'Unable to calculate';
-    if ($job['enabled']) {
-        // This would require a cron schedule parser
-        $nextRun = 'Next run calculation not implemented';
+    // Calculate next run time from the cron schedule
+    $nextRun = null;
+    if (!empty($job['enabled'])) {
+        $nextRun = eduCronNextRunString((string) ($job['schedule'] ?? ''));
     }
 
     $response = [
