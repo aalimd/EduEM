@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 header('Content-Type: application/json; charset=utf-8');
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: DENY');
 
 function respondJson(int $statusCode, array $payload): void
 {
@@ -20,6 +22,23 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
 
 require_once __DIR__ . '/../config/env.php';
 require_once __DIR__ . '/../includes/security.php';
+// Ensure runtime guards (tmp/.htaccess etc) without full session overhead
+if (is_file(__DIR__ . '/../bootstrap.php')) {
+    // Load bootstrap guards idempotently but suppress its session/maintenance output for deploy endpoint
+    $bootstrapGuards = function () {
+        $guards = [
+            __DIR__ . '/../tmp/.htaccess' => "Options -Indexes -MultiViews\nRequire all denied\n",
+            __DIR__ . '/../logs/.htaccess' => "Options -Indexes -MultiViews\nRequire all denied\n",
+            __DIR__ . '/../backups/.htaccess' => "Options -Indexes -MultiViews\nRequire all denied\n",
+        ];
+        foreach ($guards as $path => $contents) {
+            if (is_dir(dirname($path)) && !file_exists($path)) {
+                @file_put_contents($path, $contents, LOCK_EX);
+            }
+        }
+    };
+    $bootstrapGuards();
+}
 
 // Rate-limit deploy attempts per IP (even with a valid key, reduce abuse blast radius).
 $clientIp = function_exists('getClientIP') ? getClientIP() : ($_SERVER['REMOTE_ADDR'] ?? 'unknown');

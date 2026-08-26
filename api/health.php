@@ -5,21 +5,20 @@
  * RESTful API for system health monitoring and diagnostics
  */
 
-require_once '../includes/cors_helper.php';
+require_once __DIR__ . '/../includes/cors_helper.php';
 setSecureCORSHeaders();
-require_once '../includes/health_auth.php';
+require_once __DIR__ . '/../includes/health_auth.php';
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Pragma: no-cache');
 
-// Handle preflight requests
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+// Handle preflight before session/maintenance
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
     http_response_code(200);
     exit;
 }
 
-require_once '../includes/auth.php';
+require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../includes/api_response.php';
-SessionManager::initialize();
 
 // Simple authorization guard: allow only logged-in admins or a valid header token
 $tokenCheck = validateHealthRequestToken(

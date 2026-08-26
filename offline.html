@@ -73,6 +73,34 @@
         <div class="mark">E</div>
         <h1>You are offline</h1>
         <p>EduBasic is installed and ready, but this page needs a connection. Reconnect and try again.</p>
+        <div style="margin-top:20px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+            <button id="retry-btn" type="button" style="appearance:none; border:0; border-radius:12px; padding:12px 20px; font-weight:700; cursor:pointer; background:#0f766e; color:#fff; box-shadow:0 8px 20px rgba(15,118,110,.2);">Retry</button>
+            <a href="./" style="display:inline-flex; align-items:center; justify-content:center; text-decoration:none; border-radius:12px; padding:12px 20px; font-weight:700; background:#fff; color:#0f172a; border:1px solid #e2e8f0;">Go home</a>
+        </div>
+        <p id="offline-status" style="margin-top:14px; font-size:.9rem; opacity:.85;"></p>
     </main>
+    <script>
+        (function () {
+            var btn = document.getElementById('retry-btn');
+            var status = document.getElementById('offline-status');
+            function updateStatus() {
+                if (!status) return;
+                status.textContent = navigator.onLine ? 'Back online — retrying…' : 'Still offline — check your connection.';
+            }
+            if (btn) {
+                btn.addEventListener('click', function () {
+                    updateStatus();
+                    if (navigator.onLine) location.reload();
+                    else {
+                        status.textContent = 'Still offline. Will retry automatically when online.';
+                        setTimeout(function(){ if (navigator.onLine) location.reload(); }, 1200);
+                    }
+                });
+            }
+            window.addEventListener('online', function () { updateStatus(); location.reload(); });
+            window.addEventListener('offline', updateStatus);
+            updateStatus();
+        })();
+    </script>
 </body>
 </html>
