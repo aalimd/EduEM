@@ -73,6 +73,26 @@ foreach ($iterator as $file) {
                 $sqlInjections[] = "$relPath (Line matching: " . substr(str_replace("\n", ' ', $sqlMatches[0]), 0, 50) . "...)";
             }
         }
+
+        // 5. Find require/include statements pointing to files that don't exist
+        if (preg_match_all('/(?<![a-zA-Z0-9_$])(?:require|include)(?:_once)?\s*\(?\s*[\'"]([^\'"]+)[\'"]\s*\)?\s*;/i', $content, $reqMatches)) {
+            foreach ($reqMatches[1] as $target) {
+                if (str_contains($target, '$') || str_contains($target, '{')) {
+                    continue; // dynamic path — cannot verify statically
+                }
+                $candidate = $target;
+                if (str_starts_with($candidate, '__DIR__')) {
+                    continue;
+                }
+                if ($candidate[0] === '/') {
+                    continue;
+                }
+                $resolved = realpath(dirname($path) . '/' . $candidate);
+                if ($resolved === false) {
+                    $missingRequires[] = "$relPath -> $target";
+                }
+            }
+        }
     }
 }
 
@@ -109,4 +129,12 @@ if (empty($todos))
     echo "None found.\n";
 foreach ($todos as $t) {
     echo "  - $t\n";
+}
+
+echo "\n=== Missing Require/Include Targets ===\n";
+$missingRequires = array_values(array_unique($missingRequires));
+if (empty($missingRequires))
+    echo "None found.\n";
+foreach ($missingRequires as $m) {
+    echo "  - $m\n";
 }

@@ -66,10 +66,13 @@ try {
 	            SELECT
 	                c.id,
 	                c.title,
+	                e.id as enrollment_id,
 	                e.enrollment_date,
 	                e.completion_status,
 	                COALESCE(e.progress_percentage, 0) as completion_rate,
-	                e.last_accessed
+	                e.last_accessed,
+	                (SELECT COUNT(*) FROM progress p
+	                 WHERE p.enrollment_id = e.id AND p.status = 'completed') as completed_lessons
 	            FROM enrollments e
 	            JOIN courses c ON e.course_id = c.id
 	            WHERE e.student_id = ?
@@ -81,10 +84,13 @@ try {
 	            SELECT
 	                c.id,
 	                c.title,
+	                e.id as enrollment_id,
 	                e.enrollment_date,
 	                e.completion_status,
 	                COALESCE(e.progress_percentage, 0) as completion_rate,
-	                e.last_accessed
+	                e.last_accessed,
+	                (SELECT COUNT(*) FROM progress p
+	                 WHERE p.enrollment_id = e.id AND p.status = 'completed') as completed_lessons
 	            FROM enrollments e
 	            JOIN courses c ON e.course_id = c.id
 	            WHERE e.student_id = ? AND c.instructor_id = ?
@@ -291,14 +297,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_mentor'])) {
                                     </div>
                                     <div>
                                         <span class="block text-gray-400 text-xs">Lessons</span>
-                                        <?php
-                                        // Hack: If completed_lessons is JSON string, count it. If int, show it.
-                                        // Assuming it acts as a primitive count or we track it differently elsewhere,
-                                        // but based on current schema progress.completed_lessons is likely a JSON structure of completed IDs?
-                                        // Let's assume for now it's just a raw value or string we can parse if needed.
-                                        // Actually, progress table usually has specific breakdown.
-                                        echo "Managed";
-                                        ?>
+                                        <?php echo (int) ($course['completed_lessons'] ?? 0); ?> completed
                                     </div>
                                 </div>
                             </div>

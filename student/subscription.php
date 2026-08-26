@@ -4,6 +4,7 @@
 
 // Include required files
 require_once '../config/db.php';
+require_once __DIR__ . '/../includes/error_handler.php';
 require_once '../includes/auth.php';
 require_once '../includes/csrf.php';
 require_once '../includes/subscription_functions.php';

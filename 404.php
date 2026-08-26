@@ -41,7 +41,7 @@ $assetBasePath = function_exists('getAppBasePath') && getAppBasePath() !== ''
             </div>
 
             <div class="space-y-4">
-                <a href="index_simple.php" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                <a href="index.php" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
                     <i class="fas fa-home mr-2"></i>
                     Go to Homepage
                 </a>

@@ -261,7 +261,7 @@ $coreIncludes = [
     'auth.php', 'session_manager.php', 'csrf.php', 'audit_log.php',
     'notifications.php', 'email_functions.php', 'error_handler.php',
     'header.php', 'footer.php', 'validation.php', 'security.php',
-    'subscription_functions.php', 'course_auth.php', 'course_content_manager.php',
+    'subscription_functions.php', 'course_auth.php',
     'instructor_course_manager.php', 'hostinger_compatibility.php',
     'https_enforce.php', 'cors_helper.php', 'performance_monitor.php',
     'session_optimizer.php', '404.php', '500.php'
