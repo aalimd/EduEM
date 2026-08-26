@@ -12,6 +12,7 @@ tmp/*
 uploads/*
 backups/*
 release/*
+reports/course_validation/*
 !logs/.htaccess
 !tmp/.htaccess
 !uploads/.htaccess
