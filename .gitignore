@@ -5,6 +5,9 @@
 config/.env
 config/.env.*
 !config/.env.example
+# Real env file with a DEPLOY_KEY — create it from config/env.example on the server
+config/env.php
+**/config/env.php
 
 # Runtime/storage artifacts
 logs/*
