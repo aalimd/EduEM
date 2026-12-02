@@ -137,6 +137,21 @@ final class Gates
     public static function requireRole(string $role): void
     {
         self::requireLogin();
+
+        // Re-verify the user is still active/verified/approved and re-read role from
+        // the database; do not trust only $_SESSION. A deactivated/demoted admin loses
+        // access. `isFullyActivated` re-syncs session from `users`.
+        try {
+            if (class_exists(\SessionManager::class) && \SessionManager::isLoggedIn()) {
+                $stillActive = \SessionManager::isFullyActivated();
+                if (!$stillActive) {
+                    self::denyActivation(self::isAjaxRequest(), \EduBasic\Auth\Activation::PATH_VERIFY_EMAIL);
+                }
+            }
+        } catch (\Throwable $e) {
+            self::denyLogin(self::isAjaxRequest());
+        }
+
         $user = Access::currentUser();
         $userRole = is_array($user) ? (string) ($user['role'] ?? '') : '';
         if ($user === null || ($userRole !== $role && $userRole !== 'admin')) {

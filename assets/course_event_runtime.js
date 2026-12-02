@@ -115,11 +115,24 @@
     return args;
   }
 
+  // Never resolve code-execution / prototype-pollution primitives or dangerous globals.
+  const FORBIDDEN = new Set([
+    'eval', 'function', 'constructor', '__proto__', 'prototype',
+    'globalthis', 'window', 'document', 'location', 'fetch', 'xmlhttprequest',
+    'open', 'close', 'alert', 'prompt', 'confirm', 'settimeout', 'setinterval',
+    'queuemicrotask', 'requestanimationframe', 'worker', 'sharedworker',
+    'serviceworker', 'importscripts', 'require', 'import'
+  ]);
+
   function resolvePath(path) {
     const parts = path.split('.');
+    for (const p of parts) {
+      if (FORBIDDEN.has(String(p).toLowerCase())) return undefined;
+    }
     let obj = window;
     for (const p of parts) {
       if (obj == null) return undefined;
+      if (p === '__proto__' || p === 'prototype' || p === 'constructor') return undefined;
       obj = obj[p];
     }
     return obj;
@@ -148,16 +161,20 @@
       return res;
     }
 
+    // `location.href =` is allowed only for same-origin http(s) targets (or safe relative
+    // paths). `javascript:`, `data:`, `vbscript:`, `blob:`, `file:`, cross-origin, and
+    // protocol-relative targets are rejected. `window.open` is removed entirely.
     const assign = stmt.match(/^(window\.)?location(\.href)?\s*=\s*(['"])([\s\S]*)\3$/);
     if (assign) {
-      window.location.href = assign[4];
-      return true;
-    }
-
-    const openCall = stmt.match(/^window\.open\(([\s\S]*)\)$/);
-    if (openCall) {
-      const args = parseArgs(openCall[1], el, event);
-      window.open.apply(window, args);
+      const target = String(assign[4] || '').trim();
+      try {
+        const u = new URL(target, window.location.href);
+        if (u.origin === window.location.origin && (u.protocol === 'http:' || u.protocol === 'https:')) {
+          window.location.href = u.href;
+        }
+      } catch (_) {
+        /* invalid URL: no-op */
+      }
       return true;
     }
 

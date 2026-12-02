@@ -718,7 +718,10 @@ try {
     // Update icon preview
     document.getElementById('iconInput').addEventListener('input', function () {
         const preview = document.getElementById('iconPreview');
-        preview.innerHTML = '<i class="fas ' + this.value + '"></i>';
+        const iconClass = /^[a-zA-Z0-9_-]+$/.test(String(this.value || '')) ? String(this.value) : 'fa-circle';
+        const i = document.createElement('i');
+        i.className = 'fas ' + iconClass;
+        preview.replaceChildren(i);
     });
 
     // Toggle content field label based on button type

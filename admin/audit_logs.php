@@ -555,40 +555,45 @@ $uniqueResources = $db->query("SELECT DISTINCT resource_type FROM audit_logs ORD
 
     function showDetails(logId, detailsData) {
         let formattedDetails = '';
+        const esc = (v) => { const d = document.createElement('div'); d.textContent = (v == null ? '' : String(v)); return d.innerHTML; };
+        const keyName = (k) => (k == null ? '' : String(k));
+        const valueStr = (v) => (v == null ? '' : String(v));
 
         if (detailsData && typeof detailsData === 'object') {
             if (detailsData.raw) {
                 // Plain text details
                 formattedDetails = `<div class="bg-gray-50 p-4 rounded-lg border">
                 <h4 class="font-semibold text-gray-800 mb-2">Details</h4>
-                <pre class="text-sm text-gray-700 whitespace-pre-wrap">${detailsData.raw}</pre>
+                <pre class="text-sm text-gray-700 whitespace-pre-wrap">${esc(detailsData.raw)}</pre>
             </div>`;
             } else {
                 // JSON details - format nicely
                 formattedDetails = '<div class="space-y-3">';
 
                 for (const [key, value] of Object.entries(detailsData)) {
-                    const formattedKey = key.replace(/[_-]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                    const formattedKey = esc(keyName(key).replace(/[_-]/g, ' ').replace(/\b\w/g, l => l.toUpperCase()));
 
-                    let displayValue = value;
+                    let displayValue = valueStr(value);
                     let valueClass = 'text-gray-700';
+                    const lowerKey = keyName(key).toLowerCase();
 
                     // Special formatting for different types of values
                     if (typeof value === 'boolean') {
                         displayValue = value ? 'Yes' : 'No';
                         valueClass = value ? 'text-green-700 font-semibold' : 'text-red-700 font-semibold';
-                    } else if (key.toLowerCase().includes('status')) {
-                        displayValue = value.charAt(0).toUpperCase() + value.slice(1);
-                        valueClass = value === 'active' ? 'text-green-700 font-semibold' :
-                            value === 'inactive' ? 'text-red-700 font-semibold' : 'text-gray-700';
-                    } else if (key.toLowerCase().includes('count') || key.toLowerCase().includes('id')) {
+                    } else if (lowerKey.includes('status')) {
+                        const s = valueStr(value);
+                        displayValue = s.charAt(0).toUpperCase() + s.slice(1);
+                        valueClass = s === 'active' ? 'text-green-700 font-semibold' :
+                            s === 'inactive' ? 'text-red-700 font-semibold' : 'text-gray-700';
+                    } else if (lowerKey.includes('count') || lowerKey.includes('id')) {
                         valueClass = 'text-blue-700 font-mono';
                     }
 
                     formattedDetails += `
                     <div class="flex justify-between items-center py-2 border-b border-gray-100 last:border-b-0">
                         <span class="font-medium text-gray-600">${formattedKey}:</span>
-                        <span class="${valueClass}">${displayValue}</span>
+                        <span class="${valueClass}">${esc(displayValue)}</span>
                     </div>
                 `;
                 }
@@ -603,7 +608,7 @@ $uniqueResources = $db->query("SELECT DISTINCT resource_type FROM audit_logs ORD
         <div class="bg-white rounded-lg">
             <div class="px-6 py-4 border-b border-gray-200">
                 <h3 class="text-lg font-semibold text-gray-800">Log Details</h3>
-                <p class="text-sm text-gray-600">Log ID: ${logId}</p>
+                <p class="text-sm text-gray-600">Log ID: ${esc(logId)}</p>
             </div>
             <div class="px-6 py-4 max-h-96 overflow-y-auto">
                 ${formattedDetails}

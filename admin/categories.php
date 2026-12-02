@@ -548,11 +548,15 @@ require_once '../includes/header.php';
                                 <?php echo $cat['is_active'] ? '✓ Active' : '✗ Disabled'; ?>
                             </button>
                             <button class="icon-btn edit"
-                                onclick="openModal('edit', <?php echo htmlspecialchars(json_encode($cat)); ?>)">
+                                data-cat="<?php echo htmlspecialchars(json_encode($cat, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8'); ?>"
+                                data-cat-action="edit">
                                 <i class="fas fa-pen"></i>
                             </button>
                             <button class="icon-btn delete"
-                                onclick="confirmDelete(<?php echo $cat['id']; ?>, '<?php echo htmlspecialchars($cat['name']); ?>', <?php echo $cat['actual_courses_count']; ?>)">
+                                data-cat-id="<?php echo (int) $cat['id']; ?>"
+                                data-cat-name="<?php echo htmlspecialchars($cat['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>"
+                                data-cat-count="<?php echo (int) $cat['actual_courses_count']; ?>"
+                                data-cat-action="delete">
                                 <i class="fas fa-trash"></i>
                             </button>
                         </div>
@@ -671,6 +675,22 @@ require_once '../includes/header.php';
     const csrfToken = <?php echo json_encode(generateCSRFToken()); ?>;
 
     // Modal functions
+    document.addEventListener('click', function (ev) {
+        const btn = ev.target.closest && ev.target.closest('[data-cat-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-cat-action');
+        if (action === 'edit') {
+            let data = null;
+            try { data = JSON.parse(btn.getAttribute('data-cat') || 'null'); } catch (_) { data = null; }
+            openModal('edit', data);
+        } else if (action === 'delete') {
+            const id = parseInt(btn.getAttribute('data-cat-id') || '0', 10);
+            const name = btn.getAttribute('data-cat-name') || '';
+            const count = parseInt(btn.getAttribute('data-cat-count') || '0', 10);
+            confirmDelete(id, name, count);
+        }
+    });
+
     function openModal(mode, data = null) {
         document.getElementById('categoryModal').classList.add('show');
         document.getElementById('formAction').value = mode;
@@ -739,9 +759,14 @@ require_once '../includes/header.php';
     // Delete
     function confirmDelete(id, name, count) {
         if (count > 0) {
-            document.getElementById('deleteMessage').innerHTML =
-                `<span class="text-red-600 font-medium">Cannot delete "${name}"</span><br>` +
-                `This category has ${count} course(s). Please move or delete them first.`;
+            const p = document.getElementById('deleteMessage');
+            p.textContent = '';
+            const span = document.createElement('span');
+            span.className = 'text-red-600 font-medium';
+            span.textContent = 'Cannot delete "' + String(name == null ? '' : name) + '"';
+            p.appendChild(span);
+            p.appendChild(document.createElement('br'));
+            p.appendChild(document.createTextNode('This category has ' + Number(count) + ' course(s). Please move or delete them first.'));
             document.querySelector('#deleteForm button[type="submit"]').style.display = 'none';
         } else {
             document.getElementById('deleteMessage').textContent = `Are you sure you want to delete "${name}"?`;

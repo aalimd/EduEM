@@ -55,11 +55,24 @@ function customErrorHandler(int $errno, string $errstr, string $errfile, int $er
         ? EnvLoader::get('APP_ENV', 'production') === 'production'
         : true;
 
-    // In production, skip routine notices (still log deprecations for upgrade tracking).
+    // In production, don't *display* routine notices, but never swallow them silently;
+    // always log. (Previously returned `true` without logging.)
     if (
         $isProduction &&
         in_array($errno, [E_WARNING, E_NOTICE, E_USER_WARNING, E_USER_NOTICE], true)
     ) {
+        $errorMessage = sprintf(
+            '%s: %s in %s on line %d',
+            edubasicErrorTypeLabel($errno),
+            $errstr,
+            $errfile,
+            $errline
+        );
+        if (class_exists(\EduBasic\Security\Secrets::class)) {
+            \EduBasic\Security\Secrets::log($errorMessage);
+        } else {
+            error_log($errorMessage);
+        }
         return true;
     }
 

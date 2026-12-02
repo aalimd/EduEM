@@ -542,7 +542,7 @@ require_once '../includes/header.php';
                                         <div class="flex items-center justify-between">
                                             <div class="font-medium text-gray-900"><?php echo htmlspecialchars($method['name']); ?>
                                             </div>
-                                            <div class="text-sm text-gray-500"><?php echo strtoupper($method['currency']); ?></div>
+                                            <div class="text-sm text-gray-500"><?php echo htmlspecialchars(strtoupper((string) $method['currency']), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></div>
                                         </div>
                                         <?php if ($method['description']): ?>
                                             <div class="text-sm text-gray-600 mt-1">

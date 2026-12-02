@@ -8,6 +8,27 @@ Options -Indexes -MultiViews
   # After rewrite, only *.php entrypoints should execute; block nested paths.
   RewriteRule ^course_ - [F,L]
   RewriteRule ^.+/ - [F,L]
+  # Never execute uploaded PHP-like files; only the named entrypoints are reachable.
+  RewriteRule ^(manage|browse|download)\.php$ - [L]
+  RewriteRule \.(php\d*|phtml|phar|phps|cgi|pl|asp|aspx|jsp|htaccess|htpasswd|user\.ini)$ - [F,L]
+  # Default deny any other existing name in this directory.
+  RewriteRule ^.+ - [F,L]
+</IfModule>
+
+# Defense-in-depth: disable PHP execution for anything in uploads.
+<IfModule mod_php.c>
+  php_flag engine off
+</IfModule>
+<IfModule mod_php5.c>
+  php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+  php_flag engine off
+</IfModule>
+<IfModule !mod_php.c>
+  <FilesMatch "\.(php\d*|phtml|phar|phps|cgi|pl|asp|aspx|jsp|htaccess|htpasswd|user\.ini)$">
+    Require all denied
+  </FilesMatch>
 </IfModule>
 
 # If rewrite unavailable, default deny with file allows

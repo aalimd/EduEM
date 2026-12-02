@@ -42,7 +42,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         'instructions' => $instructions
                     ], JSON_UNESCAPED_UNICODE)
                     : $provider_config_input;
-                $currency = $_POST['currency'] ?? 'SAR';
+                $currency = strtoupper(preg_replace('/[^A-Za-z]/', '', (string) ($_POST['currency'] ?? 'SAR')));
+                $currency = substr($currency, 0, 8);
+                if ($currency === '') { $currency = 'SAR'; }
                 $is_active = isset($_POST['is_active']) ? 1 : 0;
                 $sort_order = (int) ($_POST['sort_order'] ?? 0);
                 $processing_fee = (float) ($_POST['processing_fee'] ?? 0);

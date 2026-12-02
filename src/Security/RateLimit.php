@@ -46,20 +46,38 @@ final class RateLimit
 
         $cacheDir = self::cacheDir();
         if ($cacheDir === null) {
-            return true;
+            // Fail closed when no writable rate-limit backend exists (was fail-open).
+            return false;
         }
         $cacheFile = $cacheDir . '/rate_limit_' . md5($cacheKey) . '.cache';
 
-        $data = self::readTimestamps($cacheFile);
-        $data = self::filterWindow($data, $now, $timeWindow);
-
-        if (count($data) >= $maxRequests) {
+        // Atomic read-modify-write under an exclusive lock; serialize concurrent requests.
+        $fp = @fopen($cacheFile, 'c+');
+        if ($fp === false) {
             return false;
         }
+        try {
+            @flock($fp, LOCK_EX);
+            $raw = '';
+            while (!feof($fp)) { $chunk = fread($fp, 8192); if ($chunk === false) { break; } $raw .= $chunk; }
+            $decoded = json_decode($raw, true);
+            $data = is_array($decoded) ? array_map('intval', $decoded) : [];
+            $data = self::filterWindow($data, $now, $timeWindow);
 
-        $data[] = $now;
-        @file_put_contents($cacheFile, json_encode($data));
-        return true;
+            if (count($data) >= $maxRequests) {
+                return false;
+            }
+
+            $data[] = $now;
+            @rewind($fp);
+            @ftruncate($fp, 0);
+            @fwrite($fp, json_encode($data) ?: '[]');
+            @fflush($fp);
+            return true;
+        } finally {
+            @flock($fp, LOCK_UN);
+            @fclose($fp);
+        }
     }
 
     public static function reset(string $key): void
