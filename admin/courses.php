@@ -92,7 +92,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action'])) {
                         // Create course in database with consistent fields
                         $stmt = $db->prepare("
                         INSERT INTO courses (
-                            title, description, directory_name, instructor_id, category, category_id, 
+                            title, description, directory_name, instructor_id, category, category_id,
                             level, duration_hours, subscription_level, is_active, created_at, updated_at
                         ) VALUES (?, ?, ?, ?, ?, ?, 'beginner', 1, 'all', ?, NOW(), NOW())
                     ");

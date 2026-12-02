@@ -50,7 +50,7 @@ try {
     $stmt = $db->query("SELECT COUNT(*) as count FROM courses WHERE is_active = 1");
     $result = $stmt->fetch();
 	    $activeCourses = $result ? (int) $result['count'] : 0;
-	
+
 	    // Get pending reviews count (simplified)
 	    // NOTE: No explicit "review" tracking exists in the current schema.
 	    // Treat recent course completions for assigned students as items that may need review.
@@ -65,7 +65,7 @@ try {
 	    $stmt->execute([$user['id']]);
 	    $result = $stmt->fetch();
 	    $pendingReviews = $result ? (int) $result['count'] : 0;
-	
+
 	    // Get recent activities (last 10 student assignments)
 	    $stmt = $db->prepare("
 	        SELECT
@@ -146,7 +146,7 @@ try {
         <!-- Recent Student Assignments -->
         <div class="chart-card h-full">
             <h3 class="mb-4"><i class="fas fa-link text-orange-500 mr-2"></i>Recent Student Assignments</h3>
-            
+
             <?php if (empty($recentActivities)): ?>
                 <div class="empty-state">
                     <i class="fas fa-user-slash"></i>
@@ -201,7 +201,7 @@ try {
                          </div>
                      </div>
                  <?php endif; ?>
-                 
+
                  <!-- Generic Info Cards representing messages or other systems -->
                  <div class="alert-card info mt-2">
                      <div class="alert-icon"><i class="fas fa-info"></i></div>

@@ -75,7 +75,7 @@ try {
 
     // Get enrollment stats
     $stmt = $db->prepare("
-        SELECT 
+        SELECT
             COUNT(DISTINCT e.id) as total_enrolled,
             COUNT(DISTINCT CASE WHEN e.completion_status = 'completed' THEN e.id END) as completed,
             COUNT(DISTINCT ci.id) as certificates

@@ -18,17 +18,17 @@ if (!defined('COURSE_ROLE_TEMPLATE')) define('COURSE_ROLE_TEMPLATE', 'template')
  */
 function getCourseRole($directoryName) {
     if (empty($directoryName)) return COURSE_ROLE_LIVE;
-    
+
     $indexPath = __DIR__ . '/../courses/' . $directoryName . '/index.php';
     if (!file_exists($indexPath)) return COURSE_ROLE_LIVE;
-    
+
     $content = file_get_contents($indexPath);
-    
+
     // Look for $courseRole = 'something';
     if (preg_match('/\$courseRole\s*=\s*[\'"]([a-zA-Z0-9_]+)[\'"]\s*;/', $content, $matches)) {
         return strtolower($matches[1]);
     }
-    
+
     return COURSE_ROLE_LIVE;
 }
 

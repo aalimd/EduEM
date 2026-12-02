@@ -3,9 +3,9 @@
 /**
  * System Health Check
  * Verify application readiness on any environment (local or Hostinger)
- * 
+ *
  * Usage: Navigate to /health_check.php in browser or run via CLI
- * 
+ *
  * @version 1.0.0
  */
 

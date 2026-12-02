@@ -131,7 +131,7 @@ try {
         <!-- Recent User Registrations -->
         <div class="chart-card h-full">
             <h3 class="mb-4"><i class="fas fa-user-plus text-green-500 mr-2"></i>Recent User Registrations</h3>
-            
+
             <?php if (empty($recentActivities)): ?>
                 <div class="empty-state">
                     <i class="fas fa-users-slash"></i>
@@ -151,7 +151,7 @@ try {
                                             <?php echo htmlspecialchars($activity['first_name'] . ' ' . $activity['last_name'], ENT_QUOTES, 'UTF-8'); ?>
                                         </p>
                                         <p class="text-xs text-secondary">
-                                            <?php echo htmlspecialchars($activity['username'], ENT_QUOTES, 'UTF-8'); ?> 
+                                            <?php echo htmlspecialchars($activity['username'], ENT_QUOTES, 'UTF-8'); ?>
                                             (<span class="capitalize"><?php echo htmlspecialchars($activity['role'], ENT_QUOTES, 'UTF-8'); ?></span>)
                                         </p>
                                     </div>

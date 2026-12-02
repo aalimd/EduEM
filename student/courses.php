@@ -175,16 +175,16 @@ $enrolledCourses = [];
 $enrolledStats = ['total' => 0, 'completed' => 0, 'in_progress' => 0];
 try {
     $stmt = $db->prepare("
-        SELECT 
+        SELECT
             c.id, c.title, c.description, c.directory_name, c.category,
             CASE WHEN c.html_content IS NULL OR c.html_content = '' THEN '' ELSE '1' END AS has_html_content,
             e.enrollment_date, e.completion_status as enrollment_status,
             e.progress_percentage as progress,
             u.first_name as instructor_first, u.last_name as instructor_last
-        FROM enrollments e 
-        JOIN courses c ON e.course_id = c.id 
-        LEFT JOIN users u ON c.instructor_id = u.id 
-        WHERE e.student_id = ? AND c.is_active = 1 
+        FROM enrollments e
+        JOIN courses c ON e.course_id = c.id
+        LEFT JOIN users u ON c.instructor_id = u.id
+        WHERE e.student_id = ? AND c.is_active = 1
         ORDER BY e.enrollment_date DESC
     ");
     $stmt->execute([$user['id']]);

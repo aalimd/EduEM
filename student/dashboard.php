@@ -154,8 +154,8 @@ if ($user) {
 
         // Get course progress for pie chart
         $stmt = $db->prepare("
-            SELECT 
-                CASE 
+            SELECT
+                CASE
                     WHEN e.completion_status = 'completed' THEN 'Completed'
                     WHEN e.progress_percentage >= 50 THEN 'Good Progress'
                     WHEN e.progress_percentage > 0 THEN 'Just Started'

@@ -18,9 +18,9 @@ if (!$user || ($user['role'] !== 'mentor' && $user['role'] !== 'admin')) {
 	$pageTitle = 'Student Progress';
 	// Enforce full account activation before rendering anything
 	requireFullActivation();
-	
+
 	$user = getCurrentUser();
-	
+
 	// Get student ID from URL parameter
 	$student_id = isset($_GET['student_id']) ? (int) $_GET['student_id'] : 0;
 	if ($student_id <= 0) {
@@ -59,9 +59,9 @@ try {
 	            e.completion_date,
 	            e.last_accessed,
 	            COALESCE(e.progress_percentage, 0) as progress_percentage
-	        FROM enrollments e 
-	        JOIN courses c ON e.course_id = c.id 
-	        WHERE e.student_id = ? 
+	        FROM enrollments e
+	        JOIN courses c ON e.course_id = c.id
+	        WHERE e.student_id = ?
 	        ORDER BY e.enrollment_date DESC
 	    ");
 	    $stmt->execute([$student_id]);

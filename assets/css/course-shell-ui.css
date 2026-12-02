@@ -108,6 +108,9 @@ body[data-course-shell] .course-shell-topbar {
     left: 16px;
     right: 16px;
     z-index: 1100;
+    /* Own GPU layer — prevents Chromium stale-tile artifacts (random solid
+       squares behind text) when the blurred chrome repaints during scroll. */
+    transform: translateZ(0);
     display: flex;
     align-items: center;
     gap: 0.9rem;
@@ -1005,6 +1008,9 @@ html[data-theme="dark"] body[data-course-shell] .course-shell-chip--accent {
 
 body[data-course-shell] .course-shell-drawer {
     position: fixed;
+    /* Own GPU layer — same stale-tile prevention as topbar */
+    transform: translateZ(0);
+    transition: transform 0.28s ease;
     top: max(14px, env(safe-area-inset-top));
     bottom: 16px;
     left: 16px;
@@ -1843,8 +1849,6 @@ body[data-course-shell] .course-shell-stage .quiz-question {
     border: 1px solid var(--course-shell-border);
     background: var(--bg-card);
     box-shadow: 0 24px 48px -36px rgba(15, 23, 42, 0.28);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
 }
 
 html[data-theme="dark"] body[data-course-shell] .course-shell-stage .icon-card,
@@ -1893,7 +1897,7 @@ body[data-course-shell] .course-shell-stage .quiz-option:hover {
 }
 
 body[data-course-shell] .course-shell-stage .option-letter {
-    border-radius: 0.85rem;
+    border-radius: var(--radius-md, 0.75rem);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
@@ -2494,4 +2498,20 @@ html[data-theme="dark"] .edu-evidence-footer li,
 html[data-theme="dark"] .edu-evidence-footer a,
 .dark .edu-evidence-footer a {
     color: #93c5fd !important;
+}
+
+/* ═══════════════════════════════════════════════════
+   OBJECTIVES PANEL — adaptive glass (replaces hardcoded
+   white rgba inline style; token-driven for dark parity)
+   ═══════════════════════════════════════════════════ */
+body[data-course-shell] .objective-panel {
+    background: color-mix(in srgb, var(--bg-card) 72%, transparent);
+}
+
+html[data-theme="dark"] body[data-course-shell] .objective-panel,
+html.dark-mode body[data-course-shell] .objective-panel,
+body.dark-mode[data-course-shell] .objective-panel,
+.dark body[data-course-shell] .objective-panel {
+    background: color-mix(in srgb, var(--bg-card) 92%, transparent);
+    box-shadow: inset 0 1px 0 rgba(148, 163, 184, 0.12);
 }

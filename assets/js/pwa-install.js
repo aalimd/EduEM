@@ -19,11 +19,11 @@
         e.preventDefault();
         // Stash the event so it can be triggered later.
         deferredPrompt = e;
-        
+
         // Show all install UI elements
         const triggers = document.querySelectorAll('.pwa-install-trigger');
         triggers.forEach(el => el.classList.remove('hidden'));
-        
+
         if (installBtn) installBtn.classList.remove('hidden');
         if (installBanner) installBanner.classList.remove('hidden');
     });
@@ -36,21 +36,20 @@
 
     const triggerInstall = async () => {
         if (!deferredPrompt) return;
-        
+
         // Show the prompt
         deferredPrompt.prompt();
-        
+
         // Wait for the user to respond to the prompt
         const { outcome } = await deferredPrompt.userChoice;
-        console.log(`User response to the install prompt: ${outcome}`);
         
         // We've used the prompt, and can't use it again, throw it away
         deferredPrompt = null;
-        
+
         // Hide all install UI elements
         const triggers = document.querySelectorAll('.pwa-install-trigger');
         triggers.forEach(el => el.classList.add('hidden'));
-        
+
         if (installBtn) installBtn.classList.add('hidden');
         if (installBanner) installBanner.classList.add('hidden');
     };
@@ -79,7 +78,7 @@
 
         // Show iOS specific "Add to Home Screen" instructions
         if (iosBanner) iosBanner.classList.remove('hidden');
-        
+
         // Update iOS banner to open the full guide on click (optional, but good for better UX)
         if (iosBanner) {
             const textContent = iosBanner.querySelector('.flex-1');
@@ -122,12 +121,11 @@
     }
 
     window.addEventListener('appinstalled', (evt) => {
-        console.log('EduBasic was installed');
         const elementsToHide = [installBtn, installBanner, iosBanner, sidebarBtn];
         elementsToHide.forEach(el => {
             if (el) el.classList.add('hidden');
         });
-        
+
         const triggers = document.querySelectorAll('.pwa-install-trigger');
         triggers.forEach(el => el.classList.add('hidden'));
 

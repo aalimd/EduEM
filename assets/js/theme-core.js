@@ -65,12 +65,25 @@
 
     const toggle = (persist = true) => set(get() === 'dark' ? 'light' : 'dark', persist);
 
+    // Re-apply current theme to <body> once it exists (script may run in <head>).
+    // Safe to call multiple times; also used by pages as an explicit init hook.
+    const ensureBodySync = () => apply(get(), false);
+    const init = ensureBodySync;
+
     window.EduTheme = {
         get,
         set,
         toggle,
-        apply
+        apply,
+        ensureBodySync,
+        init
     };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', ensureBodySync, { once: true });
+    } else {
+        ensureBodySync();
+    }
 
     apply(getStored() || getSystem(), false);
 

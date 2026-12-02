@@ -37,6 +37,8 @@ if (!headers_sent()) {
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
     header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: DENY');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
 }
 
 http_response_code($payload['php']['satisfied'] ? 200 : 500);

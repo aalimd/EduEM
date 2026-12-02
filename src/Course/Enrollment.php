@@ -153,10 +153,13 @@ final class Enrollment
         if (!self::checkAccess($courseId, $userId)) {
             return false;
         }
+        // Content-level access cannot widen course-level access. When no specific
+        // content id is given, course-level `checkAccess` above is sufficient.
         if ($contentId === null || $contentId === '' || $contentId === 0) {
             return true;
         }
-        return true;
+        // A concrete content id does not relax the course-level decision.
+        return self::checkAccess($courseId, $userId);
     }
 
     /**

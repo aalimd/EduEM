@@ -721,7 +721,7 @@ try {
     $db = getDB();
     if ($db) {
         $countStmt = $db->query("
-            SELECT COUNT(*) 
+            SELECT COUNT(*)
             FROM users u
             LEFT JOIN user_subscriptions us
                 ON us.user_id = u.id
@@ -1172,8 +1172,8 @@ try {
                            sp.name as plan_name, sp.price
                     FROM users u
                     LEFT JOIN (
-                        SELECT user_id, MAX(id) as latest_id 
-                        FROM user_subscriptions 
+                        SELECT user_id, MAX(id) as latest_id
+                        FROM user_subscriptions
                         GROUP BY user_id
                     ) latest ON u.id = latest.user_id
                     LEFT JOIN user_subscriptions us ON us.id = latest.latest_id

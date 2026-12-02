@@ -18,7 +18,7 @@ $db = getDB();
 try {
     // Get all completed enrollments without certificates
     $stmt = $db->query("
-        SELECT 
+        SELECT
             e.id as enrollment_id,
             e.student_id,
             e.course_id,

@@ -5,27 +5,20 @@
  * RESTful API for notification management
  */
 
-require_once '../includes/cors_helper.php';
+require_once __DIR__ . '/../includes/cors_helper.php';
 setSecureCORSHeaders();
 
-// Handle preflight requests
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+// Handle preflight requests before bootstrap's headers/maintenance
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
     http_response_code(200);
     exit;
 }
 
-require_once '../config/env.php';
-require_once '../includes/session_manager.php';
-require_once '../includes/auth.php';
+require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../includes/api_response.php';
-require_once '../includes/csrf.php';
-require_once '../includes/notifications.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
-
-// Initialize session
-SessionManager::initialize();
 
 // Get action from query parameter or POST data
 $action = $_GET['action'] ?? $_POST['action'] ?? '';

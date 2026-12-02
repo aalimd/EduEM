@@ -8,12 +8,12 @@ require_once '../includes/header.php';
 
 try {
     $db = getDB();
-    
+
     // Get all active courses
     $stmt = $db->prepare("SELECT id, title, description, directory_name FROM courses WHERE is_active = 1 ORDER BY title");
     $stmt->execute();
     $courses = $stmt->fetchAll();
-    
+
 } catch (PDOException $e) {
     $error = "Error loading courses.";
 }
@@ -24,7 +24,7 @@ try {
         <h2 class="text-lg font-medium text-gray-900">Access Courses</h2>
         <p class="mt-1 text-sm text-gray-500">As an administrator, you can access any course directly without enrollment.</p>
     </div>
-    
+
     <?php if (isset($error)): ?>
         <div class="bg-red-50 p-4">
             <div class="flex">
@@ -39,7 +39,7 @@ try {
             </div>
         </div>
     <?php endif; ?>
-    
+
     <div class="divide-y divide-gray-200">
         <?php if (empty($courses)): ?>
             <div class="px-6 py-4 text-center text-gray-500">

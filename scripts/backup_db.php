@@ -10,7 +10,7 @@ if (PHP_SAPI !== 'cli' && !defined('CLI_ACCESS')) {
 /**
  * Database backup script for Hostinger cron jobs
  * This script should be run via cron job for automated backups
- * 
+ *
  * ⚠️ IMPORTANT: Database credentials must be set in .env file
  * ⚠️ Never hardcode credentials in this file
  */
@@ -142,7 +142,7 @@ function cleanupOldBackups($backup_dir, $keep_count) {
         usort($files, function($a, $b) {
             return filemtime($a) - filemtime($b);
         });
-        
+
         // Delete oldest files
         $delete_count = count($files) - $keep_count;
         for ($i = 0; $i < $delete_count; $i++) {

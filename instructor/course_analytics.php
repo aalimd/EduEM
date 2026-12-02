@@ -56,11 +56,11 @@ try {
 	$completionStats = [];
 	try {
 	    $stmt = $db->prepare("
-        SELECT 
-            completion_status, 
-            COUNT(*) as count 
-        FROM enrollments 
-        WHERE course_id = ? 
+        SELECT
+            completion_status,
+            COUNT(*) as count
+        FROM enrollments
+        WHERE course_id = ?
         GROUP BY completion_status
     ");
     $stmt->execute([$courseId]);
@@ -93,9 +93,9 @@ $completionRate = $total > 0 ? round(($completed / $total) * 100) : 0;
 	$topStudents = [];
 	try {
 	    $stmt = $db->prepare("
-	        SELECT 
-	            u.first_name, 
-	            u.last_name, 
+	        SELECT
+	            u.first_name,
+	            u.last_name,
 	            u.email,
 	            COALESCE(e.progress_percentage, 0) as completion_rate,
 	            e.last_accessed

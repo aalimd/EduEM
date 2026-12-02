@@ -50,17 +50,8 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'PainManagement');
     <?php if (function_exists('renderFaviconTags')) { renderFaviconTags(); } ?>
 
     <!-- Font Awesome 6.5.1 -->
-    <link rel="stylesheet" href="../../assets/vendor/fontawesome/css/all.min.css">
-    <link rel="stylesheet" href="../../assets/css/site-fonts.css">
-    <!-- Using local production-ready Tailwind CSS -->
-    <link rel="stylesheet" href="../../css/tailwind.min.css">
-    <link rel="stylesheet" href="../../assets/css/course-variables.css">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-shell-ui.css', '../../'), ENT_QUOTES); ?>">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-base.css', '../../'), ENT_QUOTES); ?>">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-components.css', '../../'), ENT_QUOTES); ?>">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-animations.css', '../../'), ENT_QUOTES); ?>">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-dark-mode.css', '../../'), ENT_QUOTES); ?>" data-edu-course-dark="1">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-theme-compat.css', '../../'), ENT_QUOTES); ?>" data-edu-course-compat="1">
+        <?php course_asset_stack_base('../../'); ?>
+
     <script nonce="<?php echo $cspNonce; ?>">
         window.DISABLE_FLOATING_BUTTONS = true;
         window.COURSE_ID = <?php echo (int) $courseId; ?>;
@@ -953,12 +944,9 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'PainManagement');
             line-height: 1.6;
         }
     </style>
-    <link rel="stylesheet" href="../../css/style.css">
-    <link rel="stylesheet" href="../../css/course_style.css">
 
     <script nonce="<?php echo $cspNonce; ?>" src="<?php echo htmlspecialchars(asset_relative_url('assets/course_event_runtime.js', '../../'), ENT_QUOTES); ?>" defer></script>
-    <link rel="stylesheet" href="../../assets/css/course-dual-mode-fix.css" data-edu-dual-mode="1">
-    <link rel="stylesheet" href="../../assets/css/course-ux-polish.css" data-edu-ux-polish="1">
+    <?php course_asset_stack_polish('../../'); ?>
 </head>
 
 <body data-on-contextmenu="return false;" data-course-shell="1">
@@ -1655,7 +1643,7 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'PainManagement');
         </div>
     </div>
 
-    
+
     <!-- Slide 15: Pain Mechanisms -->
     <div class="slide" id="slide15">
         <div class="container">
@@ -2274,20 +2262,26 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'PainManagement');
             progressFill.style.width = `${percentage}%`;
         }
 
-        function showSlide(slideNumber) {
+function showSlide(slideNumber) {
             if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_SHOW_SLIDE === 'function') {
+                currentSlide = slideNumber;
                 window.__EDU_SHELL_SHOW_SLIDE(slideNumber);
                 return;
             }
-            document.querySelectorAll('.slide').forEach(slide => slide.classList.remove('active'));
-            const newSlide = document.getElementById(`slide${slideNumber}`);
+            document.querySelectorAll('.slide').forEach(function (slide) {
+                slide.classList.remove('active');
+            });
+            const newSlide = document.getElementById('slide' + slideNumber);
             if (newSlide) {
                 newSlide.classList.add('active');
                 currentSlide = slideNumber;
-                updateProgress();
+                if (typeof updateProgress === 'function') {
+                    updateProgress();
+                }
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             }
         }
+
 
         function nextSlide() {
             if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_NEXT_SLIDE === 'function') {

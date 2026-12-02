@@ -12,32 +12,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['action'])) {
         try {
             $db = getDB();
-            
+
             switch ($_POST['action']) {
                 case 'assign_mentor':
                     $student_id = (int)$_POST['student_id'];
                     $mentor_id = (int)$_POST['mentor_id'];
-                    
+
                     // Validate that both users exist and have correct roles
                     $stmt = $db->prepare("SELECT id FROM users WHERE id = ? AND role = 'student'");
                     $stmt->execute([$student_id]);
                     $student = $stmt->fetch();
-                    
+
                     $stmt = $db->prepare("SELECT id FROM users WHERE id = ? AND role = 'mentor'");
                     $stmt->execute([$mentor_id]);
                     $mentor = $stmt->fetch();
-                    
+
                     if ($student && $mentor) {
                         // Check if assignment already exists
                         $stmt = $db->prepare("SELECT id FROM mentor_assignments WHERE student_id = ? AND mentor_id = ?");
                         $stmt->execute([$student_id, $mentor_id]);
                         $existing = $stmt->fetch();
-                        
+
                         if (!$existing) {
                             // Insert new assignment
                             $stmt = $db->prepare("INSERT INTO mentor_assignments (student_id, mentor_id) VALUES (?, ?)");
                             $stmt->execute([$student_id, $mentor_id]);
-                            
+
                             $success = "Mentor assigned successfully.";
                         } else {
                             $error = "This assignment already exists.";
@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $error = "Invalid student or mentor selected.";
                     }
                     break;
-                    
+
                 case 'remove_assignment':
                     $assignment_id = (int)$_POST['assignment_id'];
                     $stmt = $db->prepare("DELETE FROM mentor_assignments WHERE id = ?");
@@ -63,22 +63,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // Get all students and mentors
 try {
     $db = getDB();
-    
+
     // Get students
     $stmt = $db->prepare("SELECT id, first_name, last_name FROM users WHERE role = 'student' AND is_active = 1 ORDER BY first_name, last_name");
     $stmt->execute();
     $students = $stmt->fetchAll();
-    
+
     // Get mentors
     $stmt = $db->prepare("SELECT id, first_name, last_name FROM users WHERE role = 'mentor' AND is_active = 1 ORDER BY first_name, last_name");
     $stmt->execute();
     $mentors = $stmt->fetchAll();
-    
+
     // Get current assignments
     $stmt = $db->prepare("SELECT ma.id as assignment_id, s.first_name as student_first, s.last_name as student_last, m.first_name as mentor_first, m.last_name as mentor_last FROM mentor_assignments ma JOIN users s ON ma.student_id = s.id JOIN users m ON ma.mentor_id = m.id ORDER BY s.first_name, s.last_name");
     $stmt->execute();
     $assignments = $stmt->fetchAll();
-    
+
 } catch (PDOException $e) {
     $error = "Error loading data.";
 }
@@ -89,7 +89,7 @@ try {
         <div class="px-6 py-4 border-b border-gray-200">
             <h2 class="text-lg font-medium text-gray-900">Assign Mentor to Student</h2>
         </div>
-        
+
         <?php if (isset($success)): ?>
             <div class="bg-green-50 p-4">
                 <div class="flex">
@@ -104,7 +104,7 @@ try {
                 </div>
             </div>
         <?php endif; ?>
-        
+
         <?php if (isset($error)): ?>
             <div class="bg-red-50 p-4">
                 <div class="flex">
@@ -119,7 +119,7 @@ try {
                 </div>
             </div>
         <?php endif; ?>
-        
+
         <form method="POST" class="p-6">
             <?php echo csrfTokenField(); ?>
             <input type="hidden" name="action" value="assign_mentor">
@@ -154,7 +154,7 @@ try {
             </div>
         </form>
     </div>
-    
+
     <div class="bg-white rounded-lg shadow overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-200">
             <h2 class="text-lg font-medium text-gray-900">Current Assignments</h2>

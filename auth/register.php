@@ -111,7 +111,7 @@ $loginPageUrl = function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('
                         <div class="text-left">
                             <h3 class="text-lg font-semibold mb-2">Registration Disabled</h3>
                             <p class="mb-3">
-                                New user registration is currently disabled by the administrator. 
+                                New user registration is currently disabled by the administrator.
                                 This may be temporary while we update our systems or manage capacity.
                             </p>
                             <p class="text-sm">
@@ -141,7 +141,7 @@ $loginPageUrl = function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('
                 </div>
             </div>
         <?php endif; ?>
-        
+
         <?php if ($allowRegistration && !$success): ?>
             <!-- Show registration form when registration is enabled and not showing success message -->
             <?php if ($error): ?>
@@ -153,7 +153,7 @@ $loginPageUrl = function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('
                     </div>
                 </div>
             <?php endif; ?>
-        
+
             <form method="POST" autocomplete="off">
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                 <input type="hidden" name="next" value="<?php echo htmlspecialchars($registerNextTarget ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
@@ -376,7 +376,7 @@ $loginPageUrl = function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('
                     Create Account
                 </button>
             </form>
-        
+
             <div class="mt-6 text-center space-y-3">
                 <p class="text-sm text-gray-600 dark:text-gray-400">
                     Already have an account?

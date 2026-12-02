@@ -203,12 +203,12 @@ if (!function_exists('renderPwaInstallUI')) {
                 document.getElementById('pwa-install-guide-modal').classList.add('hidden');
                 document.body.style.overflow = '';
             }
-            
+
             function openPwaInstallGuide() {
                 const modal = document.getElementById('pwa-install-guide-modal');
                 modal.classList.remove('hidden');
                 document.body.style.overflow = 'hidden';
-                
+
                 // Auto-detect OS for default tab
                 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
                 if (isIOS) {
@@ -217,13 +217,13 @@ if (!function_exists('renderPwaInstallUI')) {
                     switchPwaTab('android');
                 }
             }
-            
+
             function switchPwaTab(tab) {
                 const iosTab = document.getElementById('pwa-tab-ios');
                 const androidTab = document.getElementById('pwa-tab-android');
                 const iosContent = document.getElementById('pwa-content-ios');
                 const androidContent = document.getElementById('pwa-content-android');
-                
+
                 if (tab === 'ios') {
                     iosTab.classList.add('bg-white', 'dark:bg-slate-600', 'shadow-sm', 'text-blue-600', 'dark:text-blue-400');
                     iosTab.classList.remove('text-gray-500', 'dark:text-gray-400');
@@ -240,7 +240,7 @@ if (!function_exists('renderPwaInstallUI')) {
                     iosContent.classList.add('hidden');
                 }
             }
-            
+
             function triggerPwaInstallPrompt() {
                 if (typeof window.triggerPwaInstall === 'function') {
                     window.triggerPwaInstall();

@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($userId > 0 && in_array($action, ['approve', 'reject', 'force_activate'])) {
             // Ensure email functions are loaded
             require_once '../includes/email_functions.php';
-            
+
             try {
                 if ($action === 'approve') {
                     // Approve user account
@@ -90,7 +90,7 @@ try {
     $stmt = $db->prepare("
         SELECT u.id, u.username, u.email, u.first_name, u.last_name, u.created_at,
                (SELECT created_at FROM user_activation_logs WHERE user_id = u.id AND action = 'admin_approved' ORDER BY created_at DESC LIMIT 1) as approved_at
-        FROM users u 
+        FROM users u
         WHERE u.email_verified = 1 AND u.admin_approved = 1 AND u.is_active = 1
         ORDER BY u.created_at DESC
     ");
@@ -108,7 +108,7 @@ try {
         SELECT u.id, u.username, u.email, u.first_name, u.last_name, u.created_at,
                (SELECT created_at FROM user_activation_logs WHERE user_id = u.id AND action = 'admin_rejected' ORDER BY created_at DESC LIMIT 1) as rejected_at,
                (SELECT notes FROM user_activation_logs WHERE user_id = u.id AND action = 'admin_rejected' ORDER BY created_at DESC LIMIT 1) as rejection_notes
-        FROM users u 
+        FROM users u
         WHERE u.email_verified = 1 AND u.admin_approved = 0 AND u.is_active = 0
         ORDER BY u.created_at DESC
     ");

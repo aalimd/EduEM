@@ -48,9 +48,15 @@ if (!function_exists('sanitizeCourseHtmlContent')) {
             $html = preg_replace('#<\s*' . $tag . '\b[^>]*?/?>#is', '', $html) ?? $html;
         }
 
-        // Strip event handlers and style/srcdoc/xmlns attributes.
+        // Strip event handlers and dangerous attributes.
+        // SECURITY: HTML5 does not require whitespace between a quoted attribute value
+        // and the next attribute name (e.g. <img src="x"onerror="...">). Use a
+        // lookbehind for a quote/whitespace/'/' separator instead of requiring \s+.
+        // `data-on-*` is stripped because `assets/course_event_runtime.js` binds it;
+        // stored content must not be able to trigger arbitrary JS. `srcset` and
+        // `background` are URL-loading attributes and are removed.
         $html = preg_replace(
-            '/\s+(?:on[a-z0-9_-]+|style|srcdoc|xmlns(?::[a-z0-9_-]+)?)\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/iu',
+            '/(?<=["\'\s\/])(?:on[a-z0-9_-]+|style|srcdoc|xmlns(?::[a-z0-9_-]+)?|formaction|action|srcset|background|data-on-[a-z0-9_-]+|is)\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/iu',
             '',
             $html
         ) ?? $html;
@@ -124,7 +130,7 @@ if (!function_exists('sanitizeCourseHtmlContent')) {
 
         // After strip_tags, re-run event-handler strip in case attributes remained on allowed tags.
         $html = preg_replace(
-            '/\s+(?:on[a-z0-9_-]+|style|srcdoc|xmlns(?::[a-z0-9_-]+)?|formaction|action)\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/iu',
+            '/(?<=["\'\s\/])(?:on[a-z0-9_-]+|style|srcdoc|xmlns(?::[a-z0-9_-]+)?|formaction|action|srcset|background|data-on-[a-z0-9_-]+|is)\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/iu',
             '',
             $html
         ) ?? $html;

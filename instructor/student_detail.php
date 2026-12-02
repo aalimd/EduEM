@@ -4,11 +4,11 @@
  * Instructor Student Detail View
  * Deep dive into a specific student's performance
  */
-	
+
 	require_once '../includes/auth.php';
-	
+
 	$user = getCurrentUser();
-	
+
 	// Check role
 	if (!$user || ($user['role'] !== 'instructor' && $user['role'] !== 'admin')) {
 	    header('Location: ../auth/login.php');
@@ -17,10 +17,10 @@
 
 	// Enforce full account activation before rendering anything
 	requireFullActivation();
-	
+
 	$db = getDB();
 	$studentId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-	
+
 	if ($studentId === 0) {
 	    header('Location: students.php');
 	    exit;
@@ -36,7 +36,7 @@ try {
     } else {
         // Check if student is enrolled in any of this instructor's courses
         $stmt = $db->prepare("
-            SELECT DISTINCT u.* 
+            SELECT DISTINCT u.*
             FROM users u
             JOIN enrollments e ON u.id = e.student_id
             JOIN courses c ON e.course_id = c.id
@@ -51,25 +51,28 @@ try {
 
 	$pageTitle = 'Student Details';
 	require_once '../includes/header.php';
-	
+
 	if (!$student) {
 	    echo '<div class="max-w-7xl mx-auto px-4 py-8"><div class="bg-red-50 text-red-700 p-4 rounded-lg">Student not found or you do not have permission to view this student.</div></div>';
 	    require_once '../includes/footer.php';
 	    exit;
 	}
-	
+
 	// Fetch Enrollments & Progress for THIS instructor's courses
 	$courses = [];
 	try {
 	    if ($user['role'] === 'admin') {
 	        $stmt = $db->prepare("
-	            SELECT 
+	            SELECT
 	                c.id,
 	                c.title,
+	                e.id as enrollment_id,
 	                e.enrollment_date,
 	                e.completion_status,
 	                COALESCE(e.progress_percentage, 0) as completion_rate,
-	                e.last_accessed
+	                e.last_accessed,
+	                (SELECT COUNT(*) FROM progress p
+	                 WHERE p.enrollment_id = e.id AND p.status = 'completed') as completed_lessons
 	            FROM enrollments e
 	            JOIN courses c ON e.course_id = c.id
 	            WHERE e.student_id = ?
@@ -78,13 +81,16 @@ try {
 	        $stmt->execute([$studentId]);
 	    } else {
 	        $stmt = $db->prepare("
-	            SELECT 
+	            SELECT
 	                c.id,
 	                c.title,
+	                e.id as enrollment_id,
 	                e.enrollment_date,
 	                e.completion_status,
 	                COALESCE(e.progress_percentage, 0) as completion_rate,
-	                e.last_accessed
+	                e.last_accessed,
+	                (SELECT COUNT(*) FROM progress p
+	                 WHERE p.enrollment_id = e.id AND p.status = 'completed') as completed_lessons
 	            FROM enrollments e
 	            JOIN courses c ON e.course_id = c.id
 	            WHERE e.student_id = ? AND c.instructor_id = ?
@@ -102,7 +108,7 @@ try {
 	try {
 	    if ($user['role'] === 'admin') {
 	        $stmt = $db->prepare("
-	            SELECT 
+	            SELECT
 	                c.title as course_title,
 	                e.completion_status as status,
 	                COALESCE(e.last_accessed, e.updated_at, e.enrollment_date) as updated_at
@@ -115,7 +121,7 @@ try {
 	        $stmt->execute([$studentId]);
 	    } else {
 	        $stmt = $db->prepare("
-	            SELECT 
+	            SELECT
 	                c.title as course_title,
 	                e.completion_status as status,
 	                COALESCE(e.last_accessed, e.updated_at, e.enrollment_date) as updated_at
@@ -145,9 +151,9 @@ try {
 $currentMentor = null;
 try {
     $stmt = $db->prepare("
-        SELECT m.id, m.first_name, m.last_name, m.email 
-        FROM mentor_assignments ma 
-        JOIN users m ON ma.mentor_id = m.id 
+        SELECT m.id, m.first_name, m.last_name, m.email
+        FROM mentor_assignments ma
+        JOIN users m ON ma.mentor_id = m.id
         WHERE ma.student_id = ?
     ");
     $stmt->execute([$studentId]);
@@ -194,9 +200,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_mentor'])) {
 
             // Refresh current mentor
             $stmt = $db->prepare("
-                SELECT m.id, m.first_name, m.last_name, m.email 
-                FROM mentor_assignments ma 
-                JOIN users m ON ma.mentor_id = m.id 
+                SELECT m.id, m.first_name, m.last_name, m.email
+                FROM mentor_assignments ma
+                JOIN users m ON ma.mentor_id = m.id
                 WHERE ma.student_id = ?
             ");
             $stmt->execute([$studentId]);
@@ -264,7 +270,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_mentor'])) {
                                         <?php echo htmlspecialchars($course['title'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
                                     </h3>
                                     <span
-                                        class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                        class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full
                                     <?php echo $course['completion_status'] === 'completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'; ?>">
                                         <?php echo ucfirst($course['completion_status']); ?>
                                     </span>
@@ -291,14 +297,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_mentor'])) {
                                     </div>
                                     <div>
                                         <span class="block text-gray-400 text-xs">Lessons</span>
-                                        <?php
-                                        // Hack: If completed_lessons is JSON string, count it. If int, show it.
-                                        // Assuming it acts as a primitive count or we track it differently elsewhere, 
-                                        // but based on current schema progress.completed_lessons is likely a JSON structure of completed IDs? 
-                                        // Let's assume for now it's just a raw value or string we can parse if needed.
-                                        // Actually, progress table usually has specific breakdown.
-                                        echo "Managed";
-                                        ?>
+                                        <?php echo (int) ($course['completed_lessons'] ?? 0); ?> completed
                                     </div>
                                 </div>
                             </div>

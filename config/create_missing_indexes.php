@@ -17,7 +17,7 @@ require_once __DIR__ . '/../config/db.php';
 
 try {
     $db = getDB();
-    
+
     // Indexes to create
     $indexes = [
         'idx_user_id' => '(`user_id`)',
@@ -29,14 +29,14 @@ try {
         'idx_user_created' => '(`user_id`, `created_at`)',
         'idx_priority' => '(`priority`)',
     ];
-    
+
     // Check existing indexes
     $stmt = $db->query("SHOW INDEXES FROM notifications");
     $existingIndexes = [];
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         $existingIndexes[] = $row['Key_name'];
     }
-    
+
     echo "<h2>Notification Index Creation Script</h2>";
     echo "<p>Checking existing indexes...</p>";
     echo "<ul>";
@@ -44,13 +44,13 @@ try {
         echo "<li>✓ Index exists: <strong>$index</strong></li>";
     }
     echo "</ul>";
-    
+
     echo "<h3>Creating missing indexes...</h3>";
     echo "<ul>";
-    
+
     $created = 0;
     $skipped = 0;
-    
+
     foreach ($indexes as $indexName => $columns) {
         if (in_array($indexName, $existingIndexes)) {
             echo "<li style='color: orange;'>⏭ Skipped: <strong>$indexName</strong> (already exists)</li>";
@@ -71,13 +71,13 @@ try {
             }
         }
     }
-    
+
     echo "</ul>";
     echo "<h3>Summary:</h3>";
     echo "<p>✓ Created: <strong>$created</strong> indexes</p>";
     echo "<p>⏭ Skipped: <strong>$skipped</strong> indexes (already exist)</p>";
     echo "<p style='color: green;'><strong>Done! All necessary indexes are now in place.</strong></p>";
-    
+
 } catch (Exception $e) {
     echo "<p style='color: red;'>Error: " . htmlspecialchars($e->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . "</p>";
 }

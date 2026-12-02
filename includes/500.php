@@ -56,18 +56,18 @@ $assetBasePath = function_exists('getAppBasePath') && getAppBasePath() !== ''
         <p class="text-xl text-gray-600 mb-8 leading-relaxed">
             Something went wrong on our end. We're working to fix the issue.
         </p>
-        
+
         <div class="bg-white rounded-lg p-6 mb-8 shadow-md">
             <h3 class="text-lg font-semibold text-gray-800 mb-4">What happened?</h3>
             <p class="text-gray-600 mb-4">
-                Our servers encountered an unexpected error while processing your request. 
+                Our servers encountered an unexpected error while processing your request.
                 This issue has been automatically logged and our technical team has been notified.
             </p>
             <p class="text-sm text-gray-500">
                 Error Reference: #<?php echo substr(md5(time() . ($_SERVER['REQUEST_URI'] ?? '')), 0, 8); ?>
             </p>
         </div>
-        
+
         <div class="space-y-4 mb-8">
             <p class="text-gray-500 font-medium">You can try:</p>
             <ul class="text-left max-w-md mx-auto space-y-2 text-gray-600">
@@ -77,23 +77,23 @@ $assetBasePath = function_exists('getAppBasePath') && getAppBasePath() !== ''
                 <li class="flex items-center"><i class="fas fa-envelope text-blue-500 mr-2"></i> Contacting support if the issue persists</li>
             </ul>
         </div>
-        
+
         <div class="space-x-4 mb-8">
             <button onclick="window.location.reload()" class="inline-flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition duration-200">
                 <i class="fas fa-redo mr-2"></i>
                 Try Again
             </button>
-            
+
             <button onclick="history.back()" class="inline-flex items-center px-6 py-3 bg-gray-600 hover:bg-gray-700 text-white font-medium rounded-lg transition duration-200">
                 <i class="fas fa-arrow-left mr-2"></i>
                 Go Back
             </button>
-            
+
             <?php if ($isLoggedIn): ?>
-                <?php 
+                <?php
                 $dashboardUrl = match($userRole) {
                     'admin' => '../admin/dashboard.php',
-                    'supervisor' => '../supervisor/dashboard.php', 
+                    'supervisor' => '../supervisor/dashboard.php',
                     'mentor' => '../mentor/dashboard.php',
                     default => '../student/dashboard.php'
                 };
@@ -109,7 +109,7 @@ $assetBasePath = function_exists('getAppBasePath') && getAppBasePath() !== ''
                 </a>
             <?php endif; ?>
         </div>
-        
+
         <div class="mt-8 pt-8 border-t border-gray-200">
             <p class="text-gray-500 text-sm">
                 If this problem continues, please <a href="mailto:support@edu.com" class="text-red-600 hover:text-red-700 underline">contact our support team</a>

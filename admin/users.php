@@ -1083,8 +1083,8 @@ $stats = $stmt->fetch(PDO::FETCH_ASSOC);
                                     <input type="hidden" name="action" value="reset_enrollment">
                                     <input type="hidden" name="user_id" value="${userId}">
                                     <input type="hidden" name="course_id" value="${course.course_id}">
-                                    <button type="button" 
-                                        class="reset-single-btn text-red-600 hover:text-red-900 text-sm font-medium px-2 py-1 rounded hover:bg-red-50 transition-colors" 
+                                    <button type="button"
+                                        class="reset-single-btn text-red-600 hover:text-red-900 text-sm font-medium px-2 py-1 rounded hover:bg-red-50 transition-colors"
                                         title="Reset & Unenroll"
                                         data-title="${course.title.replace(/"/g, '&quot;')}">
                                         <i class="fas fa-undo-alt mr-1"></i> Reset

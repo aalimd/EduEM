@@ -66,17 +66,8 @@ try {
     <?php if (function_exists('renderFaviconTags')) { renderFaviconTags(); } ?>
 
     <!-- Font Awesome 6 -->
-    <link rel="stylesheet" href="../../assets/vendor/fontawesome/css/all.min.css">
-    <link rel="stylesheet" href="../../assets/css/site-fonts.css">
-    <!-- Using local production-ready Tailwind CSS -->
-    <link rel="stylesheet" href="../../css/tailwind.min.css">
-    <link rel="stylesheet" href="../../assets/css/course-variables.css">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-shell-ui.css', '../../'), ENT_QUOTES); ?>">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-base.css', '../../'), ENT_QUOTES); ?>">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-components.css', '../../'), ENT_QUOTES); ?>">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-animations.css', '../../'), ENT_QUOTES); ?>">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-dark-mode.css', '../../'), ENT_QUOTES); ?>" data-edu-course-dark="1">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-theme-compat.css', '../../'), ENT_QUOTES); ?>" data-edu-course-compat="1">
+        <?php course_asset_stack_base('../../'); ?>
+
     <script nonce="<?php echo $cspNonce; ?>">
         window.DISABLE_FLOATING_BUTTONS = true;
         window.COURSE_ID = <?php echo (int) $courseId; ?>;
@@ -912,53 +903,53 @@ try {
                 transform: translateY(0);
             }
         }
-    
+
         /* Dark Mode: Highlight Box Overrides */
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .highlight-box {
             background: rgba(30, 58, 138, 0.3);
             color: var(--text-main);
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .highlight-box.success {
             background: rgba(16, 185, 129, 0.2);
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .highlight-box.danger {
             background: rgba(239, 68, 68, 0.2);
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .highlight-box.warning {
             background: rgba(245, 158, 11, 0.2);
         }
-        
+
         /* Dark Mode: Text Color Overrides */
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-600,
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-700 {
             color: var(--text-muted) !important;
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-800,
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-900 {
             color: var(--text-main) !important;
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .card h3,
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .card h4,
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .icon-card h3 {
             color: var(--text-main);
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .quiz-option {
             background: var(--card-bg);
             border-color: var(--card-border);
             color: var(--text-main);
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .quiz-option .option-letter {
             background: rgba(96, 165, 250, 0.2);
             color: var(--primary);
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .quiz-explanation {
             background: rgba(30, 58, 138, 0.2);
             color: var(--text-main);
@@ -999,12 +990,9 @@ try {
         }
 
 </style>
-    <link rel="stylesheet" href="../../css/style.css">
-    <link rel="stylesheet" href="../../css/course_style.css">
 
     <script nonce="<?php echo $cspNonce; ?>" src="<?php echo htmlspecialchars(asset_relative_url('assets/course_event_runtime.js', '../../'), ENT_QUOTES); ?>" defer></script>
-    <link rel="stylesheet" href="../../assets/css/course-dual-mode-fix.css" data-edu-dual-mode="1">
-    <link rel="stylesheet" href="../../assets/css/course-ux-polish.css" data-edu-ux-polish="1">
+    <?php course_asset_stack_polish('../../'); ?>
 </head>
 
 <body data-on-contextmenu="return false;" data-course-shell="1">
@@ -2429,28 +2417,26 @@ try {
             }
         }
 
-        function showSlide(slideNumber) {
+function showSlide(slideNumber) {
             if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_SHOW_SLIDE === 'function') {
+                currentSlide = slideNumber;
                 window.__EDU_SHELL_SHOW_SLIDE(slideNumber);
                 return;
             }
-
-            // First hide all slides completely
-            document.querySelectorAll('.slide').forEach(slide => {
+            document.querySelectorAll('.slide').forEach(function (slide) {
                 slide.classList.remove('active');
-                slide.style.display = 'none'; // Explicit hide
             });
-
-            // Then show the target slide
-            const newSlide = document.getElementById(`slide${slideNumber}`);
+            const newSlide = document.getElementById('slide' + slideNumber);
             if (newSlide) {
                 newSlide.classList.add('active');
-                newSlide.style.display = 'flex'; // Explicit show
                 currentSlide = slideNumber;
-                updateProgress();
+                if (typeof updateProgress === 'function') {
+                    updateProgress();
+                }
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             }
         }
+
 
         function nextSlide() {
             if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_NEXT_SLIDE === 'function') {

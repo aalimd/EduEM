@@ -21,10 +21,20 @@ final class JsonResponse
             header('Cache-Control: no-store, no-cache, must-revalidate');
         }
 
-        echo json_encode(
-            $payload,
-            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
-        );
+        try {
+            $json = json_encode(
+                $payload,
+                JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR
+            );
+        } catch (\JsonException $e) {
+            // Fall back to a minimal, always-encodable error payload.
+            error_log('JsonResponse::send encoding failed: ' . $e->getMessage());
+            $json = json_encode(
+                ['success' => false, 'message' => 'JSON encoding failed', 'timestamp' => gmdate('c')],
+                JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
+            );
+        }
+        echo $json;
 
         if ($exit) {
             exit;

@@ -1,11 +1,11 @@
 /**
  * Standardized Course Completion Handler
  * This file provides a consistent way to mark courses as completed across all courses
- * 
+ *
  * Usage:
  * 1. Include this file in your course: <script src="../../assets/course_completion.js"></script>
  * 2. Call handleCourseCompletion() when user clicks complete button
- * 
+ *
  * Example:
  * <button class="complete-btn" onclick="handleCourseCompletion()">Mark as Complete</button>
  */
@@ -205,7 +205,5 @@
         window.handleCourseCompletion();
     };
 
-    // Log that the completion handler is loaded
-    console.log('Course completion handler loaded successfully');
 })();
 

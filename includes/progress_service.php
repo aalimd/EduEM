@@ -3,7 +3,7 @@
 /**
  * Progress Service
  * Centralized service for managing course progress and completion
- * 
+ *
  * This service consolidates all progress-related logic that was previously
  * duplicated across multiple endpoints.
  */
@@ -53,8 +53,8 @@ class ProgressService
 
             // Check if enrollment exists
             $stmt = $this->db->prepare("
-                SELECT id, completion_status 
-                FROM enrollments 
+                SELECT id, completion_status
+                FROM enrollments
                 WHERE student_id = ? AND course_id = ?
             ");
             $stmt->execute([$userId, $courseId]);
@@ -89,7 +89,7 @@ class ProgressService
 
             // Update enrollment status
             $stmt = $this->db->prepare("
-                UPDATE enrollments 
+                UPDATE enrollments
                 SET completion_status = ?,
                     completion_date = NOW(),
                     progress_percentage = 100,
@@ -122,6 +122,43 @@ class ProgressService
                 ]);
             }
 
+            // Notify student of completion (stitch: progress -> notifications)
+            if ($status === 'completed') {
+                try {
+                    if (!class_exists('NotificationManager')) {
+                        $notifFile = __DIR__ . '/notifications.php';
+                        if (is_file($notifFile)) {
+                            require_once $notifFile;
+                        }
+                    }
+                    if (class_exists('NotificationManager')) {
+                        $courseTitle = 'course';
+                        try {
+                            $titleStmt = $this->db->prepare("SELECT title FROM courses WHERE id = ? LIMIT 1");
+                            $titleStmt->execute([$courseId]);
+                            $row = $titleStmt->fetch(PDO::FETCH_ASSOC);
+                            if ($row && !empty($row['title'])) {
+                                $courseTitle = (string) $row['title'];
+                            }
+                        } catch (Throwable $ignored) {
+                        }
+                        $notifTitle = 'Course completed';
+                        $notifMessage = 'You have completed "' . $courseTitle . '".' . ($certificateGenerated ? ' Your certificate is ready.' : '');
+                        NotificationManager::createNotification(
+                            (int) $userId,
+                            $notifTitle,
+                            $notifMessage,
+                            'success',
+                            'normal',
+                            null,
+                            '/student/courses.php'
+                        );
+                    }
+                } catch (Throwable $e) {
+                    error_log('Progress completion notification failed: ' . $e->getMessage());
+                }
+            }
+
             return [
                 'success' => true,
                 'message' => 'Course marked as completed successfully',
@@ -140,7 +177,7 @@ class ProgressService
 
     /**
      * Mark course as complete (alias for updateProgress with 'completed' status)
-     * 
+     *
      * @param int $userId User ID
      * @param int $courseId Course ID
      * @return array Result with success status and message
@@ -152,7 +189,7 @@ class ProgressService
 
     /**
      * Get progress for a specific enrollment
-     * 
+     *
      * @param int $userId User ID
      * @param int $courseId Course ID
      * @return array|null Progress data or null if not found
@@ -161,7 +198,7 @@ class ProgressService
     {
         try {
             $stmt = $this->db->prepare("
-                SELECT 
+                SELECT
                     e.id as enrollment_id,
                     e.enrollment_date,
                     e.completion_date,
@@ -186,7 +223,7 @@ class ProgressService
 
     /**
      * Get all progress for a user
-     * 
+     *
      * @param int $userId User ID
      * @return array Array of progress records
      */
@@ -194,7 +231,7 @@ class ProgressService
     {
         try {
             $stmt = $this->db->prepare("
-                SELECT 
+                SELECT
                     e.id as enrollment_id,
                     e.course_id,
                     e.enrollment_date,
@@ -221,7 +258,7 @@ class ProgressService
 
     /**
      * Update progress table (marks all lessons as completed)
-     * 
+     *
      * @param int $enrollmentId Enrollment ID
      * @return bool Success status
      */
@@ -230,8 +267,8 @@ class ProgressService
         try {
             // Mark all progress items as completed for this enrollment
             $stmt = $this->db->prepare("
-                UPDATE progress 
-                SET completed = 1, 
+                UPDATE progress
+                SET completed = 1,
                     completion_date = NOW()
                 WHERE enrollment_id = ? AND completed = 0
             ");
@@ -245,7 +282,7 @@ class ProgressService
 
     /**
      * Generate certificate for completed course
-     * 
+     *
      * @param int $userId User ID
      * @param int $courseId Course ID
      * @param int $enrollmentId Enrollment ID
@@ -256,7 +293,7 @@ class ProgressService
         try {
             // Check if certificate already exists
             $stmt = $this->db->prepare("
-            SELECT id FROM certificates_issued 
+            SELECT id FROM certificates_issued
             WHERE user_id = ? AND course_id = ?
         ");
             $stmt->execute([$userId, $courseId]);
@@ -317,8 +354,8 @@ class ProgressService
 
             // Insert certificate with all required fields
             $stmt = $this->db->prepare("
-            INSERT INTO certificates_issued 
-            (user_id, course_id, enrollment_id, certificate_number, verification_code, 
+            INSERT INTO certificates_issued
+            (user_id, course_id, enrollment_id, certificate_number, verification_code,
              student_name, course_title, course_category, course_level, completion_date,
              issue_date, is_valid)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), 1)
@@ -345,7 +382,7 @@ class ProgressService
 
     /**
      * Generate unique certificate number
-     * 
+     *
      * @param int $userId User ID
      * @param int $courseId Course ID
      * @return string Certificate number
@@ -360,7 +397,7 @@ class ProgressService
 
     /**
      * Generate verification code for certificate
-     * 
+     *
      * @return string Verification code
      */
     private function generateVerificationCode()
@@ -370,7 +407,7 @@ class ProgressService
 
     /**
      * Verify if user has completed a course
-     * 
+     *
      * @param int $userId User ID
      * @param int $courseId Course ID
      * @return bool True if completed, false otherwise
@@ -379,8 +416,8 @@ class ProgressService
     {
         try {
             $stmt = $this->db->prepare("
-                SELECT completion_status 
-                FROM enrollments 
+                SELECT completion_status
+                FROM enrollments
                 WHERE student_id = ? AND course_id = ?
             ");
             $stmt->execute([$userId, $courseId]);
@@ -396,7 +433,7 @@ class ProgressService
 
     /**
      * Get completion statistics for a user
-     * 
+     *
      * @param int $userId User ID
      * @return array Statistics array
      */
@@ -404,13 +441,13 @@ class ProgressService
     {
         try {
             $stmt = $this->db->prepare("
-                SELECT 
+                SELECT
                     COUNT(*) as total_enrollments,
                     SUM(CASE WHEN completion_status = 'completed' THEN 1 ELSE 0 END) as completed_courses,
                     SUM(CASE WHEN completion_status = 'in_progress' THEN 1 ELSE 0 END) as in_progress_courses,
                     SUM(CASE WHEN completion_status = 'not_started' THEN 1 ELSE 0 END) as not_started_courses,
                     AVG(progress_percentage) as average_progress
-                FROM enrollments 
+                FROM enrollments
                 WHERE student_id = ?
             ");
             $stmt->execute([(int) $userId]);
@@ -437,7 +474,7 @@ class ProgressService
 
     /**
      * Save user's current slide position for resume feature
-     * 
+     *
      * @param int $userId User ID
      * @param int $courseId Course ID
      * @param int $slideNumber Current slide number
@@ -447,7 +484,7 @@ class ProgressService
     {
         try {
             $stmt = $this->db->prepare("
-                UPDATE enrollments 
+                UPDATE enrollments
                 SET current_slide = ?, last_accessed = NOW()
                 WHERE student_id = ? AND course_id = ?
             ");
@@ -461,7 +498,7 @@ class ProgressService
 
     /**
      * Get user's last saved slide position for resume feature
-     * 
+     *
      * @param int $userId User ID
      * @param int $courseId Course ID
      * @return int Slide number (defaults to 1)
@@ -470,7 +507,7 @@ class ProgressService
     {
         try {
             $stmt = $this->db->prepare("
-                SELECT current_slide FROM enrollments 
+                SELECT current_slide FROM enrollments
                 WHERE student_id = ? AND course_id = ?
             ");
             $stmt->execute([(int)$userId, (int)$courseId]);
@@ -484,7 +521,7 @@ class ProgressService
 
     /**
      * Check if user meets assessment requirements for course completion
-     * 
+     *
      * @param int $userId User ID
      * @param int $courseId Course ID
      * @return array ['passed' => bool, 'message' => string]
@@ -517,10 +554,10 @@ class ProgressService
             foreach ($assessments as $assessment) {
                 // Check for a passed attempt
                 $attemptQuery = "
-                    SELECT score 
-                    FROM student_assessment_attempts 
-                    WHERE $attemptUserColumn = ? AND assessment_id = ? 
-                    ORDER BY score DESC 
+                    SELECT score
+                    FROM student_assessment_attempts
+                    WHERE $attemptUserColumn = ? AND assessment_id = ?
+                    ORDER BY score DESC
                     LIMIT 1
                 ";
                 $attemptStmt = $this->db->prepare($attemptQuery);
@@ -566,7 +603,7 @@ class ProgressService
     /**
      * Reset and unenroll a user from a course
      * This deletes all progress, assessment attempts, certificates, and the enrollment record.
-     * 
+     *
      * @param int $userId User ID
      * @param int $courseId Course ID
      * @return array ['success' => bool, 'message' => string]
@@ -594,7 +631,7 @@ class ProgressService
 
             // First get attempt IDs to delete answers
             $stmt = $this->db->prepare("
-                SELECT id FROM student_assessment_attempts 
+                SELECT id FROM student_assessment_attempts
                 WHERE $attemptUserColumn = ? AND assessment_id IN (SELECT id FROM assessments WHERE course_id = ?)
             ");
             $stmt->execute([$userId, $courseId]);

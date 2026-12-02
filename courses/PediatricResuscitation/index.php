@@ -50,17 +50,8 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'PediatricResuscita
     <?php if (function_exists('renderFaviconTags')) { renderFaviconTags(); } ?>
 
     <!-- Font Awesome 6.5.1 -->
-    <link rel="stylesheet" href="../../assets/vendor/fontawesome/css/all.min.css">
-    <link rel="stylesheet" href="../../assets/css/site-fonts.css">
-    <!-- Using local production-ready Tailwind CSS -->
-    <link rel="stylesheet" href="../../css/tailwind.min.css">
-    <link rel="stylesheet" href="../../assets/css/course-variables.css">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-shell-ui.css', '../../'), ENT_QUOTES); ?>">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-base.css', '../../'), ENT_QUOTES); ?>">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-components.css', '../../'), ENT_QUOTES); ?>">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-animations.css', '../../'), ENT_QUOTES); ?>">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-dark-mode.css', '../../'), ENT_QUOTES); ?>" data-edu-course-dark="1">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/course-theme-compat.css', '../../'), ENT_QUOTES); ?>" data-edu-course-compat="1">
+        <?php course_asset_stack_base('../../'); ?>
+
     <script nonce="<?php echo $cspNonce; ?>">
         window.DISABLE_FLOATING_BUTTONS = true;
         window.COURSE_ID = <?php echo (int) $courseId; ?>;
@@ -191,7 +182,7 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'PediatricResuscita
             opacity: 0.7;
         }
 
-        
+
         :root {
             /* Light Mode (Default) */
             --primary: #2563eb;
@@ -214,7 +205,7 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'PediatricResuscita
             --gray-600: #4b5563;
             --gray-700: #374151;
             --gray-800: #1f2937;
-            
+
             /* Component Colors */
             --card-bg: #ffffff;
             --card-border: var(--gray-200);
@@ -246,7 +237,7 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'PediatricResuscita
             --gray-600: #94a3b8;
             --gray-700: #cbd5e1;
             --gray-800: #f1f5f9;
-            
+
             /* Dark Mode Component Colors */
             --card-bg: #1e293b;
             --card-border: #334155;
@@ -255,9 +246,9 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'PediatricResuscita
             --slide-bg: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
             --course-id: <?php echo (int) ($course_id ?? 0); ?>;
         }
-        
+
         /* Dark Mode Specific Styles */
-        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .card, 
+        :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .card,
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .icon-card {
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
             border-color: var(--card-border);
@@ -275,47 +266,47 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'PediatricResuscita
             background: rgba(30, 58, 138, 0.3);
             color: var(--text-main);
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .highlight-box.success {
             background: rgba(16, 185, 129, 0.2);
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .highlight-box.danger {
             background: rgba(239, 68, 68, 0.2);
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .highlight-box.warning {
             background: rgba(245, 158, 11, 0.2);
         }
-        
+
         /* Dark Mode: Text Color Overrides */
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-600,
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-700 {
             color: var(--text-muted) !important;
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-800,
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .text-gray-900 {
             color: var(--text-main) !important;
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .card h3,
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .card h4,
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .icon-card h3 {
             color: var(--text-main);
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .quiz-option {
             background: var(--card-bg);
             border-color: var(--card-border);
             color: var(--text-main);
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .quiz-option .option-letter {
             background: rgba(96, 165, 250, 0.2);
             color: var(--primary);
         }
-        
+
         :is(html[data-theme="dark"], html.dark-mode, body.dark-mode, .dark-mode) .quiz-explanation {
             background: rgba(30, 58, 138, 0.2);
             color: var(--text-main);
@@ -665,12 +656,9 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'PediatricResuscita
             }
         }
     </style>
-    <link rel="stylesheet" href="../../css/style.css">
-    <link rel="stylesheet" href="../../css/course_style.css">
 
     <script nonce="<?php echo $cspNonce; ?>" src="<?php echo htmlspecialchars(asset_relative_url('assets/course_event_runtime.js', '../../'), ENT_QUOTES); ?>" defer></script>
-    <link rel="stylesheet" href="../../assets/css/course-dual-mode-fix.css" data-edu-dual-mode="1">
-    <link rel="stylesheet" href="../../assets/css/course-ux-polish.css" data-edu-ux-polish="1">
+    <?php course_asset_stack_polish('../../'); ?>
 </head>
 
 <body data-on-contextmenu="return false;" data-course-shell="1">
@@ -696,7 +684,7 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'PediatricResuscita
     ); ?>
 
 <!-- Slide 1: Title Slide -->
-    
+
     <!-- Theme Toggle -->
 
     <div class="slide active" id="slide1">
@@ -1860,15 +1848,20 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'PediatricResuscita
 
         function showSlide(slideNumber) {
             if (window.EDU_SHELL_COURSE && typeof window.__EDU_SHELL_SHOW_SLIDE === 'function') {
+                currentSlide = slideNumber;
                 window.__EDU_SHELL_SHOW_SLIDE(slideNumber);
                 return;
             }
-            document.querySelectorAll('.slide').forEach(slide => slide.classList.remove('active'));
-            const newSlide = document.getElementById(`slide${slideNumber}`);
+            document.querySelectorAll('.slide').forEach(function (slide) {
+                slide.classList.remove('active');
+            });
+            const newSlide = document.getElementById('slide' + slideNumber);
             if (newSlide) {
                 newSlide.classList.add('active');
                 currentSlide = slideNumber;
-                updateProgress();
+                if (typeof updateProgress === 'function') {
+                    updateProgress();
+                }
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             }
         }
@@ -2025,7 +2018,7 @@ $bookmarkConfig = buildLegacyCourseBookmarkConfig($courseId, 'PediatricResuscita
         });
 
         document.addEventListener('contextmenu', e => { e.preventDefault(); alert('Content protected.'); });
-    
+
 
 </script>
     <style>

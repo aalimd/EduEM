@@ -2,14 +2,14 @@
 /** @note PHP 8.4+ runtime target (EduBasic modernization) */
 /**
  * EM Edu Platform - Professional Installation Helper
- * 
+ *
  * This file handles all backend installation operations including:
  * - Database connection testing and creation
  * - SQL schema import with proper parsing
  * - Admin account setup
  * - Email configuration
  * - Security measures (CSRF, rate limiting, input validation)
- * 
+ *
  * @version 2.0.0
  * @author EM Edu Platform Team
  */
@@ -366,7 +366,7 @@ Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteBase {$rewriteBase}
-    
+
     RewriteCond %{REQUEST_URI} !/courses/ [NC]
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME}.php -f
@@ -915,7 +915,7 @@ try {
                 } else {
                     // Create new admin
                     $stmt = $pdo->prepare("
-                        INSERT INTO users (username, email, password, first_name, last_name, role, is_active, admin_approved, email_verified, subscription_status) 
+                        INSERT INTO users (username, email, password, first_name, last_name, role, is_active, admin_approved, email_verified, subscription_status)
                         VALUES (?, ?, ?, 'System', 'Administrator', 'admin', 1, 1, 1, 'active')
                     ");
                     $stmt->execute([$adminUsername, $adminEmail, $hashedPassword]);

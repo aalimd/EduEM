@@ -47,7 +47,7 @@ $assetBasePath = function_exists('getAppBasePath') && getAppBasePath() !== ''
         <p class="text-xl text-gray-600 mb-8 leading-relaxed">
             Sorry, the page you're looking for doesn't exist or has been moved.
         </p>
-        
+
         <div class="space-y-4 mb-8">
             <p class="text-gray-500 font-medium">What you can do:</p>
             <ul class="text-left max-w-md mx-auto space-y-2 text-gray-600">
@@ -57,18 +57,18 @@ $assetBasePath = function_exists('getAppBasePath') && getAppBasePath() !== ''
                 <li class="flex items-center"><i class="fas fa-check text-green-500 mr-2"></i> Contact support if needed</li>
             </ul>
         </div>
-        
+
         <div class="space-x-4">
             <button onclick="history.back()" class="inline-flex items-center px-6 py-3 bg-gray-600 hover:bg-gray-700 text-white font-medium rounded-lg transition duration-200">
                 <i class="fas fa-arrow-left mr-2"></i>
                 Go Back
             </button>
-            
+
             <?php if ($isLoggedIn): ?>
-                <?php 
+                <?php
                 $dashboardUrl = match($userRole) {
                     'admin' => '../admin/dashboard.php',
-                    'supervisor' => '../supervisor/dashboard.php', 
+                    'supervisor' => '../supervisor/dashboard.php',
                     'mentor' => '../mentor/dashboard.php',
                     default => '../student/dashboard.php'
                 };
@@ -84,7 +84,7 @@ $assetBasePath = function_exists('getAppBasePath') && getAppBasePath() !== ''
                 </a>
             <?php endif; ?>
         </div>
-        
+
         <div class="mt-12 pt-8 border-t border-gray-200">
             <p class="text-gray-500 text-sm">
                 Need help? <a href="mailto:support@edu.com" class="text-blue-600 hover:text-blue-700 underline">Contact Support</a>

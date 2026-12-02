@@ -10,7 +10,7 @@ if (PHP_SAPI !== 'cli' && !defined('CLI_ACCESS')) {
 /**
  * Database Health Check Script
  * Run this to check database integrity and performance
- * 
+ *
  * Usage: php scripts/db_health_check.php
  */
 
@@ -58,7 +58,7 @@ try {
 
     // Orphaned enrollments
     $stmt = $db->query("
-        SELECT COUNT(*) as count 
+        SELECT COUNT(*) as count
         FROM enrollments e
         LEFT JOIN courses c ON e.course_id = c.id
         WHERE c.id IS NULL
@@ -68,7 +68,7 @@ try {
 
     // Orphaned progress
     $stmt = $db->query("
-        SELECT COUNT(*) as count 
+        SELECT COUNT(*) as count
         FROM progress p
         LEFT JOIN enrollments e ON p.enrollment_id = e.id
         WHERE e.id IS NULL AND p.enrollment_id IS NOT NULL
@@ -125,7 +125,7 @@ try {
     echo "\n--- Table Sizes ---\n";
 
     $stmt = $db->query("
-        SELECT 
+        SELECT
             TABLE_NAME,
             ROUND(((DATA_LENGTH + INDEX_LENGTH) / 1024 / 1024), 2) AS 'Size_MB',
             TABLE_ROWS

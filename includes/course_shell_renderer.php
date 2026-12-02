@@ -674,9 +674,7 @@ try {
     <title><?php echo courseShellEscape($courseTitle); ?></title>
     <?php if (function_exists('renderFaviconTags')) { renderFaviconTags(); } ?>
 
-    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/vendor/fontawesome/css/all.min.css', '../../')); ?>">
-    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/site-fonts.css', '../../')); ?>">
-    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('css/tailwind.min.css', '../../')); ?>">
+    <?php course_asset_stack_base('../../', $themeFile); ?>
     <?php if (!$noJs): ?>
         <script nonce="<?php echo $cspNonce; ?>">
             window.DISABLE_FLOATING_BUTTONS = true;
@@ -698,22 +696,13 @@ try {
         <script nonce="<?php echo $cspNonce; ?>" src="<?php echo courseShellEscape(asset_relative_url('assets/js/course_shell.js', '../../')); ?>"></script>
     <?php endif; ?>
 
-    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/course-variables.css', '../../')); ?>">
-    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/themes/' . $themeFile, '../../')); ?>">
-    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/course-base.css', '../../')); ?>">
-    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/course-components.css', '../../')); ?>">
-    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/course-animations.css', '../../')); ?>">
-    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/course-dark-mode.css', '../../')); ?>">
-    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/course-theme-compat.css', '../../')); ?>">
-    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/course-shell-ui.css', '../../')); ?>">
     <?php if ($inlineStyle !== ''): ?>
         <style>
 <?php echo $inlineStyle . "\n"; ?>
         </style>
     <?php endif; ?>
     <?php /* Dual-mode overrides MUST load after per-course inline styles so night/light text & surfaces win. */ ?>
-    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/course-dual-mode-fix.css', '../../')); ?>" data-edu-dual-mode="1">
-    <link rel="stylesheet" href="<?php echo courseShellEscape(asset_relative_url('assets/css/course-ux-polish.css', '../../')); ?>" data-edu-ux-polish="1">
+    <?php course_asset_stack_polish('../../'); ?>
     <script nonce="<?php echo $cspNonce; ?>" src="<?php echo courseShellEscape(asset_relative_url('assets/course_event_runtime.js', '../../')); ?>" defer></script>
     <?php /* inline_script is deferred to end of body so interactive labs can bind after panel HTML exists */ ?>
 </head>
@@ -913,7 +902,7 @@ try {
                                 <p><?php echo courseShellEscape((string) ($group['subtitle'] ?? 'What This Module Builds')); ?></p>
                             </div>
                             <div class="content">
-                                <div class="card hover-lift" style="border-top: 4px solid <?php echo courseShellEscape($palette['border']); ?>; background: rgba(255, 255, 255, 0.68); backdrop-filter: blur(10px);">
+                                <div class="card hover-lift objective-panel" style="border-top: 4px solid <?php echo courseShellEscape($palette['border']); ?>">
                                     <h3 style="font-weight: 700; color: <?php echo courseShellEscape($palette['text']); ?>; margin-bottom: 1rem;">
                                         <i class="<?php echo courseShellEscape((string) ($group['icon'] ?? 'fas fa-check-circle')); ?>" style="color: <?php echo courseShellEscape($palette['icon']); ?>;"></i>
                                         <?php echo courseShellEscape((string) ($group['title'] ?? 'Learning Objectives')); ?>

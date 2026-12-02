@@ -424,11 +424,15 @@ function getSubscriptionFaqs()
 
 /**
  * Check if subscription system is enabled
+ * Guarded so the course_auth.php fallback cannot trigger a redeclare fatal
+ * when this file is included after it in the same request.
  * @return bool True if subscription system is enabled
  */
-function isSubscriptionSystemEnabled(): bool
-{
-    return \EduBasic\Subscription\System::isEnabled();
+if (!function_exists('isSubscriptionSystemEnabled')) {
+    function isSubscriptionSystemEnabled(): bool
+    {
+        return \EduBasic\Subscription\System::isEnabled();
+    }
 }
 
 /**

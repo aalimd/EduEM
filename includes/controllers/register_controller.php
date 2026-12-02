@@ -6,7 +6,7 @@
 // But for robustness, we might want to check
 if (!defined('ROOT_DIR')) {
     // Basic definition if not already defined (though auth/register.php defines logic)
-    // Actually, register.php relies on relative paths. 
+    // Actually, register.php relies on relative paths.
 }
 
 // Initialize variables

@@ -5,7 +5,7 @@
  * RESTful API for course progress management
  */
 
-require_once '../includes/cors_helper.php';
+require_once __DIR__ . '/../includes/cors_helper.php';
 setSecureCORSHeaders();
 
 // Handle preflight requests
@@ -14,7 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
-require_once '../bootstrap.php';
+require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../includes/api_response.php';
 
 header('Content-Type: application/json; charset=utf-8');

@@ -61,6 +61,29 @@ final class Maintenance
             }
         }
 
+        // Health/version/deploy probes must stay reachable during maintenance for infra checks.
+        $exemptPaths = [
+            '/api/health.php',
+            '/api/version.php',
+            '/api/auto_deploy_db.php',
+            '/health_check.php',
+            '/manifest.webmanifest',
+            '/sw.js',
+            '/offline.html',
+        ];
+        foreach ($exemptPaths as $exempt) {
+            if (str_contains($script, $exempt) || str_contains($currentPage, $exempt)) {
+                return true;
+            }
+        }
+        // Also allow clean URLs: /api/health, /api/version
+        $cleanExempt = ['/api/health', '/api/version', '/api/auto_deploy'];
+        foreach ($cleanExempt as $exempt) {
+            if (str_contains($script, $exempt) || str_contains($currentPage, $exempt)) {
+                return true;
+            }
+        }
+
         // Admin area: only when the current user is admin (caller also checks bypass).
         if (str_contains($script, '/admin/') && self::currentUserMayBypass()) {
             return true;

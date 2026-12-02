@@ -98,7 +98,7 @@ class SearchEngine
         }
 
         // Build SQL query
-        $sql = "SELECT 
+        $sql = "SELECT
                     c.id,
                     c.title,
                     c.description,
@@ -146,8 +146,8 @@ class SearchEngine
         }
 
         $sql .= " GROUP BY c.id
-                  ORDER BY 
-                    CASE 
+                  ORDER BY
+                    CASE
                         WHEN c.title LIKE ? THEN 1
                         WHEN c.description LIKE ? THEN 2
                         ELSE 3
@@ -178,7 +178,7 @@ class SearchEngine
             return [];
         }
 
-        $sql = "SELECT 
+        $sql = "SELECT
                     c.id,
                     c.title,
                     c.description,
@@ -246,10 +246,10 @@ class SearchEngine
             return [];
         }
 
-        $sql = "SELECT DISTINCT title 
-                FROM courses 
+        $sql = "SELECT DISTINCT title
+                FROM courses
                 WHERE {$this->coursesActiveWhere}
-                AND title LIKE ? 
+                AND title LIKE ?
                 ORDER BY title
                 LIMIT ?";
 
