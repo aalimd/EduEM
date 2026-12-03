@@ -101,7 +101,7 @@ CREATE TABLE `certificate_settings` (
   `body_size` int(11) DEFAULT 18,
   `certificate_title` varchar(255) DEFAULT 'Certificate of Completion',
   `certificate_subtitle` varchar(255) DEFAULT 'Awarded for Successful Course Completion',
-  `body_text` text DEFAULT 'has successfully completed the course requirements and demonstrated proficiency in',
+  `body_text` text DEFAULT NULL,
   `footer_text` varchar(255) DEFAULT 'Through dedication, perseverance, and commitment to excellence in medical education.',
   `organization_name` varchar(255) DEFAULT 'EM Edu Platform',
   `border_style` varchar(50) DEFAULT 'solid',

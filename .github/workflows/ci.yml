@@ -16,15 +16,18 @@ jobs:
     name: 🧪 Lint, analyse, test, guards
     runs-on: ubuntu-latest
 
-    # A real MySQL lets the database-backed tests actually run instead of
-    # erroring on CI (which has no MySQL by default). The schema is the
-    # synthetic fresh-install structure (never production data).
+    # A real database lets the database-backed tests actually run instead of
+    # erroring on CI (which has no database by default). Use MariaDB to match
+    # the production engine (Hostinger runs MariaDB 10.4), so the schema and
+    # its MariaDB-specific statements (e.g. ADD COLUMN IF NOT EXISTS) apply
+    # exactly as they do on the server. The schema is the synthetic
+    # fresh-install structure (never production data).
     services:
-      mysql:
-        image: mysql:8.0
+      mariadb:
+        image: mariadb:10.4
         env:
-          MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: edu_platform_local
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: edu_platform_local
         ports:
           - 3306:3306
         options: >-
