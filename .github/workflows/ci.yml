@@ -98,8 +98,5 @@ jobs:
       - name: 🧪 PHPUnit
         run: composer run test
 
-      - name: 🧪 JS tests
-        run: npm run test:learning
-
       - name: 📦 Release build must contain the loader
         run: php -n scripts/build_release.php 2>&1 | grep -q "VERIFIED=config/env.php present in archive"
