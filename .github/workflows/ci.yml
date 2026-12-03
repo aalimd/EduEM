@@ -15,6 +15,33 @@ jobs:
   verify:
     name: 🧪 Lint, analyse, test, guards
     runs-on: ubuntu-latest
+
+    # A real MySQL lets the database-backed tests actually run instead of
+    # erroring on CI (which has no MySQL by default). The schema is the
+    # synthetic fresh-install structure (never production data).
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: edu_platform_local
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      LOCAL_DB_HOST: 127.0.0.1
+      LOCAL_DB_PORT: "3306"
+      LOCAL_DB_USER: root
+      LOCAL_DB_PASS: root
+      LOCAL_DB_NAME: edu_platform_local
+
     steps:
       - name: 🚚 Checkout
         uses: actions/checkout@v4
@@ -56,6 +83,14 @@ jobs:
 
       - name: 🔎 Static analysis (PHPStan)
         run: composer run analyse
+
+      - name: 🗄️ Import fresh-install schema (synthetic; no production data)
+        run: |
+          # Build the local schema the same way a fresh install does, so
+          # DB-backed tests run against real tables instead of failing.
+          mysql -h 127.0.0.1 -P 3306 -uroot -proot edu_platform_local < install/fresh_structure.sql
+          mysql -h 127.0.0.1 -P 3306 -uroot -proot edu_platform_local < config/schema_alignment.sql
+          mysql -h 127.0.0.1 -P 3306 -uroot -proot edu_platform_local < install/course_buttons_schema.sql
 
       - name: 🧪 PHPUnit
         run: composer run test
