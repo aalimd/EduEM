@@ -60,12 +60,60 @@ if ($expectedDeployKey === '') {
     ]);
 }
 
-// Constant-time compare; reject short/empty keys early without leaking length details.
-if ($providedDeployKey === '' || !hash_equals($expectedDeployKey, $providedDeployKey)) {
+// Enforce a minimum key strength so a weak DEPLOY_KEY cannot be brute-forced.
+// 32 chars is the shortest sane value for a machine token guarding migrations.
+if (strlen($expectedDeployKey) < 32) {
+    error_log('auto_deploy_db: DEPLOY_KEY is too short (<32 chars); refusing to run.');
+    respondJson(500, [
+        'success' => false,
+        'message' => 'DEPLOY_KEY is too weak; it must be at least 32 characters.'
+    ]);
+}
+
+// Cap the presented key length so a huge header cannot be used for DoS.
+if (strlen($providedDeployKey) > 512) {
     respondJson(401, [
         'success' => false,
         'message' => 'Unauthorized deployment request.'
     ]);
+}
+
+// Constant-time compare on fixed-length digests so neither the value nor the
+// length of the expected key leaks through timing. hash_equals() on raw strings
+// short-circuits on differing lengths; comparing SHA-256 digests does not.
+$expectedDigest = hash('sha256', $expectedDeployKey);
+$providedDigest = hash('sha256', $providedDeployKey);
+if ($providedDeployKey === '' || !hash_equals($expectedDigest, $providedDigest)) {
+    // Audit the failed attempt (best-effort; never fatal).
+    try {
+        if (is_file(__DIR__ . '/../includes/audit_log.php')) {
+            require_once __DIR__ . '/../includes/audit_log.php';
+            if (class_exists('AuditLog')) {
+                AuditLog::logSystemAction('auto_deploy_denied', null, [
+                    'ip' => $clientIp,
+                    'reason' => 'invalid_or_empty_key',
+                ]);
+            }
+        }
+    } catch (\Throwable $e) {
+        error_log('auto_deploy_db: audit log failed: ' . $e->getMessage());
+    }
+    respondJson(401, [
+        'success' => false,
+        'message' => 'Unauthorized deployment request.'
+    ]);
+}
+
+// Audit the authorized deploy run start.
+try {
+    if (is_file(__DIR__ . '/../includes/audit_log.php')) {
+        require_once __DIR__ . '/../includes/audit_log.php';
+        if (class_exists('AuditLog')) {
+            AuditLog::logSystemAction('auto_deploy_run', null, ['ip' => $clientIp]);
+        }
+    }
+} catch (\Throwable $e) {
+    error_log('auto_deploy_db: audit log failed: ' . $e->getMessage());
 }
 
 define('CLI_ACCESS', true);

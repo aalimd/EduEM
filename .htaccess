@@ -54,7 +54,12 @@ Options -Indexes -MultiViews
   # HSTS when HTTPS (also behind trusted proxy where X-Forwarded-Proto is https).
   Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" "expr=%{HTTPS} == 'on' || %{HTTP:X-Forwarded-Proto} == 'https'"
   # CSP: global for app pages; excluded for course shells which emit a per-request nonce CSP from PHP.
-  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com https://cdn.tiny.cloud; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.tiny.cloud; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https: blob:; connect-src 'self'; frame-ancestors 'none';" "expr=%{REQUEST_URI} !~ m#/courses/#"
+  # NOTE: 'unsafe-eval' was removed (2026-12-03) — no shipped JS uses eval()/new
+  # Function(); the only hit was a vendor phpunit file. Keep it out. 'unsafe-inline'
+  # remains for legacy inline handlers/styles; replacing it with a per-request nonce
+  # is a tracked migration (see docs/SECURITY-CSP.md) — do NOT add a nonce here
+  # without migrating every inline <script> first, or the page scripts will break.
+  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.tiny.cloud; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.tiny.cloud; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https: blob:; connect-src 'self'; frame-src 'self'; media-src 'self'; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'none';" "expr=%{REQUEST_URI} !~ m#/courses/#"
 
   <FilesMatch "\.(js|css|woff2?|ttf|otf)$">
     Header set Cache-Control "public, max-age=31536000, immutable"

@@ -314,4 +314,32 @@ if (!defined('DEPLOY_KEY')) {
     define('DEPLOY_KEY', (string) EnvLoader::get('DEPLOY_KEY', ''));
 }
 
+/**
+ * Durable error logging.
+ *
+ * The 2026-12-02 outage was a blank HTTP 500 with no trace because the server's
+ * php.ini had log_errors=Off and nothing forced a writable error_log path before
+ * the fatal. This runs on every request (before any error can occur in app code)
+ * so failures are ALWAYS recorded to a known file, regardless of php.ini:
+ *   - display_errors is forced off (never leak internals to users);
+ *   - log_errors is forced on;
+ *   - error_log points at logs/php_errors.log.
+ * Only active for web requests; CLI (tests, cron) keeps its own settings.
+ */
+if (PHP_SAPI !== 'cli') {
+    $__edubasicLogDir = dirname(__DIR__) . '/logs';
+    if (is_dir($__edubasicLogDir) && is_writable($__edubasicLogDir)) {
+        @ini_set('log_errors', '1');
+        @ini_set('error_log', $__edubasicLogDir . '/php_errors.log');
+        // Never display errors unless explicitly in debug mode.
+        @ini_set('display_errors', EnvLoader::isDebug() ? '1' : '0');
+    } else {
+        // Directory missing/unwritable: at minimum keep logging enabled so the
+        // error reaches the SAPI log rather than vanishing.
+        @ini_set('log_errors', '1');
+        @ini_set('display_errors', '0');
+    }
+    unset($__edubasicLogDir);
+}
+
 // End of file
