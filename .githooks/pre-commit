@@ -1,0 +1,44 @@
+#!/usr/bin/env sh
+# EduBasic pre-commit guard.
+#
+# Blocks a commit that would embed a real secret in a tracked PHP file, and
+# blocks a commit that removes the bootstrap loader config/env.php (whose
+# absence caused the 2026-12-02 blank-HTTP-500 outage).
+#
+# Enable once per clone:  git config core.hooksPath .githooks
+set -eu
+
+root="$(git rev-parse --show-toplevel)"
+cd "$root"
+
+# 1) Secret scan on the files staged for this commit.
+staged="$(git diff --cached --name-only --diff-filter=ACM)"
+if [ -n "$staged" ]; then
+    echo "pre-commit: scanning staged files for committed secrets..."
+    # Scan only staged PHP/config files that exist and are text.
+    to_scan=""
+    for f in $staged; do
+        case "$f" in
+            *.php|*.example|*.txt|*.env|*.yml|*.yaml)
+                [ -f "$f" ] && to_scan="$to_scan $f"
+                ;;
+        esac
+    done
+    if [ -n "$to_scan" ]; then
+        # shellcheck disable=SC2086
+        php -n scripts/security/scan_tracked_secrets.php $to_scan || {
+            echo "pre-commit: BLOCKED — probable secret in staged file(s)." >&2
+            echo "Put secrets in the untracked .env, not in tracked files." >&2
+            exit 1
+        }
+    fi
+fi
+
+# 2) Never delete the bootstrap loader.
+if git diff --cached --name-only --diff-filter=D | grep -qx 'config/env.php'; then
+    echo "pre-commit: BLOCKED — config/env.php is the bootstrap loader and must stay tracked." >&2
+    echo "Deleting it reproduces the 2026-12-02 outage on the next deploy." >&2
+    exit 1
+fi
+
+exit 0

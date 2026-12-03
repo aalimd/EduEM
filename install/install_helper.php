@@ -26,9 +26,14 @@ define('ROOT_DIR', dirname(__DIR__));
 define('SQL_FILES', [
     __DIR__ . '/fresh_structure.sql',
     ROOT_DIR . '/config/schema_alignment.sql',
-    __DIR__ . '/course_buttons_schema.sql'
+    __DIR__ . '/course_buttons_schema.sql',
+    ROOT_DIR . '/scripts/db_updates/2026-04-09_add_course_slide_bookmarks.sql',
+    ROOT_DIR . '/scripts/db_updates/2026-04-16_add_student_notes.sql',
+    ROOT_DIR . '/scripts/db_updates/2026-04-17_add_student_question_attempts.sql',
 ]);
 define('ENV_FILE', ROOT_DIR . '/.env');
+// Tracked bootstrap loader (code, not secrets). Must ship with every deployment.
+define('BOOTSTRAP_FILE', ROOT_DIR . '/config/env.php');
 define('LOG_FILE', __DIR__ . '/install_log.txt');
 define('LOCK_FILE', __DIR__ . '/.installed');
 define('RATE_LIMIT_FILE', __DIR__ . '/.rate_limits');
@@ -328,7 +333,7 @@ Options -Indexes
     Header always set X-XSS-Protection "1; mode=block"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
     # CSP allowed for local scripts
-    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com https://cdn.tiny.cloud; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.tiny.cloud; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https: blob:; connect-src 'self'; frame-ancestors 'none';"
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.tiny.cloud; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.tiny.cloud; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https: blob:; connect-src 'self'; frame-ancestors 'none';"
     <FilesMatch "\.(js|css|woff2?|ttf|otf)$">
         Header set Cache-Control "public, max-age=31536000, immutable"
         Header unset Pragma
@@ -920,6 +925,17 @@ try {
                     ");
                     $stmt->execute([$adminUsername, $adminEmail, $hashedPassword]);
                     writeLog("Created new admin user: $adminUsername");
+                }
+
+                // Durability gate: the tracked bootstrap loader must be present.
+                // Without it every page returns a blank HTTP 500 (2026-12-02 outage).
+                if (!is_file(BOOTSTRAP_FILE)) {
+                    writeLog('Bootstrap loader missing: ' . BOOTSTRAP_FILE, 'ERROR');
+                    jsonResponse(
+                        false,
+                        'Installation incomplete: config/env.php is missing from the uploaded package. '
+                        . 'Re-upload the full release (config/env.php is required).'
+                    );
                 }
 
                 // Create .env file

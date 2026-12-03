@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - "fix/**"
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: 🧪 Lint, analyse, test, guards
+    runs-on: ubuntu-latest
+
+    # A real database lets the database-backed tests actually run instead of
+    # erroring on CI (which has no database by default). Use MariaDB to match
+    # the production engine (Hostinger runs MariaDB 10.4), so the schema and
+    # its MariaDB-specific statements (e.g. ADD COLUMN IF NOT EXISTS) apply
+    # exactly as they do on the server. The schema is the synthetic
+    # fresh-install structure (never production data).
+    services:
+      mariadb:
+        image: mariadb:10.4
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: edu_platform_local
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      LOCAL_DB_HOST: 127.0.0.1
+      LOCAL_DB_PORT: "3306"
+      LOCAL_DB_USER: root
+      LOCAL_DB_PASS: root
+      LOCAL_DB_NAME: edu_platform_local
+
+    steps:
+      - name: 🚚 Checkout
+        uses: actions/checkout@v4
+
+      - name: 🐘 Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: mbstring, pdo, pdo_mysql, openssl, ctype, filter, hash, json, session, zip, intl
+          coverage: none
+
+      - name: 📦 Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: 🟢 Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: 📦 Install npm dependencies
+        run: npm ci
+
+      - name: 🔐 Bootstrap durability — loader must exist
+        run: test -f config/env.php
+
+      - name: 🔐 Secret scan — no committed secrets
+        run: php -n scripts/security/scan_tracked_secrets.php
+
+      - name: 🛡️ CSP migration report (non-blocking)
+        continue-on-error: true
+        run: php -n scripts/security/csp_audit.php
+
+      - name: 🔎 Static analysis config — phpstan.neon must exist
+        run: composer run verify-phpstan-config
+
+      - name: 🧹 PHP syntax check
+        run: composer run lint
+
+      - name: 🔎 Static analysis (PHPStan)
+        run: composer run analyse
+
+      - name: 🗄️ Import fresh-install schema (synthetic; no production data)
+        run: |
+          # Build the local schema the same way a fresh install does, so
+          # DB-backed tests run against real tables instead of failing.
+          mysql -h 127.0.0.1 -P 3306 -uroot -proot edu_platform_local < install/fresh_structure.sql
+          mysql -h 127.0.0.1 -P 3306 -uroot -proot edu_platform_local < config/schema_alignment.sql
+          mysql -h 127.0.0.1 -P 3306 -uroot -proot edu_platform_local < install/course_buttons_schema.sql
+
+      - name: 🧪 PHPUnit
+        run: composer run test
+
+      - name: 📦 Release build must contain the loader
+        # Not `php -n`: build_release.php needs ext-zip (ZipArchive), which
+        # `-n` disables by ignoring php.ini.
+        run: php scripts/build_release.php 2>&1 | grep -q "VERIFIED=config/env.php present in archive"

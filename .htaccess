@@ -53,8 +53,17 @@ Options -Indexes -MultiViews
   Header always set Cross-Origin-Resource-Policy "same-origin"
   # HSTS when HTTPS (also behind trusted proxy where X-Forwarded-Proto is https).
   Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" "expr=%{HTTPS} == 'on' || %{HTTP:X-Forwarded-Proto} == 'https'"
-  # CSP: global for app pages; excluded for course shells which emit a per-request nonce CSP from PHP.
-  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com https://cdn.tiny.cloud; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.tiny.cloud; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https: blob:; connect-src 'self'; frame-ancestors 'none';" "expr=%{REQUEST_URI} !~ m#/courses/#"
+  # CSP for app pages. 'unsafe-eval' was removed (2026-12-03) — no shipped JS
+  # uses eval()/new Function(); only a vendor phpunit file did. KEEP IT OUT.
+  #
+  # 'unsafe-inline' is still required for legacy inline on* handlers and
+  # javascript: URLs across the app. The migration to a per-request nonce
+  # (infrastructure already in includes/csp.php + EduBasic\Security\Csp) is NOT
+  # complete; flip to the nonce policy ONLY once `php scripts/security/csp_audit.php`
+  # passes cleanly (it reports every inline script/handler/js: URL left). Adding a
+  # nonce to script-src before then makes browsers ignore 'unsafe-inline' and
+  # breaks page scripts. See docs/SECURITY-CSP.md and scripts/security/csp_audit.php.
+  Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.tiny.cloud; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.tiny.cloud; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https: blob:; connect-src 'self'; frame-src 'self'; media-src 'self'; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'none';" "expr=%{REQUEST_URI} !~ m#/courses/#"
 
   <FilesMatch "\.(js|css|woff2?|ttf|otf)$">
     Header set Cache-Control "public, max-age=31536000, immutable"

@@ -121,7 +121,7 @@ $pageTitle = 'Maintenance Mode';
                 Admin Login
             </a>
             <?php endif; ?>
-            <button onclick="location.reload()" class="auth-secondary-btn block w-full font-semibold py-3 px-6 rounded-xl transition duration-300 flex items-center justify-center">
+            <button data-action="reload-page" class="auth-secondary-btn block w-full font-semibold py-3 px-6 rounded-xl transition duration-300 flex items-center justify-center">
                 <i class="fas fa-sync-alt mr-2"></i>
                 Refresh Page
             </button>
@@ -141,7 +141,7 @@ $pageTitle = 'Maintenance Mode';
             <?php endif; ?>
         </div>
     </div>
-    <script>
+    <script nonce="<?php echo function_exists('cspNonceAttr') ? cspNonceAttr() : ''; ?>">
         document.addEventListener('DOMContentLoaded', function () {
             const themeBtn = document.getElementById('theme-toggle');
             themeBtn?.addEventListener('click', () => {
@@ -155,6 +155,11 @@ $pageTitle = 'Maintenance Mode';
             } else if (window.EduTheme && typeof window.EduTheme.ensureBodySync === 'function') {
                 window.EduTheme.ensureBodySync();
             }
+
+            // CSP-safe replacement for the former onclick="location.reload()".
+            document.querySelectorAll('[data-action="reload-page"]').forEach(function (el) {
+                el.addEventListener('click', function () { location.reload(); });
+            });
         });
     </script>
 </body>

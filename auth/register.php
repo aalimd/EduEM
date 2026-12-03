@@ -393,7 +393,7 @@ $loginPageUrl = function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('
     </div>
 </div>
 </body>
-    <script>
+    <script nonce="<?php echo function_exists('cspNonceAttr') ? cspNonceAttr() : ''; ?>">
         document.addEventListener('DOMContentLoaded', function() {
             try {
                 const themeBtn = document.getElementById('theme-toggle');
@@ -519,7 +519,7 @@ $loginPageUrl = function_exists('buildAuthUrlWithNext') ? buildAuthUrlWithNext('
             });
         });
     </script>
-    <script>
+    <script nonce="<?php echo function_exists('cspNonceAttr') ? cspNonceAttr() : ''; ?>">
         window.EduAnnouncementsConfig = {
             endpoint: '../public_announcements.php'
         };

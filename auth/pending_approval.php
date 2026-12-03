@@ -208,13 +208,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['resend_request'])) {
         </div>
     </div>
 
-    <script>
+    <script nonce="<?php echo function_exists('cspNonceAttr') ? cspNonceAttr() : ''; ?>">
         // Auto-refresh every 30 seconds to check for approval status
         setTimeout(function() {
             location.reload();
         }, 30000);
     </script>
-    <script>
+    <script nonce="<?php echo function_exists('cspNonceAttr') ? cspNonceAttr() : ''; ?>">
         document.addEventListener('DOMContentLoaded', function () {
             const themeBtn = document.getElementById('theme-toggle');
             themeBtn?.addEventListener('click', () => {

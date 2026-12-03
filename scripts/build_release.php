@@ -145,6 +145,25 @@ if (!$rootDir) {
     exit(1);
 }
 
+// Durability gate: never build a release that omits the tracked bootstrap loader.
+// A missing config/env.php produces a blank HTTP 500 on every page (2026-12-02 outage).
+$requiredReleaseFiles = [
+    'config/env.php',
+    'config/db.php',
+    'index.php',
+    'includes/system_settings.php',
+];
+$missingReleaseFiles = [];
+foreach ($requiredReleaseFiles as $requiredRel) {
+    if (!is_file($rootDir . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $requiredRel))) {
+        $missingReleaseFiles[] = $requiredRel;
+    }
+}
+if ($missingReleaseFiles !== []) {
+    fwrite(STDERR, "Refusing to build release; required files missing: " . implode(', ', $missingReleaseFiles) . "\n");
+    exit(1);
+}
+
 $releaseDir = $rootDir . DIRECTORY_SEPARATOR . 'release';
 ensureDir($releaseDir);
 
@@ -163,6 +182,25 @@ addFolderToZip($zip, $rootDir, $rootDir, $added);
 
 $zip->close();
 
+// Verify the essential bootstrap loader actually landed inside the archive.
+$verify = new ZipArchive();
+if ($verify->open($zipPath) === true) {
+    $missingInZip = [];
+    foreach ($requiredReleaseFiles as $requiredRel) {
+        if ($verify->locateName($requiredRel) === false) {
+            $missingInZip[] = $requiredRel;
+        }
+    }
+    $verify->close();
+    if ($missingInZip !== []) {
+        @unlink($zipPath);
+        fwrite(STDERR, "Release verification failed; missing in zip: " . implode(', ', $missingInZip)
+            . " — archive removed.\n");
+        exit(1);
+    }
+}
+
 echo "OK\n";
 echo "ZIP=$zipPath\n";
+echo "VERIFIED=config/env.php present in archive\n";
 echo "NOTE=Upload this zip to hosting, then open /install/\n";

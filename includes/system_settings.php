@@ -7,6 +7,8 @@
  */
 
 require_once __DIR__ . '/../config/db.php';
+// CSP nonce helpers (this file is included by nearly every HTML entry point).
+require_once __DIR__ . '/csp.php';
 
 /**
  * System Settings Cache

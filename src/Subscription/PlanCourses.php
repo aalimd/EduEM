@@ -215,9 +215,6 @@ final class PlanCourses
         } catch (\Throwable $e) {
             error_log("Error assigning course to plan: " . $e->getMessage());
             return false;
-        } catch (\Throwable $e) {
-            error_log("Error assigning course to plan: " . $e->getMessage());
-            return false;
         }
     }
 
@@ -272,14 +269,12 @@ final class PlanCourses
         } catch (\Throwable $e) {
             error_log("Error setting course plan permission: " . $e->getMessage());
             return false;
-        } catch (\Throwable $e) {
-            error_log("Error setting course plan permission: " . $e->getMessage());
-            return false;
         }
     }
 
     public static function bulkSetPermissions($planId, $coursePermissions)
     {
+        $db = null;
         try {
             $db = self::pdo();
             if ($db === null) {
@@ -376,17 +371,12 @@ final class PlanCourses
             }
             error_log("Error bulk setting course permissions: " . $e->getMessage());
             return false;
-        } catch (\Throwable $e) {
-            if ($db && $db->inTransaction()) {
-                $db->rollBack();
-            }
-            error_log("Error bulk setting course permissions: " . $e->getMessage());
-            return false;
         }
     }
 
     public static function copyPermissions($fromPlanId, $toPlanId)
     {
+        $db = null;
         try {
             $db = self::pdo();
             if ($db === null) {
@@ -427,12 +417,6 @@ final class PlanCourses
 
             $db->commit();
             return true;
-        } catch (\Throwable $e) {
-            if ($db && $db->inTransaction()) {
-                $db->rollBack();
-            }
-            error_log("Error copying course permissions: " . $e->getMessage());
-            return false;
         } catch (\Throwable $e) {
             if ($db && $db->inTransaction()) {
                 $db->rollBack();
@@ -561,6 +545,7 @@ final class PlanCourses
 
     public static function setCourseAccessMode($courseId, $isFree)
     {
+        $db = null;
         try {
             $db = self::pdo();
             if ($db === null) {
@@ -595,6 +580,7 @@ final class PlanCourses
 
     public static function syncAssignments($planId, $courseIds)
     {
+        $db = null;
         try {
             $db = self::pdo();
             if ($db === null) {
@@ -632,10 +618,6 @@ final class PlanCourses
             $db->commit();
             return true;
 
-        } catch (\Throwable $e) {
-            $db->rollBack();
-            error_log("Error syncing course plan assignments: " . $e->getMessage());
-            return false;
         } catch (\Throwable $e) {
             if ($db && $db->inTransaction()) {
                 $db->rollBack();

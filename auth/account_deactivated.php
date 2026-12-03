@@ -186,7 +186,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['contact_support'])) {
             </a>
         </div>
     </div>
-    <script>
+    <script nonce="<?php echo function_exists('cspNonceAttr') ? cspNonceAttr() : ''; ?>">
         document.addEventListener('DOMContentLoaded', function () {
             const themeBtn = document.getElementById('theme-toggle');
             themeBtn?.addEventListener('click', () => {

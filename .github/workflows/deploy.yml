@@ -36,6 +36,21 @@ jobs:
           test -f assets/vendor/fontawesome/webfonts/fa-solid-900.woff2
           test -f assets/vendor/tailwind/tailwind-browser-3.4.17.min.js
 
+      - name: 🔐 Guard — bootstrap loader and secrets must not ship broken/leaked
+        run: |
+          # config/env.php is the runtime bootstrap loader. If it is missing from
+          # the checkout, the FTP sync would DELETE it from the server and every
+          # page would return a blank HTTP 500 (2026-12-02 outage).
+          test -f config/env.php || { echo "FATAL: config/env.php missing from checkout — refusing to deploy (would break the live site)."; exit 1; }
+          test -f config/db.php  || { echo "FATAL: config/db.php missing from checkout."; exit 1; }
+          # Never ship real secrets.
+          test ! -f .env || { echo "FATAL: .env must not be deployed."; exit 1; }
+          # Fail if a real secret was committed into a tracked file.
+          php -n scripts/security/scan_tracked_secrets.php
+
+      - name: 🛠️ Verify release builder output contains the loader
+        run: php -n scripts/build_release.php 2>&1 | grep -q "VERIFIED=config/env.php present in archive"
+
       - name: 📂 Sync files (FTP)
         uses: SamKirkland/FTP-Deploy-Action@4.3.0
         with:
@@ -46,6 +61,8 @@ jobs:
           port: 21
           security: loose
 
+          # NOTE: config/env.php is intentionally NOT excluded. It is the
+          # bootstrap loader and must exist on the server. Do not add it here.
           exclude: |
             **/.git*
             **/.git*/**

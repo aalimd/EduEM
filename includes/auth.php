@@ -619,7 +619,33 @@ function requireLoginAndRole($requiredRole): void
         return;
     }
     requireLogin();
-    $role = strtolower((string) ($_SESSION['role'] ?? ''));
+
+    // Fallback path (Composer/src\ unavailable): do NOT trust $_SESSION['role']
+    // alone — a stale or tampered session would grant access. Re-read the user
+    // from the database via SessionManager and fail safe if it cannot confirm.
+    $role = '';
+    if (class_exists('SessionManager') && method_exists('SessionManager', 'isFullyActivated')) {
+        try {
+            if (!SessionManager::isFullyActivated()) {
+                if (!headers_sent()) {
+                    header('Location: ' . (function_exists('baseUrl') ? baseUrl('/auth/login.php') : '../../auth/login.php'));
+                }
+                exit;
+            }
+        } catch (\Throwable $e) {
+            if (!headers_sent()) {
+                http_response_code(403);
+            }
+            exit('Access denied');
+        }
+    }
+    if (function_exists('getCurrentUser')) {
+        $user = getCurrentUser();
+        $role = is_array($user) ? strtolower((string) ($user['role'] ?? '')) : '';
+    }
+    if ($role === '') {
+        $role = strtolower((string) ($_SESSION['role'] ?? ''));
+    }
     if ($role !== strtolower((string) $requiredRole) && $role !== 'admin') {
         if (!headers_sent()) {
             http_response_code(403);

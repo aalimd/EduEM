@@ -7,6 +7,8 @@
 require_once __DIR__ . '/csrf.php';
 require_once __DIR__ . '/asset_helpers.php';
 require_once __DIR__ . '/pwa.php';
+// CSP nonce helpers (available to every page that renders through this header).
+require_once __DIR__ . '/csp.php';
 
 // Include HTTPS enforcement
 require_once __DIR__ . '/https_enforce.php';

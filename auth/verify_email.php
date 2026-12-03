@@ -1214,7 +1214,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? '') === 'rese
         </div>
     </div>
 </body>
-<script>
+<script nonce="<?php echo function_exists('cspNonceAttr') ? cspNonceAttr() : ''; ?>">
     document.addEventListener('DOMContentLoaded', function () {
         // Theme Toggle Logic
         const themeBtn = document.getElementById('theme-toggle');
@@ -1232,7 +1232,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (($_POST['action'] ?? '') === 'rese
         }
     });
 </script>
-<script>
+<script nonce="<?php echo function_exists('cspNonceAttr') ? cspNonceAttr() : ''; ?>">
     window.EduAnnouncementsConfig = {
         endpoint: '../public_announcements.php'
     };

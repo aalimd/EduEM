@@ -7,6 +7,7 @@
 require_once __DIR__ . '/includes/system_settings.php';
 require_once __DIR__ . '/includes/hostinger_compatibility.php';
 require_once __DIR__ . '/includes/asset_helpers.php';
+require_once __DIR__ . '/includes/csp.php';
 
 $pageTitle = 'Server Error';
 $assetBasePath = function_exists('getAppBasePath') && getAppBasePath() !== ''
@@ -41,7 +42,7 @@ $assetBasePath = function_exists('getAppBasePath') && getAppBasePath() !== ''
             </div>
 
             <div class="space-y-4">
-                <button onclick="window.location.reload()" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                <button data-action="reload-page" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
                     <i class="fas fa-refresh mr-2"></i>
                     Try Again
                 </button>
@@ -78,10 +79,14 @@ $assetBasePath = function_exists('getAppBasePath') && getAppBasePath() !== ''
         </div>
     </div>
 
-    <script>
+    <script <?php echo function_exists('cspNonceAttr') ? cspNonceAttr() : ''; ?>>
+        document.querySelectorAll('[data-action="reload-page"]').forEach(function (el) {
+            el.addEventListener('click', function () { window.location.reload(); });
+        });
+
         // Auto-retry after 30 seconds
         setTimeout(function() {
-            var retryButton = document.querySelector('button[onclick*="reload"]');
+            var retryButton = document.querySelector('[data-action="reload-page"]');
             if (retryButton) {
                 retryButton.innerHTML = '<i class="fas fa-refresh fa-spin mr-2"></i>Retrying...';
                 setTimeout(function() {
