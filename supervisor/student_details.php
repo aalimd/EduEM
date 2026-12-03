@@ -31,6 +31,27 @@ if (!$student_id) {
     exit;
 }
 
+// Authorization policy: who may read a student's PII record. Admins and
+// supervisors have institution-wide oversight by design (their list pages show
+// every student); the policy is centralized in StudentAccess so it can be
+// tightened in one place if supervisor→student scoping is introduced later.
+// (EduBasic\* autoloading is already registered by bootstrap.php.)
+$viewerRole = strtolower((string) ($user['role'] ?? ''));
+if (!\EduBasic\Auth\StudentAccess::canViewStudent($viewerRole, (int) ($user['id'] ?? 0), $student_id)) {
+    if (class_exists('AuditLog')) {
+        AuditLog::log((int) ($user['id'] ?? 0), 'student_view_denied', 'Denied student record access', [
+            'student_id' => $student_id,
+        ]);
+    }
+    http_response_code(403);
+    echo '<div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+        <strong>Access denied:</strong> You are not allowed to view this student.
+        <a href="students.php" class="underline">← Back to Students</a>
+    </div>';
+    require_once '../includes/footer.php';
+    exit;
+}
+
 // Get student information
 $db = getDB();
 $stmt = $db->prepare("

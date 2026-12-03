@@ -94,8 +94,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_content'])) {
 
         try {
             // Source of truth for CMS content is the database.
-            $stmt = $db->prepare("UPDATE courses SET html_content = ?, updated_at = NOW() WHERE id = ?");
-            $result = $stmt->execute([$newContent, $courseId]);
+            // Defense-in-depth: scope the write to the owning instructor so the
+            // UPDATE cannot affect another instructor's course even if the
+            // request-start ownership check is ever refactored. Admins may edit any.
+            if ($user['role'] === 'admin') {
+                $stmt = $db->prepare("UPDATE courses SET html_content = ?, updated_at = NOW() WHERE id = ?");
+                $result = $stmt->execute([$newContent, $courseId]);
+            } else {
+                $stmt = $db->prepare("UPDATE courses SET html_content = ?, updated_at = NOW() WHERE id = ? AND instructor_id = ?");
+                $result = $stmt->execute([$newContent, $courseId, $user['id']]);
+            }
 
             if ($result) {
                 $course['html_content'] = $newContent;
