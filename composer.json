@@ -47,9 +47,11 @@
     "lint": "find . -name '*.php' -not -path './vendor/*' -not -path './node_modules/*' -not -path './tmp/*' -not -path './backups/*' -not -path './release/*' -print0 | xargs -0 -n1 php -l",
     "scan-secrets": "php scripts/security/scan_tracked_secrets.php",
     "verify-bootstrap": "php -r \"require 'includes/php_requirements.php'; $ok = is_file('config/env.php') && is_file('config/db.php'); echo $ok ? 'bootstrap files present' . PHP_EOL : 'MISSING bootstrap file' . PHP_EOL; exit($ok ? 0 : 1);\"",
+    "verify-phpstan-config": "php -r \"if (!is_file('phpstan.neon')) { fwrite(STDERR, 'MISSING phpstan.neon — run composer analyse would fail with \\\"At least one path must be specified to analyse.\\\"' . PHP_EOL); exit(1); } echo 'phpstan.neon present' . PHP_EOL;\"",
     "verify": [
       "@check-platform",
       "@verify-bootstrap",
+      "@verify-phpstan-config",
       "@scan-secrets",
       "@lint",
       "@analyse",

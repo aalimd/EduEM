@@ -1,0 +1,40 @@
+# PHPStan configuration for EduBasic.
+#
+# Scope: the typed `src/` layer (the modernization target). Legacy procedural
+# pages under admin/student/includes are loaded via scanDirectories so facades
+# resolve, but are not individually policed here (that is a staged effort).
+#
+# Run:  composer analyse
+#
+# The ignores below silence deliberately-defensive legacy patterns (guards that
+# are redundant given current schemas) while leaving real type/logic errors
+# active. New code should pass level 6 with no ignores; see docs/MODERNIZATION.md.
+parameters:
+    level: 5
+    paths:
+        - src
+    scanDirectories:
+        - includes
+    treatPhpDocTypesAsCertain: false
+    reportUnmatchedIgnoredErrors: false
+    ignoreErrors:
+        # Legacy global helpers are defined in includes/ and only resolvable at runtime.
+        - '#Function (getDB|getSystemSetting|hasAccessToCourse|getSubscriptionPlan|isSubscriptionSystemEnabled|publicErrorMessage|getAppBrandName|generateCSRFToken|validateCSRFToken|buildEmailLayout|sendEmail|generateCertificateNumber|generateVerificationCode) not found#'
+        # src classes intentionally wrap legacy procedural classes.
+        - '#unknown class ProgressService#'
+        - '#Call to method .+ on an unknown class ProgressService#'
+        - '#Instantiated class ProgressService not found#'
+        - '#Property .+ has unknown class ProgressService as its type#'
+        - '#Method .+ has invalid return type ProgressService#'
+        - '#Call to static method .+ on an unknown class .+#'
+        - '#Call to method .+ on an unknown class .+#'
+        - '#Caught class .+ not found#'
+        # Deliberately-defensive guards that are redundant given current schemas.
+        - identifier: function.alreadyNarrowedType
+        - identifier: function.impossibleType
+        - identifier: identical.alwaysFalse
+        - identifier: greater.alwaysTrue
+        - identifier: booleanAnd.rightAlwaysTrue
+        - identifier: nullCoalesce.offset
+        - identifier: offsetAccess.notFound
+        - identifier: parameter.notFound

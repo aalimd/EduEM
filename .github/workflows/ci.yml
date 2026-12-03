@@ -48,6 +48,9 @@ jobs:
         continue-on-error: true
         run: php -n scripts/security/csp_audit.php
 
+      - name: 🔎 Static analysis config — phpstan.neon must exist
+        run: composer run verify-phpstan-config
+
       - name: 🧹 PHP syntax check
         run: composer run lint
 
