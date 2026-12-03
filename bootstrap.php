@@ -24,7 +24,40 @@ if (PHP_SAPI !== 'cli') {
     }
 }
 
-// Always load environment configuration first
+// Always load environment configuration first.
+// Fail loudly if the tracked loader is missing (incomplete deploy) instead of a
+// blank HTTP 500. config/env.php is code; secrets stay in the untracked .env.
+if (!is_file(__DIR__ . '/config/env.php')) {
+    $__edubasicEnvMsg = 'Bootstrap loader missing: ' . __DIR__ . '/config/env.php'
+        . ' (config/env.php must be deployed; secrets live in .env).';
+    if (function_exists('error_log')) {
+        error_log($__edubasicEnvMsg);
+    }
+    $__edubasicLogDir = __DIR__ . '/logs';
+    if (is_dir($__edubasicLogDir) && is_writable($__edubasicLogDir)) {
+        @file_put_contents(
+            $__edubasicLogDir . '/php_errors.log',
+            '[' . date('Y-m-d H:i:s') . '] ' . $__edubasicEnvMsg . PHP_EOL,
+            FILE_APPEND
+        );
+    }
+    unset($__edubasicEnvMsg, $__edubasicLogDir);
+    if (PHP_SAPI === 'cli') {
+        fwrite(STDERR, 'FATAL: config/env.php is missing; deployment incomplete.' . PHP_EOL);
+        exit(1);
+    }
+    http_response_code(500);
+    header('Content-Type: text/html; charset=utf-8');
+    header('X-Robots-Tag: noindex, nofollow');
+    exit('<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        . '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        . '<title>Configuration Error</title></head><body>'
+        . '<h1>Configuration Error</h1>'
+        . '<p>The application bootstrap file <code>config/env.php</code> is missing. '
+        . 'This is a deployment problem, not a user error. Please contact the administrator.</p>'
+        . '</body></html>');
+}
+
 require_once __DIR__ . '/config/env.php';
 require_once __DIR__ . '/includes/error_handler.php';
 

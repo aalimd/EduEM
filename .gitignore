@@ -5,9 +5,11 @@
 config/.env
 config/.env.*
 !config/.env.example
-# Real env file with a DEPLOY_KEY — create it from config/env.example on the server
-config/env.php
-**/config/env.php
+# NOTE: config/env.php is CODE (the EnvLoader + autoloader bootstrap), NOT secrets.
+# It must be version-controlled so every deploy ships it; otherwise the app fatals
+# with a blank HTTP 500 (this caused the 2026-12-02 outage). Secrets live ONLY in
+# the untracked .env file, which env.php reads at runtime.
+!config/env.php
 
 # Runtime/storage artifacts
 logs/*

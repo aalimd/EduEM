@@ -26,9 +26,14 @@ define('ROOT_DIR', dirname(__DIR__));
 define('SQL_FILES', [
     __DIR__ . '/fresh_structure.sql',
     ROOT_DIR . '/config/schema_alignment.sql',
-    __DIR__ . '/course_buttons_schema.sql'
+    __DIR__ . '/course_buttons_schema.sql',
+    ROOT_DIR . '/scripts/db_updates/2026-04-09_add_course_slide_bookmarks.sql',
+    ROOT_DIR . '/scripts/db_updates/2026-04-16_add_student_notes.sql',
+    ROOT_DIR . '/scripts/db_updates/2026-04-17_add_student_question_attempts.sql',
 ]);
 define('ENV_FILE', ROOT_DIR . '/.env');
+// Tracked bootstrap loader (code, not secrets). Must ship with every deployment.
+define('BOOTSTRAP_FILE', ROOT_DIR . '/config/env.php');
 define('LOG_FILE', __DIR__ . '/install_log.txt');
 define('LOCK_FILE', __DIR__ . '/.installed');
 define('RATE_LIMIT_FILE', __DIR__ . '/.rate_limits');
@@ -920,6 +925,17 @@ try {
                     ");
                     $stmt->execute([$adminUsername, $adminEmail, $hashedPassword]);
                     writeLog("Created new admin user: $adminUsername");
+                }
+
+                // Durability gate: the tracked bootstrap loader must be present.
+                // Without it every page returns a blank HTTP 500 (2026-12-02 outage).
+                if (!is_file(BOOTSTRAP_FILE)) {
+                    writeLog('Bootstrap loader missing: ' . BOOTSTRAP_FILE, 'ERROR');
+                    jsonResponse(
+                        false,
+                        'Installation incomplete: config/env.php is missing from the uploaded package. '
+                        . 'Re-upload the full release (config/env.php is required).'
+                    );
                 }
 
                 // Create .env file
