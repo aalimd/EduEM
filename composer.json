@@ -17,6 +17,7 @@
     "phpmailer/phpmailer": "^6.9"
   },
   "require-dev": {
+    "phpstan/phpstan": "^2.3",
     "phpunit/phpunit": "^11.5"
   },
   "suggest": {
@@ -34,15 +35,26 @@
   "config": {
     "sort-packages": true,
     "platform": {
-      "php": "8.4.19"
+      "php": "8.4.27"
     },
     "optimize-autoloader": true
   },
   "scripts": {
     "check-platform": "php -r \"require 'includes/php_requirements.php'; edubasic_enforce_php_version(); echo 'PHP ' . PHP_VERSION . ' OK' . PHP_EOL;\"",
     "audit-php84": "php scripts/audit_php84.php",
+    "analyse": "phpstan analyse --no-progress",
     "test": "phpunit",
-    "lint": "find . -name '*.php' -not -path './vendor/*' -not -path './node_modules/*' -not -path './tmp/*' -not -path './backups/*' -not -path './release/*' -print0 | xargs -0 -n1 php -l"
+    "lint": "find . -name '*.php' -not -path './vendor/*' -not -path './node_modules/*' -not -path './tmp/*' -not -path './backups/*' -not -path './release/*' -print0 | xargs -0 -n1 php -l",
+    "scan-secrets": "php scripts/security/scan_tracked_secrets.php",
+    "verify-bootstrap": "php -r \"require 'includes/php_requirements.php'; $ok = is_file('config/env.php') && is_file('config/db.php'); echo $ok ? 'bootstrap files present' . PHP_EOL : 'MISSING bootstrap file' . PHP_EOL; exit($ok ? 0 : 1);\"",
+    "verify": [
+      "@check-platform",
+      "@verify-bootstrap",
+      "@scan-secrets",
+      "@lint",
+      "@analyse",
+      "@test"
+    ]
   },
   "minimum-stability": "stable",
   "prefer-stable": true
