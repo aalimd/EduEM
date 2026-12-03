@@ -399,7 +399,7 @@ try {
         </div>
     </div>
 
-    <script>
+    <script nonce="<?php echo function_exists('cspNonceAttr') ? cspNonceAttr() : ''; ?>">
         // Auto-submit when 6 digits are entered
         const codeInput = document.getElementById('verification_code');
         codeInput.addEventListener('input', function () {
@@ -439,7 +439,7 @@ try {
             }
         });
     </script>
-    <script>
+    <script nonce="<?php echo function_exists('cspNonceAttr') ? cspNonceAttr() : ''; ?>">
         window.EduAnnouncementsConfig = {
             endpoint: '../public_announcements.php'
         };

@@ -7,6 +7,7 @@
 require_once __DIR__ . '/includes/system_settings.php';
 require_once __DIR__ . '/includes/hostinger_compatibility.php';
 require_once __DIR__ . '/includes/asset_helpers.php';
+require_once __DIR__ . '/includes/csp.php';
 
 $pageTitle = 'Page Not Found';
 $assetBasePath = function_exists('getAppBasePath') && getAppBasePath() !== ''
@@ -46,10 +47,10 @@ $assetBasePath = function_exists('getAppBasePath') && getAppBasePath() !== ''
                     Go to Homepage
                 </a>
 
-                <a href="javascript:history.back()" class="w-full flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                <button type="button" data-action="history-back" class="w-full flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
                     <i class="fas fa-arrow-left mr-2"></i>
                     Go Back
-                </a>
+                </button>
             </div>
 
             <div class="mt-8 border-t border-gray-200 pt-6">
@@ -59,5 +60,10 @@ $assetBasePath = function_exists('getAppBasePath') && getAppBasePath() !== ''
             </div>
         </div>
     </div>
+    <script <?php echo function_exists('cspNonceAttr') ? cspNonceAttr() : ''; ?>>
+        document.querySelectorAll('[data-action="history-back"]').forEach(function (el) {
+            el.addEventListener('click', function () { history.back(); });
+        });
+    </script>
 </body>
 </html>

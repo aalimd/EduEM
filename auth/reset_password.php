@@ -500,7 +500,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
         </div>
     </div>
 
-    <script>
+    <script nonce="<?php echo function_exists('cspNonceAttr') ? cspNonceAttr() : ''; ?>">
         document.addEventListener('DOMContentLoaded', function () {
             // Theme Toggle Logic
             const themeBtn = document.getElementById('theme-toggle');
@@ -545,7 +545,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_reset'])) {
             });
         }
     </script>
-    <script>
+    <script nonce="<?php echo function_exists('cspNonceAttr') ? cspNonceAttr() : ''; ?>">
         window.EduAnnouncementsConfig = {
             endpoint: '../public_announcements.php'
         };

@@ -632,7 +632,7 @@ require_once '../includes/header.php';
         <?php endif; ?>
     </div>
 </div>
-<script>
+<script nonce="<?php echo function_exists('cspNonceAttr') ? cspNonceAttr() : ''; ?>">
     const paymentMethodInputs = document.querySelectorAll('input[name="payment_method"]');
     const submitLabel = document.getElementById('paymentSubmitLabel');
     const defaultLabel = document.getElementById('paymentSubmitButton')?.getAttribute('data-default-label') || '';

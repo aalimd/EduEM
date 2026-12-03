@@ -61,6 +61,10 @@ if (!is_file(__DIR__ . '/config/env.php')) {
 require_once __DIR__ . '/config/env.php';
 require_once __DIR__ . '/includes/error_handler.php';
 
+// Global CSP nonce helpers (available app-wide; the header is emitted by the
+// page header/shell renderers once the migration is switched on).
+require_once __DIR__ . '/includes/csp.php';
+
 // Auto-create required directories for both local and hosting environments
 // This ensures the application works without manual directory setup
 $requiredDirectories = [

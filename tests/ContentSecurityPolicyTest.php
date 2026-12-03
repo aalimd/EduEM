@@ -58,15 +58,16 @@ final class ContentSecurityPolicyTest extends TestCase
         );
     }
 
-    public function testNonceIsNotUsedWhileInlineScriptsRemain(): void
+    public function testNonceIsOnlyEnforcedAfterFullMigration(): void
     {
         $htaccess = file_get_contents(self::root() . '/.htaccess');
         $this->assertIsString($htaccess);
 
-        // If a nonce ever appears in the global CSP, all inline scripts must have
-        // been migrated first (see docs/SECURITY-CSP.md). Guard the ordering.
+        // If a nonce ever appears in the enforced script-src, EVERY inline
+        // <script> in an HTML template must carry a nonce — otherwise the
+        // browser ignores 'unsafe-inline' and blocks the un-nonced scripts.
         if (preg_match("/script-src[^\"]*'nonce-/", $htaccess) === 1) {
-            $inlineScripts = 0;
+            $missing = [];
             $rii = new RecursiveIteratorIterator(
                 new RecursiveDirectoryIterator(self::root(), FilesystemIterator::SKIP_DOTS)
             );
@@ -75,19 +76,28 @@ final class ContentSecurityPolicyTest extends TestCase
                 if (!preg_match('/\.php$/', $path)) {
                     continue;
                 }
-                if (str_contains($path, '/vendor/') || str_contains($path, '/node_modules/')) {
+                if (preg_match('#/(vendor|node_modules|tests|release|backups)/#', $path)) {
                     continue;
                 }
                 $src = (string) file_get_contents($path);
-                if (preg_match('/<script(?![^>]*\bsrc=)[^>]*>/i', $src) === 1) {
-                    $inlineScripts++;
+                // Only HTML templates.
+                if (!preg_match('/<!DOCTYPE\s+html|<html[\s>]/i', $src)) {
+                    continue;
+                }
+                if (preg_match_all('/<script(?![^>]*\bsrc=)([^>]*)>/i', $src, $m)) {
+                    foreach ($m[1] as $attrs) {
+                        if (stripos($attrs, 'nonce=') === false && stripos($attrs, 'cspNonceAttr') === false) {
+                            $missing[] = str_replace(self::root() . '/', '', $path);
+                            break;
+                        }
+                    }
                 }
             }
             $this->assertSame(
-                0,
-                $inlineScripts,
-                'Global CSP uses a nonce but inline <script> blocks still exist (count=' . $inlineScripts
-                . '). Migrate them first or scripts will break.'
+                [],
+                $missing,
+                'script-src uses a nonce but these templates have inline <script> without a nonce: '
+                . implode(', ', $missing) . ' — migrate them first (see docs/SECURITY-CSP.md).'
             );
         } else {
             // Pre-migration state: unsafe-inline must be the mechanism.

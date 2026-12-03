@@ -44,6 +44,10 @@ jobs:
       - name: 🔐 Secret scan — no committed secrets
         run: php -n scripts/security/scan_tracked_secrets.php
 
+      - name: 🛡️ CSP migration report (non-blocking)
+        continue-on-error: true
+        run: php -n scripts/security/csp_audit.php
+
       - name: 🧹 PHP syntax check
         run: composer run lint
 

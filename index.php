@@ -2,6 +2,7 @@
 /** @note PHP 8.4+ runtime target (EduBasic modernization) */
 require_once __DIR__ . '/includes/system_settings.php';
 require_once __DIR__ . '/includes/asset_helpers.php';
+require_once __DIR__ . '/includes/csp.php';
 require_once __DIR__ . '/includes/pwa.php';
 
 $appName = htmlspecialchars(getAppBrandName(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -19,7 +20,7 @@ $appName = htmlspecialchars(getAppBrandName(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
     <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/site-fonts.css', ''), ENT_QUOTES); ?>">
     <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/vendor/fontawesome/css/all.min.css', ''), ENT_QUOTES); ?>">
     <link rel="stylesheet" href="<?php echo htmlspecialchars(asset_relative_url('assets/css/tailwind-public.css', ''), ENT_QUOTES); ?>">
-    <script>
+    <script nonce="<?php echo function_exists('cspNonceAttr') ? cspNonceAttr() : ''; ?>">
         (function initLandingTheme() {
             const root = document.documentElement;
             const readStoredTheme = () => {
@@ -628,7 +629,7 @@ $appName = htmlspecialchars(getAppBrandName(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
                     <a href="#contact" class="hover:text-primary transition-colors">Contact</a>
                     <a href="auth/login.php"
                         class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-primary to-primary-dark hover:from-primary-dark hover:to-primary text-white font-semibold transition-all duration-300 transform hover:scale-105 btn-ripple">Login</a>
-                    <button onclick="openPwaInstallGuide()"
+                    <button data-action="open-pwa-install-guide"
                         class="hidden pwa-install-trigger px-5 py-2.5 rounded-xl border border-primary/20 hover:bg-primary/5 text-primary font-semibold transition-all duration-300">
                         <i class="fas fa-mobile-screen mr-2"></i>Install App
                     </button>
@@ -653,7 +654,7 @@ $appName = htmlspecialchars(getAppBrandName(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
                     class="block px-4 py-3 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 transition-colors">Modules</a>
                 <a href="#contact"
                     class="block px-4 py-3 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 transition-colors">Contact</a>
-                <button onclick="openPwaInstallGuide()"
+                <button data-action="open-pwa-install-guide"
                     class="hidden pwa-install-trigger w-full text-left px-4 py-3 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 transition-colors text-primary font-semibold">
                     <i class="fas fa-mobile-screen mr-2"></i>Install App
                 </button>
@@ -1315,7 +1316,7 @@ $appName = htmlspecialchars(getAppBrandName(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
     <!-- Author Box -->
     <div id="author-box" class="author-box">
         <a href="https://x.com/I_am_Doctor" target="_blank">Made by AAliMD 🇸🇦</a>
-        <button onclick="closeAuthorBox()" class="author-close-btn" aria-label="Close author box">&times;</button>
+        <button data-action="close-author-box" class="author-close-btn" aria-label="Close author box">&times;</button>
     </div>
 
     <!-- Footer -->
@@ -1340,7 +1341,7 @@ $appName = htmlspecialchars(getAppBrandName(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
         </div>
     </footer>
 
-    <script>
+    <script nonce="<?php echo function_exists('cspNonceAttr') ? cspNonceAttr() : ''; ?>">
         const themeToggle = document.getElementById('themeToggle');
         const themeToggleMobile = document.getElementById('themeToggleM');
 
@@ -1514,6 +1515,18 @@ $appName = htmlspecialchars(getAppBrandName(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
             }
         }
 
+        // CSP-safe wiring for former inline handlers (onclick → data-action).
+        document.querySelectorAll('[data-action="close-author-box"]').forEach(function (btn) {
+            btn.addEventListener('click', closeAuthorBox);
+        });
+        document.querySelectorAll('[data-action="open-pwa-install-guide"]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                if (typeof openPwaInstallGuide === 'function') {
+                    openPwaInstallGuide();
+                }
+            });
+        });
+
         // Smooth scroll for anchor links
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', function (e) {
@@ -1549,7 +1562,7 @@ $appName = htmlspecialchars(getAppBrandName(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF
             observer.observe(card);
         });
     </script>
-    <script>
+    <script nonce="<?php echo function_exists('cspNonceAttr') ? cspNonceAttr() : ''; ?>">
         window.EduAnnouncementsConfig = {
             endpoint: 'public_announcements.php'
         };
